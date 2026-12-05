@@ -82,6 +82,15 @@ namespace ml::loot::hooks
 
     bool EnsureOwnerArmed(uintptr_t playerEnt);
 
+    // Lock-free loot ticker feed populated by hkItemLogPush (even when HideItemLog is off).
+    struct LootLogEntry
+    {
+        uint16_t row = 0xFFFF;
+        int64_t  count = 0;
+        unsigned long atMs = 0;
+    };
+    int DrainLootTicker(LootLogEntry* out, int max);
+
     // Whether the switch that stops pets looting has anything to act on.
     // False means the condition's vtable slot was not found on this build
     // and the switch does nothing; the log says which step gave up.

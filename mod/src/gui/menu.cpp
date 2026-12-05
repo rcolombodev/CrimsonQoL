@@ -611,7 +611,7 @@ namespace ml::gui
         g_scale = std::clamp(g_baseScale * g_userScale, 0.8f, 3.0f);
         SetPaletteColors(appearance.menuPalette);
         ImGuiIO& io = ImGui::GetIO();
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
         io.IniFilename = nullptr;
 
         BuildFonts();
@@ -1018,18 +1018,97 @@ namespace ml::gui
         s_popState.timeFrac = 1.0f - std::clamp(static_cast<float>(elapsed) / static_cast<float>(kPopDurationMs), 0.0f, 1.0f);
     }
 
+    struct LootTickerItem
+    {
+        uint32_t    itemKey = 0;
+        std::string name;
+        int         tier = 1;
+        int64_t     count = 0;
+        DWORD       expiresAt = 0;
+        bool        hasGoal = false;
+        int         goalHave = 0;
+        int         goalNeed = 0;
+    };
+    static std::vector<LootTickerItem> s_lootTicker;
+    static constexpr DWORD  kLootTickerDurationMs = 3000;
+    static constexpr size_t kLootTickerMaxVisible = 5;
+
+    static void RefreshLootTicker()
+    {
+        const State& st = State::Get();
+        if (!st.dataReady.load(std::memory_order_acquire))
+            return;
+
+        const DWORD now = GetTickCount();
+        ml::loot::hooks::LootLogEntry drained[16];
+        const int n = ml::loot::hooks::DrainLootTicker(drained, 16);
+        for (int i = 0; i < n; ++i)
+        {
+            const Item* it = ItemDb::ByRow(drained[i].row);
+            if (!it || it->name.empty()) continue;
+
+            int have = 0, need = 0;
+            const bool hasGoal = Checklist::MatchesActiveGoalNeed(*it, &have, &need);
+
+            bool merged = false;
+            for (auto& cur : s_lootTicker)
+            {
+                if (cur.itemKey == it->key)
+                {
+                    cur.count += drained[i].count;
+                    cur.expiresAt = now + kLootTickerDurationMs;
+                    cur.hasGoal = hasGoal;
+                    cur.goalHave = have;
+                    cur.goalNeed = need;
+                    merged = true;
+                    break;
+                }
+            }
+            if (!merged)
+            {
+                if (s_lootTicker.size() >= kLootTickerMaxVisible)
+                    s_lootTicker.erase(s_lootTicker.begin());
+                LootTickerItem item;
+                item.itemKey   = it->key;
+                item.name      = it->name;
+                item.tier      = it->tier;
+                item.count     = drained[i].count;
+                item.expiresAt = now + kLootTickerDurationMs;
+                item.hasGoal   = hasGoal;
+                item.goalHave  = have;
+                item.goalNeed  = need;
+                s_lootTicker.push_back(std::move(item));
+            }
+        }
+
+        s_lootTicker.erase(
+            std::remove_if(s_lootTicker.begin(), s_lootTicker.end(), [now](const LootTickerItem& item) {
+                return static_cast<LONG>(item.expiresAt - now) <= 0;
+            }),
+            s_lootTicker.end());
+    }
+
     bool WantsDraw()
     {
-        RefreshPopInState();
         const State& st = State::Get();
+        const bool dataReady = st.dataReady.load(std::memory_order_acquire);
+        if (dataReady)
+        {
+            RefreshPopInState();
+            RefreshLootTicker();
+        }
         if (st.menuOpen) return true;
-        // Keep the HUD render path alive while a destination is being followed.
-        // Otherwise the compass only redraws when the map, menu, or another
-        // temporary notice happens to keep the overlay active.
-        if (MapPins::GetOptions().followedPin) return true;
+        if (dataReady)
+        {
+            // Keep the HUD render path alive while a destination is being followed.
+            // Otherwise the compass only redraws when the map, menu, or another
+            // temporary notice happens to keep the overlay active.
+            if (MapPins::GetOptions().followedPin) return true;
+            if (s_popState.active && !s_popState.items.empty()) return true;
+            if (!s_lootTicker.empty()) return true;
+        }
         const ml::game::WorldMapSnapshot gameMap = ml::game::ReadWorldMapSnapshot();
         if (gameMap.known && gameMap.open) return true;
-        if (s_popState.active && !s_popState.items.empty()) return true;
         return (Settings::Get().showHud || st.noticeImportant) && st.notice[0] && static_cast<LONG>(st.noticeUntil - GetTickCount()) > 0;
     }
 
@@ -2768,6 +2847,7 @@ namespace ml::gui
     static bool        s_ccRestoreCenterScroll = false;
     static uint32_t     s_ccSetFocusItemKey = 0;
     static int         s_ccCfgTab = 0;     // 0=General..11=Notices
+    static int         s_gamepadTabDelta = 0; // -1 = LB, +1 = RB
     static uint32_t    s_ccSelKey = 0;     // Item key OR synthetic Mount (0x81...) / Pet (0x82...) key
     static std::string s_bestJumpEnemy;    // one-shot enemy focus requested from an item source
     static bool        s_ccDetailScroll = false;
@@ -4374,8 +4454,48 @@ namespace ml::gui
         else                   snprintf(out, n, "%.0f m", meters);
     }
 
+    static void CycleSidebarNav(int delta)
+    {
+        if (delta == 0) return;
+        const int catCount = static_cast<int>(ChecklistCat::Count);
+        // Flat index: 0=Overview, 1=MyCollection, 2..(2+catCount-1)=Category(ci),
+        // then History, BagStorage, Bestiary, Wishlist, MapView, SettingsView.
+        const int totalSlots = 2 + catCount + 6;
+        int cur = 0;
+        switch (s_ccNav)
+        {
+        case CcNavMode::Overview:     cur = 0; break;
+        case CcNavMode::MyCollection: cur = 1; break;
+        case CcNavMode::Category:     cur = 2 + std::clamp(s_ccCat, 0, catCount - 1); break;
+        case CcNavMode::History:      cur = 2 + catCount + 0; break;
+        case CcNavMode::BagStorage:   cur = 2 + catCount + 1; break;
+        case CcNavMode::Bestiary:     cur = 2 + catCount + 2; break;
+        case CcNavMode::Wishlist:     cur = 2 + catCount + 3; break;
+        case CcNavMode::MapView:      cur = 2 + catCount + 4; break;
+        case CcNavMode::SettingsView: cur = 2 + catCount + 5; break;
+        }
+        cur = (cur + delta % totalSlots + totalSlots) % totalSlots;
+        if (cur == 0) { s_ccNav = CcNavMode::Overview; }
+        else if (cur == 1) { s_ccNav = CcNavMode::MyCollection; }
+        else if (cur < 2 + catCount) { s_ccNav = CcNavMode::Category; s_ccCat = cur - 2; s_ccSub = -1; }
+        else
+        {
+            const int tail = cur - (2 + catCount);
+            static constexpr CcNavMode kTail[] = {
+                CcNavMode::History, CcNavMode::BagStorage, CcNavMode::Bestiary,
+                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::SettingsView
+            };
+            s_ccNav = kTail[tail];
+        }
+    }
+
     static void DrawCollectionBody(Config& c)
     {
+        if (s_gamepadTabDelta != 0)
+        {
+            CycleSidebarNav(s_gamepadTabDelta);
+            s_gamepadTabDelta = 0;
+        }
         if (!s_ccInitStyle)
         {
             s_ccInitStyle = true;
@@ -12059,6 +12179,114 @@ namespace ml::gui
         State::Get().Notify(notice, 4200);
     }
 
+    static void DrawLootTicker(bool avoidPopIn)
+    {
+        if (s_lootTicker.empty())
+            return;
+
+        const DWORD now = GetTickCount();
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        const float marginX = 22.0f * g_scale;
+        float bottomY = disp.y - (s_lastToastBR ? (104.0f * g_scale) : (22.0f * g_scale));
+        if (avoidPopIn && s_popState.active && !s_popState.items.empty())
+        {
+            const float popH = 38.0f * g_scale + static_cast<float>(s_popState.items.size()) * (70.0f * g_scale) + 14.0f * g_scale;
+            bottomY -= popH + 12.0f * g_scale;
+        }
+
+        ImDrawList* dl = ImGui::GetForegroundDrawList();
+        const float rowH = 30.0f * g_scale;
+        const float gapY = 5.0f * g_scale;
+        const float padX = 10.0f * g_scale;
+        const float iconSz = 20.0f * g_scale;
+        const float iconGap = 7.0f * g_scale;
+
+        float curBottom = bottomY;
+        for (int i = static_cast<int>(s_lootTicker.size()) - 1; i >= 0; --i)
+        {
+            const LootTickerItem& item = s_lootTicker[static_cast<size_t>(i)];
+            const LONG rem = static_cast<LONG>(item.expiresAt - now);
+            if (rem <= 0) continue;
+            const float alpha = (rem < 500) ? std::clamp(static_cast<float>(rem) / 500.0f, 0.0f, 1.0f) : 1.0f;
+
+            char qtyBuf[32];
+            snprintf(qtyBuf, sizeof qtyBuf, " x%lld", static_cast<long long>(item.count));
+            char goalBuf[32] = "";
+            if (item.hasGoal)
+                snprintf(goalBuf, sizeof goalBuf, " [%d/%d]", item.goalHave, item.goalNeed);
+
+            const ImTextureID tex = IconsGet(item.itemKey);
+            const ImVec2 nameSz = ImGui::CalcTextSize(item.name.c_str());
+            const ImVec2 qtySz  = ImGui::CalcTextSize(qtyBuf);
+            const ImVec2 goalSz = item.hasGoal ? ImGui::CalcTextSize(goalBuf) : ImVec2(0.0f, 0.0f);
+
+            const float contentW = (tex ? (iconSz + iconGap) : 0.0f) + nameSz.x + qtySz.x + (item.hasGoal ? (4.0f * g_scale + goalSz.x) : 0.0f);
+            const float boxW = std::min(disp.x * 0.45f, contentW + padX * 2.0f + 4.0f * g_scale);
+            const ImVec2 p1(disp.x - marginX, curBottom);
+            const ImVec2 p0(p1.x - boxW, p1.y - rowH);
+
+            const ImU32 tierCol = TierColor(item.tier);
+            const ImU32 tierAlpha = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(255.0f * alpha) << 24);
+            const ImU32 bgCol = IM_COL32(14, 15, 17, static_cast<int>(185 * alpha));
+            const ImU32 rimCol = IM_COL32(134, 118, 91, static_cast<int>(110 * alpha));
+
+            dl->AddRectFilled(p0, p1, bgCol, 6.0f * g_scale);
+            dl->AddRect(p0, p1, rimCol, 6.0f * g_scale, 0, 1.0f);
+            dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 5.0f * g_scale),
+                              ImVec2(p0.x + 5.0f * g_scale, p1.y - 5.0f * g_scale),
+                              tierAlpha, 1.5f * g_scale);
+
+            float x = p0.x + padX + 3.0f * g_scale;
+            if (tex)
+            {
+                const float iy = p0.y + (rowH - iconSz) * 0.5f;
+                dl->AddImage(tex, ImVec2(x, iy), ImVec2(x + iconSz, iy + iconSz),
+                             ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, static_cast<int>(255 * alpha)));
+                x += iconSz + iconGap;
+            }
+
+            const float textY = p0.y + (rowH - nameSz.y) * 0.5f;
+            dl->AddText(ImVec2(x, textY), tierAlpha, item.name.c_str());
+            x += nameSz.x;
+            dl->AddText(ImVec2(x, textY), IM_COL32(236, 232, 224, static_cast<int>(235 * alpha)), qtyBuf);
+            x += qtySz.x;
+            if (item.hasGoal)
+            {
+                const ImU32 goalCol = (item.goalHave >= item.goalNeed)
+                    ? IM_COL32(106, 204, 128, static_cast<int>(245 * alpha))
+                    : IM_COL32(232, 198, 122, static_cast<int>(245 * alpha));
+                dl->AddText(ImVec2(x + 4.0f * g_scale, textY), goalCol, goalBuf);
+            }
+
+            curBottom = p0.y - gapY;
+            if (curBottom < 24.0f * g_scale) break;
+        }
+    }
+
+    static float MapAnalogAxis(SHORT raw, SHORT deadzone, SHORT maxVal)
+    {
+        if (raw <= deadzone) return 0.0f;
+        const float span = static_cast<float>(maxVal - deadzone);
+        if (span <= 0.0f) return 0.0f;
+        return std::clamp(static_cast<float>(raw - deadzone) / span, 0.0f, 1.0f);
+    }
+
+    static void ReleaseGamepadKeys(ImGuiIO& io)
+    {
+        io.AddKeyEvent(ImGuiKey_GamepadDpadLeft,  false);
+        io.AddKeyEvent(ImGuiKey_GamepadDpadRight, false);
+        io.AddKeyEvent(ImGuiKey_GamepadDpadUp,    false);
+        io.AddKeyEvent(ImGuiKey_GamepadDpadDown,  false);
+        io.AddKeyEvent(ImGuiKey_GamepadFaceDown,  false);
+        io.AddKeyEvent(ImGuiKey_GamepadFaceRight, false);
+        io.AddKeyEvent(ImGuiKey_GamepadL1,        false);
+        io.AddKeyEvent(ImGuiKey_GamepadR1,        false);
+        io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickLeft,  false, 0.0f);
+        io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickRight, false, 0.0f);
+        io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickUp,    false, 0.0f);
+        io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickDown,  false, 0.0f);
+    }
+
     void FeedInput()
     {
         State& st = State::Get();
@@ -12086,12 +12314,62 @@ namespace ml::gui
             io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
             io.AddFocusEvent(capt);
         } // nothing hovers or reacts while watching
+
+        static bool s_gamepadFed = false;
+        static WORD s_prevPadButtons = 0;
+        XINPUT_STATE pad{};
+        if (capt && ml::hooks::ReadActivePad(&pad))
+        {
+            io.BackendFlags |= ImGuiBackendFlags_HasGamepad;
+            const WORD btn = pad.Gamepad.wButtons;
+            io.AddKeyEvent(ImGuiKey_GamepadDpadLeft,  (btn & XINPUT_GAMEPAD_DPAD_LEFT)  != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadDpadRight, (btn & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadDpadUp,    (btn & XINPUT_GAMEPAD_DPAD_UP)    != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadDpadDown,  (btn & XINPUT_GAMEPAD_DPAD_DOWN)  != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadFaceDown,  (btn & XINPUT_GAMEPAD_A) != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadFaceRight, (btn & XINPUT_GAMEPAD_B) != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadL1,        (btn & XINPUT_GAMEPAD_LEFT_SHOULDER)  != 0);
+            io.AddKeyEvent(ImGuiKey_GamepadR1,        (btn & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
+
+            if ((btn & XINPUT_GAMEPAD_LEFT_SHOULDER) && !(s_prevPadButtons & XINPUT_GAMEPAD_LEFT_SHOULDER))
+                s_gamepadTabDelta = -1;
+            if ((btn & XINPUT_GAMEPAD_RIGHT_SHOULDER) && !(s_prevPadButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER))
+                s_gamepadTabDelta = +1;
+            s_prevPadButtons = btn;
+
+            const float lxL = MapAnalogAxis(static_cast<SHORT>(-std::max<int>(pad.Gamepad.sThumbLX, -32767)), XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE, 32767);
+            const float lxR = MapAnalogAxis(pad.Gamepad.sThumbLX, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE, 32767);
+            const float lyU = MapAnalogAxis(pad.Gamepad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE, 32767);
+            const float lyD = MapAnalogAxis(static_cast<SHORT>(-std::max<int>(pad.Gamepad.sThumbLY, -32767)), XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE, 32767);
+            io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickLeft,  lxL > 0.0f, lxL);
+            io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickRight, lxR > 0.0f, lxR);
+            io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickUp,    lyU > 0.0f, lyU);
+            io.AddKeyAnalogEvent(ImGuiKey_GamepadLStickDown,  lyD > 0.0f, lyD);
+            s_gamepadFed = true;
+        }
+        else if (s_gamepadFed)
+        {
+            ReleaseGamepadKeys(io);
+            s_prevPadButtons = 0;
+            s_gamepadFed = false;
+        }
     }
 
     void Render()
     {
         State& st = State::Get();
-        PollPersonalMilestones(MapPins::GetOptions());
+        const bool dataReady = st.dataReady.load(std::memory_order_acquire);
+        static bool s_syncedBootAppearance = false;
+        if (dataReady)
+        {
+            if (!s_syncedBootAppearance)
+            {
+                s_syncedBootAppearance = true;
+                const RadarOptions bootOpt = MapPins::GetOptions();
+                ApplyUserAppearance(bootOpt.menuScale, bootOpt.menuPalette, true);
+            }
+            PollPersonalMilestones(MapPins::GetOptions());
+        }
 
         // When menu is closed, never block the DX12 Render Thread waiting on Settings::Mutex()
         // and never run disk SaveIfDirty I/O inside Present() (handled by Worker Thread).
@@ -12120,9 +12398,13 @@ namespace ml::gui
             }
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
             DrawRadarHud(s_cachedAutoLoot);
-            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
-            DrawGameMapOverlay();
-            DrawFollowedCompass(MapPins::GetOptions());
+            if (dataReady)
+            {
+                DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+                DrawLootTicker(true);
+                DrawGameMapOverlay();
+                DrawFollowedCompass(MapPins::GetOptions());
+            }
             st.textCapture = false;
             if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
             return;
@@ -12136,9 +12418,13 @@ namespace ml::gui
         {
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
             DrawRadarHud(s_cachedAutoLoot);
-            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
-            DrawGameMapOverlay();
-            DrawFollowedCompass(MapPins::GetOptions());
+            if (dataReady)
+            {
+                DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+                DrawLootTicker(true);
+                DrawGameMapOverlay();
+                DrawFollowedCompass(MapPins::GetOptions());
+            }
             return;
         }
 
@@ -12170,6 +12456,17 @@ namespace ml::gui
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, s_menuAlpha);
         if (ImGui::Begin("CrimsonQoL", &open, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | watchFlags))
         {
+            if (!dataReady)
+            {
+                ImGui::PushTextWrapPos(0.0f);
+                ImGui::TextColored(kGold, "CrimsonQoL");
+                ImGui::Separator();
+                ImGui::Dummy(ImVec2(0, 16.0f * g_scale));
+                ImGui::TextDisabled("Loading databases...");
+                ImGui::PopTextWrapPos();
+            }
+            else
+            {
             ImGui::PushTextWrapPos(0.0f);
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ChecklistStats cs = Checklist::ComputeStats();
@@ -12326,11 +12623,16 @@ namespace ml::gui
             }
             ImGui::EndChild();
             ImGui::PopTextWrapPos();
+            }
         }
         ImGui::End();
         ImGui::PopStyleVar();
-        DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
-        DrawFollowedCompass(MapPins::GetOptions());
+        if (dataReady)
+        {
+            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+            DrawLootTicker(true);
+            DrawFollowedCompass(MapPins::GetOptions());
+        }
         if (st.menuOpen && !open) { st.menuOpen = false; st.menuWatch = false; }
         st.textCapture = capt && io.WantTextInput;
     }

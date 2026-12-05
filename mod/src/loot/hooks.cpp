@@ -1357,8 +1357,49 @@ namespace ml::loot::hooks
     static FnItemLogPush oItemLogPush = nullptr;
     static volatile LONG g_itemLogHidden = 0, g_itemLogShown = 0;
 
+    static constexpr uint32_t kLootTickerCap = 64;
+    static LootLogEntry g_lootRing[kLootTickerCap]{};
+    static std::atomic<uint32_t> g_lootWriteIdx{0};
+    static std::atomic<uint32_t> g_lootReadIdx{0};
+
+    static void PushLootTicker(uint16_t row, int64_t count)
+    {
+        if (row == 0xFFFF || count <= 0) return;
+        const uint32_t w = g_lootWriteIdx.load(std::memory_order_relaxed);
+        const uint32_t r = g_lootReadIdx.load(std::memory_order_acquire);
+        if (w - r >= kLootTickerCap) return;
+        g_lootRing[w & (kLootTickerCap - 1)] = { row, count, GetTickCount() };
+        g_lootWriteIdx.store(w + 1, std::memory_order_release);
+    }
+
+    int DrainLootTicker(LootLogEntry* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        const uint32_t w = g_lootWriteIdx.load(std::memory_order_acquire);
+        uint32_t r = g_lootReadIdx.load(std::memory_order_relaxed);
+        int n = 0;
+        while (r != w && n < max)
+        {
+            out[n++] = g_lootRing[r & (kLootTickerCap - 1)];
+            ++r;
+        }
+        if (n > 0)
+            g_lootReadIdx.store(r, std::memory_order_release);
+        return n;
+    }
+
     static uint64_t hkItemLogPush(void* queue, void* slot)
     {
+        uintptr_t line = 0;
+        uint16_t row = 0xFFFF;
+        int64_t count = 0;
+        if (mem::ReadPtr(reinterpret_cast<uintptr_t>(slot), &line))
+        {
+            mem::Read16(line + ml::sig::kOff_ItemLog_Row, &row);
+            mem::Read64(line + ml::sig::kOff_ItemLog_Count, reinterpret_cast<uint64_t*>(&count));
+        }
+        PushLootTicker(row, count);
+
         if (!Settings::Get().hideItemLog)
         {
             // Counted so the first line shown after it is turned off says so.
@@ -1368,15 +1409,8 @@ namespace ml::loot::hooks
             return oItemLogPush(queue, slot);
         }
         InterlockedExchange(&g_itemLogShown, 0);
-        uintptr_t line = 0;
-        uint16_t row = 0xFFFF;
-        int64_t count = 0;
-        if (mem::ReadPtr(reinterpret_cast<uintptr_t>(slot), &line))
-        {
-            mem::Read16(line + ml::sig::kOff_ItemLog_Row, &row);
-            mem::Read64(line + ml::sig::kOff_ItemLog_Count, reinterpret_cast<uint64_t*>(&count));
-        }
-        const Item* it = row != 0xFFFF ? ItemDb::ByRow(row) : nullptr;
+        const Item* it = (row != 0xFFFF && State::Get().dataReady.load(std::memory_order_acquire))
+            ? ItemDb::ByRow(row) : nullptr;
         const long n = InterlockedIncrement(&g_itemLogHidden);
         LOG("[itemlog] hid the game's pickup line for %s x%lld (row %u, line %p), %ld hidden this session",
             it && !it->name.empty() ? it->name.c_str() : "an item the table cannot name",

@@ -154,19 +154,25 @@ namespace ml::hooks
     static DWORD g_padIndex = 0;
     static DWORD g_padProbeAt = 0;
 
-    unsigned PadButtons()
+    bool ReadActivePad(XINPUT_STATE* outState)
     {
-        XINPUT_STATE st{};
-        if (XInputReadReal(g_padIndex, &st) == ERROR_SUCCESS) return st.Gamepad.wButtons;
+        if (!outState) return false;
+        if (XInputReadReal(g_padIndex, outState) == ERROR_SUCCESS) return true;
         const DWORD now = GetTickCount();
-        if (now - g_padProbeAt < 2000) return 0;
+        if (now - g_padProbeAt < 2000) return false;
         g_padProbeAt = now;
         for (DWORD i = 0; i < 4; ++i)
         {
             if (i == g_padIndex) continue;
-            if (XInputReadReal(i, &st) == ERROR_SUCCESS) { g_padIndex = i; return st.Gamepad.wButtons; }
+            if (XInputReadReal(i, outState) == ERROR_SUCCESS) { g_padIndex = i; return true; }
         }
-        return 0;
+        return false;
+    }
+
+    unsigned PadButtons()
+    {
+        XINPUT_STATE st{};
+        return ReadActivePad(&st) ? st.Gamepad.wButtons : 0;
     }
 
     static int PopCount(unsigned v)

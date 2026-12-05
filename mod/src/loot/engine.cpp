@@ -8784,6 +8784,14 @@ namespace ml::loot
 
     static DWORD WINAPI Worker(LPVOID)
     {
+        while (InterlockedCompareExchange(&g_running, 0, 0) &&
+               !State::Get().dataReady.load(std::memory_order_acquire))
+        {
+            Sleep(25);
+        }
+        if (!InterlockedCompareExchange(&g_running, 0, 0))
+            return 0;
+
         Note("resolving game functions");
         const bool ok = game::ResolveAll();
         { std::lock_guard<std::mutex> lk(g_mu); g_status.resolved = ok; }

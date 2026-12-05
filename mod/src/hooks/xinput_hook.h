@@ -21,6 +21,9 @@ namespace ml::hooks
     // Real pad state, bypassing the menu-open neutralisation applied to the
     // game. Falls back to the plain export until the hooks are up.
     DWORD XInputReadReal(DWORD userIndex, XINPUT_STATE* state);
+    // Reads the active connected pad (cached index with periodic 4-slot probe).
+    // Returns true and fills *outState when a pad is connected.
+    bool ReadActivePad(XINPUT_STATE* outState);
 
     // --- pad shortcuts ------------------------------------------------------
     // A shortcut on the pad is two buttons at once, never one. Every single

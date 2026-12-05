@@ -16,6 +16,7 @@ namespace ml
         bool rebindCapture = false; // the General tab is waiting for the next key to bind
         bool hooksOk       = false;
         bool overlayReady  = false;
+        std::atomic<bool> dataReady{false};
         DWORD renderTid    = 0;     // thread that presents frames (set by the menu each frame)
 
         // A short on-screen notice ("auto-loot on"), drawn until `noticeUntil`.

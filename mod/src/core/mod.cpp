@@ -893,6 +893,8 @@ namespace ml::Mod
         }
     }
 
+    static HANDLE g_bootThread = nullptr;
+
     void OnRenderProcess()
     {
         static bool s_done = false;
@@ -904,28 +906,35 @@ namespace ml::Mod
         Settings::Claim();
         if (Settings::RestoredFromCopy())
             State::Get().Notify(TR("CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData."), 8000, true);
-        if (ItemDb::Load())
-            LOG_OK("Item database loaded (%s): %d items, %d classes, %d tags, %d placed housing prefabs, %d dishes with a health value.", ItemDb::Source(), ItemDb::Count(),
-                   static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size()), ItemDb::PlacedCount(), ItemDb::HealCount());
-        else
-            LOG_ERR("Item database unavailable: neither compiled into the plugin nor next to it as MasterLooter.items.tsv; class and tag rules will be empty.");
-        if (NodeDb::Load()) LOG_OK("Gather node table loaded (%s): %d node kinds, %d picked through their state.",
-                                   NodeDb::Source(), NodeDb::Count(), NodeDb::StatePickCount());
-        else LOG_ERR("Gather node table unavailable: neither compiled into the plugin nor next to it as MasterLooter.nodes.tsv; gather nodes fall back to learning what they yield.");
-        if (CreatureDb::Load()) LOG_OK("Creature table loaded (%s): %d creatures.", CreatureDb::Source(), CreatureDb::Count());
-        else LOG_ERR("Creature table unavailable: neither compiled into the plugin nor next to it as MasterLooter.creatures.tsv; creatures cannot be told apart by species.");
-        Checklist::Load();
-        Checklist::Preload();
-        if (Checklist::ImportedLastCount() > 0)
-            LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
-        MapPins::Load();
         State::Get().overlayReady = true;
-        if (HostIsGame()) LogLoadedModules();
-        LogSelfCheckFaults("before the loot engine started");
 
-        // The loot engine touches game memory and game functions: only in the game itself.
-        if (HostIsGame()) loot::Start();
-        else LOG("Host is not CrimsonDesert.exe; loot engine not started.");
+        g_bootThread = CreateThread(nullptr, 0, [](LPVOID) -> DWORD {
+            if (ItemDb::Load())
+                LOG_OK("Item database loaded (%s): %d items, %d classes, %d tags, %d placed housing prefabs, %d dishes with a health value.", ItemDb::Source(), ItemDb::Count(),
+                       static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size()), ItemDb::PlacedCount(), ItemDb::HealCount());
+            else
+                LOG_ERR("Item database unavailable: neither compiled into the plugin nor next to it as MasterLooter.items.tsv; class and tag rules will be empty.");
+            if (NodeDb::Load()) LOG_OK("Gather node table loaded (%s): %d node kinds, %d picked through their state.",
+                                       NodeDb::Source(), NodeDb::Count(), NodeDb::StatePickCount());
+            else LOG_ERR("Gather node table unavailable: neither compiled into the plugin nor next to it as MasterLooter.nodes.tsv; gather nodes fall back to learning what they yield.");
+            if (CreatureDb::Load()) LOG_OK("Creature table loaded (%s): %d creatures.", CreatureDb::Source(), CreatureDb::Count());
+            else LOG_ERR("Creature table unavailable: neither compiled into the plugin nor next to it as MasterLooter.creatures.tsv; creatures cannot be told apart by species.");
+            Checklist::Load();
+            Checklist::Preload();
+            if (Checklist::ImportedLastCount() > 0)
+                LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
+            MapPins::Load();
+
+            State::Get().dataReady.store(true, std::memory_order_release);
+
+            if (HostIsGame()) LogLoadedModules();
+            LogSelfCheckFaults("before the loot engine started");
+
+            // The loot engine touches game memory and game functions: only in the game itself.
+            if (HostIsGame()) loot::Start();
+            else LOG("Host is not CrimsonDesert.exe; loot engine not started.");
+            return 0;
+        }, nullptr, 0, nullptr);
     }
 
     void Shutdown(bool terminating)
@@ -936,15 +945,27 @@ namespace ml::Mod
         LogSelfCheckFaults("this session");
         if (terminating)
         {
-            Checklist::Save(false);
-            MapPins::Save(false);
+            if (State::Get().dataReady.load(std::memory_order_acquire))
+            {
+                Checklist::Save(false);
+                MapPins::Save(false);
+            }
             Settings::Save();
             Log::Shutdown();
             return;
         }
         loot::Stop();
-        Checklist::Save(false);
-        MapPins::Save(false);
+        if (g_bootThread)
+        {
+            WaitForSingleObject(g_bootThread, 3000);
+            CloseHandle(g_bootThread);
+            g_bootThread = nullptr;
+        }
+        if (State::Get().dataReady.load(std::memory_order_acquire))
+        {
+            Checklist::Save(false);
+            MapPins::Save(false);
+        }
         Settings::Save();
         hooks::RemoveDX12Hooks();
         MH_Uninitialize();
