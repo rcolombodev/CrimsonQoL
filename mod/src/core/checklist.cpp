@@ -1337,6 +1337,28 @@ namespace ml::Checklist
         return (it != g_mountsByKey.end()) ? &g_mounts[it->second] : nullptr;
     }
 
+    bool IsLegendaryMount(const MountEntry& mount)
+    {
+        switch (mount.charKey)
+        {
+        case 31377:   // Royler
+        case 31378:   // Rokade
+        case 31379:   // Camora
+        case 1000799: // Blackstar
+        case 1003912: // Javali de Presa de Rocha (Rock Tusk Warthog)
+        case 1003915: // Ibex Alpino da Geada (Icicle Edge Alpine Ibex)
+        case 1003917: // Urso Branco da Geada (White Bear)
+        case 1003918: // Presa Prateada (Silver Fang)
+        case 1003919: // Cervo Branco (Snowwhite Deer)
+        case 1004530: // Arraia-Manta Rosa (Pink Manta Ray)
+        case 1004531: // Tubarao Dourado (Golden Shark)
+        case 1004536: // Golfinho-rosa (Pink Dolphin)
+            return true;
+        default:
+            return false;
+        }
+    }
+
     const std::vector<PetEntry>& Pets()
     {
         std::lock_guard<std::mutex> lk(g_mu);

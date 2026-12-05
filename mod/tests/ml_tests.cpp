@@ -619,6 +619,30 @@ static void ChecklistAndPins(const std::wstring& appdata)
     Check(cookTot[4] == 60, "All 60 dyes included in Cooking -> Dyes");
     Check(Checklist::ItemSets().size() == 121, "Checklist::ItemSets loads all 121 armor sets");
     Check(Checklist::Mounts().size() == 58, "Checklist::Mounts loads all 58 mounts");
+    {
+        int legCount = 0;
+        for (const auto& m : Checklist::Mounts())
+            if (Checklist::IsLegendaryMount(m)) ++legCount;
+        Check(legCount == 12, "Checklist::IsLegendaryMount identifies all 12 legendary mounts");
+        const Checklist::MountEntry* royler = Checklist::FindMount(2164292241u);
+        const Checklist::MountEntry* rokade = Checklist::FindMount(2164292242u);
+        const Checklist::MountEntry* camora = Checklist::FindMount(2164292243u);
+        const Checklist::MountEntry* warthog = Checklist::FindMount(2165264776u);
+        const Checklist::MountEntry* ibex = Checklist::FindMount(2165264779u);
+        const Checklist::MountEntry* pinkRay = Checklist::FindMount(2165265394u);
+        const Checklist::MountEntry* goldShark = Checklist::FindMount(2165265395u);
+        const Checklist::MountEntry* pinkDolphin = Checklist::FindMount(2165265400u);
+        const Checklist::MountEntry* brianto = Checklist::FindMount(2165262036u);
+        Check(royler && Checklist::IsLegendaryMount(*royler), "Royler is a legendary mount");
+        Check(rokade && Checklist::IsLegendaryMount(*rokade), "Rokade is a legendary mount");
+        Check(camora && Checklist::IsLegendaryMount(*camora), "Camora is a legendary mount");
+        Check(warthog && Checklist::IsLegendaryMount(*warthog), "Javali de Presa de Rocha is a legendary mount");
+        Check(ibex && Checklist::IsLegendaryMount(*ibex), "Ibex Alpino da Geada is a legendary mount");
+        Check(pinkRay && Checklist::IsLegendaryMount(*pinkRay), "Arraia-Manta Rosa is a legendary mount");
+        Check(goldShark && Checklist::IsLegendaryMount(*goldShark), "Tubarao Dourado is a legendary mount");
+        Check(pinkDolphin && Checklist::IsLegendaryMount(*pinkDolphin), "Golfinho-rosa is a legendary mount");
+        Check(brianto && !Checklist::IsLegendaryMount(*brianto), "Brianto is a normal mount");
+    }
     Check(Checklist::Pets().size() == 85, "Checklist::Pets loads all 85 ownable pets");
     if (const Item* wildRat = ItemDb::ByStringKey("Animal_Rat"))
         Check(Checklist::CategoryOf(*wildRat) != ChecklistCat::MountsPets, "Wild animals excluded from MountsPets");

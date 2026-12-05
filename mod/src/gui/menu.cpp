@@ -2517,14 +2517,6 @@ namespace ml::gui
         }
     }
 
-    static bool IsLegendaryMount(const Checklist::MountEntry& mount)
-    {
-        const std::string& source = mount.howToObtain;
-        return mount.namePtBr == "Blackstar" ||
-               source.find("lendária") != std::string::npos || source.find("Lendária") != std::string::npos ||
-               source.find("lendário") != std::string::npos || source.find("Lendário") != std::string::npos;
-    }
-
     static void DrawBackdropGlow(ImDrawList* dl, ImVec2 p0, ImVec2 p1)
     {
         // Keep the painted surface inside the same rounded silhouette as the child window.
@@ -6750,7 +6742,7 @@ namespace ml::gui
                         for (const auto& row : erows)
                         {
                             const auto* mount = Checklist::FindMount(row.key);
-                            (mount && IsLegendaryMount(*mount) ? legendaryMountRows : normalMountRows).push_back(row);
+                            (mount && Checklist::IsLegendaryMount(*mount) ? legendaryMountRows : normalMountRows).push_back(row);
                         }
                     }
                     const int shownCount = inMountsMode ? static_cast<int>(normalMountRows.size() + legendaryMountRows.size()) : static_cast<int>(erows.size());
@@ -6807,7 +6799,7 @@ namespace ml::gui
                                             ImGui::EndTooltip();
                                         }
                                         const Checklist::MountEntry* mountData = inMountsMode ? Checklist::FindMount(er.key) : nullptr;
-                                        const bool legendaryMount = mountData && IsLegendaryMount(*mountData);
+                                        const bool legendaryMount = mountData && Checklist::IsLegendaryMount(*mountData);
                                         const ImU32 mountCardBg = legendaryMount ? TierCardBackground(5)
                                             : (sel ? IM_COL32(54, 45, 28, 242) : (owned ? IM_COL32(20, 36, 25, 242) : IM_COL32(21, 20, 25, 242)));
                                         edl->AddRectFilled(p0, p1, mountCardBg, 8.0f);
@@ -6852,7 +6844,7 @@ namespace ml::gui
                                     const bool isTrk = (Checklist::TrackedKey() == er.key);
                                     const Checklist::MountEntry* mountData = inMountsMode ? Checklist::FindMount(er.key) : nullptr;
                                     const Checklist::PetEntry*   petData   = !inMountsMode ? Checklist::FindPet(er.key) : nullptr;
-                                    const bool legendaryMount = mountData && IsLegendaryMount(*mountData);
+                                    const bool legendaryMount = mountData && Checklist::IsLegendaryMount(*mountData);
                                     const bool canGuideMp = !spoilHide && (er.hasCoord || isTrk);
 
                                     ImGui::PushID(static_cast<int>(er.key));
@@ -8381,7 +8373,7 @@ namespace ml::gui
                     const std::string& rawName = selMount ? selMount->namePtBr : selPet->namePtBr;
                     const char* dispName = spoilHide ? "???" : rawName.c_str();
                     const std::string& rawDesc = selMount ? selMount->descPtBr : selPet->descPtBr;
-                    const bool legendaryMount = selMount && IsLegendaryMount(*selMount);
+                    const bool legendaryMount = selMount && Checklist::IsLegendaryMount(*selMount);
                     const std::string& subLbl  = selMount ? selMount->familyPtBr
                         : std::string((selPet->category == "dog") ? TR("Dogs") : (selPet->category == "cat") ? TR("Cats") : (selPet->category == "bird") ? TR("Birds") : TR("Others")) + "  \xC2\xB7  " + selPet->regionPtBr;
 

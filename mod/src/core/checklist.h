@@ -185,6 +185,7 @@ namespace ml
         const ItemSetEntry*              FindSet(const std::string& setKey);
         const std::vector<MountEntry>&   Mounts();
         const MountEntry*                FindMount(uint32_t synthKey);
+        bool                             IsLegendaryMount(const MountEntry& mount);
         const std::vector<PetEntry>&     Pets();
         const PetEntry*                  FindPet(uint32_t synthKey);
 
