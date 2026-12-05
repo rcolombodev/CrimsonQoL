@@ -4393,7 +4393,7 @@ namespace ml::gui
         }
 
         static char s_query[96] = "";
-        static int  s_onlyMissing = 1; // 0 = all, 1 = missing only (on by default)
+        static int  s_onlyMissing = 0; // 0 = all, 1 = missing only (off by default)
         static int  s_onlyNearby  = 0;
         static int  s_sortMode    = 0; // 0 = name, 1 = nearby first, 2 = tier desc
 
@@ -6430,13 +6430,174 @@ namespace ml::gui
                     if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* sdl = ImGui::GetWindowDrawList();
-                        const float rowH = 92.0f * g_scale;
                         int scrollTargetIndex = -1;
                         if (s_ccScrollToSet)
                         {
                             for (int i = 0; i < static_cast<int>(srows.size()); ++i)
                                 if (srows[i].set->setKey == s_ccSelSetKey) { scrollTargetIndex = i; break; }
                         }
+                        if (opt.listStyle == 0)
+                        {
+                            const float gap = 14.0f * g_scale;
+                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
+                            const float preferredTileW = 204.0f * g_scale;
+                            const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
+                            const float tileW = std::max(140.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
+                            const float topH = 30.0f * g_scale;
+                            const float footerH = 44.0f * g_scale;
+                            const float pGap = 6.0f * g_scale;
+                            const float ps = std::min(46.0f * g_scale, (tileW - 22.0f * g_scale - pGap * 2.0f) / 3.0f);
+                            const float gridW = 3.0f * ps + 2.0f * pGap;
+                            const float gridH = 2.0f * ps + pGap;
+                            const float tileH = topH + 6.0f * g_scale + gridH + 10.0f * g_scale + footerH;
+                            const int totalRows = (static_cast<int>(srows.size()) + cols - 1) / cols;
+                            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
+                            ImGuiListClipper clipper;
+                            clipper.Begin(totalRows, tileH + gap);
+                            if (scrollTargetIndex >= 0)
+                                clipper.IncludeItemByIndex(scrollTargetIndex / cols);
+                            while (clipper.Step())
+                            {
+                                for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                                {
+                                    for (int col = 0; col < cols; ++col)
+                                    {
+                                        const int si = r * cols + col;
+                                        if (si >= static_cast<int>(srows.size())) break;
+                                        const auto& sr = srows[si];
+                                        const bool sSel = (s_ccSelSetKey == sr.set->setKey);
+                                        const bool sDone = (sr.ownedCnt >= sr.totalCnt);
+                                        if (col > 0) ImGui::SameLine(0.0f, gap);
+                                        ImGui::PushID(static_cast<int>(90000 + si));
+                                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                        const ImVec2 p1(p0.x + tileW, p0.y + tileH);
+                                        if (ImGui::InvisibleButton("##setcard", ImVec2(tileW, tileH)))
+                                        {
+                                            s_ccSelSetKey = sr.set->setKey;
+                                            s_ccSetFocusItemKey = 0;
+                                            s_ccSelKey = 0;
+                                            s_ccDetailScroll = true;
+                                        }
+                                        if (s_ccScrollToSet && scrollTargetIndex == si)
+                                        {
+                                            ImGui::SetScrollHereY(0.5f);
+                                            s_ccScrollToSet = false;
+                                        }
+                                        const bool hov = ImGui::IsItemHovered();
+                                        sdl->AddRectFilled(p0, p1, TierCardBackground(sr.maxTier), 5.0f * g_scale);
+                                        if (sSel || hov)
+                                            sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sSel ? 18 : 8), 5.0f * g_scale);
+                                        sdl->AddRect(p0, p1, sSel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                                  : (sDone ? IM_COL32(74, 198, 125, 200)
+                                                                           : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 145))),
+                                                     5.0f * g_scale, 0, sSel || hov ? 1.8f : 1.0f);
+                                        if (!sSel)
+                                            ml::ui::Widgets::DrawRarityAccentBar(sdl, p0, p1, sr.maxTier, g_scale);
+
+                                        if (sr.maxTier > 0)
+                                        {
+                                            char topBadge[16];
+                                            snprintf(topBadge, sizeof topBadge, "T%d", sr.maxTier);
+                                            const ImVec2 tbs = ImGui::CalcTextSize(topBadge);
+                                            const ImVec2 tb0(p0.x + 8.0f * g_scale, p0.y + 7.0f * g_scale);
+                                            const ImVec2 tb1(tb0.x + tbs.x + 10.0f * g_scale, tb0.y + tbs.y + 4.0f * g_scale);
+                                            sdl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
+                                            sdl->AddRect(tb0, tb1, TierTintAlpha(sr.maxTier, 175), 5.0f, 0, 1.0f);
+                                            sdl->AddText(ImVec2(tb0.x + 5.0f * g_scale, tb0.y + 2.0f * g_scale), TierColor(sr.maxTier), topBadge);
+                                        }
+                                        {
+                                            char progTxt[32];
+                                            snprintf(progTxt, sizeof progTxt, "%d/%d \xC2\xB7 %.0f%%", sr.ownedCnt, sr.totalCnt, sr.pct * 100.0f);
+                                            const ImVec2 pts = ImGui::CalcTextSize(progTxt);
+                                            const ImVec2 pb1(p1.x - 8.0f * g_scale, p0.y + 7.0f * g_scale + pts.y + 4.0f * g_scale);
+                                            const ImVec2 pb0(pb1.x - pts.x - 10.0f * g_scale, p0.y + 7.0f * g_scale);
+                                            sdl->AddRectFilled(pb0, pb1, IM_COL32(12, 10, 9, 215), 5.0f);
+                                            sdl->AddRect(pb0, pb1, sDone ? IM_COL32(74, 198, 125, 200) : IM_COL32(134, 118, 91, 145), 5.0f, 0, 1.0f);
+                                            sdl->AddText(ImVec2(pb0.x + 5.0f * g_scale, pb0.y + 2.0f * g_scale),
+                                                         ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kGoldDim), progTxt);
+                                        }
+
+                                        const ImVec2 mouse = ImGui::GetIO().MousePos;
+                                        const bool clickedSet = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+                                        const float gx0 = p0.x + (tileW - gridW) * 0.5f;
+                                        const float gy0 = p0.y + topH + 6.0f * g_scale;
+                                        bool anyPieceHov = false;
+                                        for (size_t pi = 0; pi < sr.set->itemKeys.size() && pi < 6; ++pi)
+                                        {
+                                            const uint32_t pk = sr.set->itemKeys[pi];
+                                            const Item* pit = ItemDb::Find(pk);
+                                            const bool pOwned = Checklist::IsOwned(pk);
+                                            const bool pSpoil = (opt.noSpoilers && !pOwned);
+                                            const size_t pc = pi % 3;
+                                            const size_t pr = pi / 3;
+                                            const ImVec2 tp0(gx0 + pc * (ps + pGap), gy0 + pr * (ps + pGap));
+                                            const ImVec2 tp1(tp0.x + ps, tp0.y + ps);
+                                            const bool pHov = (mouse.x >= tp0.x && mouse.x <= tp1.x && mouse.y >= tp0.y && mouse.y <= tp1.y);
+                                            sdl->AddRectFilled(tp0, tp1, IM_COL32(14, 12, 11, 240), 5.0f);
+                                            DrawKeyVisual(sdl, ImVec2(tp0.x + 2, tp0.y + 2), ImVec2(tp1.x - 2, tp1.y - 2), pk,
+                                                          ChecklistCat::Gear, pOwned ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(pit ? pit->tier : 0),
+                                                          pit, true, pOwned, 4.0f, 1.0f, pSpoil);
+                                            sdl->AddRect(tp0, tp1, pHov ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                                        : (pOwned ? IM_COL32(72, 200, 115, 220) : IM_COL32(62, 52, 40, 155)),
+                                                         5.0f, 0, pHov ? 1.8f : 1.1f);
+                                            DrawCheckBadge(sdl, ImVec2(tp1.x - 6.0f * g_scale, tp0.y + 6.0f * g_scale), 5.5f * g_scale, pOwned, false);
+                                            if (pHov && pit)
+                                            {
+                                                anyPieceHov = true;
+                                                if (clickedSet) { s_ccSelKey = pk; s_ccSelSetKey.clear(); s_ccDetailScroll = true; }
+                                                if (ImGui::BeginItemTooltip())
+                                                {
+                                                    ImGui::TextColored(pOwned ? kGood : kGold, "%s", pSpoil ? "???" : ItemDisplayName(pit));
+                                                    ImGui::EndTooltip();
+                                                }
+                                            }
+                                        }
+
+                                        const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
+                                        sdl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
+                                                                     IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
+                                        const float barW = std::max(0.0f, (f1.x - f0.x) * std::clamp(sr.pct, 0.0f, 1.0f));
+                                        sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale), IM_COL32(55, 45, 34, 150));
+                                        if (barW > 0.0f)
+                                            sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f0.x + barW, f0.y + 2.0f * g_scale),
+                                                               sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
+
+                                        ImFont* sf = ImGui::GetFont();
+                                        const float sfSz = ImGui::GetFontSize() * 0.90f;
+                                        const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
+                                        const ImVec2 wrappedSz = sf->CalcTextSizeA(sfSz, wrapW, wrapW, sr.set->namePtBr.c_str());
+                                        const float txtY = f0.y + 2.0f * g_scale + std::max(3.0f * g_scale, ((f1.y - f0.y - 2.0f * g_scale) - wrappedSz.y) * 0.5f);
+                                        const float txtX = (wrappedSz.y <= sfSz * 1.35f)
+                                            ? (f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
+                                            : (f0.x + 6.0f * g_scale);
+                                        sdl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y + 2.0f), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
+                                        sdl->AddText(sf, sfSz, ImVec2(txtX, txtY),
+                                                     ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText),
+                                                     sr.set->namePtBr.c_str(), nullptr, wrapW);
+                                        sdl->PopClipRect();
+
+                                        if (hov && !anyPieceHov)
+                                        {
+                                            ImGui::BeginTooltip();
+                                            ImGui::TextColored(sDone ? kGood : kGold, "%s (%d/%d)", sr.set->namePtBr.c_str(), sr.ownedCnt, sr.totalCnt);
+                                            if (!sr.set->effectPtBr.empty())
+                                            {
+                                                const std::string eff = CleanGameKeyHints(sr.set->effectPtBr);
+                                                ImGui::PushTextWrapPos(320.0f * g_scale);
+                                                ImGui::TextDisabled("%s", eff.c_str());
+                                                ImGui::PopTextWrapPos();
+                                            }
+                                            ImGui::EndTooltip();
+                                        }
+                                        ImGui::PopID();
+                                    }
+                                }
+                            }
+                            ImGui::PopStyleVar();
+                        }
+                        else
+                        {
+                        const float rowH = 92.0f * g_scale;
                         ImGuiListClipper clipper;
                         clipper.Begin(static_cast<int>(srows.size()));
                         if (scrollTargetIndex >= 0)
@@ -6541,6 +6702,7 @@ namespace ml::gui
                             sdl->AddText(ImVec2(rc.x - 36 * g_scale - cs.x, rc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kGoldDim), cntTxt);
                             ImGui::PopID();
                             ImGui::Dummy(ImVec2(0, 6 * g_scale));
+                        }
                         }
                         }
                     }
