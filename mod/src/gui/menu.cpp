@@ -4750,44 +4750,44 @@ namespace ml::gui
                         snprintf(countText, sizeof countText, "%d/%d", owned, total);
                         snprintf(uid, sizeof uid, "sub-%d", sub);
                         sideSubRow(uid, TR(Checklist::SubCategoryName(cat, sub)), countText, s_ccSub == sub, sub);
-                    }
-                    if (cat == ChecklistCat::MountsPets && s_ccSub == 1)
-                    {
-                        const auto& pets = Checklist::Pets();
-                        int typeCounts[5] = { static_cast<int>(pets.size()), 0, 0, 0, 0 };
-                        for (const auto& pet : pets)
+                        if (cat == ChecklistCat::MountsPets && sub == 1 && s_ccSub == 1)
                         {
-                            if (pet.category == "dog") ++typeCounts[1];
-                            else if (pet.category == "cat") ++typeCounts[2];
-                            else if (pet.category == "bird") ++typeCounts[3];
-                            else ++typeCounts[4];
-                        }
-                        static const char* typeLabels[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
-                        for (int type = 1; type < 5; ++type)
-                        {
-                            char countText[24], uid[20];
-                            snprintf(countText, sizeof countText, "%d", typeCounts[type]);
-                            snprintf(uid, sizeof uid, "pet-type-%d", type);
-                            const int petFilter = type;
-                            ImGui::PushID(uid);
-                            const float rowH = 27.0f * g_scale;
-                            ImGui::Indent(12.0f * g_scale);
-                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
-                            const float rowW = ImGui::GetContentRegionAvail().x;
-                            const ImVec2 p1(p0.x + rowW, p0.y + rowH);
-                            const bool clicked = ImGui::InvisibleButton("##side_pet_type", ImVec2(rowW, rowH));
-                            const bool hovered = ImGui::IsItemHovered();
-                            if (s_ccPetFilter == petFilter || hovered)
-                                dl->AddRectFilled(p0, p1, s_ccPetFilter == petFilter ? IM_COL32(118, 16, 20, 105) : IM_COL32(230, 209, 171, 16), 4.0f * g_scale);
-                            dl->AddText(ImVec2(p0.x + 10.0f * g_scale, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f),
-                                        s_ccPetFilter == petFilter || hovered ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kTextDim),
-                                        TR(typeLabels[type]));
-                            const ImVec2 cntSz = ImGui::CalcTextSize(countText);
-                            dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
-                                        ImGui::ColorConvertFloat4ToU32(kMuted), countText);
-                            ImGui::Unindent(12.0f * g_scale);
-                            ImGui::PopID();
-                            if (clicked) s_ccPetFilter = petFilter;
+                            const auto& pets = Checklist::Pets();
+                            int typeCounts[5] = { static_cast<int>(pets.size()), 0, 0, 0, 0 };
+                            for (const auto& pet : pets)
+                            {
+                                if (pet.category == "dog") ++typeCounts[1];
+                                else if (pet.category == "cat") ++typeCounts[2];
+                                else if (pet.category == "bird") ++typeCounts[3];
+                                else ++typeCounts[4];
+                            }
+                            static const char* typeLabels[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
+                            for (int type = 1; type < 5; ++type)
+                            {
+                                char petCountText[24], petUid[20];
+                                snprintf(petCountText, sizeof petCountText, "%d", typeCounts[type]);
+                                snprintf(petUid, sizeof petUid, "pet-type-%d", type);
+                                const int petFilter = type;
+                                ImGui::PushID(petUid);
+                                const float rowH = 27.0f * g_scale;
+                                ImGui::Indent(12.0f * g_scale);
+                                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                const float rowW = ImGui::GetContentRegionAvail().x;
+                                const ImVec2 p1(p0.x + rowW, p0.y + rowH);
+                                const bool clicked = ImGui::InvisibleButton("##side_pet_type", ImVec2(rowW, rowH));
+                                const bool hovered = ImGui::IsItemHovered();
+                                if (s_ccPetFilter == petFilter || hovered)
+                                    dl->AddRectFilled(p0, p1, s_ccPetFilter == petFilter ? IM_COL32(118, 16, 20, 105) : IM_COL32(230, 209, 171, 16), 4.0f * g_scale);
+                                dl->AddText(ImVec2(p0.x + 10.0f * g_scale, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f),
+                                            s_ccPetFilter == petFilter || hovered ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kTextDim),
+                                            TR(typeLabels[type]));
+                                const ImVec2 cntSz = ImGui::CalcTextSize(petCountText);
+                                dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
+                                            ImGui::ColorConvertFloat4ToU32(kMuted), petCountText);
+                                ImGui::Unindent(12.0f * g_scale);
+                                ImGui::PopID();
+                                if (clicked) s_ccPetFilter = petFilter;
+                            }
                         }
                     }
                     ImGui::Unindent(31.0f * g_scale);
