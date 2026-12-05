@@ -56,6 +56,7 @@ add_library(MasterLooter SHARED
     src/core/settings.cpp
     src/core/itemdb.cpp
     src/core/checklist.cpp
+    src/core/recipes.cpp
     src/core/mappins.cpp
     src/core/rules.cpp
     src/core/creaturedb.cpp
@@ -158,6 +159,7 @@ add_executable(ml_tests EXCLUDE_FROM_ALL
     src/core/settings.cpp
     src/core/itemdb.cpp
     src/core/checklist.cpp
+    src/core/recipes.cpp
     src/core/mappins.cpp
     src/core/creaturedb.cpp
     src/core/rules.cpp

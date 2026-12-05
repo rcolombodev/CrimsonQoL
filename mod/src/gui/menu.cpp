@@ -1,4 +1,4 @@
-#include "menu.h"
+﻿#include "menu.h"
 
 #include <Windows.h>
 #include <shellapi.h>
@@ -22,7 +22,10 @@
 #include "../core/itemdb.h"
 #include "../core/log.h"
 #include "../core/mappins.h"
+#include "../core/farmstats.h"
 #include "../core/paths.h"
+#include "../core/recipes.h"
+#include "../core/settracker.h"
 #include "../core/rules.h"
 #include "../core/settings.h"
 #include "../core/state.h"
@@ -2822,7 +2825,7 @@ namespace ml::gui
     }
 
     // Unified CrimsonQoL UI state
-    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView };
+    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit, SetTracker };
     static CcNavMode   s_ccNav = CcNavMode::Overview;
     static int         s_ccCat = 0;        // 0..9
     static int         s_ccSub = -1;       // -1 = all in category, -2 = Gear Sets view
@@ -3454,115 +3457,9 @@ namespace ml::gui
         return TR(raw);
     }
 
-    static uint32_t FindItemKeyByName(const std::string& rawName)
-    {
-        static std::unordered_map<std::string, uint32_t> s_nameToKey;
-        static size_t s_builtCnt = 0;
-        const auto& catList = Checklist::Catalog();
-        if (s_builtCnt != catList.size() && !catList.empty())
-        {
-            s_builtCnt = catList.size();
-            s_nameToKey.clear();
-            s_nameToKey.reserve(catList.size() * 2);
-            for (const CachedItemMeta& m : catList)
-            {
-                if (!m.item) continue;
-                const uint32_t k = m.item->key;
-                const std::string& pt = Checklist::PtBrName(k);
-                if (!pt.empty()) s_nameToKey.emplace(Lower(pt), k);
-                if (!m.loName.empty()) s_nameToKey.emplace(m.loName, k);
-            }
-        }
-        std::string lo = Lower(rawName);
-        while (!lo.empty() && lo.front() == ' ') lo.erase(lo.begin());
-        while (!lo.empty() && lo.back() == ' ') lo.pop_back();
-        const auto it = s_nameToKey.find(lo);
-        return (it != s_nameToKey.end()) ? it->second : 0;
-    }
+    static uint32_t FindItemKeyByName(const std::string& rawName) { return Recipes::FindItemKeyByName(rawName); }
 
-    struct GenericIngEntry
-    {
-        const char* en;
-        const char* pt;
-        const char* tags;
-    };
-
-    static const GenericIngEntry* FindGenericIngredient(const std::string& raw)
-    {
-        static const GenericIngEntry kGenericIngs[] = {
-            { "Vegetable",            "Vegetais",                    "vegetable" },
-            { "Meat",                 "Carne",                       "meat" },
-            { "Grain",                "Gr\xC3\xA3o",                 "grain" },
-            { "Fruit",                "Fruta",                       "fruit" },
-            { "Fish",                 "Peixe",                       "fish legendary-fish" },
-            { "Seafood",              "Frutos do Mar",               "seafood clam shellfish" },
-            { "Medicinal Herb",       "Erva Medicinal",              "herb" },
-            { "Abyss Gear",           "Equipamento do Abismo",       "abyss-gear" },
-            { "Catalyst",             "Catalisador",                 "catalyst" },
-            { "Clam",                 "Marisco",                     "clam" },
-            { "Defense Reagent",      "Reagente de Defesa",          "reagent" },
-            { "Attack Reagent",       "Reagente de Ataque",          "reagent" },
-            { "Health Reagent",       "Reagente de Vida",            "reagent" },
-            { "Spirit Reagent",       "Reagente de Esp\xC3\xADrito", "reagent" },
-            { "Stamina Reagent",      "Reagente de Vigor",           "reagent" },
-            { "Alchemy Material",     "Material de Alquimia",        "alchemy-material reagent" },
-            { "Flower Pot",           "Vaso de Flores",              "flower-pot" },
-            { "Kuku Pot Sealed Item", "Item Selado da Panela Kuku",  "kuku-pot-item" },
-            { "Mushroom",             "Cogumelo",                    "mushroom" },
-            { "Marine Plants",        "Plantas Marinhas",            "seaweed algae" },
-            { "Jewel",                "Joia",                        "jewel" },
-            { "Pack",                 "Pacote",                      "backpack packaged" },
-        };
-        for (const auto& e : kGenericIngs)
-            if (_stricmp(raw.c_str(), e.en) == 0) return &e;
-        return nullptr;
-    }
-
-    static std::string TranslateRecipeDisplay(std::string text)
-    {
-        auto replaceAll = [&](const char* from, const char* to) {
-            const size_t fl = strlen(from);
-            const size_t tl = strlen(to);
-            size_t p = 0;
-            while ((p = text.find(from, p)) != std::string::npos)
-            {
-                text.replace(p, fl, to);
-                p += tl;
-            }
-        };
-        replaceAll("Caldeirao de Alquimia", "Caldeir\xC3\xA3o de Alquimia");
-        replaceAll("Mesa de Operacoes", "Mesa de Opera\xC3\xA7\xC3\xB5""es");
-        replaceAll("Conhecida desde o inicio", "Conhecida desde o in\xC3\xAD""cio");
-        replaceAll("Known from start", "Conhecida desde o in\xC3\xAD""cio");
-        // Replace longest generic names first so substrings don't collide
-        static const std::pair<const char*, const char*> kDisp[] = {
-            { "Kuku Pot Sealed Item x", "Item Selado da Panela Kuku x" },
-            { "Alchemy Material x",     "Material de Alquimia x" },
-            { "Defense Reagent x",      "Reagente de Defesa x" },
-            { "Stamina Reagent x",      "Reagente de Vigor x" },
-            { "Attack Reagent x",       "Reagente de Ataque x" },
-            { "Health Reagent x",       "Reagente de Vida x" },
-            { "Spirit Reagent x",       "Reagente de Esp\xC3\xADrito x" },
-            { "Medicinal Herb x",       "Erva Medicinal x" },
-            { "Marine Plants x",        "Plantas Marinhas x" },
-            { "Abyss Gear x",           "Equipamento do Abismo x" },
-            { "Flower Pot x",           "Vaso de Flores x" },
-            { "Vegetable x",            "Vegetais x" },
-            { "Catalyst x",             "Catalisador x" },
-            { "Mushroom x",             "Cogumelo x" },
-            { "Seafood x",              "Frutos do Mar x" },
-            { "Grain x",                "Gr\xC3\xA3o x" },
-            { "Fruit x",                "Fruta x" },
-            { "Jewel x",                "Joia x" },
-            { "Meat x",                 "Carne x" },
-            { "Fish x",                 "Peixe x" },
-            { "Clam x",                 "Marisco x" },
-            { "Pack x",                 "Pacote x" },
-        };
-        for (const auto& kv : kDisp)
-            replaceAll(kv.first, kv.second);
-        return text;
-    }
+    static std::string TranslateRecipeDisplay(std::string text) { return Recipes::TranslateDisplay(std::move(text)); }
 
     // Dataset strings can contain localization tokens from the game UI. They
     // are useful in raw files, but aren't meaningful to a player in a tooltip.
@@ -3608,13 +3505,7 @@ namespace ml::gui
         return text;
     }
 
-    struct RecipeIngredient
-    {
-        uint32_t    key = 0;
-        std::string name;
-        std::string tagSpec; // non-empty when matching generic category tags (Meat, Vegetable, etc.)
-        int         need = 1;
-    };
+    using RecipeIngredient = Recipes::Ingredient;
 
     static long long OwnedIngredientCount(uint32_t key, const std::string& tagSpec,
                                             long long* outBagOnly = nullptr,
@@ -3633,100 +3524,8 @@ namespace ml::gui
         return 0;
     }
 
-    struct ParsedRecipe
-    {
-        std::string station;
-        std::string note; // optional "[Missao: ...]" suffix
-        std::vector<RecipeIngredient> ings;
-    };
-
-    static std::vector<ParsedRecipe> ParseRecipesString(const std::string& fullRec)
-    {
-        std::vector<ParsedRecipe> out;
-        size_t pos = 0;
-        while (pos < fullRec.size())
-        {
-            size_t semi = fullRec.find(" ; ", pos);
-            if (semi == std::string::npos) semi = fullRec.size();
-            std::string part = fullRec.substr(pos, semi - pos);
-            pos = (semi < fullRec.size()) ? (semi + 3) : semi;
-            while (!part.empty() && part.front() == ' ') part.erase(part.begin());
-            if (part.empty()) continue;
-
-            ParsedRecipe pr;
-            const size_t openP = part.find(" (");
-            size_t closeP = std::string::npos;
-            if (openP != std::string::npos)
-            {
-                int depth = 1;
-                for (size_t k = openP + 2; k < part.size(); ++k)
-                {
-                    if (part[k] == '(') ++depth;
-                    else if (part[k] == ')' && --depth == 0) { closeP = k; break; }
-                }
-            }
-            if (openP != std::string::npos && closeP != std::string::npos)
-            {
-                pr.station = TranslateRecipeDisplay(part.substr(0, openP));
-                if (closeP + 1 < part.size())
-                {
-                    pr.note = part.substr(closeP + 1);
-                    while (!pr.note.empty() && pr.note.front() == ' ') pr.note.erase(pr.note.begin());
-                    pr.note = TranslateRecipeDisplay(pr.note);
-                }
-                const std::string ingBody = part.substr(openP + 2, closeP - (openP + 2));
-                size_t ip = 0;
-                while (ip < ingBody.size())
-                {
-                    size_t comma = ingBody.find(", ", ip);
-                    if (comma == std::string::npos) comma = ingBody.size();
-                    std::string seg = ingBody.substr(ip, comma - ip);
-                    ip = (comma < ingBody.size()) ? (comma + 2) : comma;
-                    while (!seg.empty() && seg.front() == ' ') seg.erase(seg.begin());
-                    while (!seg.empty() && seg.back() == ' ') seg.pop_back();
-                    if (seg.empty()) continue;
-
-                    RecipeIngredient ri;
-                    const size_t xPos = seg.rfind(" x");
-                    if (xPos != std::string::npos)
-                    {
-                        bool allDigits = (xPos + 2 < seg.size());
-                        for (size_t k = xPos + 2; k < seg.size(); ++k)
-                            if (seg[k] < '0' || seg[k] > '9') { allDigits = false; break; }
-                        if (allDigits)
-                        {
-                            ri.need = std::max(1, std::atoi(seg.c_str() + xPos + 2));
-                            ri.name = seg.substr(0, xPos);
-                        }
-                        else ri.name = seg;
-                    }
-                    else ri.name = seg;
-                    ri.key = FindItemKeyByName(ri.name);
-                    if (!ri.key)
-                    {
-                        if (const GenericIngEntry* gi = FindGenericIngredient(ri.name))
-                        {
-                            ri.name = gi->pt;
-                            ri.tagSpec = gi->tags;
-                        }
-                    }
-                    else if (const Item* rItem = ItemDb::Find(ri.key))
-                    {
-                        const std::string& pt = Checklist::PtBrName(ri.key);
-                        if (!pt.empty()) ri.name = pt;
-                        else if (!rItem->name.empty()) ri.name = rItem->name;
-                    }
-                    pr.ings.push_back(std::move(ri));
-                }
-            }
-            else
-            {
-                pr.station = TranslateRecipeDisplay(part);
-            }
-            out.push_back(std::move(pr));
-        }
-        return out;
-    }
+    using ParsedRecipe = Recipes::Parsed;
+    static std::vector<ParsedRecipe> ParseRecipesString(const std::string& fullRec) { return Recipes::Parse(fullRec); }
 
     static bool CanCraftAnyRecipe(const std::string& recipesStr)
     {
@@ -3799,43 +3598,7 @@ namespace ml::gui
         return pressed;
     }
 
-    static std::string ExtractEquipmentCraftRecipe(uint32_t key)
-    {
-        const std::string& rawSrc = Checklist::SourcesOf(key);
-        if (rawSrc.empty()) return {};
-        std::string out;
-        size_t pos = 0;
-        while (pos < rawSrc.size())
-        {
-            size_t bar = rawSrc.find('|', pos);
-            if (bar == std::string::npos) bar = rawSrc.size();
-            const size_t segLen = bar - pos;
-            size_t pfxLen = 0;
-            if (segLen > 10 && rawSrc.compare(pos, 10, "Fabricar: ") == 0) pfxLen = 10;
-            else if (segLen > 7 && rawSrc.compare(pos, 7, "Craft: ") == 0) pfxLen = 7;
-            if (pfxLen > 0)
-            {
-                const std::string seg = rawSrc.substr(pos + pfxLen, segLen - pfxLen);
-                size_t sp = 0;
-                while (sp < seg.size())
-                {
-                    size_t semi = seg.find(" ; ", sp);
-                    if (semi == std::string::npos) semi = seg.size();
-                    std::string part = seg.substr(sp, semi - sp);
-                    while (!part.empty() && part.front() == ' ') part.erase(part.begin());
-                    while (!part.empty() && part.back() == ' ') part.pop_back();
-                    if (!part.empty() && part.compare(0, 20, "Mesa de Encantamento") != 0)
-                    {
-                        if (!out.empty()) out += " ; ";
-                        out += part;
-                    }
-                    sp = (semi < seg.size()) ? (semi + 3) : semi;
-                }
-            }
-            pos = (bar < rawSrc.size()) ? (bar + 1) : bar;
-        }
-        return out;
-    }
+    static std::string ExtractEquipmentCraftRecipe(uint32_t key) { return Recipes::ExtractCraftRecipe(key); }
 
     struct GearCraftEntry
     {
@@ -4095,6 +3858,14 @@ namespace ml::gui
         if (outBestProfit) *outBestProfit = 0;
         if (outMaxBatch) *outMaxBatch = 0;
         if (recipesStr.empty()) return false;
+        // Memoized scan (recomputed only when Checklist::Version() changes), never per frame.
+        if (outItem)
+            if (const Recipes::ProfitRow* pr = Recipes::ProfitFor(outItem->key))
+            {
+                if (outBestProfit) *outBestProfit = pr->profitPerUnit;
+                if (outMaxBatch) *outMaxBatch = pr->craftableCount;
+                return true;
+            }
         const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
         long long bestProfit = LLONG_MIN;
         int bestBatch = 0;
@@ -4460,7 +4231,7 @@ namespace ml::gui
         const int catCount = static_cast<int>(ChecklistCat::Count);
         // Flat index: 0=Overview, 1=MyCollection, 2..(2+catCount-1)=Category(ci),
         // then History, BagStorage, Bestiary, Wishlist, MapView, SettingsView.
-        const int totalSlots = 2 + catCount + 6;
+        const int totalSlots = 2 + catCount + 8;
         int cur = 0;
         switch (s_ccNav)
         {
@@ -4473,6 +4244,8 @@ namespace ml::gui
         case CcNavMode::Wishlist:     cur = 2 + catCount + 3; break;
         case CcNavMode::MapView:      cur = 2 + catCount + 4; break;
         case CcNavMode::SettingsView: cur = 2 + catCount + 5; break;
+        case CcNavMode::CraftProfit:  cur = 2 + catCount + 6; break;
+        case CcNavMode::SetTracker:   cur = 2 + catCount + 7; break;
         }
         cur = (cur + delta % totalSlots + totalSlots) % totalSlots;
         if (cur == 0) { s_ccNav = CcNavMode::Overview; }
@@ -4483,10 +4256,465 @@ namespace ml::gui
             const int tail = cur - (2 + catCount);
             static constexpr CcNavMode kTail[] = {
                 CcNavMode::History, CcNavMode::BagStorage, CcNavMode::Bestiary,
-                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::SettingsView
+                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::SettingsView,
+                CcNavMode::CraftProfit, CcNavMode::SetTracker
             };
             s_ccNav = kTail[tail];
         }
+    }
+
+    // ---- Sprint 1B views --------------------------------------------------------------------------
+
+    static std::string FoldLower(const std::string& s) { return Lower(s); }
+
+    static void SelectItemForDetails(uint32_t key)
+    {
+        s_ccSelKey = key;
+        s_ccSelSetKey.clear();
+        s_ccDetailScroll = true;
+    }
+
+    // Craft Lucrativo: every craftable product ordered by profit. The numbers come from
+    // Recipes::ProfitScan(), which is memoized on Checklist::Version(): nothing here recomputes per frame.
+    static void DrawCraftProfitView()
+    {
+        Section(TR("Craft Lucrativo"));
+        ImGui::TextColored(kTextDim, "%s", TR("List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price."));
+
+        if (!State::Get().dataReady.load(std::memory_order_acquire))
+        {
+            ImGui::TextDisabled("%s", TR("Loading item data..."));
+            return;
+        }
+        Recipes::BuildIndex();
+
+        static char s_cpQuery[64] = "";
+        static bool s_cpReadyOnly = false;
+        static bool s_cpByTotal   = false;
+        ml::ui::Widgets::SearchInput("##cp_search", TR("Search craftable item..."), s_cpQuery, sizeof s_cpQuery,
+                                     ImGui::GetContentRegionAvail().x, g_scale, false);
+        if (AuditFilterChip(TR("Ready to craft"), s_cpReadyOnly, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+            s_cpReadyOnly = !s_cpReadyOnly;
+        ImGui::SameLine();
+        if (AuditFilterChip(TR("Sort by total profit"), s_cpByTotal, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+            s_cpByTotal = !s_cpByTotal;
+        ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+
+        const auto& scan = Recipes::ProfitScan();
+        static std::vector<const Recipes::ProfitRow*> s_cpRows;
+        static uint64_t    s_cpGen = UINT64_MAX;
+        static std::string s_cpLastQ;
+        static bool        s_cpLastReady = false, s_cpLastTotal = false;
+        const std::string q = Lower(s_cpQuery);
+        if (s_cpGen != Recipes::ScanGeneration() || q != s_cpLastQ || s_cpLastReady != s_cpReadyOnly || s_cpLastTotal != s_cpByTotal)
+        {
+            s_cpGen = Recipes::ScanGeneration();
+            s_cpLastQ = q;
+            s_cpLastReady = s_cpReadyOnly;
+            s_cpLastTotal = s_cpByTotal;
+            s_cpRows.clear();
+            for (const Recipes::ProfitRow& r : scan)
+            {
+                if (r.profitPerUnit <= 0) break; // scan is sorted by profit/unit: nothing lucrative remains
+                if (s_cpReadyOnly && r.craftableCount <= 0) continue;
+                if (!q.empty())
+                {
+                    const Item* it = ItemDb::Find(r.key);
+                    if (!it || (!Contains(ItemDisplayName(it), q) && !Contains(it->name, q) && !Contains(it->stringKey, q))) continue;
+                }
+                s_cpRows.push_back(&r);
+            }
+            if (s_cpByTotal)
+                std::stable_sort(s_cpRows.begin(), s_cpRows.end(), [](const Recipes::ProfitRow* a, const Recipes::ProfitRow* b) {
+                    return a->profitTotal > b->profitTotal;
+                });
+        }
+
+        ImGui::TextDisabled("%s: %d", TR("Profitable crafts"), static_cast<int>(s_cpRows.size()));
+        if (s_cpRows.empty())
+        {
+            ImGui::TextDisabled("%s", TR("Nothing profitable matches the current filters."));
+            return;
+        }
+        if (ImGui::BeginChild("##cp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const float rowH = 38.0f * g_scale;
+            const float gap  = 4.0f * g_scale;
+            ImGuiListClipper clipper;
+            clipper.Begin(static_cast<int>(s_cpRows.size()), rowH + gap);
+            while (clipper.Step())
+            {
+                for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
+                {
+                    const Recipes::ProfitRow& r = *s_cpRows[i];
+                    const Item* it = ItemDb::Find(r.key);
+                    if (!it) continue;
+                    ImGui::PushID(static_cast<int>(r.key));
+                    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                    const float w = ImGui::GetContentRegionAvail().x;
+                    const ImVec2 p1(p0.x + w, p0.y + rowH);
+                    if (ImGui::InvisibleButton("##cprow", ImVec2(w, rowH)))
+                        SelectItemForDetails(r.key);
+                    const bool hov = ImGui::IsItemHovered();
+                    const bool sel = (s_ccSelKey == r.key);
+                    dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kElevatedBg), 5.0f * g_scale);
+                    if (hov || sel)
+                        dl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sel ? 20 : 10), 5.0f * g_scale);
+                    dl->AddRect(p0, p1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline),
+                                5.0f * g_scale, 0, sel ? 1.6f : 1.0f);
+                    DrawKeyVisual(dl, ImVec2(p0.x + 4.0f * g_scale, p0.y + 4.0f * g_scale),
+                                  ImVec2(p0.x + rowH - 4.0f * g_scale, p1.y - 4.0f * g_scale), r.key,
+                                  ChecklistCat::Gear, TierColor(it->tier), it, false, true, 4.0f, 1.0f, false);
+
+                    char right[160], profit[64], total[64];
+                    FormatReadableCopper(r.profitPerUnit, profit, sizeof profit, true, false);
+                    if (r.craftableCount > 0)
+                    {
+                        FormatReadableCopper(r.profitTotal, total, sizeof total, true, false);
+                        snprintf(right, sizeof right, "x%d  \xC2\xB7  %s / %s  \xC2\xB7  %s", r.craftableCount, profit, TR("unit"), total);
+                    }
+                    else
+                        snprintf(right, sizeof right, "%s / %s", profit, TR("unit"));
+                    const ImVec2 rs = ImGui::CalcTextSize(right);
+                    const float tx = p0.x + rowH + 4.0f * g_scale;
+                    const float rx = std::max(tx + 40.0f * g_scale, p1.x - rs.x - 10.0f * g_scale);
+                    dl->PushClipRect(ImVec2(tx, p0.y), ImVec2(rx - 6.0f * g_scale, p1.y), true);
+                    dl->AddText(ImVec2(tx, p0.y + 4.0f * g_scale), TierColor(it->tier), ItemDisplayName(it));
+                    char sub[96];
+                    snprintf(sub, sizeof sub, "%s%s", r.partialCost ? "~ " : "", TR("List price"));
+                    dl->AddText(ImVec2(tx, p0.y + rowH * 0.5f + 1.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sub);
+                    dl->PopClipRect();
+                    dl->AddText(ImVec2(rx, p0.y + (rowH - rs.y) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(r.craftableCount > 0 ? kGood : kGold), right);
+                    if (hov && ImGui::BeginTooltip())
+                    {
+                        char a[64], b[64];
+                        FormatReadableCopper(r.productValue, a, sizeof a, false, false);
+                        FormatReadableCopper(r.costPerUnit, b, sizeof b, false, false);
+                        ImGui::TextColored(kGold, "%s", ItemDisplayName(it));
+                        ImGui::TextDisabled("%s: %s", TR("List price"), a);
+                        ImGui::TextDisabled("%s: %s%s", TR("Materials"), b, r.partialCost ? " (+?)" : "");
+                        ImGui::EndTooltip();
+                    }
+                    ImGui::PopID();
+                }
+            }
+        }
+        ImGui::EndChild();
+    }
+
+    // Set Tracker: one neutral card per armor set with progress, per-piece chips and quick map pins.
+    struct SetTrackerPiece { uint32_t key; bool owned; bool hasCoord; float x, y, z; };
+    struct SetTrackerRow
+    {
+        const Checklist::ItemSetEntry* set = nullptr;
+        SetTracker::Progress           progress;
+        std::string                    effect; // cleaned, single line
+        std::vector<SetTrackerPiece>   pieces;
+    };
+
+    static void DrawSetTrackerView()
+    {
+        Section(TR("Set Tracker"));
+        if (!State::Get().dataReady.load(std::memory_order_acquire))
+        {
+            ImGui::TextDisabled("%s", TR("Loading item data..."));
+            return;
+        }
+
+        static char s_stQuery[64] = "";
+        static int  s_stFilter = 0; // SetTracker::Filter
+        ml::ui::Widgets::SearchInput("##st_search", TR("Search set name or bonus..."), s_stQuery, sizeof s_stQuery,
+                                     ImGui::GetContentRegionAvail().x, g_scale, false);
+        const char* fl[] = { TR("All"), TR("In progress"), TR("Complete") };
+        for (int i = 0; i < 3; ++i)
+        {
+            if (i > 0) ImGui::SameLine();
+            if (AuditFilterChip(fl[i], s_stFilter == i, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+                s_stFilter = i;
+        }
+        ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+
+        static std::vector<SetTrackerRow> s_stRows;
+        static uint64_t    s_stVer = UINT64_MAX;
+        static std::string s_stLastQ;
+        static int         s_stLastFilter = -1;
+        static size_t      s_stSetCount = SIZE_MAX;
+        const auto& sets = Checklist::ItemSets();
+        const std::string q = Lower(s_stQuery);
+        const uint64_t ver = Checklist::Version();
+        if (s_stVer != ver || q != s_stLastQ || s_stLastFilter != s_stFilter || s_stSetCount != sets.size())
+        {
+            s_stVer = ver; s_stLastQ = q; s_stLastFilter = s_stFilter; s_stSetCount = sets.size();
+            s_stRows.clear();
+            const auto owned = [](uint32_t k) { return Checklist::IsOwned(k); };
+            for (const auto& s : sets)
+            {
+                SetTrackerRow row;
+                row.set = &s;
+                row.progress = SetTracker::Compute(s, owned);
+                if (!SetTracker::PassesFilter(row.progress, static_cast<SetTracker::Filter>(s_stFilter))) continue;
+                if (!SetTracker::MatchesQuery(s, q, FoldLower))
+                {
+                    // also match by piece name
+                    bool pieceHit = false;
+                    for (uint32_t pk : s.itemKeys)
+                        if (const Item* pi = ItemDb::Find(pk))
+                            if (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q)) { pieceHit = true; break; }
+                    if (!pieceHit) continue;
+                }
+                row.effect = CleanGameKeyHints(s.effectPtBr);
+                for (char& ch : row.effect) if (ch == '\n' || ch == '\r') ch = ' ';
+                for (uint32_t pk : s.itemKeys)
+                {
+                    SetTrackerPiece p{ pk, Checklist::IsOwned(pk), false, 0, 0, 0 };
+                    Checklist::ItemCoord ic;
+                    if (!p.owned && Checklist::CoordsOf(pk, &ic)) { p.hasCoord = true; p.x = ic.x; p.y = ic.y; p.z = ic.z; }
+                    row.pieces.push_back(p);
+                }
+                s_stRows.push_back(std::move(row));
+            }
+            std::stable_sort(s_stRows.begin(), s_stRows.end(), [](const SetTrackerRow& a, const SetTrackerRow& b) {
+                if (a.progress.Complete() != b.progress.Complete()) return !a.progress.Complete(); // unfinished first
+                if (a.progress.Fraction() != b.progress.Fraction()) return a.progress.Fraction() > b.progress.Fraction();
+                return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
+            });
+        }
+
+        int doneCnt = 0;
+        for (const auto& r : s_stRows) if (r.progress.Complete()) ++doneCnt;
+        ImGui::TextDisabled("%s: %d  \xC2\xB7  %s: %d", TR("Sets"), static_cast<int>(s_stRows.size()), TR("Complete"), doneCnt);
+        if (s_stRows.empty())
+        {
+            ImGui::TextDisabled("%s", TR("No sets match the current filters."));
+            return;
+        }
+
+        if (ImGui::BeginChild("##st_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+        {
+            const float availW = ImGui::GetContentRegionAvail().x;
+            const float padX   = 10.0f * g_scale;
+            const float innerW = std::max(100.0f, availW - 2.0f * padX - ImGui::GetStyle().ScrollbarSize);
+            const float chipW  = 188.0f * g_scale;
+            const float chipH  = 28.0f * g_scale;
+            const float chipGap = 6.0f * g_scale;
+            const int   cols   = std::max(1, static_cast<int>((innerW + chipGap) / (chipW + chipGap)));
+            const float lh     = ImGui::GetTextLineHeight();
+            const float headH  = lh + 8.0f * g_scale + 6.0f * g_scale;   // title + progress bar
+            const float cardGap = 8.0f * g_scale;
+
+            ImGuiListClipper clipper;
+            // Cards are variable height (rows of chips): clip by an average height, then lay out exactly.
+            auto cardHeight = [&](const SetTrackerRow& r) {
+                const int chipRows = std::max(1, (static_cast<int>(r.pieces.size()) + cols - 1) / cols);
+                return 12.0f * g_scale + headH + 14.0f * g_scale + lh + 6.0f * g_scale
+                     + chipRows * (chipH + chipGap) + 8.0f * g_scale;
+            };
+            float totalH = 0.0f;
+            for (const auto& r : s_stRows) totalH += cardHeight(r) + cardGap;
+            clipper.Begin(static_cast<int>(s_stRows.size()), totalH / static_cast<float>(s_stRows.size()));
+            while (clipper.Step())
+            {
+                for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
+                {
+                    const SetTrackerRow& r = s_stRows[i];
+                    const bool done = r.progress.Complete();
+                    ImGui::PushID(i + 71000);
+                    ImGui::PushStyleColor(ImGuiCol_ChildBg, ml::ui::Tokens::kElevatedBg);
+                    ImGui::PushStyleColor(ImGuiCol_Border, done ? ImVec4(kGood.x, kGood.y, kGood.z, 0.55f) : ml::ui::Tokens::kHairlineHi);
+                    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padX, 6.0f * g_scale));
+                    const bool open = ImGui::BeginChild("##setcard", ImVec2(0, cardHeight(r)),
+                                                        ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding,
+                                                        ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+                    if (open)
+                    {
+                        ImDrawList* dl = ImGui::GetWindowDrawList();
+                        char prog[24];
+                        snprintf(prog, sizeof prog, "%d/%d", r.progress.owned, r.progress.total);
+                        ImGui::TextColored(done ? kGood : kGold, "%s", r.set->namePtBr.c_str());
+                        ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(prog).x - padX);
+                        ImGui::TextColored(done ? kGood : kText, "%s", prog);
+
+                        const ImVec2 b0 = ImGui::GetCursorScreenPos();
+                        const float  bw = ImGui::GetContentRegionAvail().x;
+                        const float  bh = 4.0f * g_scale;
+                        dl->AddRectFilled(b0, ImVec2(b0.x + bw, b0.y + bh), IM_COL32(55, 45, 34, 170), bh * 0.5f);
+                        if (r.progress.owned > 0)
+                            dl->AddRectFilled(b0, ImVec2(b0.x + bw * r.progress.Fraction(), b0.y + bh),
+                                              done ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold), bh * 0.5f);
+                        ImGui::Dummy(ImVec2(bw, bh));
+                        ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+
+                        // set bonus: one clipped line, full text in the tooltip
+                        const ImVec2 e0 = ImGui::GetCursorScreenPos();
+                        ImGui::Dummy(ImVec2(bw, lh));
+                        const bool effHover = ImGui::IsItemHovered();
+                        dl->PushClipRect(e0, ImVec2(e0.x + bw, e0.y + lh), true);
+                        dl->AddText(e0, ImGui::ColorConvertFloat4ToU32(kTextDim), r.effect.empty() ? TR("No set bonus data") : r.effect.c_str());
+                        dl->PopClipRect();
+                        if (effHover && !r.effect.empty() && ImGui::BeginTooltip())
+                        {
+                            ImGui::PushTextWrapPos(340.0f * g_scale);
+                            ImGui::TextUnformatted(r.effect.c_str());
+                            ImGui::PopTextWrapPos();
+                            ImGui::EndTooltip();
+                        }
+                        ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+
+                        const ImVec2 g0 = ImGui::GetCursorScreenPos();
+                        const float pinW = 24.0f * g_scale;
+                        for (size_t pi = 0; pi < r.pieces.size(); ++pi)
+                        {
+                            const SetTrackerPiece& pc = r.pieces[pi];
+                            const Item* pit = ItemDb::Find(pc.key);
+                            const int cx = static_cast<int>(pi) % cols, cy = static_cast<int>(pi) / cols;
+                            const ImVec2 c0(g0.x + cx * (chipW + chipGap), g0.y + cy * (chipH + chipGap));
+                            const ImVec2 c1(c0.x + chipW, c0.y + chipH);
+                            const float mainW = pc.hasCoord ? chipW - pinW : chipW;
+                            ImGui::PushID(static_cast<int>(pi));
+                            ImGui::SetCursorScreenPos(c0);
+                            if (ImGui::InvisibleButton("##piece", ImVec2(mainW, chipH)))
+                                SelectItemForDetails(pc.key);
+                            const bool hov = ImGui::IsItemHovered();
+                            const long long bagN = pc.owned ? Checklist::BagCount(pc.key) : 0;
+                            const ImU32 border = pc.owned ? IM_COL32(72, 200, 115, 210)
+                                                          : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(88, 76, 58, 140));
+                            dl->AddRectFilled(c0, c1, pc.owned ? IM_COL32(26, 38, 30, 235) : IM_COL32(14, 12, 11, 230), 5.0f * g_scale);
+                            if (hov) dl->AddRectFilled(c0, c1, IM_COL32(230, 209, 171, 12), 5.0f * g_scale);
+                            dl->AddRect(c0, c1, border, 5.0f * g_scale, 0, 1.0f);
+                            DrawKeyVisual(dl, ImVec2(c0.x + 3.0f * g_scale, c0.y + 3.0f * g_scale),
+                                          ImVec2(c0.x + chipH - 3.0f * g_scale, c1.y - 3.0f * g_scale), pc.key, ChecklistCat::Gear,
+                                          TierColor(pit ? pit->tier : 0), pit, true, pc.owned, 3.0f, 1.0f, false);
+                            char nm[120];
+                            const char* disp = pit ? ItemDisplayName(pit) : "?";
+                            if (bagN > 0) snprintf(nm, sizeof nm, "%s  x%lld", disp, bagN);
+                            else snprintf(nm, sizeof nm, "%s", disp);
+                            const float tx = c0.x + chipH + 3.0f * g_scale;
+                            dl->PushClipRect(ImVec2(tx, c0.y), ImVec2(c0.x + mainW - 18.0f * g_scale, c1.y), true);
+                            dl->AddText(ImVec2(tx, c0.y + (chipH - lh) * 0.5f),
+                                        ImGui::ColorConvertFloat4ToU32(pc.owned ? kText : kTextDim), nm);
+                            dl->PopClipRect();
+                            DrawCheckBadge(dl, ImVec2(c0.x + mainW - 10.0f * g_scale, c0.y + chipH * 0.5f), 5.5f * g_scale, pc.owned, false);
+                            if (hov && ImGui::BeginTooltip())
+                            {
+                                ImGui::TextColored(pc.owned ? kGood : kGold, "%s", disp);
+                                ImGui::TextDisabled("%s", pc.owned ? TR("Obtained") : TR("Missing"));
+                                ImGui::EndTooltip();
+                            }
+                            if (pc.hasCoord)
+                            {
+                                ImGui::SetCursorScreenPos(ImVec2(c0.x + mainW, c0.y));
+                                if (ImGui::InvisibleButton("##pin", ImVec2(pinW, chipH)))
+                                {
+                                    if (events::SetWorldMapPin(pc.x, pc.y, pc.z, 0))
+                                    {
+                                        char msg[160];
+                                        snprintf(msg, sizeof msg, TR("Map pin set: %s"), disp);
+                                        State::Get().Notify(msg, 3000);
+                                    }
+                                    else
+                                        State::Get().Notify(TR("Could not place the map pin yet."), 3000);
+                                }
+                                const bool pHov = ImGui::IsItemHovered();
+                                ml::ui::Widgets::DrawVectorPin(dl, ImVec2(c0.x + mainW + pinW * 0.5f, c0.y + chipH * 0.5f), 6.0f * g_scale,
+                                                               pHov ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kGoldDim));
+                                if (pHov) ImGui::SetTooltip("%s", TR("Mark on map"));
+                            }
+                            ImGui::PopID();
+                        }
+                    }
+                    ImGui::EndChild();
+                    ImGui::PopStyleVar();
+                    ImGui::PopStyleColor(2);
+                    ImGui::PopID();
+                    ImGui::Dummy(ImVec2(0, cardGap - ImGui::GetStyle().ItemSpacing.y > 0 ? cardGap - ImGui::GetStyle().ItemSpacing.y : 0.0f));
+                }
+            }
+        }
+        ImGui::EndChild();
+    }
+
+    // Compact Codex-style farm panel: session time, items/hour, copper/hour, top loot and a reset button.
+    static void DrawFarmPanel()
+    {
+        const loot::SessionStats ss = loot::GetSessionStats();
+        const FarmStats::Rates rt = FarmStats::Compute(ss.startedAtMs, GetTickCount(), ss.totalItems, ss.totalValueCopper);
+        ml::ui::Widgets::SectionCardBegin("hist_sess_card", TR("Session Farm & Yield"), TR("Estimated at list price"), g_fontSub, g_scale);
+
+        char dur[32];
+        snprintf(dur, sizeof dur, "%02u:%02u:%02u", rt.elapsedSec / 3600u, (rt.elapsedSec / 60u) % 60u, rt.elapsedSec % 60u);
+        char perItems[40] = "--", perCopper[64] = "--";
+        if (rt.ratesValid)
+        {
+            snprintf(perItems, sizeof perItems, "%lld", rt.itemsPerHour);
+            FormatReadableCopper(rt.copperPerHour, perCopper, sizeof perCopper, false, false);
+        }
+        char totCopper[64];
+        FormatReadableCopper(ss.totalValueCopper, totCopper, sizeof totCopper, false, false);
+
+        auto stat = [&](const char* label, const char* value, const char* sub) {
+            ImGui::BeginGroup();
+            ImGui::TextColored(kTextDim, "%s", label);
+            ImGui::TextColored(kGold, "%s", value);
+            if (sub && sub[0]) ImGui::TextDisabled("%s", sub);
+            ImGui::EndGroup();
+        };
+        char subItems[48], subCopper[96];
+        snprintf(subItems, sizeof subItems, "%ld %s", ss.totalItems, TR("looted"));
+        snprintf(subCopper, sizeof subCopper, "%s: %s", TR("Total"), totCopper);
+        stat(TR("Active time"), dur, ss.newDiscoveries > 0 ? nullptr : "");
+        ImGui::SameLine(0.0f, 28.0f * g_scale);
+        stat(TR("Items/hour"), perItems, subItems);
+        ImGui::SameLine(0.0f, 28.0f * g_scale);
+        stat(TR("Copper/hour (list price)"), perCopper, subCopper);
+        if (ss.newDiscoveries > 0)
+        {
+            ImGui::SameLine(0.0f, 28.0f * g_scale);
+            char nd[16];
+            snprintf(nd, sizeof nd, "%d", ss.newDiscoveries);
+            stat(TR("New found"), nd, "");
+        }
+        if (!rt.ratesValid)
+            ImGui::TextDisabled("%s", TR("Rates appear after the first few seconds of the session."));
+
+        ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+        if (ss.topCount <= 0)
+            ImGui::TextDisabled("%s", TR("Nothing looted yet this session."));
+        for (int ti = 0; ti < ss.topCount && ti < 8; ++ti)
+        {
+            const loot::TopLootRow& tr = ss.top[ti];
+            const Item* it = tr.itemKey ? ItemDb::Find(tr.itemKey) : nullptr;
+            ImGui::PushID(ti + 98200);
+            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+            const float rowH = 24.0f * g_scale;
+            const float w = ImGui::GetContentRegionAvail().x;
+            if (ImGui::InvisibleButton("##toploot", ImVec2(w, rowH)) && tr.itemKey)
+                SelectItemForDetails(tr.itemKey);
+            const bool hov = ImGui::IsItemHovered();
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            if (hov) dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + rowH), IM_COL32(230, 209, 171, 12), 4.0f * g_scale);
+            const int tier = it ? it->tier : 0;
+            if (tr.itemKey)
+                DrawKeyVisual(dl, ImVec2(p0.x + 2.0f * g_scale, p0.y + 2.0f * g_scale),
+                              ImVec2(p0.x + rowH - 2.0f * g_scale, p0.y + rowH - 2.0f * g_scale), tr.itemKey,
+                              ChecklistCat::Materials, TierColor(tier), it, false, true, 3.0f, 1.0f, false);
+            char right[96], val[48];
+            FormatReadableCopper(tr.totalCopper, val, sizeof val, false, false);
+            snprintf(right, sizeof right, "x%ld  \xC2\xB7  %s", tr.count, val);
+            const ImVec2 rs = ImGui::CalcTextSize(right);
+            const float tx = p0.x + rowH + 6.0f * g_scale;
+            dl->PushClipRect(ImVec2(tx, p0.y), ImVec2(p0.x + w - rs.x - 12.0f * g_scale, p0.y + rowH), true);
+            dl->AddText(ImVec2(tx, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), TierColor(tier), it ? ItemDisplayName(it) : tr.name);
+            dl->PopClipRect();
+            dl->AddText(ImVec2(p0.x + w - rs.x - 6.0f * g_scale, p0.y + (rowH - rs.y) * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32(kTextDim), right);
+            ImGui::PopID();
+        }
+        ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+        if (PrettyButton(TR("Reset stats"), false, nullptr, 10.0f, 3.5f, 3.0f))
+            loot::ResetSessionStats();
+        ml::ui::Widgets::SectionCardEnd(g_scale);
     }
 
     static void DrawCollectionBody(Config& c)
@@ -4933,6 +5161,10 @@ namespace ml::gui
             }
             if (sideNavRow("mapv", TR("Map"), "", s_ccNav == CcNavMode::MapView, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::MapView;
+            if (sideNavRow("cprof", TR("Craft Lucrativo"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
+                s_ccNav = CcNavMode::CraftProfit;
+            if (sideNavRow("settr", TR("Set Tracker"), "", s_ccNav == CcNavMode::SetTracker, 1.0f, ChecklistCat::Gear, false))
+                s_ccNav = CcNavMode::SetTracker;
 
             ImGui::Separator();
             if (sideNavRow("cfgv", TR("Settings"), "", s_ccNav == CcNavMode::SettingsView, 1.0f, ChecklistCat::AbyssGear, false))
@@ -4974,6 +5206,14 @@ namespace ml::gui
             else if (s_ccNav == CcNavMode::MapView)
             {
                 TabMap();
+            }
+            else if (s_ccNav == CcNavMode::CraftProfit)
+            {
+                DrawCraftProfitView();
+            }
+            else if (s_ccNav == CcNavMode::SetTracker)
+            {
+                DrawSetTrackerView();
             }
             else if (s_ccNav == CcNavMode::Bestiary)
             {
@@ -7366,39 +7606,7 @@ namespace ml::gui
 
                 if (s_ccNav == CcNavMode::History)
                 {
-                    const loot::SessionStats ss = loot::GetSessionStats();
-                    ml::ui::Widgets::SectionCardBegin("hist_sess_card", TR("Session Farm & Yield"), nullptr, g_fontSub, g_scale);
-                    const DWORD nowTick = GetTickCount();
-                    const DWORD elapsedSec = ss.startedAtMs ? std::max<DWORD>(1, (nowTick - ss.startedAtMs) / 1000) : 1;
-                    const double hours = static_cast<double>(elapsedSec) / 3600.0;
-                    const long long copperPerHr = ss.startedAtMs && hours > 0.002 ? static_cast<long long>(ss.totalValueCopper / hours) : 0;
-                    const long itemsPerHr = ss.startedAtMs && hours > 0.002 ? static_cast<long>(ss.totalItems / hours) : 0;
-                    char durBuf[24];
-                    snprintf(durBuf, sizeof durBuf, "%02lu:%02lu",
-                             static_cast<unsigned long>(elapsedSec / 60), static_cast<unsigned long>(elapsedSec % 60));
-
-                    ImGui::Text(TR("Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d"),
-                                durBuf, ss.totalItems, itemsPerHr, ss.totalValueCopper, copperPerHr, ss.newDiscoveries);
-                    if (ss.topCount > 0)
-                    {
-                        for (int ti = 0; ti < ss.topCount && ti < 5; ++ti)
-                        {
-                            if (ti > 0) ImGui::SameLine();
-                            char tbuf[96];
-                            snprintf(tbuf, sizeof tbuf, "%s x%ld", ss.top[ti].name, ss.top[ti].count);
-                            ImGui::PushID(ti + 98200);
-                            if (AuditFilterChip(tbuf, false, ImGui::ColorConvertFloat4ToU32(kGoldDim), g_scale, 8.0f, 3.0f) && ss.top[ti].itemKey)
-                            {
-                                s_ccSelKey = ss.top[ti].itemKey;
-                                s_ccDetailScroll = true;
-                            }
-                            ImGui::PopID();
-                        }
-                    }
-                    ImGui::SameLine();
-                    if (PrettyButton(TR("Reset stats"), false, nullptr, 10.0f, 3.5f, 3.0f))
-                        loot::ResetSessionStats();
-                    ml::ui::Widgets::SectionCardEnd(g_scale);
+                    DrawFarmPanel();
 
                     // Rule Audit: Recently Skipped items with 1-click Always / Never override (#4)
                     static loot::SkippedAuditRow s_auditBuf[24];

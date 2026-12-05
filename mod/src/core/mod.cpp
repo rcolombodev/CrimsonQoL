@@ -1,4 +1,4 @@
-#include "mod.h"
+﻿#include "mod.h"
 
 #include <MinHook.h>
 #include <TlHelp32.h>
@@ -11,6 +11,7 @@
 #include "nodedb.h"
 #include "itemdb.h"
 #include "checklist.h"
+#include "recipes.h"
 #include "mappins.h"
 #include "log.h"
 #include "paths.h"
@@ -921,6 +922,7 @@ namespace ml::Mod
             else LOG_ERR("Creature table unavailable: neither compiled into the plugin nor next to it as MasterLooter.creatures.tsv; creatures cannot be told apart by species.");
             Checklist::Load();
             Checklist::Preload();
+            Recipes::BuildIndex(); // pre-index every recipe before dataReady is published
             if (Checklist::ImportedLastCount() > 0)
                 LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
             MapPins::Load();

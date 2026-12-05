@@ -10,12 +10,17 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "core/checklist.h"
 #include "core/creaturedb.h"
 #include "core/itemdb.h"
+#include "core/farmstats.h"
 #include "core/mappins.h"
+#include "core/recipes.h"
+#include "core/settracker.h"
 #include "core/paths.h"
 #include "core/rules.h"
 #include "core/settings.h"
@@ -722,6 +727,130 @@ static void TransformSyncWorld()
     Check(!game::TransformSyncWorldPosFromBytes(zbuf, &wp), "TransformSyncWorldPosFromBytes rejects zero quaternion block");
 }
 
+// ---- Sprint 1B: recipe index, profit scanner, set tracker, farm metrics ------------------------------
+static Recipes::Ingredient RIng(uint32_t key, int need, const char* tag = "")
+{
+    Recipes::Ingredient i; i.key = key; i.need = need; i.tagSpec = tag; return i;
+}
+
+static void RecipeProfit()
+{
+    // Evaluate: product 1000, ingredients 2x100 + 1x50 => cost 250, profit 750; stock 5 and 3 => 2 crafts
+    Recipes::Parsed r;
+    r.ings = { RIng(10, 2), RIng(11, 1) };
+    const std::unordered_map<uint32_t, long long> price = { { 10, 100 }, { 11, 50 }, { 20, 200 } };
+    const std::unordered_map<uint32_t, long long> stock = { { 10, 5 }, { 11, 3 } };
+    auto have = [&](const Recipes::Ingredient& i) -> long long { auto it = stock.find(i.key); return it == stock.end() ? 0 : it->second; };
+    auto val  = [&](uint32_t k) -> long long { auto it = price.find(k); return it == price.end() ? -1 : it->second; };
+    Recipes::Evaluation ev = Recipes::Evaluate(r, 1000, have, val);
+    Check(ev.hasIngredients && ev.costPerUnit == 250 && ev.profitPerUnit == 750, "Evaluate: profit/unit = product - sum(ingredients)");
+    Check(ev.craftable == 2, "Evaluate: craftable count is limited by the scarcest ingredient");
+    Check(!ev.partialCost, "Evaluate: fully priced recipe has no partial-cost flag");
+
+    Recipes::Parsed tagged; tagged.ings = { RIng(10, 1), RIng(0, 1, "meat") };
+    ev = Recipes::Evaluate(tagged, 500, have, val);
+    Check(ev.partialCost && ev.costPerUnit == 100 && ev.craftable == 0, "Evaluate: generic tag ingredient marks cost partial and blocks crafting without stock");
+    Check(Recipes::Evaluate(Recipes::Parsed{}, 100, have, val).hasIngredients == false, "Evaluate: empty recipe is ignored");
+
+    std::vector<Recipes::Entry> entries(4);
+    entries[0].key = 1; entries[0].parsed = { r };
+    Recipes::Parsed loss; loss.ings = { RIng(20, 1) };
+    entries[1].key = 2; entries[1].parsed = { loss };
+    Recipes::Parsed cheapOk; cheapOk.ings = { RIng(10, 1) };            // craftable, profit 400 on a 500 product
+    Recipes::Parsed richNo;  richNo.ings = { RIng(20, 1), RIng(99, 1) };  // not craftable, profit 500-200=300... but 99 unknown
+    entries[2].key = 3; entries[2].parsed = { richNo, cheapOk };
+    entries[3].key = 4; // no recipe parsed: must not appear
+    const std::unordered_map<uint32_t, long long> products = { { 1, 1000 }, { 2, 100 }, { 3, 500 }, { 4, 10 } };
+    auto prod = [&](uint32_t k) -> long long { return products.at(k); };
+    const auto rows = Recipes::ComputeProfitRows(entries, prod, have, val);
+    Check(rows.size() == 3, "ComputeProfitRows: entries without ingredients are skipped");
+    Check(rows.size() == 3 && rows[0].key == 1 && rows[0].profitPerUnit == 750 && rows[0].craftableCount == 2 && rows[0].profitTotal == 1500,
+          "ComputeProfitRows: best row has per-unit and total profit");
+    Check(rows.size() == 3 && rows[1].key == 3 && rows[1].craftableCount == 5 && rows[1].profitPerUnit == 400,
+          "ComputeProfitRows: a craftable recipe wins over a more profitable one that cannot be made");
+    Check(rows.size() == 3 && rows[2].key == 2 && rows[2].profitPerUnit == -100 && rows[2].profitTotal == 0,
+          "ComputeProfitRows: loss-making recipe sorts last with zero total");
+
+    // Parsing the shipped recipe strings
+    const auto parsed = Recipes::Parse("Forja / Bigorna (Meat x2, Unknown Thing x3) ; Panela Kuku (Fish)");
+    Check(parsed.size() == 2 && parsed[0].station == "Forja / Bigorna" && parsed[0].ings.size() == 2, "Parse: splits alternatives and ingredients");
+    Check(parsed.size() == 2 && parsed[0].ings[0].need == 2 && parsed[0].ings[0].tagSpec == "meat", "Parse: reads 'xN' and maps generic ingredients to tags");
+    Check(parsed.size() == 2 && parsed[0].ings[1].key == 0 && parsed[0].ings[1].need == 3, "Parse: unknown ingredient keeps its quantity without a key");
+}
+
+static void RecipeIndexAndScan()
+{
+    ItemDb::Load();
+    Checklist::Load(false);
+    Checklist::Preload();
+    Recipes::BuildIndex();
+    Check(Recipes::IndexReady(), "recipe index is ready after BuildIndex");
+    const auto& entries = Recipes::Entries();
+    Check(!entries.empty(), "recipe index holds the shipped recipes");
+    if (entries.empty()) return;
+    bool allParsed = true;
+    for (const auto& e : entries) if (e.parsed.empty() || e.recipes.empty() || Recipes::Find(e.key) != &e) { allParsed = false; break; }
+    Check(allParsed, "every index entry is parsed and findable by product key");
+
+    const auto& s1 = Recipes::ProfitScan();
+    const uint64_t g1 = Recipes::ScanGeneration();
+    Recipes::ProfitScan(); Recipes::ProfitFor(entries[0].key);
+    Check(Recipes::ScanGeneration() == g1, "ProfitScan is memoized while Checklist::Version() is unchanged");
+    bool sorted = true;
+    for (size_t i = 1; i < s1.size(); ++i) if (s1[i - 1].profitPerUnit < s1[i].profitPerUnit) sorted = false;
+    Check(sorted, "ProfitScan is ordered from highest to lowest profit");
+    Checklist::CycleManual(entries[0].key); // bumps Checklist::Version()
+    Recipes::ProfitScan();
+    Check(Recipes::ScanGeneration() == g1 + 1, "ProfitScan recomputes once after Checklist::Version() changes");
+    Checklist::SetManual(entries[0].key, -1);
+}
+
+static void SetTrackerTests()
+{
+    Checklist::ItemSetEntry set;
+    set.setKey = "Set_Ivory"; set.namePtBr = "Conjunto de Marfim"; set.effectPtBr = "Resist\xC3\xAAncia ao Fogo +5%";
+    set.itemKeys = { 101, 102, 103, 104 };
+    const std::unordered_set<uint32_t> own = { 101, 103 };
+    auto isOwned = [&](uint32_t k) { return own.count(k) != 0; };
+    SetTracker::Progress p = SetTracker::Compute(set, isOwned);
+    Check(p.owned == 2 && p.total == 4 && p.Fraction() == 0.5f, "set progress counts owned pieces (2/4)");
+    Check(p.InProgress() && !p.Complete(), "2/4 is in progress, not complete");
+    Check(SetTracker::PassesFilter(p, SetTracker::Filter::All) && SetTracker::PassesFilter(p, SetTracker::Filter::InProgress) &&
+          !SetTracker::PassesFilter(p, SetTracker::Filter::Complete), "set filter All / In progress / Complete");
+    p = SetTracker::Compute(set, [](uint32_t) { return true; });
+    Check(p.Complete() && !p.InProgress() && SetTracker::PassesFilter(p, SetTracker::Filter::Complete), "4/4 is complete");
+    p = SetTracker::Compute(set, [](uint32_t) { return false; });
+    Check(!p.InProgress() && !p.Complete() && p.Fraction() == 0.0f, "0/4 is not started");
+    Check(SetTracker::Compute(Checklist::ItemSetEntry{}, isOwned).total == 0 && !SetTracker::Compute(Checklist::ItemSetEntry{}, isOwned).Complete(), "an empty set is never complete");
+
+    auto fold = [](const std::string& s) { std::string r; for (char c : s) r.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c)))); return r; };
+    Check(SetTracker::MatchesQuery(set, "marfim", fold), "set search matches the name");
+    Check(SetTracker::MatchesQuery(set, "fogo", fold), "set search matches the bonus effect");
+    Check(SetTracker::MatchesQuery(set, "", fold) && !SetTracker::MatchesQuery(set, "zzz", fold), "set search: empty matches all, junk matches none");
+
+    // The shipped sets load and every piece resolves to an item
+    ItemDb::Load();
+    Checklist::Preload();
+    const auto& sets = Checklist::ItemSets();
+    Check(!sets.empty(), "item sets are loaded from MasterLooter.itemsets.tsv");
+    bool ok = !sets.empty();
+    for (const auto& s : sets) if (s.itemKeys.empty()) { ok = false; break; }
+    Check(ok, "every shipped set has pieces");
+}
+
+static void FarmRates()
+{
+    FarmStats::Rates r = FarmStats::Compute(0, 5000, 10, 1000);
+    Check(!r.ratesValid && r.elapsedSec == 0, "farm rates: no session yet");
+    r = FarmStats::Compute(1000, 1000, 5, 500);
+    Check(!r.ratesValid && r.itemsPerHour == 0, "farm rates: zero elapsed time never divides by zero");
+    r = FarmStats::Compute(1000, 4000, 5, 500);
+    Check(!r.ratesValid, "farm rates: first seconds are not extrapolated");
+    r = FarmStats::Compute(0xFFFFFC00u, 0x00000000u + 1800000u - 1024u, 50, 7200);
+    Check(r.elapsedSec == 1800, "farm rates: tick-count wraparound is handled");
+    r = FarmStats::Compute(1000, 1000 + 1800 * 1000, 50, 7200);
+    Check(r.ratesValid && r.itemsPerHour == 100 && r.copperPerHour == 14400, "farm rates: items/hour and copper/hour over 30 minutes");
+}
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -746,6 +875,10 @@ int main()
     NotVeins();
     ClassMultipliers();
     ChecklistAndPins(appdata);
+    RecipeProfit();
+    RecipeIndexAndScan();
+    SetTrackerTests();
+    FarmRates();
     TransformSyncWorld();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
