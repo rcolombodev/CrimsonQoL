@@ -3,6 +3,7 @@
 #include <Windows.h>
 #include <cstring>
 
+#include "discardlayout.h"
 #include "engine.h"
 #include "farhook.h"
 #include "events.h"
@@ -1597,13 +1598,38 @@ namespace ml::loot::hooks
         return 0;
     }
 
+    // Where the drop routine reads its context in the TLS block. +0x250 until
+    // 1.0.0.3840 moved it to +0x260, which left every body search unjudged
+    // (issue #252); InstallDrop reads it out of the routine's code now.
+    static unsigned g_ctxOff = 0x250;
+
     // gs:[0x58] is the thread's TLS array, and its first entry the exe's block.
     uintptr_t ThreadContext()
     {
         const uintptr_t arr = static_cast<uintptr_t>(__readgsqword(0x58));
         uintptr_t block = 0, ctx = 0;
-        if (!arr || !mem::ReadPtr(arr, &block) || !mem::ReadPtr(block + 0x250, &ctx)) return 0;
+        if (!arr || !mem::ReadPtr(arr, &block) || !mem::ReadPtr(block + g_ctxOff, &ctx)) return 0;
         return ctx;
+    }
+    unsigned ThreadContextOffset() { return g_ctxOff; }
+
+    // The routine is a little over 0x5E0 bytes on 3840 and loads the context
+    // 0x3B9 in. A read that fails partway leaves the default in place.
+    static void FindContextOffset(uintptr_t dropFn)
+    {
+        uint8_t code[0x800];
+        size_t n = 0;
+        while (n < sizeof code && mem::Read8(dropFn + n, &code[n])) ++n;
+        const unsigned off = loot::ContextOffsetIn(code, n);
+        if (off)
+        {
+            g_ctxOff = off;
+            LOG("[drop] the drop routine reads its server context at +0x%X in the thread's TLS block", off);
+        }
+        else
+            LOG_ERR("[drop] the drop routine's context load was not found in its first %u bytes; using +0x%X, "
+                    "and a body search that says no thread context means that offset is wrong on this build",
+                    static_cast<unsigned>(n), g_ctxOff);
     }
 
     bool CallDrop(uintptr_t holder, uint32_t* err, uintptr_t actor, uint16_t key,
@@ -1646,7 +1672,9 @@ namespace ml::loot::hooks
     // A drop by hand. The payload, DROP.md: the id, 03, the body length at
     // +3, then the inventory key, the slot, the amount and the position the
     // game is asked to put the item at. The parser refuses a packet whose
-    // length field disagrees with the packet's own, and so does this.
+    // length field disagrees with the packet's own, and so does this. Where
+    // the position sits depends on the build, discardlayout.h; a length
+    // nobody has read still gets its drop recorded, with no spot.
     static FnParse oDiscardParse = nullptr;
     static uint64_t hkDiscardParse(void* a, void* b, void* c, void* d)
     {
@@ -1655,15 +1683,36 @@ namespace ml::loot::hooks
         uint16_t total = 0, len = 0, key = 0, slot = 0;
         uint64_t amount = 0;
         float at[3] = {};
-        const bool read = p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
-                          mem::Read16(p + 0x10, &total) && mem::Read16(buf + 3, &len) &&
-                          total >= 5 && len == total - 5 && len >= 0x18 &&
+        const bool head = p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
+                          mem::Read16(p + 0x10, &total) && mem::Read16(buf + 3, &len);
+        const bool read = head && total >= 5 && len == total - 5 && len >= 0x18 &&
                           mem::Read16(buf + 5, &key) && mem::Read16(buf + 7, &slot) &&
-                          mem::Read64(buf + 9, &amount) && mem::ReadF32x3(buf + 0x11, at);
+                          mem::Read64(buf + 9, &amount);
+        const unsigned spotAt = read ? loot::DiscardSpotOffset(len) : 0;
+        const bool spot = spotAt && spotAt + 12 <= 5u + len && mem::ReadF32x3(buf + spotAt, at);
+        // Once per body length, so a log says which layout this build sends.
+        static volatile LONG s_saidLen[4] = {};
+        if (head && len)
+            for (int i = 0; i < 4; ++i)
+            {
+                const LONG was = InterlockedCompareExchange(&s_saidLen[i], len, 0);
+                if (was == len) break;
+                if (was) continue;
+                if (!read)
+                    LOG_ERR("[drop] a discard request with a %u-byte body and a %u-byte packet could not be read; "
+                            "what you drop by hand may be picked straight back up", len, total);
+                else if (spot)
+                    LOG("[drop] the discard request carries a %u-byte body; the drop spot is read at +0x%X (%.1f %.1f %.1f)",
+                        len, spotAt, at[0], at[1], at[2]);
+                else
+                    LOG("[drop] the discard request carries a %u-byte body, a layout not read before; the drop is "
+                        "still recorded, and the scan looks for it where you stand", len);
+                break;
+            }
         const long long n = static_cast<long long>(amount);
-        const bool watch = read && loot::HandDropParse(sender, key, slot, n, at, false);
+        const bool watch = read && loot::HandDropParse(sender, key, slot, n, spot ? at : nullptr, false);
         const uint64_t r = oDiscardParse(a, b, c, d);
-        if (watch) loot::HandDropParse(sender, key, slot, n, at, true);
+        if (watch) loot::HandDropParse(sender, key, slot, n, spot ? at : nullptr, true);
         return r;
     }
 
@@ -1682,6 +1731,7 @@ namespace ml::loot::hooks
                     static_cast<unsigned long long>(mem::Rva(parser)));
             return;
         }
+        FindContextOffset(g_dropFn);
         const uintptr_t search = ParserOf(searchDesc);
         if (!search || !Hook("body search, server side", search, reinterpret_cast<void*>(&hkSearchParse), reinterpret_cast<void**>(&oSearchParse)))
         {

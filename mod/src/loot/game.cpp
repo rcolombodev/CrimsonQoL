@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+#include <hde64.h>
+
 #include "farhook.h"
 #include "mem.h"
 #include "signatures.h"
@@ -371,21 +373,144 @@ namespace ml::game
         return 0;
     }
 
+    static void HexOf(const uint8_t* b, size_t n, char* out, size_t outN)
+    {
+        out[0] = 0;
+        for (size_t i = 0; i < n && i * 3 + 4 <= outN; ++i)
+            snprintf(out + i * 3, 4, "%02X ", b[i]);
+    }
+
+    // Called when neither the set_state pattern nor its tail matched, so the
+    // log shows what is there instead (issue #250, three players on DMM 5.x
+    // with every node reading Locked). The gimmick driver calls set_state
+    // directly, at driver +0x331 and +0x602 on 1.0.0.3840, and it resolved in
+    // every log that missed set_state. So every function the driver calls
+    // gets a line: where it is called from, how many of the set_state
+    // pattern's fixed bytes match at its entry, whether the tail matches at
+    // +0x3A, where a jump over its entry goes and who owns that, and its first
+    // 96 bytes. Startup only, about 25 lines.
+    static void LogSetStateCandidates()
+    {
+        const uintptr_t drv = g_f.stateDriver;
+        if (!drv)
+        {
+            LOG_ERR("[sig] set_state dump: gimmick_driver is not resolved either, so nothing leads to set_state");
+            return;
+        }
+        // The pattern as bytes, with -1 for a wildcard.
+        int pat[128];
+        unsigned patN = 0, fixedN = 0;
+        for (const char* p = kSig_SetState; *p && patN < 128; )
+        {
+            while (*p == ' ') ++p;
+            if (!*p) break;
+            if (p[0] == '?') pat[patN++] = -1;
+            else { pat[patN++] = static_cast<int>(strtoul(p, nullptr, 16)); ++fixedN; }
+            while (*p && *p != ' ') ++p;
+        }
+
+        struct Call { uintptr_t target; unsigned firstAt; unsigned count; };
+        Call calls[96];
+        unsigned callN = 0, total = 0, off = 0;
+        while (off < 0x1000)
+        {
+            uint8_t ins[16];
+            if (!mem::ReadBytes(drv + off, ins, sizeof ins)) break;
+            hde64s hs;
+            const unsigned l = hde64_disasm(ins, &hs);
+            if ((hs.flags & F_ERROR) || !l || hs.opcode == 0xCC) break;
+            if (hs.opcode == 0xE8 && l == 5)
+            {
+                const uintptr_t t = drv + off + 5 + static_cast<intptr_t>(static_cast<int32_t>(hs.imm.imm32));
+                ++total;
+                unsigned i = 0;
+                while (i < callN && calls[i].target != t) ++i;
+                if (i < callN) ++calls[i].count;
+                else if (callN < 96) calls[callN++] = { t, off, 1 };
+            }
+            off += l;
+        }
+        LOG("[sig] set_state dump: gimmick_driver +0x%llX runs 0x%X bytes and makes %u direct calls to %u functions; on a clean 1.0.0.3840 set_state is +0x24064B0, called from driver +0x331 and +0x602",
+            static_cast<unsigned long long>(mem::Rva(drv)), off, total, callN);
+
+        for (unsigned i = 0; i < callN; ++i)
+        {
+            const uintptr_t t = calls[i].target;
+            uint8_t b[96] = {};
+            const bool got = mem::ReadBytes(t, b, sizeof b);
+            unsigned score = 0;
+            for (unsigned k = 0; got && k < patN && k < sizeof b; ++k)
+                if (pat[k] >= 0 && b[k] == pat[k]) ++score;
+            const bool tail = mem::MatchAt(t + kOff_SetStateTail_Entry, kSig_SetStateTail);
+
+            char entry[MAX_PATH + 64] = "is not a jump";
+            uintptr_t dest = 0;
+            if (got && b[0] == 0xE9) dest = mem::RipAt(t, 5);
+            else if (got) dest = farhook::AbsJumpTarget(t);
+            if (dest)
+            {
+                if (mem::InImage(dest))
+                    snprintf(entry, sizeof entry, "jumps to +0x%llX inside the game image", static_cast<unsigned long long>(mem::Rva(dest)));
+                else
+                {
+                    char owner[MAX_PATH];
+                    OwnerOf(dest, owner, sizeof owner);
+                    snprintf(entry, sizeof entry, "jumps to %p in %s", reinterpret_cast<void*>(dest), owner);
+                }
+            }
+            char hex[96 * 3 + 1];
+            HexOf(b, got ? sizeof b : 0, hex, sizeof hex);
+            LOG("[sig] set_state candidate +0x%llX, called %u time(s), first from driver +0x%X: head matches %u of %u fixed bytes, tail at +0x3A %s, entry %s; bytes %s",
+                static_cast<unsigned long long>(mem::InImage(t) ? mem::Rva(t) : t), calls[i].count, calls[i].firstAt,
+                score, fixedN, tail ? "matches" : "does not match", entry, got ? hex : "unreadable");
+            if (dest)
+            {
+                uint8_t d[48] = {};
+                const bool gotD = mem::ReadBytes(dest, d, sizeof d);
+                char dh[48 * 3 + 1];
+                HexOf(d, gotD ? sizeof d : 0, dh, sizeof dh);
+                LOG("[sig]   that jump lands on bytes %s", gotD ? dh : "unreadable");
+            }
+        }
+    }
+
     // Reads the gimmick component's state and change-counter displacements out of
     // the matched set_state bytes and moves the fields that sit at a fixed
     // distance from them.
     static void GimmickLayout()
     {
         size_t hits = 0;
-        const uintptr_t at = mem::FindUnique(kSig_SetState, &hits);
+        uintptr_t at = FindEntry(kSig_SetState, &hits);
+        uint32_t sd = 0, cd = 0;
+        bool read = at && mem::Read32(at + kOff_SetState_StateDisp, &sd) && mem::Read32(at + kOff_SetState_CounterDisp, &cd);
         if (!at)
         {
-            LOG_ERR("[sig] set_state has %zu hits; gimmick fields stay at the 3732 offsets (state +0x%X)", hits, g_gimState);
-            return;
+            // Another plugin has patched the head of set_state. The fields come
+            // out of the instructions after the helper call, which hooks leave
+            // alone, and the load and the store have to agree on the state.
+            size_t tailHits = 0;
+            const uintptr_t tail = mem::FindUnique(kSig_SetStateTail, &tailHits);
+            uint32_t store = 0;
+            if (!tail || !mem::Read32(tail + kOff_SetStateTail_StateDisp, &sd) ||
+                !mem::Read32(tail + kOff_SetStateTail_StoreDisp, &store) ||
+                !mem::Read32(tail + kOff_SetStateTail_CounterDisp, &cd) || store != sd)
+            {
+                LOG_ERR("[sig] set_state has %zu hits and its tail %zu (state load %X, store %X); gimmick fields stay at the 3732 offsets (state +0x%X)",
+                        hits, tailHits, sd, store, g_gimState);
+                LogSetStateCandidates();
+                return;
+            }
+            at = tail - kOff_SetStateTail_Entry;
+            uint8_t head[16] = {};
+            const bool gotHead = mem::ReadBytes(at, head, sizeof head);
+            char hex[16 * 3 + 1] = "";
+            for (size_t i = 0; gotHead && i < sizeof head; ++i)
+                snprintf(hex + i * 3, 4, "%02X ", head[i]);
+            LOG("[sig] set_state's head is patched by another plugin; layout read from its tail at +0x%llX (entry bytes now %s)",
+                static_cast<unsigned long long>(mem::Rva(tail)), gotHead ? hex : "unreadable");
+            read = true;
         }
-        uint32_t sd = 0, cd = 0;
-        if (!mem::Read32(at + kOff_SetState_StateDisp, &sd) || !mem::Read32(at + kOff_SetState_CounterDisp, &cd) ||
-            sd < 0x200 || sd > 0x400 || cd < 0x300 || cd > 0x500)
+        if (!read || sd < 0x200 || sd > 0x400 || cd < 0x300 || cd > 0x500)
         {
             LOG_ERR("[sig] set_state displacements read %X and %X, which are not a gimmick layout; offsets stay at 3732", sd, cd);
             return;
