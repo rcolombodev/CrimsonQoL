@@ -496,3 +496,443 @@ Multiplier	Multiplikator
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erz, Edelsteine, Stein, Holz, Häute, Kräuter, Farbstoffe, Handelswaren und anderes Handwerksmaterial.
 part of the Reed Field quest, take it by hand	Teil der Reed-Field-Quest, von Hand nehmen
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Wie viele Male die Beute dieser Klasse aus einem Sammelpunkt oder einer Erzader fällt, die diese Mod bearbeitet, über die eigene Abwurfzahl des Spiels. Gegenstände am Boden, Körper und Kadaver werden nie vervielfacht, ebenso wenig alles, was du von Hand einsammelst.
+
+# CrimsonQoL UI translations
+%d / %d collected (%.0f%%)	%d / %d gesammelt (%.0f%%)
+%d enemies / bosses	%d Gegner / Bosse
+%d items	%d Gegenstände
+%d items shown	%d Gegenstände angezeigt
+%d missing piece(s) pinned on map!	%d fehlende(s) Teil(e) auf der Karte markiert!
+%d node kinds learned this session.	%d Knotentypen in dieser Sitzung gelernt.
+%d of %d	%d von %d
+%d personal milestones completed; first: %s	%d persönliche Meilensteine abgeschlossen; erster: %s
+%d recipes	%d Rezepte
+%lld copper	%lld Kupfer
+%s (Respawn ~%um %02us)	%s (Respawn ~%um %02us)
+%s straight-line from you (%s)	%s Luftlinie von dir (%s)
+%s, %d rules, %s	%s, %d Regeln, %s
+1x (off)	1x (aus)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Eine Sicherung wird erstellt, wenn sich Einstellungen oder Sammlungsdaten von der neuesten unterscheiden. Sie enthält Einstellungen, Sammlungsmarkierungen, Kartenpins, Ziele und gespeicherte Routen; die letzten zwölf werden in MasterLooter.backups neben dem Plugin aufbewahrt.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Eine Sicherung wird erstellt, wenn sich Einstellungen oder Sammlungsdaten von der neuesten unterscheiden. Sie enthält Einstellungen, Sammlungsmarkierungen, Kartenpins, Ziele und gespeicherte Routen; die letzten zwölf werden aufbewahrt. Sicherungen, Voreinstellungen und eine Kopie von MasterLooter.ini liegen in %s, außerhalb der Reichweite von Mod-Manager-Neuinstallationen; eine fehlende MasterLooter.ini wird beim nächsten Start daraus wiederhergestellt.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Ein im Tab Klassen für eine Klasse festgelegter Mindestwert ersetzt diesen Wert für diese Klasse.
+a sea creature you can ride, never caught	eine Meereskreatur, auf der man reiten kann, nie gefangen
+a trap, not loot	eine Falle, kein Loot
+Abyss Gear	Abyss-Ausrüstung
+abyss-gear	abyss-ausrüstung
+Accent colors	Akzentfarben
+Accepts any matching item of this category	Akzeptiert jeden passenden Gegenstand dieser Kategorie
+ACTIVE	AKTIV
+Add Stop Here	Stopp hier hinzufügen
+Add to goals	Zu Zielen hinzufügen
+Add to my collection	Zur Sammlung hinzufügen
+Added stop to active route.	Stopp zur aktiven Route hinzugefügt.
+Added to goals: %s	Zu Zielen hinzugefügt: %s
+Alchemy Material	Alchemiematerial
+alchemy-material reagent	alchemiematerial reagenz
+All categories	Alle Kategorien
+All missing pieces are already in Goals.	Alle fehlenden Teile sind bereits in den Zielen.
+All rarities	Alle Seltenheiten
+All sources	Alle Quellen
+Already in goals	Bereits in den Zielen
+Always	Immer
+Always loot Tier+	Tier+ immer plündern
+Amethyst	Amethyst
+Attack Reagent	Angriffsreagenz
+Attributes	Attribute
+Auto-Loot	Auto-Loot
+Auto-loot goal items	Zielgegenstände automatisch plündern
+Auto-loot missing goal ingredients	Fehlende Zielzutaten automatisch plündern
+Auto-Loot: OFF	Auto-Loot: AUS
+Auto-Loot: ON	Auto-Loot: AN
+Auto-Loot: PAUSED	Auto-Loot: PAUSIERT
+Auto-Pin Chests & Missing	Truhen & Fehlendes auto-pinnen
+Automatically marks when picked up or present in your inventory.	Wird automatisch markiert, wenn aufgehoben oder im Inventar vorhanden.
+Automation	Automatisierung
+Azure steel	Azurblau-Stahl
+Back to item	Zurück zum Gegenstand
+backpack packaged	Rucksack verpackt
+Bag	Tasche
+Bag FULL	Tasche VOLL
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Tasche: %lld  |  Truhe: %lld  |  Gesamt: %lld
+Balanced	Ausgewogen
+Birds	Vögel
+Blacksmith	Schmied
+Blacksmith / crafting location	Schmied / Herstellungsort
+Bottom Left	Unten links
+Bottom Right	Unten rechts
+Brass	Messing
+By name	Nach Name
+By tier	Nach Tier
+Can craft now:	Jetzt herstellbar:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Aktuelle Tasche: %d / %d Plätze (%.0f%%)  |  Einzigartige: %zu  |  Gesamt: %lld  |  Gesch. Wert: %lld Kupfer
+Catalog location	Katalog-Standort
+Catalyst	Katalysator
+catalyst	katalysator
+Category	Kategorie
+Cats	Katzen
+Center	Zentrieren
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Ändert sofort die Größe von Sammlungsfenster, Text und Steuerelementen. Die Spielauflösung bleibt unverändert.
+Changes the highlight colors while keeping the dark background and item tier colors.	Ändert die Hervorhebungsfarben und behält den dunklen Hintergrund sowie die Gegenstands-Seltenheitsfarben bei.
+Chest	Truhe
+Chest / Object	Truhe / Objekt
+Chest location from catalog	Truhen-Standort aus Katalog
+Chests & World	Truhen & Welt
+Choose a piece or a collection	Wähle ein Teil oder eine Sammlung
+Choose how collection items are arranged.	Wähle, wie Sammlungsgegenstände angeordnet werden.
+Circuit name...	Routenname...
+Circuit saved!	Route gespeichert!
+Clam	Muschel
+clam	muschel
+Classes & Item Groups	Klassen & Gegenstandsgruppen
+Clear all goals	Alle Ziele löschen
+Clear Auto Pins	Auto-Pins löschen
+Clear comparison	Vergleich leeren
+Clear Filters	Filter zurücksetzen
+Click to set game destination	Klicken, um Spielziel zu setzen
+Click to view details	Klicken für Details
+closed	geschlossen
+Closer to you	Näher bei dir
+Closest first	Nächste zuerst
+Collectible	Sammelobjekt
+Collection	Sammlung
+Collection & Overlay	Sammlung & Overlay
+Collection layout	Sammlungslayout
+Collection route completed!	Sammelroute abgeschlossen!
+Collections progress	Sammlungsfortschritt
+Collector & Tier Rules	Sammler- & Tier-Regeln
+Collector Mode	Sammler-Modus
+Collector Mode: auto-loot missing items	Sammler-Modus: fehlende automatisch plündern
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Sammelt Materialien für angepinnte Ziele, auch wenn ihre Kategorie aus ist (Quests & Diebstahl bleiben geschützt).
+Color palette	Farbpalette
+Compare	Vergleichen
+Compare equipment	Ausrüstung vergleichen
+Comparing (Base)	Vergleich (Basis)
+Complete Armor Sets	Komplette Rüstungssets
+Completed Sets	Abgeschlossene Sets
+Context Pauses	Kontextpausen
+Copy missing list	Fehlende Liste kopieren
+Craft	Herstellen
+Craftable Gear	Herstellbare Ausrüstung
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Fehlend herstellbar: %d/%d  |  Mat. bereit: %d/%zu  |  Gesch. Materialwert: %lld Kupfer
+Crafting	Herstellung
+Crafting / Blueprints	Herstellung / Baupläne
+Crafting station	Werkbank
+Creature	Kreatur
+Crimson and gold	Karminrot & Gold
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s wurde von \"%s\" hierher verschoben; dort ist jetzt keine Taste belegt.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s öffnet dieses Menü und kann daher nicht auch diese Aktion ausführen.
+CrimsonQoL: auto-loot off	CrimsonQoL: Auto-Loot aus
+CrimsonQoL: auto-loot on	CrimsonQoL: Auto-Loot an
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: Menü im Beobachtungsmodus; das Spiel behält die Maus. %s zum Benutzen, %s zum Schließen.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: Menü im Beobachtungsmodus; das Spiel behält die Maus. %s zum Benutzen.
+Custom	Benutzerdefiniert
+Custom Circuit	Eigene Route
+Decrease interface size	Oberfläche verkleinern
+Defense Reagent	Verteidigungsreagenz
+Delete	Löschen
+Detected nearby in the world	In der Nähe in der Welt erkannt
+Distance (m)	Entfernung (m)
+Dogs	Hunde
+Drag to pan, wheel to zoom	Ziehen zum Verschieben, Mausrad zum Zoomen
+Drop Bestiary	Loot-Bestiarium
+Drop source	Loot-Quelle
+Dropped in world	In der Welt fallen gelassen
+Drops	Gegner-Loot
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Dauer: %s  |  Geplündert: %ld (%ld/h)  |  Wert: %lld Kupfer (%lld/h)  |  Neu gefunden: %d
+Effect	Effekt
+Enable or restrict categories collected automatically in the world.	Aktiviert oder beschränkt Kategorien, die automatisch in der Welt geplündert werden.
+Enter through the portal to open CrimsonQoL.	Gehe durch das Portal, um CrimsonQoL zu öffnen.
+Esfolar	Häuten
+everything in range	alles in Reichweite
+Expand sub-recipes (raw materials)	Unterrezepte erweitern (Rohmaterialien)
+Expedition location from catalog	Expeditions-Standort aus Katalog
+Export one-file backup	Einzeldatei-Sicherung exportieren
+Fast Farm	Schnell-Farm
+Favorite food	Lieblingsfutter
+Filters & Safety	Filter & Sicherheit
+First found	Zuerst gefunden
+fish legendary-fish	fisch legendärer-fisch
+Flower Pot	Blumentopf
+flower-pot	blumentopf
+Follow	Folgen
+Follow on the mini-map	Auf der Minikarte folgen
+Following on the mini-map	Wird auf der Minikarte verfolgt
+Frame pins	Pins einrahmen
+Fruit	Obst
+fruit	obst
+Full Set Crafting Economy	Herstellungskosten des kompletten Sets
+Furtar	Stehlen
+Game map detected; native scale unavailable	Spielkarte erkannt; nativer Maßstab nicht verfügbar
+Game map zoom: %.2fx	Spielkarten-Zoom: %.2fx
+Gather Multipliers	Sammel-Multiplikatoren
+Gather node	Sammelknoten
+Go there	Dorthin
+GO THERE -> %.0fm	DORTHIN -> %.0fm
+GOAL	ZIEL
+Goals	Ziele
+Goals HUD	Ziele-HUD
+GPS Route	GPS-Route
+GPS set to nearest Blacksmith.	GPS auf den nächsten Schmied gesetzt.
+GPS set to nearest Shop.	GPS auf den nächsten Laden gesetzt.
+Grain	Getreide
+grain	getreide
+Grid	Raster
+Guide	Führen
+Guide missing material	Fehlendes Material führen
+Guide on map	Auf Karte führen
+Heading there	Auf dem Weg dorthin
+Health Reagent	Gesundheitsreagenz
+herb	kraut
+Hide already collected	Bereits gesammelte ausblenden
+Hide tags	Tags ausblenden
+History	Verlauf
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	Treffer %llu | Wurzel %p | Karte %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Fundort / Erhalt
+How to obtain (Direct)	Erhalt (Direkt)
+Icon size	Symbolgröße
+Icon transparency	Symboltransparenz
+Import one-file backup	Einzeldatei-Sicherung importieren
+In bag	In Tasche
+In chest	In Truhe
+In chest / container	In Truhe / Behälter
+In your collection	In deiner Sammlung
+INACTIVE	INAKTIV
+Increase interface size	Oberfläche vergrößern
+Inspect item	Gegenstand untersuchen
+Inventory Overview	Inventarübersicht
+Items detected in the world around you right now.	Gerade in der Welt um dich herum erkannte Gegenstände.
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Die Detailkarte erscheint hier: Fundorte, Werte und ein Knopf zum Pinnen oder Navigieren.
+Jade	Jade
+Jewel	Edelstein
+jewel	edelstein
+Keyboard & Mouse Shortcuts	Tastatur- & Mauskürzel
+Kuku Pot Sealed Item	Versiegelter Kuku-Topf-Gegenstand
+kuku-pot-item	kuku-topf-gegenstand
+Legendary mounts	Legendäre Reittiere
+List	Liste
+Load Circuit	Route laden
+Location report copied to clipboard.	Standortbericht in die Zwischenablage kopiert.
+Loot sources from %s (%d):	Loot-Quellen von %s (%d):
+Map	Karte
+Map & Pins Behavior	Karten- & Pin-Verhalten
+Map coordinates	Kartenkoordinaten
+Map icon appearance	Kartensymbol-Darstellung
+Map item filters	Karten-Gegenstandsfilter
+Map item radius	Karten-Gegenstandsradius
+Map item rarity	Karten-Gegenstandsseltenheit
+Map item types	Karten-Gegenstandstypen
+Map target	Kartenziel
+Marine Plants	Meerespflanzen
+Mark as owned	Als erhalten markieren
+Maximum map icons	Maximale Kartensymbole
+Meat	Fleisch
+meat	fleisch
+Medicinal Herb	Heilkraut
+Missing gear list price: %lld copper (Craft delta: %+lld)	Listenpreis fehlender Ausrüstung: %lld Kupfer (Herst.-Diff.: %+lld)
+Missing materials list copied to clipboard!	Liste fehlender Materialien in die Zwischenablage kopiert!
+more	mehr
+Most profitable	Am profitabelsten
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplikatoren werden sofort gespeichert; starte das Spiel einmal neu, um neue Sammel-Hooks zu aktivieren.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multipliziert Drops von Sammelknoten und Adern über Auto-Loot per spielinternem Drop-Zähler (nie bei Handarbeit oder Leichen).
+Mushroom	Pilz
+mushroom	pilz
+My Bag & Storages	Meine Tasche & Lager
+My collection	Meine Sammlung
+Nearby Items	Nahe Gegenstände
+Nearby only	Nur in der Nähe
+Nearby: %d  |  Missing nearby: %d	In der Nähe: %d  |  Fehlend in der Nähe: %d
+Nearest Blacksmith	Nächster Schmied
+Nearest Blacksmith pinned on map!	Nächster Schmied auf der Karte markiert!
+Nearest Shop	Nächster Laden
+Never	Nie
+NEW	NEU
+New collection discoveries	Neue Sammlungsfunde
+NEW COLLECTION PIECE!	NEUES SAMMLUNGSSTÜCK!
+Next missing nearby	Nächstes fehlendes in der Nähe
+Next Stop	Nächster Stopp
+No Blacksmith coordinates indexed.	Keine Schmied-Koordinaten indiziert.
+No exact map location	Kein genauer Kartenstandort
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Noch keine Ziele angepinnt. Klicke bei einem Gegenstand auf \"Ziel anpinnen\", um ihn zu verfolgen und seine Materialien zu summieren.
+No item overrides yet. Search by Portuguese or English name to set one.	Noch keine Gegenstands-Ausnahmen. Suche nach dem Namen, um eine festzulegen.
+No items skipped by filters yet this session.	In dieser Sitzung wurden noch keine Gegenstände durch Filter übersprungen.
+no limit	kein Limit
+No matching enemies or bosses found.	Keine passenden Gegner oder Bosse gefunden.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Noch keine passenden Gegenstände in Tasche oder Lagern gesehen. Öffne einmal Inventar oder Truhe zum Laden.
+No matching items. Try a Portuguese or English name, item key, or class.	Keine passenden Gegenstände. Versuche einen Namen, Gegenstandsschlüssel oder eine Klasse.
+No missing collectible coordinates nearby.	Keine fehlenden Sammelobjekt-Koordinaten in der Nähe.
+No missing items with coordinates found near you yet.	Noch keine fehlenden Gegenstände mit Koordinaten in deiner Nähe gefunden.
+No missing pieces with known coordinates in this set.	Keine fehlenden Teile mit bekannten Koordinaten in diesem Set.
+No pins saved yet. Pin your position or enable Auto-Pin.	Noch keine Pins gespeichert. Pinne deine Position oder aktiviere Auto-Pin.
+No Set or Tier 3+ equipment nearby.	Keine Set- oder Tier-3+-Ausrüstung in der Nähe.
+No Shop coordinates indexed.	Keine Laden-Koordinaten indiziert.
+No source listed	Keine Quelle gelistet
+No spoilers	Keine Spoiler
+No uncollected stops with coordinates found for route.	Keine ungesammelten Stopps mit Koordinaten für die Route gefunden.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Knoten werden nach dem Prefab benannt, aus dem sie platziert wurden; was in dieser Tabelle fehlt, wird beim ersten Fund identifiziert. Die Typnummer eines Knotens ändert sich zwischen Sitzungen, daher wird nach dem Beenden nichts gespeichert.
+none saved yet	keine gespeichert
+Normal mounts	Normale Reittiere
+Not found yet	Noch nicht gefunden
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	In dieser Sammlung noch nicht erhalten. Entfernungen sind Luftlinie; die Spielkarte berechnet die Route.
+Note (optional)	Notiz (optional)
+Notify when a collection category or set is completed	Benachrichtigen, wenn eine Sammlungskategorie oder ein Set abgeschlossen ist
+NPCs & Rewards	NPCs & Belohnungen
+On-screen notices	Bildschirmhinweise
+Only missing	Nur fehlende
+Only missing drops	Nur fehlender Loot
+open	offen
+Open an enemy in the Drop Bestiary:	Gegner im Loot-Bestiarium öffnen:
+Other sources	Andere Quellen
+Others	Sonstige
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Überschreibt Klassen- und Wertfilter für Gegenstände ab diesem Tier (Quests, Diebstahl und explizite Nie-Regeln bleiben geschützt).
+Overview	Übersicht
+Pack	Paket
+Pause at camp or house	Im Lager oder Haus pausieren
+Pause while mounted	Beim Reiten pausieren
+Personal milestone completed: %s	Persönlicher Meilenstein abgeschlossen: %s
+pick one	eines wählen
+Pieces in this set	Teile in diesem Set
+Pin at Player	Beim Spieler pinnen
+Pin closest missing	Nächstes fehlendes pinnen
+Pin goal	Ziel anpinnen
+Pin in goals	In Zielen anpinnen
+Pin missing on map	Fehlendes auf Karte pinnen
+Pin name	Pin-Name
+Pin on the game's map	Auf der Spielkarte pinnen
+Pin on the game's map (%d)	Auf der Spielkarte pinnen (%d)
+Pin Position	Position pinnen
+Pin to compare	Zum Vergleich anpinnen
+Pinned Goals	Angepinnte Ziele
+Pinned in goals	In Zielen angepinnt
+Pinned in overlay (in-game map offline or no coordinates)	Im Overlay angepinnt (Spielkarte offline oder ohne Koordinaten)
+Pinned on World Map (known location)!	Auf Weltkarte gepinnt (bekannter Ort)!
+Plan Full Set	Komplettes Set planen
+Player: %.1f, %.1f, %.1f	Spieler: %.1f, %.1f, %.1f
+Popup Corner	Popup-Ecke
+Portable backup imported and restored.	Portable Sicherung importiert und wiederhergestellt.
+Preset applied: Balanced	Voreinstellung angewendet: Ausgewogen
+Preset applied: Fast Farm	Voreinstellung angewendet: Schnell-Farm
+Preset applied: Safe	Voreinstellung angewendet: Sicher
+Profitable only	Nur profitable
+Progress by collection. Select a row to browse its items.	Fortschritt nach Sammlung. Wähle eine Zeile, um die Gegenstände zu durchsuchen.
+Quests	Quests
+Quick Actions	Schnellaktionen
+Quick Presets	Schnellvoreinstellungen
+Raw object path: %s	Roher Objektpfad: %s
+READY	BEREIT
+Ready to craft	Bereit zur Herstellung
+reagent	reagenz
+Recenter	Zentrieren
+Recover lost item	Verlorenen Gegenstand zurückholen
+Recovery NPC (after obtaining/losing)	Rückhol-NPC (nach Erhalt/Verlust)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Zerlegt Zwischenmaterialien rekursiv bis zu den sammelbaren Rohzutaten.
+Region not included in catalog	Region nicht im Katalog enthalten
+Remove / Toggle	Entfernen / Umschalten
+Remove from goals	Aus Zielen entfernen
+Remove goal	Ziel entfernen
+Replace current settings and collection?	Aktuelle Einstellungen und Sammlung ersetzen?
+Report wrong location	Falschen Ort melden
+Research location from catalog	Forschungsort aus Katalog
+Reset stats	Statistik zurücksetzen
+Resource	Ressource
+Right-click to set GPS	Rechtsklick für GPS
+RMB	RMB
+Route	Route
+Route %zu/%zu: %s	Route %zu/%zu: %s
+Route stop %zu/%zu: %s	Routenstopp %zu/%zu: %s
+Route: Active Category	Route: Aktive Kategorie
+Route: Pinned Goals	Route: Angepinnte Ziele
+Routes & Navigation	Routen & Navigation
+Rule Audit: Recently Skipped	Regelprüfung: Kürzlich übersprungen
+Safe	Sicher
+same as gathering	wie Sammeln
+Saque de inimigos	Gegner-Loot
+Save Circuit	Route speichern
+Save filter	Filter speichern
+Saved map filters	Gespeicherte Kartenfilter
+Saved Pins (%d)	Gespeicherte Pins (%d)
+Seafood	Meeresfrüchte
+seafood clam shellfish	meeresfrüchte muschel schalentier
+Search	Suchen
+Search boss, enemy or drop item...	Boss, Gegner oder Drop suchen...
+Search by name, class or tag...	Nach Name, Klasse oder Tag suchen...
+Search owned items in bag or chests...	Gegenstände in Tasche oder Truhen suchen...
+seaweed algae	seetang alge
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Verkaufskandidaten in Tasche: %d Gegenstand/stände  |  Gesch. Listenwert: %lld Kupfer
+Session Farm & Yield	Sitzungs-Farm & Ertrag
+Set bonuses & effects	Set-Boni & Effekte
+SET PIECE	SET-TEIL
+Set piece: %s (%d/%d)	Set-Teil: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set geplant: %d fehlende(s) Teil(e) zu Zielen hinzugefügt!
+Sets	Sets
+Settings	Einstellungen
+settings and collection	Einstellungen und Sammlung
+settings only	nur Einstellungen
+Shift+Click any item to update comparison.	Shift+Klick auf einen Gegenstand aktualisiert den Vergleich.
+Shop / Object	Laden / Objekt
+Shop / Vendor	Laden / Händler
+Shop location from catalog	Laden-Standort aus Katalog
+Shops	Läden
+Shortcut Tips	Tastenkürzel-Tipps
+Show a popup when a new collection item is found	Popup anzeigen, wenn ein neuer Sammlungsgegenstand gefunden wird
+Show Blacksmiths	Schmiede anzeigen
+Show Shops	Läden anzeigen
+Show tags	Tags anzeigen
+Side-by-Side Comparison	Vergleich nebeneinander
+Silence all categories	Alle Kategorien stummschalten
+Skip loose Tier 1 gear	Lose Tier-1-Ausrüstung überspringen
+Source	Quelle
+Source lists may be summarized; +N means more entries were omitted.	Quellenlisten können gekürzt sein; +N bedeutet weitere ausgelassene Einträge.
+Source not listed	Quelle nicht gelistet
+Source report copied to clipboard.	Quellenbericht in die Zwischenablage kopiert.
+Source:	Quelle:
+Species rules can be set on the Advanced -> Items tab.	Artenregeln können im Tab Erweitert -> Gegenstände festgelegt werden.
+Spirit Reagent	Geistreagenz
+Spoilers	Spoiler
+Stamina Reagent	Ausdauerreagenz
+Start GPS Route	GPS-Route starten
+Steel	Stahl
+Stop	Stopp
+Stop Route	Route stoppen
+Subcategory	Unterkategorie
+Swap items	Gegenstände tauschen
+The catalog does not include a confirmed way to obtain this item.	Der Katalog enthält keine bestätigte Bezugsquelle für diesen Gegenstand.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Der Katalog nennt eine Bezugsquelle, hat aber keine genauen Koordinaten für einen Routenmarker.
+The collection could not be saved before export.	Die Sammlung konnte vor dem Export nicht gespeichert werden.
+The in-game map calculates the route distance after you mark the destination.	Die Spielkarte berechnet die Routenentfernung, nachdem du das Ziel markiert hast.
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Diese Datei ist keine gültige CrimsonQoL-Sicherung oder konnte nicht wiederhergestellt werden.
+Tier	Stufe
+tier 1 gear skipped	Tier-1-Ausrüstung übersprungen
+Tier 2+ (Green)	Tier 2+ (Grün)
+Tier 3 (Rare)	Tier 3 (Selten)
+Tier 3+ (Blue)	Tier 3+ (Blau)
+Tier 4 (Epic)	Tier 4 (Episch)
+Tier 4+ (Purple)	Tier 4+ (Lila)
+Tier 5 (Gold)	Tier 5 (Gold)
+Tier 5 (Legendary)	Tier 5 (Legendär)
+Tip	Tipp
+Top Left	Oben links
+Top Right	Oben rechts
+Total materials needed	Benötigte Materialien gesamt
+Track on top bar	In oberer Leiste verfolgen
+Tracker HUD	Tracker-HUD
+Trust items	Vertrauenswürdige Gegenstände
+Unfollow	Nicht mehr folgen
+Unidentified object	Unidentifiziertes Objekt
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Einzigartige Gegenstände: %zu  |  Gesamteinheiten: %lld  |  Gesch. Wert: %lld Kupfer
+Unknown	Unbekannt
+Unmark owned	Markierung entfernen
+Untrack	Nicht mehr verfolgen
+Use filter	Filter verwenden
+Used in Recipes	Verwendet in Rezepten
+Vegetable	Gemüse
+vegetable	gemüse
+View Set	Set ansehen
+waiting for map update hook (hits %llu)	warte auf Karten-Update-Hook (Treffer %llu)
+Waiting for player coordinates in world...	Warte auf Spielerkoordinaten in der Welt...
+Where to get it	Fundort
+Window size	Fenstergröße
+World & Collectibles	Welt & Sammelobjekte
+World activities	Weltaktivitäten
+World map state	Weltkarten-Status
+Worn / Drop	Ausgerüstet / Drop
+Zoom	Zoom

@@ -510,3 +510,443 @@ Multiplier	倍率
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	矿石、宝石、石头、木材、兽皮、草药、染料、贸易品和其他制作材料。
 part of the Reed Field quest, take it by hand	Reed Field 任务的一部分，请手动拾取
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	本模组处理的采集点或矿脉会按此倍数掉落该类别的物品，通过游戏自身的掉落数量实现。地面上的物品、尸体和兽尸不会被倍增，你手动采集的东西同样不会。
+
+# CrimsonQoL UI translations
+%d / %d collected (%.0f%%)	已收集 %d / %d (%.0f%%)
+%d enemies / bosses	%d 个敌人 / 首领
+%d items	%d 件物品
+%d items shown	显示 %d 件物品
+%d missing piece(s) pinned on map!	已在地图标记 %d 件缺失部件！
+%d node kinds learned this session.	本次会话已学习 %d 种采集点。
+%d of %d	%d / %d
+%d personal milestones completed; first: %s	已完成 %d 个个人里程碑；首个：%s
+%d recipes	%d 个配方
+%lld copper	%lld 铜币
+%s (Respawn ~%um %02us)	%s (刷新 ~%u分 %02u秒)
+%s straight-line from you (%s)	距您直线距离 %s (%s)
+%s, %d rules, %s	%s，%d 条规则，%s
+1x (off)	1x (关闭)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	当设置或收集数据与最新备份不同时，会自动创建备份。包含您的设置、收集标记、地图标记、目标和已保存路线；最近十二份保存在插件旁的 MasterLooter.backups 中。
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	当设置或收集数据与最新备份不同时，会自动创建备份。包含您的设置、收集标记、地图标记、目标和已保存路线；保留最近十二份。备份、预设及 MasterLooter.ini 副本保存在模组管理器重装无法触及的 %s 中，若 MasterLooter.ini 丢失，将在下次启动时从中恢复。
+A floor set for a class on the Classes tab takes the place of this one for that class.	在“类别”选项卡中为某个类别设置的下限将替换该类别的此项设置。
+a sea creature you can ride, never caught	可骑乘的海洋生物，无法捕捉
+a trap, not loot	陷阱，非战利品
+Abyss Gear	深渊装备
+abyss-gear	深渊-装备
+Accent colors	强调色
+Accepts any matching item of this category	接受此分类下所有匹配的物品
+ACTIVE	激活
+Add Stop Here	在此添加停靠点
+Add to goals	添加到目标
+Add to my collection	添加到我的收藏
+Added stop to active route.	已将停靠点添加到当前路线。
+Added to goals: %s	已添加到目标：%s
+Alchemy Material	炼金材料
+alchemy-material reagent	炼金材料 试剂
+All categories	全部分类
+All missing pieces are already in Goals.	所有缺失部件均已在目标中。
+All rarities	全部稀有度
+All sources	全部来源
+Already in goals	已在目标中
+Always	始终
+Always loot Tier+	始终拾取 Tier+
+Amethyst	紫水晶
+Attack Reagent	攻击试剂
+Attributes	属性
+Auto-Loot	自动拾取
+Auto-loot goal items	自动拾取目标物品
+Auto-loot missing goal ingredients	自动拾取缺失的目标材料
+Auto-Loot: OFF	自动拾取：关闭
+Auto-Loot: ON	自动拾取：开启
+Auto-Loot: PAUSED	自动拾取：已暂停
+Auto-Pin Chests & Missing	自动标记宝箱与缺失项
+Automatically marks when picked up or present in your inventory.	拾取时或背包中存在时自动标记。
+Automation	自动化
+Azure steel	湛蓝钢
+Back to item	返回物品
+backpack packaged	打包的背包
+Bag	背包
+Bag FULL	背包已满
+Bag: %lld  |  Chest: %lld  |  Total: %lld	背包：%lld  |  仓库：%lld  |  总计：%lld
+Balanced	均衡
+Birds	鸟类
+Blacksmith	铁匠
+Blacksmith / crafting location	铁匠 / 制作地点
+Bottom Left	左下
+Bottom Right	右下
+Brass	黄铜
+By name	按名称
+By tier	按品质
+Can craft now:	当前可制作：
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	随身背包：%d / %d 格 (%.0f%%)  |  独特物品：%zu  |  总数量：%lld  |  估值：%lld 铜币
+Catalog location	图鉴位置
+Catalyst	催化剂
+catalyst	催化剂
+Category	分类
+Cats	猫
+Center	居中
+Changes the collection window, text and controls immediately. The game resolution is not changed.	立即调整收藏窗口、文字与控件大小。不会改变游戏分辨率。
+Changes the highlight colors while keeping the dark background and item tier colors.	更改高亮颜色，同时保留深色背景与物品稀有度颜色。
+Chest	宝箱
+Chest / Object	宝箱 / 物件
+Chest location from catalog	图鉴中的宝箱位置
+Chests & World	宝箱与世界
+Choose a piece or a collection	选择一个部件或收藏
+Choose how collection items are arranged.	选择收藏物品的排列方式。
+Circuit name...	路线名称...
+Circuit saved!	路线已保存！
+Clam	蛤蜊
+clam	蛤蜊
+Classes & Item Groups	类别与物品组
+Clear all goals	清除所有目标
+Clear Auto Pins	清除自动标记
+Clear comparison	清除对比
+Clear Filters	清除筛选
+Click to set game destination	点击设置游戏目的地
+Click to view details	点击查看详情
+closed	关闭
+Closer to you	离你更近
+Closest first	最近优先
+Collectible	收藏品
+Collection	收藏
+Collection & Overlay	收藏与覆盖层
+Collection layout	收藏布局
+Collection route completed!	收集路线已完成！
+Collections progress	收藏进度
+Collector & Tier Rules	收藏家与品质规则
+Collector Mode	收藏家模式
+Collector Mode: auto-loot missing items	收藏家模式：自动拾取未收集物品
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	即使对应分类已关闭，也会自动拾取已固定目标所需的材料（任务与偷窃仍受保护）。
+Color palette	调色板
+Compare	对比
+Compare equipment	对比装备
+Comparing (Base)	对比中（基准）
+Complete Armor Sets	完整护甲套装
+Completed Sets	已完成套装
+Context Pauses	情境暂停
+Copy missing list	复制缺失列表
+Craft	制作
+Craftable Gear	可制作装备
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	可制作缺失：%d/%d  |  材料就绪：%d/%zu  |  材料估值：%lld 铜币
+Crafting	制作
+Crafting / Blueprints	制作 / 图纸
+Crafting station	制作台
+Creature	生物
+Crimson and gold	绯红与金
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL：%s 已从 \"%s\" 移至此处，原快捷键现已清空。
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL：%s 用于打开此菜单，因此无法同时执行该操作。
+CrimsonQoL: auto-loot off	CrimsonQoL：自动拾取已关闭
+CrimsonQoL: auto-loot on	CrimsonQoL：自动拾取已开启
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL：菜单处于观察模式，鼠标控制权保留给游戏。按 %s 操作，按 %s 关闭。
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL：菜单处于观察模式，鼠标控制权保留给游戏。按 %s 操作。
+Custom	自定义
+Custom Circuit	自定义路线
+Decrease interface size	缩小界面尺寸
+Defense Reagent	防御试剂
+Delete	删除
+Detected nearby in the world	在附近世界中检测到
+Distance (m)	距离 (m)
+Dogs	狗
+Drag to pan, wheel to zoom	拖动平移，滚轮缩放
+Drop Bestiary	掉落图鉴
+Drop source	掉落来源
+Dropped in world	世界掉落
+Drops	敌人掉落
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	时长：%s  |  已拾取：%ld (%ld/h)  |  价值：%lld 铜币 (%lld/h)  |  新发现：%d
+Effect	效果
+Enable or restrict categories collected automatically in the world.	启用或限制在世界中自动拾取的分类。
+Enter through the portal to open CrimsonQoL.	穿过传送门以打开 CrimsonQoL。
+Esfolar	剥皮
+everything in range	范围内全部
+Expand sub-recipes (raw materials)	展开子配方（原材料）
+Expedition location from catalog	图鉴中的探索地点
+Export one-file backup	导出单文件备份
+Fast Farm	快速刷取
+Favorite food	喜爱的食物
+Filters & Safety	筛选与安全
+First found	首次发现
+fish legendary-fish	鱼 传奇鱼
+Flower Pot	花盆
+flower-pot	花盆
+Follow	追踪
+Follow on the mini-map	在小地图上追踪
+Following on the mini-map	正在小地图上追踪
+Frame pins	框选所有标记
+Fruit	水果
+fruit	水果
+Full Set Crafting Economy	整套制作成本
+Furtar	偷窃
+Game map detected; native scale unavailable	已检测到游戏地图；原生比例不可用
+Game map zoom: %.2fx	游戏地图缩放：%.2fx
+Gather Multipliers	采集倍率
+Gather node	采集点
+Go there	前往
+GO THERE -> %.0fm	前往 -> %.0fm
+GOAL	目标
+Goals	目标
+Goals HUD	目标 HUD
+GPS Route	GPS 路线
+GPS set to nearest Blacksmith.	已将 GPS 设为最近的铁匠。
+GPS set to nearest Shop.	已将 GPS 设为最近的商店。
+Grain	谷物
+grain	谷物
+Grid	网格
+Guide	导航
+Guide missing material	导航至缺失材料
+Guide on map	在地图上导航
+Heading there	正在前往
+Health Reagent	生命试剂
+herb	草药
+Hide already collected	隐藏已收集
+Hide tags	隐藏标签
+History	历史记录
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	命中 %llu | 根 %p | 地图 %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	获取方式
+How to obtain (Direct)	获取方式（直接）
+Icon size	图标大小
+Icon transparency	图标透明度
+Import one-file backup	导入单文件备份
+In bag	背包中
+In chest	仓库中
+In chest / container	宝箱 / 容器中
+In your collection	已在您的收藏中
+INACTIVE	未激活
+Increase interface size	放大界面尺寸
+Inspect item	查看物品
+Inventory Overview	背包概览
+Items detected in the world around you right now.	当前在您周围世界中检测到的物品。
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	详情卡片将显示在此处：获取地点、属性以及标记或导航按钮。
+Jade	翡翠
+Jewel	宝石
+jewel	宝石
+Keyboard & Mouse Shortcuts	键盘与鼠标快捷键
+Kuku Pot Sealed Item	库库壶封印物品
+kuku-pot-item	库库壶物品
+Legendary mounts	传奇坐骑
+List	列表
+Load Circuit	加载路线
+Location report copied to clipboard.	地点报告已复制到剪贴板。
+Loot sources from %s (%d):	%s 的掉落来源 (%d)：
+Map	地图
+Map & Pins Behavior	地图与标记行为
+Map coordinates	地图坐标
+Map icon appearance	地图图标外观
+Map item filters	地图物品筛选
+Map item radius	地图物品半径
+Map item rarity	地图物品稀有度
+Map item types	地图物品类型
+Map target	地图目标
+Marine Plants	海洋植物
+Mark as owned	标记为已拥有
+Maximum map icons	地图最大图标数
+Meat	肉类
+meat	肉类
+Medicinal Herb	药草
+Missing gear list price: %lld copper (Craft delta: %+lld)	缺失装备标价：%lld 铜币（制作差价：%+lld）
+Missing materials list copied to clipboard!	缺失材料列表已复制到剪贴板！
+more	更多
+Most profitable	收益最高
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	倍率会立即保存；请重启游戏一次以激活新的采集挂钩。
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	通过游戏自身的掉落计数，将自动拾取处理的采集点与矿脉掉落翻倍（绝不影响手动采集或尸体）。
+Mushroom	蘑菇
+mushroom	蘑菇
+My Bag & Storages	我的背包与仓库
+My collection	我的收藏
+Nearby Items	附近物品
+Nearby only	仅附近
+Nearby: %d  |  Missing nearby: %d	附近：%d  |  附近缺失：%d
+Nearest Blacksmith	最近的铁匠
+Nearest Blacksmith pinned on map!	已在地图标记最近的铁匠！
+Nearest Shop	最近的商店
+Never	从不
+NEW	新
+New collection discoveries	新收藏发现
+NEW COLLECTION PIECE!	发现新收藏品！
+Next missing nearby	下一个附近缺失项
+Next Stop	下一停靠点
+No Blacksmith coordinates indexed.	未索引到铁匠坐标。
+No exact map location	无精确地图位置
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	尚未固定目标。点击任意物品上的\"固定目标\"即可追踪并汇总其制作材料。
+No item overrides yet. Search by Portuguese or English name to set one.	暂无物品覆盖规则。按名称搜索以设置。
+No items skipped by filters yet this session.	本次会话尚未有物品被筛选跳过。
+no limit	无限制
+No matching enemies or bosses found.	未找到匹配的敌人或首领。
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	背包或仓库中尚未见到匹配的物品。请打开一次背包或宝箱以加载。
+No matching items. Try a Portuguese or English name, item key, or class.	无匹配物品。请尝试名称、物品键或类别。
+No missing collectible coordinates nearby.	附近没有带坐标的缺失收藏品。
+No missing items with coordinates found near you yet.	您附近暂未找到带坐标的缺失物品。
+No missing pieces with known coordinates in this set.	此套装中没有已知坐标的缺失部件。
+No pins saved yet. Pin your position or enable Auto-Pin.	尚未保存任何标记。请标记您的位置或启用自动标记。
+No Set or Tier 3+ equipment nearby.	附近没有套装或 Tier 3+ 装备。
+No Shop coordinates indexed.	未索引到商店坐标。
+No source listed	暂无来源记录
+No spoilers	无剧透
+No uncollected stops with coordinates found for route.	未找到可用于路线的带坐标未收集点。
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	采集点按其放置的预制体命名；表中缺失的项会在首次产出时识别。采集点类型编号在每次会话间会变化，因此退出后不会记忆。
+none saved yet	暂无保存
+Normal mounts	普通坐骑
+Not found yet	尚未发现
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	此收藏中尚未获得。距离为直线距离；路线由游戏地图计算。
+Note (optional)	备注（可选）
+Notify when a collection category or set is completed	完成收藏分类或套装时通知
+NPCs & Rewards	NPC 与奖励
+On-screen notices	屏幕提示
+Only missing	仅缺失
+Only missing drops	仅缺失掉落
+open	开启
+Open an enemy in the Drop Bestiary:	在掉落图鉴中打开敌人：
+Other sources	其他来源
+Others	其他
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	为此品质及以上物品覆盖类别/价值筛选（任务、偷窃和显式“从不”规则仍受保护）。
+Overview	概览
+Pack	包裹
+Pause at camp or house	在营地或家中暂停
+Pause while mounted	骑乘时暂停
+Personal milestone completed: %s	个人里程碑已完成：%s
+pick one	任选其一
+Pieces in this set	此套装中的部件
+Pin at Player	在玩家位置标记
+Pin closest missing	标记最近缺失项
+Pin goal	固定目标
+Pin in goals	固定到目标
+Pin missing on map	在地图标记缺失项
+Pin name	标记名称
+Pin on the game's map	在游戏地图上标记
+Pin on the game's map (%d)	在游戏地图上标记 (%d)
+Pin Position	标记位置
+Pin to compare	固定以对比
+Pinned Goals	已固定目标
+Pinned in goals	已固定到目标
+Pinned in overlay (in-game map offline or no coordinates)	已在覆盖层标记（游戏地图离线或无坐标）
+Pinned on World Map (known location)!	已在世界地图标记（已知位置）！
+Plan Full Set	规划完整套装
+Player: %.1f, %.1f, %.1f	玩家：%.1f, %.1f, %.1f
+Popup Corner	弹窗角落
+Portable backup imported and restored.	便携备份已导入并恢复。
+Preset applied: Balanced	已应用预设：均衡
+Preset applied: Fast Farm	已应用预设：快速刷取
+Preset applied: Safe	已应用预设：安全
+Profitable only	仅盈利项
+Progress by collection. Select a row to browse its items.	按收藏查看进度。选择一行以浏览其物品。
+Quests	任务
+Quick Actions	快捷操作
+Quick Presets	快捷预设
+Raw object path: %s	原始物件路径：%s
+READY	就绪
+Ready to craft	可制作
+reagent	试剂
+Recenter	重新居中
+Recover lost item	找回丢失物品
+Recovery NPC (after obtaining/losing)	找回 NPC（获得/丢失后）
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	递归拆解中间制作材料，直至可采集的原始材料。
+Region not included in catalog	图鉴中未包含区域
+Remove / Toggle	移除 / 切换
+Remove from goals	从目标移除
+Remove goal	移除目标
+Replace current settings and collection?	是否替换当前的设置与收藏？
+Report wrong location	报告错误地点
+Research location from catalog	图鉴中的研究地点
+Reset stats	重置统计
+Resource	资源
+Right-click to set GPS	右键点击设置 GPS
+RMB	右键
+Route	路线
+Route %zu/%zu: %s	路线 %zu/%zu：%s
+Route stop %zu/%zu: %s	路线停靠点 %zu/%zu：%s
+Route: Active Category	路线：当前分类
+Route: Pinned Goals	路线：已固定目标
+Routes & Navigation	路线与导航
+Rule Audit: Recently Skipped	规则审计：最近跳过
+Safe	安全
+same as gathering	与采集相同
+Saque de inimigos	敌人掉落
+Save Circuit	保存路线
+Save filter	保存筛选
+Saved map filters	已保存的地图筛选
+Saved Pins (%d)	已保存标记 (%d)
+Seafood	海鲜
+seafood clam shellfish	海鲜 蛤蜊 贝类
+Search	搜索
+Search boss, enemy or drop item...	搜索首领、敌人或掉落物品...
+Search by name, class or tag...	按名称、类别或标签搜索...
+Search owned items in bag or chests...	搜索背包或仓库中的物品...
+seaweed algae	海藻 藻类
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	背包中可出售物品：%d 件  |  估算标价：%lld 铜币
+Session Farm & Yield	本次刷取与收益
+Set bonuses & effects	套装加成与效果
+SET PIECE	套装部件
+Set piece: %s (%d/%d)	套装部件：%s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	套装已规划：已将 %d 件缺失部件添加到目标！
+Sets	套装
+Settings	设置
+settings and collection	设置与收藏
+settings only	仅设置
+Shift+Click any item to update comparison.	Shift+点击任意物品即可更新对比。
+Shop / Object	商店 / 物件
+Shop / Vendor	商店 / 商人
+Shop location from catalog	图鉴中的商店位置
+Shops	商店
+Shortcut Tips	快捷键提示
+Show a popup when a new collection item is found	发现新收藏品时显示弹窗
+Show Blacksmiths	显示铁匠
+Show Shops	显示商店
+Show tags	显示标签
+Side-by-Side Comparison	并排对比
+Silence all categories	静音所有分类
+Skip loose Tier 1 gear	跳过地上的 Tier 1 装备
+Source	来源
+Source lists may be summarized; +N means more entries were omitted.	来源列表可能已精简；+N 表示省略了更多条目。
+Source not listed	未收录来源
+Source report copied to clipboard.	来源报告已复制到剪贴板。
+Source:	来源：
+Species rules can be set on the Advanced -> Items tab.	可在“高级 -> 物品”选项卡中设置物种规则。
+Spirit Reagent	精神试剂
+Spoilers	剧透
+Stamina Reagent	耐力试剂
+Start GPS Route	开始 GPS 路线
+Steel	钢
+Stop	停靠点
+Stop Route	停止路线
+Subcategory	子分类
+Swap items	交换物品
+The catalog does not include a confirmed way to obtain this item.	图鉴中没有该物品的确认获取方式。
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	图鉴列出了获取方式，但没有用于路线标记的精确坐标。
+The collection could not be saved before export.	导出前无法保存收藏。
+The in-game map calculates the route distance after you mark the destination.	标记目的地后，游戏内地图会计算路线距离。
+This file is not a valid CrimsonQoL backup, or it could not be restored.	此文件不是有效的 CrimsonQoL 备份，或无法恢复。
+Tier	品质
+tier 1 gear skipped	已跳过 Tier 1 装备
+Tier 2+ (Green)	Tier 2+ (绿色)
+Tier 3 (Rare)	Tier 3 (稀有)
+Tier 3+ (Blue)	Tier 3+ (蓝色)
+Tier 4 (Epic)	Tier 4 (史诗)
+Tier 4+ (Purple)	Tier 4+ (紫色)
+Tier 5 (Gold)	Tier 5 (金色)
+Tier 5 (Legendary)	Tier 5 (传奇)
+Tip	提示
+Top Left	左上
+Top Right	右上
+Total materials needed	所需材料总计
+Track on top bar	在顶部栏追踪
+Tracker HUD	追踪器 HUD
+Trust items	信任物品
+Unfollow	取消追踪
+Unidentified object	未识别物件
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	独特物品：%zu  |  总数量：%lld  |  估值：%lld 铜币
+Unknown	未知
+Unmark owned	取消已拥有标记
+Untrack	停止追踪
+Use filter	使用筛选
+Used in Recipes	用于配方
+Vegetable	蔬菜
+vegetable	蔬菜
+View Set	查看套装
+waiting for map update hook (hits %llu)	正在等待地图更新挂钩（命中 %llu）
+Waiting for player coordinates in world...	正在等待世界中的玩家坐标...
+Where to get it	获取地点
+Window size	窗口大小
+World & Collectibles	世界与收藏品
+World activities	世界活动
+World map state	世界地图状态
+Worn / Drop	穿戴 / 掉落
+Zoom	缩放

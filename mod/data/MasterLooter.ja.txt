@@ -493,3 +493,443 @@ Multiplier	倍率
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	鉱石、宝石、石、木材、皮、薬草、染料、交易品、その他の製作素材。
 part of the Reed Field quest, take it by hand	Reed Field クエストの一部。手で取ってください
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	このMODが処理する採取ノードや鉱脈が、このクラスをこの倍数だけドロップします。ゲーム自身のドロップ数を通して行われます。地面にある物、遺体、死骸は倍にならず、手で集めた物も同様です。
+
+# CrimsonQoL UI translations
+%d / %d collected (%.0f%%)	%d / %d 収集済み (%.0f%%)
+%d enemies / bosses	%d 敵 / ボス
+%d items	%d アイテム
+%d items shown	%d アイテム表示中
+%d missing piece(s) pinned on map!	未入手 %d 個をマップにピン留めしました！
+%d node kinds learned this session.	このセッションで %d 種類のノードを学習しました。
+%d of %d	%d / %d
+%d personal milestones completed; first: %s	個人マイルストーン %d 件達成；最初: %s
+%d recipes	%d レシピ
+%lld copper	%lld カッパー
+%s (Respawn ~%um %02us)	%s (リスポーン ~%u分 %02u秒)
+%s straight-line from you (%s)	現在地から直線で %s (%s)
+%s, %d rules, %s	%s、%d ルール、%s
+1x (off)	1x (オフ)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	設定またはコレクションデータが最新と異なる場合、バックアップが作成されます。設定、コレクションのマーク、マップピン、目標、保存済みルートが含まれ、最新12件がプラグイン横の MasterLooter.backups に保持されます。
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	設定またはコレクションデータが最新と異なる場合、バックアップが作成されます。設定、コレクションのマーク、マップピン、目標、保存済みルートが含まれ、最新12件が保持されます。バックアップ、プリセット、MasterLooter.ini のコピーは MOD マネージャーの再インストールが届かない %s に保存され、MasterLooter.ini が欠落した場合は次回起動時に復元されます。
+A floor set for a class on the Classes tab takes the place of this one for that class.	「クラス」タブでクラスに設定された下限は、そのクラスに対してこの設定を上書きします。
+a sea creature you can ride, never caught	騎乗可能な海の生き物（捕獲不可）
+a trap, not loot	罠（ルート対象外）
+Abyss Gear	深淵の装備
+abyss-gear	深淵装備
+Accent colors	アクセントカラー
+Accepts any matching item of this category	このカテゴリに一致するすべてのアイテムを受け入れます
+ACTIVE	有効
+Add Stop Here	ここに中継点を追加
+Add to goals	目標に追加
+Add to my collection	コレクションに追加
+Added stop to active route.	有効なルートに中継点を追加しました。
+Added to goals: %s	目標に追加しました: %s
+Alchemy Material	錬金素材
+alchemy-material reagent	錬金素材 試薬
+All categories	すべてのカテゴリ
+All missing pieces are already in Goals.	不足しているパーツはすべて目標に登録済みです。
+All rarities	すべてのレアリティ
+All sources	すべての入手元
+Already in goals	目標に登録済み
+Always	常時
+Always loot Tier+	Tier+ を常にルート
+Amethyst	アメジスト
+Attack Reagent	攻撃試薬
+Attributes	属性
+Auto-Loot	自動ルート
+Auto-loot goal items	目標アイテムを自動ルート
+Auto-loot missing goal ingredients	不足中の目標素材を自動ルート
+Auto-Loot: OFF	自動ルート: オフ
+Auto-Loot: ON	自動ルート: オン
+Auto-Loot: PAUSED	自動ルート: 一時停止
+Auto-Pin Chests & Missing	宝箱と未入手を自動ピン
+Automatically marks when picked up or present in your inventory.	拾得時またはインベントリ所持時に自動でマークされます。
+Automation	自動化
+Azure steel	蒼鋼
+Back to item	アイテムに戻る
+backpack packaged	梱包済みバックパック
+Bag	バッグ
+Bag FULL	バッグ満杯
+Bag: %lld  |  Chest: %lld  |  Total: %lld	バッグ: %lld  |  保管箱: %lld  |  合計: %lld
+Balanced	バランス
+Birds	鳥類
+Blacksmith	鍛冶屋
+Blacksmith / crafting location	鍛冶屋 / 製作場所
+Bottom Left	左下
+Bottom Right	右下
+Brass	真鍮
+By name	名前順
+By tier	Tier順
+Can craft now:	今すぐ製作可能:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	所持バッグ: %d / %d スロット (%.0f%%)  |  種類数: %zu  |  総数: %lld  |  推定価値: %lld カッパー
+Catalog location	カタログの場所
+Catalyst	触媒
+catalyst	触媒
+Category	カテゴリ
+Cats	猫
+Center	中央
+Changes the collection window, text and controls immediately. The game resolution is not changed.	コレクションウィンドウ、文字、操作UIのサイズを即座に変更します。ゲーム解像度は変更されません。
+Changes the highlight colors while keeping the dark background and item tier colors.	暗い背景とアイテムのレアリティ色を維持したまま、ハイライト色を変更します。
+Chest	宝箱
+Chest / Object	宝箱 / オブジェクト
+Chest location from catalog	カタログの宝箱位置
+Chests & World	宝箱とワールド
+Choose a piece or a collection	パーツまたはコレクションを選択
+Choose how collection items are arranged.	コレクションアイテムの並び順を選択します。
+Circuit name...	ルート名...
+Circuit saved!	ルートを保存しました！
+Clam	貝
+clam	貝
+Classes & Item Groups	クラスとアイテムグループ
+Clear all goals	すべての目標をクリア
+Clear Auto Pins	自動ピンをクリア
+Clear comparison	比較をクリア
+Clear Filters	フィルターをクリア
+Click to set game destination	クリックしてゲームの目的地を設定
+Click to view details	クリックして詳細を表示
+closed	閉
+Closer to you	近い順
+Closest first	最寄り優先
+Collectible	収集品
+Collection	コレクション
+Collection & Overlay	コレクションとオーバーレイ
+Collection layout	コレクションレイアウト
+Collection route completed!	収集ルートが完了しました！
+Collections progress	コレクション進捗
+Collector & Tier Rules	コレクターとTierルール
+Collector Mode	コレクターモード
+Collector Mode: auto-loot missing items	コレクターモード: 未入手を自動ルート
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	カテゴリがオフでもピン留めされた目標の必要素材を収集します（クエストと盗みは保護）。
+Color palette	カラーパレット
+Compare	比較
+Compare equipment	装備を比較
+Comparing (Base)	比較中（基準）
+Complete Armor Sets	防具セット一覧
+Completed Sets	コンプリート済みセット
+Context Pauses	状況別の一時停止
+Copy missing list	未入手リストをコピー
+Craft	製作
+Craftable Gear	製作可能な装備
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	製作可能な未入手: %d/%d  |  素材準備: %d/%zu  |  推定素材費: %lld カッパー
+Crafting	製作
+Crafting / Blueprints	製作 / 設計図
+Crafting station	製作台
+Creature	クリーチャー
+Crimson and gold	紅と金
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s を \"%s\" からここに移動しました（元のキーは未割り当てです）。
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s はこのメニューを開くため、その操作には割り当てられません。
+CrimsonQoL: auto-loot off	CrimsonQoL: 自動ルート オフ
+CrimsonQoL: auto-loot on	CrimsonQoL: 自動ルート オン
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: メニューは観察モードのため、マウス操作はゲーム側に残ります。%s で操作、%s で閉じます。
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: メニューは観察モードのため、マウス操作はゲーム側に残ります。%s で操作します。
+Custom	カスタム
+Custom Circuit	カスタムルート
+Decrease interface size	UIサイズを縮小
+Defense Reagent	防御試薬
+Delete	削除
+Detected nearby in the world	周囲のワールドで検出
+Distance (m)	距離 (m)
+Dogs	犬
+Drag to pan, wheel to zoom	ドラッグで移動、ホイールでズーム
+Drop Bestiary	ドロップ図鑑
+Drop source	ドロップ元
+Dropped in world	ワールドにドロップ
+Drops	敵のドロップ
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	時間: %s  |  ルート数: %ld (%ld/h)  |  価値: %lld カッパー (%lld/h)  |  新規: %d
+Effect	効果
+Enable or restrict categories collected automatically in the world.	ワールドで自動ルートされるカテゴリを有効または制限します。
+Enter through the portal to open CrimsonQoL.	ポータルを通って CrimsonQoL を開きます。
+Esfolar	剥ぎ取り
+everything in range	範囲内のすべて
+Expand sub-recipes (raw materials)	中間レシピを展開（原材料）
+Expedition location from catalog	カタログの遠征場所
+Export one-file backup	単一ファイルバックアップを出力
+Fast Farm	高速ファーム
+Favorite food	好物
+Filters & Safety	フィルターと安全設定
+First found	初回入手
+fish legendary-fish	魚 伝説の魚
+Flower Pot	植木鉢
+flower-pot	植木鉢
+Follow	追跡
+Follow on the mini-map	ミニマップで追跡
+Following on the mini-map	ミニマップで追跡中
+Frame pins	ピンを画面内に収める
+Fruit	果物
+fruit	果物
+Full Set Crafting Economy	フルセット製作コスト
+Furtar	盗み
+Game map detected; native scale unavailable	ゲームマップを検出；ネイティブ縮尺は利用不可
+Game map zoom: %.2fx	ゲームマップズーム: %.2fx
+Gather Multipliers	採集倍率
+Gather node	採集ポイント
+Go there	移動する
+GO THERE -> %.0fm	移動 -> %.0fm
+GOAL	目標
+Goals	目標
+Goals HUD	目標HUD
+GPS Route	GPSルート
+GPS set to nearest Blacksmith.	最寄りの鍛冶屋にGPSを設定しました。
+GPS set to nearest Shop.	最寄りのショップにGPSを設定しました。
+Grain	穀物
+grain	穀物
+Grid	グリッド
+Guide	案内
+Guide missing material	不足素材へ案内
+Guide on map	マップで案内
+Heading there	向かっています
+Health Reagent	回復試薬
+herb	薬草
+Hide already collected	収集済みを隠す
+Hide tags	タグを隠す
+History	履歴
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	呼び出し %llu | ルート %p | マップ %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	入手方法
+How to obtain (Direct)	入手方法（直接）
+Icon size	アイコンサイズ
+Icon transparency	アイコン透明度
+Import one-file backup	単一ファイルバックアップを読込
+In bag	バッグ内
+In chest	保管箱内
+In chest / container	宝箱 / コンテナ内
+In your collection	コレクション所持済み
+INACTIVE	無効
+Increase interface size	UIサイズを拡大
+Inspect item	アイテムを調べる
+Inventory Overview	インベントリ概要
+Items detected in the world around you right now.	現在あなたの周囲のワールドで検出されたアイテム。
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	詳細カードがここに表示されます：入手場所、性能、ピン留めやナビボタン。
+Jade	翡翠
+Jewel	宝石
+jewel	宝石
+Keyboard & Mouse Shortcuts	キーボード＆マウスショートカット
+Kuku Pot Sealed Item	ククの壺の封印アイテム
+kuku-pot-item	ククの壺アイテム
+Legendary mounts	伝説の騎乗動物
+List	リスト
+Load Circuit	ルートを読込
+Location report copied to clipboard.	場所レポートをクリップボードにコピーしました。
+Loot sources from %s (%d):	%s のドロップ元 (%d):
+Map	マップ
+Map & Pins Behavior	マップとピンの動作
+Map coordinates	マップ座標
+Map icon appearance	マップアイコンの外観
+Map item filters	マップアイテムフィルター
+Map item radius	マップアイテム表示範囲
+Map item rarity	マップアイテムのレアリティ
+Map item types	マップアイテムの種類
+Map target	マップ目標
+Marine Plants	海藻・海洋植物
+Mark as owned	所持済みにする
+Maximum map icons	マップアイコン最大数
+Meat	肉
+meat	肉
+Medicinal Herb	薬草
+Missing gear list price: %lld copper (Craft delta: %+lld)	未入手装備の定価: %lld カッパー (製作差額: %+lld)
+Missing materials list copied to clipboard!	不足素材リストをクリップボードにコピーしました！
+more	もっと見る
+Most profitable	高収益順
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	倍率は即座に保存されます；新しい採集フックを有効にするにはゲームを一度再起動してください。
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	自動ルートで採集ポイントや鉱脈から得るドロップ数をゲーム内部のドロップ数で倍増します（手動採集や死体は対象外）。
+Mushroom	キノコ
+mushroom	キノコ
+My Bag & Storages	バッグと保管箱
+My collection	マイコレクション
+Nearby Items	近くのアイテム
+Nearby only	近くのみ
+Nearby: %d  |  Missing nearby: %d	近く: %d  |  未入手(近く): %d
+Nearest Blacksmith	最寄りの鍛冶屋
+Nearest Blacksmith pinned on map!	最寄りの鍛冶屋をマップにピン留めしました！
+Nearest Shop	最寄りのショップ
+Never	しない
+NEW	NEW
+New collection discoveries	新しいコレクション発見
+NEW COLLECTION PIECE!	新規コレクション入手！
+Next missing nearby	次の近くの未入手
+Next Stop	次の中継点
+No Blacksmith coordinates indexed.	鍛冶屋の座標が登録されていません。
+No exact map location	正確なマップ位置なし
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	目標がまだピン留めされていません。アイテムの \"目標をピン留め\" をクリックして追跡し、必要素材を集計します。
+No item overrides yet. Search by Portuguese or English name to set one.	アイテムの上書き設定はまだありません。名前で検索して設定してください。
+No items skipped by filters yet this session.	このセッションでフィルターによりスキップされたアイテムはまだありません。
+no limit	無制限
+No matching enemies or bosses found.	一致する敵やボスが見つかりません。
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	バッグや保管箱に一致するアイテムがまだありません。インベントリまたは保管箱を一度開いて読み込んでください。
+No matching items. Try a Portuguese or English name, item key, or class.	一致するアイテムがありません。名前、アイテムキー、またはクラスを試してください。
+No missing collectible coordinates nearby.	近くに座標付きの未入手収集品がありません。
+No missing items with coordinates found near you yet.	近くに座標付きの未入手アイテムはまだ見つかっていません。
+No missing pieces with known coordinates in this set.	このセットには既知の座標を持つ未入手パーツがありません。
+No pins saved yet. Pin your position or enable Auto-Pin.	保存されたピンはまだありません。現在地をピン留めするか自動ピンを有効にしてください。
+No Set or Tier 3+ equipment nearby.	近くにセット装備または Tier 3+ 装備がありません。
+No Shop coordinates indexed.	ショップの座標が登録されていません。
+No source listed	入手元データなし
+No spoilers	ネタバレなし
+No uncollected stops with coordinates found for route.	ルート用の座標付き未収集ポイントが見つかりません。
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	ノードは配置元のプレハブ名で命名されます；一覧にないものは初回獲得時に識別されます。ノードの種類番号はセッションごとに変わるため、終了後は記憶されません。
+none saved yet	保存なし
+Normal mounts	通常の騎乗動物
+Not found yet	未発見
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	このコレクションでは未入手です。距離は直線距離です；ルートはゲームマップが計算します。
+Note (optional)	メモ（任意）
+Notify when a collection category or set is completed	コレクションのカテゴリまたはセット完了時に通知
+NPCs & Rewards	NPCと報酬
+On-screen notices	画面通知
+Only missing	未入手のみ
+Only missing drops	未入手ドロップのみ
+open	開
+Open an enemy in the Drop Bestiary:	ドロップ図鑑で敵を開く:
+Other sources	その他の入手元
+Others	その他
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	このTier以上のアイテムに対してクラス・価値フィルターを上書きします（クエスト、盗み、明示的な「しない」ルールは保護されます）。
+Overview	概要
+Pack	パック
+Pause at camp or house	キャンプまたは家で一時停止
+Pause while mounted	騎乗中に一時停止
+Personal milestone completed: %s	個人マイルストーン達成: %s
+pick one	選択してください
+Pieces in this set	このセットのパーツ
+Pin at Player	プレイヤー位置にピン
+Pin closest missing	最寄りの未入手をピン
+Pin goal	目標をピン留め
+Pin in goals	目標にピン留め
+Pin missing on map	未入手をマップにピン
+Pin name	ピン名
+Pin on the game's map	ゲームマップにピン留め
+Pin on the game's map (%d)	ゲームマップにピン留め (%d)
+Pin Position	現在地をピン留め
+Pin to compare	比較用にピン留め
+Pinned Goals	ピン留めされた目標
+Pinned in goals	目標にピン留め済み
+Pinned in overlay (in-game map offline or no coordinates)	オーバーレイにピン留め（ゲームマップ無効または座標なし）
+Pinned on World Map (known location)!	ワールドマップにピン留めしました（既知の場所）！
+Plan Full Set	フルセットを計画
+Player: %.1f, %.1f, %.1f	プレイヤー: %.1f, %.1f, %.1f
+Popup Corner	通知の表示位置
+Portable backup imported and restored.	ポータブルバックアップを読み込んで復元しました。
+Preset applied: Balanced	プリセット適用: バランス
+Preset applied: Fast Farm	プリセット適用: 高速ファーム
+Preset applied: Safe	プリセット適用: 安全
+Profitable only	黒字のみ
+Progress by collection. Select a row to browse its items.	コレクション別の進捗。行を選択してアイテムを閲覧します。
+Quests	クエスト
+Quick Actions	クイックアクション
+Quick Presets	クイックプリセット
+Raw object path: %s	オブジェクト生パス: %s
+READY	準備完了
+Ready to craft	製作可能
+reagent	試薬
+Recenter	中央に戻す
+Recover lost item	紛失アイテムを回収
+Recovery NPC (after obtaining/losing)	回収NPC（入手/紛失後）
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	中間製作素材を再帰的に分解し、採集可能な原材料まで展開します。
+Region not included in catalog	カタログに地域情報なし
+Remove / Toggle	削除 / 切り替え
+Remove from goals	目標から削除
+Remove goal	目標を削除
+Replace current settings and collection?	現在の設定とコレクションを置き換えますか？
+Report wrong location	誤った場所を報告
+Research location from catalog	カタログの研究場所
+Reset stats	統計をリセット
+Resource	資源
+Right-click to set GPS	右クリックでGPS設定
+RMB	右クリック
+Route	ルート
+Route %zu/%zu: %s	ルート %zu/%zu: %s
+Route stop %zu/%zu: %s	ルート地点 %zu/%zu: %s
+Route: Active Category	ルート: 選択中カテゴリ
+Route: Pinned Goals	ルート: ピン留め目標
+Routes & Navigation	ルートとナビゲーション
+Rule Audit: Recently Skipped	ルール監査: 最近のスキップ
+Safe	安全
+same as gathering	採集と同じ
+Saque de inimigos	敵のドロップ
+Save Circuit	ルートを保存
+Save filter	フィルターを保存
+Saved map filters	保存済みマップフィルター
+Saved Pins (%d)	保存済みピン (%d)
+Seafood	魚介類
+seafood clam shellfish	魚介類 貝 貝類
+Search	検索
+Search boss, enemy or drop item...	ボス、敵、ドロップアイテムを検索...
+Search by name, class or tag...	名前、クラス、タグで検索...
+Search owned items in bag or chests...	バッグや保管箱のアイテムを検索...
+seaweed algae	海藻 藻類
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	バッグ内の売却候補: %d 件  |  推定定価: %lld カッパー
+Session Farm & Yield	セッションのファームと収益
+Set bonuses & effects	セットボーナスと効果
+SET PIECE	セットパーツ
+Set piece: %s (%d/%d)	セットパーツ: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	セット計画完了: 未入手パーツ %d 個を目標に追加しました！
+Sets	セット
+Settings	設定
+settings and collection	設定とコレクション
+settings only	設定のみ
+Shift+Click any item to update comparison.	Shift+クリックで比較対象を更新します。
+Shop / Object	ショップ / オブジェクト
+Shop / Vendor	ショップ / 商人
+Shop location from catalog	カタログのショップ位置
+Shops	ショップ
+Shortcut Tips	ショートカットのヒント
+Show a popup when a new collection item is found	新しいコレクションアイテム発見時にポップアップを表示
+Show Blacksmiths	鍛冶屋を表示
+Show Shops	ショップを表示
+Show tags	タグを表示
+Side-by-Side Comparison	並列比較
+Silence all categories	すべてのカテゴリをミュート
+Skip loose Tier 1 gear	落ちているTier 1装備をスキップ
+Source	入手元
+Source lists may be summarized; +N means more entries were omitted.	入手元リストは要約される場合があります；+N は省略された件数を示します。
+Source not listed	入手元未登録
+Source report copied to clipboard.	入手元レポートをクリップボードにコピーしました。
+Source:	入手元:
+Species rules can be set on the Advanced -> Items tab.	種別ルールは「詳細 -> アイテム」タブで設定できます。
+Spirit Reagent	精神試薬
+Spoilers	ネタバレ
+Stamina Reagent	スタミナ試薬
+Start GPS Route	GPSルートを開始
+Steel	鋼
+Stop	中継点
+Stop Route	ルートを停止
+Subcategory	サブカテゴリ
+Swap items	アイテムを入れ替え
+The catalog does not include a confirmed way to obtain this item.	カタログにこのアイテムの確定入手方法がありません。
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	カタログに入手方法はありますが、ルートマーカー用の正確な座標がありません。
+The collection could not be saved before export.	エクスポート前にコレクションを保存できませんでした。
+The in-game map calculates the route distance after you mark the destination.	目的地をマークすると、ゲーム内マップがルート距離を計算します。
+This file is not a valid CrimsonQoL backup, or it could not be restored.	このファイルは有効な CrimsonQoL バックアップではないか、復元できませんでした。
+Tier	Tier
+tier 1 gear skipped	Tier 1 装備をスキップ
+Tier 2+ (Green)	Tier 2+ (緑)
+Tier 3 (Rare)	Tier 3 (レア)
+Tier 3+ (Blue)	Tier 3+ (青)
+Tier 4 (Epic)	Tier 4 (エピック)
+Tier 4+ (Purple)	Tier 4+ (紫)
+Tier 5 (Gold)	Tier 5 (金)
+Tier 5 (Legendary)	Tier 5 (レジェンダリー)
+Tip	ヒント
+Top Left	左上
+Top Right	右上
+Total materials needed	必要な合計素材
+Track on top bar	上部バーで追跡
+Tracker HUD	トラッカーHUD
+Trust items	信頼済みアイテム
+Unfollow	追跡解除
+Unidentified object	未確認オブジェクト
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	固有アイテム: %zu  |  総数: %lld  |  推定価値: %lld カッパー
+Unknown	不明
+Unmark owned	所持済みを解除
+Untrack	追跡をやめる
+Use filter	フィルターを使用
+Used in Recipes	レシピで使用
+Vegetable	野菜
+vegetable	野菜
+View Set	セットを見る
+waiting for map update hook (hits %llu)	マップ更新フック待機中 (ヒット %llu)
+Waiting for player coordinates in world...	ワールド内のプレイヤー座標を待機中...
+Where to get it	入手場所
+Window size	ウィンドウサイズ
+World & Collectibles	ワールドと収集品
+World activities	ワールドアクティビティ
+World map state	ワールドマップの状態
+Worn / Drop	装備中 / ドロップ
+Zoom	ズーム
