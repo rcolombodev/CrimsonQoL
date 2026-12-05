@@ -15,6 +15,8 @@
 #include <vector>
 
 #include "core/checklist.h"
+#include "core/craftgraph.h"
+#include "core/craftroute.h"
 #include "core/creaturedb.h"
 #include "core/itemdb.h"
 #include "core/farmstats.h"
@@ -851,6 +853,75 @@ static void FarmRates()
     r = FarmStats::Compute(1000, 1000 + 1800 * 1000, 50, 7200);
     Check(r.ratesValid && r.itemsPerHour == 100 && r.copperPerHour == 14400, "farm rates: items/hour and copper/hour over 30 minutes");
 }
+static void CraftGraphTests()
+{
+    using Recipes::Parsed;
+    auto mk = [](const char* st, std::vector<Recipes::Ingredient> ings) { Parsed p; p.station = st; p.ings = std::move(ings); return p; };
+    std::unordered_map<uint32_t, std::vector<Parsed>> db;
+    db[1] = { mk("Forge", { RIng(2, 2), RIng(3, 1) }) };              // 1 = 2x(2) + 1x(3)
+    db[2] = { mk("Bench", { RIng(4, 3) }) };                           // 2 = 3x(4)
+    const Recipes::Ingredient tagIng = RIng(0, 1, "meat");
+    const CraftGraph::RecipesFn rf = [&](uint32_t k) -> const std::vector<Parsed>* { auto it = db.find(k); return it == db.end() ? nullptr : &it->second; };
+    std::unordered_map<uint32_t, long long> stock;
+    const CraftGraph::HaveFn hv = [&](const Recipes::Ingredient& i) -> long long { auto it = stock.find(i.key); return it == stock.end() ? 0 : it->second; };
+
+    CraftGraph::Result r = CraftGraph::Build(1, 1, rf, hv);
+    Check(r.hasRecipe && !r.Ready(), "CraftGraph: recipe found, not ready with empty bag");
+    long long m4 = 0, m3 = 0;
+    for (const auto& n : r.raw) { if (n.key == 4) m4 = n.missing; if (n.key == 3) m3 = n.missing; }
+    Check(m4 == 6 && m3 == 1 && r.totalMissing == 7, "CraftGraph: nested raw materials are consolidated (6x4 + 1x3)");
+    Check(r.stations.size() == 2 && r.stations[0] == "Forge" && r.stations[1] == "Bench", "CraftGraph: stations root first, unique");
+
+    stock[2] = 2; stock[3] = 1;
+    r = CraftGraph::Build(1, 1, rf, hv);
+    Check(r.Ready() && r.raw.empty(), "CraftGraph: intermediate stock replaces its subtree");
+    stock[2] = 1; stock[4] = 3;
+    r = CraftGraph::Build(1, 1, rf, hv);
+    Check(r.totalMissing == 1 && r.raw.size() == 1 && r.raw[0].key == 3, "CraftGraph: partial intermediate uses raw stock (1x(2) from 3x(4))");
+    stock.clear();
+
+    // Cycle: 10 needs 11, 11 needs 10 -> cut, no infinite recursion.
+    db[10] = { mk("A", { RIng(11, 1) }) };
+    db[11] = { mk("B", { RIng(10, 1), RIng(5, 1) }) };
+    r = CraftGraph::Build(10, 1, rf, hv);
+    Check(r.cycleHit, "CraftGraph: cycle detected and cut");
+    bool has10 = false, has5 = false;
+    for (const auto& n : r.raw) { if (n.key == 10) has10 = true; if (n.key == 5) has5 = true; }
+    Check(has10 && has5, "CraftGraph: cut item counts as raw material");
+
+    // Deterministic alternative choice: fewest missing wins, tie -> lowest index.
+    db[20] = { mk("X", { RIng(7, 5) }), mk("Y", { RIng(8, 1) }) };
+    r = CraftGraph::Build(20, 1, rf, hv);
+    Check(r.root.recipeIndex == 1 && r.stations.size() == 1 && r.stations[0] == "Y", "CraftGraph: fewest-missing alternative chosen");
+    stock[7] = 5;
+    r = CraftGraph::Build(20, 1, rf, hv);
+    Check(r.root.recipeIndex == 0 && r.Ready(), "CraftGraph: stock flips the alternative");
+    stock.clear();
+    db[21] = { mk("X", { RIng(7, 1) }), mk("Y", { RIng(8, 1) }) };
+    Check(CraftGraph::Build(21, 1, rf, hv).root.recipeIndex == 0, "CraftGraph: ties go to the lowest index");
+
+    // Shared stock is not double counted: 30 = 31 + 32, both need item 9 (have 1).
+    db[30] = { mk("S", { RIng(31, 1), RIng(32, 1) }) };
+    db[31] = { mk("S", { RIng(9, 1) }) };
+    db[32] = { mk("S", { RIng(9, 1) }) };
+    stock[9] = 1;
+    r = CraftGraph::Build(30, 1, rf, hv);
+    Check(r.totalMissing == 1, "CraftGraph: shared stock is consumed once across the tree");
+    stock.clear();
+
+    Check(!CraftGraph::Build(999, 1, rf, hv).hasRecipe, "CraftGraph: item without recipe");
+    db[40] = { mk("T", { tagIng }) };
+    r = CraftGraph::Build(40, 2, rf, hv);
+    Check(r.raw.size() == 1 && r.raw[0].tagSpec == "meat" && r.raw[0].missing == 2, "CraftGraph: tag ingredient scales with quantity");
+
+    // Route target selection
+    std::vector<CraftRoute::Target> t = { { 5, 100, 0, 0 }, { 3, 10, 0, 0 }, { 2, -10, 0, 0 } };
+    Check(CraftRoute::PickNearest(t, true, 0, 0) == 2, "CraftRoute: equal distance tie goes to lowest key");
+    Check(CraftRoute::PickNearest(t, true, 90, 0) == 0, "CraftRoute: nearest target wins");
+    Check(CraftRoute::PickNearest(t, false, 0, 0) == 2 || CraftRoute::PickNearest(t, false, 0, 0) == 2, "CraftRoute: no position falls back to lowest key");
+    Check(CraftRoute::PickNearest({}, true, 0, 0) == -1, "CraftRoute: empty list");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -878,6 +949,7 @@ int main()
     RecipeProfit();
     RecipeIndexAndScan();
     SetTrackerTests();
+    CraftGraphTests();
     FarmRates();
     TransformSyncWorld();
 

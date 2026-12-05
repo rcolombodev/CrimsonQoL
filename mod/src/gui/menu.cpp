@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>       // _stricmp, for the language buttons
+#include <functional>
 #include <ctime>
 #include <mutex>
 #include <string>
@@ -19,6 +20,8 @@
 #include <vector>
 
 #include "../core/checklist.h"
+#include "../core/craftgraph.h"
+#include "../core/craftroute.h"
 #include "../core/itemdb.h"
 #include "../core/log.h"
 #include "../core/mappins.h"
@@ -1049,6 +1052,7 @@ namespace ml::gui
         {
             const Item* it = ItemDb::ByRow(drained[i].row);
             if (!it || it->name.empty()) continue;
+            CraftRoute::NoteLoot(it->key, drained[i].count); // Auto-GPS advances on pickups
 
             int have = 0, need = 0;
             const bool hasGoal = Checklist::MatchesActiveGoalNeed(*it, &have, &need);
@@ -1089,6 +1093,12 @@ namespace ml::gui
                 return static_cast<LONG>(item.expiresAt - now) <= 0;
             }),
             s_lootTicker.end());
+
+        if (CraftRoute::Active())
+        {
+            const loot::Status ls = loot::GetStatus();
+            CraftRoute::Tick(ls.hasPos, ls.playerX, ls.playerY, ls.playerZ);
+        }
     }
 
     bool WantsDraw()
@@ -9392,6 +9402,89 @@ namespace ml::gui
                             ImGui::TextColored(kGood, "%s", TR("Crafting / Blueprints"));
                             if (g_fontSub) ImGui::PopFont();
                             ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
+
+                            // ---- Crafting Tree (recursive) + Auto-GPS route -------------------------
+                            if (selItem && ImGui::CollapsingHeader(TR("Crafting Tree")))
+                            {
+                                static uint32_t s_treeKey = 0;
+                                static uint64_t s_treeVer = ~0ull;
+                                static CraftGraph::Result s_tree;
+                                const uint64_t treeVer = Checklist::Version();
+                                if (s_treeKey != selItem->key || s_treeVer != treeVer)
+                                {
+                                    s_tree = CraftGraph::BuildLive(selItem->key, 1);
+                                    s_treeKey = selItem->key;
+                                    s_treeVer = treeVer;
+                                }
+                                std::function<void(const CraftGraph::Node&, int)> drawNode;
+                                drawNode = [&](const CraftGraph::Node& nd, int depth) {
+                                    const std::string nm = !nd.name.empty() ? nd.name
+                                        : (!nd.tagSpec.empty() ? nd.tagSpec : std::string("?"));
+                                    ImGui::PushID(&nd);
+                                    ImGui::Indent(depth > 0 ? 12.0f * g_scale : 0.0f);
+                                    if (nd.crafted)
+                                    {
+                                        ImGui::TextColored(kGood, "%s x%lld", nm.c_str(), nd.need);
+                                        if (!nd.station.empty())
+                                        {
+                                            ImGui::SameLine(0.0f, 8.0f * g_scale);
+                                            ImGui::TextColored(kTextDim, "(%s)", nd.station.c_str());
+                                        }
+                                        for (const CraftGraph::Node& ch : nd.children) drawNode(ch, depth + 1);
+                                    }
+                                    else
+                                    {
+                                        const long long miss = nd.need - nd.fromStock;
+                                        ImGui::TextColored(miss > 0 ? kWarn : kGood, "%s  %lld/%lld", nm.c_str(),
+                                                           nd.fromStock, nd.need);
+                                        if (nd.cycleCut)
+                                        {
+                                            ImGui::SameLine(0.0f, 8.0f * g_scale);
+                                            ImGui::TextColored(kTextDim, "(%s)", TR("cycle"));
+                                        }
+                                    }
+                                    ImGui::Unindent(depth > 0 ? 12.0f * g_scale : 0.0f);
+                                    ImGui::PopID();
+                                };
+                                if (!s_tree.hasRecipe)
+                                    ImGui::TextColored(kTextDim, "%s", TR("No recipe"));
+                                else
+                                {
+                                    drawNode(s_tree.root, 0);
+                                    ImGui::Dummy(ImVec2(0, 3 * g_scale));
+                                    ImGui::TextColored(kGold, "%s", TR("Missing raw materials"));
+                                    if (s_tree.raw.empty())
+                                        ImGui::TextColored(kGood, "%s", TR("Everything needed is in the bag"));
+                                    for (const CraftGraph::RawNeed& rn : s_tree.raw)
+                                    {
+                                        const std::string rnm = !rn.name.empty() ? rn.name
+                                            : (!rn.tagSpec.empty() ? rn.tagSpec : std::string("?"));
+                                        ImGui::TextColored(kWarn, "  %s  x%lld", rnm.c_str(), rn.missing);
+                                    }
+                                }
+
+                                const bool routeOn = CraftRoute::Active() && CraftRoute::ProductKey() == selItem->key;
+                                if (routeOn)
+                                {
+                                    const CraftRoute::Status rs = CraftRoute::GetStatus();
+                                    if (rs.hasTarget)
+                                        ImGui::TextColored(kGood, "%s: %s", TR("Heading to"), rs.targetLabel.c_str());
+                                    else if (rs.noLocation)
+                                        ImGui::TextColored(kWarn, "%s", TR("No known location for the missing materials"));
+                                    if (ImGui::Button(TR("Stop Route"), ImVec2(0, 28.0f * g_scale)))
+                                    {
+                                        CraftRoute::Stop();
+                                        events::ClearWorldMapDestination();
+                                    }
+                                }
+                                else if (s_tree.hasRecipe)
+                                {
+                                    if (ImGui::Button(TR("Track Route (Auto-GPS)"), ImVec2(0, 28.0f * g_scale)))
+                                        CraftRoute::Start(selItem->key, 1);
+                                }
+                                ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                            }
+
                             const long long sellVal = (selItem && selItem->value > 0) ? selItem->value : 0;
                             for (size_t gi = 0; gi < craftGrp.size(); ++gi)
                             {
