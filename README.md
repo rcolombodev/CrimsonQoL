@@ -1,9 +1,9 @@
 # CrimsonQoL
 
-**CrimsonQoL** (`CrimsonQoL.asi`) is a Quality-of-Life ASI plugin with an in-game DirectX 12 / ImGui overlay for **Crimson Desert**, built on top of [Master Looter](https://github.com/shin2344234/master-looter).
+**CrimsonQoL** (`CrimsonQoL.asi`) is an independent fork of [Master Looter](https://github.com/shin2344234/master-looter) (`shin2344234/master-looter`), providing a Quality-of-Life ASI plugin with an in-game DirectX 12 / ImGui overlay for **Crimson Desert**.
 
 > [!NOTE]
-> **Credits:** CrimsonQoL is a fork/extension of **[Master Looter](https://github.com/shin2344234/master-looter)** by `shin2344234`. All core auto-loot hooks, signature scanning, item/creature/node databases, and storage/stack integrations originate from Master Looter.
+> **Attribution:** CrimsonQoL is an independent fork built on top of **[Master Looter](https://github.com/shin2344234/master-looter)** by Seth (`shin2344234`). See [Credits & Attribution](#credits--attribution) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
 
 ---
 
@@ -49,3 +49,18 @@ CMake fetches Dear ImGui (`v1.91.5-docking`) and MinHook automatically and build
 1. Install an ASI Loader (such as `winmm.dll` from Ultimate ASI Loader) in your Crimson Desert `bin64` folder.
 2. Place `CrimsonQoL.asi` and its data files in `bin64`.
 3. Launch the game and press the menu key (default `Insert`) to open the CrimsonQoL overlay.
+
+---
+
+## Credits & Attribution
+
+- **Original Project — [Master Looter](https://github.com/shin2344234/master-looter)** by **Seth (`shin2344234`)**:
+  All core auto-loot hooks, signature scanning, item/creature/node databases, and companion mod integrations (**Private Storage Master** and **Stack Master**) originate from Master Looter.
+- **CrimsonQoL Fork** by **Kylin (`@rcolombodev`)**:
+  Independent fork adding the Collection Checklist & Progression Tracker, Native Map Markers & Persistent Pins, Tactical Radar HUD, Crimson Theme, and additional QoL features.
+- **Third-Party Libraries & Code:**
+  Uses **Dear ImGui** (`v1.91.5-docking`), **MinHook**, and adapted hook/signature components from **Trinity**. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full notices.
+
+## License
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
