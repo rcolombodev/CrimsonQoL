@@ -51,3 +51,9 @@ build-nowrap/
 build-nodraw/
 build-probe/
 mod/build-lsp/
+
+# Local screenshots, compiled .asi backups, and prototype scratch files
+prints/
+mod/backup/
+work/
+HANDOFF-map-detection.md

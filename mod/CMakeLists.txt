@@ -2,13 +2,13 @@ cmake_minimum_required(VERSION 3.20)
 project(MasterLooter LANGUAGES CXX RC)
 
 # Master Looter: an ASI plugin for Crimson Desert with an in-game ImGui settings menu.
-# Builds MasterLooter.asi; an ASI loader (winmm.dll from Ultimate ASI Loader) injects it.
+# Builds CrimsonQoL.asi; an ASI loader (winmm.dll from Ultimate ASI Loader) injects it.
 
 if(NOT WIN32)
     message(FATAL_ERROR "Master Looter targets Windows only.")
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # static CRT, no redist needed
 
@@ -55,6 +55,8 @@ add_library(MasterLooter SHARED
     src/core/log.cpp
     src/core/settings.cpp
     src/core/itemdb.cpp
+    src/core/checklist.cpp
+    src/core/mappins.cpp
     src/core/rules.cpp
     src/core/creaturedb.cpp
     src/core/nodedb.cpp
@@ -62,6 +64,8 @@ add_library(MasterLooter SHARED
     src/hooks/dx12_hook.cpp
     src/hooks/input.cpp
     src/hooks/xinput_hook.cpp
+    src/gui/icons.cpp
+    src/gui/crimson_theme.cpp
     src/gui/menu.cpp
     src/gui/stack_link.cpp
     src/gui/storage_link.cpp
@@ -78,10 +82,10 @@ add_library(MasterLooter SHARED
 # (resources.rc, which still names each translation); rebuild when any changes.
 file(GLOB ML_LANG_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/MasterLooter.*.txt")
 set_source_files_properties(src/resources.rc PROPERTIES OBJECT_DEPENDS
-    "${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.inimeta;${ML_LANG_FILES}")
+    "${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemicons.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.inimeta;${ML_LANG_FILES}")
 
 target_include_directories(MasterLooter PRIVATE src ${minhook_SOURCE_DIR}/src/hde)
-target_link_libraries(MasterLooter PRIVATE imgui minhook d3d12 dxgi dwmapi imm32 xinput9_1_0 ntdll)
+target_link_libraries(MasterLooter PRIVATE imgui minhook d3d12 dxgi dwmapi imm32 comdlg32 xinput9_1_0 ntdll)
 target_compile_definitions(MasterLooter PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 
 # Test switch, off for every real build. Forces the swapchain wrapper off no
@@ -113,14 +117,14 @@ if(ML_FORCE_NO_WRAP)
 endif()
 target_compile_options(MasterLooter PRIVATE /utf-8 /W3)
 
-set_target_properties(MasterLooter PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "MasterLooter")
+set_target_properties(MasterLooter PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "CrimsonQoL")
 
 if(MSVC)
-    target_compile_options(MasterLooter PRIVATE /guard:cf)
-    target_link_options(MasterLooter PRIVATE /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /guard:cf)
+    target_compile_options(MasterLooter PRIVATE /guard:cf $<$<CONFIG:Release>:/GL>)
+    target_link_options(MasterLooter PRIVATE /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /guard:cf $<$<CONFIG:Release>:/LTCG>)
 endif()
 
-# Stage a ready-to-copy folder: the plugin, the data tables it also carries inside
+# Stage a ready-to-copy folder: CrimsonQoL.asi, the data tables it also carries inside
 # (a copy next to the plugin overrides the built-in one), and the documents.
 add_custom_command(TARGET MasterLooter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/dist"
@@ -128,7 +132,16 @@ add_custom_command(TARGET MasterLooter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemicons.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy ${ML_LANG_FILES} "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/dist/fonts"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/data/fonts" "${CMAKE_SOURCE_DIR}/dist/fonts"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/../LICENSE" "${CMAKE_SOURCE_DIR}/dist/"
@@ -144,6 +157,8 @@ add_executable(ml_tests EXCLUDE_FROM_ALL
     src/core/log.cpp
     src/core/settings.cpp
     src/core/itemdb.cpp
+    src/core/checklist.cpp
+    src/core/mappins.cpp
     src/core/creaturedb.cpp
     src/core/rules.cpp
 )
@@ -153,5 +168,11 @@ target_compile_options(ml_tests PRIVATE /utf-8 /W3)
 add_custom_command(TARGET ml_tests POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     VERBATIM
 )

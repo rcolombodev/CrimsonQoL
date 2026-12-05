@@ -1,5 +1,5 @@
 @echo off
-rem Master Looter build: MSVC Build Tools 2022 + the CMake and Ninja they bundle.
+rem CrimsonQoL build: MSVC Build Tools + the CMake and Ninja they bundle.
 rem   build.bat             configure and build Release into build\, stage dist\
 rem   build.bat clean       wipe build\ first
 rem   build.bat tag NAME    the same, but the plugin reports itself as
@@ -11,9 +11,16 @@ rem
 rem   Anything else is refused. This used to take the first word as the tag,
 rem   which turned a mistyped argument into a mislabelled binary with no error.
 setlocal
-set "VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
-set "CMAKE=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
-set "NINJA=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe"
+set "VSINSTALL="
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if exist "%VSWHERE%" (
+  for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+)
+if "%VSINSTALL%"=="" if exist "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools" set "VSINSTALL=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools"
+if "%VSINSTALL%"=="" if exist "C:\Program Files\Microsoft Visual Studio\18\Community" set "VSINSTALL=C:\Program Files\Microsoft Visual Studio\18\Community"
+set "VCVARS=%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat"
+set "CMAKE=%VSINSTALL%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+set "NINJA=%VSINSTALL%\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe"
 set "HERE=%~dp0"
 
 set "WANT=%~1"

@@ -11,6 +11,7 @@ namespace ml
     {
         bool menuOpen      = false;
         bool menuWatch     = false; // menu drawn but every input goes to the game (watch mode)
+        bool mapFilterCaptureMouse = false; // the native-map type filter is under the real cursor
         bool textCapture   = false; // an ImGui text field has focus: every key belongs to the menu
         bool rebindCapture = false; // the General tab is waiting for the next key to bind
         bool hooksOk       = false;

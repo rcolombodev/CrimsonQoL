@@ -130,7 +130,7 @@ namespace ml::Settings
     static void ApplyGeneral(Config& c, const std::string& k, const std::string& v)
     {
         if      (k == "Enabled")          c.enabled = Flag(v);
-        else if (k == "MenuKey")          c.menuKey = Key("MenuKey", v, 0x2D);
+        else if (k == "MenuKey")          c.menuKey = Key("MenuKey", v, 0x28);
         else if (k == "ShowHud")          c.showHud = Flag(v);
         else if (k == "NotifyBagFull")    c.notifyBagFull = Flag(v);
         else if (k == "NotifyAutoStore")  c.notifyAutoStore = Flag(v);
@@ -147,7 +147,7 @@ namespace ml::Settings
         else if (k == "PadWatch")         c.padWatch  = static_cast<unsigned>(strtoul(v.c_str(), nullptr, 0));
         else if (k == "KeyToggle")        c.keyToggle = Key("KeyToggle", v, 0x79, true);
         else if (k == "KeyBurst")         c.keyBurst = Key("KeyBurst", v, 0x7A, true);
-        else if (k == "KeyWatch")         c.keyWatch = Key("KeyWatch", v, 0x24, true);
+        else if (k == "KeyWatch")         c.keyWatch = Key("KeyWatch", v, 0x22, true);
         else if (k == "KeyOwned")         c.keyOwned = Key("KeyOwned", v, 0, true);
         else if (k == "PadOwned")         c.padOwned  = static_cast<unsigned>(strtoul(v.c_str(), nullptr, 0));
         else if (k == "ScansPerSec")      c.scansPerSec = Clamp(v, 1, 30);
@@ -240,6 +240,107 @@ namespace ml::Settings
     }
     static std::wstring BackupDir() { return InData(L"backups", L"MasterLooter.backups"); }
     static std::wstring CopyPath() { const std::wstring& d = Paths::DataDir(); return d.empty() ? std::wstring() : d + L"MasterLooter.ini"; }
+    static const wchar_t* const kCollectionFiles[] = {
+        L"MasterLooter.checklist.tsv", L"MasterLooter.pins.tsv",
+        L"MasterLooter.goals.tsv", L"MasterLooter.routes.tsv"
+    };
+    static std::wstring CollectionRoot()
+    {
+        const std::wstring& d = Paths::DataDir();
+        return d.empty() ? Paths::Dir() : d;
+    }
+    static std::wstring CollectionBackupPath(const std::string& stamp)
+    {
+        return BackupDir() + L"\\" + std::wstring(stamp.begin(), stamp.end()) + L".data";
+    }
+    static void RemoveCollectionFolder(const std::wstring& folder)
+    {
+        for (const wchar_t* name : kCollectionFiles) DeleteFileW((folder + L"\\" + name).c_str());
+        DeleteFileW((folder + L"\\collection.complete").c_str());
+        RemoveDirectoryW(folder.c_str());
+    }
+    static bool CopyCollectionFiles(const std::wstring& from, const std::wstring& to, bool authoritative)
+    {
+        if (!CreateDirectoryW(to.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+        for (const wchar_t* name : kCollectionFiles)
+        {
+            const std::wstring src = from + L"\\" + name;
+            const std::wstring dst = to + L"\\" + name;
+            const DWORD attrs = GetFileAttributesW(src.c_str());
+            if (attrs == INVALID_FILE_ATTRIBUTES)
+            {
+                const DWORD err = GetLastError();
+                if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND)
+                {
+                    if (authoritative && !DeleteFileW(dst.c_str()) && GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) return false;
+                    continue;
+                }
+                return false;
+            }
+            if (attrs & FILE_ATTRIBUTE_DIRECTORY) return false;
+            if (!CopyFileW(src.c_str(), dst.c_str(), FALSE)) return false;
+        }
+        return true;
+    }
+    static bool WriteCollectionSnapshot(const std::string& stamp)
+    {
+        CreateDirectoryW(BackupDir().c_str(), nullptr);
+        const std::wstring finalDir = CollectionBackupPath(stamp);
+        const std::wstring tempDir = finalDir + L".tmp";
+        RemoveCollectionFolder(tempDir);
+        if (!CopyCollectionFiles(CollectionRoot(), tempDir, false)) { RemoveCollectionFolder(tempDir); return false; }
+        if (!WriteText(tempDir + L"\\collection.complete", "CrimsonQoL collection backup v1\n"))
+        { RemoveCollectionFolder(tempDir); return false; }
+        RemoveCollectionFolder(finalDir);
+        if (!MoveFileExW(tempDir.c_str(), finalDir.c_str(), MOVEFILE_WRITE_THROUGH))
+        { RemoveCollectionFolder(tempDir); return false; }
+        return true;
+    }
+    static bool CollectionSnapshotMatches(const std::string& stamp)
+    {
+        const std::wstring backup = CollectionBackupPath(stamp);
+        if (GetFileAttributesW((backup + L"\\collection.complete").c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+        const std::wstring root = CollectionRoot();
+        for (const wchar_t* name : kCollectionFiles)
+        {
+            const std::wstring a = root + L"\\" + name, b = backup + L"\\" + name;
+            const DWORD aa = GetFileAttributesW(a.c_str()), ba = GetFileAttributesW(b.c_str());
+            const bool ae = aa != INVALID_FILE_ATTRIBUTES && !(aa & FILE_ATTRIBUTE_DIRECTORY);
+            const bool be = ba != INVALID_FILE_ATTRIBUTES && !(ba & FILE_ATTRIBUTE_DIRECTORY);
+            if (ae != be) return false;
+            if (!ae) continue;
+            FILE* fa = _wfopen(a.c_str(), L"rb"); FILE* fb = _wfopen(b.c_str(), L"rb");
+            if (!fa || !fb) { if (fa) fclose(fa); if (fb) fclose(fb); return false; }
+            char xa[4096], xb[4096]; bool equal = true;
+            for (;;)
+            {
+                const size_t na = fread(xa, 1, sizeof xa, fa), nb = fread(xb, 1, sizeof xb, fb);
+                if (na != nb || (na && memcmp(xa, xb, na) != 0)) { equal = false; break; }
+                if (!na) break;
+            }
+            fclose(fa); fclose(fb);
+            if (!equal) return false;
+        }
+        return true;
+    }
+    static bool RestoreCollectionSnapshot(const std::string& stamp)
+    {
+        const std::wstring snapshot = CollectionBackupPath(stamp);
+        if (GetFileAttributesW((snapshot + L"\\collection.complete").c_str()) == INVALID_FILE_ATTRIBUTES) return true;
+        const std::wstring root = CollectionRoot();
+        const std::wstring rollback = BackupDir() + L"\\restore-" + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+        RemoveCollectionFolder(rollback);
+        if (!CopyCollectionFiles(root, rollback, false)) { RemoveCollectionFolder(rollback); return false; }
+        if (!CopyCollectionFiles(snapshot, root, true))
+        {
+            const bool restored = CopyCollectionFiles(rollback, root, true);
+            RemoveCollectionFolder(rollback);
+            if (!restored) LOG_ERR("Collection restore failed and the previous files could not all be put back.");
+            return false;
+        }
+        RemoveCollectionFolder(rollback);
+        return true;
+    }
     static bool g_fromCopy = false;
     bool RestoredFromCopy() { return g_fromCopy; }
 
@@ -316,7 +417,10 @@ namespace ml::Settings
     {
         if (text.empty()) return false;
         CreateDirectoryW(BackupDir().c_str(), nullptr);
-        return WriteText(BackupPath(stamp), text);
+        if (!WriteCollectionSnapshot(stamp)) return false;
+        if (WriteText(BackupPath(stamp), text)) return true;
+        RemoveCollectionFolder(CollectionBackupPath(stamp));
+        return false;
     }
 
     // Newest first, so the list reads the way a person looks for one.
@@ -356,7 +460,7 @@ namespace ml::Settings
     {
         std::string names[256];
         const int n = ListBackups(names, 256);
-        for (int i = kKeepBackups; i < n; ++i) DeleteFileW(BackupPath(names[i]).c_str());
+        for (int i = kKeepBackups; i < n; ++i) DeleteBackup(names[i].c_str());
     }
 
     bool BackupExists(const char* stamp)
@@ -364,14 +468,21 @@ namespace ml::Settings
         return GetFileAttributesW(BackupPath(stamp ? stamp : "").c_str()) != INVALID_FILE_ATTRIBUTES;
     }
 
+    bool BackupHasCollection(const char* stamp)
+    {
+        if (!stamp || !*stamp) return false;
+        return GetFileAttributesW((CollectionBackupPath(stamp) + L"\\collection.complete").c_str()) != INVALID_FILE_ATTRIBUTES;
+    }
+
     std::string NextBackupStamp() { return StampNow(""); }
 
     bool BackupNow()
     {
         std::lock_guard<std::recursive_mutex> lk(g_mutex);
-        if (!BackupText(StampNow(""), Serialize(g_cfg))) return false;
+        const std::string stamp = StampNow("");
+        if (!BackupText(stamp, Serialize(g_cfg))) return false;
         PruneBackups();
-        LOG("Settings backed up as %s.", BackupLabel(StampNow("").c_str()).c_str());
+        LOG("Settings and collection backed up as %s.", BackupLabel(stamp.c_str()).c_str());
         return true;
     }
 
@@ -389,6 +500,7 @@ namespace ml::Settings
     {
         if (!stamp || !*stamp) return false;
         if (!DeleteFileW(BackupPath(stamp).c_str())) return false;
+        RemoveCollectionFolder(CollectionBackupPath(stamp));
         LOG("Backup %s deleted.", BackupLabel(stamp).c_str());
         return true;
     }
@@ -1002,11 +1114,131 @@ namespace ml::Settings
         return !out.empty();
     }
 
+    static void PutU32(FILE* f, uint32_t v)
+    {
+        const unsigned char b[4] = { static_cast<unsigned char>(v), static_cast<unsigned char>(v >> 8),
+                                     static_cast<unsigned char>(v >> 16), static_cast<unsigned char>(v >> 24) };
+        fwrite(b, 1, sizeof b, f);
+    }
+    static void PutU64(FILE* f, uint64_t v)
+    {
+        PutU32(f, static_cast<uint32_t>(v)); PutU32(f, static_cast<uint32_t>(v >> 32));
+    }
+    static bool GetU32(const std::string& b, size_t& p, uint32_t& v)
+    {
+        if (p + 4 > b.size()) return false;
+        v = static_cast<unsigned char>(b[p]) | (static_cast<uint32_t>(static_cast<unsigned char>(b[p + 1])) << 8) |
+            (static_cast<uint32_t>(static_cast<unsigned char>(b[p + 2])) << 16) |
+            (static_cast<uint32_t>(static_cast<unsigned char>(b[p + 3])) << 24);
+        p += 4; return true;
+    }
+    static bool GetU64(const std::string& b, size_t& p, uint64_t& v)
+    {
+        uint32_t lo = 0, hi = 0;
+        if (!GetU32(b, p, lo) || !GetU32(b, p, hi)) return false;
+        v = static_cast<uint64_t>(lo) | (static_cast<uint64_t>(hi) << 32); return true;
+    }
+
+    bool ExportPortableBackup(const wchar_t* path)
+    {
+        if (!path || !*path) return false;
+        std::lock_guard<std::recursive_mutex> lk(g_mutex);
+        const std::string ini = Serialize(g_cfg);
+        FILE* f = _wfopen(path, L"wb");
+        if (!f) return false;
+        const char magic[8] = { 'C','Q','O','L','B','K','1','\0' };
+        bool ok = fwrite(magic, 1, sizeof magic, f) == sizeof magic;
+        const uint32_t count = 1u + static_cast<uint32_t>(sizeof(kCollectionFiles) / sizeof(kCollectionFiles[0]));
+        if (ok) PutU32(f, count);
+        auto writeEntry = [&](const std::string& name, const std::string& data) {
+            if (name.size() > 255 || data.size() > 64u * 1024u * 1024u) return false;
+            const unsigned char n = static_cast<unsigned char>(name.size());
+            if (fwrite(&n, 1, 1, f) != 1 || fwrite(name.data(), 1, name.size(), f) != name.size()) return false;
+            PutU64(f, static_cast<uint64_t>(data.size()));
+            return data.empty() || fwrite(data.data(), 1, data.size(), f) == data.size();
+        };
+        if (ok) ok = writeEntry("MasterLooter.ini", ini);
+        const std::wstring root = CollectionRoot();
+        for (const wchar_t* filename : kCollectionFiles)
+        {
+            if (!ok) break;
+            std::string name; for (wchar_t c : std::wstring(filename)) name.push_back(c < 128 ? static_cast<char>(c) : '?');
+            std::string data;
+            ReadWhole(root + L"\\" + filename, data); // missing files are represented as empty entries
+            ok = writeEntry(name, data);
+        }
+        if (fclose(f) != 0) ok = false;
+        if (!ok) DeleteFileW(path);
+        return ok;
+    }
+
+    bool ImportPortableBackup(const wchar_t* path)
+    {
+        if (!path || !*path) return false;
+        std::string bundle;
+        FILE* f = _wfopen(path, L"rb");
+        if (!f) return false;
+        if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return false; }
+        const long length = ftell(f);
+        if (length < 12 || length > 256L * 1024L * 1024L || fseek(f, 0, SEEK_SET) != 0) { fclose(f); return false; }
+        bundle.resize(static_cast<size_t>(length));
+        const bool readOk = fread(bundle.data(), 1, bundle.size(), f) == bundle.size();
+        fclose(f);
+        if (!readOk || bundle.compare(0, 8, "CQOLBK1\0", 8) != 0) return false;
+        size_t pos = 8; uint32_t count = 0;
+        if (!GetU32(bundle, pos, count) || count != 1u + sizeof(kCollectionFiles) / sizeof(kCollectionFiles[0])) return false;
+        std::map<std::string, std::string> entries;
+        uint64_t total = 0;
+        for (uint32_t i = 0; i < count; ++i)
+        {
+            if (pos >= bundle.size()) return false;
+            const uint8_t n = static_cast<uint8_t>(bundle[pos++]);
+            if (!n || pos + n > bundle.size()) return false;
+            std::string name = bundle.substr(pos, n); pos += n;
+            uint64_t bytes = 0;
+            if (!GetU64(bundle, pos, bytes) || bytes > 64u * 1024u * 1024u || bytes > bundle.size() - pos) return false;
+            total += bytes; if (total > 256u * 1024u * 1024u) return false;
+            const bool allowed = name == "MasterLooter.ini" ||
+                std::any_of(std::begin(kCollectionFiles), std::end(kCollectionFiles), [&](const wchar_t* w) {
+                    std::string expected; for (wchar_t c : std::wstring(w)) expected.push_back(c < 128 ? static_cast<char>(c) : '?');
+                    return name == expected;
+                });
+            if (!allowed || entries.count(name)) return false;
+            entries.emplace(std::move(name), bundle.substr(pos, static_cast<size_t>(bytes)));
+            pos += static_cast<size_t>(bytes);
+        }
+        if (pos != bundle.size() || !entries.count("MasterLooter.ini") || entries["MasterLooter.ini"].empty()) return false;
+
+        const std::string stamp = StampNow(("-portable-" + std::to_string(GetTickCount64())).c_str());
+        CreateDirectoryW(BackupDir().c_str(), nullptr);
+        const std::wstring stage = CollectionBackupPath(stamp) + L".tmp";
+        RemoveCollectionFolder(stage);
+        if (!CreateDirectoryW(stage.c_str(), nullptr)) return false;
+        bool ok = WriteText(BackupPath(stamp), entries["MasterLooter.ini"]);
+        for (const wchar_t* filename : kCollectionFiles)
+        {
+            if (!ok) break;
+            std::string name; for (wchar_t c : std::wstring(filename)) name.push_back(c < 128 ? static_cast<char>(c) : '?');
+            const std::string& data = entries[name];
+            ok = WriteText(stage + L"\\" + filename, data);
+        }
+        if (ok) ok = WriteText(stage + L"\\collection.complete", "CrimsonQoL collection backup v1\n");
+        if (ok) ok = MoveFileExW(stage.c_str(), CollectionBackupPath(stamp).c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+        if (!ok)
+        {
+            DeleteFileW(BackupPath(stamp).c_str()); RemoveCollectionFolder(stage); return false;
+        }
+        if (!RestoreBackup(stamp.c_str())) return false;
+        LOG("Portable collection backup imported and restored.");
+        return true;
+    }
+
     bool RestoreBackup(const char* stamp)
     {
         if (!stamp || !*stamp) return false;
         std::string text;
         if (!ReadWhole(BackupPath(stamp), text)) { LOG_ERR("Backup %s could not be read.", BackupLabel(stamp).c_str()); return false; }
+        if (!RestoreCollectionSnapshot(stamp)) { LOG_ERR("Collection files from backup %s could not be restored.", BackupLabel(stamp).c_str()); return false; }
         Config c;
         c.configVersion = 1;
         g_sawGatherStoneOff = false;
@@ -1029,7 +1261,7 @@ namespace ml::Settings
             ++g_generation;
         }
         MarkDirty();
-        LOG("Settings restored from the backup of %s.", BackupLabel(stamp).c_str());
+        LOG("Settings%s restored from the backup of %s.", BackupHasCollection(stamp) ? " and collection" : "", BackupLabel(stamp).c_str());
         return true;
     }
 
@@ -1091,15 +1323,16 @@ namespace ml::Settings
         // settings from before were gone. On 18 September 2026 all twelve on
         // this machine were the same file, written that morning.
         std::string newest, last;
-        if (NewestBackup(newest, last) && last == text)
+        if (NewestBackup(newest, last) && last == text && CollectionSnapshotMatches(newest))
         {
             LOG("Settings unchanged since the backup of %s, so no new one was written.", BackupLabel(newest.c_str()).c_str());
             return;
         }
-        if (BackupText(StampNow(""), text))
+        const std::string stamp = StampNow("");
+        if (BackupText(stamp, text))
         {
             PruneBackups();
-            LOG("Settings backed up as %s before this session touched them.", BackupLabel(StampNow("").c_str()).c_str());
+            LOG("Settings and collection backed up as %s before this session touched them.", BackupLabel(stamp.c_str()).c_str());
         }
     }
 
@@ -1143,6 +1376,10 @@ namespace ml::Settings
         case VK_END:    return "End";
         case VK_PRIOR:  return "Page Up";
         case VK_NEXT:   return "Page Down";
+        case VK_UP:     return "Up";
+        case VK_DOWN:   return "Down";
+        case VK_LEFT:   return "Left";
+        case VK_RIGHT:  return "Right";
         case VK_PAUSE:  return "Pause";
         case VK_SCROLL: return "Scroll Lock";
         case VK_MBUTTON: return "Mouse 3";

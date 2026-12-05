@@ -10,6 +10,8 @@
 #include "text.h"
 #include "nodedb.h"
 #include "itemdb.h"
+#include "checklist.h"
+#include "mappins.h"
 #include "log.h"
 #include "paths.h"
 #include "settings.h"
@@ -66,8 +68,8 @@ namespace ml::Mod
         LOG_ERR("A second copy of Master Looter was loaded from %ls and has been kept idle. This copy, %ls, is the one "
                 "running. Two copies both loot, and switching auto-loot off stops only one of them, so delete the "
                 "one you do not use.", g_inst->second, g_inst->first);
-        State::Get().Notify("Master Looter: a second copy of the plugin is installed and was not started. "
-                            "The log names both files; delete one.", 10000, true);
+        State::Get().Notify(TR("CrimsonQoL: a second copy of the plugin is installed and was not started. "
+                               "The log names both files; delete one."), 10000, true);
     }
 
     static bool HostIsGame()
@@ -156,8 +158,8 @@ namespace ml::Mod
                 "its own rules, and this mod's on and off key and switches do not reach the other, so things keep going "
                 "into the bag with this one off. Run one loot mod at a time.", g_otherLoot, path);
         char msg[240];
-        snprintf(msg, sizeof msg, "Master Looter: another loot mod, %s, is installed. Switching this one off does not "
-                 "stop it; remove one of the two.", g_otherLoot);
+        snprintf(msg, sizeof msg, TR("CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not "
+                 "stop it; remove one of the two."), g_otherLoot);
         State::Get().Notify(msg, 10000, true);
     }
 
@@ -901,7 +903,7 @@ namespace ml::Mod
         Log::Claim();
         Settings::Claim();
         if (Settings::RestoredFromCopy())
-            State::Get().Notify("Master Looter: MasterLooter.ini was missing, so your settings were put back from the copy kept in AppData.", 8000, true);
+            State::Get().Notify(TR("CrimsonQoL: MasterLooter.ini was missing, so your settings were put back from the copy kept in AppData."), 8000, true);
         if (ItemDb::Load())
             LOG_OK("Item database loaded (%s): %d items, %d classes, %d tags, %d placed housing prefabs, %d dishes with a health value.", ItemDb::Source(), ItemDb::Count(),
                    static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size()), ItemDb::PlacedCount(), ItemDb::HealCount());
@@ -912,6 +914,11 @@ namespace ml::Mod
         else LOG_ERR("Gather node table unavailable: neither compiled into the plugin nor next to it as MasterLooter.nodes.tsv; gather nodes fall back to learning what they yield.");
         if (CreatureDb::Load()) LOG_OK("Creature table loaded (%s): %d creatures.", CreatureDb::Source(), CreatureDb::Count());
         else LOG_ERR("Creature table unavailable: neither compiled into the plugin nor next to it as MasterLooter.creatures.tsv; creatures cannot be told apart by species.");
+        Checklist::Load();
+        Checklist::Preload();
+        if (Checklist::ImportedLastCount() > 0)
+            LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
+        MapPins::Load();
         State::Get().overlayReady = true;
         if (HostIsGame()) LogLoadedModules();
         LogSelfCheckFaults("before the loot engine started");
@@ -929,11 +936,15 @@ namespace ml::Mod
         LogSelfCheckFaults("this session");
         if (terminating)
         {
+            Checklist::Save(false);
+            MapPins::Save(false);
             Settings::Save();
             Log::Shutdown();
             return;
         }
         loot::Stop();
+        Checklist::Save(false);
+        MapPins::Save(false);
         Settings::Save();
         hooks::RemoveDX12Hooks();
         MH_Uninitialize();

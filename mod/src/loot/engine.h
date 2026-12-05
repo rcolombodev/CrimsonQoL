@@ -19,8 +19,11 @@ namespace ml::loot
         bool  sendAllowed = false, ownerOracle = false, routeKnown = false, settling = false;
         int   descriptors = 0, itemTable = 0, inventoryItems = 0, candidates = 0, lootable = 0, learned = 0;
         int   listed = 0;           // objects the Nearby list would show, before its row cap
+        int   missingNearby = 0;    // objects in scan range whose item is missing from the checklist
         int   bagUsed = 0, bagSlots = 0;   // the carried bag; 0 when unreadable
         bool  bagFull = false;             // no room, or sends stopped landing
+        bool  hasPos = false;
+        float playerX = 0, playerY = 0, playerZ = 0;
         uint32_t playerEid = 0;
         long  scans = 0, sent = 0, faults = 0, pumpTicks = 0;
         float lastScanMs = 0;
@@ -45,10 +48,50 @@ namespace ml::loot
         // 113 characters, plus the space the loader pads each end with.
         char     tags[120];
         long long value;      // copper, -1 when the database does not say
+        float    x, y, z;
+        uint32_t itemKey;
+        int      pinKind;     // matches ml::PinKind (0=item/custom, 1=chest, 2=resource, 3=creature, 4=collectible)
         bool     loot;
+        bool     checklistMissing;
+        bool     worldDropOrChest;
     };
 
     struct Recent { char text[80]; DWORD when; };
+
+    struct TopLootRow
+    {
+        uint32_t  itemKey = 0;
+        char      name[64] = "";
+        long      count = 0;
+        long long totalCopper = 0;
+    };
+
+    struct SessionStats
+    {
+        DWORD     startedAtMs = 0;
+        long      totalItems = 0;
+        long long totalValueCopper = 0;
+        int       newDiscoveries = 0;
+        int       topCount = 0;
+        TopLootRow top[8] = {};
+    };
+
+    struct DepletedNode
+    {
+        float    x = 0.0f, y = 0.0f, z = 0.0f;
+        uint32_t harvestedAtMs = 0;
+        uint32_t estRespawnMs  = 180000;
+        uint8_t  kind = 0; // 0=plant/other, 1=ore, 2=wood
+        char     name[48] = "";
+    };
+
+    struct SkippedAuditRow
+    {
+        uint32_t itemKey = 0;
+        char     name[48] = "";
+        char     reason[48] = "";
+        DWORD    whenMs = 0;
+    };
 
     void Start();          // spawns the worker; safe to call once per process
     void Stop();
@@ -77,6 +120,10 @@ namespace ml::loot
     int  CopyNearby(Nearby* out, int max);
     int  CopyRecent(Recent* out, int max);
     long SessionCount(int action);   // per events::Action, items taken this session
+    SessionStats GetSessionStats();
+    void ResetSessionStats();
+    int  CopyDepletedNodes(DepletedNode* out, int max);
+    int  CopySkippedAudit(SkippedAuditRow* out, int max);
 
     // Ask the item rules about a bare entity, for the pet-looting condition
     // to consult before the pet reaches for anything. 1 refuse, 0 allow, -1

@@ -11,7 +11,7 @@ namespace ml
     {
         // [MasterLooter]
         bool  enabled        = true;   // auto-loot on
-        int   menuKey        = 0x2D;   // VK_INSERT
+        int   menuKey        = 0x28;   // VK_DOWN (Down arrow)
         bool  showHud        = true;   // brief on-screen notice when auto-loot is toggled
         bool  notifyBagFull  = true;   // say so on screen when things stop reaching the bag
         bool  notifyAutoStore = true;  // say on screen what Private Storage Master put away
@@ -40,7 +40,7 @@ namespace ml
         std::string language;
         int   keyToggle      = 0x79;   // VK_F10: auto-loot on/off
         int   keyBurst       = 0x7A;   // VK_F11: loot everything in range once
-        int   keyWatch       = 0x24;   // VK_HOME: watch mode, menu stays up while you play
+        int   keyWatch       = 0x22;   // VK_NEXT (Page Down): watch mode, menu stays up while you play (avoids ReShade Home)
         // Take-owned is the one switch worth a key. Leaving it on earns a
         // bounty, so it wants turning on for a moment and off again, and the
         // menu is the wrong shape for that. Unbound by default: every spare key
@@ -337,8 +337,11 @@ namespace ml
         std::string BackupLabel(const char* stamp);    // "20260906-0850" -> "2026-09-06 08:50"
         std::string NextBackupStamp();                 // what BackupNow would write
         bool BackupExists(const char* stamp);
+        bool BackupHasCollection(const char* stamp);
         bool BackupNow();
         bool RestoreBackup(const char* stamp);
+        bool ExportPortableBackup(const wchar_t* path);
+        bool ImportPortableBackup(const wchar_t* path);
         bool DeleteBackup(const char* stamp);
         // How many class, floor, tag and item rules a backup holds, so a list of
         // them can tell a reset file from a real one; -1 when it cannot be read.

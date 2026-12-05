@@ -4,9 +4,16 @@
 #include <windows.h>
 #include "version.h"
 
-ML_ITEMS_TSV     RCDATA "../data/MasterLooter.items.tsv"
-ML_CREATURES_TSV RCDATA "../data/MasterLooter.creatures.tsv"
-ML_NODES_TSV     RCDATA "../data/MasterLooter.nodes.tsv"
+ML_ITEMS_TSV       RCDATA "../data/MasterLooter.items.tsv"
+ML_CREATURES_TSV   RCDATA "../data/MasterLooter.creatures.tsv"
+ML_NODES_TSV       RCDATA "../data/MasterLooter.nodes.tsv"
+ML_ITEMICONS_TSV   RCDATA "../data/MasterLooter.itemicons.tsv"
+ML_ITEMSOURCES_TSV RCDATA "../data/MasterLooter.itemsources.tsv"
+ML_ITEMPTBR_TSV    RCDATA "../data/MasterLooter.itemptbr.tsv"
+ML_ITEMCOORDS_TSV  RCDATA "../data/MasterLooter.itemcoords.tsv"
+ML_ITEMSETS_TSV    RCDATA "../data/MasterLooter.itemsets.tsv"
+ML_MOUNTS_TSV      RCDATA "../data/MasterLooter.mounts.tsv"
+ML_PETS_TSV        RCDATA "../data/MasterLooter.pets.tsv"
 
 // Translations ship inside the plugin for the same reason, since the mod
 // manager package is the .asi on its own. The name is ML_LANG_ plus the
@@ -61,11 +68,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription",  "Master Looter for Crimson Desert"
+            VALUE "FileDescription",  "CrimsonQoL for Crimson Desert"
             VALUE "FileVersion",      ML_VERSION
-            VALUE "InternalName",     "MasterLooter"
-            VALUE "OriginalFilename", "MasterLooter.asi"
-            VALUE "ProductName",      "Master Looter"
+            VALUE "InternalName",     "CrimsonQoL"
+            VALUE "OriginalFilename", "CrimsonQoL.asi"
+            VALUE "ProductName",      "CrimsonQoL"
             VALUE "ProductVersion",   ML_VERSION
             VALUE "LegalCopyright",   "Copyright (c) 2026 Seth. MIT License."
         END

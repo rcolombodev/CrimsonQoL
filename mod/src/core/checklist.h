@@ -1,0 +1,207 @@
+#pragma once
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace ml
+{
+    struct Item;
+
+    enum class ChecklistCat
+    {
+        Gear = 0,
+        Lore,
+        MountsPets,
+        Housing,
+        Cooking,
+        Abyss,
+        Ships,
+        Keys,
+        AbyssGear,
+        Materials,
+        Count
+    };
+
+    struct CheckEntryState
+    {
+        bool    seen   = false;
+        int     manual = -1; // -1 = auto (owned when seen), 1 = force owned, 0 = force missing
+        int64_t found  = 0;  // Unix timestamp when first obtained
+
+        bool IsOwned() const { return manual == 1 || (manual == -1 && seen); }
+    };
+
+    struct ChecklistStats
+    {
+        int total   = 0;
+        int owned   = 0;
+        int missing = 0;
+        int catTotal[static_cast<int>(ChecklistCat::Count)] = {};
+        int catOwned[static_cast<int>(ChecklistCat::Count)] = {};
+    };
+
+    struct CachedItemMeta
+    {
+        const Item*  item = nullptr;
+        ChecklistCat cat  = ChecklistCat::Materials;
+        int          sub  = 0;
+        std::string  loName;
+        std::string  loPtBrName; // pre-lowercased + accent-folded for instant zero-alloc search
+        std::string  loKey;
+        std::string  loClass;
+        std::string  loTags;
+    };
+
+    // Persistent progression checklist backed by ItemDb + live inventory scans +
+    // optional first-run import from CrimsonQoL.owned.tsv.
+    namespace Checklist
+    {
+        uint64_t Version();
+        void     Preload(); // eager background preload of catalog, sources, PT-BR strings, coords, sets, mounts & pets
+        const std::vector<CachedItemMeta>& Catalog();
+        ChecklistCat CategoryOf(const Item& it);
+        const char*  CategoryName(ChecklistCat cat);
+        const char*  CategorySubtitle(ChecklistCat cat);
+
+        int          SubCategoryCount(ChecklistCat cat);
+        const char*  SubCategoryName(ChecklistCat cat, int sub);
+        int          SubCategoryOf(const Item& it);
+        void         ComputeSubStats(ChecklistCat cat, int* totals, int* owned);
+        std::vector<std::pair<uint32_t, int64_t>> RecentHistory(int maxCount = 80);
+
+        void Load(bool importLegacyCollection = true);
+        bool Save(bool force = false);
+        void SaveIfDirty(bool force = false);
+
+        // Imports marks from %LOCALAPPDATA%\CrimsonQoL\CrimsonQoL.owned.tsv.
+        // When mergeExisting is false, only fills keys not already marked. Returns imported count.
+        int ImportCrimsonQoL(bool mergeExisting);
+
+        // Marks live inventory item rows as seen=true automatically. Safe from worker thread.
+        void ObserveInventoryRows(const uint16_t* rows, int count);
+        void ObserveInventoryCounts(const uint16_t* rows, const long long* qty, int count);
+        void ObserveCarriedBagCounts(const uint16_t* rows, const long long* qty, int count);
+        long long BagCount(uint32_t key);     // Total across carried bag + storages/chests
+        long long BagOnlyCount(uint32_t key); // Carried bag only
+        struct BagItemSnapshot
+        {
+            uint32_t  key = 0;
+            long long total = 0;
+            long long bagOnly = 0;
+            long long inStorage = 0;
+        };
+        std::vector<BagItemSnapshot> BagSnapshot();
+        long long TagCount(const std::string& tagSpec,
+                           long long* outBagOnly = nullptr,
+                           std::vector<std::pair<uint32_t, long long>>* outExamples = nullptr);
+
+        bool IsOwned(uint32_t key);
+        bool IsMissing(uint32_t key);
+        CheckEntryState StateOf(uint32_t key);
+
+        // Cycles manual override (-1 -> 1 -> 0 -> -1) or sets it explicitly.
+        void SetManual(uint32_t key, int manual);
+        void CycleManual(uint32_t key);
+
+        ChecklistStats ComputeStats();
+
+        // Optional tracked item key highlighted on Radar & Checklist.
+        uint32_t TrackedKey();
+        void     SetTrackedKey(uint32_t key);
+
+        struct ItemCoord
+        {
+            std::string source;
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+        };
+
+        struct ItemSetEntry
+        {
+            std::string setKey;
+            std::string namePtBr;
+            std::vector<uint32_t> itemKeys;
+            std::string effectPtBr;
+        };
+
+        struct MountEntry
+        {
+            uint32_t    synthKey = 0;
+            uint32_t    charKey  = 0;
+            std::string familyPtBr;
+            std::string namePtBr;
+            std::string descPtBr;
+            std::string statsLine;
+            std::string howToObtain;
+            std::string trustItems;
+            std::string coordName;
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            bool  hasCoord = false;
+        };
+
+        struct PetEntry
+        {
+            uint32_t    synthKey = 0;
+            uint32_t    petKey   = 0;
+            std::string category; // "dog", "cat", "bird", "other"
+            std::string namePtBr;
+            std::string regionPtBr;
+            std::string descPtBr;
+            std::string favFoodPtBr;
+            std::string trustItemsPtBr;
+            std::string tipPtBr;
+            std::string howToObtain;
+            std::string coordName;
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            bool  hasCoord = false;
+        };
+
+        // Pipe-separated obtainment lines loaded from MasterLooter.itemsources.tsv (empty if none).
+        const std::string& SourcesOf(uint32_t key);
+
+        // Official PT-BR name & description loaded lazily from MasterLooter.itemptbr.tsv.
+        const std::string& PtBrName(uint32_t key);
+        const std::string& PtBrDesc(uint32_t key);
+
+        // Static world coordinate loaded lazily from MasterLooter.itemcoords.tsv.
+        bool CoordsOf(uint32_t key, ItemCoord* out);
+        struct StationCoord
+        {
+            uint32_t    key = 0;
+            float       x = 0.0f, y = 0.0f, z = 0.0f;
+            std::string source;
+        };
+        std::vector<StationCoord> ListCoordsBySource(const char* srcSubstr);
+        bool FindNearestBySource(const char* srcSubstr, float px, float pz, StationCoord* out);
+
+        // Official Armor Sets, Mounts, and Ownable Pets loaded lazily from embedded TSVs.
+        const std::vector<ItemSetEntry>& ItemSets();
+        const ItemSetEntry*              FindSet(const std::string& setKey);
+        const std::vector<MountEntry>&   Mounts();
+        const MountEntry*                FindMount(uint32_t synthKey);
+        const std::vector<PetEntry>&     Pets();
+        const PetEntry*                  FindPet(uint32_t synthKey);
+
+        // Newly discovered item keys observed after the initial bag snapshot.
+        std::vector<uint32_t> ConsumeDiscoveries();
+
+        // Thread-safe active goal ingredient targets synced between UI/Goals and Loot Engine.
+        struct GoalNeedEntry
+        {
+            uint32_t    key = 0;
+            std::string tagSpec;
+            int         need = 0;
+        };
+        void SetGoalNeeds(const std::vector<GoalNeedEntry>& needs);
+        bool MatchesActiveGoalNeed(const Item& item, int* outHave = nullptr, int* outNeed = nullptr);
+        int  SessionDiscoveryCount();
+
+        int ImportedLastCount();
+    }
+}

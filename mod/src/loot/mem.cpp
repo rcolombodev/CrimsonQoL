@@ -1,5 +1,6 @@
 #include "mem.h"
 
+#include <algorithm>
 #include <cstring>
 #include <vector>
 
@@ -347,22 +348,29 @@ namespace ml::mem
     int FindVtablesByName(const char* name, uintptr_t* out, int max)
     {
         const Module& m = Game();
-        if (!m.base) return 0;
+        if (!m.base || !name || !out || max <= 0) return 0;
         const size_t nlen = strlen(name) + 1;
-        // TypeDescriptor: the decorated name lives at td+0x10.
-        uintptr_t td = 0;
+        // TypeDescriptor: the decorated name lives at td+0x10. Packed builds
+        // can expose more than one copy of the decorated name (for example in
+        // trace/debug data), so retain every candidate and let the COL's RVA
+        // reference identify the real descriptor instead of trusting the
+        // first matching text occurrence.
+        std::vector<uint32_t> tdRvas;
         for (const auto& sp : Spans())
         {
             if (sp.second - sp.first < nlen) continue;
             const uint8_t* p = reinterpret_cast<const uint8_t*>(sp.first);
             const uint8_t* last = reinterpret_cast<const uint8_t*>(sp.second - nlen);
             for (; p <= last; ++p)
-                if (*p == '.' && memcmp(p, name, nlen) == 0) { td = reinterpret_cast<uintptr_t>(p) - 0x10; break; }
-            if (td) break;
+            {
+                if (*p != '.' || memcmp(p, name, nlen) != 0) continue;
+                const uintptr_t td = reinterpret_cast<uintptr_t>(p) - 0x10;
+                if (td < m.base || td - m.base > UINT32_MAX) continue;
+                const uint32_t rva = static_cast<uint32_t>(td - m.base);
+                if (std::find(tdRvas.begin(), tdRvas.end(), rva) == tdRvas.end()) tdRvas.push_back(rva);
+            }
         }
-        if (!td) return 0;
-        const uint32_t tdRva = static_cast<uint32_t>(td - m.base);
-        int n = 0;
+        if (tdRvas.empty()) return 0;
         // COL: +0x00 signature 1, +0x0C TypeDescriptor RVA. The vtable follows
         // the qword that points at the COL.
         std::vector<uintptr_t> cols;
@@ -371,15 +379,23 @@ namespace ml::mem
             for (uintptr_t p = sp.first & ~3ull; p + 0x18 <= sp.second; p += 4)
             {
                 const uint32_t* q = reinterpret_cast<const uint32_t*>(p);
-                if (q[3] == tdRva && q[0] == 1) cols.push_back(p);
+                if (q[0] != 1) continue;
+                if (std::find(tdRvas.begin(), tdRvas.end(), q[3]) == tdRvas.end()) continue;
+                if (std::find(cols.begin(), cols.end(), p) == cols.end()) cols.push_back(p);
             }
         }
+        int n = 0;
         for (uintptr_t col : cols)
         {
             for (const auto& sp : Spans())
             {
                 for (uintptr_t p = sp.first & ~7ull; p + 16 <= sp.second && n < max; p += 8)
-                    if (*reinterpret_cast<const uint64_t*>(p) == col) { out[n++] = p + 8; break; }
+                    if (*reinterpret_cast<const uint64_t*>(p) == col)
+                    {
+                        const uintptr_t table = p + 8;
+                        if (std::find(out, out + n, table) == out + n) out[n++] = table;
+                        break;
+                    }
                 if (n >= max) break;
             }
         }

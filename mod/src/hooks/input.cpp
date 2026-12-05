@@ -59,8 +59,25 @@ namespace ml::input
 
     // Zero until the render path has a swapchain, which means no scaling.
     static float g_ovW = 0.0f, g_ovH = 0.0f;
+    static void ClientSize(int* w, int* h);
 
     void SetOverlaySize(float w, float h) { g_ovW = w; g_ovH = h; }
+
+    bool CursorOverlayPosition(float* x, float* y)
+    {
+        if (!x || !y || !g_hwnd || !State::ForegroundIsOurs()) return false;
+        CURSORINFO ci{};
+        ci.cbSize = sizeof ci;
+        if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING)) return false;
+        POINT p{};
+        if (!GetCursorPos(&p) || !ScreenToClient(g_hwnd, &p)) return false;
+        int cw = 0, ch = 0;
+        ClientSize(&cw, &ch);
+        if (cw <= 0 || ch <= 0 || p.x < 0 || p.y < 0 || p.x >= cw || p.y >= ch) return false;
+        *x = static_cast<float>(p.x) * ((g_ovW > 0.0f) ? g_ovW / static_cast<float>(cw) : 1.0f);
+        *y = static_cast<float>(p.y) * ((g_ovH > 0.0f) ? g_ovH / static_cast<float>(ch) : 1.0f);
+        return true;
+    }
 
     static void ClientSize(int* w, int* h)
     {
@@ -355,7 +372,7 @@ namespace ml::input
     // The menu's share of a message while it holds the input. True when the
     // message is finished with and *out is its result. top says which of our
     // two procedures is asking, which decides where a key release goes on to.
-    static bool Captured(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, bool top, LRESULT* out)
+    static bool Captured(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, bool top, LRESULT* out, bool hideCursor = true)
     {
         {
             if (msg == WM_INPUT)
@@ -367,7 +384,7 @@ namespace ml::input
                 if (GET_RAWINPUT_CODE_WPARAM(wParam) == RIM_INPUT && State::ForegroundIsOurs())
                 {
                     OnRawInput(reinterpret_cast<HRAWINPUT>(lParam));
-                    SetCursor(nullptr); // the menu draws its own cursor; the OS one stays hidden
+                    if (hideCursor) SetCursor(nullptr); // the menu draws its own cursor; map filters keep the game's cursor visible
                 }
                 *out = DefWindowProcW(hwnd, msg, wParam, lParam); // the game never sees mouse look; DefWindowProc frees the buffer
                 return true;
@@ -400,7 +417,8 @@ namespace ml::input
 
     static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
-        const bool captures = State::Get().Captures();
+        const State& st = State::Get();
+        const bool captures = st.Captures();
         // Under the top procedure every message has been counted and judged
         // already, so this one only passes it on.
         if (t_below == 0)
@@ -408,6 +426,8 @@ namespace ml::input
             Count(msg);
             LRESULT r = 0;
             if (captures && Captured(hwnd, msg, wParam, lParam, false, &r)) return r;
+            if (!captures && st.mapFilterCaptureMouse && (msg == WM_INPUT || IsMouse(msg)) &&
+                Captured(hwnd, msg, wParam, lParam, false, &r, false)) return r;
         }
         if (!captures && msg == WM_INPUT && g_weRegistered)
         {
@@ -420,7 +440,9 @@ namespace ml::input
     static LRESULT CALLBACK TopProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         Count(msg);
-        if (State::Get().Captures())
+        const State& st = State::Get();
+        const bool captures = st.Captures();
+        if (captures)
         {
             if (!g_topSaid && (msg == WM_INPUT || IsMouse(msg)))
             {
@@ -429,6 +451,11 @@ namespace ml::input
             }
             LRESULT r = 0;
             if (Captured(hwnd, msg, wParam, lParam, true, &r)) return r;
+        }
+        else if (st.mapFilterCaptureMouse && (msg == WM_INPUT || IsMouse(msg)))
+        {
+            LRESULT r = 0;
+            if (Captured(hwnd, msg, wParam, lParam, true, &r, false)) return r;
         }
         if (!g_next) return DefWindowProcW(hwnd, msg, wParam, lParam);
         return PassDown(hwnd, msg, wParam, lParam);

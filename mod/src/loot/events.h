@@ -117,6 +117,12 @@ namespace ml::events
     // arm is refused, the same rule a drive follows.
     bool Arm(uintptr_t gimmickComp, uintptr_t mode, uintptr_t arg3, uintptr_t ctx,
              uintptr_t targetEnt = 0, uint32_t targetEid = 0); // arg3 0 = a zeroed scratch buffer
+    // Queued for game-thread execution: creates/updates the in-game WorldMap pin
+    // (isTrace = 0 creates a standard WorldMap pin; isTrace = 1 requires debug trace support).
+    bool SetWorldMapPin(float x, float y, float z, uint8_t isTrace = 0);
+    // Queued for game-thread execution: disables the active WorldMap self destination.
+    bool ClearWorldMapDestination();
+
     // Game thread only: run queued sends and arms.
     void Drain();
     // Throw away everything queued and say how many went. For a world change:

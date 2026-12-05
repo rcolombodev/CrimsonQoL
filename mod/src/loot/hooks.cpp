@@ -14,16 +14,21 @@
 #include "../core/mod.h"
 #include "../core/settings.h"
 #include "../core/state.h"
+#include "../core/text.h"
 
 namespace ml::loot::hooks
 {
     // Unknown-arity targets are declared with eight integer arguments so any
     // stack arguments the game passes are copied through to the original.
     typedef uint64_t (*Fn8)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+    typedef void* (*FnWorldMapDtor)(void*, uint32_t);
+    typedef void  (*FnWorldMapUpdate)(void*, float);
     typedef void     (*FnEnqueue)(void* q, void* ev, void* desc, uint64_t z);
     typedef uint64_t (*FnOwn)(void* ctx, void* me, void* target, void* tag, uint64_t a5, uint64_t a6);
 
     static Fn8       oMove = nullptr,  oArea = nullptr, oArm = nullptr;
+    static FnWorldMapDtor oWorldMapDtor = nullptr;
+    static FnWorldMapUpdate oWorldMapUpdate = nullptr;
     static FnEnqueue oEnq  = nullptr;
     static FnOwn     oOwn  = nullptr;
 
@@ -522,7 +527,7 @@ namespace ml::loot::hooks
             LOG_ERR("[drive] if the rtti above is not a gimmick component, the pointer was stale "
                     "and issue #35 is a lifetime problem. If it names one, the fault is inside "
                     "the game's own driver on a live object and #35 is something else.");
-            State::Get().Notify("Master Looter: ore breaking is off for this session, restart to restore it", 6000);
+            State::Get().Notify(TR("CrimsonQoL: ore breaking is off for this session, restart to restore it"), 6000);
             InterlockedExchange(&g_driveOff, 1);
             return false;
         }
@@ -933,6 +938,67 @@ namespace ml::loot::hooks
         LOG("[hook] %s hooked at +0x%llX", what, static_cast<unsigned long long>(mem::Rva(target)));
         NoteFreeze();
         return true;
+    }
+
+    static void* hkWorldMapDtor(void* self, uint32_t flags)
+    {
+        ml::game::ForgetWorldMap(reinterpret_cast<uintptr_t>(self));
+        return oWorldMapDtor(self, flags);
+    }
+
+    static void hkWorldMapUpdate(void* self, float dt)
+    {
+        ml::game::ObserveWorldMap(reinterpret_cast<uintptr_t>(self));
+        oWorldMapUpdate(self, dt);
+    }
+
+    static void InstallWorldMapState()
+    {
+        size_t updateHits = 0;
+        const uintptr_t update = mem::FindUnique(ml::sig::kSig_WorldMapUpdate, &updateHits);
+        uintptr_t vtables[8] = {};
+        const int vtableCount = mem::FindVtablesByName(".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@", vtables, 8);
+        uintptr_t dtor = 0;
+        int matchingVtables = 0;
+        if (update && updateHits == 1)
+        {
+            for (int i = 0; i < vtableCount; ++i)
+            {
+                uintptr_t slot36 = 0, slot0 = 0;
+                const bool hasSlot36 = mem::ReadPtr(vtables[i] + 36 * sizeof(uintptr_t), &slot36);
+                const bool hasSlot0 = mem::ReadPtr(vtables[i], &slot0);
+                LOG("[world map probe] RTTI table %p slot0 %p slot36 %p (update %p)",
+                    reinterpret_cast<void*>(vtables[i]), reinterpret_cast<void*>(slot0),
+                    reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
+                if (!hasSlot36 || slot36 != update) continue;
+                if (!hasSlot0 || !mem::InImage(slot0)) continue;
+                ++matchingVtables;
+                dtor = slot0;
+            }
+        }
+        bool dynamicDtor = matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor);
+        if (!dynamicDtor)
+        {
+            dtor = mem::Game().base + ml::sig::kRva_WorldMapScalarDtor;
+            if (update && updateHits == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
+                LOG("[world map] RTTI vtable lookup returned %d matching tables (of %d); using signature-verified destructor RVA fallback", matchingVtables, vtableCount);
+        }
+        if (!update || updateHits != 1 || !mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
+        {
+            LOG("[world map] state hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
+                static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
+            return;
+        }
+        if (!Hook("world map destructor", dtor, reinterpret_cast<void*>(&hkWorldMapDtor), reinterpret_cast<void**>(&oWorldMapDtor)))
+            return;
+        if (!Hook("world map update", update, reinterpret_cast<void*>(&hkWorldMapUpdate), reinterpret_cast<void**>(&oWorldMapUpdate)))
+        {
+            // Do not leave a destructor hook as the only part of a partially
+            // installed pair; it is harmless, but reset the snapshot as well.
+            ml::game::ClearWorldMapSnapshot();
+            return;
+        }
+        LOG_OK("[world map] state snapshot enabled; reads +0xB35 and zoom +0xC78 on the game thread");
     }
 
     // Whether a pet may loot at all.
@@ -1348,6 +1414,7 @@ namespace ml::loot::hooks
     bool Install()
     {
         const game::Fns& f = game::F();
+        InstallWorldMapState();
         if (Hook("movement tick", f.moveUpdate, reinterpret_cast<void*>(&hkMove), reinterpret_cast<void**>(&oMove)))
             g_pump = "movement tick";
         else if (Hook("scene sweep", f.areaSweepHit, reinterpret_cast<void*>(&hkArea), reinterpret_cast<void**>(&oArea)))
@@ -1382,6 +1449,8 @@ namespace ml::loot::hooks
     void Remove()
     {
         farhook::RemoveAll();
+        ml::game::ClearWorldMapSnapshot();
+        oWorldMapDtor = nullptr; oWorldMapUpdate = nullptr;
         oMove = oArea = oArm = nullptr; oEnq = nullptr; oOwn = nullptr; oStateDriver = nullptr;
         oPetLooting = oHasInteraction = nullptr; g_petLootingHooked = false;
         g_pump = "none";

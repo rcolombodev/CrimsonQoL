@@ -1,4 +1,4 @@
-# Texto do menu do Master Looter em Português do Brasil (pt-BR). Tradução e
+﻿# Texto do menu do Master Looter em Português do Brasil (pt-BR). Tradução e
 # revisão por Kyo-70.
 #
 # As linhas acrescentadas depois da tradução inicial também foram revisadas
@@ -131,6 +131,7 @@ gather node	ponto de coleta
 Gathering	Coleta
 Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Equipamentos marcados como importantes que nenhuma loja compra, em todas as classes. Desativado: as ferramentas de missão permanecem onde estão.
 General	Geral
+Multipliers	Multiplicadores
 Ground items	Itens no chão
 Groups	Grupos
 Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Pontos de ervas, flores e cogumelos, além desses mesmos itens soltos no chão, incluindo sementes. Cultivos alimentícios têm uma opção própria. Para coletar ervas e deixar sementes, ou o contrário, recuse a classe correspondente na aba Classes: herb e seed aparecem separadamente. Isso filtra individualmente os itens no chão e também afeta os pontos sempre que o jogo informa o conteúdo deles: ao recusar herb, por exemplo, um canteiro de ervas é deixado intacto. Pontos de plantas podem fornecer uma mistura de cereais e materiais de fabricação; quando o jogo não descreve o conteúdo de um ponto, esta opção é o único controle disponível.
@@ -170,7 +171,7 @@ Loot everything in range now	Saquear tudo ao alcance agora
 Loot everything in range once	Saquear tudo ao alcance uma vez
 loot: %s	saquear: %s
 Looting	Saque
-MASTER LOOTER	MASTER LOOTER
+MASTER LOOTER	CRIMSONQOL
 Master Looter v%s for game build %s	Master Looter v%s para a versão %s do jogo
 Materials	Materiais
 mechanism part	peça de mecanismo
@@ -181,6 +182,8 @@ missing	ausente
 missing MasterLooter.items.tsv	MasterLooter.items.tsv ausente
 mission object	objeto de missão
 Mounts and vehicles	Montarias e veículos
+Normal mounts	Montarias normais
+Legendary mounts	Montarias lendárias
 name a new preset	nomeie uma nova predefinição
 Nearby	Por perto
 never	nunca
@@ -487,7 +490,7 @@ Keep the menu on screen while you play. %s brings it back.	Mantenha o menu na te
 Watch mode: the game has your controls. %s to interact.	Modo de observação: o jogo está com seus controles. %s para interagir.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Uma tecla sozinha. Combinações com Ctrl e Alt nunca são lidas, porque essas teclas ficam inativas enquanto Ctrl ou Alt estiver pressionado.
 a crafting station	uma estação de criação
-Dyes	Tinturas
+Dyes	Tintas
 dyes off	tinturas desativadas
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	As 60 tinturas, tanto as que você já conhece quanto as que não conhece. O jogo marca cada tintura também como mobília, mas é este interruptor que decide sobre elas. Tinturas na prateleira de uma loja pertencem ao comerciante e ficam onde estão, a menos que Pegar bens que pertencem a alguém esteja ativado. Desativado por padrão.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Os pássaros só pousam enquanto o comedouro estiver pelo menos um por cento cheio, então ele mantém o tamanho do jogo.
@@ -514,6 +517,763 @@ every stack at least %d, by %s	cada pilha com pelo menos %d, por %s
 item name not loaded yet	nome do item ainda não carregado
 item names unavailable	nomes de itens indisponíveis
 Multiplier	Multiplicador
+Distance (m)	Distância (m)
+Frame pins	Enquadrar pinos
+Unidentified object	Objeto não identificado
+Raw object path: %s	Caminho interno do objeto: %s
+Unknown	Desconhecido
+ore	Minério
+jewel	Gemas
+stone	Pedra
+herb	Erva
+wood	Madeira
+hide	Couro
+fabric	Tecido
+bone	Osso
+crafting-material	Material de fabricação
+alchemy-material	Material de alquimia
+grain	Grão
+vegetable	Vegetal
+fruit	Fruta
+honey	Mel
+seed	Semente
+meat	Carne
+seafood	Frutos do mar
+ingredient	Ingrediente
+Ore	Minério
+Gems	Gemas
+Stone	Pedra
+Herbs	Ervas
+Hide	Couro
+Fabric	Tecido
+Bone	Osso
+Crafting material	Material de fabricação
+Alchemy material	Material de alquimia
+Grain	Grãos
+Vegetables	Vegetais
+Fruit	Frutas
+Honey	Mel
+Seeds	Sementes
+Meat	Carne
+Seafood	Frutos do mar
+Ingredients	Ingredientes
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Minério, gemas, pedra, madeira, couros, ervas, tinturas, mercadorias e outros materiais de criação.
 part of the Reed Field quest, take it by hand	parte da missão Reed Field, pegue à mão
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Quantas vezes mais desta classe um ponto de coleta ou veio de minério que o mod trabalha entrega, pela contagem de drops do próprio jogo. Itens no chão, corpos e carcaças nunca são multiplicados, nem o que você coleta à mão.
+Checklist	Coleção
+Map & Pins	Mapa e Pinos
+Map item radius	Raio dos itens no mapa
+Map item types	Tipos de itens no mapa
+Enter through the portal to open CrimsonQoL.	Entre pelo portal para abrir o CrimsonQoL.
+Collection Progress	Progresso da Coleção
+All categories	Todas as categorias
+Import CrimsonQoL	Importar CrimsonQoL
+Imported %d marks from CrimsonQoL.	%d marcações importadas do CrimsonQoL.
+Save Checklist	Salvar Checklist
+Checklist saved.	Checklist salvo.
+Tracking: %s	Rastreando: %s
+Clear track	Limpar rastreio
+Catalog	Catálogo
+search item name or key	buscar nome ou chave do item
+All	Todos
+Missing	Faltando
+Owned	Obtidos
+Manual	Manual
+%d shown	%d exibidos
+Category	Categoria
+Track	Rastrear
+Click to cycle: Auto -> Manual Owned -> Manual Missing	Clique para alternar: Automático -> Obtido Manual -> Faltando Manual
+Active	Ativo
+Follow	Seguir
+Unfollow	Desmarcar
+GEAR	EQUIPAMENTOS
+LORE	LORE E LIVROS
+MOUNTS & PETS	MONTARIAS E PETS
+HOUSING	MORADIA
+COOKING	CULINÁRIA
+ABYSS	ABISMO
+SHIPS & WAGONS	NAVIOS E CARROÇAS
+KEYS	CHAVES
+ABYSS GEAR	GEAR DO ABISMO
+WORLD & MATERIALS	MUNDO E MATERIAIS
+Weapons, armor, shields, accessories and gear sets.	Armas, armaduras, escudos, acessórios e conjuntos.
+Recipes, books, letters, notices and treasure maps.	Receitas, livros, cartas, avisos e mapas do tesouro.
+From horses to wild beasts, hunts, pets and mount gear.	Cavalos, animais lendários, mascotes e equipamentos.
+Furniture, lamps, decorations, dyes and blueprints.	Móveis, luminárias, decorações, tinturas e projetos.
+Every dish, potion and elixir you can cook or carry.	Pratos, elixires, poções e receitas de cozinha.
+Abyss artifacts, seals, relics and ancient challenges.	Artefatos do abismo, selos, relíquias e desafios.
+Sails, cannons, figureheads, wagons, parts and plans.	Velas, canhões, carroças, peças e projetos navais.
+Keys, keepsakes, tokens and treasure discoveries.	Chaves, lembranças, emblemas e tesouros.
+Abyssal gear, reactor cores, Kuku cores and blueprints.	Equipamentos abissais, núcleos e projetos.
+Ores, herbs, fish, insects, trophies and trade goods.	Minérios, ervas, peixes, insetos, troféus e comércio.
+Items across Pywel.	Itens espalhados por Pywel.
+TEN COLLECTIONS	DEZ COLEÇÕES
+ITEMS TRACKED (%.1f%%)	ITENS RASTREADOS (%.1f%%)
+Browse All Items	Ver Todos os Itens
+<- 10 Collections	<- 10 Coleções
+ALL ITEMS	TODOS OS ITENS
+(%d owned)	(%d obtidos)
+Every tracked item across all 10 collections.	Todos os itens rastreados nas 10 coleções.
+Nearby	Por perto
+List View	Modo Lista
+Tiles View	Modo Cartões
+owned	obtido
+Select a tile above to inspect where to get it and its full details.	Selecione um ícone acima para ver onde conseguir e seus detalhes.
+Where to get it	Onde conseguir / Ficha
+Collected	Obtido
+Pin on the map	Marcar no mapa
+Heading there	Indo até lá
+Go there ->	Ir para lá ->
+GO THERE -> %.0fm	IR PARA LÁ -> %.0fm
+Class & Tier	Classe e Tier
+%.1f m away (%s) — detected nearby right now!	a %.1f m (%s) — detectado por perto agora!
+World nearby	No mundo agora
+Effect	Efeito
+%lld copper	%lld cobre
+List price	Preço de lista
+First found	Encontrado em
+Tags	Etiquetas
+Radar HUD	HUD do Radar
+Alert Missing Nearby	Alertar Faltando por Perto
+Auto-Pin Chests & Missing	Marcar Baús e Faltando Auto
+HUD Size	Tamanho do HUD
+HUD Range	Alcance do HUD
+Custom	Personalizado
+Chest	Baú
+Resource	Recurso
+Creature	Criatura
+Collectible	Colecionável
+Chest / Container	Baú / Recipiente
+Resource / Node	Recurso / Ponto de Coleta
+Creature / Mount	Criatura / Montaria
+Collectible / Missing	Colecionável / Faltando
+Pin name	Nome do pino
+Note (optional)	Nota (opcional)
+Pin at Player	Marcar na Posição
+Clear Auto Pins	Limpar Pinos Auto
+Player: %.1f, %.1f, %.1f  |  Nearby: %d  |  Missing nearby: %d	Jogador: %.1f, %.1f, %.1f  |  Perto: %d  |  Faltando perto: %d
+Waiting for player coordinates in world...	Aguardando coordenadas do jogador no mundo...
+Recenter	Centralizar
+Zoom	Zoom
+Drag to pan, wheel to zoom	Arraste para mover, roda para zoom
+Saved Pins (%d)	Pinos Salvos (%d)
+No pins saved yet. Pin your position or enable Auto-Pin.	Nenhum pino salvo ainda. Marque sua posição ou ative Pinos Auto.
+Center	Focar
+Delete	Excluir
+Checklist missing nearby: %d	Checklist faltando por perto: %d
+%d / %d collected (%.1f%%)  -  %d missing	%d / %d coletados (%.1f%%)  -  %d faltando
+Cards	Cartões
+List	Lista
+No spoilers	Sem spoilers
+Details card	Painel de detalhes
+Discovery popup	Popup ao descobrir
+Tracker HUD	HUD Tracker
+[Manual+]	[Manual+]
+[Manual-]	[Manual-]
+[Owned]	[Obtido]
+[Missing]	[Faltando]
+[Track]	[Rastrear]
+Click: details  |  Double-click: toggle  |  Right-click: track	Clique: detalhes  |  Duplo-clique: alternar  |  Botão direito: rastrear
+Select an item card to inspect its collection details.	Selecione um cartão para ver os detalhes do item.
+Manual: Owned	Manual: Obtido
+Manual: Missing	Manual: Faltando
+Collected (Auto)	Obtido (Automático)
+Not collected yet	Ainda não obtido
+Category: %s	Categoria: %s
+Class: %s	Classe: %s
+Tier: %d	Raridade: %d
+List price: %lld copper	Preço de lista: %lld cobre
+First found: %s	Encontrado em: %s
+Tags:	Etiquetas:
+Toggle Status	Alternar Status
+Stop Tracking	Parar Rastreio
+Track on Radar & HUD	Rastrear no Radar e HUD
+Alert Dist	Dist. Alerta
+Top Left	Sup. Esquerdo
+Top Right	Sup. Direito
+Bottom Left	Inf. Esquerdo
+Bottom Right	Inf. Direito
+Popup Corner	Canto do Popup
+NEW COLLECTION PIECE!	NOVA PEÇA NA COLEÇÃO!
+Collection	Coleção
+%d of %d	%d de %d
+Spoilers	Revelações
+Map	Mapa
+Auto-Loot	Saque automático
+Collection & Overlay	Coleção e Sobreposição
+Overview	Visão geral
+My collection	Minha coleção
+TO FIND	A ENCONTRAR
+JOURNAL	DIÁRIO
+History	Histórico
+Settings	Configurações
+Closer to you	Próximos a você
+Walk around in the world to spot nearby collection pieces on the radar.	Caminhe pelo mundo para detectar peças da coleção por perto no radar.
+Collections progress	Progresso das coleções
+Search by name, class or tag...	Busque por nome, classe ou tag...
+Grid	Grade
+Only missing	Só os que faltam
+Nearby only	Só por perto
+By name	Por nome
+Closest first	Mais perto primeiro
+By tier	Por Tier
+%d items shown	%d itens exibidos
+Choose a piece or a collection	Escolha uma peça ou um conjunto
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	O cartão aparece aqui: onde obter, ficha técnica e um botão para marcar ou ir até lá.
+No tracked items detected within scan range yet.	Nenhum item rastreado detectado no alcance ainda.
+Subcategory	Subcategoria
+In your collection	Na sua coleção
+Not found yet	Ainda não encontrado
+Remove / Toggle	Remover / Alternar
+Add to my collection	Adicionar à minha coleção
+World nearby: %.1f m (%s)	No mundo por perto: %.1f m (%s)
+Automatically marks when picked up or present in your inventory.	Marca-se sozinho ao coletar ou ter no seu inventário.
+Armor	Armaduras
+Weapons	Armas
+Shields	Escudos
+Accessories	Acessórios
+Recipes	Receitas
+Books	Livros
+Letters & Notes	Cartas e anotações
+Posters	Cartazes
+Treasure Maps	Mapas do tesouro
+Mounts	Montarias
+Mount Gear	Equipamento
+Pets & Feed	Mascotes e ração
+Furniture	Móveis
+Decorations	Decoração
+Lighting & Dyes	Iluminação e lustres
+Blueprints	Projetos
+Dishes	Pratos
+Drinks	Bebidas
+Elixirs & Potions	Elixires e poções
+Cooking Recipes	Receitas de cozinha
+Abyss Artifacts	Artefatos do Abismo
+Sealed Artifacts	Artefatos selados
+Abyss Relics	Relíquias do Abismo
+Ship Parts	Peças de navio
+Wagons & Cannons	Carroças e canhões
+Vehicle Plans	Projetos navais
+Keys	Chaves
+Tokens & Keepsakes	Fichas e selos
+Treasures	Tesouros
+Abyss Gear	Equipamento do Abismo
+Reactor Cores	Núcleos do reator
+Abyss Blueprints	Projetos abissais
+Ore, Stone & Wood	Minérios, pedras e madeira
+Herbs & Crops	Ervas e plantações
+Fish & Insects	Peixes e insetos
+Trade & Trophies	Comércio e troféus
+Refresh	Atualizar
+View on map	Ver no mapa
+No map pins yet	Sem pinos no mapa
+Pin on map	Marcar no mapa
+Remove pin (%d)	Remover pino (%d)
+Pinned to Map & Radar!	Marcado em Mapa e Pinos!
+Pinned at current position (out of scan range)	Marcado na posição atual (item fora do scanner)
+Common	Comum
+Uncommon	Incomum
+Rare	Raro
+Epic	Épico
+Legendary	Lendário
+Tier %d	Nível %d
+How to obtain	Formas de obtenção
+Open world / Chests / Exploration	Exploração no mundo / Baús
+Craftable / Recipe	Fabricação / Projeto
+Merchant / Trade good	Comerciante / Troca
+Abyssal challenge / Core	Abismo / Núcleo antigo
+Hunting / Drops	Caça / Saque de inimigos
+Mounts & Companions	Montarias e mascotes
+Attributes	Atributos
+Crafting	Fabricação
+Worn / Drop	Saque (equipado)
+Drop source	Saque
+Chest / Object	Baú / Objeto
+Shop / Object	Comerciante / Objeto
+Gather node	Coleta
+Known location	Local conhecido
+Pinned on World Map (nearby entity)!	Marcado no mapa do jogo (entidade próxima)!
+Pinned on World Map (known location)!	Marcado no mapa do jogo (local conhecido)!
+Pinned on World Map at your position	Marcado no mapa do jogo na sua posição
+Pinned in overlay (in-game map offline or no coordinates)	Marcado apenas no overlay (mapa do jogo indisponível)
+Mounts, adoptable pets, equipment and feed.	Montarias, mascotes adotáveis, equipamentos e rações.
+Pets	Mascotes
+Equipment	Equipamento
+Feed	Rações
+Sets	Conjuntos
+All Sets	Todos os Sets
+Complete Armor Sets	Conjuntos Completos de Armadura
+Closest to completion	Mais perto de completar
+Pieces in this set	Peças deste conjunto
+Set bonuses & effects	Efeitos e bônus do conjunto
+Choose a piece or a set	Escolha uma peça ou um conjunto
+Select any armor set to inspect all of its pieces, bonuses, and obtainment sources.	Selecione um conjunto para ver todas as peças, bônus e formas de obtenção.
+Dogs	Cães
+Cats	Gatos
+Birds	Aves
+Others	Outros
+Tip	Dica
+Favorite food	Alimento favorito
+Trust items	Itens de confiança
+Region	Região
+Family	Família
+Stats	Atributos
+How to obtain (Direct)	Como obter
+Crafting / Blueprints	Onde craftar / Fabricação
+Recover lost item	Onde recuperar
+Nearby Items	Itens próximos
+Click to view details	Clique para ver detalhes
+Collapse	Recolher
+Expand	Expandir
+No gear detected nearby yet.	Nenhuma arma, armadura ou escudo detectado por perto ainda.
+No weapons, armor or shields detected within scan range.	Nenhuma arma, armadura ou escudo detectado dentro do alcance.
+Every dish, potion, elixir, recipe and dye you can cook.	Pratos, bebidas, elixires, receitas e tintas.
+Pin on the game's map	Marcar no mapa do jogo
+Pin on the game's map (%d)	Marcar no mapa do jogo (%d)
+Follow on the mini-map	Seguir no minimapa
+Following on the mini-map	Seguindo no minimapa
+Go there	Ir para lá
+%s straight-line from you (%s)	%s em linha reta de você (%s)
+Detected nearby in the world	Detectado por perto no mundo
+Craft	Fabricação
+Equipment recipes	Receitas de equipamento
+No Set or Tier 3+ equipment nearby.	Nenhum equipamento de Set ou Tier 3+ por perto.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu no modo observar; o jogo mantém o controle do mouse. %s para usar, %s para fechar.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu no modo observar; o jogo mantém o controle do mouse. %s para usar.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s abre este menu e não pode executar essa outra ação ao mesmo tempo.
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s foi movido de \"%s\" para cá; o atalho anterior ficou sem tecla.
+CrimsonQoL: auto-loot on	CrimsonQoL: saque automático ativado
+CrimsonQoL: auto-loot off	CrimsonQoL: saque automático desativado
+CrimsonQoL: looting everything in range	CrimsonQoL: saqueando tudo ao alcance
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: pegando itens com dono (o jogo considera furto)
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: ignorando itens com dono
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: bolsa cheia (%d de %d espaços)
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: bolsa cheia; nada será coletado
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s removido; um companheiro coletou, mas suas regras recusam o item.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: quebra de minérios desativada nesta sessão; reinicie para restaurar.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: uma segunda cópia do plugin está instalada e não foi iniciada. Veja no log os dois caminhos e remova uma delas.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: outro mod de saque (%s) está instalado. Desativar este não interrompe o outro; remova um deles.
+CrimsonQoL: MasterLooter.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: MasterLooter.ini não foi encontrado; suas configurações foram restauradas da cópia no AppData.
+Clear	Limpar
+All stations	Todas
+Forge / Anvil	Forja / Bigorna
+Kuku Pot	Panela Kuku
+Alchemy Cauldron	Caldeirão de Alquimia
+Carpentry Bench	Bancada de Carpintaria
+%d items	%d itens
+%d recipes	%d receitas
+Technical details	Detalhes técnicos
+Show tags	Exibir atributos
+Hide tags	Ocultar atributos
+Set piece: %s (%d/%d)	Conjunto: %s (%d/%d)
+View Set	Ver Set
+Back to item	Voltar ao item
+NEW	NOVO
+SET PIECE	PEÇA DE SET
+worn by someone	Equipado em NPC
+Worn by someone	Equipado em NPC
+In chest / container	Em baú / objeto
+Dropped in world	No chão do mundo
+Ready to craft	Pronto p/ craftar
+READY	PRONTO
+All sources	Todas as origens
+Shops	Lojas
+Chests & World	Baús e Mundo
+Drops	Inimigos / Drops
+Quests	Missões
+Crafting	Fabricação
+NPCs & Rewards	NPCs e recompensas
+World activities	Atividades do mundo
+Other sources	Outras origens
+No source listed	Sem fonte cadastrada
+Source not listed	Fonte não cadastrada
+The catalog does not include a confirmed way to obtain this item.	O catálogo não informa uma forma confirmada de obter este item.
+No exact map location	Localização exata indisponível
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	O catálogo informa como obter este item, mas não possui coordenadas exatas para marcar uma rota.
+Source lists may be summarized; +N means more entries were omitted.	A lista de fontes pode estar resumida; +N indica que há mais fontes não exibidas.
+Shop location from catalog	Loja indicada pelo catálogo
+Chest location from catalog	Baú indicado pelo catálogo
+Expedition location from catalog	Local de expedição indicado pelo catálogo
+Research location from catalog	Local de pesquisa indicado pelo catálogo
+Blacksmith / crafting location	Ferreiro ou local de fabricação indicado pelo catálogo
+Suggest an item source	Sugerir forma de obtenção
+Report incorrect source	Sinalizar fonte incorreta
+Source report copied to clipboard.	Relato da fonte copiado para a área de transferência.
+Pin missing on map	Marcar faltantes no mapa
+%d missing piece(s) pinned on map!	%d peça(s) faltante(s) marcada(s) no mapa!
+No missing pieces with known coordinates in this set.	Sem peças faltantes com coordenada conhecida neste Set.
+Pin goal	Fixar objetivo
+Pinned in goals	Nos objetivos
+Goals	Objetivos
+Pinned Goals	Objetivos Fixados
+Total materials needed	Total de materiais necessários
+No goals pinned yet. Click "Pin goal" on any item to track it and sum its crafting materials.	Nenhum objetivo fixado ainda. Clique em "Fixar objetivo" na ficha de um item para somar os materiais aqui.
+Remove goal	Remover
+Clear all goals	Limpar objetivos
+Next missing nearby	Próximos faltantes
+Guide	Guiar
+Tier 5 (Legendary)	Tier 5 (Lendário)
+Tier 4 (Epic)	Tier 4 (Épico)
+Tier 3 (Rare)	Tier 3 (Raro)
+Completed Sets	Conjuntos completos
+Craftable Gear	Equip. de Craft
+No missing items with coordinates found near you yet.	Nenhum item faltante com coordenada encontrado perto de você.
+No missing item with coordinates in this area.	Nenhum item faltante com coordenadas nesta área.
+In bag	Na mochila
+In chest	No baú
+Accepts any matching item of this category	Aceita qualquer item correspondente desta categoria
+pick one	escolha uma
+none saved yet	nenhuma salva
+no limit	sem limite
+everything in range	tudo ao alcance
+same as gathering	igual à coleta
+off	desligado
+yes	sim
+no	não
+installed	instalado
+failed	falhou
+loaded	carregado
+not started	não iniciado
+resolved	resolvido
+missing	ausente
+found	encontrado
+waiting	aguardando
+not found yet	ainda não encontrado
+incomplete	incompleto
+not resolved yet	ainda não resolvido
+allowed	permitido
+not yet	ainda não
+learned from the game	aprendido pelo jogo
+using the player's own field	usando o campo do jogador
+captured	capturado
+waiting for the game to check an item	aguardando o jogo checar um item
+working	funcionando
+set this launch	definido nesta execução
+left as the game has them	mantido como no jogo
+off, the mod is disabled	desligado, o mod está desativado
+off, see the error below	desligado, veja o erro abaixo
+none	nenhum
+not available on this build, neither switch does anything	indisponível nesta versão do jogo
+hooked, both switches work	conectado, ambas opções funcionam
+Watch mode: the game has your controls. %s to interact, %s to close.	Modo observar: o jogo está com seus controles. %s para interagir, %s para fechar.
+Watch mode: the game has your controls. %s to interact.	Modo observar: o jogo está com seus controles. %s para interagir.
+Goals HUD	HUD de Objetivos
+Guide missing material	Guiar material faltante
+Inspect item	Ver ficha
+Guide on map	Guiar no mapa
+Pin missing in goals	Fixar faltantes em Objetivos
+%d piece(s) added to Goals!	%d peça(s) adicionada(s) aos Objetivos!
+All missing pieces are already in Goals.	Todas as peças faltantes já estão nos Objetivos.
+All tiers	Todos os Tiers
+Tier 3+	Nível 3+
+Tier 1	Nível 1
+Tier 2	Nível 2
+Tier 3	Nível 3
+Tier 4	Nível 4
+Tier 5	Nível 5
+Remove from goals	Remover dos Objetivos
+Pin in goals	Fixar nos Objetivos
+Unmark owned	Desmarcar obtido
+Mark as owned	Marcar como obtido
+Untrack	Parar de rastrear
+Track on top bar	Rastrear no topo
+GOAL	OBJETIVO
+more	mais
+Help	Ajuda
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Substitui todas as configurações e regras de classe, tag e item pelas da predefinição e grava em MasterLooter.ini. Nada das configurações atuais é mantido, portanto faça um backup antes se desejar preservá-las.
+Puts every setting and rule back to what it was at that moment.	Restaura todas as configurações e regras exatamente como estavam naquele momento.
+Writes the settings as they are now, named %s.	Grava as configurações atuais com o nome %s.
+The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	O motor escaneia ao seu redor e coleta o que as regras permitem. Desligado impede o saque automático; a tecla de rajada ainda funciona.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Com que frequência a cena é lida. A varredura roda em uma thread separada; apenas a coleta final consome uma fração de milissegundo do jogo.
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	O jogo remove objetos coletados com um pequeno atraso. Isso evita que o mesmo objeto seja coletado duas vezes enquanto desaparece.
+What enters the working list at all. The ranges below are clamped to it.	Tudo o que entra na lista de trabalho. Os alcances abaixo são limitados a este raio.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objetos mais próximos que isso são tratados como seu próprio equipamento. Uma margem de segurança; seu equipamento também é reconhecido por outros meios.
+The game strips a body cleanly and hands everything over at once. Empty your bag before turning off drop-refused if you want bodies to stay untouched.	O jogo esvazia o corpo de uma vez só. Esvazie a bolsa se não quiser que os itens recusados sejam descartados ao redor.
+On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Ligado: o overlay desenha sob geração de quadros DLSS (requer wrap da swapchain).\n\nDesligado: desenha pelo hook de Present padrão. Se o jogo não iniciar junto com outro overlay, tente desligar isto ou ajustar WrapSwapChain no MasterLooter.ini.
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Abre a pasta no Explorer. O arquivo de log é reescrito a cada início e deve ser anexado ao reportar um problema.
+Put what Master Looter picks up into storage	Guardar automaticamente nos baús o que o Master Looter coleta
+Show a notice when loot is stored	Mostrar aviso na tela quando itens forem guardados
+Store what your pet loots from bodies	Guardar também o que seu pet saquear de corpos
+Only move what was picked up	Mover apenas a quantidade recém-coletada
+Leave every size alone	Manter tamanhos originais dos baús
+Reload from the ini	Recarregar do ini
+Reset to defaults	Restaurar padrões
+Click again to reset	Clique novamente para confirmar
+Private Storage Master %s for game build %s	Private Storage Master %s para a versão %s do jogo
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	As configurações ficam em PrivateStorageMaster.ini ao lado do plugin. Alterações aqui são salvas na hora.
+Some changes take effect the next time the game starts.	Algumas alterações só entram em vigor na próxima vez que o jogo iniciar.
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	O limite de cada item empilhável é multiplicado ao iniciar o jogo. A configuração é salva imediatamente no ini do mod.
+Empty your big stacks before turning this down or off.	Esvazie suas pilhas grandes antes de diminuir ou desligar esta opção.
+Search	Buscar
+Clear Filters	Limpar Filtros
+RMB	BOTÃO DIR.
+Quick Actions	Ações Rápidas
+Automation & Notices	Automação e Avisos
+Filters & Safety	Filtros e Segurança
+Quick Presets	Perfis Rápidos
+Safe	Seguro
+Balanced	Equilibrado
+Fast Farm	Farm Rápido
+Preset applied: Safe	Perfil aplicado: Seguro
+Preset applied: Balanced	Perfil aplicado: Equilibrado
+Preset applied: Fast Farm	Perfil aplicado: Farm Rápido
+Anti-steal protection: Active	Proteção anti-roubo: Ativa
+Anti-steal protection: Off	Proteção anti-roubo: Desligada
+Quest items: Protected	Itens de Quest: Protegidos
+Quest items: Exposed	Itens de Quest: Expostos
+Pet rules: Active	Regras de pet: Ativas
+Pet rules: Free	Regras de pet: Livre
+Enable or restrict categories collected automatically in the world.	Ative ou restrinja categorias coletadas automaticamente no mundo.
+Auto-Loot: ON	Auto-Loot: ATIVO
+Auto-Loot: OFF	Auto-Loot: DESLIGADO
+Auto-Loot: PAUSED	Auto-Loot: PAUSADO
+World & Collectibles	Mapa e Coletáveis
+%d / %d collected (%.0f%%)	%d / %d coletados (%.0f%%)
+Nearby: %d  |  Missing nearby: %d	Perto: %d  |  Faltantes perto: %d
+Hide already collected	Ocultar já coletados
+Pin closest missing	Marcar o mais próximo
+No missing collectible coordinates nearby.	Nenhum coletável faltante com coordenada conhecida por perto.
+Player: %.1f, %.1f, %.1f	Jogador: %.1f, %.1f, %.1f
+A floor set for a class on the Classes tab takes the place of this one for that class.	Um piso definido para uma classe na aba Classes substitui este valor para aquela classe.
+Collection route completed!	Rota de coleta concluída!
+Route stop %zu/%zu: %s	Parada da rota %zu/%zu: %s
+No uncollected stops with coordinates found for route.	Nenhuma parada pendente com coordenadas encontrada para a rota.
+Auto-loot goal items	Auto-Loot de metas
+Clear comparison	Limpar comparação
+Pin to compare	Fixar para comparar
+Auto-loot missing goal ingredients	Auto-Loot automático p/ ingredientes dos Objetivos
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Coleta materiais necessários dos Objetivos Fixados mesmo com a categoria desligada (missões e furto continuam protegidos).
+Start GPS Route	Iniciar Rota GPS
+Session Farm & Yield	Sessão e Rendimento
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Duração: %s  |  Coletados: %ld (%ld/h)  |  Valor: %lld cobre (%lld/h)  |  Novos itens: %d
+Reset stats	Zerar sessão
+GPS Route	Rota GPS
+Comparing (Base)	Comparando (Base)
+Compare	Comparar
+Side-by-Side Comparison	Comparação Lado a Lado
+Shift+Click any item to update comparison.	Shift+Clique em qualquer item para atualizar a comparação.
+Tier	Nível
+Swap items	Inverter itens
+Route: Active Category	Rota: Categoria Atual
+Route: Pinned Goals	Rota: Objetivos Fixados
+Route %zu/%zu: %s	Rota %zu/%zu: %s
+Next Stop	Próxima Parada
+Stop Route	Parar Rota
+%s (Respawn ~%um %02us)	%s (renasce em ~%um %02us)
+Route	Rota
+My Bag & Storages	Minha Mochila e Baús
+Inventory Overview	Visão Geral do Inventário
+Search owned items in bag or chests...	Buscar itens na mochila ou nos baús...
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Mochila Atual: %d / %d espaços (%.0f%%)  |  Itens únicos: %zu  |  Unidades: %lld  |  Valor est.: %lld cobre
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Itens únicos: %zu  |  Unidades: %lld  |  Valor est.: %lld cobre
+No matching items seen in your bag or chests yet. Open your inventory or a chest once to populate.	Nenhum item correspondente visto na mochila ou nos baús ainda. Abra o inventário ou um baú para carregar.
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Mochila: %lld  |  Baú: %lld  |  Total: %lld
+Used in Recipes	Usado em Receitas
+Craft Profit: %+lld copper  |  Can craft now: x%d	Lucro do Craft: %+lld cobre  |  Pode fabricar: x%d
+Expand sub-recipes (raw materials)	Expandir sub-receitas (materiais brutos)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Decompõe receitas intermediárias recursivamente até os ingredientes brutos de coleta.
+Copy missing list	Copiar lista faltante
+Missing materials list copied to clipboard!	Lista de materiais faltantes copiada para a área de transferência!
+Nearest Blacksmith	Ferreiro Mais Próximo
+Nearest Blacksmith pinned on map!	Ferreiro mais próximo marcado no mapa!
+Nearest Shop	Loja Mais Próxima
+No Blacksmith coordinates indexed.	Nenhuma coordenada de Ferreiro indexada.
+No Shop coordinates indexed.	Nenhuma coordenada de Loja indexada.
+GPS set to nearest Blacksmith.	GPS definido para o Ferreiro mais próximo.
+GPS set to nearest Shop.	GPS definido para a Loja mais próxima.
+Blacksmith	Ferreiro
+Shop / Vendor	Loja / Mercador
+Show Blacksmiths	Mostrar Ferreiros
+Show Shops	Mostrar Lojas
+Right-click to set GPS	Clique direito para definir GPS
+Profitable only	Somente lucrativas
+Most profitable	Mais lucrativas
+1x Reset	1x Padrão
+2x Balanced	2x Equilibrado
+3x Farm	Fazenda 3x
+5x Turbo	Turbo 5x
+1x (off)	1x (desligado)
+Gather Multipliers	Multiplicadores de Coleta
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Os multiplicadores são salvos na hora; reinicie o jogo uma vez para ativar os novos ganchos de coleta.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multiplica os itens de pontos de coleta e veios obtidos pelo Auto-Loot usando o contador próprio do jogo (nunca coleta manual nem corpos).
+Mining & Gems	Mineração e Gemas
+Herbs & Alchemy	Ervas e Alquimia
+Timber & Crafting	Madeira e Fabricação
+Crops & Provisions	Plantações e Provisões
+Context Pauses	Pausas por Contexto
+Pause at camp or house	Pausar no acampamento ou casa
+Suspends auto-loot while resting inside a camp, inn room or owned house so household props stay untouched.	Suspende o auto-loot ao descansar em um acampamento, estalagem ou casa própria para não tocar nos objetos decorativos.
+Pause while mounted	Pausar quando montado
+Suspends auto-loot while riding a mount so world pickups do not interrupt galloping or combat.	Suspende o auto-loot enquanto estiver montado para que a coleta não interrompa o galope ou o combate.
+Bag	Mochila
+Bag FULL	Mochila CHEIA
+Add Stop Here	Add Parada Aqui
+Added stop to active route.	Parada adicionada à rota ativa.
+Stop	Parada
+Load Circuit	Carregar Circuito
+Circuit name...	Nome do circuito...
+Save Circuit	Salvar Circuito
+Custom Circuit	Circuito Personalizado
+Circuit saved!	Circuito salvo!
+Shortcut Tips	Dicas de atalho
+Keyboard & Mouse Shortcuts	Atalhos de Teclado e Mouse
+Compare equipment	Comparar equipamentos
+Collector & Tier Rules	Regras de Colecionador e Tier
+Collector Mode	Modo Colecionador
+Collector Mode: auto-loot missing items	Modo Colecionador: coletar itens faltantes
+Collects unowned collectibles, gear, books and recipes automatically even if their category is off (quests, theft and Never rules remain protected).	Coleta automaticamente equipamentos, livros, receitas e coletáveis inéditos mesmo com a categoria desligada (missões, furto e regras Nunca seguem protegidos).
+Skip loose Tier 1 gear	Ignorar equipamentos Tier 1 no chão
+Leaves unstackable Tier 1 weapons, armor and accessories on the ground (explicit Always rules and Collector Mode still pick up missing ones).	Deixa armas, armaduras e acessórios Tier 1 não empilháveis no chão (regras explícitas Sempre e o Modo Colecionador ainda pegam faltantes).
+Always loot Tier+	Sempre pegar Tier+
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Ignora filtros de classe e preço para itens deste tier ou maior (missões, furto e regras Nunca seguem protegidos).
+Tier 2+ (Green)	Tier 2+ (Verde)
+Tier 3+ (Blue)	Tier 3+ (Azul)
+Tier 4+ (Purple)	Tier 4+ (Roxo)
+Tier 5 (Gold)	Tier 5 (Ouro)
+Used in recipes	Usado em receitas
+Sell / Cleanup	Vender / Faxina
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Candidatos à venda na mochila: %d ite(ns)  |  Valor est.: %lld cobre
+Drop Bestiary	Bestiário de Drops
+Search boss, enemy or drop item...	Buscar chefe, inimigo ou item dropado...
+Only missing drops	Só com drops faltantes
+No matching enemies or bosses found.	Nenhum inimigo ou chefe correspondente encontrado.
+%d enemies / bosses	%d inimigos / chefes
+Drops from %s (%d):	Drops de %s (%d):
+Rule Audit: Recently Skipped	Auditoria de Regras: Ignorados Recentes
+No items skipped by filters yet this session.	Nenhum item ignorado pelos filtros nesta sessão ainda.
+Always	Sempre
+Never	Nunca
+Plan Full Set	Planejar Set Completo
+Set planned: %d missing piece(s) added to Goals!	Set planejado: %d peça(s) faltante(s) adicionada(s) aos Objetivos!
+Full Set Crafting Economy	Economia e Fabricação do Set Completo
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Faltantes fabricáveis: %d/%d  |  Mats prontos: %d/%zu  |  Valor est. dos mats: %lld cobre
+Missing gear list price: %lld copper (Craft delta: %+lld)	Preço de lista das peças faltantes: %lld cobre (Delta do craft: %+lld)
+Recovery NPC (after obtaining/losing)	NPC de Recuperação (após obter/perder)
+
+No item overrides yet. Search by Portuguese or English name to set one.	Nenhuma substituição de item ainda. Pesquise pelo nome em português ou inglês para definir uma.
+No matching items. Try a Portuguese or English name, item key, or class.	Nenhum item encontrado. Tente um nome em português ou inglês, chave do item ou classe.
+Items detected in the world around you right now.	Itens detectados agora no mundo ao seu redor.
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Ainda não obtidos nesta coleção. As distâncias são em linha reta; o mapa do jogo calcula a rota.
+Progress by collection. Select a row to browse its items.	Progresso por coleção. Selecione uma linha para ver os itens.
+Catalog location	Local conhecido do catálogo
+Region not included in catalog	Região não informada no catálogo
+Map coordinates	Coordenadas no mapa
+Report wrong location	Sinalizar local incorreto
+Location report copied to clipboard.	Relatório do local copiado para a área de transferência.
+The in-game map calculates the route distance after you mark the destination.	O mapa do jogo calcula a distância da rota depois que você marca o destino.
+Detected now	Detectado agora.
+Now	Agora
+Loot sources from %s (%d):	Formas de obter de %s (%d):
+Open an enemy in the Drop Bestiary:	Ver no Bestiário de Drops:
+Notices	Avisos
+New collection discoveries	Novas descobertas da coleção
+Show a popup when a new collection item is found	Mostrar aviso quando um novo item da coleção for encontrado
+Choose which collection categories can show a discovery popup. This does not change the map pins or the collection progress.	Escolha quais categorias da coleção podem mostrar avisos. Isso não altera os pinos do mapa nem o progresso da coleção.
+Silence all categories	Silenciar todas as categorias
+settings and collection	configurações e coleção
+settings only	somente configurações
+%s, %d rules, %s	%s, %d regras, %s
+Discard current settings and collection?	Descartar as configurações e a coleção atuais?
+Settings and collection restored.	Configurações e coleção restauradas.
+Settings restored; this older backup has no collection data.	Configurações restauradas; este backup antigo não contém dados da coleção.
+Settings and collection backed up.	Configurações e coleção salvas em backup.
+Preset loaded.	Predefinição carregada.
+That preset could not be read.	Não foi possível ler essa predefinição.
+Preset updated with the current settings.	Predefinição atualizada com as configurações atuais.
+That preset could not be written.	Não foi possível gravar essa predefinição.
+Preset deleted.	Predefinição excluída.
+That name cannot be used.	Esse nome não pode ser usado.
+Preset overwritten.	Predefinição substituída.
+Preset saved.	Predefinição salva.
+That backup could not be read.	Não foi possível ler esse backup.
+Backup deleted.	Backup excluído.
+The backup could not be written.	Não foi possível gravar o backup.
+Backup replaced.	Backup substituído.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Um backup é criado quando as configurações ou os dados da coleção diferem do mais recente. Ele inclui configurações, marcações da coleção, pinos do mapa, objetivos e rotas salvas; os doze mais recentes ficam em MasterLooter.backups ao lado do plugin.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Um backup é criado quando as configurações ou os dados da coleção diferem do mais recente. Ele inclui configurações, marcações da coleção, pinos do mapa, objetivos e rotas salvas; os doze mais recentes são mantidos. Backups, predefinições e uma cópia de MasterLooter.ini ficam em %s, fora do alcance de reinstalações do plugin pelo gerenciador de mods. Se MasterLooter.ini desaparecer, ela será restaurada dessa cópia na próxima inicialização.
+Appearance	Aparência
+Window size	Tamanho da janela
+Interface size	Tamanho da interface
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Altera imediatamente o tamanho da janela da coleção, do texto e dos controles. A resolução do jogo não muda.
+Color palette	Paleta de cores
+Accent colors	Cores de destaque
+Crimson and gold	Carmesim e ouro
+Azure steel	Aço azulado
+Jade	Jade
+Amethyst	Ametista
+Brass	Bronze
+Steel	Aço
+Changes the highlight colors while keeping the dark background and item tier colors.	Altera as cores de destaque e mantém o fundo escuro e as cores de raridade dos itens.
+Collection layout	Layout da coleção
+Choose how collection items are arranged.	Escolha como os itens da coleção são organizados.
+Decrease interface size	Diminuir o tamanho da interface
+Increase interface size	Aumentar o tamanho da interface
+Saved map filters	Filtros salvos do mapa
+Save filter	Salvar filtro
+Use filter	Usar filtro
+Click to set game destination	Clique para marcar o destino no jogo
+%zu missing items. Zoom in to separate them.	%zu itens faltando. Aproxime o zoom para separá-los.
+Export one-file backup	Exportar backup em um arquivo
+Import one-file backup	Importar backup de um arquivo
+Replace current settings and collection?	Substituir as configurações e a coleção atuais?
+Portable backup exported.	Backup portátil exportado.
+Portable backup imported and restored.	Backup portátil importado e restaurado.
+The portable backup could not be written.	Não foi possível gravar o backup portátil.
+The collection could not be saved before export.	Não foi possível salvar a coleção antes da exportação.
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Este arquivo não é um backup válido do CrimsonQoL ou não pôde ser restaurado.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Nenhum item correspondente foi encontrado na bolsa ou nos depósitos. Abra o inventário ou um baú uma vez para carregar a lista.
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Nenhum objetivo marcado. Clique em \"Marcar objetivo\" em um item para acompanhá-lo e somar os materiais necessários.
+Map icon appearance	Aparência dos ícones do mapa
+Icon size	Tamanho do ícone
+Icon transparency	Transparência do ícone
+Maximum map icons	Limite de ícones no mapa
+Game map zoom: %.2fx	Zoom do mapa do jogo: %.2fx
+Game map detected; native scale unavailable	Mapa do jogo detectado; escala nativa indisponível
+World map state	Estado do mapa-múndi
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	chamadas %llu | raiz %p | mapa %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+open	aberto
+closed	fechado
+waiting for map update hook (hits %llu)	aguardando o gancho de atualização do mapa (chamadas %llu)
+%-18s +0x%llX	%-18s +0x%llX
+Map target	Destino no mapa
+it is the one changing stack limits	é ele que está alterando os limites de pilha
+the multiplier is 1, so nothing is changed	o multiplicador está em 1, então nada foi alterado
+another mod is changing stack limits instead	outro mod está alterando os limites de pilha
+it could not find where the game reads its item table	não foi possível encontrar onde o jogo lê a tabela de itens
+its hook could not be installed	não foi possível instalar o gancho
+the game had already read its item table	o jogo já havia lido a tabela de itens
+a reason this build of Master Looter does not know	um motivo que esta versão do CrimsonQoL não consegue identificar
+All rarities	Todas as raridades
+Map item rarity	Raridade dos itens no mapa
+Add to goals	Adicionar aos objetivos
+Already in goals	Já está nos objetivos
+Source:	Origem:
+Added to goals: %s	Adicionado aos objetivos: %s
+Notify when a collection category or set is completed	Avisar ao completar uma categoria ou conjunto
+Personal milestone completed: %s	Marco pessoal concluído: %s
+%d personal milestones completed; first: %s	%d marcos pessoais concluídos; primeiro: %s
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu no modo observar; o jogo mantém o controle do mouse. %s para usar, %s para fechar.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu no modo observar; o jogo mantém o controle do mouse. %s para usar.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s abre este menu e não pode executar essa outra ação ao mesmo tempo.
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s foi movido de \"%s\" para cá; o atalho anterior ficou sem tecla.
+CrimsonQoL: auto-loot on	CrimsonQoL: saque automático ativado
+CrimsonQoL: auto-loot off	CrimsonQoL: saque automático desativado
+CrimsonQoL: looting everything in range	CrimsonQoL: saqueando tudo ao alcance
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: pegando itens com dono (o jogo considera furto)
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: ignorando itens com dono
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: bolsa cheia (%d de %d espaços)
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: bolsa cheia; nada será coletado
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s removido; um companheiro coletou, mas suas regras recusam o item.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: quebra de minérios desativada nesta sessão; reinicie para restaurar.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: uma segunda cópia do plugin está instalada e não foi iniciada. Veja no log os dois caminhos e remova uma delas.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: outro mod de saque (%s) está instalado. Desativar este não interrompe o outro; remova um deles.
+CrimsonQoL: MasterLooter.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: MasterLooter.ini não foi encontrado; suas configurações foram restauradas da cópia no AppData.
+Tier 0	Nível 0
+Saque de inimigos	Saque de inimigos
+Furtar	Furtar
+Esfolar	Esfolar
+%zu items in this group. Zoom in to separate them.	%zu itens neste grupo. Aproxime o mapa para separá-los.
+Advanced mode	Modo avançado
+Shows the diagnostic tabs Tags, Items, Nearby and Status.	Mostra as abas de diagnóstico Etiquetas, Itens, Por perto e Status.
+ACTIVE	ATIVO
+INACTIVE	INATIVO

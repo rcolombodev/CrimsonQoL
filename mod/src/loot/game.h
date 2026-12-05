@@ -1,6 +1,8 @@
 #pragma once
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 // What the loot engine knows about the running game: resolved functions and
 // globals, the actor manager, entity accessors, the player's inventory, and
@@ -25,11 +27,32 @@ namespace ml::game
         uintptr_t ownCheck = 0, armFn = 0;
         uintptr_t stateDriver = 0;   // gimmick transition driver, used to break veins
         uintptr_t invHolder = 0;     // GetInventoryHolder(actor), called on the game thread
+        uintptr_t sendPin = 0;       // SendCreatePinReq(owner, 0, &key, &pos3, &shape, &icon, &isTrace)
+        uintptr_t sendDest = 0;      // SendCreateOrChangeSelfDestinationReq(owner, 0, &pos3, &enable)
+        uintptr_t setNavDest = 0;    // SetWorldMapNavigationTarget(nullptr, &destDesc, &pos3)
         uintptr_t descMask = 0, queue = 0;                  // globals
         uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0;
         uintptr_t controlGlobal = 0;                        // see ControlledActor
         unsigned  ctlController = 0, ctlActor = 0;
     };
+
+    // Snapshot of the game's world-map root. The object pointer stays private
+    // to the game-thread hooks; other threads only read this copied state.
+    struct WorldMapSnapshot
+    {
+        bool known = false, open = false;
+        uintptr_t root = 0;
+        uint64_t hits = 0;
+        uint8_t b30 = 0, b34 = 0, b35 = 0;
+        uint32_t b54 = 0;
+        int32_t stateB5C = 0;
+        float zoom = 0.0f, targetZoom = 0.0f;
+        float mapSpan = 0.0f, mapOriginX = 0.0f, mapOriginZ = 0.0f;
+    };
+    void ObserveWorldMap(uintptr_t root);  // game thread, while the root is live
+    void ForgetWorldMap(uintptr_t root);   // scalar deleting destructor
+    void ClearWorldMapSnapshot();
+    WorldMapSnapshot ReadWorldMapSnapshot();
 
     // The game hashes gimmick state and event names with Jenkins lookup3
     // (hashlittle), seeded length + 0xDEBA1DCD, over the LOWERCASE name. The
@@ -92,7 +115,51 @@ namespace ml::game
     uintptr_t CompByClass(uintptr_t comps, const char* cls); // RTTI name contains cls
     uint8_t  Cat2(uintptr_t e);                 // status category byte; 0x11 worn item, 0 when unreadable
     uintptr_t Transform(uintptr_t comps);
-    bool     WorldPos(uintptr_t e, Vec3* out);  // parent-relative position resolved to world
+    bool     WorldPos(uintptr_t e, Vec3* out);  // parent-relative position in scan frame
+    // Full global world coordinates reconstructed from the 0x48-byte TransformSync
+    // block at tf + 0xB4..0xFC (local + 1000m sector, parent scale/quat, parent pos + sector).
+    inline bool TransformSyncWorldPosFromBytes(const uint8_t* buf, Vec3* out)
+    {
+        if (!buf || !out) return false;
+        float l[3] = {}, sc[3] = {}, q[4] = {}, p[3] = {};
+        int16_t sx = 0, sz = 0, psx = 0, psz = 0;
+        std::memcpy(l,   buf + 0x00, 12);
+        std::memcpy(&sx, buf + 0x0C, 2);
+        std::memcpy(&sz, buf + 0x0E, 2);
+        std::memcpy(sc,  buf + 0x1C, 12);
+        std::memcpy(q,   buf + 0x28, 16);
+        std::memcpy(p,   buf + 0x38, 12);
+        std::memcpy(&psx, buf + 0x44, 2);
+        std::memcpy(&psz, buf + 0x46, 2);
+
+        const float* all[] = { &l[0], &l[1], &l[2], &sc[0], &sc[1], &sc[2], &q[0], &q[1], &q[2], &q[3], &p[0], &p[1], &p[2] };
+        for (const float* f : all)
+            if (!std::isfinite(*f)) return false;
+
+        const double qNormSq = double(q[0]) * q[0] + double(q[1]) * q[1] + double(q[2]) * q[2] + double(q[3]) * q[3];
+        if (!std::isfinite(qNormSq) || qNormSq < 0.25 || qNormSq > 2.25) return false;
+
+        const double vx = (double(l[0]) + double(sx) * 1000.0) * double(sc[0]);
+        const double vy =  double(l[1]) * double(sc[1]);
+        const double vz = (double(l[2]) + double(sz) * 1000.0) * double(sc[2]);
+
+        const double qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+        const double tx = 2.0 * (qy * vz - qz * vy);
+        const double ty = 2.0 * (qz * vx - qx * vz);
+        const double tz = 2.0 * (qx * vy - qy * vx);
+
+        const double wx = vx + qw * tx + (qy * tz - qz * ty) + double(psx) * 1000.0 + double(p[0]);
+        const double wy = vy + qw * ty + (qz * tx - qx * tz) + double(p[1]);
+        const double wz = vz + qw * tz + (qx * ty - qy * tx) + double(psz) * 1000.0 + double(p[2]);
+        if (!std::isfinite(wx) || !std::isfinite(wy) || !std::isfinite(wz)) return false;
+        if (std::fabs(wx) < 1.0 && std::fabs(wy) < 1.0 && std::fabs(wz) < 1.0) return false;
+
+        out->x = static_cast<float>(wx);
+        out->y = static_cast<float>(wy);
+        out->z = static_cast<float>(wz);
+        return true;
+    }
+    bool     TransformSyncWorldPos(uintptr_t e, Vec3* out);
     uint32_t ParentEid(uintptr_t e);            // 0 when none
 
     // --- inventory ----------------------------------------------------------

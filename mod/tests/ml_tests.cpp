@@ -12,12 +12,15 @@
 #include <string>
 #include <vector>
 
+#include "core/checklist.h"
 #include "core/creaturedb.h"
 #include "core/itemdb.h"
+#include "core/mappins.h"
 #include "core/paths.h"
 #include "core/rules.h"
 #include "core/settings.h"
 #include "loot/breakjudge.h"
+#include "loot/game.h"
 #include "loot/scanretry.h"
 #include "loot/respawn.h"
 
@@ -481,6 +484,195 @@ static void PlacedHousing()
     Check(!ItemDb::ByPlacedPrefab(""), "an empty prefab names nothing");
 }
 
+static void ChecklistAndPins(const std::wstring& appdata)
+{
+    const std::wstring mlDir = appdata + L"\\MasterLooter";
+    const std::wstring ccDir = appdata + L"\\CrimsonQoL";
+    CreateDirectoryW(mlDir.c_str(), nullptr);
+    CreateDirectoryW(ccDir.c_str(), nullptr);
+    DeleteFileW((mlDir + L"\\MasterLooter.checklist.tsv").c_str());
+    DeleteFileW((mlDir + L"\\MasterLooter.pins.tsv").c_str());
+
+    const auto& all = ItemDb::All();
+    Check(all.size() >= 3, "ItemDb has items for checklist tests");
+    if (all.size() < 3) return;
+
+    const Item& itemA = all[0];
+    const Item& itemB = all[1];
+    const Item& itemC = all[2];
+
+    // Write a mock CrimsonQoL.owned.tsv to test first-run import.
+    {
+        FILE* f = _wfopen((ccDir + L"\\CrimsonQoL.owned.tsv").c_str(), L"wb");
+        Check(f != nullptr, "create mock CrimsonQoL.owned.tsv");
+        if (f)
+        {
+            fprintf(f, "# CrimsonQoL owned\n");
+            fprintf(f, "%u\t1\t-1\t1700000000\n", itemA.key);
+            fprintf(f, "%u\t0\t1\t0\n", itemB.key);
+            fclose(f);
+        }
+    }
+
+    Checklist::Load();
+    Check(Checklist::ImportedLastCount() == 2, "auto-imported 2 marks from CrimsonQoL");
+    Check(Checklist::IsOwned(itemA.key), "imported seen item reads owned");
+    Check(Checklist::IsOwned(itemB.key), "imported manual=1 item reads owned");
+    Check(Checklist::IsMissing(itemC.key), "unseen item reads missing");
+
+    // Observe inventory row for itemC and check automatic acquisition.
+    const uint16_t rowC = static_cast<uint16_t>(itemC.row);
+    Checklist::ObserveInventoryRows(&rowC, 1);
+    Check(Checklist::IsOwned(itemC.key), "ObserveInventoryRows marks item owned");
+    Check(Checklist::StateOf(itemC.key).seen, "ObserveInventoryRows sets seen flag");
+    Check(Checklist::ConsumeDiscoveries().empty(), "initial bag scan does not fire discovery toast");
+
+    if (all.size() >= 4)
+    {
+        const Item& itemD = all[3];
+        const uint16_t rowD = static_cast<uint16_t>(itemD.row);
+        Checklist::ObserveInventoryRows(&rowD, 1);
+        const auto disc = Checklist::ConsumeDiscoveries();
+        Check(disc.size() == 1 && disc[0] == itemD.key, "subsequent new bag item queues discovery toast");
+    }
+
+    // Tri-state manual cycle on itemC (-1 -> 1 -> 0 -> -1).
+    Checklist::CycleManual(itemC.key);
+    Check(Checklist::StateOf(itemC.key).manual == 1 && Checklist::IsOwned(itemC.key), "CycleManual auto -> manual owned");
+    Checklist::CycleManual(itemC.key);
+    Check(Checklist::StateOf(itemC.key).manual == 0 && Checklist::IsMissing(itemC.key), "CycleManual manual owned -> manual missing");
+    Checklist::CycleManual(itemC.key);
+    Check(Checklist::StateOf(itemC.key).manual == -1 && Checklist::IsOwned(itemC.key), "CycleManual manual missing -> auto");
+
+    Checklist::SetTrackedKey(itemA.key);
+    Check(Checklist::Save(true), "Checklist::Save succeeds");
+
+    Checklist::Load();
+    Check(Checklist::IsOwned(itemA.key) && Checklist::IsOwned(itemC.key), "Checklist::Load restores persisted ownership");
+    Check(Checklist::TrackedKey() == itemA.key, "Checklist::Load restores tracked key");
+
+    const uint64_t vBefore = Checklist::Version();
+    const auto& catalog = Checklist::Catalog();
+    int hiddenQa = 0;
+    for (const Item& it : ItemDb::All())
+        if (it.stringKey.rfind("Dev_QA", 0) == 0 || it.name.rfind("[QA]", 0) == 0) ++hiddenQa;
+    Check(static_cast<int>(catalog.size()) == ItemDb::Count() - hiddenQa,
+          "Checklist::Catalog excludes profiling placeholders from player totals");
+    const ChecklistStats st = Checklist::ComputeStats();
+    Check(st.total == static_cast<int>(catalog.size()) && st.owned >= 3, "Checklist stats report visible catalog totals");
+    Check(static_cast<int>(ChecklistCat::Count) == 10, "Checklist defines all 10 collections");
+    int subTot[8] = {}, subOwn[8] = {};
+    Checklist::ComputeSubStats(ChecklistCat::Gear, subTot, subOwn);
+    int gearSum = 0;
+    for (int i = 0; i < Checklist::SubCategoryCount(ChecklistCat::Gear); ++i) gearSum += subTot[i];
+    Check(gearSum == st.catTotal[static_cast<int>(ChecklistCat::Gear)], "Gear subcategories sum to Gear total");
+    Check(!Checklist::RecentHistory(10).empty(), "RecentHistory returns owned items");
+
+    // Cache invalidation check: SetManual must bump Version() and update ComputeStats() immediately.
+    Checklist::SetManual(itemC.key, 0);
+    Check(Checklist::Version() > vBefore, "SetManual bumps Checklist::Version");
+    Check(Checklist::ComputeStats().owned == st.owned - 1, "ComputeStats reflects cache invalidation");
+    Checklist::SetManual(itemC.key, 1);
+    Check(Checklist::ComputeStats().owned == st.owned, "ComputeStats restores count after re-marking");
+    Check(!Checklist::SourcesOf(2111089).empty() && !Checklist::SourcesOf(2111024).empty(),
+          "Checklist::SourcesOf loads real item obtainment sources");
+    Check(Checklist::PtBrName(1) == "Cobre" && !Checklist::PtBrDesc(1).empty(),
+          "Checklist::PtBrName and PtBrDesc load official crimsondesert.gg PT-BR data");
+    Check(!Checklist::SourcesOf(53).empty() && Checklist::SourcesOf(53).find("Fabricar:") != std::string::npos,
+          "Checklist::SourcesOf includes enriched PT-BR obtainment details");
+    const size_t posShop53 = Checklist::SourcesOf(53).find("Loja:");
+    const size_t posCraft53 = Checklist::SourcesOf(53).find("Fabricar:");
+    Check(posShop53 != std::string::npos && posCraft53 != std::string::npos,
+          "SourcesOf includes direct and crafting acquisition methods");
+    Check(Checklist::SubCategoryCount(ChecklistCat::MountsPets) == 4,
+          "MountsPets defines Mounts, Pets, Equipment, Feed");
+    Check(Checklist::SubCategoryCount(ChecklistCat::Cooking) == 5,
+          "Cooking defines Dishes, Drinks, Elixirs, Recipes, Dyes");
+    int cookTot[8] = {}, cookOwn[8] = {};
+    Checklist::ComputeSubStats(ChecklistCat::Cooking, cookTot, cookOwn);
+    Check(cookTot[3] >= 100, "Food and potion recipes included in Cooking -> Cooking Recipes");
+    Check(cookTot[4] == 60, "All 60 dyes included in Cooking -> Dyes");
+    Check(Checklist::ItemSets().size() == 121, "Checklist::ItemSets loads all 121 armor sets");
+    Check(Checklist::Mounts().size() == 58, "Checklist::Mounts loads all 58 mounts");
+    Check(Checklist::Pets().size() == 85, "Checklist::Pets loads all 85 ownable pets");
+    if (const Item* wildRat = ItemDb::ByStringKey("Animal_Rat"))
+        Check(Checklist::CategoryOf(*wildRat) != ChecklistCat::MountsPets, "Wild animals excluded from MountsPets");
+    if (const auto* pet0 = Checklist::Pets().empty() ? nullptr : &Checklist::Pets().front())
+        Check(!pet0->tipPtBr.empty(), "Pets include official PT-BR tips");
+    Checklist::ItemCoord testCoord;
+    Check(Checklist::CoordsOf(1, &testCoord) && testCoord.x < -100.0f && !testCoord.source.empty(),
+          "Checklist::CoordsOf loads static world coordinates");
+
+    // MapPins CRUD, dedup, follow, options, and persistence.
+    MapPins::Load();
+    const uint32_t p1 = MapPins::AddPin(100.0f, 10.0f, 200.0f, PinKind::Chest, 0, "Gold Chest", "Behind rock", 5.0f);
+    Check(p1 != 0, "AddPin creates chest pin");
+    const uint32_t dup = MapPins::AddPin(102.0f, 10.0f, 201.0f, PinKind::Chest, 0, "Gold Chest Dup", "", 5.0f);
+    Check(dup == p1, "AddPin deduplicates within radius");
+    const uint32_t p2 = MapPins::AddPin(150.0f, 12.0f, 260.0f, PinKind::Custom, itemC.key, "Campfire", "Spawn");
+    Check(p2 != 0 && p2 != p1, "AddPin adds second distinct pin");
+
+    MapPins::FollowPin(p2);
+    RadarOptions ro = MapPins::GetOptions();
+    ro.hudRange = 95.0f;
+    ro.autoPinChests = false;
+    ro.listStyle = 1;
+    ro.noSpoilers = true;
+    ro.toastCorner = 2;
+    ro.alertDistance = 42.0f;
+    MapPins::SetOptions(ro);
+    Check(MapPins::Save(true), "MapPins::Save succeeds");
+
+    MapPins::Load();
+    Check(MapPins::Snapshot().size() == 2, "MapPins::Load restores 2 pins");
+    Check(MapPins::GetOptions().followedPin == p2, "MapPins::Load restores followedPin");
+    Check(MapPins::GetOptions().hudRange == 95.0f && !MapPins::GetOptions().autoPinChests, "MapPins::Load restores radar options");
+    Check(MapPins::GetOptions().listStyle == 1 && MapPins::GetOptions().noSpoilers && MapPins::GetOptions().toastCorner == 2 && MapPins::GetOptions().alertDistance == 42.0f,
+          "MapPins::Load restores CrimsonQoL companion UI options");
+
+    MapPins::ClearAutoPins();
+    Check(MapPins::Snapshot().size() == 1, "ClearAutoPins removes non-custom pins");
+    Check(MapPins::RemovePin(p2) && MapPins::Snapshot().empty(), "RemovePin deletes remaining pin");
+}
+
+static void TransformSyncWorld()
+{
+    using namespace ml;
+    uint8_t buf[0x48] = {};
+    auto putF = [&](size_t off, float v) { std::memcpy(buf + off, &v, 4); };
+    auto putI16 = [&](size_t off, int16_t v) { std::memcpy(buf + off, &v, 2); };
+
+    // Case 1: Demeniss player at (-1056.0, 652.8, -2387.8) + parentSectorX=-8 (-8000m) => (-9056.0, 652.8, -2387.8)
+    putF(0x00, -1056.0f); putF(0x04, 652.8f); putF(0x08, -2387.8f);
+    putI16(0x0C, 0); putI16(0x0E, 0);
+    putF(0x1C, 1.0f); putF(0x20, 1.0f); putF(0x24, 1.0f);
+    putF(0x28, 0.0f); putF(0x2C, 0.0f); putF(0x30, 0.0f); putF(0x34, 1.0f);
+    putF(0x38, 0.0f); putF(0x3C, 0.0f); putF(0x40, 0.0f);
+    putI16(0x44, -8); putI16(0x46, 0);
+
+    game::Vec3 wp{};
+    Check(game::TransformSyncWorldPosFromBytes(buf, &wp), "TransformSyncWorldPosFromBytes parses Demeniss sector block");
+    Check(std::fabs(wp.x - (-9056.0f)) < 0.05f && std::fabs(wp.y - 652.8f) < 0.05f && std::fabs(wp.z - (-2387.8f)) < 0.05f,
+          "TransformSyncWorldPosFromBytes resolves exact global (-9056, 652.8, -2387.8)");
+
+    // Case 2: Non-identity 90-degree Y rotation + sector offsets on both local and parent
+    std::memset(buf, 0, sizeof buf);
+    putF(0x00, 10.0f); putF(0x04, 5.0f); putF(0x08, 0.0f);
+    putI16(0x0C, 1); putI16(0x0E, 0); // local = (1010, 5, 0)
+    putF(0x1C, 1.0f); putF(0x20, 1.0f); putF(0x24, 1.0f);
+    const float s = 0.70710678f; // +90 deg around +Y => (1010, 5, 0) -> (0, 5, -1010)
+    putF(0x28, 0.0f); putF(0x2C, s); putF(0x30, 0.0f); putF(0x34, s);
+    putF(0x38, -50.0f); putF(0x3C, 100.0f); putF(0x40, -20.0f);
+    putI16(0x44, -9); putI16(0x46, -2); // parent = (-9050, 100, -2020) => world = (-9050, 105, -3030)
+    Check(game::TransformSyncWorldPosFromBytes(buf, &wp), "TransformSyncWorldPosFromBytes handles rotated parent quat");
+    Check(std::fabs(wp.x - (-9050.0f)) < 0.2f && std::fabs(wp.y - 105.0f) < 0.2f && std::fabs(wp.z - (-3030.0f)) < 0.2f,
+          "TransformSyncWorldPosFromBytes matches rotated parent world coordinates");
+
+    // Case 3: Zeroed buffer (uninitialized transform / invalid quat) must reject
+    uint8_t zbuf[0x48] = {};
+    Check(!game::TransformSyncWorldPosFromBytes(zbuf, &wp), "TransformSyncWorldPosFromBytes rejects zero quaternion block");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -503,6 +695,8 @@ int main()
     LiveRows();
     NotVeins();
     ClassMultipliers();
+    ChecklistAndPins(appdata);
+    TransformSyncWorld();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

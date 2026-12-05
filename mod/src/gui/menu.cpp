@@ -2,18 +2,26 @@
 
 #include <Windows.h>
 #include <shellapi.h>
+#include <commdlg.h>
 #include <imgui.h>
 #include <imgui_internal.h> // ImGuiItemFlags_MixedValue for the group checkboxes
 #include <algorithm>
 #include <cctype>
+#include <cfloat>
+#include <cmath>
 #include <cstdio>
 #include <cstring>       // _stricmp, for the language buttons
+#include <ctime>
 #include <mutex>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
+#include "../core/checklist.h"
 #include "../core/itemdb.h"
 #include "../core/log.h"
+#include "../core/mappins.h"
 #include "../core/paths.h"
 #include "../core/rules.h"
 #include "../core/settings.h"
@@ -27,47 +35,354 @@
 #include "../loot/hooks.h"
 #include "../loot/mem.h"
 #include "../version.h"
+#include "crimson_theme.h"
+#include "icons.h"
 #include "stack_link.h"
 #include "storage_link.h"
 
 namespace ml::gui
 {
+    static ImVec4  g_mapTypePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
     static float   g_scale = 1.0f;
+    static float   g_baseScale = 1.0f;
+    static float   g_userScale = 1.0f;
+    static int     g_palette = 0;
+    static bool    g_resizeMenu = false;
     static int     g_rebindTarget = -1; // 0 menu key, 1 toggle key, 2 burst key
-    static ImFont* g_fontBody = nullptr;
-    static ImFont* g_fontHead = nullptr;   // serif, for the title, tabs and section names
+    static ImFont* g_fontBody  = nullptr;
+    static ImFont* g_fontHead  = nullptr; // serif, for the title, tabs and section names
+    static ImFont* g_fontSub   = nullptr; // subtitle / tab hierarchy
+    static ImFont* g_fontSmall = nullptr; // badges & keycaps
 
-    // The game's own language: warm near-black panels, thin bronze rules, gold
-    // for what is selected or important, crimson kept for the active tab.
-    static const ImVec4 kBg      (0.055f, 0.050f, 0.045f, 0.96f);
-    static const ImVec4 kPanel   (0.105f, 0.095f, 0.085f, 1.0f);
-    static const ImVec4 kFrame   (0.150f, 0.135f, 0.118f, 1.0f);
-    static const ImVec4 kFrameHi (0.205f, 0.185f, 0.160f, 1.0f);
-    static const ImVec4 kFrameAct(0.255f, 0.225f, 0.190f, 1.0f);
-    static const ImVec4 kBronze  (0.470f, 0.380f, 0.230f, 0.85f);
-    static const ImVec4 kBronzeDim(0.330f, 0.270f, 0.170f, 0.70f);
-    static const ImVec4 kGold    (0.820f, 0.690f, 0.440f, 1.0f);
-    static const ImVec4 kGoldDim (0.640f, 0.540f, 0.350f, 1.0f);
-    static const ImVec4 kCrimson (0.560f, 0.115f, 0.140f, 1.0f);
-    static const ImVec4 kCrimsonHi(0.720f, 0.170f, 0.190f, 1.0f);
-    static const ImVec4 kText    (0.885f, 0.855f, 0.795f, 1.0f);
-    static const ImVec4 kTextDim (0.560f, 0.525f, 0.470f, 1.0f);
-    static const ImVec4 kGood    (0.640f, 0.760f, 0.470f, 1.0f);
-    static const ImVec4 kWarn    (0.860f, 0.560f, 0.360f, 1.0f);
-    static const ImVec4 kMuted   (0.560f, 0.525f, 0.470f, 1.0f);
+    // Crimson Desert AAA Dark Fantasy Design System tokens (from ml::ui::Tokens).
+    static const ImVec4 kBg       = ml::ui::Tokens::kObsidianBg;  // rgba(14, 16, 20, 0.90)
+    static const ImVec4 kPanel    = ml::ui::Tokens::kElevatedBg;  // rgba(22, 25, 31, 0.92)
+    static const ImVec4 kFrame    = ml::ui::Tokens::kRecessedBg;  // rgba(10, 12, 15, 0.85)
+    static const ImVec4 kFrameHi  (0.145f, 0.161f, 0.196f, 0.95f);
+    static const ImVec4 kFrameAct (0.200f, 0.165f, 0.135f, 0.98f);
+    static const ImVec4 kBronze   (0.769f, 0.678f, 0.518f, 0.28f);
+    static const ImVec4 kBronzeDim= ml::ui::Tokens::kHairline;    // rgba(196, 173, 132, 0.16)
+    static ImVec4 kGold     = ml::ui::Tokens::kGoldChamp;   // #D8B979
+    static ImVec4 kGoldDim  = ml::ui::Tokens::kGoldDim;
+    static ImVec4 kCrimson  = ml::ui::Tokens::kCrimsonBase; // #A63232
+    static ImVec4 kCrimsonHi= ml::ui::Tokens::kCrimsonHi;   // #C43E3E
+    static const ImVec4 kText     = ml::ui::Tokens::kIvoryText;   // #EAE6DC (HDR-safe ivory)
+    static const ImVec4 kTextDim  = ml::ui::Tokens::kMutedText;   // #9A968E
+    static const ImVec4 kGood     = ml::ui::Tokens::kSageGood;    // #5E9C76
+    static const ImVec4 kWarn     = ml::ui::Tokens::kAmberWarn;   // #D49A4A
+    static const ImVec4 kMuted    = ml::ui::Tokens::kMutedText;
     static ImVec4 Accent(float a = 1.0f) { return ImVec4(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, a); }
 
-    // A section heading in the serif face with a bronze rule after it.
+    static ImU32 GoldAlphaU32(float a) { return ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, a)); }
+
+    static std::string FriendlyTagName(const std::string& raw)
+    {
+        if (raw.empty()) return {};
+        std::string key;
+        key.reserve(raw.size());
+        for (unsigned char ch : raw) key.push_back(static_cast<char>(std::tolower(ch)));
+        static const std::unordered_map<std::string, const char*> kMap = {
+            { "weapon", "Arma" },
+            { "shield", "Escudo" },
+            { "helm", "Elmo" },
+            { "body-armor", "Armadura" },
+            { "armor", "Armadura" },
+            { "gloves", "Luvas" },
+            { "boots", "Botas" },
+            { "cloak", "Manto" },
+            { "mask", "M\xC3\xA1scara" },
+            { "eyewear", "Visor" },
+            { "damaged-gear", "Equipamento danificado" },
+            { "accessory", "Acess\xC3\xB3rio" },
+            { "necklace", "Colar" },
+            { "ring", "Anel" },
+            { "earring", "Brinco" },
+            { "bag", "Bolsa" },
+            { "abyss-gear", "Equipamento do Abismo" },
+            { "abyss-gear-box", "Caixa do Abismo" },
+            { "abyss-item", "Item do Abismo" },
+            { "kuku-power-core", "N\xC3\xBA" "cleo de energia Kuku" },
+            { "kuku-core", "N\xC3\xBA" "cleo Kuku" },
+            { "kuku-pot-item", "Item de pote Kuku" },
+            { "kuku-pot", "Pote Kuku" },
+            { "kuku-currency", "Moeda Kuku" },
+            { "stat-boost", "Melhoria de atributo" },
+            { "food", "Comida" },
+            { "field-cooked", "Comida de acampamento" },
+            { "drink", "Bebida" },
+            { "elixir", "Elixir" },
+            { "potion", "Po\xC3\xA7\xC3\xA3o" },
+            { "store-food", "Comida de loja" },
+            { "honey", "Mel" },
+            { "meat", "Carne" },
+            { "seafood", "Frutos do mar" },
+            { "fruit", "Fruta" },
+            { "vegetable", "Vegetal" },
+            { "grain", "Gr\xC3\xA3o" },
+            { "cooking-basic", "Ingrediente b\xC3\xA1sico" },
+            { "ore", "Min\xC3\xA9rio" },
+            { "jewel", "Gema" },
+            { "stone", "Pedra" },
+            { "wood", "Madeira" },
+            { "hide", "Couro" },
+            { "fabric", "Tecido" },
+            { "bone", "Osso" },
+            { "crafting-material", "Material de fabrica\xC3\xA7\xC3\xA3o" },
+            { "alchemy-material", "Material de alquimia" },
+            { "herb", "Erva" },
+            { "ingredient", "Ingrediente" },
+            { "seed", "Semente" },
+            { "trade-good", "Mercadoria" },
+            { "bait", "Isca" },
+            { "dye", "Tinta" },
+            { "insect", "Inseto" },
+            { "fish", "Peixe" },
+            { "animal", "Animal" },
+            { "amphibian", "Anf\xC3\xAD" "bio" },
+            { "arrow", "Flecha" },
+            { "ammo", "Muni\xC3\xA7\xC3\xA3o" },
+            { "ammo-bundle", "Pacote de muni\xC3\xA7\xC3\xA3o" },
+            { "bullet", "Proj\xC3\xA9til" },
+            { "magic-bullet", "Proj\xC3\xA9til m\xC3\xA1gico" },
+            { "cannonball", "Bala de canh\xC3\xA3o" },
+            { "explosive", "Explosivo" },
+            { "book", "Livro" },
+            { "document", "Documento" },
+            { "note", "Nota" },
+            { "poster", "Cartaz" },
+            { "skill-poster", "Cartaz de habilidade" },
+            { "bounty-notice", "Aviso de recompensa" },
+            { "treasure-map", "Mapa do tesouro" },
+            { "legendary-animal-report", "Relat\xC3\xB3rio de animal lend\xC3\xA1rio" },
+            { "skill-book", "Livro de habilidade" },
+            { "recipe-book", "Livro de receita" },
+            { "recipe-food", "Receita de comida" },
+            { "recipe-potion", "Receita de po\xC3\xA7\xC3\xA3o" },
+            { "recipe-furniture", "Receita de m\xC3\xB3vel" },
+            { "recipe-abyss-gear", "Receita do Abismo" },
+            { "recipe-armor", "Receita de armadura" },
+            { "recipe-vehicle", "Receita de ve\xC3\xAD" "culo" },
+            { "furniture", "M\xC3\xB3vel" },
+            { "household", "Utens\xC3\xADlio" },
+            { "lamp", "Lumin\xC3\xA1ria" },
+            { "light", "Luz" },
+            { "ornament", "Ornamento" },
+            { "painting", "Pintura" },
+            { "flower-pot", "Vaso de flor" },
+            { "decoration", "Decora\xC3\xA7\xC3\xA3o" },
+            { "cooking-facility", "Fogueira / Cozinha" },
+            { "storage", "Armazenamento" },
+            { "container", "Recipiente" },
+            { "mount-gear", "Equipamento de montaria" },
+            { "mount-feed", "Ra\xC3\xA7\xC3\xA3o de montaria" },
+            { "mount-utility", "Utilit\xC3\xA1rio de montaria" },
+            { "pet-gear", "Equipamento de mascote" },
+            { "vehicle-part", "Pe\xC3\xA7\x61 de ve\xC3\xAD" "culo" },
+            { "treasure", "Tesouro" },
+            { "sealed-artifact", "Artefato selado" },
+            { "artifact", "Artefato" },
+            { "keepsake", "Rel\xC3\xADquia" },
+            { "currency", "Moeda" },
+            { "chest", "Ba\xC3\xBA" },
+            { "key", "Chave" },
+            { "key-item", "Item-chave" },
+            { "tool", "Ferramenta" },
+            { "quest", "Miss\xC3\xA3o" },
+            { "quest-item", "Item de miss\xC3\xA3o" },
+            { "nosell", "Invend\xC3\xA1vel" },
+            { "no-sell", "Invend\xC3\xA1vel" },
+            { "recipe", "Receita" },
+            { "catalyst", "Catalisador" },
+            { "goods", "Mercadoria" },
+            { "gimmick", "Mecanismo" },
+            { "dev", "Desenvolvimento" },
+        };
+        const auto it = kMap.find(key);
+        if (it != kMap.end()) return it->second;
+        std::string pretty = raw;
+        for (char& ch : pretty) if (ch == '-' || ch == '_') ch = ' ';
+        if (!pretty.empty()) pretty[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(pretty[0])));
+        return pretty;
+    }
+
+    static std::string FormatFriendlyTags(const std::string& rawTags)
+    {
+        std::string out;
+        std::vector<std::string> seen;
+        size_t i = 0;
+        while (i < rawTags.size())
+        {
+            while (i < rawTags.size() && (rawTags[i] == ' ' || rawTags[i] == ',' || rawTags[i] == ';')) ++i;
+            if (i >= rawTags.size()) break;
+            size_t j = i;
+            while (j < rawTags.size() && rawTags[j] != ' ' && rawTags[j] != ',' && rawTags[j] != ';') ++j;
+            const std::string friendly = FriendlyTagName(rawTags.substr(i, j - i));
+            if (!friendly.empty() && std::find(seen.begin(), seen.end(), friendly) == seen.end())
+            {
+                seen.push_back(friendly);
+                if (!out.empty()) out += " \xC2\xB7 ";
+                out += friendly;
+            }
+            i = j;
+        }
+        return out;
+    }
+
+    static std::string FormatThousandsPtBr(long long absVal)
+    {
+        std::string digits = std::to_string(absVal);
+        std::string out;
+        int count = 0;
+        for (auto it = digits.rbegin(); it != digits.rend(); ++it)
+        {
+            if (count > 0 && (count % 3) == 0) out.push_back('.');
+            out.push_back(*it);
+            ++count;
+        }
+        std::reverse(out.begin(), out.end());
+        return out;
+    }
+
+    static void FormatReadableCopper(long long copper, char* out, size_t outSz, bool signedVal = true, bool withProfitPrefix = false)
+    {
+        if (!out || outSz == 0) return;
+        const long long absC = copper < 0 ? -copper : copper;
+        const char* pfx = withProfitPrefix ? "Lucro: " : "";
+        if (absC >= 100)
+        {
+            const long long silver = copper / 100;
+            const long long absS = silver < 0 ? -silver : silver;
+            const char* sign = (silver < 0) ? "-" : ((signedVal && silver > 0) ? "+" : "");
+            const std::string num = FormatThousandsPtBr(absS);
+            snprintf(out, outSz, "%s%s%s prata", pfx, sign, num.c_str());
+        }
+        else
+        {
+            const char* sign = (copper < 0) ? "-" : ((signedVal && copper > 0) ? "+" : "");
+            snprintf(out, outSz, "%s%s%lld cobre", pfx, sign, absC);
+        }
+    }
+
+    // Applies item 1 UI/UX audit style overrides on top of ApplyCrimsonTheme:
+    // unified roundings, slim translucent-gold scrollbars, and gold selection/hover.
+    static void ApplyAuditStyleOverrides(float scale)
+    {
+        ImGuiStyle& s = ImGui::GetStyle();
+        s.FrameRounding     = 5.0f * scale;
+        s.GrabRounding      = 5.0f * scale;
+        s.ChildRounding     = 6.0f * scale;
+        s.ScrollbarSize     = 6.0f * scale;
+        s.GrabMinSize       = 10.0f * scale;
+
+        ImVec4* c = s.Colors;
+        c[ImGuiCol_ScrollbarGrab]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.32f);
+        c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(kGold.x, kGold.y, kGold.z, 0.58f);
+        c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(kGold.x, kGold.y, kGold.z, 0.84f);
+        c[ImGuiCol_ButtonHovered]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.22f);
+        c[ImGuiCol_ButtonActive]         = ImVec4(kGold.x, kGold.y, kGold.z, 0.36f);
+        c[ImGuiCol_TextSelectedBg]       = ImVec4(kGold.x, kGold.y, kGold.z, 0.30f);
+        c[ImGuiCol_Header]               = ImVec4(kGold.x, kGold.y, kGold.z, 0.18f);
+        c[ImGuiCol_HeaderHovered]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.28f);
+        c[ImGuiCol_HeaderActive]         = ImVec4(kGold.x, kGold.y, kGold.z, 0.38f);
+        c[ImGuiCol_SeparatorActive]      = kGold;
+    }
+
+    // Audit-compliant FilterChip:
+    // Off -> recessed FrameBg with no border; On -> ~18% gold fill + gold text + gold border.
+    static bool AuditFilterChip(const char* label, bool active, ImU32 /*accentCol*/, float scale,
+                                float padX = 10.0f, float padY = 4.5f)
+    {
+        const ImVec4 fill = active
+            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.18f)
+            : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg);
+        const ImVec4 hov = active
+            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.26f)
+            : ImVec4(kGold.x, kGold.y, kGold.z, 0.14f);
+        const ImVec4 act = active
+            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.34f)
+            : ImVec4(kGold.x, kGold.y, kGold.z, 0.22f);
+        const ImVec4 rim = ImVec4(kGold.x, kGold.y, kGold.z, 0.82f);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX * scale, padY * scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f * scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? 1.0f : 0.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, fill);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
+        ImGui::PushStyleColor(ImGuiCol_Border, rim);
+        ImGui::PushStyleColor(ImGuiCol_Text, active ? kGold : kText);
+        const bool clicked = ImGui::Button(label);
+        ImGui::PopStyleColor(5);
+        ImGui::PopStyleVar(3);
+        return clicked;
+    }
+
+    // Chamfered dark-fantasy button helper so text breathes without generic pill rounding.
+    static bool PrettyButton(const char* label, bool active = false, const ImVec4* customFill = nullptr,
+                             float padX = 12.0f, float padY = 6.0f, float rounding = 5.0f,
+                             const ImVec4* customBorder = nullptr, const ImVec4* customHover = nullptr)
+    {
+        const ImVec4 fill = customFill ? *customFill : (active ? kCrimson : ImVec4(0.086f, 0.098f, 0.122f, 0.92f));
+        const ImVec4 hov  = customHover ? *customHover
+            : (customFill
+                ? ImVec4(std::min(1.0f, fill.x + 0.07f), std::min(1.0f, fill.y + 0.07f), std::min(1.0f, fill.z + 0.07f), fill.w)
+                : (active ? kCrimsonHi : ImVec4(kGold.x, kGold.y, kGold.z, 0.20f)));
+        const ImVec4 act  = customFill
+            ? ImVec4(std::max(0.0f, fill.x - 0.06f), std::max(0.0f, fill.y - 0.045f), std::max(0.0f, fill.z - 0.035f), fill.w)
+            : (active ? kCrimsonHi : ImVec4(kGold.x, kGold.y, kGold.z, 0.30f));
+        const ImVec4 rim  = customBorder ? *customBorder : (active ? kCrimsonHi : ml::ui::Tokens::kHairlineHi);
+        const float r = std::min(rounding, 5.0f);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX * g_scale, padY * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, r * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, (active || customBorder) ? 1.0f : 0.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, fill);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
+        ImGui::PushStyleColor(ImGuiCol_Border, rim);
+        const bool pressed = ImGui::Button(label);
+        ImGui::PopStyleColor(4);
+        ImGui::PopStyleVar(3);
+        return pressed;
+    }
+
+    // A compact sans-serif section heading with a quiet neutral divider.
     static void Section(const char* label)
+    {
+        ImGui::Dummy(ImVec2(0, 4 * g_scale));
+        ImGui::PushFont(g_fontSub);
+        ImGui::TextColored(kText, "%s", label);
+        ImGui::PopFont();
+        ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+    }
+
+    // Match the collection total in the top bar for the most prominent
+    // collection navigation headings.
+    static void CollectionSection(const char* label)
     {
         ImGui::Dummy(ImVec2(0, 4 * g_scale));
         ImGui::PushFont(g_fontHead);
         ImGui::TextColored(kGold, "%s", label);
         ImGui::PopFont();
-        const ImVec2 a = ImGui::GetCursorScreenPos();
-        const float w = ImGui::GetContentRegionAvail().x;
-        ImGui::GetWindowDrawList()->AddLine(ImVec2(a.x, a.y + 1), ImVec2(a.x + w, a.y + 1), ImGui::GetColorU32(kBronzeDim), 1.0f);
-        ImGui::Dummy(ImVec2(0, 6 * g_scale));
+        ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+    }
+
+    static std::string FitCardLabel(ImFont* font, float size, const std::string& text, float maxWidth)
+    {
+        if (!font || text.empty() || maxWidth <= 0.0f || font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x <= maxWidth)
+            return text;
+        constexpr const char* ellipsis = "\xE2\x80\xA6";
+        std::string fitted = text;
+        while (!fitted.empty())
+        {
+            size_t cut = fitted.size() - 1;
+            while (cut > 0 && (static_cast<unsigned char>(fitted[cut]) & 0xC0) == 0x80) --cut;
+            fitted.resize(cut);
+            const std::string candidate = fitted + ellipsis;
+            if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, candidate.c_str()).x <= maxWidth)
+                return candidate;
+        }
+        return font->CalcTextSizeA(size, FLT_MAX, 0.0f, ellipsis).x <= maxWidth ? ellipsis : std::string{};
     }
 
     // ImGui builds one atlas holding a fixed set of characters and draws
@@ -94,6 +409,9 @@ namespace ml::gui
     {
         ImFontGlyphRangesBuilder b;
         b.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
+        // Ensure UI punctuation & directional symbols never render as '?'
+        static const ImWchar kExtraChars[] = { 0x00B7, 0x2013, 0x2014, 0x2022, 0x2190, 0x2192, 0x25C6, 0x2713, 0 };
+        b.AddRanges(kExtraChars);
         // The language list is drawn whatever is loaded, English included,
         // so its names belong in the atlas even when no translation is on.
         int n = 0;
@@ -184,106 +502,123 @@ namespace ml::gui
         BuildGlyphRanges();
         const std::string fonts = FontsDir();
 
-        // Segoe UI is the face the menu was drawn around. Tahoma and Arial are
-        // what a Wine prefix has instead (Proton installs Liberation Sans as
-        // arial.ttf), and ImGui's built-in face is the last resort.
-        const float bodyPx = 16.0f * g_scale;
-        static const char* kBody[] = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
-        g_fontBody = nullptr;
-        for (const char* f : kBody)
+        // Typographic hierarchy: Body 18px (Noto Sans), Sub 19.5px (Noto Sans),
+        // Head 25px (Adelon), Small/Badges 15px (Noto Sans) â€” all scaled with g_scale.
+        const float bodyPx = 20.0f * g_scale;
+        g_fontBody = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), bodyPx, nullptr, g_glyphRanges.Data);
+        if (!g_fontBody)
         {
-            g_fontBody = LoadFont(fonts + f, bodyPx, nullptr, g_glyphRanges.Data);
-            if (g_fontBody) { if (f != kBody[0]) LOG("Menu font: %s%s (segoeui.ttf is not there).", fonts.c_str(), f); break; }
+            static const char* kBody[] = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
+            for (const char* f : kBody)
+            {
+                g_fontBody = LoadFont(fonts + f, bodyPx, nullptr, g_glyphRanges.Data);
+                if (g_fontBody) break;
+            }
         }
         if (!g_fontBody)
         {
-            LOG("Menu font: none of Segoe UI, Tahoma or Arial in %s; using the built-in face.", fonts.c_str());
+            LOG("Menu font: none of Noto Sans, Segoe UI, Tahoma or Arial found; using the built-in face.");
             ImFontConfig d; d.SizePixels = bodyPx; g_fontBody = io.Fonts->AddFontDefault(&d);
         }
         MergeFallback(fonts, bodyPx);
 
-        const float headPx = 20.0f * g_scale;
-        static const char* kSerifs[] = { "georgia.ttf", "constan.ttf", "cambria.ttc", "times.ttf" };
-        g_fontHead = nullptr;
-        for (const char* f : kSerifs)
+        const float smallPx = 17.0f * g_scale;
+        g_fontSmall = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), smallPx, nullptr, g_glyphRanges.Data);
+        if (g_fontSmall) MergeFallback(fonts, smallPx);
+        else             g_fontSmall = g_fontBody;
+
+        const float subPx = 21.5f * g_scale;
+        const std::string subCandidates[] = {
+            Paths::FileUtf8(L"fonts\\notosans_regular.ttf"),
+            Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
+            Paths::FileUtf8(L"fonts\\adelon.ttf"),
+            Paths::FileUtf8(L"fonts\\notoserif.ttf"),
+            fonts + "georgia.ttf",
+        };
+        g_fontSub = nullptr;
+        for (const std::string& fp : subCandidates)
         {
-            g_fontHead = LoadFont(fonts + f, headPx, nullptr, g_glyphRanges.Data);
+            g_fontSub = LoadFont(fp, subPx, nullptr, g_glyphRanges.Data);
+            if (g_fontSub) break;
+        }
+        if (g_fontSub) MergeFallback(fonts, subPx);
+        else           g_fontSub = g_fontBody;
+
+        const float headPx = 27.0f * g_scale;
+        const std::string headCandidates[] = {
+            Paths::FileUtf8(L"fonts\\adelon.ttf"),
+            Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
+            Paths::FileUtf8(L"fonts\\notoserif.ttf"),
+            fonts + "georgia.ttf",
+            fonts + "constan.ttf",
+            fonts + "cambria.ttc"
+        };
+        g_fontHead = nullptr;
+        for (const std::string& fp : headCandidates)
+        {
+            g_fontHead = LoadFont(fp, headPx, nullptr, g_glyphRanges.Data);
             if (g_fontHead) break;
         }
         if (g_fontHead) MergeFallback(fonts, headPx);
         else            g_fontHead = g_fontBody;
 
+        io.FontDefault = g_fontBody;
         g_fontsDirty = false;
     }
 
     bool FontsNeedRebuild() { return g_fontsDirty; }
     void RebuildFonts()     { BuildFonts(); }
 
+    static void SetPaletteColors(int palette)
+    {
+        g_palette = std::clamp(palette, 0, 5);
+        kGold = ml::ui::Tokens::kGoldChamp;
+        kGoldDim = ml::ui::Tokens::kGoldDim;
+        kCrimson = ml::ui::Tokens::kCrimsonBase;
+        kCrimsonHi = ml::ui::Tokens::kCrimsonHi;
+        switch (g_palette)
+        {
+            case 1: kGold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); kGoldDim = ImVec4(0.33f, 0.52f, 0.71f, 1.0f); kCrimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); kCrimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
+            case 2: kGold = ImVec4(0.43f, 0.78f, 0.60f, 1.0f); kGoldDim = ImVec4(0.30f, 0.59f, 0.44f, 1.0f); kCrimson = ImVec4(0.08f, 0.32f, 0.22f, 1.0f); kCrimsonHi = ImVec4(0.12f, 0.46f, 0.31f, 1.0f); break;
+            case 3: kGold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); kGoldDim = ImVec4(0.54f, 0.41f, 0.70f, 1.0f); kCrimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); kCrimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
+            case 4: kGold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); kGoldDim = ImVec4(0.69f, 0.41f, 0.23f, 1.0f); kCrimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); kCrimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
+            case 5: kGold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); kGoldDim = ImVec4(0.43f, 0.51f, 0.58f, 1.0f); kCrimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); kCrimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
+            default: break;
+        }
+    }
+
+    static void ApplyUserAppearance(float scale, int palette, bool rebuildFonts)
+    {
+        const float nextUserScale = std::clamp(scale, 0.80f, 1.25f);
+        const float nextScale = std::clamp(g_baseScale * nextUserScale, 0.8f, 3.0f);
+        const bool scaleChanged = std::fabs(nextScale - g_scale) > 0.001f;
+        const int nextPalette = std::clamp(palette, 0, 5);
+        const bool paletteChanged = nextPalette != g_palette;
+        g_userScale = nextUserScale;
+        g_scale = nextScale;
+        if (scaleChanged) g_resizeMenu = true;
+        if (paletteChanged) SetPaletteColors(nextPalette);
+        ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
+        ApplyAuditStyleOverrides(g_scale);
+        if (scaleChanged && rebuildFonts) g_fontsDirty = true;
+    }
+
     void InitStyle(float scale)
     {
-        g_scale = std::clamp(scale, 0.8f, 3.0f);
+        g_baseScale = std::clamp(scale, 0.8f, 3.0f);
+        const RadarOptions appearance = MapPins::GetOptions();
+        g_userScale = std::clamp(appearance.menuScale, 0.80f, 1.25f);
+        g_scale = std::clamp(g_baseScale * g_userScale, 0.8f, 3.0f);
+        SetPaletteColors(appearance.menuPalette);
         ImGuiIO& io = ImGui::GetIO();
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.IniFilename = nullptr;
 
         BuildFonts();
+        ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
+        ApplyAuditStyleOverrides(g_scale);
 
-        ImGui::StyleColorsDark();
         ImGuiStyle& s = ImGui::GetStyle();
-        s.WindowRounding = 1.0f; s.ChildRounding = 1.0f; s.FrameRounding = 1.0f; s.GrabRounding = 1.0f;
-        s.TabRounding = 0.0f; s.PopupRounding = 1.0f; s.ScrollbarRounding = 1.0f;
-        s.WindowBorderSize = 1.0f; s.FrameBorderSize = 1.0f; s.ChildBorderSize = 1.0f; s.PopupBorderSize = 1.0f; s.TabBorderSize = 0.0f;
-        s.WindowPadding = ImVec2(16, 12); s.FramePadding = ImVec2(9, 5); s.ItemSpacing = ImVec2(10, 7); s.CellPadding = ImVec2(8, 4);
-        s.ScrollbarSize = 12.0f; s.GrabMinSize = 10.0f;
-        s.TabBarBorderSize = 1.0f;
-        ImVec4* c = s.Colors;
-        c[ImGuiCol_Text]                 = kText;
-        c[ImGuiCol_TextDisabled]         = kTextDim;
-        c[ImGuiCol_WindowBg]             = kBg;
-        c[ImGuiCol_ChildBg]              = ImVec4(0, 0, 0, 0.18f);
-        c[ImGuiCol_PopupBg]              = ImVec4(kBg.x, kBg.y, kBg.z, 0.98f);
-        c[ImGuiCol_Border]               = kBronze;
-        c[ImGuiCol_BorderShadow]         = ImVec4(0, 0, 0, 0);
-        c[ImGuiCol_FrameBg]              = kFrame;
-        c[ImGuiCol_FrameBgHovered]       = kFrameHi;
-        c[ImGuiCol_FrameBgActive]        = kFrameAct;
-        c[ImGuiCol_TitleBg]              = kPanel;
-        c[ImGuiCol_TitleBgActive]        = kPanel;
-        c[ImGuiCol_TitleBgCollapsed]     = kPanel;
-        c[ImGuiCol_ScrollbarBg]          = ImVec4(0, 0, 0, 0.25f);
-        c[ImGuiCol_ScrollbarGrab]        = kBronzeDim;
-        c[ImGuiCol_ScrollbarGrabHovered] = kBronze;
-        c[ImGuiCol_ScrollbarGrabActive]  = kGoldDim;
-        c[ImGuiCol_CheckMark]            = kGold;
-        c[ImGuiCol_SliderGrab]           = kGoldDim;
-        c[ImGuiCol_SliderGrabActive]     = kGold;
-        c[ImGuiCol_Button]               = kFrame;
-        c[ImGuiCol_ButtonHovered]        = kFrameHi;
-        c[ImGuiCol_ButtonActive]         = kCrimson;
-        c[ImGuiCol_Header]               = ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.40f);
-        c[ImGuiCol_HeaderHovered]        = ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.60f);
-        c[ImGuiCol_HeaderActive]         = kCrimson;
-        c[ImGuiCol_Separator]            = kBronzeDim;
-        c[ImGuiCol_SeparatorHovered]     = kBronze;
-        c[ImGuiCol_SeparatorActive]      = kGold;
-        c[ImGuiCol_ResizeGrip]           = ImVec4(kBronze.x, kBronze.y, kBronze.z, 0.30f);
-        c[ImGuiCol_ResizeGripHovered]    = kBronze;
-        c[ImGuiCol_ResizeGripActive]     = kGold;
-        c[ImGuiCol_Tab]                  = ImVec4(0, 0, 0, 0);
-        c[ImGuiCol_TabHovered]           = ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.55f);
-        c[ImGuiCol_TabSelected]          = kCrimson;
-        c[ImGuiCol_TabSelectedOverline]  = kGold;
-        c[ImGuiCol_TabDimmed]            = ImVec4(0, 0, 0, 0);
-        c[ImGuiCol_TabDimmedSelected]    = ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.7f);
-        c[ImGuiCol_TabDimmedSelectedOverline] = kGoldDim;
-        c[ImGuiCol_TableHeaderBg]        = kPanel;
-        c[ImGuiCol_TableBorderStrong]    = kBronzeDim;
-        c[ImGuiCol_TableBorderLight]     = ImVec4(kBronzeDim.x, kBronzeDim.y, kBronzeDim.z, 0.35f);
-        c[ImGuiCol_TableRowBg]           = ImVec4(0, 0, 0, 0);
-        c[ImGuiCol_TableRowBgAlt]        = ImVec4(1, 1, 1, 0.025f);
-        c[ImGuiCol_TextSelectedBg]       = ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.45f);
-        c[ImGuiCol_NavCursor]            = ImVec4(kGold.x, kGold.y, kGold.z, 0.7f);
-        s.ScaleAllSizes(g_scale);
         // ScaleAllSizes truncates MouseCursorScale to a whole number, so a back
         // buffer under 1080 tall (900p, 768p, a 1080p window less its title
         // bar) took the scale below 1 and the cursor scale to 0. The menu's
@@ -298,6 +633,45 @@ namespace ml::gui
     // --- toggle -------------------------------------------------------------
     static bool KeyDown(int vk) { return vk > 0 && (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
+    static bool SessionReadyForMenu()
+    {
+        static ULONGLONG readySince = 0;
+        static bool enteredWorld = false;
+        const loot::Status s = loot::GetStatus();
+        const ULONGLONG now = GetTickCount64();
+        const bool inSession = s.started && s.actorManager && s.playerFound && s.hasPos && s.routeKnown && s.sendAllowed;
+        if (!inSession)
+        {
+            readySince = 0;
+            enteredWorld = false;
+            return false;
+        }
+        if (enteredWorld)
+            return true;
+
+        // Before crossing the portal, world=(0, 1000, 0) and s.listed == 0.
+        // Require nearby world objects (s.listed > 0) for 2.5s once per session.
+        if (s.listed > 0)
+        {
+            if (!readySince) readySince = now;
+            if (now - readySince >= 2500)
+            {
+                enteredWorld = true;
+                return true;
+            }
+        }
+        else
+        {
+            readySince = 0;
+        }
+        return false;
+    }
+
+    static void NotifyMenuWaitForPortal()
+    {
+        State::Get().Notify(TR("Enter through the portal to open CrimsonQoL."), 5000, true);
+    }
+
     void PollToggle()
     {
         Settings::Poll(); // every frame, even when nothing is drawn
@@ -306,6 +680,15 @@ namespace ml::gui
         static bool s_keyWas = false, s_escWas = false;
 
         static bool s_watchWas = false;
+        const bool sessionReady = SessionReadyForMenu();
+        if (st.menuOpen && !sessionReady)
+        {
+            st.menuOpen = false;
+            st.menuWatch = false;
+            st.textCapture = false;
+            st.rebindCapture = false;
+            g_rebindTarget = -1;
+        }
         const bool front = State::ForegroundIsOurs();
         // Same rule as the loot hotkeys: a bare key fires only with Ctrl and Alt
         // up, the pad chord always does. See State::HotkeysFree.
@@ -314,7 +697,11 @@ namespace ml::gui
         if (key && !s_keyWas && !st.rebindCapture && (menuPad || State::HotkeysFree(c.menuKey)))
         {
             // Insert: closed -> interactive; watching -> interactive; interactive -> closed.
-            if (!st.menuOpen) { st.menuOpen = true; st.menuWatch = false; }
+            if (!st.menuOpen)
+            {
+                if (sessionReady) { st.menuOpen = true; st.menuWatch = false; }
+                else NotifyMenuWaitForPortal();
+            }
             else if (st.menuWatch) st.menuWatch = false;
             else { st.menuOpen = false; st.textCapture = false; }
             // The order of a menu open against a swapchain replacement is what
@@ -328,7 +715,11 @@ namespace ml::gui
         if (watch && !s_watchWas && !st.rebindCapture && !st.textCapture && (watchPad || State::HotkeysFree(c.keyWatch)))
         {
             // Home: closed -> watching; interactive -> watching; watching -> closed.
-            if (!st.menuOpen) { st.menuOpen = true; st.menuWatch = true; }
+            if (!st.menuOpen)
+            {
+                if (sessionReady) { st.menuOpen = true; st.menuWatch = true; }
+                else NotifyMenuWaitForPortal();
+            }
             else if (!st.menuWatch) st.menuWatch = true;
             else { st.menuOpen = false; st.menuWatch = false; }
             // RevOGUwU, #82. Watch mode wrote nothing anywhere: this branch had
@@ -350,10 +741,10 @@ namespace ml::gui
                 const std::string shut = Settings::KeyName(c.keyWatch);
                 char msg[200];
                 if (c.keyWatch)
-                    snprintf(msg, sizeof msg, "Master Looter: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.",
+                    snprintf(msg, sizeof msg, TR("CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it."),
                              use.c_str(), shut.c_str());
                 else
-                    snprintf(msg, sizeof msg, "Master Looter: menu in watch mode, so the game keeps your mouse. %s to use it.", use.c_str());
+                    snprintf(msg, sizeof msg, TR("CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it."), use.c_str());
                 st.Notify(msg, 5000, true);
             }
         }
@@ -370,18 +761,303 @@ namespace ml::gui
         s_escWas = esc;
     }
 
+    // Equipment classification helpers (shared by WantsDraw, Overview, and Nearby Pop-In)
+    static bool IsGearHighlightItem(const Item* it)
+    {
+        if (!it || it->name.empty() || it->klass == "dev") return false;
+        return it->HasTag("weapon") || it->HasTag("armor") || it->HasTag("body-armor") ||
+               it->HasTag("helm") || it->HasTag("gloves") || it->HasTag("boots") ||
+               it->HasTag("cloak") || it->HasTag("shield");
+    }
+
+    static bool IsAcquireCoord(const Checklist::ItemCoord& sc)
+    {
+        return sc.source != "Ferreiro" && sc.source != "Recuperar";
+    }
+
+    static bool IsPopInGearItem(const Item* it)
+    {
+        if (!it || it->name.empty() || it->klass == "dev") return false;
+        if (it->HasTag("ammo") || it->HasTag("ammo-bundle") || it->HasTag("arrow") ||
+            it->HasTag("bullet") || it->HasTag("recipe-armor")) return false;
+
+        // Any piece belonging to an armor/gear Set qualifies regardless of tier
+        static std::vector<uint32_t> s_setKeys;
+        static bool s_setInit = false;
+        if (!s_setInit && !Checklist::ItemSets().empty())
+        {
+            s_setInit = true;
+            for (const auto& st : Checklist::ItemSets())
+                for (uint32_t pk : st.itemKeys)
+                    s_setKeys.push_back(pk);
+            std::sort(s_setKeys.begin(), s_setKeys.end());
+            s_setKeys.erase(std::unique(s_setKeys.begin(), s_setKeys.end()), s_setKeys.end());
+        }
+        if (std::binary_search(s_setKeys.begin(), s_setKeys.end(), it->key)) return true;
+
+        // Otherwise only Tier 3 or higher Weapons, Armor, Accessories and Shields
+        if (it->tier < 3) return false;
+        return IsGearHighlightItem(it) ||
+               it->HasTag("accessory") || it->HasTag("earring") || it->HasTag("necklace") ||
+               it->HasTag("ring") || it->HasTag("eyewear") || it->HasTag("mask") ||
+               it->HasTag("abyss-equipment");
+    }
+
+    struct PopInItem
+    {
+        uint32_t key;
+        float    dist;
+        float    dx, dz;
+        bool     missing;
+    };
+
+    struct PopInFrameState
+    {
+        std::vector<PopInItem> items;
+        bool      active       = false;
+        bool      wasHovered   = false;
+        float     fadeAlpha    = 1.0f;
+        float     timeFrac     = 1.0f;
+    };
+    static PopInFrameState s_popState;
+
+    static void RefreshPopInState()
+    {
+        constexpr ULONGLONG kPopDurationMs = 20000;  // 20 seconds visible
+        constexpr ULONGLONG kPopCooldownMs = 180000; // never repeat the same item within 3 minutes
+        static std::vector<uint32_t> s_popStableKeys;
+        static std::unordered_map<uint32_t, ULONGLONG> s_popItemLastShown;
+        static ULONGLONG s_popShownAt = 0;
+
+        const loot::Status s = loot::GetStatus();
+        const ULONGLONG now = GetTickCount64();
+        auto stampKey = [&](uint32_t k) {
+            if (k) s_popItemLastShown[k] = now;
+        };
+        auto isCoolingDown = [&](uint32_t k) -> bool {
+            const auto it = s_popItemLastShown.find(k);
+            return it != s_popItemLastShown.end() && (now - it->second) < kPopCooldownMs;
+        };
+
+        if (!s.started || !s.actorManager || !s.hasPos)
+        {
+            if (s_popState.active)
+                for (uint32_t pk : s_popStableKeys) stampKey(pk);
+            s_popStableKeys.clear();
+            s_popState.active = false;
+            s_popState.items.clear();
+            return;
+        }
+
+        static loot::Nearby nearRows[loot::kNearbyRows];
+        const int nearN = loot::CopyNearby(nearRows, loot::kNearbyRows);
+        std::vector<PopInItem> allItems;
+        allItems.reserve(nearN);
+        for (int i = 0; i < nearN; ++i)
+        {
+            if (!nearRows[i].worldDropOrChest) continue; // ONLY items dropped on map or in chests
+            const uint32_t k = nearRows[i].itemKey;
+            if (!k) continue;
+            if (Checklist::IsOwned(k)) continue; // Collected items never appear in the nearby cards
+            const Item* it = ItemDb::Find(k);
+            if (!IsPopInGearItem(it)) continue; // ONLY Sets or Tier 3+ Weapons, Armor, Accessories, Shields
+            bool dup = false;
+            for (PopInItem& ex : allItems)
+            {
+                if (ex.key == k)
+                {
+                    if (nearRows[i].dist < ex.dist)
+                    {
+                        ex.dist = nearRows[i].dist;
+                        ex.dx = nearRows[i].x - s.playerX;
+                        ex.dz = nearRows[i].z - s.playerZ;
+                    }
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup)
+                allItems.push_back({ k, nearRows[i].dist, nearRows[i].x - s.playerX, nearRows[i].z - s.playerZ, nearRows[i].checklistMissing });
+        }
+
+        // Remove a card immediately if it was collected while the pop-in was visible.
+        if (s_popState.active)
+        {
+            s_popStableKeys.erase(std::remove_if(s_popStableKeys.begin(), s_popStableKeys.end(),
+                [](uint32_t key) { return Checklist::IsOwned(key); }), s_popStableKeys.end());
+            s_popState.items.erase(std::remove_if(s_popState.items.begin(), s_popState.items.end(),
+                [](const PopInItem& item) { return Checklist::IsOwned(item.key); }), s_popState.items.end());
+            if (s_popState.items.empty())
+            {
+                s_popState.active = false;
+                s_popState.wasHovered = false;
+                s_popShownAt = now;
+            }
+        }
+
+        if (allItems.empty())
+        {
+            if (s_popState.active)
+            {
+                if (s_popState.wasHovered) s_popShownAt = now;
+                if ((now - s_popShownAt) >= kPopDurationMs && !s_popState.wasHovered)
+                {
+                    for (uint32_t pk : s_popStableKeys) stampKey(pk);
+                    s_popStableKeys.clear();
+                    s_popState.active = false;
+                    s_popState.items.clear();
+                }
+            }
+            return;
+        }
+
+        std::stable_sort(allItems.begin(), allItems.end(), [](const PopInItem& a, const PopInItem& b) {
+            return a.dist < b.dist;
+        });
+
+        // Keep active items still in range during their 20s window, plus newly eligible (non-cooldown) items
+        std::vector<PopInItem> eligible;
+        eligible.reserve(allItems.size());
+        for (const PopInItem& cand : allItems)
+        {
+            const bool inActivePair = s_popState.active &&
+                (std::find(s_popStableKeys.begin(), s_popStableKeys.end(), cand.key) != s_popStableKeys.end());
+            if (inActivePair || !isCoolingDown(cand.key))
+                eligible.push_back(cand);
+        }
+
+        if (eligible.empty())
+        {
+            if (s_popState.active)
+            {
+                if (s_popState.wasHovered) s_popShownAt = now;
+                if ((now - s_popShownAt) >= kPopDurationMs && !s_popState.wasHovered)
+                {
+                    for (uint32_t pk : s_popStableKeys) stampKey(pk);
+                    s_popStableKeys.clear();
+                    s_popState.active = false;
+                    s_popState.items.clear();
+                }
+            }
+            return;
+        }
+
+        // Pick top 2 closest items with 2.0m hysteresis against camera jitter
+        std::vector<PopInItem> items;
+        items.reserve(2);
+        const float cutDist = (eligible.size() >= 2 ? eligible[1].dist : eligible[0].dist) + 2.0f;
+        for (uint32_t prevK : s_popStableKeys)
+        {
+            if (items.size() >= 2) break;
+            for (const PopInItem& cand : eligible)
+            {
+                if (cand.key == prevK && cand.dist <= cutDist)
+                {
+                    items.push_back(cand);
+                    break;
+                }
+            }
+        }
+        for (const PopInItem& cand : eligible)
+        {
+            if (items.size() >= 2) break;
+            bool already = false;
+            for (const PopInItem& cur : items)
+                if (cur.key == cand.key) { already = true; break; }
+            if (!already) items.push_back(cand);
+        }
+
+        // Check if a genuinely fresh (not-cooling-down) item entered the top 2
+        bool hasFreshItem = false;
+        for (const PopInItem& cur : items)
+        {
+            if (std::find(s_popStableKeys.begin(), s_popStableKeys.end(), cur.key) == s_popStableKeys.end())
+            {
+                hasFreshItem = true;
+                break;
+            }
+        }
+
+        if (!s_popState.active || hasFreshItem)
+        {
+            // Stamp any item that just cycled out so it cannot re-trigger within 3 minutes
+            for (uint32_t prevK : s_popStableKeys)
+            {
+                bool kept = false;
+                for (const PopInItem& cur : items) if (cur.key == prevK) { kept = true; break; }
+                if (!kept) stampKey(prevK);
+            }
+            s_popStableKeys.clear();
+            for (const PopInItem& cur : items)
+            {
+                s_popStableKeys.push_back(cur.key);
+                stampKey(cur.key);
+            }
+            s_popShownAt = now;
+            s_popState.active = true;
+        }
+
+        if (s_popState.wasHovered) s_popShownAt = now;
+        const ULONGLONG elapsed = (now >= s_popShownAt) ? (now - s_popShownAt) : 0;
+        if (elapsed >= kPopDurationMs)
+        {
+            for (uint32_t pk : s_popStableKeys) stampKey(pk);
+            s_popStableKeys.clear();
+            s_popState.active = false;
+            s_popState.items.clear();
+            return;
+        }
+
+        // Keep timestamps fresh while visible so the full 3-minute cooldown starts from disappearance
+        for (uint32_t pk : s_popStableKeys) stampKey(pk);
+
+        s_popState.items = std::move(items);
+        s_popState.fadeAlpha = (elapsed > (kPopDurationMs - 850))
+            ? std::clamp(static_cast<float>(kPopDurationMs - elapsed) / 850.0f, 0.0f, 1.0f)
+            : 1.0f;
+        s_popState.timeFrac = 1.0f - std::clamp(static_cast<float>(elapsed) / static_cast<float>(kPopDurationMs), 0.0f, 1.0f);
+    }
+
     bool WantsDraw()
     {
+        RefreshPopInState();
         const State& st = State::Get();
         if (st.menuOpen) return true;
+        // Keep the HUD render path alive while a destination is being followed.
+        // Otherwise the compass only redraws when the map, menu, or another
+        // temporary notice happens to keep the overlay active.
+        if (MapPins::GetOptions().followedPin) return true;
+        const ml::game::WorldMapSnapshot gameMap = ml::game::ReadWorldMapSnapshot();
+        if (gameMap.known && gameMap.open) return true;
+        if (s_popState.active && !s_popState.items.empty()) return true;
         return (Settings::Get().showHud || st.noticeImportant) && st.notice[0] && static_cast<LONG>(st.noticeUntil - GetTickCount()) > 0;
     }
 
     // --- helpers ------------------------------------------------------------
-    static std::string Lower(std::string s)
+    static std::string Lower(const std::string& s)
     {
-        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        return s;
+        std::string r;
+        r.reserve(s.size());
+        for (size_t i = 0; i < s.size(); ++i)
+        {
+            const unsigned char c = static_cast<unsigned char>(s[i]);
+            if (c == 0xC3 && i + 1 < s.size())
+            {
+                const unsigned char n = static_cast<unsigned char>(s[i + 1]);
+                char mapped = 0;
+                if ((n >= 0x80 && n <= 0x85) || (n >= 0xA0 && n <= 0xA5)) mapped = 'a';
+                else if (n == 0x87 || n == 0xA7) mapped = 'c';
+                else if ((n >= 0x88 && n <= 0x8B) || (n >= 0xA8 && n <= 0xAB)) mapped = 'e';
+                else if ((n >= 0x8C && n <= 0x8F) || (n >= 0xAC && n <= 0xAF)) mapped = 'i';
+                else if (n == 0x91 || n == 0xB1) mapped = 'n';
+                else if ((n >= 0x92 && n <= 0x96) || (n >= 0xB2 && n <= 0xB6)) mapped = 'o';
+                else if ((n >= 0x99 && n <= 0x9C) || (n >= 0xB9 && n <= 0xBC)) mapped = 'u';
+                else if (n == 0x9D || n == 0xBD || n == 0xBF) mapped = 'y';
+                if (mapped) { r.push_back(mapped); ++i; continue; }
+            }
+            r.push_back(static_cast<char>(std::tolower(c)));
+        }
+        return r;
     }
     static bool Contains(const std::string& hay, const std::string& needleLower)
     {
@@ -422,8 +1098,15 @@ namespace ml::gui
 
     static void Help(const char* text)
     {
-        ImGui::SameLine();
-        ImGui::TextDisabled("(?)");
+        ImGuiWindow* win = ImGui::GetCurrentWindow();
+        const float rightEdge = std::min(ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x,
+                                         win->WorkRect.Max.x);
+        const float needW = ImGui::CalcTextSize("(?)").x + ImGui::GetStyle().ItemSpacing.x + 10.0f * g_scale;
+        if (ImGui::GetItemRectMax().x + needW <= rightEdge)
+        {
+            ImGui::SameLine();
+            ImGui::TextDisabled("(?)");
+        }
         if (ImGui::BeginItemTooltip())
         {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
@@ -431,6 +1114,15 @@ namespace ml::gui
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
+    }
+    static bool CfgToggle(const char* label, bool* value, const char* help = nullptr)
+    {
+        const float availW = ImGui::GetContentRegionAvail().x;
+        const float helpReserve = 36.0f * g_scale;
+        const float toggleW = std::min(std::max(140.0f * g_scale, availW - helpReserve), 520.0f * g_scale - helpReserve);
+        const bool changed = ml::ui::Widgets::Toggle(label, value, nullptr, g_scale, toggleW);
+        if (help && help[0]) Help(help);
+        return changed;
     }
     static bool TriState(const char* id, int& value)
     {
@@ -579,13 +1271,13 @@ namespace ml::gui
             if (t == target || !other || *other != vk) continue;
             if (t == 0)
             {
-                snprintf(msg, sizeof msg, "Master Looter: %s opens this menu, so it cannot do that as well.", Settings::KeyName(vk));
+                snprintf(msg, sizeof msg, TR("CrimsonQoL: %s opens this menu, so it cannot do that as well."), Settings::KeyName(vk));
                 LOG("[menu] %s refused for %s: it is the menu key", Settings::KeyName(vk), KeyRowLabel(target));
                 State::Get().Notify(msg, 5000);
                 return false;
             }
             *other = 0;
-            snprintf(msg, sizeof msg, "Master Looter: %s moved here from \"%s\", which has no key now.",
+            snprintf(msg, sizeof msg, TR("CrimsonQoL: %s moved here from \"%s\", which has no key now."),
                      Settings::KeyName(vk), TR(KeyRowLabel(t)));
             LOG("[menu] %s moved from %s to %s", Settings::KeyName(vk), KeyRowLabel(t), KeyRowLabel(target));
             State::Get().Notify(msg, 5000);
@@ -678,9 +1370,10 @@ namespace ml::gui
         return false;
     }
 
-    // Presets and backups. A preset is every setting and every rule under a
-    // name; a backup is the settings file as it was at a moment in time, one
-    // written automatically each time the game starts.
+    static bool SaveCollectionNow();
+    static void ReloadCollectionState();
+
+    // Presets capture settings; backups also include the saved collection state.
     static void DrawPresets()
     {
         Section(TR("Presets"));
@@ -690,6 +1383,7 @@ namespace ml::gui
         static char  s_name[48] = "";
         static std::string s_baks[64];
         static int   s_bakRules[64] = {};
+        static bool  s_bakCollection[64] = {};
         static int   s_bakCount = -1;
         static int   s_bakSel = 0;
         static char  s_said[128] = "";
@@ -698,15 +1392,19 @@ namespace ml::gui
             s_count = Settings::ListPresets(s_names, 64);
             if (s_sel >= s_count) s_sel = s_count - 1;
             s_bakCount = Settings::ListBackups(s_baks, 64);
-            for (int i = 0; i < s_bakCount; ++i) s_bakRules[i] = Settings::BackupRuleCount(s_baks[i].c_str());
+            for (int i = 0; i < s_bakCount; ++i)
+            {
+                s_bakRules[i] = Settings::BackupRuleCount(s_baks[i].c_str());
+                s_bakCollection[i] = Settings::BackupHasCollection(s_baks[i].c_str());
+            }
             if (s_bakSel >= s_bakCount) s_bakSel = s_bakCount - 1;
             if (s_bakSel < 0 && s_bakCount > 0) s_bakSel = 0;
         };
-        auto say = [&](const char* what) { snprintf(s_said, sizeof s_said, "%s", what); s_saidUntil = GetTickCount() + 5000; };
+        auto say = [&](const char* what) { snprintf(s_said, sizeof s_said, "%s", TR(what)); s_saidUntil = GetTickCount() + 5000; };
         if (s_count < 0) refresh();
 
         ImGui::SetNextItemWidth(240 * g_scale);
-        const char* label = (s_sel >= 0 && s_sel < s_count) ? s_names[s_sel].c_str() : (s_count ? "pick one" : "none saved yet");
+        const char* label = (s_sel >= 0 && s_sel < s_count) ? s_names[s_sel].c_str() : (s_count ? TR("pick one") : TR("none saved yet"));
         if (ImGui::BeginCombo("##preset", label))
         {
             for (int i = 0; i < s_count; ++i)
@@ -767,10 +1465,10 @@ namespace ml::gui
         // defaults every time, and concluded restoring was broken.
         auto bakText = [&](int i) {
             const std::string when = Settings::BackupLabel(s_baks[i].c_str());
-            char b[128];
-            if (s_bakRules[i] < 0) return when;
-            if (s_bakRules[i] == 0) snprintf(b, sizeof b, TR("%s, no rules"), when.c_str());
-            else snprintf(b, sizeof b, TR("%s, %d rules"), when.c_str(), s_bakRules[i]);
+            char b[192];
+            const char* contents = s_bakCollection[i] ? TR("settings and collection") : TR("settings only");
+            if (s_bakRules[i] < 0) snprintf(b, sizeof b, "%s, %s", when.c_str(), contents);
+            else snprintf(b, sizeof b, TR("%s, %d rules, %s"), when.c_str(), s_bakRules[i], contents);
             return std::string(b);
         };
         ImGui::SetNextItemWidth(300 * g_scale);
@@ -789,9 +1487,17 @@ namespace ml::gui
         ImGui::SameLine();
         const bool haveBak = s_bakSel >= 0 && s_bakSel < s_bakCount;
         ImGui::BeginDisabled(!haveBak);
-        if (ConfirmButton("backup.restore", "Restore", "Discard current settings?", true))
+        if (ConfirmButton("backup.restore", "Restore", "Discard current settings and collection?", true))
         {
-            if (Settings::RestoreBackup(s_baks[s_bakSel].c_str())) say("Settings restored from that backup.");
+            if (Settings::RestoreBackup(s_baks[s_bakSel].c_str()))
+            {
+                if (s_bakCollection[s_bakSel])
+                {
+                    ReloadCollectionState();
+                    say("Settings and collection restored.");
+                }
+                else say("Settings restored; this older backup has no collection data.");
+            }
             else say("That backup could not be read.");
         }
         if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Puts every setting and rule back to what it was at that moment.")); ImGui::EndTooltip(); }
@@ -807,18 +1513,45 @@ namespace ml::gui
             const bool over = Settings::BackupExists(stamp.c_str());
             if (ConfirmButton("backup.now", over ? "Back up again" : "Back up now", "Overwrite this minute's backup?", over))
             {
-                if (Settings::BackupNow()) { say(over ? "Backup replaced." : "Settings backed up."); refresh(); }
+                if (SaveCollectionNow() && Settings::BackupNow()) { say(over ? "Backup replaced." : "Settings and collection backed up."); refresh(); }
                 else say("The backup could not be written.");
             }
             if (ImGui::BeginItemTooltip()) { ImGui::Text(TR("Writes the settings as they are now, named %s."), Settings::BackupLabel(stamp.c_str()).c_str()); ImGui::EndTooltip(); }
         }
+        ImGui::SameLine();
+        if (ImGui::Button(TR("Export one-file backup")))
+        {
+            wchar_t file[MAX_PATH] = L"CrimsonQoL-backup.cqol";
+            OPENFILENAMEW dlg{}; dlg.lStructSize = sizeof dlg; dlg.hwndOwner = nullptr; dlg.lpstrFile = file;
+            dlg.nMaxFile = MAX_PATH; dlg.lpstrFilter = L"CrimsonQoL backup (*.cqol)\0*.cqol\0All files (*.*)\0*.*\0";
+            dlg.nFilterIndex = 1; dlg.lpstrDefExt = L"cqol"; dlg.Flags = OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT;
+            if (SaveCollectionNow())
+            {
+                Settings::Save();
+                if (GetSaveFileNameW(&dlg)) say(TR(Settings::ExportPortableBackup(file) ? "Portable backup exported." : "The portable backup could not be written."));
+            }
+            else say(TR("The collection could not be saved before export."));
+        }
+        ImGui::SameLine();
+        if (ConfirmButton("backup.portable.import", TR("Import one-file backup"), TR("Replace current settings and collection?"), true))
+        {
+            wchar_t file[MAX_PATH] = L"";
+            OPENFILENAMEW dlg{}; dlg.lStructSize = sizeof dlg; dlg.hwndOwner = nullptr; dlg.lpstrFile = file;
+            dlg.nMaxFile = MAX_PATH; dlg.lpstrFilter = L"CrimsonQoL backup (*.cqol)\0*.cqol\0All files (*.*)\0*.*\0";
+            dlg.nFilterIndex = 1; dlg.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY;
+            if (GetOpenFileNameW(&dlg))
+            {
+                if (Settings::ImportPortableBackup(file)) { ReloadCollectionState(); say(TR("Portable backup imported and restored.")); refresh(); }
+                else say(TR("This file is not a valid CrimsonQoL backup, or it could not be restored."));
+            }
+        }
 
         if (s_said[0] && static_cast<LONG>(s_saidUntil - GetTickCount()) > 0) ImGui::TextColored(kGold, "%s", s_said);
         else if (Paths::DataDir().empty())
-            ImGui::TextDisabled(TR("A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall."));
+            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin."));
         else
         {
-            ImGui::TextDisabled(TR("A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch."),
+            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch."),
                                 Paths::DataDirUtf8().c_str());
             ImGui::PushID("datadir");
             if (ImGui::SmallButton(TR("Open folder"))) ShellExecuteW(nullptr, L"open", Paths::DataDir().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -829,28 +1562,18 @@ namespace ml::gui
     static void TabGeneral(Config& c)
     {
         bool dirty = false;
-        if (ImGui::Checkbox(TR("Auto-loot enabled"), &c.enabled))
+        ml::ui::Widgets::SectionCardBegin("gen_auto", TR("Automation"), nullptr, g_fontSub, g_scale);
+        if (CfgToggle(TR("Auto-loot enabled"), &c.enabled,
+                      "The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works."))
         {
             dirty = true;
             LOG("[loot] auto-loot switched %s in the menu", c.enabled ? "on" : "off");
-            State::Get().Notify(c.enabled ? "Master Looter: auto-loot on" : "Master Looter: auto-loot off");
+            State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
         }
-        Help(TR("The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works."));
-        {
-            const float a = 300 * g_scale, b = ItemRight() + 16 * g_scale;
-            ImGui::SameLine(a > b ? a : b);
-        }
-        if (ImGui::Button(TR("Loot everything in range now"))) loot::RequestBurst();
-        // The label used to promise only the auto-loot toggle, and tebren set
-        // ShowHud=0 on 1 October 2026 expecting it to hide everything. It hides
-        // every notice that is not marked important, which is nearly all of them.
-        dirty |= ImGui::Checkbox(TR("Show on-screen notices"), &c.showHud);
-        Help(TR("Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing."));
-        dirty |= ImGui::Checkbox(TR("Say so on screen when the bag stops taking things"), &c.notifyBagFull);
-        Help(TR("How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it."));
-        Help(TR("Nothing else is drawn while the menu is closed."));
+        if (PrettyButton(TR("Loot everything in range now"), false, nullptr, 14.0f, 6.0f, 3.0f)) loot::RequestBurst();
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Keys"));
+        ml::ui::Widgets::SectionCardBegin("gen_keys", TR("Keys"), nullptr, g_fontSub, g_scale);
         dirty |= KeyRow("Open and close this menu", c, 0);
         Help(TR("One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held."));
         dirty |= KeyRow("Auto-loot on / off", c, 1);
@@ -858,6 +1581,7 @@ namespace ml::gui
         dirty |= KeyRow("Watch mode (menu stays up, you keep playing)", c, 3);
         dirty |= KeyRow("Take goods that belong to someone, on / off", c, 4);
         Help(TR("Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
         Section(TR("Language"));
         {
@@ -930,75 +1654,252 @@ namespace ml::gui
                                           "record, save it as MasterLooter.<language>.txt, and put that language here."));
                 ImGui::EndTooltip();
             }
-            if (Text::Language()[0])
-            {
-                ImGui::TextDisabled(TR("Language \"%s\": %d line(s) translated, %d seen this session."), Text::Language(), Text::Count(), Text::Seen());
-                if (const Text::Lang* l = Text::Find(Text::Language()))
-                {
-                    // A contributed language names its translator. A machine
-                    // one says so, because a reader who finds a wrong word
-                    // should know nobody has read the file before them.
-                    if (l->credit && *l->credit)
-                        ImGui::TextDisabled(TR("%s translated by %s."), l->name, l->credit);
-                    else
-                        ImGui::TextDisabled(TR("%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page."), l->name);
-                }
-                if (Text::FromFile())
-                    ImGui::TextDisabled(TR("Read from the file beside the plugin, not the copy inside it."));
-            }
-            else
-                ImGui::TextDisabled(TR("English. %d line(s) seen this session."), Text::Seen());
             if (Text::Rejected())
                 ImGui::TextColored(kWarn, TR("%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values."), Text::Rejected());
         }
 
         Section(TR("Controller"));
-        ImGui::TextDisabled(TR("Two buttons at once, never one: every single button already does something in this game. "
-                            "The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, "
-                            "like the two shoulder buttons, or Back and a face button."));
+        Help(TR("Two buttons at once, never one: every single button already does something in this game. "
+                "The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, "
+                "like the two shoulder buttons, or Back and a face button."));
         dirty |= PadRow("Open and close this menu", c.padMenu, 10);
         dirty |= PadRow("Auto-loot on / off", c.padToggle, 11);
         dirty |= PadRow("Loot everything in range once", c.padBurst, 12);
         dirty |= PadRow("Watch mode", c.padWatch, 13);
         dirty |= PadRow("Take owned goods on / off", c.padOwned, 14);
 
-        Section(TR("Pace"));
-        dirty |= ImGui::SliderInt(TR("Scans per second"), &c.scansPerSec, 1, 30);
+        ml::ui::Widgets::SectionCardBegin("gen_pace", TR("Pace"), nullptr, g_fontSub, g_scale);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Scans per second"), &c.scansPerSec, 1, 30, "%d/s", nullptr, g_scale);
         Help(TR("How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond."));
-        dirty |= ImGui::SliderInt(TR("Objects per scan"), &c.perScan, 0, 64, c.perScan ? "%d" : "no limit");
-        dirty |= ImGui::SliderInt(TR("Objects per burst press"), &c.burstPerKey, 0, 64, c.burstPerKey ? "%d" : "everything in range");
-        dirty |= ImGui::SliderInt(TR("Retry the same object after (ms)"), &c.retryAfterMs, 500, 30000);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per scan"), &c.perScan, 0, 64, "%d", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per burst press"), &c.burstPerKey, 0, 64, "%d", TR("everything in range"), g_scale);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Retry the same object after (ms)"), &c.retryAfterMs, 500, 30000, "%d ms", nullptr, g_scale);
         Help(TR("The game removes taken objects with a delay. This stops the same object being sent twice while it fades."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Filters"));
-        dirty |= ImGui::Checkbox(TR("Skip quest items"), &c.skipQuestItems);
-        Help(TR("Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived."));
-        dirty |= ImGui::Checkbox(TR("Skip quest equipment"), &c.skipQuestGear);
-        Help(TR("Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in."));
-        dirty |= ImGui::Checkbox(TR("Skip items shops refuse to buy"), &c.skipNoSell);
-        dirty |= ImGui::SliderInt(TR("Minimum list price (copper)"), &c.minValueCopper, 0, 10000, c.minValueCopper ? "%d" : "off", ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp);
-        Help((std::string(TR("It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.")) + " " + TR("A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.")).c_str());
-        dirty |= ImGui::Checkbox(TR("Take items the database cannot name"), &c.takeUnknownItems);
-        Help(TR("Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies."));
-        dirty |= ImGui::Checkbox(TR("Drop refused loot from bodies"), &c.dropRefused);
-        Help(TR("Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag."));
-        dirty |= ImGui::Checkbox(TR("Leave living creatures alone"), &c.spareLiving);
-        Help(TR("Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them."));
-        dirty |= ImGui::Checkbox(TR("Stop pets picking up loose items"), &c.stopPetLooting);
-        Help(TR("The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested."));
-        dirty |= ImGui::Checkbox(TR("Stop pets looting bodies"), &c.stopPetBodies);
-        Help(TR("The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round."));
-        dirty |= ImGui::Checkbox(TR("Pets and companions follow the filters"), &c.petFilter);
-        // Two strings, so the first keeps its translations when the second changes.
-        Help((std::string(TR("A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.")) + "\n\n" + TR("Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.")).c_str());
-        dirty |= ImGui::Checkbox(TR("Verbose log"), &c.debugLog);
+        ml::ui::Widgets::SectionCardBegin("gen_filters", TR("Filters & Safety"), nullptr, g_fontSub, g_scale);
+        dirty |= CfgToggle(TR("Skip quest items"), &c.skipQuestItems,
+                           "Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.");
+        dirty |= CfgToggle(TR("Skip quest equipment"), &c.skipQuestGear,
+                           "Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.");
+        dirty |= CfgToggle(TR("Skip items shops refuse to buy"), &c.skipNoSell);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Minimum list price (copper)"), &c.minValueCopper, 0, 10000, "%d", TR("off"), g_scale, true);
+        Help((std::string(TR("It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.")) + " " + TR("A floor set for a class on the Classes tab takes the place of this one for that class.")).c_str());
+        dirty |= CfgToggle(TR("Take items the database cannot name"), &c.takeUnknownItems,
+                           "Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.");
+        dirty |= CfgToggle(TR("Drop refused loot from bodies"), &c.dropRefused,
+                           "Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.");
+        dirty |= CfgToggle(TR("Leave living creatures alone"), &c.spareLiving,
+                           "Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.");
+        dirty |= CfgToggle(TR("Stop pets picking up loose items"), &c.stopPetLooting,
+                           "The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.");
+        dirty |= CfgToggle(TR("Stop pets looting bodies"), &c.stopPetBodies,
+                           "The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.");
+        dirty |= CfgToggle(TR("Pets and companions follow the filters"), &c.petFilter,
+                           (std::string(TR("A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.")) + "\n\n" + TR("Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.")).c_str());
+        dirty |= CfgToggle(TR("Verbose log"), &c.debugLog);
+        ml::ui::Widgets::SectionCardEnd(g_scale);
         if (dirty) Settings::MarkDirty();
     }
+
+    static void TabNotices(Config& c)
+    {
+        bool cfgDirty = false;
+        ml::ui::Widgets::SectionCardBegin("notices_hud", TR("On-screen notices"), nullptr, g_fontSub, g_scale);
+        cfgDirty |= CfgToggle(TR("Show on-screen notices"), &c.showHud,
+                              "Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.");
+        cfgDirty |= CfgToggle(TR("Say so on screen when the bag stops taking things"), &c.notifyBagFull,
+                              "How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.");
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+        if (cfgDirty) Settings::MarkDirty();
+
+        RadarOptions opt = MapPins::GetOptions();
+        bool changed = false;
+
+        ml::ui::Widgets::SectionCardBegin("notices_discovery", TR("New collection discoveries"), nullptr, g_fontSub, g_scale);
+        changed |= CfgToggle(TR("Show a popup when a new collection item is found"), &opt.discoveryToast);
+        changed |= CfgToggle(TR("Notify when a collection category or set is completed"), &opt.milestoneAlerts,
+                             "Choose which collection categories can show a discovery popup. This does not change the map pins or the collection progress.");
+
+        const uint32_t all = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+        if (AuditFilterChip(TR("All categories"), opt.discoveryCategoryMask == all,
+                                        ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.5f))
+        {
+            opt.discoveryCategoryMask = all;
+            changed = true;
+        }
+        ImGui::SameLine();
+        if (AuditFilterChip(TR("Silence all categories"), opt.discoveryCategoryMask == 0,
+                                        ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.5f))
+        {
+            opt.discoveryCategoryMask = 0;
+            changed = true;
+        }
+        if (ImGui::BeginTable("notice_categories", 2, ImGuiTableFlags_SizingStretchSame))
+        {
+            for (int i = 0; i < static_cast<int>(ChecklistCat::Count); ++i)
+            {
+                const ChecklistCat cat = static_cast<ChecklistCat>(i);
+                const uint32_t bit = 1u << i;
+                bool enabled = (opt.discoveryCategoryMask & bit) != 0;
+                ImGui::TableNextColumn();
+                ImGui::PushID(1200 + i);
+                if (CfgToggle(TR(Checklist::CategoryName(cat)), &enabled))
+                {
+                    if (enabled) opt.discoveryCategoryMask |= bit;
+                    else         opt.discoveryCategoryMask &= ~bit;
+                    changed = true;
+                }
+                ImGui::PopID();
+            }
+            ImGui::EndTable();
+        }
+
+        const char* corners[] = { TR("Top Left"), TR("Top Right"), TR("Bottom Left"), TR("Bottom Right") };
+        ImGui::SetNextItemWidth(180.0f * g_scale);
+        changed |= ImGui::Combo(TR("Popup Corner"), &opt.toastCorner, corners, 4);
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        if (changed) MapPins::SetOptions(opt);
+    }
+
+    static void TabAppearance()
+    {
+        RadarOptions opt = MapPins::GetOptions();
+        bool changed = false;
+
+        ml::ui::Widgets::SectionCardBegin("appearance_size", TR("Window size"), nullptr, g_fontSub, g_scale);
+        static int pendingPercent = -1;
+        static bool scaleDragging = false;
+        const int savedPercent = static_cast<int>(std::lround(opt.menuScale * 100.0f));
+        if (pendingPercent < 0 || !scaleDragging) pendingPercent = savedPercent;
+        auto commitScale = [&] {
+            pendingPercent = std::clamp(pendingPercent, 80, 125);
+            opt.menuScale = static_cast<float>(pendingPercent) / 100.0f;
+            ApplyUserAppearance(opt.menuScale, opt.menuPalette, true);
+            changed = true;
+            scaleDragging = false;
+        };
+        if (ImGui::ArrowButton("##size_down", ImGuiDir_Left))
+        {
+            pendingPercent = std::max(80, pendingPercent - 5);
+            commitScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Decrease interface size")); ImGui::EndTooltip(); }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, std::max(100.0f, ImGui::GetContentRegionAvail().x - 80.0f * g_scale)));
+        const bool sliderChanged = ImGui::SliderInt("##interface_size", &pendingPercent, 80, 125, "%d%%");
+        const bool sliderActive = ImGui::IsItemActive();
+        const bool sliderReleased = ImGui::IsItemDeactivatedAfterEdit();
+        scaleDragging = sliderActive;
+        if (sliderReleased || (sliderChanged && !sliderActive)) commitScale();
+        ImGui::SameLine();
+        if (ImGui::ArrowButton("##size_up", ImGuiDir_Right))
+        {
+            pendingPercent = std::min(125, pendingPercent + 5);
+            commitScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Increase interface size")); ImGui::EndTooltip(); }
+        Help(TR("Changes the collection window, text and controls immediately. The game resolution is not changed."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("appearance_palette", TR("Color palette"), nullptr, g_fontSub, g_scale);
+        const char* palettes[] = {
+            TR("Crimson and gold"), TR("Azure steel"), TR("Jade"),
+            TR("Amethyst"), TR("Brass"), TR("Steel")
+        };
+        int palette = std::clamp(opt.menuPalette, 0, 5);
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, ImGui::GetContentRegionAvail().x));
+        if (ImGui::Combo(TR("Accent colors"), &palette, palettes, 6))
+        {
+            opt.menuPalette = palette;
+            ApplyUserAppearance(opt.menuScale, opt.menuPalette, false);
+            changed = true;
+        }
+        Help(TR("Changes the highlight colors while keeping the dark background and item tier colors."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("appearance_layout", TR("Collection layout"), nullptr, g_fontSub, g_scale);
+        ImGui::TextDisabled("%s", TR("Choose how collection items are arranged."));
+        const bool grid = opt.listStyle == 0;
+        if (AuditFilterChip(TR("Grid"), grid, ImGui::ColorConvertFloat4ToU32(kGold), g_scale))
+        {
+            opt.listStyle = 0;
+            changed = true;
+        }
+        ImGui::SameLine();
+        if (AuditFilterChip(TR("List"), !grid, ImGui::ColorConvertFloat4ToU32(kGold), g_scale))
+        {
+            opt.listStyle = 1;
+            changed = true;
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        if (changed) MapPins::SetOptions(opt);
+    }
+
+    static void TabClasses(Config& c);
+    static void TabMultipliers(Config& c);
 
     static void TabLooting(Config& c)
     {
         bool dirty = false;
-        Section(TR("What to collect"));
+
+        // Top Quick Presets + Live Safety Badges strip
+        {
+            ImGui::TextColored(kGoldDim, "%s", TR("Quick Presets"));
+            ImGui::SameLine(0.0f, 12.0f * g_scale);
+            if (PrettyButton(TR("Safe"), false, nullptr, 12.0f, 4.5f, 5.0f))
+            {
+                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+                c.gatherUnknown = false; c.catchInsects = false; c.catchFish = false; c.catchAnimals = false;
+                c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
+                c.gatherVeins = false; c.drawWells = false;
+                c.scanRange = 40.0f; c.lootRange = 20.0f; c.gatherRange = 20.0f; c.catchRange = 15.0f; c.corpseRange = 25.0f;
+                dirty = true;
+                State::Get().Notify(TR("Preset applied: Safe"));
+            }
+            ImGui::SameLine();
+            if (PrettyButton(TR("Balanced"), false, nullptr, 12.0f, 4.5f, 3.0f))
+            {
+                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+                c.gatherUnknown = false; c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
+                c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
+                c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+                c.scanRange = 80.0f; c.lootRange = 40.0f; c.gatherRange = 35.0f; c.catchRange = 25.0f; c.corpseRange = 40.0f;
+                dirty = true;
+                State::Get().Notify(TR("Preset applied: Balanced"));
+            }
+            ImGui::SameLine();
+            if (PrettyButton(TR("Fast Farm"), false, nullptr, 12.0f, 4.5f, 5.0f))
+            {
+                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+                c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
+                c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+                c.scanRange = 150.0f; c.lootRange = 75.0f; c.gatherRange = 65.0f; c.catchRange = 45.0f; c.corpseRange = 75.0f;
+                dirty = true;
+                State::Get().Notify(TR("Preset applied: Fast Farm"));
+            }
+
+            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+            const float badgeMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+            ml::ui::Widgets::SafetyBadge(TR(!c.lootOwned ? "Anti-steal protection: Active" : "Anti-steal protection: Off"), !c.lootOwned, g_scale);
+            const bool questSafe = (c.skipQuestItems && c.skipQuestGear);
+            if (ImGui::GetItemRectMax().x + 210.0f * g_scale < badgeMaxX) ImGui::SameLine(0.0f, 8.0f * g_scale);
+            ml::ui::Widgets::SafetyBadge(TR(questSafe ? "Quest items: Protected" : "Quest items: Exposed"), questSafe, g_scale);
+            const bool petSafe = (c.petFilter || c.stopPetLooting);
+            if (ImGui::GetItemRectMax().x + 190.0f * g_scale < badgeMaxX) ImGui::SameLine(0.0f, 8.0f * g_scale);
+            ml::ui::Widgets::SafetyBadge(TR(petSafe ? "Pet rules: Active" : "Pet rules: Free"), petSafe, g_scale);
+            ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+        }
+
+        ml::ui::Widgets::SectionCardBegin("loot_collect", TR("What to collect"), TR("Enable or restrict categories collected automatically in the world."), g_fontSub, g_scale);
         struct Toggle { const char* label; bool* value; const char* help; };
         const Toggle toggles[] = {
             { "Ground items",   &c.pickUpItems,    "Items lying in the world, including drops from enemies." },
@@ -1016,89 +1917,120 @@ namespace ml::gui
             { "Dyes",           &c.lootDyes,       "The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default." },
             { "Furniture", &c.lootFurniture, "Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default." },
         };
-        // Where to say this, because the Items tab is the answer and nobody
-        // thinks to look for a live animal there. A creature that can be caught
-        // becomes an item, and the catch is refused if that item is refused, so
-        // Item_Iguana set to never on the Items tab leaves iguanas alone. A
-        // separate Creatures tab was built for this in 1.6.4 and taken out
-        // again: it could only act on creatures the game names, which is a
-        // smaller set than the item rules already covered.
-        ImGui::TextDisabled(TR("To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only."));
-        if (ImGui::BeginTable("collect", 3, ImGuiTableFlags_SizingStretchSame))
+        ImGui::TextDisabled("%s", TR("Species rules can be set on the Advanced -> Items tab."));
+        Help("To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.");
+        const int collectCols = (ImGui::GetContentRegionAvail().x >= 680.0f * g_scale) ? 3 : 2;
+        if (ImGui::BeginTable("collect", collectCols, ImGuiTableFlags_SizingStretchSame))
         {
             for (const Toggle& t : toggles)
             {
                 ImGui::TableNextColumn();
                 ImGui::PushID(t.label);   // the English, so the id survives a language change
-                dirty |= ImGui::Checkbox(TR(t.label), t.value);
-                if (ImGui::BeginItemTooltip())
+                std::string fullHelp = TR(t.help);
+                if (t.value == &c.catchInsects || t.value == &c.catchFish || t.value == &c.catchAnimals)
                 {
-                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
-                    ImGui::TextUnformatted(TR(t.help));
-                    // Sov1737, 24 September 2026: fireflies kept coming in with
-                    // the insect class and the alchemy-material tag both
-                    // refused. They were Firefly Colonies, which the creature
-                    // table gives no item row, so only the catch switch could
-                    // stop them until Decide's Catch case learned to ask the
-                    // class rule for the creature table's own class. Tags and
-                    // item rules still cannot reach them. A paragraph of its
-                    // own, so the three help strings above keep their
-                    // translations.
-                    if (t.value == &c.catchInsects || t.value == &c.catchFish || t.value == &c.catchAnimals)
-                    {
-                        ImGui::Spacing();
-                        ImGui::TextUnformatted(TR("A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the "
-                                                  "Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is "
-                                                  "no item to check one against."));
-                    }
-                    ImGui::PopTextWrapPos();
-                    ImGui::EndTooltip();
+                    fullHelp += "\n\n";
+                    fullHelp += TR("A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the "
+                                   "Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is "
+                                   "no item to check one against.");
                 }
+                dirty |= CfgToggle(TR(t.label), t.value, fullHelp.c_str());
                 ImGui::PopID();
             }
             ImGui::EndTable();
         }
         {
             const loot::Status s = loot::GetStatus();
-            ImGui::TextDisabled(TR("%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit."), s.learned);
-            ImGui::SameLine();
-            if (ImGui::SmallButton(TR("Forget"))) loot::ForgetLearned();
+            ImGui::TextDisabled(TR("%d node kinds learned this session."), s.learned);
+            Help("Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.");
+            if (PrettyButton(TR("Forget"), false, nullptr, 10.0f, 3.5f, 3.0f)) loot::ForgetLearned();
             if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.")); ImGui::EndTooltip(); }
         }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Ranges (metres)"));
-        dirty |= ImGui::SliderFloat(TR("Scan radius"), &c.scanRange, 5.0f, 200.0f, "%.0f");
+        ml::ui::Widgets::SectionCardBegin("loot_ranges", TR("Ranges (metres)"), nullptr, g_fontSub, g_scale);
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Scan radius"), &c.scanRange, 5.0f, 200.0f, "%.0f m", nullptr, g_scale);
         Help(TR("What enters the working list at all. The ranges below are clamped to it."));
-        dirty |= ImGui::SliderFloat(TR("Items on the ground"), &c.lootRange, 0.0f, 100.0f, c.lootRange > 0 ? "%.0f" : "no limit");
-        dirty |= ImGui::SliderFloat(TR("Gathering"), &c.gatherRange, 0.0f, 100.0f, c.gatherRange > 0 ? "%.0f" : "no limit");
-        dirty |= ImGui::SliderFloat(TR("Catching"), &c.catchRange, 0.0f, 100.0f, c.catchRange > 0 ? "%.0f" : "no limit");
-        dirty |= ImGui::SliderFloat(TR("Carcasses and bodies"), &c.corpseRange, 0.0f, 100.0f, c.corpseRange > 0 ? "%.0f" : "no limit");
-        dirty |= ImGui::SliderFloat(TR("Dead zone around you"), &c.minRange, 0.0f, 2.0f, "%.2f");
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Items on the ground"), &c.lootRange, 0.0f, 100.0f, "%.0f m", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Gathering"), &c.gatherRange, 0.0f, 100.0f, "%.0f m", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Catching"), &c.catchRange, 0.0f, 100.0f, "%.0f m", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Carcasses and bodies"), &c.corpseRange, 0.0f, 100.0f, "%.0f m", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Dead zone around you"), &c.minRange, 0.0f, 2.0f, "%.2f m", nullptr, g_scale);
         Help(TR("Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Reaching nodes"));
-        dirty |= ImGui::Checkbox(TR("Arm nodes ourselves"), &c.autoArm);
-        Help(TR("The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one."));
-        dirty |= ImGui::SliderFloat(TR("Arming range"), &c.armRange, 0.0f, 60.0f, c.armRange > 0 ? "%.0f" : "same as gathering");
+        ml::ui::Widgets::SectionCardBegin("loot_nodes", TR("Reaching nodes"), nullptr, g_fontSub, g_scale);
+        dirty |= CfgToggle(TR("Arm nodes ourselves"), &c.autoArm,
+                           "The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.");
+        dirty |= ml::ui::Widgets::SliderFloatUnit(TR("Arming range"), &c.armRange, 0.0f, 60.0f, "%.0f m", TR("same as gathering"), g_scale);
         Help(TR("Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use."));
-        dirty |= ImGui::Checkbox(TR("Mine ore veins for you"), &c.gatherVeins);
-        Help(TR("On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick."));
-        dirty |= ImGui::Checkbox(TR("Draw water from wells"), &c.drawWells);
-        Help(TR("Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket."));
-        dirty |= ImGui::Checkbox(TR("Break veins open rather than emptying them"), &c.breakOre);
-        Help(TR("Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it."));
-        dirty |= ImGui::SliderInt(TR("Extra ore per vein"), &c.oreBonus, 0, 10, c.oreBonus > 0 ? "+%d" : "off");
+        dirty |= CfgToggle(TR("Mine ore veins for you"), &c.gatherVeins,
+                           "On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.");
+        dirty |= CfgToggle(TR("Draw water from wells"), &c.drawWells,
+                           "Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.");
+        dirty |= CfgToggle(TR("Break veins open rather than emptying them"), &c.breakOre,
+                           "Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.");
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Extra ore per vein"), &c.oreBonus, 0, 10, "+%d", TR("off"), g_scale);
         Help(TR("The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack."));
-        dirty |= ImGui::Checkbox(TR("Arm mechanism containers too"), &c.armContainers);
-        Help(TR("A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand."));
+        dirty |= CfgToggle(TR("Arm mechanism containers too"), &c.armContainers,
+                           "A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.");
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Ownership"));
-        dirty |= ImGui::Checkbox(TR("Take goods that belong to someone"), &c.lootOwned);
-        if (c.lootOwned) ImGui::TextColored(kWarn, TR("The game treats this as stealing and will put a bounty on you."));
-        else ImGui::TextDisabled(TR("Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once."));
+        ml::ui::Widgets::SectionCardBegin("loot_own", TR("Ownership"), nullptr, g_fontSub, g_scale);
+        dirty |= CfgToggle(TR("Take goods that belong to someone"), &c.lootOwned,
+                           "Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.");
+        if (c.lootOwned) ImGui::TextColored(kCrimsonHi, TR("The game treats this as stealing and will put a bounty on you."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("loot_pause", TR("Context Pauses"), nullptr, g_fontSub, g_scale);
+        dirty |= CfgToggle(TR("Pause at camp or house"), &c.pauseAtHome,
+                           "Suspends auto-loot while resting inside a camp, inn room or owned house so household props stay untouched.");
+        dirty |= CfgToggle(TR("Pause while mounted"), &c.pauseMounted,
+                           "Suspends auto-loot while riding a mount so world pickups do not interrupt galloping or combat.");
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("loot_smart_tier", TR("Collector & Tier Rules"), nullptr, g_fontSub, g_scale);
+        {
+            RadarOptions lopt = MapPins::GetOptions();
+            bool loptChg = false;
+            loptChg |= CfgToggle(TR("Collector Mode: auto-loot missing items"), &lopt.autoLootMissing,
+                                 "Collects unowned collectibles, gear, books and recipes automatically even if their category is off (quests, theft and Never rules remain protected).");
+            loptChg |= CfgToggle(TR("Skip loose Tier 1 gear"), &lopt.skipTier1Gear,
+                                 "Leaves unstackable Tier 1 weapons, armor and accessories on the ground (explicit Always rules and Collector Mode still pick up missing ones).");
+            const char* tierOpts[] = { TR("Off"), TR("Tier 2+ (Green)"), TR("Tier 3+ (Blue)"), TR("Tier 4+ (Purple)"), TR("Tier 5 (Gold)") };
+            int tIdx = 0;
+            if (lopt.alwaysLootMinTier == 2) tIdx = 1;
+            else if (lopt.alwaysLootMinTier == 3) tIdx = 2;
+            else if (lopt.alwaysLootMinTier == 4) tIdx = 3;
+            else if (lopt.alwaysLootMinTier >= 5) tIdx = 4;
+            ImGui::TextUnformatted(TR("Always loot Tier+"));
+            ImGui::SameLine(210.0f * g_scale);
+            ImGui::SetNextItemWidth(220.0f * g_scale);
+            if (ImGui::Combo("##loot_min_tier", &tIdx, tierOpts, 5))
+            {
+                static const int kTierMap[5] = { 0, 2, 3, 4, 5 };
+                lopt.alwaysLootMinTier = kTierMap[tIdx];
+                loptChg = true;
+            }
+            if (ImGui::BeginItemTooltip())
+            {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+                ImGui::TextUnformatted(TR("Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected)."));
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+            if (loptChg) MapPins::SetOptions(lopt);
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
         DrawPresets();
         if (dirty) Settings::MarkDirty();
+
+        ImGui::Spacing();
+        if (ImGui::CollapsingHeader(TR("Classes & Item Groups")))
+            TabClasses(c);
+        if (ImGui::CollapsingHeader(TR("Gather Multipliers")))
+            TabMultipliers(c);
     }
 
     // Named groups of classes, so a whole family can be switched with one click.
@@ -1211,46 +2143,38 @@ namespace ml::gui
                 ImGui::TableNextColumn();
                 const int st = GroupState(c, g);
                 bool v = st == 1;
-                if (st == 2) ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, true);
                 ImGui::PushID(g.name);
-                if (ImGui::Checkbox(TR(g.name), &v)) { SetGroup(c, g, st != 1); Settings::MarkDirty(); }
-                if (st == 2) ImGui::PopItemFlag();
-                if (ImGui::BeginItemTooltip())
-                {
-                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
-                    if (g.help[0]) ImGui::TextUnformatted(TR(g.help));
-                    ImGui::TextDisabled("%s", g.classes);
-                    ImGui::PopTextWrapPos();
-                    ImGui::EndTooltip();
-                }
+                std::string grpHelp = g.help[0] ? std::string(TR(g.help)) + "\n" + g.classes : std::string(g.classes);
+                if (CfgToggle(TR(g.name), &v, grpHelp.c_str())) { SetGroup(c, g, st != 1); Settings::MarkDirty(); }
                 ImGui::PopID();
             }
             // Cross-cutting switches that live on tags rather than classes.
             ImGui::TableNextColumn();
             bool quest = !c.skipQuestItems;
-            if (ImGui::Checkbox(TR("Quest items"), &quest)) { c.skipQuestItems = !quest; Settings::MarkDirty(); }
-            if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.")); ImGui::EndTooltip(); }
+            if (CfgToggle(TR("Quest items"), &quest,
+                          "Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands."))
+            { c.skipQuestItems = !quest; Settings::MarkDirty(); }
             ImGui::TableNextColumn();
             bool qgear = !c.skipQuestGear;
-            if (ImGui::Checkbox(TR("Quest equipment"), &qgear)) { c.skipQuestGear = !qgear; Settings::MarkDirty(); }
-            if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.")); ImGui::EndTooltip(); }
+            if (CfgToggle(TR("Quest equipment"), &qgear,
+                          "Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie."))
+            { c.skipQuestGear = !qgear; Settings::MarkDirty(); }
             ImGui::TableNextColumn();
             bool nosell = !c.skipNoSell;
-            if (ImGui::Checkbox(TR("Unsellable items"), &nosell)) { c.skipNoSell = !nosell; Settings::MarkDirty(); }
-            if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Items no shop will buy, in every class but currency.")); ImGui::EndTooltip(); }
+            if (CfgToggle(TR("Unsellable items"), &nosell,
+                          "Items no shop will buy, in every class but currency."))
+            { c.skipNoSell = !nosell; Settings::MarkDirty(); }
             ImGui::TableNextColumn();
             auto mf = c.tagRule.find("memory-fragment"); auto gm = c.tagRule.find("gimmick");
             const bool mfOn = mf != c.tagRule.end() && mf->second > 0, gmOn = gm != c.tagRule.end() && gm->second > 0;
             bool prot = mfOn && gmOn;
-            if (mfOn != gmOn) ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, true);
-            if (ImGui::Checkbox(TR("Memory chips and puzzle parts"), &prot))
+            if (CfgToggle(TR("Memory chips and puzzle parts"), &prot,
+                          "Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken."))
             {
                 if (prot) { c.tagRule["memory-fragment"] = 1; c.tagRule["gimmick"] = 1; }
                 else { c.tagRule.erase("memory-fragment"); c.tagRule.erase("gimmick"); }
                 Settings::MarkDirty();
             }
-            if (mfOn != gmOn) ImGui::PopItemFlag();
-            if (ImGui::BeginItemTooltip()) { ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f); ImGui::TextUnformatted(TR("Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.")); ImGui::PopTextWrapPos(); ImGui::EndTooltip(); }
             ImGui::EndTable();
         }
 
@@ -1276,7 +2200,7 @@ namespace ml::gui
         ImGui::TextDisabled(TR("%d classes"), static_cast<int>(ItemDb::Classes().size()));
 
         const std::string f = Lower(filter);
-        if (ImGui::BeginTable("classes", 5, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH))
+        if (ImGui::BeginTable("classes", 5, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 320.0f * g_scale)))
         {
             ImGui::TableSetupScrollFreeze(0, 1);
             ImGui::TableSetupColumn(TR("Loot"), ImGuiTableColumnFlags_WidthFixed, 60 * g_scale);
@@ -1293,7 +2217,7 @@ namespace ml::gui
                 auto it = c.classRule.find(kv.first);
                 bool loot = (it == c.classRule.end()) || it->second != 0;
                 ImGui::PushID(kv.first.c_str());
-                if (ImGui::Checkbox("##loot", &loot)) { c.classRule[kv.first] = loot ? 1 : 0; Settings::MarkDirty(); }
+                if (ml::ui::Widgets::Toggle("##loot", &loot, nullptr, g_scale, 44.0f * g_scale)) { c.classRule[kv.first] = loot ? 1 : 0; Settings::MarkDirty(); }
                 ImGui::PopID();
                 ImGui::TableSetColumnIndex(1);
                 if (kv.first == "dev") ImGui::TextDisabled(TR("%s (never looted)"), kv.first.c_str());
@@ -1341,6 +2265,97 @@ namespace ml::gui
         }
     }
 
+    static void TabMultipliers(Config& c)
+    {
+        ml::ui::Widgets::SectionCardBegin("mult_hdr", TR("Gather Multipliers"), nullptr, g_fontSub, g_scale);
+        if (!ml::loot::hooks::ClassMultipliersHooked())
+        {
+            ImGui::TextColored(kWarn, "%s", TR("Multipliers are saved immediately; restart the game once for new gather hooks to activate."));
+        }
+        else
+        {
+            ImGui::TextDisabled("%s", TR("Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies)."));
+        }
+        ImGui::Spacing();
+        const int presetVals[4] = { 1, 2, 3, 5 };
+        const char* presetLbls[4] = { "1x Reset", "2x Balanced", "3x Farm", "5x Turbo" };
+        static const char* kCoreGatherClasses[] = {
+            "ore", "jewel", "stone", "herb", "wood", "hide", "fabric", "bone",
+            "crafting-material", "alchemy-material", "grain", "vegetable", "fruit", "honey", "seed"
+        };
+        for (int pi = 0; pi < 4; ++pi)
+        {
+            if (pi > 0) ImGui::SameLine();
+            const ImVec4 pCol = (pi == 0) ? ImVec4(0.35f, 0.16f, 0.16f, 0.92f) : ImVec4(0.42f, 0.31f, 0.14f, 0.94f);
+            if (PrettyButton(TR(presetLbls[pi]), false, &pCol, 12.0f, 5.0f, 4.0f))
+            {
+                if (presetVals[pi] <= 1)
+                {
+                    c.classMult.clear();
+                }
+                else
+                {
+                    for (const char* kc : kCoreGatherClasses)
+                        c.classMult[kc] = presetVals[pi];
+                }
+                Settings::MarkDirty();
+            }
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        struct MultGroupSpec { const char* title; const char* classes[6]; };
+        auto classLabel = [](const char* cls) -> const char* {
+            if (strcmp(cls, "ore") == 0) return "Ore";
+            if (strcmp(cls, "jewel") == 0) return "Gems";
+            if (strcmp(cls, "stone") == 0) return "Stone";
+            if (strcmp(cls, "herb") == 0) return "Herbs";
+            if (strcmp(cls, "wood") == 0) return "Wood";
+            if (strcmp(cls, "hide") == 0) return "Hide";
+            if (strcmp(cls, "fabric") == 0) return "Fabric";
+            if (strcmp(cls, "bone") == 0) return "Bone";
+            if (strcmp(cls, "crafting-material") == 0) return "Crafting material";
+            if (strcmp(cls, "alchemy-material") == 0) return "Alchemy material";
+            if (strcmp(cls, "grain") == 0) return "Grain";
+            if (strcmp(cls, "vegetable") == 0) return "Vegetables";
+            if (strcmp(cls, "fruit") == 0) return "Fruit";
+            if (strcmp(cls, "honey") == 0) return "Honey";
+            if (strcmp(cls, "seed") == 0) return "Seeds";
+            if (strcmp(cls, "meat") == 0) return "Meat";
+            if (strcmp(cls, "seafood") == 0) return "Seafood";
+            if (strcmp(cls, "ingredient") == 0) return "Ingredients";
+            return cls;
+        };
+        static const MultGroupSpec kMultGroups[] = {
+            { "Mining & Gems",      { "ore", "jewel", "stone", nullptr, nullptr, nullptr } },
+            { "Herbs & Alchemy",    { "herb", "alchemy-material", "seed", "honey", nullptr, nullptr } },
+            { "Timber & Crafting",  { "wood", "crafting-material", "hide", "fabric", "bone", nullptr } },
+            { "Crops & Provisions", { "grain", "vegetable", "fruit", "meat", "seafood", "ingredient" } }
+        };
+
+        for (size_t gi = 0; gi < sizeof(kMultGroups) / sizeof(kMultGroups[0]); ++gi)
+        {
+            const auto& grp = kMultGroups[gi];
+            char cid[32];
+            snprintf(cid, sizeof cid, "mult_grp_%zu", gi);
+            ml::ui::Widgets::SectionCardBegin(cid, TR(grp.title), nullptr, g_fontSub, g_scale);
+            for (int ci = 0; ci < 6 && grp.classes[ci]; ++ci)
+            {
+                const char* cls = grp.classes[ci];
+                auto mi = c.classMult.find(cls);
+                int mult = (mi == c.classMult.end()) ? 1 : mi->second;
+                char uid[96];
+                snprintf(uid, sizeof uid, "%s##mg_%zu_%d", TR(classLabel(cls)), gi, ci);
+                if (ml::ui::Widgets::SliderIntUnit(uid, &mult, 1, 10, "x%d", TR("1x (off)"), g_scale))
+                {
+                    if (mult > 1) c.classMult[cls] = mult;
+                    else          c.classMult.erase(cls);
+                    Settings::MarkDirty();
+                }
+            }
+            ml::ui::Widgets::SectionCardEnd(g_scale);
+        }
+    }
+
     static void TabTags(Config& c)
     {
         static char filter[64] = "";
@@ -1352,7 +2367,7 @@ namespace ml::gui
         ImGui::TextDisabled(TR("always beats the class rule; never beats always"));
 
         const std::string f = Lower(filter);
-        if (ImGui::BeginTable("tags", 3, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH))
+        if (ImGui::BeginTable("tags", 3, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 280.0f * g_scale)))
         {
             ImGui::TableSetupScrollFreeze(0, 1);
             ImGui::TableSetupColumn(TR("Tag"), ImGuiTableColumnFlags_WidthStretch);
@@ -1392,7 +2407,8 @@ namespace ml::gui
         if (q.size() >= 3)
         {
             for (const Item& it : ItemDb::All())
-                if (Contains(it.name, q) || Contains(it.stringKey, q) || it.klass == q) { rows.push_back(&it); if (rows.size() >= 250) break; }
+                if (Contains(it.name, q) || Contains(Checklist::PtBrName(it.key), q) ||
+                    Contains(it.stringKey, q) || it.klass == q) { rows.push_back(&it); if (rows.size() >= 250) break; }
         }
         else
         {
@@ -1408,7 +2424,14 @@ namespace ml::gui
             else                  ImGui::TextDisabled(TR("%d matches%s"), static_cast<int>(rows.size()), cap);
         }
 
-        if (ImGui::BeginTable("items", 5, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH))
+        if (rows.empty())
+        {
+            ImGui::Spacing();
+            ImGui::TextDisabled("%s", q.size() < 3
+                ? TR("No item overrides yet. Search by Portuguese or English name to set one.")
+                : TR("No matching items. Try a Portuguese or English name, item key, or class."));
+        }
+        else if (ImGui::BeginTable("items", 5, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 300.0f * g_scale)))
         {
             ImGui::TableSetupScrollFreeze(0, 1);
             ImGui::TableSetupColumn(TR("Item"), ImGuiTableColumnFlags_WidthStretch);
@@ -1442,6 +2465,7842 @@ namespace ml::gui
         }
     }
 
+    static ImU32 PinColor(PinKind k, bool missingHighlight)
+    {
+        if (missingHighlight) return ImGui::ColorConvertFloat4ToU32(kGold);
+        switch (k)
+        {
+        case PinKind::Chest:       return IM_COL32(235, 130,  60, 255);
+        case PinKind::Resource:    return IM_COL32(125, 200, 120, 255);
+        case PinKind::Creature:    return IM_COL32(215,  90,  95, 255);
+        case PinKind::Collectible: return IM_COL32(230, 195,  90, 255);
+        case PinKind::Custom:
+        default:                   return IM_COL32(120, 190, 235, 255);
+        }
+    }
+
+    static ImU32 TierColor(int tier)
+    {
+        switch (tier)
+        {
+        case 1:  return IM_COL32(154, 150, 142, 255); // Tier 1: Warm Gray
+        case 2:  return IM_COL32( 94, 156, 118, 255); // Tier 2: Sage Green
+        case 3:  return IM_COL32( 94, 164, 226, 255); // Tier 3: Blue
+        case 4:  return IM_COL32(182, 130, 224, 255); // Tier 4: Purple
+        default: return tier > 4 ? IM_COL32(216, 185, 121, 255) : IM_COL32(154, 150, 142, 255);
+        }
+    }
+
+    static ImU32 TierCardBackground(int tier)
+    {
+        const ImVec4 c = ImGui::ColorConvertU32ToFloat4(TierColor(tier));
+        // Keep the tier recognizable while preserving enough contrast for text.
+        return IM_COL32(static_cast<int>(c.x * 68.0f), static_cast<int>(c.y * 68.0f),
+                        static_cast<int>(c.z * 68.0f), 248);
+    }
+
+    static ImU32 TierTintAlpha(int tier, int alpha)
+    {
+        const ImU32 c = TierColor(tier);
+        return (c & 0x00FFFFFFu) | (static_cast<ImU32>(std::clamp(alpha, 0, 255)) << 24);
+    }
+
+    static const char* TierNameKey(int tier)
+    {
+        switch (tier)
+        {
+        case 1:  return "Common";
+        case 2:  return "Uncommon";
+        case 3:  return "Rare";
+        case 4:  return "Epic";
+        default: return tier > 4 ? "Legendary" : "Common";
+        }
+    }
+
+    static bool IsLegendaryMount(const Checklist::MountEntry& mount)
+    {
+        const std::string& source = mount.howToObtain;
+        return mount.namePtBr == "Blackstar" ||
+               source.find("lendária") != std::string::npos || source.find("Lendária") != std::string::npos ||
+               source.find("lendário") != std::string::npos || source.find("Lendário") != std::string::npos;
+    }
+
+    static void DrawBackdropGlow(ImDrawList* dl, ImVec2 p0, ImVec2 p1)
+    {
+        // Keep the painted surface inside the same rounded silhouette as the child window.
+        dl->AddRectFilled(p0, p1, IM_COL32(14, 15, 17, 250), 6.0f * g_scale);
+
+        const float w = p1.x - p0.x, h = p1.y - p0.y;
+        // Keep the motif in the lower-right margin, where it stays behind less
+        // text, and let the child window clip most of the rings out of view.
+        const float rMax = std::min(w, h) * 0.32f;
+        const ImVec2 orn(p1.x - rMax * 0.12f, p1.y + rMax * 0.58f);
+        dl->AddCircle(orn, rMax, IM_COL32(178, 155, 115, 9), 52, 1.1f);      // #B29B73
+        dl->AddCircle(orn, rMax * 0.58f, IM_COL32(118, 16, 20, 6), 36, 1.0f); // #761014
+    }
+
+    static void DrawBrushStroke(ImDrawList* dl, ImVec2 pos, float w, float h)
+    {
+        const ImU32 c1 = IM_COL32(118, 16, 20, 215);  // #761014
+        const ImU32 c2 = IM_COL32(71, 35, 40, 125);   // #472328
+        const ImU32 c0 = IM_COL32(21, 20, 25, 0);
+        const float midX = pos.x + w * 0.45f;
+        dl->AddRectFilledMultiColor(pos, ImVec2(midX, pos.y + h), c1, c2, c2, c1);
+        dl->AddRectFilledMultiColor(ImVec2(midX, pos.y), ImVec2(pos.x + w, pos.y + h), c2, c0, c0, c2);
+    }
+
+    static void DrawArcRing(ImDrawList* dl, ImVec2 c, float r, float frac, ImU32 bgCol, ImU32 fgCol, float thick)
+    {
+        dl->AddCircle(c, r, bgCol, 40, thick);
+        if (frac <= 0.001f) return;
+        constexpr float kPi = 3.14159265f;
+        const float a0 = -kPi * 0.5f;
+        const float a1 = a0 + std::clamp(frac, 0.0f, 1.0f) * kPi * 2.0f;
+        dl->PathClear();
+        dl->PathArcTo(c, r, a0, a1, 36);
+        dl->PathStroke(fgCol, ImDrawFlags_None, thick);
+    }
+
+    static void DrawCheckBadge(ImDrawList* dl, ImVec2 center, float r, bool owned, bool pinned)
+    {
+        dl->AddCircleFilled(ImVec2(center.x + 1, center.y + 1.5f), r + 1.2f, IM_COL32(0, 0, 0, 140), 20);
+        if (owned)
+        {
+            dl->AddCircleFilled(center, r, IM_COL32(46, 165, 78, 255));
+            dl->AddCircle(center, r, IM_COL32(230, 210, 145, 245), 20, 1.5f);
+            dl->AddLine(ImVec2(center.x - r * 0.44f, center.y + r * 0.04f),
+                        ImVec2(center.x - r * 0.10f, center.y + r * 0.36f), IM_COL32(255, 255, 255, 255), 2.1f);
+            dl->AddLine(ImVec2(center.x - r * 0.10f, center.y + r * 0.36f),
+                        ImVec2(center.x + r * 0.46f, center.y - r * 0.32f), IM_COL32(255, 255, 255, 255), 2.1f);
+        }
+        else if (pinned)
+        {
+            dl->AddCircleFilled(center, r, IM_COL32(185, 38, 42, 255));
+            dl->AddCircle(center, r, IM_COL32(245, 208, 140, 240), 20, 1.4f);
+            dl->AddCircleFilled(ImVec2(center.x, center.y - r * 0.12f), r * 0.30f, IM_COL32(255, 242, 226, 255));
+            dl->AddTriangleFilled(ImVec2(center.x - r * 0.25f, center.y), ImVec2(center.x + r * 0.25f, center.y),
+                                  ImVec2(center.x, center.y + r * 0.48f), IM_COL32(255, 242, 226, 255));
+        }
+        else
+        {
+            dl->AddCircleFilled(center, r, IM_COL32(22, 19, 16, 225));
+            dl->AddCircle(center, r * 0.86f, ImGui::ColorConvertFloat4ToU32(kGoldDim), 20, 1.5f);
+        }
+    }
+
+    static void DrawTeardropPin(ImDrawList* dl, ImVec2 tip, float r, ImU32 col, bool active)
+    {
+        const ImVec2 head(tip.x, tip.y - r * 1.65f);
+        if (active)
+        {
+            dl->AddCircle(tip, r * 1.4f, IM_COL32(230, 190, 90, 110), 24, 1.2f);
+            dl->AddCircle(tip, r * 2.1f, IM_COL32(230, 190, 90, 55), 24, 1.0f);
+        }
+        dl->AddTriangleFilled(ImVec2(head.x - r * 0.86f, head.y + r * 0.35f),
+                              ImVec2(head.x + r * 0.86f, head.y + r * 0.35f), tip, col);
+        dl->AddCircleFilled(head, r, col, 24);
+        dl->AddCircle(head, r, IM_COL32(248, 240, 226, 230), 24, active ? 1.8f : 1.2f);
+        dl->AddCircleFilled(head, r * 0.62f, IM_COL32(28, 22, 19, 235), 20);
+        dl->AddCircleFilled(head, r * 0.28f, active ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(245, 230, 200, 240), 14);
+    }
+
+    static void DrawMiniPin(ImDrawList* dl, ImVec2 c, float s, ImU32 col)
+    {
+        const ImVec2 h(c.x, c.y - s * 0.34f);
+        dl->AddCircle(h, s * 0.22f, col, 14, 1.4f);
+        dl->AddLine(ImVec2(c.x, c.y - s * 0.10f), ImVec2(c.x, c.y + s * 0.28f), col, 1.4f);
+        dl->AddQuad(ImVec2(c.x - s * 0.36f, c.y + s * 0.10f), ImVec2(c.x + s * 0.36f, c.y + s * 0.10f),
+                    ImVec2(c.x + s * 0.52f, c.y + s * 0.44f), ImVec2(c.x - s * 0.52f, c.y + s * 0.44f), col, 1.3f);
+    }
+
+    static void DrawMiniTarget(ImDrawList* dl, ImVec2 c, float s, ImU32 col)
+    {
+        dl->AddCircle(c, s * 0.48f, col, 18, 1.5f);
+        dl->AddCircleFilled(c, s * 0.20f, col, 14);
+    }
+
+    static void DrawMiniChest(ImDrawList* dl, ImVec2 c, float s, ImU32 col)
+    {
+        const ImVec2 b0(c.x - s * 0.48f, c.y - s * 0.34f), b1(c.x + s * 0.48f, c.y + s * 0.36f);
+        dl->AddRectFilled(b0, b1, col, 2.5f);
+        dl->AddLine(ImVec2(b0.x, c.y - s * 0.04f), ImVec2(b1.x, c.y - s * 0.04f), IM_COL32(24, 20, 17, 235), 1.6f);
+        dl->AddRectFilled(ImVec2(c.x - s * 0.11f, c.y - s * 0.14f), ImVec2(c.x + s * 0.11f, c.y + s * 0.08f), IM_COL32(24, 20, 17, 235), 1.0f);
+    }
+
+    static void DrawDottedLine(ImDrawList* dl, ImVec2 a, ImVec2 b, ImU32 col, float step = 9.0f)
+    {
+        const float dx = b.x - a.x, dy = b.y - a.y;
+        const float len = std::sqrt(dx * dx + dy * dy);
+        if (len < 2.0f) return;
+        const int n = static_cast<int>(len / step);
+        for (int i = 0; i <= n; ++i)
+        {
+            const float t = static_cast<float>(i) / std::max(1, n);
+            dl->AddCircleFilled(ImVec2(a.x + dx * t, a.y + dy * t), 1.8f, col);
+        }
+    }
+
+    static void DrawCategoryEmblem(ImDrawList* dl, ImVec2 c, float r, ChecklistCat cat, ImU32 col, const Item* it = nullptr)
+    {
+        const ImU32 hi = IM_COL32(250, 232, 185, 220);
+        // Sub-specialization inside Gear if item provided
+        if (cat == ChecklistCat::Gear && it)
+        {
+            if (it->HasTag("shield"))
+            {
+                dl->AddQuadFilled(ImVec2(c.x - r * 0.52f, c.y - r * 0.55f), ImVec2(c.x + r * 0.52f, c.y - r * 0.55f),
+                                  ImVec2(c.x + r * 0.40f, c.y + r * 0.20f), ImVec2(c.x - r * 0.40f, c.y + r * 0.20f), col);
+                dl->AddTriangleFilled(ImVec2(c.x - r * 0.40f, c.y + r * 0.19f), ImVec2(c.x + r * 0.40f, c.y + r * 0.19f),
+                                      ImVec2(c.x, c.y + r * 0.65f), col);
+                dl->AddLine(ImVec2(c.x, c.y - r * 0.48f), ImVec2(c.x, c.y + r * 0.52f), hi, 1.5f);
+                return;
+            }
+            if (it->HasTag("armor") || it->HasTag("body-armor") || it->HasTag("helm") || it->HasTag("boots") || it->HasTag("gloves"))
+            {
+                dl->AddQuadFilled(ImVec2(c.x - r * 0.48f, c.y - r * 0.46f), ImVec2(c.x + r * 0.48f, c.y - r * 0.46f),
+                                  ImVec2(c.x + r * 0.34f, c.y + r * 0.50f), ImVec2(c.x - r * 0.34f, c.y + r * 0.50f), col);
+                dl->AddCircleFilled(ImVec2(c.x, c.y - r * 0.46f), r * 0.20f, IM_COL32(18, 15, 13, 255));
+                dl->AddLine(ImVec2(c.x - r * 0.32f, c.y - r * 0.08f), ImVec2(c.x + r * 0.32f, c.y - r * 0.08f), hi, 1.5f);
+                return;
+            }
+            if (it->HasTag("ring") || it->HasTag("necklace") || it->HasTag("earring"))
+            {
+                dl->AddCircle(ImVec2(c.x, c.y + r * 0.10f), r * 0.42f, col, 22, 2.8f);
+                dl->AddQuadFilled(ImVec2(c.x, c.y - r * 0.62f), ImVec2(c.x + r * 0.22f, c.y - r * 0.34f),
+                                  ImVec2(c.x, c.y - r * 0.08f), ImVec2(c.x - r * 0.22f, c.y - r * 0.34f), hi);
+                return;
+            }
+        }
+
+        switch (cat)
+        {
+        case ChecklistCat::Gear:
+            dl->AddCircle(c, r * 0.52f, col, 20, 1.5f);
+            dl->AddLine(ImVec2(c.x - r * 0.55f, c.y + r * 0.55f), ImVec2(c.x + r * 0.58f, c.y - r * 0.58f), hi, 2.6f);
+            dl->AddLine(ImVec2(c.x - r * 0.50f, c.y + r * 0.08f), ImVec2(c.x - r * 0.08f, c.y + r * 0.50f), col, 2.4f);
+            dl->AddCircleFilled(ImVec2(c.x - r * 0.58f, c.y + r * 0.58f), r * 0.11f, hi);
+            break;
+        case ChecklistCat::Lore:
+            dl->AddRectFilled(ImVec2(c.x - r * 0.44f, c.y - r * 0.56f), ImVec2(c.x + r * 0.44f, c.y + r * 0.56f), IM_COL32(34, 28, 22, 240), 2.0f);
+            dl->AddRect(ImVec2(c.x - r * 0.44f, c.y - r * 0.56f), ImVec2(c.x + r * 0.44f, c.y + r * 0.56f), col, 2.0f, 0, 1.8f);
+            dl->AddLine(ImVec2(c.x - r * 0.24f, c.y - r * 0.28f), ImVec2(c.x + r * 0.24f, c.y - r * 0.28f), hi, 1.4f);
+            dl->AddLine(ImVec2(c.x - r * 0.24f, c.y - r * 0.04f), ImVec2(c.x + r * 0.24f, c.y - r * 0.04f), col, 1.4f);
+            dl->AddCircleFilled(ImVec2(c.x + r * 0.16f, c.y + r * 0.28f), r * 0.16f, IM_COL32(180, 40, 44, 240));
+            break;
+        case ChecklistCat::MountsPets:
+            dl->PathClear();
+            dl->PathArcTo(c, r * 0.48f, -0.55f, 3.69f, 20);
+            dl->PathStroke(col, ImDrawFlags_None, 3.0f);
+            dl->AddCircleFilled(ImVec2(c.x - r * 0.36f, c.y + r * 0.34f), r * 0.11f, hi);
+            dl->AddCircleFilled(ImVec2(c.x + r * 0.36f, c.y + r * 0.34f), r * 0.11f, hi);
+            dl->AddCircleFilled(ImVec2(c.x, c.y - r * 0.48f), r * 0.11f, hi);
+            break;
+        case ChecklistCat::Housing:
+            dl->AddTriangleFilled(ImVec2(c.x, c.y - r * 0.58f), ImVec2(c.x + r * 0.60f, c.y - r * 0.02f),
+                                  ImVec2(c.x - r * 0.60f, c.y - r * 0.02f), col);
+            dl->AddRect(ImVec2(c.x - r * 0.42f, c.y - r * 0.02f), ImVec2(c.x + r * 0.42f, c.y + r * 0.54f), hi, 0.0f, 0, 1.8f);
+            dl->AddRectFilled(ImVec2(c.x - r * 0.14f, c.y + r * 0.18f), ImVec2(c.x + r * 0.14f, c.y + r * 0.54f), col);
+            break;
+        case ChecklistCat::Cooking:
+            dl->AddCircleFilled(ImVec2(c.x, c.y + r * 0.18f), r * 0.44f, col, 20);
+            dl->AddCircle(ImVec2(c.x, c.y + r * 0.18f), r * 0.44f, hi, 20, 1.4f);
+            dl->AddRectFilled(ImVec2(c.x - r * 0.14f, c.y - r * 0.54f), ImVec2(c.x + r * 0.14f, c.y - r * 0.22f), hi);
+            dl->AddRectFilled(ImVec2(c.x - r * 0.24f, c.y - r * 0.58f), ImVec2(c.x + r * 0.24f, c.y - r * 0.46f), col);
+            break;
+        case ChecklistCat::Abyss:
+            dl->AddQuadFilled(ImVec2(c.x, c.y - r * 0.68f), ImVec2(c.x + r * 0.18f, c.y),
+                              ImVec2(c.x, c.y + r * 0.68f), ImVec2(c.x - r * 0.18f, c.y), col);
+            dl->AddQuadFilled(ImVec2(c.x - r * 0.68f, c.y), ImVec2(c.x, c.y - r * 0.18f),
+                              ImVec2(c.x + r * 0.68f, c.y), ImVec2(c.x, c.y + r * 0.18f), hi);
+            dl->AddCircle(c, r * 0.36f, col, 20, 1.4f);
+            break;
+        case ChecklistCat::Ships:
+            dl->AddTriangleFilled(ImVec2(c.x - r * 0.06f, c.y - r * 0.62f), ImVec2(c.x + r * 0.48f, c.y + r * 0.16f),
+                                  ImVec2(c.x - r * 0.34f, c.y + r * 0.16f), col);
+            dl->AddQuadFilled(ImVec2(c.x - r * 0.56f, c.y + r * 0.24f), ImVec2(c.x + r * 0.56f, c.y + r * 0.24f),
+                              ImVec2(c.x + r * 0.36f, c.y + r * 0.54f), ImVec2(c.x - r * 0.36f, c.y + r * 0.54f), hi);
+            break;
+        case ChecklistCat::Keys:
+            dl->AddCircle(ImVec2(c.x - r * 0.28f, c.y - r * 0.22f), r * 0.26f, hi, 18, 2.2f);
+            dl->AddLine(ImVec2(c.x - r * 0.10f, c.y - r * 0.04f), ImVec2(c.x + r * 0.54f, c.y + r * 0.54f), col, 2.6f);
+            dl->AddLine(ImVec2(c.x + r * 0.32f, c.y + r * 0.32f), ImVec2(c.x + r * 0.14f, c.y + r * 0.50f), hi, 2.2f);
+            dl->AddLine(ImVec2(c.x + r * 0.48f, c.y + r * 0.48f), ImVec2(c.x + r * 0.30f, c.y + r * 0.64f), hi, 2.2f);
+            break;
+        case ChecklistCat::AbyssGear:
+            dl->AddCircleFilled(c, r * 0.48f, IM_COL32(30, 38, 65, 220), 24);
+            dl->AddCircleFilled(c, r * 0.28f, col, 20);
+            dl->AddCircle(c, r * 0.52f, hi, 24, 1.8f);
+            dl->AddCircle(c, r * 0.36f, IM_COL32(110, 195, 255, 210), 20, 1.3f);
+            break;
+        case ChecklistCat::Materials:
+        default:
+            dl->AddCircleFilled(c, r * 0.52f, IM_COL32(46, 38, 24, 210), 24);
+            dl->AddCircle(c, r * 0.52f, col, 24, 1.8f);
+            dl->AddCircle(c, r * 0.26f, hi, 18, 1.4f);
+            dl->AddCircleFilled(c, r * 0.10f, hi);
+            break;
+        }
+    }
+
+    static const char* CardinalDir(float dx, float dz)
+    {
+        const float deg = std::atan2(dx, dz) * 57.2957795f;
+        const float a = deg < 0.0f ? deg + 360.0f : deg;
+        static const char* kDirs[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+        return kDirs[static_cast<int>((a + 22.5f) / 45.0f) & 7];
+    }
+
+    // Unified CrimsonQoL UI state
+    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView };
+    static CcNavMode   s_ccNav = CcNavMode::Overview;
+    static int         s_ccCat = 0;        // 0..9
+    static int         s_ccSub = -1;       // -1 = all in category, -2 = Gear Sets view
+    static int         s_ccPetFilter = 0;  // 0 = All, 1 = Dogs, 2 = Cats, 3 = Birds, 4 = Others
+    static std::string s_ccSelSetKey;      // non-empty when inspecting a complete Armor Set
+    struct CcSetBackState
+    {
+        bool valid = false;
+        CcNavMode nav = CcNavMode::Overview;
+        int cat = 0, sub = -1, onlyMissing = 0, onlyNearby = 0, sortMode = 0, originFilter = 0, tierFilter = 0;
+        uint32_t itemKey = 0;
+        float centerScrollY = 0.0f;
+        char query[96] = {};
+        std::string setKey;
+    };
+    static CcSetBackState s_ccSetBack;
+    static bool        s_ccScrollToSet = false;
+    static int         s_originFilter = 0;
+    static float       s_ccOverviewScrollY = 0.0f;
+    static float       s_ccItemsScrollY = 0.0f;
+    static float       s_ccRestoreScrollY = 0.0f;
+    static bool        s_ccRestoreCenterScroll = false;
+    static uint32_t     s_ccSetFocusItemKey = 0;
+    static int         s_ccCfgTab = 0;     // 0=General..11=Notices
+    static uint32_t    s_ccSelKey = 0;     // Item key OR synthetic Mount (0x81...) / Pet (0x82...) key
+    static std::string s_bestJumpEnemy;    // one-shot enemy focus requested from an item source
+    static bool        s_ccDetailScroll = false;
+    static bool        s_ccInitStyle = false;
+    static bool        s_popinExpanded = true;
+    static int         s_tierFilter = 0;   // 0=All, -1=T3+, 5=T5, 4=T4, 3=T3, 2=T2, 1=T1
+    static bool        s_expandSubRecipes = false;
+
+    struct WishlistGoal
+    {
+        uint32_t key = 0;
+        int      qty = 1;
+    };
+    static std::vector<WishlistGoal> s_wishlistGoals;
+    static bool                      s_wishlistLoaded = false;
+    static bool                      s_goalsHudVisible = true;
+    static uint64_t                  s_wishlistVersion = 1;
+
+    static std::wstring GoalsPath()
+    {
+        const std::wstring& d = Paths::DataDir();
+        return d.empty() ? Paths::File(L"MasterLooter.goals.tsv") : (d + L"MasterLooter.goals.tsv");
+    }
+
+    static bool SaveWishlist()
+    {
+        ++s_wishlistVersion;
+        const std::wstring path = GoalsPath();
+        if (path.empty()) return false;
+        FILE* fp = nullptr;
+        if (_wfopen_s(&fp, path.c_str(), L"wb") != 0 || !fp) return false;
+        fprintf(fp, "#hud=%d\n", s_goalsHudVisible ? 1 : 0);
+        for (const WishlistGoal& g : s_wishlistGoals)
+        {
+            if (g.key) fprintf(fp, "%u\t%d\n", g.key, std::clamp(g.qty, 1, 999));
+        }
+        fclose(fp);
+        return true;
+    }
+
+    static void EnsureWishlistLoaded()
+    {
+        if (s_wishlistLoaded) return;
+        s_wishlistLoaded = true;
+        ++s_wishlistVersion;
+        const std::wstring path = GoalsPath();
+        if (path.empty()) return;
+        FILE* fp = nullptr;
+        if (_wfopen_s(&fp, path.c_str(), L"rb") != 0 || !fp) return;
+        char line[128];
+        while (fgets(line, sizeof line, fp))
+        {
+            if (strncmp(line, "#hud=", 5) == 0)
+            {
+                s_goalsHudVisible = (std::atoi(line + 5) != 0);
+                continue;
+            }
+            if (line[0] == '#' || line[0] == '\r' || line[0] == '\n') continue;
+            uint32_t k = 0;
+            int q = 1;
+            const int parsed = sscanf_s(line, "%u\t%d", &k, &q);
+            if (parsed >= 1 && k)
+            {
+                q = (parsed >= 2) ? std::clamp(q, 1, 999) : 1;
+                bool dup = false;
+                for (auto& g : s_wishlistGoals)
+                {
+                    if (g.key == k) { g.qty = q; dup = true; break; }
+                }
+                if (!dup) s_wishlistGoals.push_back({ k, q });
+            }
+        }
+        fclose(fp);
+    }
+
+    static bool IsWishlisted(uint32_t key)
+    {
+        EnsureWishlistLoaded();
+        if (!key) return false;
+        for (const WishlistGoal& g : s_wishlistGoals)
+            if (g.key == key) return true;
+        return false;
+    }
+
+    static void ToggleWishlist(uint32_t key)
+    {
+        EnsureWishlistLoaded();
+        if (!key) return;
+        for (auto it = s_wishlistGoals.begin(); it != s_wishlistGoals.end(); ++it)
+        {
+            if (it->key == key) { s_wishlistGoals.erase(it); SaveWishlist(); return; }
+        }
+        s_wishlistGoals.push_back({ key, 1 });
+        SaveWishlist();
+    }
+
+    static bool AddWishlistGoal(uint32_t key, int qty = 1)
+    {
+        EnsureWishlistLoaded();
+        if (!key) return false;
+        for (const WishlistGoal& g : s_wishlistGoals)
+            if (g.key == key) return false;
+        s_wishlistGoals.push_back({ key, std::clamp(qty, 1, 999) });
+        SaveWishlist();
+        return true;
+    }
+
+    static void SetWishlistQty(uint32_t key, int qty)
+    {
+        EnsureWishlistLoaded();
+        for (WishlistGoal& g : s_wishlistGoals)
+        {
+            if (g.key == key)
+            {
+                g.qty = std::clamp(qty, 1, 999);
+                SaveWishlist();
+                return;
+            }
+        }
+    }
+
+    static void ClearWishlist()
+    {
+        EnsureWishlistLoaded();
+        s_wishlistGoals.clear();
+        SaveWishlist();
+    }
+
+    static uint32_t s_compareKey = 0;
+
+    struct RouteStop
+    {
+        uint32_t    key = 0;
+        float       x = 0.0f, y = 0.0f, z = 0.0f;
+        std::string name;
+    };
+    static std::vector<RouteStop> s_routeStops;
+    static size_t                 s_routeIdx    = 0;
+    static bool                   s_routeActive = false;
+    static std::string            s_routeTitle;
+
+    static void SyncGoalNeedsToChecklist(const std::vector<Checklist::GoalNeedEntry>& needs)
+    {
+        Checklist::SetGoalNeeds(needs);
+    }
+
+    static void StopChainRoute()
+    {
+        s_routeActive = false;
+        s_routeStops.clear();
+        s_routeIdx = 0;
+        s_routeTitle.clear();
+    }
+
+    static void NavigateToRouteStop(size_t idx)
+    {
+        if (idx >= s_routeStops.size())
+        {
+            s_routeActive = false;
+            State::Get().Notify(TR("Collection route completed!"), 2800);
+            return;
+        }
+        s_routeIdx = idx;
+        const RouteStop& rs = s_routeStops[idx];
+        const Item* it = ItemDb::Find(rs.key);
+        const char* klassNote = it ? it->klass.c_str() : "";
+        const uint32_t pid = MapPins::AddPin(rs.x, rs.y, rs.z, PinKind::Collectible, rs.key, rs.name.c_str(), klassNote, 4.0f);
+        if (pid) MapPins::FollowPin(pid);
+        if (rs.key) Checklist::SetTrackedKey(rs.key);
+        events::SetWorldMapPin(rs.x, rs.y, rs.z, 0);
+        char msg[160];
+        snprintf(msg, sizeof msg, TR("Route stop %zu/%zu: %s"), idx + 1, s_routeStops.size(), rs.name.c_str());
+        State::Get().Notify(msg, 2600);
+    }
+
+    static void StartChainRoute(const char* title, std::vector<RouteStop> candidates, float startX, float startZ, bool hasPos)
+    {
+        StopChainRoute();
+        if (candidates.empty())
+        {
+            State::Get().Notify(TR("No uncollected stops with coordinates found for route."), 2600);
+            return;
+        }
+        // Greedy Nearest-Neighbor ordering once on click (never per frame)
+        s_routeStops.reserve(std::min<size_t>(candidates.size(), 96));
+        float cx = hasPos ? startX : candidates[0].x;
+        float cz = hasPos ? startZ : candidates[0].z;
+        std::vector<uint8_t> used(candidates.size(), 0);
+        const size_t limit = std::min<size_t>(candidates.size(), 96);
+        for (size_t step = 0; step < limit; ++step)
+        {
+            size_t bestI = SIZE_MAX;
+            float bestD2 = FLT_MAX;
+            for (size_t i = 0; i < candidates.size(); ++i)
+            {
+                if (used[i]) continue;
+                const float dx = candidates[i].x - cx;
+                const float dz = candidates[i].z - cz;
+                const float d2 = dx * dx + dz * dz;
+                if (d2 < bestD2) { bestD2 = d2; bestI = i; }
+            }
+            if (bestI == SIZE_MAX) break;
+            used[bestI] = 1;
+            cx = candidates[bestI].x;
+            cz = candidates[bestI].z;
+            s_routeStops.push_back(std::move(candidates[bestI]));
+        }
+        s_routeTitle = title ? title : "";
+        s_routeActive = !s_routeStops.empty();
+        if (s_routeActive) NavigateToRouteStop(0);
+    }
+
+    static void UpdateActiveRoute()
+    {
+        if (!s_routeActive || s_routeIdx >= s_routeStops.size()) return;
+        static ULONGLONG s_lastChk = 0;
+        const ULONGLONG now = GetTickCount64();
+        if ((now - s_lastChk) < 400) return;
+        s_lastChk = now;
+
+        const RouteStop& cur = s_routeStops[s_routeIdx];
+        bool advance = (cur.key && Checklist::IsOwned(cur.key));
+        if (!advance)
+        {
+            const loot::Status ls = loot::GetStatus();
+            if (ls.hasPos)
+            {
+                const float dx = cur.x - ls.playerX;
+                const float dz = cur.z - ls.playerZ;
+                if (dx * dx + dz * dz <= 144.0f) // <= 12 m arrival
+                    advance = true;
+            }
+        }
+        if (advance)
+            NavigateToRouteStop(s_routeIdx + 1);
+    }
+
+    struct SavedCircuit
+    {
+        std::string            name;
+        std::vector<RouteStop> stops;
+    };
+    static std::vector<SavedCircuit> s_savedCircuits;
+    static bool                      s_circuitsLoaded = false;
+
+    static std::wstring RoutesPath()
+    {
+        const std::wstring& d = Paths::DataDir();
+        return d.empty() ? Paths::File(L"MasterLooter.routes.tsv") : (d + L"MasterLooter.routes.tsv");
+    }
+
+    static bool SaveCircuitsFile()
+    {
+        const std::wstring path = RoutesPath();
+        if (path.empty()) return false;
+        FILE* fp = nullptr;
+        if (_wfopen_s(&fp, path.c_str(), L"wb") != 0 || !fp) return false;
+        for (const SavedCircuit& sc : s_savedCircuits)
+        {
+            if (sc.name.empty() || sc.stops.empty()) continue;
+            fprintf(fp, "ROUTE\t%s\n", sc.name.c_str());
+            for (const RouteStop& st : sc.stops)
+            {
+                std::string cleanName = st.name;
+                for (char& ch : cleanName) if (ch == '\t' || ch == '\r' || ch == '\n') ch = ' ';
+                fprintf(fp, "STOP\t%u\t%.2f\t%.2f\t%.2f\t%s\n", st.key, st.x, st.y, st.z, cleanName.c_str());
+            }
+        }
+        fclose(fp);
+        return true;
+    }
+
+    static void EnsureSavedCircuitsLoaded()
+    {
+        if (s_circuitsLoaded) return;
+        s_circuitsLoaded = true;
+        s_savedCircuits.clear();
+        const std::wstring path = RoutesPath();
+        if (path.empty()) return;
+        FILE* fp = nullptr;
+        if (_wfopen_s(&fp, path.c_str(), L"rb") != 0 || !fp) return;
+        char line[512];
+        while (fgets(line, sizeof line, fp))
+        {
+            size_t len = strlen(line);
+            while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n')) line[--len] = 0;
+            if (!len || line[0] == '#') continue;
+            if (strncmp(line, "ROUTE\t", 6) == 0 && line[6])
+            {
+                s_savedCircuits.push_back({ line + 6, {} });
+            }
+            else if (strncmp(line, "STOP\t", 5) == 0 && !s_savedCircuits.empty())
+            {
+                uint32_t k = 0;
+                float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+                char nm[256] = "";
+                if (sscanf_s(line + 5, "%u\t%f\t%f\t%f\t%255[^\t\n]", &k, &sx, &sy, &sz, nm, static_cast<unsigned>(sizeof nm)) >= 4)
+                {
+                    s_savedCircuits.back().stops.push_back({ k, sx, sy, sz, nm[0] ? nm : "Stop" });
+                }
+            }
+        }
+        fclose(fp);
+    }
+
+    static bool SaveCollectionNow()
+    {
+        const bool checklistSaved = Checklist::Save(true);
+        const bool pinsSaved = MapPins::Save(true);
+        EnsureWishlistLoaded();
+        const bool goalsSaved = SaveWishlist();
+        EnsureSavedCircuitsLoaded();
+        const bool routesSaved = SaveCircuitsFile();
+        return checklistSaved && pinsSaved && goalsSaved && routesSaved;
+    }
+
+    static void ReloadCollectionState()
+    {
+        Checklist::Load(false);
+        Checklist::Save(true);
+        MapPins::Load();
+        s_wishlistGoals.clear();
+        s_wishlistLoaded = false;
+        s_goalsHudVisible = true;
+        EnsureWishlistLoaded();
+        s_savedCircuits.clear();
+        s_circuitsLoaded = false;
+        EnsureSavedCircuitsLoaded();
+        s_routeActive = false;
+        s_routeStops.clear();
+        s_routeIdx = 0;
+        s_routeTitle.clear();
+        s_ccSelKey = 0;
+        s_ccSelSetKey.clear();
+    }
+
+    static void SaveOrReplaceCircuit(const char* name, const std::vector<RouteStop>& stops)
+    {
+        if (!name || !name[0] || stops.empty()) return;
+        EnsureSavedCircuitsLoaded();
+        std::string nm(name);
+        for (char& ch : nm) if (ch == '\t' || ch == '\r' || ch == '\n') ch = ' ';
+        for (SavedCircuit& sc : s_savedCircuits)
+        {
+            if (_stricmp(sc.name.c_str(), nm.c_str()) == 0)
+            {
+                sc.stops = stops;
+                SaveCircuitsFile();
+                return;
+            }
+        }
+        s_savedCircuits.push_back({ nm, stops });
+        SaveCircuitsFile();
+    }
+
+    static bool IsSynthMountKey(uint32_t key) { return (key & 0xFF000000u) == 0x81000000u; }
+    static bool IsSynthPetKey(uint32_t key)   { return (key & 0xFF000000u) == 0x82000000u; }
+
+    // Equipment classification helper defined earlier alongside WantsDraw()
+
+    static void OpenItemDetails(uint32_t key)
+    {
+        if (!key) return;
+        if (!SessionReadyForMenu())
+        {
+            NotifyMenuWaitForPortal();
+            return;
+        }
+        s_ccSelKey = key;
+        s_ccSelSetKey.clear();
+        s_ccDetailScroll = true;
+        if (IsSynthMountKey(key))
+        {
+            s_ccNav = CcNavMode::Category;
+            s_ccCat = static_cast<int>(ChecklistCat::MountsPets);
+            s_ccSub = 0;
+        }
+        else if (IsSynthPetKey(key))
+        {
+            s_ccNav = CcNavMode::Category;
+            s_ccCat = static_cast<int>(ChecklistCat::MountsPets);
+            s_ccSub = 1;
+        }
+        else if (const Item* it = ItemDb::Find(key))
+        {
+            s_ccNav = CcNavMode::Category;
+            s_ccCat = static_cast<int>(Checklist::CategoryOf(*it));
+            s_ccSub = Checklist::SubCategoryOf(*it);
+        }
+        State& st = State::Get();
+        st.menuOpen = true;
+        st.menuWatch = false;
+    }
+
+    static const Item* FindFirstSubItem(ChecklistCat cat, int sub)
+    {
+        for (const Item& it : ItemDb::All())
+        {
+            if (Checklist::CategoryOf(it) != cat) continue;
+            if (sub < 0 || Checklist::SubCategoryOf(it) == sub) return &it;
+        }
+        return nullptr;
+    }
+
+    static void DrawOrnamentDiamond(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
+    {
+        dl->AddQuad(ImVec2(c.x, c.y - r), ImVec2(c.x + r, c.y), ImVec2(c.x, c.y + r), ImVec2(c.x - r, c.y), col, 1.5f);
+        dl->AddQuad(ImVec2(c.x, c.y - r * 0.62f), ImVec2(c.x + r * 0.62f, c.y), ImVec2(c.x, c.y + r * 0.62f), ImVec2(c.x - r * 0.62f, c.y), col, 1.2f);
+        dl->AddRect(ImVec2(c.x - r * 0.48f, c.y - r * 0.48f), ImVec2(c.x + r * 0.48f, c.y + r * 0.48f), col, 0.0f, 0, 1.1f);
+        dl->AddCircleFilled(c, r * 0.14f, col);
+    }
+
+    static void TabMap();
+    static void TabMapSettings();
+    static void TabNearby();
+    static void TabNotices(Config&);
+    static void TabAppearance();
+    static void TabStatus();
+    static void TabStacks(Config&);
+    static void TabStorage(Config&);
+
+    static void TabAdvanced(Config& c)
+    {
+        if (ImGui::CollapsingHeader(TR("Tags"), ImGuiTreeNodeFlags_DefaultOpen))
+            TabTags(c);
+        if (ImGui::CollapsingHeader(TR("Items")))
+            TabItems(c);
+        if (ImGui::CollapsingHeader(TR("Nearby")))
+            TabNearby();
+        if (ImGui::CollapsingHeader(TR("Status")))
+            TabStatus();
+        if (psm::Installed() && ImGui::CollapsingHeader(TR("Storage")))
+            TabStorage(c);
+        if (stack::Installed() && ImGui::CollapsingHeader(TR("Stacks")))
+            TabStacks(c);
+    }
+
+    static void DrawSettingsArea(Config& c)
+    {
+        ImGui::Dummy(ImVec2(0.0f, 9.0f * g_scale));
+        struct CfgPill { const char* label; int id; };
+        const CfgPill pills[] = {
+            { "General", 0 },
+            { "Looting", 1 },
+            { "Map & Pins", 2 },
+            { "Notices", 3 },
+            { "Advanced", 4 }
+        };
+        if (s_ccCfgTab < 0 || s_ccCfgTab > 4)
+            s_ccCfgTab = 0;
+
+        const ImU32 pillGold = ImGui::ColorConvertFloat4ToU32(kGold);
+        const float pillsMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+        for (size_t i = 0; i < sizeof(pills) / sizeof(pills[0]); ++i)
+        {
+            const char* lbl = TR(pills[i].label);
+            if (i > 0)
+            {
+                const ImVec2 ts = ImGui::CalcTextSize(lbl);
+                if (ImGui::GetItemRectMax().x + ts.x + 28.0f * g_scale + ImGui::GetStyle().ItemSpacing.x < pillsMaxX)
+                    ImGui::SameLine();
+            }
+            const bool active = (s_ccCfgTab == pills[i].id);
+            if (AuditFilterChip(lbl, active, pillGold, g_scale, 13.0f, 5.5f))
+                s_ccCfgTab = pills[i].id;
+        }
+        ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+
+        if (ImGui::BeginChild("##cc_cfg_body", ImVec2(0, 0), ImGuiChildFlags_None))
+        {
+            ImGui::PushTextWrapPos(0.0f);
+            const bool isFormTab = (s_ccCfgTab == 0 || s_ccCfgTab == 1 || s_ccCfgTab == 2 || s_ccCfgTab == 3);
+            const float availW = ImGui::GetContentRegionAvail().x;
+            const float formW = isFormTab ? std::min(availW, 1120.0f * g_scale) : availW;
+            bool formWrapOpen = false;
+            if (isFormTab && formW < availW - 4.0f)
+            {
+                formWrapOpen = ImGui::BeginChild("##cc_cfg_form_wrap", ImVec2(formW, 0), ImGuiChildFlags_AutoResizeY);
+            }
+            if (!isFormTab || formW >= availW - 4.0f || formWrapOpen)
+            {
+                if (s_ccCfgTab == 0)
+                {
+                    RadarOptions opt = MapPins::GetOptions();
+                    bool optChanged = false;
+                    ml::ui::Widgets::SectionCardBegin("cfg_overlay", TR("Collection & Overlay"), nullptr, g_fontSub, g_scale);
+                    if (ImGui::BeginTable("ov_toggles", 2, ImGuiTableFlags_SizingStretchSame))
+                    {
+                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("No spoilers"), &opt.noSpoilers);
+                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
+                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Auto-loot goal items"), &opt.autoLootGoals);
+                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Collector Mode"), &opt.autoLootMissing);
+                        ImGui::EndTable();
+                    }
+                    ml::ui::Widgets::SectionCardEnd(g_scale);
+                    if (optChanged) MapPins::SetOptions(opt);
+                }
+                switch (s_ccCfgTab)
+                {
+                    case 0: TabGeneral(c); TabAppearance(); break;
+                    case 1: TabLooting(c); break;
+                    case 2: TabMapSettings(); break;
+                    case 3: TabNotices(c); break;
+                    case 4: TabAdvanced(c); break;
+                    default: TabGeneral(c); TabAppearance(); break;
+                }
+            }
+            if (isFormTab && formW < availW - 4.0f) ImGui::EndChild();
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::EndChild();
+    }
+
+    static void DrawKeyVisual(ImDrawList* dl, ImVec2 p0, ImVec2 p1, uint32_t texKey, ChecklistCat cat,
+                              ImU32 fallbackCol, const Item* it, bool dimUnowned = false, bool owned = true,
+                              float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false)
+    {
+        const ImTextureID tex = texKey ? IconsGet(texKey) : 0;
+        const ImVec2 c((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);
+        const float minSide = std::min(p1.x - p0.x, p1.y - p0.y);
+        if (spoilerHidden && !owned)
+        {
+            // Subtle charcoal halo so the pitch-black "item apagado" silhouette stands out clearly
+            const int ha = std::clamp(static_cast<int>(175 * alphaScale), 0, 255);
+            dl->AddCircleFilled(c, minSide * 0.48f, IM_COL32(48, 44, 40, ha), 28);
+        }
+        if (tex)
+        {
+            ImU32 tint;
+            if (spoilerHidden && !owned)
+            {
+                // Extinguished pitch-black silhouette of the real game icon ("item apagado") before discovery
+                const int a = std::clamp(static_cast<int>(246 * alphaScale), 0, 255);
+                tint = IM_COL32(5, 4, 4, a);
+            }
+            else
+            {
+                const int base = (dimUnowned && !owned) ? 215 : 255;
+                const int a    = std::clamp(static_cast<int>(((dimUnowned && !owned) ? 236 : 255) * alphaScale), 0, 255);
+                tint = IM_COL32(base, base, base, a);
+            }
+            dl->AddImageRounded(tex, p0, p1, ImVec2(0, 0), ImVec2(1, 1), tint, rounding);
+        }
+        else
+        {
+            const float r = minSide * 0.38f;
+            const ImU32 col = (spoilerHidden && !owned) ? IM_COL32(18, 16, 15, 225) : fallbackCol;
+            DrawCategoryEmblem(dl, c, r, cat, col, it);
+        }
+        if (spoilerHidden && !owned && minSide >= 26.0f * g_scale)
+        {
+            // Crisp golden "?" centered over the black silhouette (matching No Spoilers showcase)
+            ImFont* qFont = g_fontHead ? g_fontHead : ImGui::GetFont();
+            const float qSz = std::clamp(minSide * 0.44f, 18.0f * g_scale, 46.0f * g_scale);
+            const ImVec2 qs = qFont->CalcTextSizeA(qSz, FLT_MAX, 0.0f, "?");
+            const ImVec2 qp(c.x - qs.x * 0.5f, c.y - qs.y * 0.52f);
+            const int qa = std::clamp(static_cast<int>(242 * alphaScale), 0, 255);
+            dl->AddText(qFont, qSz, ImVec2(qp.x + 1.5f, qp.y + 1.5f), IM_COL32(0, 0, 0, qa), "?");
+            dl->AddText(qFont, qSz, qp, IM_COL32(214, 186, 122, qa), "?");
+        }
+    }
+
+    static void DrawItemVisual(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ChecklistCat cat, ImU32 fallbackCol,
+                               const Item* it, bool dimUnowned = false, bool owned = true,
+                               float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false)
+    {
+        DrawKeyVisual(dl, p0, p1, it ? it->key : 0, cat, fallbackCol, it, dimUnowned, owned, rounding, alphaScale, spoilerHidden);
+    }
+
+    static const char* ItemDisplayName(const Item* it)
+    {
+        if (!it) return "";
+        const char* lang = Text::Language();
+        if (lang && _stricmp(lang, "pt-br") == 0)
+        {
+            const std::string& pt = Checklist::PtBrName(it->key);
+            if (!pt.empty()) return pt.c_str();
+        }
+        return it->Label();
+    }
+
+    static const Checklist::ItemSetEntry* FindSetForItem(uint32_t itemKey)
+    {
+        if (!itemKey) return nullptr;
+        static std::unordered_map<uint32_t, const Checklist::ItemSetEntry*> s_itemToSet;
+        static bool s_built = false;
+        if (!s_built && !Checklist::ItemSets().empty())
+        {
+            s_built = true;
+            for (const auto& st : Checklist::ItemSets())
+                for (uint32_t pk : st.itemKeys)
+                    s_itemToSet.emplace(pk, &st);
+        }
+        const auto it = s_itemToSet.find(itemKey);
+        return (it != s_itemToSet.end()) ? it->second : nullptr;
+    }
+
+    static const char* TranslateNearbyVerdict(const char* raw)
+    {
+        if (!raw || !raw[0]) return "";
+        if (_stricmp(raw, "worn by someone") == 0) return TR("worn by someone");
+        if (strstr(raw, "chest") || strstr(raw, "container")) return TR("In chest / container");
+        if (strstr(raw, "ground") || strstr(raw, "drop")) return TR("Dropped in world");
+        return TR(raw);
+    }
+
+    static uint32_t FindItemKeyByName(const std::string& rawName)
+    {
+        static std::unordered_map<std::string, uint32_t> s_nameToKey;
+        static size_t s_builtCnt = 0;
+        const auto& catList = Checklist::Catalog();
+        if (s_builtCnt != catList.size() && !catList.empty())
+        {
+            s_builtCnt = catList.size();
+            s_nameToKey.clear();
+            s_nameToKey.reserve(catList.size() * 2);
+            for (const CachedItemMeta& m : catList)
+            {
+                if (!m.item) continue;
+                const uint32_t k = m.item->key;
+                const std::string& pt = Checklist::PtBrName(k);
+                if (!pt.empty()) s_nameToKey.emplace(Lower(pt), k);
+                if (!m.loName.empty()) s_nameToKey.emplace(m.loName, k);
+            }
+        }
+        std::string lo = Lower(rawName);
+        while (!lo.empty() && lo.front() == ' ') lo.erase(lo.begin());
+        while (!lo.empty() && lo.back() == ' ') lo.pop_back();
+        const auto it = s_nameToKey.find(lo);
+        return (it != s_nameToKey.end()) ? it->second : 0;
+    }
+
+    struct GenericIngEntry
+    {
+        const char* en;
+        const char* pt;
+        const char* tags;
+    };
+
+    static const GenericIngEntry* FindGenericIngredient(const std::string& raw)
+    {
+        static const GenericIngEntry kGenericIngs[] = {
+            { "Vegetable",            "Vegetais",                    "vegetable" },
+            { "Meat",                 "Carne",                       "meat" },
+            { "Grain",                "Gr\xC3\xA3o",                 "grain" },
+            { "Fruit",                "Fruta",                       "fruit" },
+            { "Fish",                 "Peixe",                       "fish legendary-fish" },
+            { "Seafood",              "Frutos do Mar",               "seafood clam shellfish" },
+            { "Medicinal Herb",       "Erva Medicinal",              "herb" },
+            { "Abyss Gear",           "Equipamento do Abismo",       "abyss-gear" },
+            { "Catalyst",             "Catalisador",                 "catalyst" },
+            { "Clam",                 "Marisco",                     "clam" },
+            { "Defense Reagent",      "Reagente de Defesa",          "reagent" },
+            { "Attack Reagent",       "Reagente de Ataque",          "reagent" },
+            { "Health Reagent",       "Reagente de Vida",            "reagent" },
+            { "Spirit Reagent",       "Reagente de Esp\xC3\xADrito", "reagent" },
+            { "Stamina Reagent",      "Reagente de Vigor",           "reagent" },
+            { "Alchemy Material",     "Material de Alquimia",        "alchemy-material reagent" },
+            { "Flower Pot",           "Vaso de Flores",              "flower-pot" },
+            { "Kuku Pot Sealed Item", "Item Selado da Panela Kuku",  "kuku-pot-item" },
+            { "Mushroom",             "Cogumelo",                    "mushroom" },
+            { "Marine Plants",        "Plantas Marinhas",            "seaweed algae" },
+            { "Jewel",                "Joia",                        "jewel" },
+            { "Pack",                 "Pacote",                      "backpack packaged" },
+        };
+        for (const auto& e : kGenericIngs)
+            if (_stricmp(raw.c_str(), e.en) == 0) return &e;
+        return nullptr;
+    }
+
+    static std::string TranslateRecipeDisplay(std::string text)
+    {
+        auto replaceAll = [&](const char* from, const char* to) {
+            const size_t fl = strlen(from);
+            const size_t tl = strlen(to);
+            size_t p = 0;
+            while ((p = text.find(from, p)) != std::string::npos)
+            {
+                text.replace(p, fl, to);
+                p += tl;
+            }
+        };
+        replaceAll("Caldeirao de Alquimia", "Caldeir\xC3\xA3o de Alquimia");
+        replaceAll("Mesa de Operacoes", "Mesa de Opera\xC3\xA7\xC3\xB5""es");
+        replaceAll("Conhecida desde o inicio", "Conhecida desde o in\xC3\xAD""cio");
+        replaceAll("Known from start", "Conhecida desde o in\xC3\xAD""cio");
+        // Replace longest generic names first so substrings don't collide
+        static const std::pair<const char*, const char*> kDisp[] = {
+            { "Kuku Pot Sealed Item x", "Item Selado da Panela Kuku x" },
+            { "Alchemy Material x",     "Material de Alquimia x" },
+            { "Defense Reagent x",      "Reagente de Defesa x" },
+            { "Stamina Reagent x",      "Reagente de Vigor x" },
+            { "Attack Reagent x",       "Reagente de Ataque x" },
+            { "Health Reagent x",       "Reagente de Vida x" },
+            { "Spirit Reagent x",       "Reagente de Esp\xC3\xADrito x" },
+            { "Medicinal Herb x",       "Erva Medicinal x" },
+            { "Marine Plants x",        "Plantas Marinhas x" },
+            { "Abyss Gear x",           "Equipamento do Abismo x" },
+            { "Flower Pot x",           "Vaso de Flores x" },
+            { "Vegetable x",            "Vegetais x" },
+            { "Catalyst x",             "Catalisador x" },
+            { "Mushroom x",             "Cogumelo x" },
+            { "Seafood x",              "Frutos do Mar x" },
+            { "Grain x",                "Gr\xC3\xA3o x" },
+            { "Fruit x",                "Fruta x" },
+            { "Jewel x",                "Joia x" },
+            { "Meat x",                 "Carne x" },
+            { "Fish x",                 "Peixe x" },
+            { "Clam x",                 "Marisco x" },
+            { "Pack x",                 "Pacote x" },
+        };
+        for (const auto& kv : kDisp)
+            replaceAll(kv.first, kv.second);
+        return text;
+    }
+
+    // Dataset strings can contain localization tokens from the game UI. They
+    // are useful in raw files, but aren't meaningful to a player in a tooltip.
+    static std::string CleanGameKeyHints(std::string text, bool separateEffects = false)
+    {
+        size_t pos = 0;
+        while ((pos = text.find("{Key:", pos)) != std::string::npos)
+        {
+            const size_t end = text.find('}', pos + 5);
+            if (end == std::string::npos) break;
+            const bool inParens = pos > 0 && text[pos - 1] == '(';
+            const size_t closeParen = inParens ? text.find(')', end + 1) : std::string::npos;
+            const size_t trailing = inParens && closeParen != std::string::npos
+                ? text.find_first_not_of(" \t", end + 1) : std::string::npos;
+            if (inParens && closeParen != std::string::npos && trailing == closeParen)
+            {
+                text.erase(pos - 1, closeParen - pos + 2);
+                pos = pos > 0 ? pos - 1 : 0;
+            }
+            else
+            {
+                text.erase(pos, end - pos + 1);
+                if (inParens && pos < text.size() && text[pos] == ' ') text.erase(pos, 1);
+            }
+        }
+
+        if (separateEffects)
+        {
+            size_t p = 0;
+            while ((p = text.find(" | ", p)) != std::string::npos)
+            {
+                text.replace(p, 3, "\n");
+                ++p;
+            }
+        }
+        else
+        {
+            size_t p = 0;
+            while ((p = text.find("  ", p)) != std::string::npos) text.erase(p, 1);
+        }
+        while (!text.empty() && (text.front() == ' ' || text.front() == '\t')) text.erase(text.begin());
+        while (!text.empty() && (text.back() == ' ' || text.back() == '\t')) text.pop_back();
+        return text;
+    }
+
+    struct RecipeIngredient
+    {
+        uint32_t    key = 0;
+        std::string name;
+        std::string tagSpec; // non-empty when matching generic category tags (Meat, Vegetable, etc.)
+        int         need = 1;
+    };
+
+    static long long OwnedIngredientCount(uint32_t key, const std::string& tagSpec,
+                                            long long* outBagOnly = nullptr,
+                                            std::vector<std::pair<uint32_t, long long>>* outExamples = nullptr)
+    {
+        if (key)
+        {
+            if (outBagOnly) *outBagOnly = Checklist::BagOnlyCount(key);
+            if (outExamples) outExamples->clear();
+            return Checklist::BagCount(key);
+        }
+        if (!tagSpec.empty())
+            return Checklist::TagCount(tagSpec, outBagOnly, outExamples);
+        if (outBagOnly) *outBagOnly = 0;
+        if (outExamples) outExamples->clear();
+        return 0;
+    }
+
+    struct ParsedRecipe
+    {
+        std::string station;
+        std::string note; // optional "[Missao: ...]" suffix
+        std::vector<RecipeIngredient> ings;
+    };
+
+    static std::vector<ParsedRecipe> ParseRecipesString(const std::string& fullRec)
+    {
+        std::vector<ParsedRecipe> out;
+        size_t pos = 0;
+        while (pos < fullRec.size())
+        {
+            size_t semi = fullRec.find(" ; ", pos);
+            if (semi == std::string::npos) semi = fullRec.size();
+            std::string part = fullRec.substr(pos, semi - pos);
+            pos = (semi < fullRec.size()) ? (semi + 3) : semi;
+            while (!part.empty() && part.front() == ' ') part.erase(part.begin());
+            if (part.empty()) continue;
+
+            ParsedRecipe pr;
+            const size_t openP = part.find(" (");
+            size_t closeP = std::string::npos;
+            if (openP != std::string::npos)
+            {
+                int depth = 1;
+                for (size_t k = openP + 2; k < part.size(); ++k)
+                {
+                    if (part[k] == '(') ++depth;
+                    else if (part[k] == ')' && --depth == 0) { closeP = k; break; }
+                }
+            }
+            if (openP != std::string::npos && closeP != std::string::npos)
+            {
+                pr.station = TranslateRecipeDisplay(part.substr(0, openP));
+                if (closeP + 1 < part.size())
+                {
+                    pr.note = part.substr(closeP + 1);
+                    while (!pr.note.empty() && pr.note.front() == ' ') pr.note.erase(pr.note.begin());
+                    pr.note = TranslateRecipeDisplay(pr.note);
+                }
+                const std::string ingBody = part.substr(openP + 2, closeP - (openP + 2));
+                size_t ip = 0;
+                while (ip < ingBody.size())
+                {
+                    size_t comma = ingBody.find(", ", ip);
+                    if (comma == std::string::npos) comma = ingBody.size();
+                    std::string seg = ingBody.substr(ip, comma - ip);
+                    ip = (comma < ingBody.size()) ? (comma + 2) : comma;
+                    while (!seg.empty() && seg.front() == ' ') seg.erase(seg.begin());
+                    while (!seg.empty() && seg.back() == ' ') seg.pop_back();
+                    if (seg.empty()) continue;
+
+                    RecipeIngredient ri;
+                    const size_t xPos = seg.rfind(" x");
+                    if (xPos != std::string::npos)
+                    {
+                        bool allDigits = (xPos + 2 < seg.size());
+                        for (size_t k = xPos + 2; k < seg.size(); ++k)
+                            if (seg[k] < '0' || seg[k] > '9') { allDigits = false; break; }
+                        if (allDigits)
+                        {
+                            ri.need = std::max(1, std::atoi(seg.c_str() + xPos + 2));
+                            ri.name = seg.substr(0, xPos);
+                        }
+                        else ri.name = seg;
+                    }
+                    else ri.name = seg;
+                    ri.key = FindItemKeyByName(ri.name);
+                    if (!ri.key)
+                    {
+                        if (const GenericIngEntry* gi = FindGenericIngredient(ri.name))
+                        {
+                            ri.name = gi->pt;
+                            ri.tagSpec = gi->tags;
+                        }
+                    }
+                    else if (const Item* rItem = ItemDb::Find(ri.key))
+                    {
+                        const std::string& pt = Checklist::PtBrName(ri.key);
+                        if (!pt.empty()) ri.name = pt;
+                        else if (!rItem->name.empty()) ri.name = rItem->name;
+                    }
+                    pr.ings.push_back(std::move(ri));
+                }
+            }
+            else
+            {
+                pr.station = TranslateRecipeDisplay(part);
+            }
+            out.push_back(std::move(pr));
+        }
+        return out;
+    }
+
+    static bool CanCraftAnyRecipe(const std::string& recipesStr)
+    {
+        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
+        for (const ParsedRecipe& pr : prs)
+        {
+            if (pr.ings.empty()) continue;
+            bool ok = true;
+            for (const RecipeIngredient& ri : pr.ings)
+            {
+                if ((!ri.key && ri.tagSpec.empty()) || OwnedIngredientCount(ri.key, ri.tagSpec) < ri.need) { ok = false; break; }
+            }
+            if (ok) return true;
+        }
+        return false;
+    }
+
+    static bool DrawIngredientChip(const char* uidPrefix, const std::string& ingName,
+                                   uint32_t itemKey, const std::string& tagSpec, int need,
+                                   bool sameLineIfFits, float wrapLimitX, float padX, float padY, float rounding)
+    {
+        long long bagOnly = 0;
+        std::vector<std::pair<uint32_t, long long>> examples;
+        const long long have = OwnedIngredientCount(itemKey, tagSpec, &bagOnly, &examples);
+        const long long inChest = std::max(0LL, have - bagOnly);
+        const bool trackable = (itemKey != 0 || !tagSpec.empty());
+        const bool hasAll = trackable && (have >= need);
+
+        char lbl[160];
+        if (trackable) snprintf(lbl, sizeof lbl, "%s (%lld/%d)##%s", ingName.c_str(), have, need, uidPrefix);
+        else           snprintf(lbl, sizeof lbl, "%s (x%d)##%s", ingName.c_str(), need, uidPrefix);
+
+        if (sameLineIfFits)
+        {
+            const char* hh = strstr(lbl, "##");
+            const ImVec2 ts = hh ? ImGui::CalcTextSize(lbl, hh) : ImGui::CalcTextSize(lbl);
+            if (ImGui::GetItemRectMax().x + ts.x + 26 * g_scale < wrapLimitX)
+                ImGui::SameLine();
+        }
+
+        const ImVec4 chipBg = hasAll
+            ? ImVec4(0.14f, 0.36f, 0.21f, 0.96f)
+            : ImVec4(0.22f, 0.08f, 0.09f, 0.96f);
+        const ImVec4 chipBd = hasAll
+            ? ImVec4(0.36f, 0.86f, 0.54f, 0.96f)
+            : ImVec4(0.92f, 0.22f, 0.22f, 0.98f);
+
+        const bool pressed = PrettyButton(lbl, hasAll, &chipBg, padX, padY, rounding, &chipBd);
+        if (ImGui::BeginItemTooltip())
+        {
+            ImGui::TextColored(hasAll ? kGood : ImVec4(0.96f, 0.44f, 0.44f, 1.0f),
+                               "%s (%lld/%d)", ingName.c_str(), have, need);
+            if (trackable)
+            {
+                ImGui::TextDisabled("%s: %lld  |  %s: %lld",
+                                    TR("In bag"), bagOnly, TR("In chest"), inChest);
+            }
+            if (!tagSpec.empty())
+            {
+                ImGui::TextDisabled("%s", TR("Accepts any matching item of this category"));
+                const size_t lim = std::min<size_t>(4, examples.size());
+                for (size_t ei = 0; ei < lim; ++ei)
+                {
+                    if (const Item* ex = ItemDb::Find(examples[ei].first))
+                        ImGui::BulletText("%s x%lld", ItemDisplayName(ex), examples[ei].second);
+                }
+            }
+            ImGui::EndTooltip();
+        }
+        return pressed;
+    }
+
+    static std::string ExtractEquipmentCraftRecipe(uint32_t key)
+    {
+        const std::string& rawSrc = Checklist::SourcesOf(key);
+        if (rawSrc.empty()) return {};
+        std::string out;
+        size_t pos = 0;
+        while (pos < rawSrc.size())
+        {
+            size_t bar = rawSrc.find('|', pos);
+            if (bar == std::string::npos) bar = rawSrc.size();
+            const size_t segLen = bar - pos;
+            size_t pfxLen = 0;
+            if (segLen > 10 && rawSrc.compare(pos, 10, "Fabricar: ") == 0) pfxLen = 10;
+            else if (segLen > 7 && rawSrc.compare(pos, 7, "Craft: ") == 0) pfxLen = 7;
+            if (pfxLen > 0)
+            {
+                const std::string seg = rawSrc.substr(pos + pfxLen, segLen - pfxLen);
+                size_t sp = 0;
+                while (sp < seg.size())
+                {
+                    size_t semi = seg.find(" ; ", sp);
+                    if (semi == std::string::npos) semi = seg.size();
+                    std::string part = seg.substr(sp, semi - sp);
+                    while (!part.empty() && part.front() == ' ') part.erase(part.begin());
+                    while (!part.empty() && part.back() == ' ') part.pop_back();
+                    if (!part.empty() && part.compare(0, 20, "Mesa de Encantamento") != 0)
+                    {
+                        if (!out.empty()) out += " ; ";
+                        out += part;
+                    }
+                    sp = (semi < seg.size()) ? (semi + 3) : semi;
+                }
+            }
+            pos = (bar < rawSrc.size()) ? (bar + 1) : bar;
+        }
+        return out;
+    }
+
+    struct GearCraftEntry
+    {
+        const Item* item = nullptr;
+        std::string recipes;
+        std::string loRecipes;
+    };
+
+    struct GearCraftDb
+    {
+        std::vector<GearCraftEntry> entries;
+        std::unordered_map<uint32_t, size_t> byKey;
+        int owned = 0;
+    };
+
+    static const GearCraftDb& GetGearCraftDb()
+    {
+        static GearCraftDb s_db;
+        static size_t s_builtCatalogSize = 0;
+        const auto& catList = Checklist::Catalog();
+        if (s_builtCatalogSize != catList.size())
+        {
+            s_builtCatalogSize = catList.size();
+            s_db.entries.clear();
+            s_db.byKey.clear();
+            for (const CachedItemMeta& m : catList)
+            {
+                if (m.cat != ChecklistCat::Gear || !m.item) continue;
+                if (m.item->name.empty() && m.item->klass == "dev") continue;
+                std::string rec = ExtractEquipmentCraftRecipe(m.item->key);
+                if (rec.empty()) continue;
+                GearCraftEntry e;
+                e.item = m.item;
+                e.loRecipes = Lower(rec);
+                e.recipes = std::move(rec);
+                s_db.byKey[m.item->key] = s_db.entries.size();
+                s_db.entries.push_back(std::move(e));
+            }
+        }
+        static uint64_t s_lastVer = UINT64_MAX;
+        const uint64_t ver = Checklist::Version();
+        if (s_lastVer != ver)
+        {
+            s_lastVer = ver;
+            int own = 0;
+            for (const auto& ge : s_db.entries)
+                if (Checklist::IsOwned(ge.item->key)) ++own;
+            s_db.owned = own;
+        }
+        return s_db;
+    }
+
+    // Evaluates best recipe readiness across alternatives: returns true when at least one recipe has all ingredients.
+    static bool BestRecipeReadiness(const std::string& recipesStr, int* outBestHave, int* outBestTotal)
+    {
+        if (outBestHave) *outBestHave = 0;
+        if (outBestTotal) *outBestTotal = 0;
+        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
+        float bestRatio = -1.0f;
+        int bestH = 0, bestT = 0;
+        bool anyReady = false;
+        for (const ParsedRecipe& pr : prs)
+        {
+            if (pr.ings.empty()) continue;
+            int h = 0;
+            const int t = static_cast<int>(pr.ings.size());
+            for (const RecipeIngredient& ri : pr.ings)
+            {
+                if ((ri.key || !ri.tagSpec.empty()) && OwnedIngredientCount(ri.key, ri.tagSpec) >= ri.need)
+                    ++h;
+            }
+            if (h == t) anyReady = true;
+            const float ratio = static_cast<float>(h) / static_cast<float>(t);
+            if (ratio > bestRatio || (ratio == bestRatio && t < bestT))
+            {
+                bestRatio = ratio;
+                bestH = h;
+                bestT = t;
+            }
+        }
+        if (outBestHave) *outBestHave = bestH;
+        if (outBestTotal) *outBestTotal = bestT;
+        return anyReady;
+    }
+
+    struct AllCraftDb
+    {
+        std::unordered_map<uint32_t, std::string>              recipesByKey;
+        std::unordered_map<uint32_t, std::vector<uint32_t>>    usedByIng;
+    };
+
+    static const AllCraftDb& GetAllCraftDb()
+    {
+        static AllCraftDb s_all;
+        static size_t s_builtSz = 0;
+        const auto& catList = Checklist::Catalog();
+        if (s_builtSz != catList.size())
+        {
+            s_builtSz = catList.size();
+            s_all.recipesByKey.clear();
+            s_all.usedByIng.clear();
+            for (const CachedItemMeta& m : catList)
+            {
+                if (!m.item) continue;
+                std::string rec = ExtractEquipmentCraftRecipe(m.item->key);
+                if (rec.empty()) continue;
+                const std::vector<ParsedRecipe> prs = ParseRecipesString(rec);
+                s_all.recipesByKey.emplace(m.item->key, std::move(rec));
+                for (const ParsedRecipe& pr : prs)
+                {
+                    for (const RecipeIngredient& ri : pr.ings)
+                    {
+                        if (!ri.key) continue;
+                        auto& vec = s_all.usedByIng[ri.key];
+                        if (std::find(vec.begin(), vec.end(), m.item->key) == vec.end())
+                            vec.push_back(m.item->key);
+                    }
+                }
+            }
+        }
+        return s_all;
+    }
+
+    struct BestiaryDrop
+    {
+        uint32_t    itemKey = 0;
+        std::string rate;
+        std::string methods;
+    };
+    struct BestiaryEntry
+    {
+        std::string               name;
+        std::string               loName;
+        std::vector<BestiaryDrop> drops;
+    };
+
+    static std::vector<std::pair<std::string, std::string>> ParseBestiaryEnemyNames(const char* body)
+    {
+        std::vector<std::pair<std::string, std::string>> out;
+        if (!body || !body[0]) return out;
+        const std::string text(body);
+        size_t cur = 0;
+        while (cur < text.size())
+        {
+            size_t comma = text.find(',', cur);
+            if (comma == std::string::npos) comma = text.size();
+            std::string token = text.substr(cur, comma - cur);
+            cur = (comma < text.size()) ? comma + 1 : comma;
+            while (!token.empty() && token.front() == ' ') token.erase(token.begin());
+            while (!token.empty() && token.back() == ' ') token.pop_back();
+            if (token.empty() || token.front() == '+') continue;
+
+            std::string rate;
+            if (token.back() == ')')
+            {
+                const size_t lp = token.rfind(" (");
+                if (lp != std::string::npos)
+                {
+                    rate = token.substr(lp + 2, token.size() - lp - 3);
+                    token.resize(lp);
+                    while (!token.empty() && token.back() == ' ') token.pop_back();
+                }
+            }
+            if (!token.empty()) out.emplace_back(std::move(token), std::move(rate));
+        }
+        return out;
+    }
+
+    static const std::vector<BestiaryEntry>& GetBestiaryDb()
+    {
+        static std::vector<BestiaryEntry> s_entries;
+        static size_t s_builtSz = 0;
+        const auto& catList = Checklist::Catalog();
+        if (s_builtSz != catList.size())
+        {
+            s_builtSz = catList.size();
+            s_entries.clear();
+            std::unordered_map<std::string, size_t> byEnemy;
+            for (const CachedItemMeta& m : catList)
+            {
+                if (!m.item) continue;
+                const std::string& src = Checklist::SourcesOf(m.item->key);
+                static const struct { const char* prefix; const char* label; } kBestiarySources[] = {
+                    { "Dropa de: ", "Drop" }, { "Furtar: ", "Furtar" }, { "Esfolar: ", "Esfolar" }
+                };
+                for (const auto& source : kBestiarySources)
+                {
+                    size_t p = src.find(source.prefix);
+                    if (p == std::string::npos) continue;
+                    p += strlen(source.prefix);
+                    const size_t endSeg = src.find('|', p);
+                    const std::string seg = (endSeg == std::string::npos) ? src.substr(p) : src.substr(p, endSeg - p);
+                    size_t cur = 0;
+                    while (cur < seg.size())
+                    {
+                        const size_t comma = seg.find(',', cur);
+                        std::string tok = (comma == std::string::npos) ? seg.substr(cur) : seg.substr(cur, comma - cur);
+                        cur = (comma == std::string::npos) ? seg.size() : (comma + 1);
+                        while (!tok.empty() && tok.front() == ' ') tok.erase(tok.begin());
+                        while (!tok.empty() && tok.back() == ' ') tok.pop_back();
+                        if (tok.empty() || tok[0] == '+') continue;
+                        std::string rate;
+                        if (!tok.empty() && tok.back() == ')')
+                        {
+                            const size_t lp = tok.rfind(" (");
+                            if (lp != std::string::npos)
+                            {
+                                rate = tok.substr(lp + 2, tok.size() - lp - 3);
+                                tok.resize(lp);
+                                while (!tok.empty() && tok.back() == ' ') tok.pop_back();
+                            }
+                        }
+                        if (tok.empty()) continue;
+                        const std::string lo = Lower(tok.c_str());
+                        auto it = byEnemy.find(lo);
+                        if (it == byEnemy.end())
+                        {
+                            byEnemy.emplace(lo, s_entries.size());
+                            it = byEnemy.find(lo);
+                            s_entries.push_back({ tok, lo, {} });
+                        }
+                        auto& drops = s_entries[it->second].drops;
+                        auto drop = std::find_if(drops.begin(), drops.end(), [&](const BestiaryDrop& d) { return d.itemKey == m.item->key; });
+                        if (drop == drops.end())
+                            drops.push_back({ m.item->key, rate, source.label });
+                        else
+                        {
+                            if (drop->rate.empty() && !rate.empty()) drop->rate = rate;
+                            if (drop->methods.find(source.label) == std::string::npos)
+                                drop->methods += drop->methods.empty() ? source.label : std::string(" / ") + source.label;
+                        }
+                    }
+                }
+            }
+            for (auto& e : s_entries)
+            {
+                std::sort(e.drops.begin(), e.drops.end(), [](const BestiaryDrop& a, const BestiaryDrop& b) {
+                    const Item* ia = ItemDb::Find(a.itemKey);
+                    const Item* ib = ItemDb::Find(b.itemKey);
+                    const int ta = ia ? ia->tier : 0;
+                    const int tb = ib ? ib->tier : 0;
+                    if (ta != tb) return ta > tb;
+                    return _stricmp(ia ? ItemDisplayName(ia) : "", ib ? ItemDisplayName(ib) : "") < 0;
+                });
+            }
+            std::sort(s_entries.begin(), s_entries.end(), [](const BestiaryEntry& a, const BestiaryEntry& b) {
+                if (a.drops.size() != b.drops.size()) return a.drops.size() > b.drops.size();
+                return _stricmp(a.name.c_str(), b.name.c_str()) < 0;
+            });
+        }
+        return s_entries;
+    }
+
+    static bool ComputeRecipeEconomics(const std::string& recipesStr, const Item* outItem,
+                                       long long* outBestProfit, int* outMaxBatch)
+    {
+        if (outBestProfit) *outBestProfit = 0;
+        if (outMaxBatch) *outMaxBatch = 0;
+        if (recipesStr.empty()) return false;
+        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
+        long long bestProfit = LLONG_MIN;
+        int bestBatch = 0;
+        bool any = false;
+        const long long sellVal = (outItem && outItem->value > 0) ? outItem->value : 0;
+        for (const ParsedRecipe& pr : prs)
+        {
+            if (pr.ings.empty()) continue;
+            any = true;
+            long long matCost = 0;
+            int batch = INT_MAX;
+            for (const RecipeIngredient& ri : pr.ings)
+            {
+                if (ri.key)
+                {
+                    if (const Item* ii = ItemDb::Find(ri.key))
+                        if (ii->value > 0) matCost += ii->value * ri.need;
+                }
+                const long long have = OwnedIngredientCount(ri.key, ri.tagSpec);
+                batch = std::min(batch, ri.need > 0 ? static_cast<int>(have / ri.need) : 0);
+            }
+            if (batch == INT_MAX) batch = 0;
+            const long long profit = sellVal - matCost;
+            if (profit > bestProfit) bestProfit = profit;
+            if (batch > bestBatch) bestBatch = batch;
+        }
+        if (outBestProfit && any) *outBestProfit = bestProfit;
+        if (outMaxBatch) *outMaxBatch = bestBatch;
+        return any;
+    }
+
+    struct GoalAggMat
+    {
+        uint32_t    key = 0;
+        std::string tagSpec;
+        std::string name;
+        int         need = 0;
+    };
+
+    static void AddGoalAggMat(std::vector<GoalAggMat>& out, uint32_t key,
+                              const std::string& tagSpec, const std::string& name, int addNeed)
+    {
+        for (GoalAggMat& am : out)
+        {
+            if ((am.key && am.key == key) ||
+                (!am.tagSpec.empty() && am.tagSpec == tagSpec && _stricmp(am.name.c_str(), name.c_str()) == 0) ||
+                _stricmp(am.name.c_str(), name.c_str()) == 0)
+            {
+                am.need += addNeed;
+                return;
+            }
+        }
+        out.push_back({ key, tagSpec, name, addNeed });
+    }
+
+    static void ExpandIngredientRec(uint32_t key, const std::string& tagSpec, const std::string& name,
+                                    int need, int depth, std::vector<uint32_t>& visiting,
+                                    std::vector<GoalAggMat>& out)
+    {
+        if (!s_expandSubRecipes || !key || depth >= 4 ||
+            std::find(visiting.begin(), visiting.end(), key) != visiting.end())
+        {
+            AddGoalAggMat(out, key, tagSpec, name, need);
+            return;
+        }
+        const long long have = Checklist::BagCount(key);
+        if (have >= need)
+        {
+            AddGoalAggMat(out, key, tagSpec, name, need);
+            return;
+        }
+        const auto& adb = GetAllCraftDb();
+        const auto rit = adb.recipesByKey.find(key);
+        if (rit == adb.recipesByKey.end())
+        {
+            AddGoalAggMat(out, key, tagSpec, name, need);
+            return;
+        }
+        const std::vector<ParsedRecipe> prs = ParseRecipesString(rit->second);
+        if (prs.empty() || prs[0].ings.empty())
+        {
+            AddGoalAggMat(out, key, tagSpec, name, need);
+            return;
+        }
+        const int missing = need - static_cast<int>(have);
+        visiting.push_back(key);
+        for (const RecipeIngredient& sub : prs[0].ings)
+            ExpandIngredientRec(sub.key, sub.tagSpec, sub.name, sub.need * missing, depth + 1, visiting, out);
+        visiting.pop_back();
+    }
+
+    static std::vector<GoalAggMat> ComputeGoalMaterials()
+    {
+        EnsureWishlistLoaded();
+        std::vector<GoalAggMat> out;
+        const auto& cdb = GetGearCraftDb();
+        const auto& adb = GetAllCraftDb();
+        std::vector<uint32_t> visiting;
+        for (const WishlistGoal& g : s_wishlistGoals)
+        {
+            std::string recStr = ExtractEquipmentCraftRecipe(g.key);
+            if (recStr.empty())
+            {
+                const auto cit = cdb.byKey.find(g.key);
+                if (cit != cdb.byKey.end()) recStr = cdb.entries[cit->second].recipes;
+            }
+            if (recStr.empty())
+            {
+                const auto ait = adb.recipesByKey.find(g.key);
+                if (ait != adb.recipesByKey.end()) recStr = ait->second;
+            }
+            if (recStr.empty()) continue;
+            const std::vector<ParsedRecipe> prs = ParseRecipesString(recStr);
+            if (prs.empty()) continue;
+            for (const RecipeIngredient& ri : prs[0].ings)
+            {
+                const int addNeed = ri.need * std::max(1, g.qty);
+                ExpandIngredientRec(ri.key, ri.tagSpec, ri.name, addNeed, 0, visiting, out);
+            }
+        }
+        return out;
+    }
+
+    // Live bag/storage counts (Checklist::BagCount / TagCount) are refreshed by ObserveInventoryCounts
+    // WITHOUT bumping Checklist::Version(). Anything derived from owned counts therefore also keys on a
+    // coarse time epoch so it stays live without being recomputed every frame.
+    static constexpr ULONGLONG kWishBagEpochMs = 500;
+    static uint64_t WishBagEpoch() { return GetTickCount64() / kWishBagEpochMs; }
+
+    // Shared cache of ComputeGoalMaterials() for the Wishlist tab and SyncGoalNeedsIfDirty().
+    // Key: (s_wishlistVersion, Checklist::Version(), s_expandSubRecipes). Catalog size is included because
+    // GetGearCraftDb/GetAllCraftDb rebuild on catalog growth without a version bump; the bag epoch is only
+    // added while sub-recipe expansion is on (ExpandIngredientRec reads Checklist::BagCount).
+    struct WishAggKey
+    {
+        uint64_t wishVer  = 0;
+        uint64_t chkVer   = UINT64_MAX;
+        uint64_t bagEpoch = 0;
+        size_t   catSize  = 0;
+        bool     expand   = false;
+        bool operator==(const WishAggKey& o) const
+        {
+            return wishVer == o.wishVer && chkVer == o.chkVer && bagEpoch == o.bagEpoch &&
+                   catSize == o.catSize && expand == o.expand;
+        }
+    };
+    static std::vector<GoalAggMat> s_wishAggMats;
+    static WishAggKey              s_wishAggKey;
+    static uint64_t                s_wishAggStamp = 0; // bumped on every recompute (dependents key on it)
+
+    static const std::vector<GoalAggMat>& GetWishAggMats()
+    {
+        EnsureWishlistLoaded();
+        WishAggKey k;
+        k.wishVer  = s_wishlistVersion;
+        k.chkVer   = Checklist::Version();
+        k.expand   = s_expandSubRecipes;
+        k.bagEpoch = s_expandSubRecipes ? WishBagEpoch() : 0;
+        k.catSize  = Checklist::Catalog().size();
+        if (!(k == s_wishAggKey))
+        {
+            s_wishAggMats = ComputeGoalMaterials();
+            s_wishAggKey  = k;
+            ++s_wishAggStamp;
+        }
+        return s_wishAggMats;
+    }
+
+    static void SyncGoalNeedsIfDirty()
+    {
+        EnsureWishlistLoaded();
+        static uint64_t s_lastSyncedVer = 0;
+        const uint64_t curSyncKey = (s_wishlistVersion << 21) ^ (Checklist::Version() << 1) ^ (s_expandSubRecipes ? 1ULL : 0ULL);
+        if (s_lastSyncedVer == curSyncKey) return;
+        s_lastSyncedVer = curSyncKey;
+        const std::vector<GoalAggMat>& agg = GetWishAggMats();
+        std::vector<Checklist::GoalNeedEntry> entries;
+        entries.reserve(agg.size());
+        for (const GoalAggMat& am : agg)
+            entries.push_back({ am.key, am.tagSpec, am.need });
+        SyncGoalNeedsToChecklist(entries);
+    }
+
+    static void CancelTrackedItem(uint32_t key)
+    {
+        if (!key) return;
+        const bool stopsRoute = s_routeActive && std::any_of(s_routeStops.begin() + std::min(s_routeIdx, s_routeStops.size()),
+                                                              s_routeStops.end(),
+                                                              [key](const RouteStop& stop) { return stop.key == key; });
+        if (stopsRoute)
+        {
+            const std::vector<MapPin> routePins = MapPins::Snapshot();
+            for (const RouteStop& stop : s_routeStops)
+                for (const MapPin& pin : routePins)
+                    if (stop.key && pin.itemKey == stop.key) MapPins::RemovePin(pin.id);
+            StopChainRoute();
+        }
+        for (const MapPin& pin : MapPins::Snapshot())
+            if (pin.itemKey == key) MapPins::RemovePin(pin.id);
+        if (Checklist::TrackedKey() == key) Checklist::SetTrackedKey(0);
+        events::ClearWorldMapDestination();
+    }
+
+    static bool PinAndNavigateItem(uint32_t key)
+    {
+        if (!key) return false;
+        const Item* it = ItemDb::Find(key);
+        const char* dispName = it ? ItemDisplayName(it) : "Target";
+        const char* note = it ? it->klass.c_str() : "";
+        float px = 0.0f, py = 0.0f, pz = 0.0f;
+        bool hasC = false;
+        static loot::Nearby s_navNear[loot::kNearbyRows];
+        const int nn = loot::CopyNearby(s_navNear, loot::kNearbyRows);
+        for (int i = 0; i < nn; ++i)
+        {
+            if (s_navNear[i].itemKey == key)
+            {
+                px = s_navNear[i].x; py = s_navNear[i].y; pz = s_navNear[i].z;
+                hasC = true;
+                break;
+            }
+        }
+        if (!hasC)
+        {
+            Checklist::ItemCoord ic;
+            if (Checklist::CoordsOf(key, &ic))
+            {
+                px = ic.x; py = ic.y; pz = ic.z;
+                hasC = true;
+            }
+        }
+        if (!hasC) return false;
+        const uint32_t pid = MapPins::AddPin(px, py, pz, PinKind::Collectible, key, dispName, note, 4.0f);
+        if (pid)
+        {
+            MapPins::FollowPin(pid);
+            Checklist::SetTrackedKey(key);
+        }
+        events::SetWorldMapPin(px, py, pz, 0);
+        return true;
+    }
+
+    static void DrawCardContextPopup(const char* popupId, const Item* it, bool spoilHide,
+                                     bool owned, bool isTrk, const loot::Nearby* nearHit)
+    {
+        if (!it || !ImGui::BeginPopupContextItem(popupId)) return;
+        if (!spoilHide)
+        {
+            const bool wOn = IsWishlisted(it->key);
+            if (ImGui::MenuItem(wOn ? TR("Remove from goals") : TR("Pin in goals")))
+                ToggleWishlist(it->key);
+        }
+        if (ImGui::MenuItem(owned ? TR("Unmark owned") : TR("Mark as owned")))
+            Checklist::CycleManual(it->key);
+        if (ImGui::MenuItem(isTrk ? TR("Untrack") : TR("Track on top bar")))
+            Checklist::SetTrackedKey(isTrk ? 0 : it->key);
+        Checklist::ItemCoord cChk{};
+        if (!spoilHide && (nearHit || Checklist::CoordsOf(it->key, &cChk)))
+        {
+            if (ImGui::MenuItem(TR("Guide on map")))
+                PinAndNavigateItem(it->key);
+        }
+        if (!spoilHide)
+        {
+            const bool isCmp = (s_compareKey == it->key);
+            if (ImGui::MenuItem(isCmp ? TR("Clear comparison") : TR("Pin to compare")))
+                s_compareKey = isCmp ? 0 : it->key;
+        }
+        ImGui::EndPopup();
+    }
+
+    static void DrawItemRecipeTooltipBody(const Item* it, const std::string& fullRec)
+    {
+        if (fullRec.empty()) return;
+        int bh = 0, bt = 0;
+        const bool isRdy = BestRecipeReadiness(fullRec, &bh, &bt);
+        long long bestProfit = 0;
+        int maxBatch = 0;
+        const bool hasEcon = ComputeRecipeEconomics(fullRec, it, &bestProfit, &maxBatch);
+
+        ImGui::Spacing();
+        if (bt > 0)
+        {
+            if (isRdy)
+                ImGui::TextColored(kGood, "%s x%d  (%d/%d mat.)", TR("READY"), std::max(1, maxBatch), bh, bt);
+            else
+                ImGui::TextColored(kWarn, "%s: %d/%d mat.", TR("Crafting"), bh, bt);
+        }
+
+        const std::vector<ParsedRecipe> prs = ParseRecipesString(fullRec);
+        const long long sellVal = (it && it->value > 0) ? it->value : 0;
+        const size_t maxShowRec = std::min<size_t>(3, prs.size());
+        for (size_t riIdx = 0; riIdx < maxShowRec; ++riIdx)
+        {
+            const ParsedRecipe& pr = prs[riIdx];
+            if (riIdx > 0) ImGui::Separator();
+            if (!pr.station.empty())
+            {
+                if (!pr.note.empty())
+                    ImGui::TextColored(kGold, "%s %s", pr.station.c_str(), pr.note.c_str());
+                else
+                    ImGui::TextColored(kGold, "%s", pr.station.c_str());
+            }
+            long long matCost = 0;
+            int recBatch = pr.ings.empty() ? 0 : INT_MAX;
+            for (const RecipeIngredient& ri : pr.ings)
+            {
+                long long unitVal = 0;
+                if (ri.key)
+                {
+                    if (const Item* ii = ItemDb::Find(ri.key))
+                        if (ii->value > 0) { unitVal = ii->value; matCost += unitVal * ri.need; }
+                }
+                const long long have = OwnedIngredientCount(ri.key, ri.tagSpec);
+                const bool trackable = (ri.key != 0 || !ri.tagSpec.empty());
+                const bool ok = trackable && (have >= ri.need);
+                recBatch = std::min(recBatch, ri.need > 0 ? static_cast<int>(have / ri.need) : 0);
+                if (trackable)
+                    ImGui::TextColored(ok ? kGood : kWarn, "  - %s: %lld/%d", ri.name.c_str(), have, ri.need);
+                else
+                    ImGui::TextColored(kTextDim, "  - %s x%d", ri.name.c_str(), ri.need);
+            }
+            if (recBatch == INT_MAX) recBatch = 0;
+            if (!pr.ings.empty() && (sellVal > 0 || matCost > 0))
+            {
+                char sellBuf[48], costBuf[48], profBuf[64];
+                FormatReadableCopper(sellVal, sellBuf, sizeof sellBuf, false, false);
+                FormatReadableCopper(matCost, costBuf, sizeof costBuf, false, false);
+                const long long netProf = sellVal - matCost;
+                FormatReadableCopper(netProf, profBuf, sizeof profBuf, true, true);
+                ImGui::TextDisabled("%s: %s \xC2\xB7 %s: %s", TR("List price"), sellBuf, TR("Materials"), costBuf);
+                ImGui::TextColored(netProf > 0 ? kGood : (netProf < 0 ? kWarn : kTextDim), "%s", profBuf);
+            }
+        }
+        if (prs.empty() && hasEcon)
+        {
+            ImGui::PushTextWrapPos(380.0f * g_scale);
+            ImGui::TextColored(kGold, "%s", TranslateRecipeDisplay(fullRec).c_str());
+            ImGui::PopTextWrapPos();
+            if (bestProfit != 0)
+            {
+                char profBuf[64];
+                FormatReadableCopper(bestProfit, profBuf, sizeof profBuf, true, true);
+                ImGui::TextColored(bestProfit > 0 ? kGood : kWarn, "%s", profBuf);
+            }
+        }
+    }
+
+    static const std::string& ItemLoreDesc(uint32_t key)
+    {
+        return Checklist::PtBrDesc(key);
+    }
+
+    static void FormatDist(float meters, char* out, size_t n)
+    {
+        if (meters >= 1000.0f) snprintf(out, n, "%.1f km", meters / 1000.0f);
+        else                   snprintf(out, n, "%.0f m", meters);
+    }
+
+    static void DrawCollectionBody(Config& c)
+    {
+        if (!s_ccInitStyle)
+        {
+            s_ccInitStyle = true;
+            RadarOptions initOpt = MapPins::GetOptions();
+            // Default to the detailed list style seen in screenshots 3-14 when first opening
+            if (initOpt.listStyle == 0) { /* keep user choice */ }
+        }
+
+        static char s_query[96] = "";
+        static int  s_onlyMissing = 1; // 0 = all, 1 = missing only (on by default)
+        static int  s_onlyNearby  = 0;
+        static int  s_sortMode    = 0; // 0 = name, 1 = nearby first, 2 = tier desc
+
+        RadarOptions opt = MapPins::GetOptions();
+        bool optChanged = false;
+
+        const loot::Status ls = loot::GetStatus();
+        static loot::Nearby s_nearRows[loot::kNearbyRows];
+        const int s_nearN = loot::CopyNearby(s_nearRows, loot::kNearbyRows);
+        static std::unordered_map<uint32_t, int> s_nearIdxByKey;
+        static std::vector<uint32_t> s_nearKeysSorted;
+        s_nearIdxByKey.clear();
+        s_nearKeysSorted.clear();
+        for (int i = 0; i < s_nearN; ++i)
+        {
+            const uint32_t k = s_nearRows[i].itemKey;
+            if (!k) continue;
+            auto it = s_nearIdxByKey.find(k);
+            if (it == s_nearIdxByKey.end())
+            {
+                s_nearIdxByKey.emplace(k, i);
+                s_nearKeysSorted.push_back(k);
+            }
+            else if (s_nearRows[i].dist < s_nearRows[it->second].dist)
+            {
+                it->second = i;
+            }
+        }
+        std::sort(s_nearKeysSorted.begin(), s_nearKeysSorted.end());
+        // Hash ONLY the set of nearby keys (not volatile live distances) so cards never jump around!
+        uint64_t nearSetStamp = 14695981039346656037ULL;
+        for (uint32_t k : s_nearKeysSorted)
+        {
+            nearSetStamp ^= k;
+            nearSetStamp *= 1099511628211ULL;
+        }
+        auto findNearByKey = [&](uint32_t key) -> const loot::Nearby* {
+            const auto it = s_nearIdxByKey.find(key);
+            return (it != s_nearIdxByKey.end()) ? &s_nearRows[it->second] : nullptr;
+        };
+
+        // Sticky Overview "Closer to you" list: keeps fixed snapshot slots of Set / Tier 3+ gear
+        // so turning the camera never shuffles or hides cards.
+        static std::vector<loot::Nearby> s_ovNearSlots;
+        static ULONGLONG s_ovNearCheckAt = 0;
+        auto findOvSlotByKey = [&](uint32_t key) -> const loot::Nearby* {
+            for (const auto& sl : s_ovNearSlots)
+                if (sl.itemKey == key) return &sl;
+            return nullptr;
+        };
+        {
+            const ULONGLONG nowOv = GetTickCount64();
+            if (!ls.started || !ls.actorManager)
+            {
+                s_ovNearSlots.clear();
+            }
+            else
+            {
+                s_ovNearSlots.erase(std::remove_if(s_ovNearSlots.begin(), s_ovNearSlots.end(),
+                    [](const loot::Nearby& item) { return item.itemKey && Checklist::IsOwned(item.itemKey); }),
+                    s_ovNearSlots.end());
+                // Update distance/coords in place if still detected, else recompute live 2D distance from true world player pos
+                for (auto& sl : s_ovNearSlots)
+                {
+                    if (const loot::Nearby* live = findNearByKey(sl.itemKey))
+                    {
+                        sl = *live;
+                    }
+                    else if (ls.hasPos)
+                    {
+                        const float dx = sl.x - ls.playerX;
+                        const float dz = sl.z - ls.playerZ;
+                        sl.dist = hypotf(dx, dz);
+                    }
+                }
+                if (ls.hasPos)
+                {
+                    s_ovNearSlots.erase(std::remove_if(s_ovNearSlots.begin(), s_ovNearSlots.end(),
+                        [](const loot::Nearby& item) { return item.dist > 1500.0f; }),
+                        s_ovNearSlots.end());
+                }
+
+                static float s_ovLastX = 0.0f, s_ovLastZ = 0.0f;
+                const bool movedFar = ls.hasPos && hypotf(ls.playerX - s_ovLastX, ls.playerZ - s_ovLastZ) > 50.0f;
+                if ((s_ovNearSlots.size() < 5 || movedFar) && (s_ovNearSlots.empty() || (nowOv - s_ovNearCheckAt) >= 2500))
+                {
+                    s_ovNearCheckAt = nowOv;
+                    if (ls.hasPos) { s_ovLastX = ls.playerX; s_ovLastZ = ls.playerZ; }
+                    if (movedFar) s_ovNearSlots.clear();
+                    std::vector<loot::Nearby> cands;
+                    auto addCandidate = [&](const loot::Nearby& candidate) {
+                        if (!candidate.itemKey || Checklist::IsOwned(candidate.itemKey) || findOvSlotByKey(candidate.itemKey)) return;
+                        for (auto& c : cands)
+                        {
+                            if (c.itemKey != candidate.itemKey) continue;
+                            if (candidate.dist < c.dist) c = candidate;
+                            return;
+                        }
+                        cands.push_back(candidate);
+                    };
+                    for (int i = 0; i < s_nearN; ++i)
+                    {
+                        const uint32_t k = s_nearRows[i].itemKey;
+                        if (!k) continue;
+                        const Item* it = ItemDb::Find(k);
+                        if (!IsPopInGearItem(it)) continue; // ONLY Sets or Tier 3+ equipment
+                        addCandidate(s_nearRows[i]);
+                    }
+                    // Include known catalog locations as well as live scanner
+                    // hits. These are map bearings, so they do not depend on
+                    // the much shorter range used for auto-loot detection.
+                    if (ls.hasPos)
+                    {
+                        for (const CachedItemMeta& meta : Checklist::Catalog())
+                        {
+                            const Item* it = meta.item;
+                            if (!it || !IsPopInGearItem(it) || findOvSlotByKey(it->key)) continue;
+                            Checklist::ItemCoord coord;
+                            if (!Checklist::CoordsOf(it->key, &coord) || !IsAcquireCoord(coord)) continue;
+                            const float dx = coord.x - ls.playerX;
+                            const float dz = coord.z - ls.playerZ;
+                            const float dist = hypotf(dx, dz);
+                            if (dist > 1500.0f) continue;
+                            loot::Nearby candidate{};
+                            candidate.dist = dist;
+                            candidate.x = coord.x; candidate.y = coord.y; candidate.z = coord.z;
+                            candidate.itemKey = it->key;
+                            candidate.pinKind = static_cast<int>(PinKind::Collectible);
+                            addCandidate(candidate);
+                        }
+                    }
+                    std::stable_sort(cands.begin(), cands.end(), [](const loot::Nearby& a, const loot::Nearby& b) {
+                        return a.dist < b.dist;
+                    });
+                    for (const auto& c : cands)
+                    {
+                        if (s_ovNearSlots.size() >= 5) break;
+                        s_ovNearSlots.push_back(c);
+                    }
+                }
+            }
+        }
+
+        const ChecklistStats stats = Checklist::ComputeStats();
+        const float allPct = stats.total > 0 ? static_cast<float>(stats.owned) / static_cast<float>(stats.total) : 0.0f;
+
+        const float totalW = ImGui::GetContentRegionAvail().x;
+        const float sideW  = std::clamp(312.0f * g_scale, 256.0f, totalW * 0.23f);
+
+        // --------------------------------------------------- COL 1: LEFT SIDEBAR ---
+        if (ImGui::BeginChild("##cc_sidebar", ImVec2(sideW, 0), ImGuiChildFlags_Borders,
+                              ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 w0 = ImGui::GetWindowPos();
+            const ImVec2 w1(w0.x + ImGui::GetWindowWidth(), w0.y + ImGui::GetWindowHeight());
+            DrawBackdropGlow(dl, w0, w1);
+
+            auto sideNavRow = [&](const char* id, const char* label, const char* rightTxt, bool active, float frac, ChecklistCat iconCat, bool showBar) {
+                ImGui::PushID(id);
+                const float h = showBar ? 36.0f * g_scale : 34.0f * g_scale;
+                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + h);
+                const bool clicked = ImGui::InvisibleButton("##sbtn", ImVec2(p1.x - p0.x, h));
+                const bool hov = ImGui::IsItemHovered();
+                if (active)
+                {
+                    DrawBrushStroke(dl, ImVec2(p0.x + 2, p0.y + 3 * g_scale), (p1.x - p0.x) * 0.94f, h - 6 * g_scale);
+                    dl->AddRectFilled(ImVec2(p0.x, p0.y + 4 * g_scale), ImVec2(p0.x + 3.5f * g_scale, p1.y - 4 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), 2.0f);
+                }
+                else if (hov)
+                {
+                    dl->AddRectFilledMultiColor(p0, p1, IM_COL32(230, 209, 171, 24), IM_COL32(230, 209, 171, 6), IM_COL32(230, 209, 171, 6), IM_COL32(230, 209, 171, 18));
+                }
+
+                const ImVec2 ic(p0.x + 19 * g_scale, p0.y + h * 0.5f);
+                dl->AddCircleFilled(ic, 11.0f * g_scale, active ? IM_COL32(118, 16, 20, 245) : IM_COL32(21, 20, 25, 235));
+                dl->AddCircle(ic, 11.0f * g_scale, active ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 175), 20, 1.2f);
+                DrawCategoryEmblem(dl, ic, 7.0f * g_scale, iconCat, (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
+
+                ImFont* sf = g_fontSub ? g_fontSub : ImGui::GetFont();
+                const float sfSz = g_fontSub ? g_fontSub->FontSize : ImGui::GetFontSize();
+                const ImVec2 lsSz = sf->CalcTextSizeA(sfSz, FLT_MAX, 0.0f, label);
+                const ImVec2 rs = (rightTxt && rightTxt[0]) ? ImGui::CalcTextSize(rightTxt) : ImVec2(0, 0);
+                const float sfY = p0.y + (h - lsSz.y) * 0.5f;
+                const ImU32 lblCol = (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold);
+
+                float lblMaxX = p1.x - (rightTxt && rightTxt[0] ? (rs.x + 14 * g_scale) : (10 * g_scale));
+                if (showBar)
+                {
+                    const float pctSlotW = std::max(rs.x, ImGui::CalcTextSize("100 %").x);
+                    const float bx1 = p1.x - 8.0f * g_scale - pctSlotW - 6.0f * g_scale;
+                    const float bx0 = bx1 - 42.0f * g_scale;
+                    const float by = p0.y + (h - 3.6f * g_scale) * 0.5f;
+                    lblMaxX = bx0 - 8.0f * g_scale;
+                    dl->AddRectFilled(ImVec2(bx0, by), ImVec2(bx1, by + 3.6f * g_scale), IM_COL32(39, 33, 28, 210), 2.0f);
+                    if (frac > 0.0f)
+                    {
+                        const float bw = (bx1 - bx0) * std::clamp(frac, 0.0f, 1.0f);
+                        dl->AddRectFilledMultiColor(ImVec2(bx0, by), ImVec2(bx0 + bw, by + 3.6f * g_scale),
+                                                    IM_COL32(147, 19, 19, 255), ImGui::ColorConvertFloat4ToU32(kGold),
+                                                    ImGui::ColorConvertFloat4ToU32(kGold), IM_COL32(147, 19, 19, 255));
+                    }
+                }
+
+                dl->PushClipRect(ImVec2(p0.x + 36 * g_scale, p0.y), ImVec2(std::max(p0.x + 40 * g_scale, lblMaxX), p1.y), true);
+                dl->AddText(sf, sfSz, ImVec2(p0.x + 38 * g_scale + 1.0f, sfY + 1.0f), IM_COL32(8, 6, 6, 195), label);
+                dl->AddText(sf, sfSz, ImVec2(p0.x + 38 * g_scale, sfY), lblCol, label);
+                dl->PopClipRect();
+                if (rightTxt && rightTxt[0])
+                {
+                    const float ry = p0.y + (h - rs.y) * 0.5f;
+                    dl->AddText(ImVec2(p1.x - rs.x - 8 * g_scale, ry),
+                                (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGoldDim), rightTxt);
+                }
+                ImGui::PopID();
+                return clicked;
+            };
+
+            auto sidebarSection = [&](const char* title) {
+                ImGui::Dummy(ImVec2(0, 5.0f * g_scale));
+                const float lineX = ImGui::GetCursorPosX();
+                ImGui::SetCursorPosX(lineX + 38.0f * g_scale);
+                ImGui::PushFont(g_fontHead ? g_fontHead : g_fontBody);
+                ImGui::TextColored(kGold, "%s", TR(title));
+                ImGui::PopFont();
+                ImGui::SetCursorPosX(lineX);
+                ImGui::Separator();
+            };
+
+            char ownedBuf[24];
+            snprintf(ownedBuf, sizeof ownedBuf, "%d", stats.owned);
+
+            static float s_sidebarFooterH = 0.0f;
+            const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 228.0f * g_scale;
+            const float scrollH = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().y - footerReserve - ImGui::GetStyle().ItemSpacing.y);
+
+            if (ImGui::BeginChild("##cc_sidebar_scroll", ImVec2(0, scrollH), ImGuiChildFlags_None))
+            {
+                dl = ImGui::GetWindowDrawList();
+
+                if (sideNavRow("ov", TR("Overview"), "", s_ccNav == CcNavMode::Overview, allPct, ChecklistCat::Abyss, false))
+                    s_ccNav = CcNavMode::Overview;
+
+                if (sideNavRow("my", TR("My collection"), ownedBuf, s_ccNav == CcNavMode::MyCollection, allPct, ChecklistCat::Housing, false))
+                    s_ccNav = CcNavMode::MyCollection;
+
+                sidebarSection("TO FIND");
+
+                for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
+                {
+                const ChecklistCat cat = static_cast<ChecklistCat>(ci);
+                char pctBuf[24], idBuf[16];
+                int ct = stats.catTotal[ci], co = stats.catOwned[ci];
+                if (cat == ChecklistCat::MountsPets)
+                {
+                    const auto& ms = Checklist::Mounts();
+                    const auto& ps = Checklist::Pets();
+                    ct += static_cast<int>(ms.size() + ps.size());
+                    for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++co;
+                    for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++co;
+                }
+                const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
+                snprintf(pctBuf, sizeof pctBuf, "%.0f %%", cf * 100.0f);
+                snprintf(idBuf, sizeof idBuf, "cat%d", ci);
+                static bool s_ccCatExpanded = true;
+                const bool catActive = (s_ccNav == CcNavMode::Category && s_ccCat == ci);
+                if (sideNavRow(idBuf, TR(Checklist::CategoryName(cat)), pctBuf, catActive, cf, cat, true))
+                {
+                    if (catActive)
+                    {
+                        s_ccCatExpanded = !s_ccCatExpanded;
+                    }
+                    else
+                    {
+                        s_ccNav = CcNavMode::Category;
+                        s_ccCat = ci;
+                        s_ccSub = -1;
+                        s_ccCatExpanded = true;
+                    }
+                }
+
+                // Expand the active sidebar category into the same subcategories
+                // shown below the search field. The catch-all option is omitted.
+                if (s_ccNav == CcNavMode::Category && s_ccCat == ci && s_ccCatExpanded)
+                {
+                    int subCounts[8] = {}, subOwnedCounts[8] = {};
+                    const int count = Checklist::SubCategoryCount(cat);
+                    Checklist::ComputeSubStats(cat, subCounts, subOwnedCounts);
+                    ImGui::Indent(31.0f * g_scale);
+                    auto sideSubRow = [&](const char* uid, const char* label, const char* countText, bool selected, int subValue) {
+                        ImGui::PushID(uid);
+                        const float rowH = 30.0f * g_scale;
+                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                        const float rowW = ImGui::GetContentRegionAvail().x;
+                        const ImVec2 p1(p0.x + rowW, p0.y + rowH);
+                        const bool clicked = ImGui::InvisibleButton("##side_sub", ImVec2(rowW, rowH));
+                        const bool hovered = ImGui::IsItemHovered();
+                        if (selected || hovered)
+                            dl->AddRectFilled(p0, p1, selected ? IM_COL32(118, 16, 20, 120) : IM_COL32(230, 209, 171, 18), 4.0f * g_scale);
+                        dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 7.0f * g_scale),
+                                          ImVec2(p0.x + 4.0f * g_scale, p1.y - 7.0f * g_scale),
+                                          selected ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 100), 1.0f * g_scale);
+                        const ImU32 textCol = selected || hovered ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kTextDim);
+                        dl->AddText(ImVec2(p0.x + 13.0f * g_scale, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), textCol, label);
+                        if (countText && countText[0])
+                        {
+                            const ImVec2 cntSz = ImGui::CalcTextSize(countText);
+                            dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
+                                        selected ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kMuted), countText);
+                        }
+                        ImGui::PopID();
+                        if (clicked)
+                        {
+                            s_ccNav = CcNavMode::Category;
+                            s_ccCat = ci;
+                            s_ccSub = subValue;
+                        }
+                    };
+
+                    if (cat == ChecklistCat::Gear)
+                    {
+                        int completeSets = 0;
+                        const auto& sets = Checklist::ItemSets();
+                        for (const auto& set : sets)
+                        {
+                            int own = 0;
+                            for (uint32_t key : set.itemKeys) if (Checklist::IsOwned(key)) ++own;
+                            if (!set.itemKeys.empty() && own == static_cast<int>(set.itemKeys.size())) ++completeSets;
+                        }
+                        char countText[24];
+                        snprintf(countText, sizeof countText, "%d/%d", completeSets, static_cast<int>(sets.size()));
+                        sideSubRow("sets", TR("Sets"), countText, s_ccSub == -2, -2);
+                        const auto& craftDb = GetGearCraftDb();
+                        snprintf(countText, sizeof countText, "%d/%d", craftDb.owned, static_cast<int>(craftDb.entries.size()));
+                        sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
+                    }
+                    for (int sub = 0; sub < count; ++sub)
+                    {
+                        int total = subCounts[sub], owned = subOwnedCounts[sub];
+                        if (cat == ChecklistCat::MountsPets && sub == 0)
+                        {
+                            const auto& mounts = Checklist::Mounts();
+                            total = static_cast<int>(mounts.size()); owned = 0;
+                            for (const auto& mount : mounts) if (Checklist::IsOwned(mount.synthKey)) ++owned;
+                        }
+                        else if (cat == ChecklistCat::MountsPets && sub == 1)
+                        {
+                            const auto& pets = Checklist::Pets();
+                            total = static_cast<int>(pets.size()); owned = 0;
+                            for (const auto& pet : pets) if (Checklist::IsOwned(pet.synthKey)) ++owned;
+                        }
+                        char countText[24], uid[20];
+                        snprintf(countText, sizeof countText, "%d/%d", owned, total);
+                        snprintf(uid, sizeof uid, "sub-%d", sub);
+                        sideSubRow(uid, TR(Checklist::SubCategoryName(cat, sub)), countText, s_ccSub == sub, sub);
+                    }
+                    if (cat == ChecklistCat::MountsPets && s_ccSub == 1)
+                    {
+                        const auto& pets = Checklist::Pets();
+                        int typeCounts[5] = { static_cast<int>(pets.size()), 0, 0, 0, 0 };
+                        for (const auto& pet : pets)
+                        {
+                            if (pet.category == "dog") ++typeCounts[1];
+                            else if (pet.category == "cat") ++typeCounts[2];
+                            else if (pet.category == "bird") ++typeCounts[3];
+                            else ++typeCounts[4];
+                        }
+                        static const char* typeLabels[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
+                        for (int type = 1; type < 5; ++type)
+                        {
+                            char countText[24], uid[20];
+                            snprintf(countText, sizeof countText, "%d", typeCounts[type]);
+                            snprintf(uid, sizeof uid, "pet-type-%d", type);
+                            const int petFilter = type;
+                            ImGui::PushID(uid);
+                            const float rowH = 27.0f * g_scale;
+                            ImGui::Indent(12.0f * g_scale);
+                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                            const float rowW = ImGui::GetContentRegionAvail().x;
+                            const ImVec2 p1(p0.x + rowW, p0.y + rowH);
+                            const bool clicked = ImGui::InvisibleButton("##side_pet_type", ImVec2(rowW, rowH));
+                            const bool hovered = ImGui::IsItemHovered();
+                            if (s_ccPetFilter == petFilter || hovered)
+                                dl->AddRectFilled(p0, p1, s_ccPetFilter == petFilter ? IM_COL32(118, 16, 20, 105) : IM_COL32(230, 209, 171, 16), 4.0f * g_scale);
+                            dl->AddText(ImVec2(p0.x + 10.0f * g_scale, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f),
+                                        s_ccPetFilter == petFilter || hovered ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kTextDim),
+                                        TR(typeLabels[type]));
+                            const ImVec2 cntSz = ImGui::CalcTextSize(countText);
+                            dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
+                                        ImGui::ColorConvertFloat4ToU32(kMuted), countText);
+                            ImGui::Unindent(12.0f * g_scale);
+                            ImGui::PopID();
+                            if (clicked) s_ccPetFilter = petFilter;
+                        }
+                    }
+                    ImGui::Unindent(31.0f * g_scale);
+                }
+            }
+            }
+            ImGui::EndChild();
+
+            dl = ImGui::GetWindowDrawList();
+            const float footerStartY = ImGui::GetCursorPosY();
+            ImGui::Separator();
+            sidebarSection("JOURNAL");
+            if (sideNavRow("hist", TR("History"), ownedBuf, s_ccNav == CcNavMode::History, 1.0f, ChecklistCat::Lore, false))
+                s_ccNav = CcNavMode::History;
+            if (sideNavRow("bags", TR("My Bag & Storages"), "", s_ccNav == CcNavMode::BagStorage, 1.0f, ChecklistCat::Keys, false))
+                s_ccNav = CcNavMode::BagStorage;
+            if (sideNavRow("best", TR("Drop Bestiary"), "", s_ccNav == CcNavMode::Bestiary, 1.0f, ChecklistCat::Abyss, false))
+            {
+                s_ccNav = CcNavMode::Bestiary;
+                s_ccSelKey = 0;
+                s_ccSelSetKey.clear();
+            }
+            char wishBuf[24];
+            EnsureWishlistLoaded();
+            snprintf(wishBuf, sizeof wishBuf, "%d", static_cast<int>(s_wishlistGoals.size()));
+            if (sideNavRow("wish", TR("Goals"), wishBuf, s_ccNav == CcNavMode::Wishlist, 1.0f, ChecklistCat::Gear, false))
+            {
+                s_ccNav = CcNavMode::Wishlist;
+                s_ccSelKey = 0;
+                s_ccSelSetKey.clear();
+            }
+            if (sideNavRow("mapv", TR("Map"), "", s_ccNav == CcNavMode::MapView, 1.0f, ChecklistCat::Lore, false))
+                s_ccNav = CcNavMode::MapView;
+
+            ImGui::Separator();
+            if (sideNavRow("cfgv", TR("Settings"), "", s_ccNav == CcNavMode::SettingsView, 1.0f, ChecklistCat::AbyssGear, false))
+                s_ccNav = CcNavMode::SettingsView;
+            s_sidebarFooterH = ImGui::GetCursorPosY() - footerStartY;
+        }
+        ImGui::EndChild();
+
+        // Recompute active category & Master-Detail (~60% / ~40%) pane widths AFTER sidebar input so clicks take effect on the exact same frame.
+        const ChecklistCat curCat = static_cast<ChecklistCat>(std::clamp(s_ccCat, 0, static_cast<int>(ChecklistCat::Count) - 1));
+        const int subCount = Checklist::SubCategoryCount(curCat);
+        int subTotal[8] = {}, subOwned[8] = {};
+        if (s_ccNav == CcNavMode::Category)
+            Checklist::ComputeSubStats(curCat, subTotal, subOwned);
+        const bool hasItemDetails = (!s_ccSelSetKey.empty() && Checklist::FindSet(s_ccSelSetKey) != nullptr) ||
+                                    (s_ccSelKey != 0 && (
+                                        (IsSynthMountKey(s_ccSelKey) && Checklist::FindMount(s_ccSelKey) != nullptr) ||
+                                        (IsSynthPetKey(s_ccSelKey) && Checklist::FindPet(s_ccSelKey) != nullptr) ||
+                                        (!IsSynthMountKey(s_ccSelKey) && !IsSynthPetKey(s_ccSelKey) && ItemDb::Find(s_ccSelKey) != nullptr)));
+        const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && hasItemDetails);
+        const float workW   = std::max(400.0f, totalW - sideW - ImGui::GetStyle().ItemSpacing.x * (showRight ? 2.0f : 1.0f));
+        const float rightW  = showRight ? std::clamp(workW * 0.38f, 320.0f * g_scale, 500.0f * g_scale) : 0.0f;
+        const float centerW = std::max(340.0f, workW - rightW);
+
+        // --------------------------------------------------- COL 2: CENTER AREA ---
+        ImGui::SameLine();
+        if (ImGui::BeginChild("##cc_center", ImVec2(centerW, 0), ImGuiChildFlags_Borders))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 w0 = ImGui::GetWindowPos();
+            const ImVec2 w1(w0.x + ImGui::GetWindowWidth(), w0.y + ImGui::GetWindowHeight());
+            DrawBackdropGlow(dl, w0, w1);
+            ImGui::PushTextWrapPos(0.0f);
+
+            if (s_ccNav == CcNavMode::SettingsView)
+            {
+                DrawSettingsArea(c);
+            }
+            else if (s_ccNav == CcNavMode::MapView)
+            {
+                TabMap();
+            }
+            else if (s_ccNav == CcNavMode::Bestiary)
+            {
+                Section(TR("Drop Bestiary"));
+                static char s_bestQuery[64] = "";
+                static bool s_bestOnlyMissing = false;
+                static int  s_selBestIdx = 0;
+
+                const auto& bestDb = GetBestiaryDb();
+                const bool hasBestJump = !s_bestJumpEnemy.empty();
+                if (hasBestJump)
+                {
+                    snprintf(s_bestQuery, sizeof s_bestQuery, "%s", s_bestJumpEnemy.c_str());
+                    s_bestOnlyMissing = false;
+                }
+                ml::ui::Widgets::SearchInput("##best_search", TR("Search boss, enemy or drop item..."),
+                                             s_bestQuery, sizeof s_bestQuery, ImGui::GetContentRegionAvail().x, g_scale, false);
+                if (AuditFilterChip(TR("Only missing drops"), s_bestOnlyMissing, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+                    s_bestOnlyMissing = !s_bestOnlyMissing;
+                ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+
+                struct BestRow { int idx; int owned; int total; };
+                static std::vector<BestRow> s_bestRows;
+                static std::string          s_lastBestQuery;
+                static bool                 s_lastBestOnlyMissing = false;
+                static uint64_t             s_lastBestChkVer = UINT64_MAX;
+
+                const uint64_t bestChkVer = Checklist::Version();
+                if (hasBestJump || s_lastBestQuery != s_bestQuery || s_lastBestOnlyMissing != s_bestOnlyMissing || s_lastBestChkVer != bestChkVer)
+                {
+                    const std::string bq = Lower(s_bestQuery);
+                    s_bestRows.clear();
+                    s_bestRows.reserve(bestDb.size());
+                    for (int ei = 0; ei < static_cast<int>(bestDb.size()); ++ei)
+                    {
+                        const auto& e = bestDb[ei];
+                        int ownCnt = 0;
+                        bool qMatch = bq.empty() || (e.loName.find(bq) != std::string::npos);
+                        for (const auto& d : e.drops)
+                        {
+                            if (Checklist::IsOwned(d.itemKey)) ++ownCnt;
+                            if (!qMatch)
+                            {
+                                if (const Item* di = ItemDb::Find(d.itemKey))
+                                {
+                                    if (Contains(di->name, bq) || Contains(Checklist::PtBrName(d.itemKey), bq))
+                                        qMatch = true;
+                                }
+                            }
+                        }
+                        if (!qMatch) continue;
+                        const int tot = static_cast<int>(e.drops.size());
+                        if (s_bestOnlyMissing && ownCnt >= tot) continue;
+                        s_bestRows.push_back({ ei, ownCnt, tot });
+                    }
+                    s_lastBestQuery = s_bestQuery;
+                    s_lastBestOnlyMissing = s_bestOnlyMissing;
+                    s_lastBestChkVer = bestChkVer;
+                }
+
+                if (hasBestJump)
+                {
+                    const std::string target = Lower(s_bestJumpEnemy.c_str());
+                    for (int ri = 0; ri < static_cast<int>(s_bestRows.size()); ++ri)
+                    {
+                        if (bestDb[s_bestRows[ri].idx].loName == target)
+                        {
+                            s_selBestIdx = ri;
+                            break;
+                        }
+                    }
+                    s_bestJumpEnemy.clear();
+                }
+
+                if (s_bestRows.empty())
+                {
+                    ImGui::TextDisabled("%s", TR("No matching enemies or bosses found."));
+                }
+                else
+                {
+                    if (s_selBestIdx < 0 || s_selBestIdx >= static_cast<int>(s_bestRows.size()))
+                        s_selBestIdx = 0;
+                    const float availH = std::max(200.0f, ImGui::GetContentRegionAvail().y);
+                    const float topH = std::max(140.0f, availH * 0.44f);
+                    ImGui::TextDisabled(TR("%d enemies / bosses"), static_cast<int>(s_bestRows.size()));
+                    if (ImGui::BeginChild("##best_enemies", ImVec2(0, topH), ImGuiChildFlags_Borders))
+                    {
+                        ImDrawList* edl = ImGui::GetWindowDrawList();
+                        const float eCardH = 38.0f * g_scale;
+                        const float eGap   = 4.0f * g_scale;
+                        const float erowH  = eCardH + eGap;
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, eGap));
+                        ImGuiListClipper eclip;
+                        eclip.Begin(static_cast<int>(s_bestRows.size()), erowH);
+                        while (eclip.Step())
+                        {
+                            for (int ri = eclip.DisplayStart; ri < eclip.DisplayEnd; ++ri)
+                            {
+                                const BestRow& br = s_bestRows[ri];
+                                const BestiaryEntry& be = bestDb[br.idx];
+                                const bool sel = (s_selBestIdx == ri);
+                                ImGui::PushID(br.idx + 81000);
+                                const ImVec2 ep0 = ImGui::GetCursorScreenPos();
+                                const ImVec2 ep1(ep0.x + ImGui::GetContentRegionAvail().x, ep0.y + eCardH);
+                                if (ImGui::InvisibleButton("##b_en", ImVec2(ep1.x - ep0.x, eCardH)))
+                                    s_selBestIdx = ri;
+                                const bool hov = ImGui::IsItemHovered();
+                                edl->AddRectFilled(ep0, ep1, sel ? IM_COL32(166, 50, 50, 175) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 200)), 3.5f * g_scale);
+                                edl->AddRect(ep0, ep1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                                char cntStr[32];
+                                snprintf(cntStr, sizeof cntStr, "%d / %d", br.owned, br.total);
+                                const ImVec2 csz = ImGui::CalcTextSize(cntStr);
+                                edl->PushClipRect(ImVec2(ep0.x + 10 * g_scale, ep0.y), ImVec2(std::max(ep0.x + 40.0f, ep1.x - csz.x - 14 * g_scale), ep1.y), true);
+                                edl->AddText(ImVec2(ep0.x + 12 * g_scale, ep0.y + (eCardH - ImGui::GetTextLineHeight()) * 0.5f),
+                                             ImGui::ColorConvertFloat4ToU32(sel ? kGold : kText), be.name.c_str());
+                                edl->PopClipRect();
+                                edl->AddText(ImVec2(ep1.x - csz.x - 12 * g_scale, ep0.y + (eCardH - csz.y) * 0.5f),
+                                             ImGui::ColorConvertFloat4ToU32(br.owned >= br.total ? kGood : kGoldDim), cntStr);
+                                ImGui::PopID();
+                            }
+                        }
+                        ImGui::PopStyleVar();
+                    }
+                    ImGui::EndChild();
+
+                    const BestiaryEntry& selBe = bestDb[s_bestRows[s_selBestIdx].idx];
+                    ImGui::TextColored(kGold, TR("Loot sources from %s (%d):"), selBe.name.c_str(), static_cast<int>(selBe.drops.size()));
+                    if (ImGui::BeginChild("##best_drops", ImVec2(0, 0), ImGuiChildFlags_None))
+                    {
+                        ImDrawList* ddl = ImGui::GetWindowDrawList();
+                        const auto& allCraftBest = GetAllCraftDb();
+                        const float dCardH = 48.0f * g_scale;
+                        const float dGap   = 4.0f * g_scale;
+                        const float drowH  = dCardH + dGap;
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, dGap));
+                        ImGuiListClipper dclip;
+                        dclip.Begin(static_cast<int>(selBe.drops.size()), drowH);
+                        while (dclip.Step())
+                        {
+                            for (int di = dclip.DisplayStart; di < dclip.DisplayEnd; ++di)
+                            {
+                                const BestiaryDrop& bd = selBe.drops[di];
+                                const Item* dit = ItemDb::Find(bd.itemKey);
+                                if (!dit) { ImGui::Dummy(ImVec2(0, dCardH)); continue; }
+                                const bool owned = Checklist::IsOwned(bd.itemKey);
+                                const bool spoil = (opt.noSpoilers && !owned);
+                                const bool selD = (s_ccSelKey == bd.itemKey);
+                                const bool isTrk = (Checklist::TrackedKey() == bd.itemKey);
+                                const loot::Nearby* nearHit = findNearByKey(bd.itemKey);
+                                Checklist::ItemCoord icDrp{};
+                                const bool hasNav = !spoil && (nearHit != nullptr || Checklist::CoordsOf(bd.itemKey, &icDrp));
+
+                                ImGui::PushID(static_cast<int>(bd.itemKey) + 84000 + di);
+                                const ImVec2 dp0 = ImGui::GetCursorScreenPos();
+                                const float rowFullW = ImGui::GetContentRegionAvail().x;
+                                const ImVec2 dp1(dp0.x + rowFullW, dp0.y + dCardH);
+                                const float midY = (dp0.y + dp1.y) * 0.5f;
+                                const ImVec2 bc(dp1.x - 18.0f * g_scale, midY);
+                                const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14.0f * g_scale, bc.y - 14.0f * g_scale),
+                                                                                ImVec2(bc.x + 14.0f * g_scale, bc.y + 14.0f * g_scale));
+
+                                const char* actLbl = (hasNav || isTrk) ? TR("Guide") : TR("Goals");
+                                const ImVec2 actTs = ImGui::CalcTextSize(actLbl);
+                                const float actPillW = !spoil ? (actTs.x + 22.0f * g_scale) : 0.0f;
+                                const float actPillH = 24.0f * g_scale;
+                                const float checkReserveW = 34.0f * g_scale;
+                                const float actZoneW = !spoil ? (actPillW + 6.0f * g_scale) : 0.0f;
+                                const float mainClickW = std::max(60.0f, rowFullW - checkReserveW - actZoneW);
+
+                                if (ImGui::InvisibleButton("##b_drp", ImVec2(mainClickW, dCardH)))
+                                {
+                                    if (ImGui::GetIO().KeyShift && s_ccSelKey != bd.itemKey) s_compareKey = bd.itemKey;
+                                    else { s_ccSelKey = bd.itemKey; s_ccSelSetKey.clear(); s_ccDetailScroll = true; }
+                                }
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) Checklist::CycleManual(bd.itemKey);
+                                const bool rowHov = ImGui::IsItemHovered();
+
+                                bool actHov = false;
+                                if (!spoil)
+                                {
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    if (ImGui::InvisibleButton("##b_drp_act", ImVec2(actZoneW + checkReserveW, dCardH)))
+                                    {
+                                        if (inBadge) Checklist::CycleManual(bd.itemKey);
+                                        else if (isTrk) CancelTrackedItem(bd.itemKey);
+                                        else if (hasNav) { PinAndNavigateItem(bd.itemKey); s_ccSelKey = bd.itemKey; s_ccSelSetKey.clear(); }
+                                        else ToggleWishlist(bd.itemKey);
+                                    }
+                                    actHov = ImGui::IsItemHovered() && !inBadge;
+                                }
+                                else
+                                {
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    if (ImGui::InvisibleButton("##b_drp_chk", ImVec2(checkReserveW, dCardH)))
+                                        Checklist::CycleManual(bd.itemKey);
+                                }
+                                const bool hov = rowHov || actHov || inBadge;
+
+                                ddl->AddRectFilled(dp0, dp1, selD ? IM_COL32(40, 24, 27, 232) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
+                                ddl->AddRect(dp0, dp1, selD ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                                ml::ui::Widgets::DrawRarityAccentBar(ddl, dp0, dp1, spoil ? 0 : dit->tier, g_scale);
+
+                                const float th = 40.0f * g_scale;
+                                const ImVec2 tp0(dp0.x + 8.0f * g_scale, dp0.y + (dCardH - th) * 0.5f);
+                                const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                                ddl->AddRect(tp0, tp1, spoil ? IM_COL32(58, 50, 42, 160) : TierColor(dit->tier), 4.0f, 0, 1.4f);
+                                DrawItemVisual(ddl, ImVec2(tp0.x + 1.5f, tp0.y + 1.5f), ImVec2(tp1.x - 1.5f, tp1.y - 1.5f),
+                                               Checklist::CategoryOf(*dit), TierColor(dit->tier), dit, true, owned, 4.0f, 1.0f, spoil);
+
+                                DrawCheckBadge(ddl, bc, 9.0f * g_scale, owned, isTrk);
+                                float rightBlockLeft = dp1.x - checkReserveW;
+                                if (!spoil)
+                                {
+                                    const ImVec2 ap0(rightBlockLeft - actPillW, midY - actPillH * 0.5f);
+                                    const ImVec2 ap1(rightBlockLeft, midY + actPillH * 0.5f);
+                                    const bool wishOn = !(hasNav || isTrk) && IsWishlisted(bd.itemKey);
+                                    const ImU32 aBg = (isTrk || wishOn)
+                                        ? (actHov ? IM_COL32(46, 104, 66, 248) : IM_COL32(34, 78, 50, 242))
+                                        : (hasNav ? (actHov ? IM_COL32(147, 19, 19, 250) : IM_COL32(110, 16, 20, 238))
+                                                  : (actHov ? IM_COL32(58, 50, 36, 245) : IM_COL32(34, 34, 38, 235)));
+                                    ddl->AddRectFilled(ap0, ap1, aBg, actPillH * 0.5f);
+                                    ddl->AddRect(ap0, ap1, (isTrk || wishOn) ? IM_COL32(84, 212, 134, 215) : IM_COL32(230, 209, 171, actHov ? 200 : 120), actPillH * 0.5f);
+                                    DrawMiniTarget(ddl, ImVec2(ap0.x + 10.0f * g_scale, midY), 4.8f * g_scale, IM_COL32(246, 244, 238, 245));
+                                    ddl->AddText(ImVec2(ap0.x + 17.0f * g_scale, midY - actTs.y * 0.5f), IM_COL32(248, 244, 236, 252), actLbl);
+                                    rightBlockLeft = ap0.x - 8.0f * g_scale;
+                                }
+                                if (!bd.rate.empty())
+                                {
+                                    const ImVec2 rsz = ImGui::CalcTextSize(bd.rate.c_str());
+                                    ddl->AddText(ImVec2(rightBlockLeft - rsz.x, midY - rsz.y * 0.5f),
+                                                 ImGui::ColorConvertFloat4ToU32(kGold), bd.rate.c_str());
+                                    rightBlockLeft -= (rsz.x + 8.0f * g_scale);
+                                }
+
+                                const float tx = tp1.x + 10.0f * g_scale;
+                                const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                                const char* dispName = spoil ? "???" : ItemDisplayName(dit);
+                                const ImVec2 nameSz = ImGui::CalcTextSize(dispName);
+                                ddl->PushClipRect(ImVec2(tx, dp0.y), ImVec2(std::max(tx + 24.0f, rightBlockLeft - 4.0f * g_scale), dp1.y), true);
+                                ddl->AddText(ImVec2(tx, lineY),
+                                             (!spoil && dit->tier >= 2) ? TierColor(dit->tier) : ImGui::ColorConvertFloat4ToU32(spoil ? kMuted : kText),
+                                             dispName);
+                                if (!spoil)
+                                {
+                                    char dropMeta[128];
+                                    const char* typeLbl = !bd.methods.empty() ? bd.methods.c_str()
+                                        : (dit->klass.empty() ? TR(Checklist::CategoryName(Checklist::CategoryOf(*dit))) : dit->klass.c_str());
+                                    snprintf(dropMeta, sizeof dropMeta, " \xC2\xB7 %s \xC2\xB7 %s", typeLbl, TR(TierNameKey(dit->tier)));
+                                    ddl->AddText(ImVec2(tx + nameSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), dropMeta);
+                                }
+                                ddl->PopClipRect();
+
+                                if (rowHov && !spoil)
+                                {
+                                    ImGui::BeginTooltip();
+                                    ImGui::TextColored(dit->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(dit->tier)) : kText, "%s", dispName);
+                                    ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)",
+                                                        dit->klass.empty() ? TR(Checklist::CategoryName(Checklist::CategoryOf(*dit))) : dit->klass.c_str(),
+                                                        TR(TierNameKey(dit->tier)), dit->tier);
+                                    if (!bd.methods.empty() || !bd.rate.empty())
+                                        ImGui::TextColored(kGoldDim, "%s %s", bd.methods.c_str(), bd.rate.c_str());
+                                    const auto citB = allCraftBest.recipesByKey.find(dit->key);
+                                    if (citB != allCraftBest.recipesByKey.end())
+                                        DrawItemRecipeTooltipBody(dit, citB->second);
+                                    ImGui::EndTooltip();
+                                }
+                                ImGui::PopID();
+                            }
+                        }
+                        ImGui::PopStyleVar();
+                    }
+                    ImGui::EndChild();
+                }
+            }
+            else if (s_ccNav == CcNavMode::BagStorage)
+            {
+                Section(TR("My Bag & Storages"));
+                static std::vector<Checklist::BagItemSnapshot> s_bagSnap;
+                static uint64_t s_bagSnapVer = UINT64_MAX;
+                static int      s_bagInvCnt = -1;
+                static long long s_bagSumCopper = 0;
+                static long long s_bagSumQty = 0;
+                static long long s_bagCleanupCopper = 0;
+                static int       s_bagCleanupUnits = 0;
+                static char     s_bagQuery[64] = "";
+                static int      s_bagFilter = 0; // 0=All, 1=Carried, 2=InChest, 3=CraftMat
+
+                const auto& adbBag = GetAllCraftDb();
+                auto isCleanupCand = [&](const Checklist::BagItemSnapshot& bs, const Item* it) -> bool {
+                    if (!it || bs.bagOnly <= 0) return false;
+                    if (it->HasTag("quest") || it->HasTag("no-sell") || (it->HasTag("important") && it->HasTag("no-sell"))) return false;
+                    if (it->klass == "damaged-gear") return true;
+                    if (Rules::IsUnstackableGear(*it) && bs.total > 1) return true;
+                    return (it->tier <= 1 && adbBag.usedByIng.find(bs.key) == adbBag.usedByIng.end());
+                };
+
+                const uint64_t bVer = Checklist::Version();
+                const bool bagSnapDirty = (s_bagSnapVer != bVer || s_bagInvCnt != ls.inventoryItems);
+                if (bagSnapDirty)
+                {
+                    s_bagSnapVer = bVer;
+                    s_bagInvCnt = ls.inventoryItems;
+                    s_bagSnap = Checklist::BagSnapshot();
+                    std::sort(s_bagSnap.begin(), s_bagSnap.end(), [](const Checklist::BagItemSnapshot& a, const Checklist::BagItemSnapshot& b) {
+                        const Item* ia = ItemDb::Find(a.key);
+                        const Item* ib = ItemDb::Find(b.key);
+                        const long long va = (ia && ia->value > 0) ? ia->value * a.total : 0;
+                        const long long vb = (ib && ib->value > 0) ? ib->value * b.total : 0;
+                        if (va != vb) return va > vb;
+                        return a.total > b.total;
+                    });
+
+                    s_bagSumCopper = 0;
+                    s_bagSumQty = 0;
+                    s_bagCleanupCopper = 0;
+                    s_bagCleanupUnits = 0;
+                    for (const auto& bs : s_bagSnap)
+                    {
+                        s_bagSumQty += bs.total;
+                        const Item* bi = ItemDb::Find(bs.key);
+                        if (bi && bi->value > 0) s_bagSumCopper += bi->value * bs.total;
+                        if (isCleanupCand(bs, bi))
+                        {
+                            ++s_bagCleanupUnits;
+                            if (bi->value > 0) s_bagCleanupCopper += bi->value * bs.bagOnly;
+                        }
+                    }
+                }
+
+                ml::ui::Widgets::SectionCardBegin("bag_ov", TR("Inventory Overview"), nullptr, g_fontSub, g_scale);
+                if (ls.bagSlots > 0)
+                {
+                    const float occ = std::clamp(static_cast<float>(ls.bagUsed) / static_cast<float>(ls.bagSlots), 0.0f, 1.0f);
+                    const ImVec4 occCol = (occ >= 0.95f) ? kCrimsonHi : (occ >= 0.85f ? kWarn : kGood);
+                    ImGui::TextColored(occCol, TR("Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper"),
+                                       ls.bagUsed, ls.bagSlots, occ * 100.0f, s_bagSnap.size(), s_bagSumQty, s_bagSumCopper);
+                }
+                else
+                {
+                    ImGui::TextDisabled(TR("Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper"),
+                                        s_bagSnap.size(), s_bagSumQty, s_bagSumCopper);
+                }
+                ml::ui::Widgets::SectionCardEnd(g_scale);
+
+                ml::ui::Widgets::SearchInput("##bag_search", TR("Search owned items in bag or chests..."),
+                                             s_bagQuery, sizeof s_bagQuery, ImGui::GetContentRegionAvail().x, g_scale, false);
+                const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
+                const char* bagTabs[5] = { "All", "In bag", "In chest", "Used in recipes", "Sell / Cleanup" };
+                for (int bi = 0; bi < 5; ++bi)
+                {
+                    if (bi > 0) ImGui::SameLine();
+                    if (AuditFilterChip(TR(bagTabs[bi]), s_bagFilter == bi,
+                                        chipGold, g_scale, 10.0f, 4.0f))
+                        s_bagFilter = bi;
+                }
+                if (s_bagFilter == 4)
+                {
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Nearest Shop"), false, nullptr, 10.0f, 4.0f, 5.0f))
+                    {
+                        Checklist::StationCoord sc{};
+                        if (Checklist::FindNearestBySource("Loja", ls.hasPos ? ls.playerX : 0.0f, ls.hasPos ? ls.playerZ : 0.0f, &sc))
+                        {
+                            const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), sc.source.c_str(), 0.0f);
+                            if (pid) MapPins::FollowPin(pid);
+                            events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
+                            State::Get().Notify(TR("GPS set to nearest Shop."), 2400);
+                        }
+                        else State::Get().Notify(TR("No Shop coordinates indexed."), 2200);
+                    }
+                    ImGui::TextColored(kWarn, TR("Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper"),
+                                       s_bagCleanupUnits, s_bagCleanupCopper);
+                }
+                ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+
+                static std::vector<const Checklist::BagItemSnapshot*> s_filtBag;
+                static int         s_lastBagFilter = -1;
+                static std::string s_lastBagQuery;
+                if (bagSnapDirty || s_lastBagFilter != s_bagFilter || s_lastBagQuery != s_bagQuery)
+                {
+                    const std::string bq = Lower(s_bagQuery);
+                    s_filtBag.clear();
+                    s_filtBag.reserve(s_bagSnap.size());
+                    for (const auto& bs : s_bagSnap)
+                    {
+                        if (s_bagFilter == 1 && bs.bagOnly <= 0) continue;
+                        if (s_bagFilter == 2 && bs.inStorage <= 0) continue;
+                        if (s_bagFilter == 3 && adbBag.usedByIng.find(bs.key) == adbBag.usedByIng.end()) continue;
+                        const Item* it = ItemDb::Find(bs.key);
+                        if (!it) continue;
+                        if (s_bagFilter == 4 && !isCleanupCand(bs, it)) continue;
+                        if (!bq.empty() && !Contains(it->name, bq) && !Contains(Checklist::PtBrName(bs.key), bq) && !Contains(it->klass, bq))
+                            continue;
+                        s_filtBag.push_back(&bs);
+                    }
+                    s_lastBagFilter = s_bagFilter;
+                    s_lastBagQuery = s_bagQuery;
+                }
+
+                if (s_filtBag.empty())
+                {
+                    ImGui::TextDisabled("%s", TR("No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate."));
+                }
+                else if (ImGui::BeginChild("##bag_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                {
+                    ImDrawList* bdl = ImGui::GetWindowDrawList();
+                    const float bCardH = 48.0f * g_scale;
+                    const float bGap   = 4.0f * g_scale;
+                    const float rowH   = bCardH + bGap;
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, bGap));
+                    ImGuiListClipper clipper;
+                    clipper.Begin(static_cast<int>(s_filtBag.size()), rowH);
+                    while (clipper.Step())
+                    {
+                        for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                        {
+                            const Checklist::BagItemSnapshot* bs = s_filtBag[r];
+                            const Item* it = ItemDb::Find(bs->key);
+                            if (!it) { ImGui::Dummy(ImVec2(0, bCardH)); continue; }
+                            const bool isSel = (s_ccSelKey == it->key);
+                            const ChecklistCat cat = Checklist::CategoryOf(*it);
+                            ImGui::PushID(static_cast<int>(it->key) + 77100);
+                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                            const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + bCardH);
+                            if (ImGui::InvisibleButton("##brow", ImVec2(p1.x - p0.x, bCardH)))
+                            {
+                                s_ccSelKey = it->key;
+                                s_ccSelSetKey.clear();
+                                s_ccDetailScroll = true;
+                            }
+                            const bool hov = ImGui::IsItemHovered();
+                            bdl->AddRectFilled(p0, p1, isSel ? IM_COL32(40, 24, 27, 232) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
+                            bdl->AddRect(p0, p1, isSel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                            ml::ui::Widgets::DrawRarityAccentBar(bdl, p0, p1, it->tier, g_scale);
+
+                            const float th = 40.0f * g_scale;
+                            const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (bCardH - th) * 0.5f);
+                            const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                            bdl->AddRect(tp0, tp1, TierColor(it->tier), 4.0f, 0, 1.4f);
+                            DrawItemVisual(bdl, ImVec2(tp0.x + 1.5f, tp0.y + 1.5f), ImVec2(tp1.x - 1.5f, tp1.y - 1.5f),
+                                           cat, TierColor(it->tier), it, false, true, 4.0f);
+
+                            char countsBuf[128];
+                            snprintf(countsBuf, sizeof countsBuf, TR("Bag: %lld  |  Chest: %lld  |  Total: %lld"),
+                                     bs->bagOnly, bs->inStorage, bs->total);
+                            const ImVec2 cs = ImGui::CalcTextSize(countsBuf);
+                            const float midY = (p0.y + p1.y) * 0.5f;
+                            const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                            const float tx = tp1.x + 10.0f * g_scale;
+                            const char* dispName = ItemDisplayName(it);
+                            const ImVec2 nameSz = ImGui::CalcTextSize(dispName);
+                            char metaBuf[128];
+                            snprintf(metaBuf, sizeof metaBuf, " \xC2\xB7 %s \xC2\xB7 %s",
+                                     it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
+                                     TR(TierNameKey(it->tier)));
+                            bdl->PushClipRect(ImVec2(tx, p0.y), ImVec2(std::max(tx + 30.0f, p1.x - cs.x - 16 * g_scale), p1.y), true);
+                            bdl->AddText(ImVec2(tx, lineY),
+                                         it->tier >= 2 ? TierColor(it->tier) : ImGui::ColorConvertFloat4ToU32(kText),
+                                         dispName);
+                            bdl->AddText(ImVec2(tx + nameSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), metaBuf);
+                            bdl->PopClipRect();
+                            bdl->AddText(ImVec2(p1.x - cs.x - 10 * g_scale, midY - cs.y * 0.5f),
+                                         ImGui::ColorConvertFloat4ToU32(bs->inStorage > 0 ? kGold : kGood), countsBuf);
+                            if (hov)
+                            {
+                                ImGui::BeginTooltip();
+                                ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", dispName);
+                                ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)",
+                                                    it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
+                                                    TR(TierNameKey(it->tier)), it->tier);
+                                const auto citBag = adbBag.recipesByKey.find(it->key);
+                                if (citBag != adbBag.recipesByKey.end())
+                                    DrawItemRecipeTooltipBody(it, citBag->second);
+                                ImGui::EndTooltip();
+                            }
+                            ImGui::PopID();
+                        }
+                    }
+                    ImGui::PopStyleVar();
+                }
+                ImGui::EndChild();
+            }
+            else if (s_ccNav == CcNavMode::Wishlist)
+            {
+                EnsureWishlistLoaded();
+                Section(TR("Pinned Goals"));
+                {
+                    bool goalAutoChanged = false;
+                    if (ml::ui::Widgets::Toggle(TR("Auto-loot missing goal ingredients"), &opt.autoLootGoals,
+                                                TR("Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected)."),
+                                                g_scale))
+                    {
+                        optChanged = true;
+                        goalAutoChanged = true;
+                    }
+                    if (optChanged && goalAutoChanged) { MapPins::SetOptions(opt); optChanged = false; }
+                    ml::ui::Widgets::Toggle(TR("Expand sub-recipes (raw materials)"), &s_expandSubRecipes,
+                                            TR("Recursively decomposes intermediate craft materials down to raw gatherable ingredients."),
+                                            g_scale);
+                }
+                if (s_wishlistGoals.empty())
+                {
+                    ImGui::TextDisabled("%s", TR("No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials."));
+                }
+                else
+                {
+                    if (PrettyButton(TR("Clear all goals"), false, nullptr, 12.0f, 4.5f, 3.0f))
+                        ClearWishlist();
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Goals HUD"), s_goalsHudVisible, nullptr, 12.0f, 4.5f, 3.0f))
+                    {
+                        s_goalsHudVisible = !s_goalsHudVisible;
+                        SaveWishlist();
+                    }
+
+                    // Shared cache (also consumed by SyncGoalNeedsIfDirty) - no per-frame recompute.
+                    const std::vector<GoalAggMat>& aggMats = GetWishAggMats();
+                    SyncGoalNeedsIfDirty();
+
+                    // First guidable missing material. Besides the aggregation (s_wishAggStamp covers wishlist /
+                    // checklist version / expand flag), it depends on:
+                    //  - findNearByKey(): only key presence matters -> nearSetStamp (hash of the nearby key set);
+                    //  - OwnedIngredientCount(): live bag counts not covered by Checklist::Version -> bag epoch.
+                    static uint32_t    s_firstGuideKey = 0;
+                    static std::string s_firstGuideName;
+                    static uint64_t    s_firstGuideAggStamp = UINT64_MAX;
+                    static uint64_t    s_firstGuideNearStamp = 0;
+                    static uint64_t    s_firstGuideBagEpoch = UINT64_MAX;
+                    {
+                        const uint64_t bagEp = WishBagEpoch();
+                        if (s_firstGuideAggStamp != s_wishAggStamp || s_firstGuideNearStamp != nearSetStamp ||
+                            s_firstGuideBagEpoch != bagEp)
+                        {
+                            s_firstGuideAggStamp  = s_wishAggStamp;
+                            s_firstGuideNearStamp = nearSetStamp;
+                            s_firstGuideBagEpoch  = bagEp;
+                            s_firstGuideKey = 0;
+                            s_firstGuideName.clear();
+                            for (const GoalAggMat& am : aggMats)
+                            {
+                                if (!am.key) continue;
+                                if (OwnedIngredientCount(am.key, am.tagSpec) >= am.need) continue;
+                                Checklist::ItemCoord dummy{};
+                                if (findNearByKey(am.key) || Checklist::CoordsOf(am.key, &dummy))
+                                {
+                                    s_firstGuideKey = am.key;
+                                    s_firstGuideName = am.name;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    const uint32_t     firstGuideKey  = s_firstGuideKey;
+                    const std::string& firstGuideName = s_firstGuideName;
+                    static std::string s_goalGuideMsg;
+                    static ULONGLONG s_goalGuideAt = 0;
+                    if (firstGuideKey)
+                    {
+                        ImGui::SameLine();
+                        const ImVec4 gFill(0.46f, 0.08f, 0.10f, 0.96f);
+                        if (PrettyButton(TR("Guide missing material"), true, &gFill, 12.0f, 4.5f, 3.0f))
+                        {
+                            if (PinAndNavigateItem(firstGuideKey))
+                            {
+                                s_ccSelKey = firstGuideKey;
+                                s_ccSelSetKey.clear();
+                                s_ccDetailScroll = true;
+                                s_goalGuideMsg = firstGuideName + " -> " + TR("Pinned on World Map (known location)!");
+                                s_goalGuideAt = GetTickCount64();
+                            }
+                        }
+                    }
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Start GPS Route"), true, nullptr, 12.0f, 4.5f, 3.0f))
+                    {
+                        std::vector<RouteStop> stops;
+                        for (const WishlistGoal& g : s_wishlistGoals)
+                        {
+                            if (Checklist::IsOwned(g.key)) continue;
+                            Checklist::ItemCoord ic{};
+                            const Item* gi = ItemDb::Find(g.key);
+                            if (gi && Checklist::CoordsOf(g.key, &ic) && IsAcquireCoord(ic))
+                                stops.push_back({ g.key, ic.x, ic.y, ic.z, ItemDisplayName(gi) });
+                        }
+                        for (const GoalAggMat& am : aggMats)
+                        {
+                            if (!am.key || OwnedIngredientCount(am.key, am.tagSpec) >= am.need) continue;
+                            Checklist::ItemCoord ic{};
+                            if (Checklist::CoordsOf(am.key, &ic) && IsAcquireCoord(ic))
+                                stops.push_back({ am.key, ic.x, ic.y, ic.z, am.name });
+                        }
+                        StartChainRoute(TR("Pinned Goals"), std::move(stops), ls.playerX, ls.playerZ, ls.hasPos);
+                    }
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Copy missing list"), false, nullptr, 11.0f, 4.5f, 3.0f))
+                    {
+                        std::string clip = "=== Master Looter ===\n";
+                        for (const GoalAggMat& am : aggMats)
+                        {
+                            const long long have = OwnedIngredientCount(am.key, am.tagSpec);
+                            if (have < am.need)
+                            {
+                                char ln[160];
+                                snprintf(ln, sizeof ln, "- %s: faltam %lld (%lld/%d)\n",
+                                         am.name.c_str(), am.need - have, have, am.need);
+                                clip += ln;
+                            }
+                        }
+                        ImGui::SetClipboardText(clip.c_str());
+                        s_goalGuideMsg = TR("Missing materials list copied to clipboard!");
+                        s_goalGuideAt = GetTickCount64();
+                    }
+                    ImGui::SameLine();
+                    ImGui::BeginDisabled(!ls.hasPos);
+                    if (PrettyButton(TR("Nearest Blacksmith"), false, nullptr, 11.0f, 4.5f, 3.0f))
+                    {
+                        Checklist::StationCoord sc{};
+                        if (Checklist::FindNearestBySource("Ferreiro", ls.playerX, ls.playerZ, &sc))
+                        {
+                            const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, sc.key, TR("Blacksmith"), "", 8.0f);
+                            if (pid) MapPins::FollowPin(pid);
+                            events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
+                            s_goalGuideMsg = TR("Nearest Blacksmith pinned on map!");
+                            s_goalGuideAt = GetTickCount64();
+                        }
+                    }
+                    ImGui::EndDisabled();
+                    if (!s_goalGuideMsg.empty() && (GetTickCount64() - s_goalGuideAt) < 4500)
+                        ImGui::TextColored(kGold, "%s", s_goalGuideMsg.c_str());
+                    ImGui::Spacing();
+
+                    if (ImGui::BeginChild("##cc_wish_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                    {
+                        ImDrawList* wdl = ImGui::GetWindowDrawList();
+                        const auto& cdbListW = GetGearCraftDb();
+                        uint32_t removeKey = 0;
+                        const std::vector<WishlistGoal> snapGoals = s_wishlistGoals;
+
+                        // Per-goal derived data cache. Recipe strings key on (s_wishlistVersion, Checklist::Version())
+                        // (+ catalog size, since the craft DBs rebuild on catalog growth); readiness additionally keys on
+                        // the bag epoch because owned ingredient counts change without a Checklist version bump.
+                        struct WishGoalDerived { std::string recChk; int bh = 0; int bt = 0; bool rdy = false; };
+                        static std::unordered_map<uint32_t, WishGoalDerived> s_wishGoalDerived;
+                        static uint64_t s_wgdWishVer  = 0;
+                        static uint64_t s_wgdChkVer   = UINT64_MAX;
+                        static size_t   s_wgdCatSize  = SIZE_MAX;
+                        static uint64_t s_wgdBagEpoch = UINT64_MAX;
+                        {
+                            const uint64_t wv = s_wishlistVersion;
+                            const uint64_t cv = Checklist::Version();
+                            const size_t   cs = Checklist::Catalog().size();
+                            const uint64_t be = WishBagEpoch();
+                            const bool recDirty = (s_wgdWishVer != wv || s_wgdChkVer != cv || s_wgdCatSize != cs);
+                            if (recDirty)
+                            {
+                                s_wgdWishVer = wv; s_wgdChkVer = cv; s_wgdCatSize = cs;
+                                s_wishGoalDerived.clear();
+                                for (const WishlistGoal& g : snapGoals)
+                                {
+                                    WishGoalDerived d;
+                                    d.recChk = ExtractEquipmentCraftRecipe(g.key);
+                                    if (d.recChk.empty())
+                                    {
+                                        const auto citW = cdbListW.byKey.find(g.key);
+                                        if (citW != cdbListW.byKey.end()) d.recChk = cdbListW.entries[citW->second].recipes;
+                                    }
+                                    s_wishGoalDerived[g.key] = std::move(d);
+                                }
+                            }
+                            if (recDirty || s_wgdBagEpoch != be)
+                            {
+                                s_wgdBagEpoch = be;
+                                for (auto& kv : s_wishGoalDerived)
+                                {
+                                    WishGoalDerived& d = kv.second;
+                                    d.bh = d.bt = 0;
+                                    d.rdy = !d.recChk.empty() && BestRecipeReadiness(d.recChk, &d.bh, &d.bt);
+                                }
+                            }
+                        }
+
+                        for (size_t wi = 0; wi < snapGoals.size(); ++wi)
+                        {
+                            const uint32_t wk = snapGoals[wi].key;
+                            const int wqty = snapGoals[wi].qty;
+                            const Item* it = ItemDb::Find(wk);
+                            if (!it) continue;
+                            const bool owned = Checklist::IsOwned(wk);
+                            const ChecklistCat wCat = Checklist::CategoryOf(*it);
+                            ImGui::PushID(static_cast<int>(wk) + 84000);
+                            const float ch = 48.0f * g_scale;
+                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                            const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + ch);
+                            const float ctrlReserveW = 190.0f * g_scale;
+                            if (ImGui::InvisibleButton("##wrow", ImVec2(std::max(120.0f, p1.x - p0.x - ctrlReserveW), ch)))
+                            {
+                                s_ccSelKey = wk;
+                                s_ccSelSetKey.clear();
+                                s_ccDetailScroll = true;
+                            }
+                            const bool hov = ImGui::IsItemHovered();
+                            wdl->AddRectFilled(p0, p1, (s_ccSelKey == wk) ? IM_COL32(40, 24, 27, 234) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 215)), 4.5f * g_scale);
+                            wdl->AddRect(p0, p1, (s_ccSelKey == wk) ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(it->tier), 4.5f * g_scale);
+                            ml::ui::Widgets::DrawRarityAccentBar(wdl, p0, p1, it->tier, g_scale);
+                            const float th = 40.0f * g_scale;
+                            const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (ch - th) * 0.5f);
+                            const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                            wdl->AddRect(tp0, tp1, TierColor(it->tier), 4.0f, 0, 1.4f);
+                            DrawItemVisual(wdl, ImVec2(tp0.x + 1.5f, tp0.y + 1.5f), ImVec2(tp1.x - 1.5f, tp1.y - 1.5f),
+                                           wCat, TierColor(it->tier), it, true, owned, 4.0f, 1.0f, false);
+
+                            const float midY = (p0.y + p1.y) * 0.5f;
+                            const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                            const float tx = tp1.x + 10.0f * g_scale;
+                            float textRightLim = p1.x - ctrlReserveW - 6.0f * g_scale;
+
+                            const auto wgdIt = s_wishGoalDerived.find(wk);
+                            if (wgdIt != s_wishGoalDerived.end() && !wgdIt->second.recChk.empty() && wgdIt->second.rdy)
+                            {
+                                long long wp = 0; int wb = 0;
+                                ComputeRecipeEconomics(wgdIt->second.recChk, it, &wp, &wb);
+                                char rdyBuf[48];
+                                snprintf(rdyBuf, sizeof rdyBuf, "%s x%d", TR("READY"), std::max(1, wb));
+                                const ImVec2 rsz = ImGui::CalcTextSize(rdyBuf);
+                                const float rpw = rsz.x + 12.0f * g_scale;
+                                const float rph = rsz.y + 4.0f * g_scale;
+                                const ImVec2 rp0(textRightLim - rpw, midY - rph * 0.5f);
+                                const ImVec2 rp1(textRightLim, midY + rph * 0.5f);
+                                if (rp0.x > tx + 40.0f * g_scale)
+                                {
+                                    wdl->AddRectFilled(rp0, rp1, IM_COL32(34, 92, 54, 235), 4.0f * g_scale);
+                                    wdl->AddRect(rp0, rp1, IM_COL32(92, 212, 138, 205), 4.0f * g_scale);
+                                    wdl->AddText(ImVec2(rp0.x + 6.0f * g_scale, midY - rsz.y * 0.5f), IM_COL32(180, 248, 202, 255), rdyBuf);
+                                    textRightLim = rp0.x - 8.0f * g_scale;
+                                }
+                            }
+
+                            const char* dispName = ItemDisplayName(it);
+                            const ImVec2 nameSz = ImGui::CalcTextSize(dispName);
+                            char wMeta[128];
+                            snprintf(wMeta, sizeof wMeta, " \xC2\xB7 %s \xC2\xB7 %s",
+                                     it->klass.empty() ? TR(Checklist::CategoryName(wCat)) : it->klass.c_str(),
+                                     TR(TierNameKey(it->tier)));
+                            wdl->PushClipRect(ImVec2(tx, p0.y), ImVec2(std::max(tx + 30.0f, textRightLim), p1.y), true);
+                            wdl->AddText(ImVec2(tx, lineY),
+                                         it->tier >= 2 ? TierColor(it->tier) : ImGui::ColorConvertFloat4ToU32(kText),
+                                         dispName);
+                            wdl->AddText(ImVec2(tx + nameSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), wMeta);
+                            wdl->PopClipRect();
+
+                            if (hov)
+                            {
+                                ImGui::BeginTooltip();
+                                ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", dispName);
+                                ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)",
+                                                    it->klass.empty() ? TR(Checklist::CategoryName(wCat)) : it->klass.c_str(),
+                                                    TR(TierNameKey(it->tier)), it->tier);
+                                if (wgdIt != s_wishGoalDerived.end() && !wgdIt->second.recChk.empty())
+                                    DrawItemRecipeTooltipBody(it, wgdIt->second.recChk);
+                                ImGui::EndTooltip();
+                            }
+
+                            const float btnY = p0.y + (ch - 26 * g_scale) * 0.5f;
+                            ImGui::SetCursorScreenPos(ImVec2(p1.x - ctrlReserveW + 6 * g_scale, btnY));
+                            if (PrettyButton("-##qdec", false, nullptr, 8.0f, 3.5f, 8.0f))
+                                SetWishlistQty(wk, wqty - 1);
+                            ImGui::SameLine(0.0f, 5.0f * g_scale);
+                            char qTxt[16];
+                            snprintf(qTxt, sizeof qTxt, "x%d", wqty);
+                            ImGui::AlignTextToFramePadding();
+                            ImGui::TextColored(kGold, "%s", qTxt);
+                            ImGui::SameLine(0.0f, 5.0f * g_scale);
+                            if (PrettyButton("+##qinc", false, nullptr, 8.0f, 3.5f, 8.0f))
+                                SetWishlistQty(wk, wqty + 1);
+                            ImGui::SameLine(0.0f, 8.0f * g_scale);
+                            if (PrettyButton(TR("Remove goal"), false, nullptr, 10.0f, 3.5f, 9.0f))
+                                removeKey = wk;
+                            ImGui::SetCursorScreenPos(ImVec2(p0.x, p1.y + 4 * g_scale));
+                            ImGui::PopID();
+                        }
+                        if (removeKey) ToggleWishlist(removeKey);
+
+                        if (!aggMats.empty())
+                        {
+                            ImGui::Spacing();
+                            Section(TR("Total materials needed"));
+                            for (size_t mi = 0; mi < aggMats.size(); ++mi)
+                            {
+                                const GoalAggMat& am = aggMats[mi];
+                                char uidBuf[32];
+                                snprintf(uidBuf, sizeof uidBuf, "mat%zu", mi);
+                                if (DrawIngredientChip(uidBuf, am.name, am.key, am.tagSpec, am.need,
+                                                       mi > 0, w1.x - 16 * g_scale, 11.0f, 5.0f, 10.0f) && am.key)
+                                {
+                                    s_ccSelKey = am.key;
+                                    s_ccSelSetKey.clear();
+                                    s_ccDetailScroll = true;
+                                }
+                                if (am.key && ImGui::BeginPopupContextItem(uidBuf))
+                                {
+                                    if (ImGui::MenuItem(TR("Inspect item")))
+                                    {
+                                        s_ccSelKey = am.key;
+                                        s_ccSelSetKey.clear();
+                                        s_ccDetailScroll = true;
+                                    }
+                                    if (ImGui::MenuItem(TR("Guide on map")))
+                                    {
+                                        if (PinAndNavigateItem(am.key))
+                                        {
+                                            s_ccSelKey = am.key;
+                                            s_ccSelSetKey.clear();
+                                            s_ccDetailScroll = true;
+                                        }
+                                    }
+                                    ImGui::EndPopup();
+                                }
+                            }
+                        }
+                    }
+                    ImGui::EndChild();
+                }
+            }
+            else if (s_ccNav == CcNavMode::Overview)
+            {
+                if (ImGui::BeginChild("##cc_ov_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                {
+                    if (s_ccRestoreCenterScroll && s_ccSetBack.nav == CcNavMode::Overview)
+                    {
+                        ImGui::SetScrollY(s_ccRestoreScrollY);
+                        s_ccRestoreCenterScroll = false;
+                    }
+                    s_ccOverviewScrollY = ImGui::GetScrollY();
+                    ImDrawList* ovdl = ImGui::GetWindowDrawList();
+                    // Framed Summary Ring Showcase (Main total ring + 4 clickable top collection rings)
+                    const float ringH = 136.0f * g_scale;
+                    const ImVec2 rp0 = ImGui::GetCursorScreenPos();
+                    // Keep the overview frame visually clear of the scrollbar track.
+                    const float rw = std::max(120.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
+                    const ImVec2 rp1(rp0.x + rw, rp0.y + ringH);
+                    ovdl->AddRectFilled(rp0, rp1, IM_COL32(18, 18, 22, 238), 6.0f * g_scale);
+                    ovdl->AddRect(rp0, rp1, IM_COL32(178, 155, 115, 185), 6.0f * g_scale, 0, 1.15f * g_scale);
+                    ImDrawList* dl = ovdl; // ensure every subsequent Overview block draws into ##cc_ov_scroll's clipped drawlist
+
+                {
+                    const ImVec2 mc(rp0.x + 68 * g_scale, rp0.y + ringH * 0.5f);
+                    const float mr = 48 * g_scale;
+                    dl->AddCircleFilled(mc, mr, IM_COL32(14, 15, 17, 240), 40);
+                    DrawArcRing(dl, mc, mr, std::max(allPct, 0.01f), IM_COL32(87, 77, 64, 165), ImGui::ColorConvertFloat4ToU32(kGold), 5.5f * g_scale);
+                    char pctBig[16], cntSmall[24];
+                    snprintf(pctBig, sizeof pctBig, "%.0f %%", allPct * 100.0f);
+                    snprintf(cntSmall, sizeof cntSmall, "%d / %d", stats.owned, stats.total);
+                    ImGui::PushFont(g_fontHead);
+                    const ImVec2 ps = ImGui::CalcTextSize(pctBig);
+                    dl->AddText(ImVec2(mc.x - ps.x * 0.5f, mc.y - 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), pctBig);
+                    ImGui::PopFont();
+                    const ImVec2 cs = ImGui::CalcTextSize(cntSmall);
+                    dl->AddText(ImVec2(mc.x - cs.x * 0.5f, mc.y + 7 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), cntSmall);
+
+                    const float remX = rp0.x + 140 * g_scale;
+                    const float slotW = (rp0.x + rw - remX - 8 * g_scale) / 4.0f;
+                    for (int i = 0; i < 4; ++i)
+                    {
+                        const ChecklistCat cat = static_cast<ChecklistCat>(i);
+                        const float cf = stats.catTotal[i] > 0 ? static_cast<float>(stats.catOwned[i]) / static_cast<float>(stats.catTotal[i]) : 0.0f;
+                        const ImVec2 sc(remX + slotW * (i + 0.5f), rp0.y + 46 * g_scale);
+                        const float sr = 27 * g_scale;
+
+                        ImGui::SetCursorScreenPos(ImVec2(remX + slotW * i + 4 * g_scale, rp0.y + 6 * g_scale));
+                        ImGui::PushID(8600 + i);
+                        if (ImGui::InvisibleButton("##ov_ring", ImVec2(slotW - 8 * g_scale, ringH - 12 * g_scale)))
+                        {
+                            s_ccNav = CcNavMode::Category;
+                            s_ccCat = i;
+                            s_ccSub = -1;
+                        }
+                        const bool rhov = ImGui::IsItemHovered();
+                        ImGui::PopID();
+
+                        if (rhov)
+                        {
+                            dl->AddRectFilled(ImVec2(remX + slotW * i + 4 * g_scale, rp0.y + 6 * g_scale),
+                                              ImVec2(remX + slotW * (i + 1) - 4 * g_scale, rp1.y - 6 * g_scale),
+                                              IM_COL32(42, 36, 26, 135), 7.0f);
+                        }
+                        dl->AddCircleFilled(sc, sr, IM_COL32(14, 15, 17, 235), 32);
+                        DrawArcRing(dl, sc, sr, std::max(cf, 0.01f), IM_COL32(87, 77, 64, 150),
+                                    rhov ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold), 3.6f * g_scale);
+                        char spct[16], scnt[24];
+                        snprintf(spct, sizeof spct, "%.0f %%", cf * 100.0f);
+                        const ImVec2 sps = ImGui::CalcTextSize(spct);
+                        dl->AddText(ImVec2(sc.x - sps.x * 0.5f, sc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kText), spct);
+                        const char* nm = TR(Checklist::CategoryName(cat));
+                        const ImVec2 nms = ImGui::CalcTextSize(nm);
+                        const float slotX0 = remX + slotW * i + 5 * g_scale;
+                        const float slotX1 = remX + slotW * (i + 1) - 5 * g_scale;
+                        dl->PushClipRect(ImVec2(slotX0, rp0.y), ImVec2(slotX1, rp1.y), true);
+                        dl->AddText(ImVec2(std::max(slotX0, sc.x - nms.x * 0.5f), sc.y + sr + 6 * g_scale),
+                                    rhov ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kText), nm);
+                        dl->PopClipRect();
+                        snprintf(scnt, sizeof scnt, "%d / %d", stats.catOwned[i], stats.catTotal[i]);
+                        const ImVec2 scs = ImGui::CalcTextSize(scnt);
+                        dl->AddText(ImVec2(sc.x - scs.x * 0.5f, sc.y + sr + 24 * g_scale), ImGui::ColorConvertFloat4ToU32(kGoldDim), scnt);
+                    }
+                }
+                ImGui::SetCursorScreenPos(ImVec2(rp0.x, rp1.y + 6 * g_scale));
+
+                // Compact Tier & Highlights progress strip (Tier 5, Tier 4, Tier 3, Sets, Craft)
+                {
+                    struct OvHighlights { int t5Own = 0, t5Tot = 0, t4Own = 0, t4Tot = 0, t3Own = 0, t3Tot = 0, sOwn = 0, sTot = 0, cOwn = 0, cTot = 0; };
+                    static OvHighlights s_ovHi;
+                    static uint64_t s_ovHiVer = UINT64_MAX;
+                    const uint64_t cv = Checklist::Version();
+                    if (s_ovHiVer != cv && !Checklist::Catalog().empty())
+                    {
+                        s_ovHiVer = cv;
+                        s_ovHi = OvHighlights{};
+                        for (const CachedItemMeta& m : Checklist::Catalog())
+                        {
+                            if (!m.item) continue;
+                            if (m.item->tier >= 5) { ++s_ovHi.t5Tot; if (Checklist::IsOwned(m.item->key)) ++s_ovHi.t5Own; }
+                            else if (m.item->tier == 4) { ++s_ovHi.t4Tot; if (Checklist::IsOwned(m.item->key)) ++s_ovHi.t4Own; }
+                            else if (m.item->tier == 3) { ++s_ovHi.t3Tot; if (Checklist::IsOwned(m.item->key)) ++s_ovHi.t3Own; }
+                        }
+                        const auto& sets = Checklist::ItemSets();
+                        s_ovHi.sTot = static_cast<int>(sets.size());
+                        for (const auto& s : sets)
+                        {
+                            int oc = 0;
+                            for (uint32_t pk : s.itemKeys) if (Checklist::IsOwned(pk)) ++oc;
+                            if (!s.itemKeys.empty() && oc == static_cast<int>(s.itemKeys.size())) ++s_ovHi.sOwn;
+                        }
+                        const auto& cdbOv = GetGearCraftDb();
+                        s_ovHi.cTot = static_cast<int>(cdbOv.entries.size());
+                        s_ovHi.cOwn = cdbOv.owned;
+                    }
+                    struct HiChip { const char* lbl; int o; int t; ImU32 col; int action; };
+                    const HiChip chips[5] = {
+                        { TR("Tier 5 (Legendary)"), s_ovHi.t5Own, s_ovHi.t5Tot, TierColor(5), 0 },
+                        { TR("Tier 4 (Epic)"),      s_ovHi.t4Own, s_ovHi.t4Tot, TierColor(4), 1 },
+                        { TR("Tier 3 (Rare)"),      s_ovHi.t3Own, s_ovHi.t3Tot, TierColor(3), 2 },
+                        { TR("Completed Sets"),     s_ovHi.sOwn,  s_ovHi.sTot,  ImGui::ColorConvertFloat4ToU32(kGold), 3 },
+                        { TR("Craftable Gear"),     s_ovHi.cOwn,  s_ovHi.cTot,  ImGui::ColorConvertFloat4ToU32(kGood), 4 },
+                    };
+                    const float chipGap = 7.0f * g_scale;
+                    const float chipW = std::max(90.0f * g_scale, (rw - chipGap * 4.0f) / 5.0f);
+                    const float chipH = 42.0f * g_scale;
+                    for (int hi = 0; hi < 5; ++hi)
+                    {
+                        if (hi > 0) ImGui::SameLine(0.0f, chipGap);
+                        ImGui::PushID(8810 + hi);
+                        const ImVec2 hp0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 hp1(hp0.x + chipW, hp0.y + chipH);
+                        if (ImGui::InvisibleButton("##ovchip", ImVec2(chipW, chipH)))
+                        {
+                            s_ccNav = CcNavMode::Category;
+                            s_ccCat = static_cast<int>(ChecklistCat::Gear);
+                            if (chips[hi].action == 3)      s_ccSub = -2;
+                            else if (chips[hi].action == 4) s_ccSub = -3;
+                            else { s_ccSub = -1; s_sortMode = 2; }
+                        }
+                        const bool chov = ImGui::IsItemHovered();
+                        dl->AddRectFilled(hp0, hp1, chov ? IM_COL32(42, 36, 26, 232) : IM_COL32(21, 20, 25, 232), 6.0f);
+                        dl->AddRect(hp0, hp1, chov ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 145), 6.0f);
+                        dl->AddRectFilled(hp0, ImVec2(hp0.x + 3.0f * g_scale, hp1.y), chips[hi].col, 2.0f);
+                        dl->PushClipRect(ImVec2(hp0.x + 6 * g_scale, hp0.y), ImVec2(hp1.x - 4 * g_scale, hp1.y), true);
+                        dl->AddText(ImVec2(hp0.x + 9 * g_scale, hp0.y + 4 * g_scale), chips[hi].col, chips[hi].lbl);
+                        char cbuf[32];
+                        snprintf(cbuf, sizeof cbuf, "%d / %d", chips[hi].o, chips[hi].t);
+                        dl->AddText(ImVec2(hp0.x + 9 * g_scale, hp0.y + 21 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), cbuf);
+                        dl->PopClipRect();
+                        ImGui::PopID();
+                    }
+                    ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                }
+
+                // "Closer to you" horizontal strip: fixed Set / Tier 3+ slots!
+                {
+                    CollectionSection(TR("Closer to you"));
+                    ImGui::TextDisabled("%s", TR("Items detected in the world around you right now."));
+                }
+                {
+                    int shownNear = 0;
+                    const float gap = 8.0f * g_scale;
+                    const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
+                    const float preferredTileW = 144.0f * g_scale;
+                    const int nearCols = std::clamp(static_cast<int>((availW + gap) / (preferredTileW + gap)), 1, 5);
+                    const float tileW = std::max(80.0f * g_scale,
+                                                  std::min(preferredTileW, (availW - gap * (nearCols - 1)) / nearCols));
+                    for (size_t i = 0; i < s_ovNearSlots.size() && shownNear < 5; ++i)
+                    {
+                        const loot::Nearby* nh = &s_ovNearSlots[i];
+                        const Item* it = ItemDb::Find(nh->itemKey);
+                        if (!IsPopInGearItem(it)) continue;
+                        if (shownNear > 0 && shownNear % nearCols != 0) ImGui::SameLine(0.0f, gap);
+                        const bool owned = Checklist::IsOwned(it->key);
+                        const bool spoilHide = (opt.noSpoilers && !owned);
+                        const bool nsel = (s_ccSelKey == it->key);
+                        ImGui::PushID(static_cast<int>(it->key) + 7000);
+                        ImGui::BeginGroup();
+                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 p1(p0.x + tileW, p0.y + tileW * 0.92f);
+                        if (ImGui::InvisibleButton("##ntile", ImVec2(tileW, tileW * 0.92f)))
+                        {
+                            s_ccSelKey = it->key;
+                            s_ccSelSetKey.clear();
+                            s_ccDetailScroll = true;
+                        }
+                        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) Checklist::CycleManual(it->key);
+                        const bool hov = ImGui::IsItemHovered();
+                        dl->AddRectFilled(p0, p1,
+                                          spoilHide ? IM_COL32(22, 19, 17, 235) : TierCardBackground(it->tier),
+                                          7.0f * g_scale);
+                        dl->AddRect(p0, p1, nsel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                 : (spoilHide ? IM_COL32(72, 60, 48, 155)
+                                                              : (hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, owned ? 210 : 145))),
+                                    7.0f, 0, (nsel || hov) ? 1.8f : 1.2f);
+                        {
+                            const float artSz = std::min(tileW - 14 * g_scale, tileW * 0.92f - 26 * g_scale);
+                            const float acx = (p0.x + p1.x) * 0.5f;
+                            const float acy = p0.y + (tileW * 0.92f - 20 * g_scale) * 0.5f;
+                            DrawItemVisual(dl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
+                                           ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
+                                           Checklist::CategoryOf(*it), TierColor(it->tier), it, true, owned, 5.0f, 1.0f, spoilHide);
+                        }
+                        DrawCheckBadge(dl, ImVec2(p1.x - 13 * g_scale, p0.y + 13 * g_scale), 9.5f * g_scale, owned, !owned);
+                        char dstr[24];
+                        snprintf(dstr, sizeof dstr, "%.0f m", nh->dist);
+                        const ImVec2 ds = ImGui::CalcTextSize(dstr);
+                        dl->AddRectFilled(ImVec2(p0.x + 3, p1.y - 22 * g_scale), ImVec2(p1.x - 3, p1.y - 3), IM_COL32(10, 9, 8, 225), 4.0f);
+                        dl->AddText(ImVec2((p0.x + p1.x - ds.x) * 0.5f, p1.y - 20 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), dstr);
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + tileW);
+                        ImGui::TextColored(kText, "%s", spoilHide ? "???" : ItemDisplayName(it));
+                        ImGui::PopTextWrapPos();
+                        ImGui::EndGroup();
+                        ImGui::PopID();
+                        ++shownNear;
+                    }
+                    if (shownNear == 0) ImGui::TextDisabled(TR("No Set or Tier 3+ equipment nearby."));
+                }
+
+                // "Next missing nearby": nearest unowned items with known world/live coordinates + 1-click GPS Guide
+                {
+                    struct MissCand { uint32_t key; float dist; float x, y, z; bool detected; };
+                    static std::vector<MissCand> s_ovMiss;
+                    static ULONGLONG s_ovMissAt = 0;
+                    static uint64_t  s_ovMissVer = UINT64_MAX;
+                    const ULONGLONG nowMsM = GetTickCount64();
+                    if (ls.hasPos && (s_ovMissVer != Checklist::Version() || (nowMsM - s_ovMissAt) >= 3500))
+                    {
+                        s_ovMissVer = Checklist::Version();
+                        s_ovMissAt = nowMsM;
+                        s_ovMiss.clear();
+                        for (const CachedItemMeta& m : Checklist::Catalog())
+                        {
+                            const Item* it = m.item;
+                            if (!it || Checklist::IsOwned(it->key)) continue;
+                            if (!(IsPopInGearItem(it) || m.cat == ChecklistCat::Abyss || m.cat == ChecklistCat::AbyssGear)) continue;
+                            float px = 0.0f, py = 0.0f, pz = 0.0f;
+                            float d = 1e9f;
+                            bool detected = false;
+                            if (const loot::Nearby* nh = findNearByKey(it->key))
+                            {
+                                px = nh->x; py = nh->y; pz = nh->z; d = nh->dist;
+                                detected = true;
+                            }
+                            else
+                            {
+                                Checklist::ItemCoord sc;
+                                if (!Checklist::CoordsOf(it->key, &sc) || !IsAcquireCoord(sc)) continue;
+                                px = sc.x; py = sc.y; pz = sc.z;
+                                d = hypotf(px - ls.playerX, pz - ls.playerZ);
+                            }
+                            s_ovMiss.push_back({ it->key, d, px, py, pz, detected });
+                        }
+                        std::sort(s_ovMiss.begin(), s_ovMiss.end(), [](const MissCand& a, const MissCand& b) {
+                            return a.dist < b.dist;
+                        });
+                        if (s_ovMiss.size() > 5) s_ovMiss.resize(5);
+                    }
+                    CollectionSection(TR("Next missing nearby"));
+                    ImGui::TextDisabled("%s", TR("Not yet obtained in this collection. Distances are straight-line; the game map computes the route."));
+                    if (s_ovMiss.empty())
+                    {
+                        ImGui::TextDisabled(TR("No missing items with coordinates found near you yet."));
+                    }
+                    else
+                    {
+                        const float gapM = 8.0f * g_scale;
+                        const float scrollSafeW = std::max(1.0f, ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ScrollbarSize - 10.0f * g_scale);
+                        const float preferredTileW = 158.0f * g_scale;
+                        const int mCols = std::clamp(static_cast<int>((scrollSafeW + gapM) / (preferredTileW + gapM)), 1, 5);
+                        const float mTileW = std::max(80.0f * g_scale,
+                                                      std::min(preferredTileW, (scrollSafeW - gapM * (mCols - 1)) / mCols));
+                        for (size_t mi = 0; mi < s_ovMiss.size(); ++mi)
+                        {
+                            const MissCand& mc = s_ovMiss[mi];
+                            const Item* it = ItemDb::Find(mc.key);
+                            if (!it) continue;
+                            if (mi > 0 && mi % mCols != 0) ImGui::SameLine(0.0f, gapM);
+                            ImGui::PushID(static_cast<int>(mc.key) + 9100);
+                            ImGui::BeginGroup();
+                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                            const float rowCardH = 74.0f * g_scale;
+                            const ImVec2 p1(p0.x + mTileW, p0.y + rowCardH);
+                            if (ImGui::InvisibleButton("##mcard", ImVec2(mTileW, rowCardH)))
+                            {
+                                s_ccSelKey = it->key;
+                                s_ccSelSetKey.clear();
+                                s_ccDetailScroll = true;
+                            }
+                            const bool hov = ImGui::IsItemHovered();
+                            dl->AddRectFilled(p0, p1, opt.noSpoilers ? IM_COL32(21, 20, 25, 232) : TierCardBackground(it->tier), 6.0f);
+                            dl->AddRect(p0, p1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, 175), 6.0f);
+                            const float ir = 18.0f * g_scale;
+                            const ImVec2 ic(p0.x + 24 * g_scale, p0.y + 26 * g_scale);
+                            DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
+                                           Checklist::CategoryOf(*it), TierColor(it->tier), it, false, false, 4.0f, 1.0f, opt.noSpoilers);
+                            char dBuf[24];
+                            FormatDist(mc.dist, dBuf, sizeof dBuf);
+                            dl->AddText(ImVec2(p0.x + 48 * g_scale, p0.y + 9 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
+                            const char* sourceLabel = TR(mc.detected ? "Now" : "Catalog");
+                            const ImVec2 sourceSize = ImGui::CalcTextSize(sourceLabel);
+                            dl->AddText(ImVec2(p1.x - sourceSize.x - 7 * g_scale, p0.y + 10 * g_scale),
+                                        ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), sourceLabel);
+                            dl->PushClipRect(ImVec2(p0.x + 6 * g_scale, p0.y + 46 * g_scale), ImVec2(p1.x - 6 * g_scale, p1.y - 2 * g_scale), true);
+                            dl->AddText(ImVec2(p0.x + 7 * g_scale, p0.y + 50 * g_scale), ImGui::ColorConvertFloat4ToU32(kText),
+                                        opt.noSpoilers ? "???" : ItemDisplayName(it));
+                            dl->PopClipRect();
+
+                            const ImVec4 gBg = (Checklist::TrackedKey() == it->key) ? ImVec4(0.18f, 0.44f, 0.25f, 1.0f) : ImVec4(0.46f, 0.08f, 0.10f, 1.0f);
+                            if (PrettyButton(TR("Guide"), true, &gBg, 10.0f, 3.5f, 8.0f))
+                            {
+                                const uint32_t pid = MapPins::AddPin(mc.x, mc.y, mc.z, PinKind::Collectible, it->key, ItemDisplayName(it), "", 4.0f);
+                                if (pid) MapPins::FollowPin(pid);
+                                Checklist::SetTrackedKey(it->key);
+                                events::SetWorldMapPin(mc.x, mc.y, mc.z, 0);
+                            }
+                            ImGui::EndGroup();
+                            ImGui::PopID();
+                        }
+                    }
+                }
+
+                // "Ten Collections" wide rows with preview tiles + completion ring
+                ImGui::Dummy(ImVec2(0, 7.0f * g_scale));
+                Section(TR("Collections progress"));
+                ImGui::TextDisabled("%s", TR("Progress by collection. Select a row to browse its items."));
+                {
+                    for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
+                    {
+                        const ChecklistCat cat = static_cast<ChecklistCat>(ci);
+                        const int ct = stats.catTotal[ci], co = stats.catOwned[ci];
+                        const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
+                        const float rowH = 78.0f * g_scale;
+                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                        const float scrollSafeW = ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ScrollbarSize - 10.0f * g_scale;
+                        const ImVec2 p1(p0.x + std::max(80.0f * g_scale, scrollSafeW), p0.y + rowH);
+                        ImGui::PushID(8100 + ci);
+                        if (ImGui::InvisibleButton("##ovrow", ImVec2(p1.x - p0.x, rowH)))
+                        {
+                            s_ccNav = CcNavMode::Category;
+                            s_ccCat = ci;
+                            s_ccSub = -1;
+                        }
+                        const bool hov = ImGui::IsItemHovered();
+                        dl->AddRectFilled(p0, p1, hov ? IM_COL32(42, 36, 26, 225) : IM_COL32(21, 20, 25, 232), 6.0f);
+                        dl->AddRect(p0, p1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 145), 6.0f, 0, hov ? 1.6f : 1.0f);
+
+                        // Preview icon tiles (up to 3 signature items from this collection)
+                        static const Item* s_catSamples[static_cast<int>(ChecklistCat::Count)][3] = {};
+                        static size_t s_catSampleInitSize = 0;
+                        const auto& catCatalog = Checklist::Catalog();
+                        if (s_catSampleInitSize != catCatalog.size() && !catCatalog.empty())
+                        {
+                            s_catSampleInitSize = catCatalog.size();
+                            for (int cci = 0; cci < static_cast<int>(ChecklistCat::Count); ++cci)
+                                for (int s = 0; s < 3; ++s) s_catSamples[cci][s] = nullptr;
+                            for (const CachedItemMeta& m : catCatalog)
+                            {
+                                const int cci = static_cast<int>(m.cat);
+                                for (int s = 0; s < 3; ++s)
+                                {
+                                    if (!s_catSamples[cci][s]) { s_catSamples[cci][s] = m.item; break; }
+                                    if (m.item->tier > s_catSamples[cci][s]->tier && s == 2)
+                                    {
+                                        s_catSamples[cci][2] = m.item;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        const float ts = 52 * g_scale;
+                        const float tgap = 7 * g_scale;
+                        const float baseTx = p0.x + 12 * g_scale;
+                        const float baseTy = p0.y + (rowH - ts) * 0.5f;
+                        int tileCount = 0;
+                        for (int s = 0; s < 3; ++s)
+                        {
+                            const Item* samp = s_catSamples[ci][s];
+                            if (!samp) continue;
+                            const ImVec2 tp0(baseTx + s * (ts + tgap), baseTy);
+                            const ImVec2 tp1(tp0.x + ts, tp0.y + ts);
+                            dl->AddRectFilled(tp0, tp1, IM_COL32(28, 24, 20, 240), 5.0f);
+                            dl->AddRect(tp0, tp1, TierColor(samp->tier), 5.0f, 0, 1.3f);
+                            DrawItemVisual(dl, ImVec2(tp0.x + 2, tp0.y + 2), ImVec2(tp1.x - 2, tp1.y - 2),
+                                           cat, ImGui::ColorConvertFloat4ToU32(kGold), samp, false, true, 4.0f);
+                            ++tileCount;
+                        }
+                        if (tileCount == 0)
+                        {
+                            const ImVec2 tp0(baseTx, baseTy);
+                            dl->AddRectFilled(tp0, ImVec2(tp0.x + ts, tp0.y + ts), IM_COL32(30, 26, 22, 240), 5.0f);
+                            dl->AddRect(tp0, ImVec2(tp0.x + ts, tp0.y + ts), ImGui::ColorConvertFloat4ToU32(kBronze), 5.0f);
+                            DrawCategoryEmblem(dl, ImVec2(tp0.x + ts * 0.5f, tp0.y + ts * 0.5f), ts * 0.36f, cat, ImGui::ColorConvertFloat4ToU32(kGold));
+                            tileCount = 1;
+                        }
+                        const float textX = baseTx + 3 * (ts + tgap) + 14 * g_scale;
+                        char rcnt[32], rpct[16];
+                        snprintf(rcnt, sizeof rcnt, "%d / %d", co, ct);
+                        snprintf(rpct, sizeof rpct, "%.0f %%", cf * 100.0f);
+                        const ImVec2 rc(p1.x - 38 * g_scale, p0.y + rowH * 0.5f);
+                        DrawArcRing(dl, rc, 25 * g_scale, std::max(cf, 0.01f), IM_COL32(55, 45, 34, 150), ImGui::ColorConvertFloat4ToU32(kGold), 3.0f * g_scale);
+                        const ImVec2 ps = ImGui::CalcTextSize(rpct);
+                        dl->AddText(ImVec2(rc.x - ps.x * 0.5f, rc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kText), rpct);
+                        const ImVec2 cs = ImGui::CalcTextSize(rcnt);
+                        const float cntX = rc.x - 36 * g_scale - cs.x;
+                        dl->AddText(ImVec2(cntX, p0.y + 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kGoldDim), rcnt);
+
+                        dl->PushClipRect(ImVec2(textX, p0.y), ImVec2(std::max(textX + 20.0f, cntX - 10 * g_scale), p0.y + 38 * g_scale), true);
+                        dl->AddText(ImVec2(textX, p0.y + 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kText), TR(Checklist::CategoryName(cat)));
+                        dl->PopClipRect();
+                        dl->PushClipRect(ImVec2(textX, p0.y + 36 * g_scale), ImVec2(std::max(textX + 20.0f, rc.x - 34 * g_scale), p1.y), true);
+                        dl->AddText(ImVec2(textX, p0.y + 40 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), TR(Checklist::CategorySubtitle(cat)));
+                        dl->PopClipRect();
+
+                        ImGui::PopID();
+                        ImGui::Dummy(ImVec2(0, 5 * g_scale));
+                    }
+                }
+                }
+                ImGui::EndChild();
+            }
+            else
+            {
+                // Catalog / Category / MyCollection / History Search & Consolidated Toolbar
+                const bool inSetsMode   = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::Gear && s_ccSub == -2);
+                const bool inCraftMode  = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::Gear && s_ccSub == -3);
+                const bool inMountsMode = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::MountsPets && s_ccSub == 0);
+                const bool inPetsMode   = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::MountsPets && s_ccSub == 1);
+
+                static int  s_craftStation = 0; // 0=All, 1=Forge, 2=Kuku, 3=Alchemy, 4=Carpentry
+                static bool s_craftReadyOnly = false;
+                static bool s_craftProfitOnly = false;
+                const bool canCraftBrowse = (inCraftMode || (s_ccNav == CcNavMode::Category &&
+                                            (curCat == ChecklistCat::Cooking || curCat == ChecklistCat::Housing)));
+
+                int activeFilterCount = 0;
+                if (s_onlyMissing != 0) ++activeFilterCount;
+                if (!inSetsMode && !inMountsMode && !inPetsMode)
+                {
+                    if (s_onlyNearby != 0) ++activeFilterCount;
+                    if (s_originFilter != 0) ++activeFilterCount;
+                    if (s_tierFilter != 0) ++activeFilterCount;
+                }
+                if (canCraftBrowse)
+                {
+                    if (inCraftMode && s_craftStation != 0) ++activeFilterCount;
+                    if (s_craftReadyOnly) ++activeFilterCount;
+                    if (s_craftProfitOnly) ++activeFilterCount;
+                }
+
+                char fltBtnLbl[64];
+                if (activeFilterCount > 0)
+                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s (%d)   ##cc_fltbtn", TR("Filters"), activeFilterCount);
+                else
+                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s   ##cc_fltbtn", TR("Filters"));
+                const char* fltHash = strstr(fltBtnLbl, "##");
+                const float fltBtnW = (fltHash ? ImGui::CalcTextSize(fltBtnLbl, fltHash).x : ImGui::CalcTextSize(fltBtnLbl).x) + 24.0f * g_scale;
+
+                const char* sortNames[] = { TR("By name"), TR("Closest first"), TR("By tier"), TR("Most profitable") };
+                const float sortW = 156.0f * g_scale;
+                const float toggleW = ImGui::CalcTextSize(TR("Grid")).x + ImGui::CalcTextSize(TR("List")).x + 56.0f * g_scale;
+                const float spacingX = ImGui::GetStyle().ItemSpacing.x;
+                const float searchW = std::max(140.0f * g_scale, ImGui::GetContentRegionAvail().x - fltBtnW - sortW - toggleW - spacingX * 4.0f);
+
+                const bool wantCtrlF = ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_F, false);
+                ml::ui::Widgets::SearchInput("##cc_search", TR("Search by name, class or tag..."),
+                                             s_query, sizeof s_query, searchW, g_scale, wantCtrlF);
+                ImGui::SameLine();
+                if (PrettyButton(fltBtnLbl, activeFilterCount > 0, nullptr, 12.0f, 6.0f, 4.0f))
+                    ImGui::OpenPopup("##cc_filters_popup");
+                {
+                    // Draw a crisp downward caret inside the Filters button without relying on extra font glyphs
+                    const ImVec2 bMin = ImGui::GetItemRectMin();
+                    const ImVec2 bMax = ImGui::GetItemRectMax();
+                    const float cx = bMax.x - 12.0f * g_scale;
+                    const float cy = (bMin.y + bMax.y) * 0.5f;
+                    const float sz = 3.5f * g_scale;
+                    const ImU32 caretCol = ImGui::ColorConvertFloat4ToU32(activeFilterCount > 0 ? kGold : kTextDim);
+                    ImGui::GetWindowDrawList()->AddTriangleFilled(
+                        ImVec2(cx - sz, cy - sz * 0.5f),
+                        ImVec2(cx + sz, cy - sz * 0.5f),
+                        ImVec2(cx, cy + sz * 0.7f),
+                        caretCol);
+                }
+                ImGui::SameLine();
+                ImGui::SetNextItemWidth(sortW);
+                ImGui::Combo("##cc_sort", &s_sortMode, sortNames, 4);
+                ImGui::SameLine();
+                const bool gridMode = (opt.listStyle == 0);
+                if (PrettyButton(TR("Grid"), gridMode, nullptr, 12.0f, 6.0f, 3.0f)) { opt.listStyle = 0; optChanged = true; }
+                ImGui::SameLine();
+                if (PrettyButton(TR("List"), !gridMode, nullptr, 12.0f, 6.0f, 3.0f)) { opt.listStyle = 1; optChanged = true; }
+
+                const char* orgNames[] = { TR("All sources"), TR("Shops"), TR("Chests & World"), TR("Drops"), TR("Quests"),
+                                           TR("Crafting"), TR("NPCs & Rewards"), TR("World activities"), TR("Other sources"), TR("No source listed") };
+                static const char* kStations[5] = { "All stations", "Forge / Anvil", "Kuku Pot", "Alchemy Cauldron", "Carpentry Bench" };
+                struct TierPill { int code; const char* lbl; ImU32 col; };
+                static const TierPill kTierPills[] = {
+                    { 0,  "All tiers", IM_COL32(216, 185, 121, 255) },
+                    { 1,  "Tier 1",    IM_COL32(154, 150, 142, 255) },
+                    { 2,  "Tier 2",    IM_COL32( 94, 156, 118, 255) },
+                    { 3,  "Tier 3",    IM_COL32( 94, 164, 226, 255) },
+                    { 4,  "Tier 4",    IM_COL32(182, 130, 224, 255) },
+                    { 5,  "Tier 5",    IM_COL32(216, 185, 121, 255) },
+                    { -1, "Tier 3+",   IM_COL32( 94, 164, 226, 255) },
+                };
+
+                bool forceNearRefresh = false;
+                const bool hasAnyFilter = (s_query[0] != 0 || s_onlyMissing != 0 ||
+                                           (!inSetsMode && !inMountsMode && !inPetsMode && (s_onlyNearby != 0 || s_originFilter != 0 || s_tierFilter != 0)) ||
+                                           (canCraftBrowse && ((inCraftMode && s_craftStation != 0) || s_craftReadyOnly || s_craftProfitOnly)));
+                auto clearAllFilters = [&]() {
+                    s_query[0] = 0;
+                    s_onlyMissing = 0;
+                    s_onlyNearby = 0;
+                    s_originFilter = 0;
+                    s_tierFilter = 0;
+                    s_craftStation = 0;
+                    s_craftReadyOnly = false;
+                    s_craftProfitOnly = false;
+                };
+                if (hasAnyFilter && !ImGui::GetIO().WantTextInput && g_rebindTarget < 0 && ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+                    clearAllFilters();
+
+                const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
+
+                // Secondary filters popover
+                ImGui::SetNextWindowSizeConstraints(ImVec2(320.0f * g_scale, 0.0f), ImVec2(420.0f * g_scale, 520.0f * g_scale));
+                if (ImGui::BeginPopup("##cc_filters_popup"))
+                {
+                    if (AuditFilterChip(TR("Only missing"), s_onlyMissing != 0, chipGold, g_scale, 10.0f, 4.0f))
+                        s_onlyMissing = !s_onlyMissing;
+                    if (!inSetsMode && !inMountsMode && !inPetsMode)
+                    {
+                        ImGui::SameLine();
+                        if (AuditFilterChip(TR("Nearby only"), s_onlyNearby != 0, chipGold, g_scale, 10.0f, 4.0f))
+                            s_onlyNearby = !s_onlyNearby;
+                    }
+                    if ((s_onlyNearby || s_sortMode == 1) && !inSetsMode)
+                    {
+                        ImGui::SameLine();
+                        if (PrettyButton(TR("Refresh"), false, nullptr, 10.0f, 4.0f, 3.0f)) forceNearRefresh = true;
+                    }
+
+                    if (!inSetsMode && !inMountsMode && !inPetsMode)
+                    {
+                        ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+                        ImGui::TextDisabled("%s", TR("Source"));
+                        ImGui::SetNextItemWidth(260.0f * g_scale);
+                        ImGui::Combo("##cc_origin", &s_originFilter, orgNames, 10);
+
+                        ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+                        ImGui::TextDisabled("%s", TR("Tier"));
+                        const float popMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+                        for (size_t ti = 0; ti < sizeof(kTierPills) / sizeof(kTierPills[0]); ++ti)
+                        {
+                            const auto& tp = kTierPills[ti];
+                            const char* tLbl = TR(tp.lbl);
+                            if (ti > 0)
+                            {
+                                const ImVec2 ts = ImGui::CalcTextSize(tLbl);
+                                if (ImGui::GetItemRectMax().x + ts.x + 22.0f * g_scale + spacingX < popMaxX)
+                                    ImGui::SameLine(0.0f, 5.0f * g_scale);
+                            }
+                            const bool act = (s_tierFilter == tp.code);
+                            ImGui::PushID(static_cast<int>(ti) + 6700);
+                            if (AuditFilterChip(tLbl, act, tp.col, g_scale, 9.0f, 3.5f))
+                                s_tierFilter = (s_tierFilter == tp.code && tp.code != 0) ? 0 : tp.code;
+                            ImGui::PopID();
+                        }
+                    }
+
+                    if (canCraftBrowse)
+                    {
+                        ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+                        if (inCraftMode)
+                        {
+                            ImGui::TextDisabled("%s", TR("Crafting station"));
+                            const float popMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+                            for (int si = 0; si < 5; ++si)
+                            {
+                                char stLbl[48];
+                                snprintf(stLbl, sizeof stLbl, "%s##cst%d", TR(kStations[si]), si);
+                                if (si > 0)
+                                {
+                                    const char* h = strstr(stLbl, "##");
+                                    const ImVec2 ts = h ? ImGui::CalcTextSize(stLbl, h) : ImGui::CalcTextSize(stLbl);
+                                    if (ImGui::GetItemRectMax().x + ts.x + 24.0f * g_scale + spacingX < popMaxX)
+                                        ImGui::SameLine(0.0f, 5.0f * g_scale);
+                                }
+                                if (PrettyButton(stLbl, s_craftStation == si, nullptr, 10.0f, 4.0f, 4.0f))
+                                    s_craftStation = si;
+                            }
+                            ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+                        }
+                        const ImVec4 rdyCol(0.16f, 0.44f, 0.25f, 0.98f);
+                        if (PrettyButton(TR("Ready to craft"), s_craftReadyOnly, s_craftReadyOnly ? &rdyCol : nullptr, 10.0f, 4.0f, 4.0f))
+                            s_craftReadyOnly = !s_craftReadyOnly;
+                        ImGui::SameLine();
+                        const ImVec4 profCol(0.48f, 0.34f, 0.12f, 0.98f);
+                        if (PrettyButton(TR("Profitable only"), s_craftProfitOnly, s_craftProfitOnly ? &profCol : nullptr, 10.0f, 4.0f, 4.0f))
+                            s_craftProfitOnly = !s_craftProfitOnly;
+                    }
+
+                    if (hasAnyFilter)
+                    {
+                        ImGui::Dummy(ImVec2(0, 6.0f * g_scale));
+                        const ImVec4 clrBg(0.42f, 0.14f, 0.14f, 0.94f);
+                        if (PrettyButton(TR("Clear"), false, &clrBg, 10.0f, 4.0f, 3.0f))
+                            clearAllFilters();
+                    }
+                    ImGui::EndPopup();
+                }
+
+                // Active filters: at most 1 row of removable chips (e.g. "Tier 4 x")
+                if (hasAnyFilter)
+                {
+                    const float rowMaxX = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+                    const char* clrLbl = TR("Clear");
+                    const float clrReserve = ImGui::CalcTextSize(clrLbl).x + 28.0f * g_scale;
+                    bool firstChip = true;
+                    auto tryActiveChip = [&](const char* uid, const char* txt, ImU32 col) -> bool {
+                        char chipLbl[96];
+                        snprintf(chipLbl, sizeof chipLbl, "%s  x##%s", txt, uid);
+                        const char* h = strstr(chipLbl, "##");
+                        const float cw = (h ? ImGui::CalcTextSize(chipLbl, h).x : ImGui::CalcTextSize(chipLbl).x) + 18.0f * g_scale;
+                        const float nextX = firstChip ? ImGui::GetCursorScreenPos().x : (ImGui::GetItemRectMax().x + spacingX);
+                        if (!firstChip && nextX + cw + clrReserve > rowMaxX)
+                            return false;
+                        if (!firstChip) ImGui::SameLine(0.0f, 5.0f * g_scale);
+                        firstChip = false;
+                        return AuditFilterChip(chipLbl, true, col, g_scale, 9.0f, 3.0f);
+                    };
+
+                    if (s_query[0] != 0)
+                    {
+                        char qChip[80];
+                        snprintf(qChip, sizeof qChip, "\"%s\"", s_query);
+                        if (tryActiveChip("act_q", qChip, chipGold)) s_query[0] = 0;
+                    }
+                    if (s_onlyMissing != 0)
+                    {
+                        if (tryActiveChip("act_miss", TR("Only missing"), chipGold)) s_onlyMissing = 0;
+                    }
+                    if (!inSetsMode && !inMountsMode && !inPetsMode)
+                    {
+                        if (s_onlyNearby != 0)
+                        {
+                            if (tryActiveChip("act_near", TR("Nearby only"), chipGold)) s_onlyNearby = 0;
+                        }
+                        if (s_originFilter != 0 && s_originFilter < 10)
+                        {
+                            if (tryActiveChip("act_org", orgNames[s_originFilter], chipGold)) s_originFilter = 0;
+                        }
+                        if (s_tierFilter != 0)
+                        {
+                            const char* tName = TR("Tier");
+                            ImU32 tCol = chipGold;
+                            for (const auto& tp : kTierPills)
+                                if (tp.code == s_tierFilter) { tName = TR(tp.lbl); tCol = tp.col; break; }
+                            if (tryActiveChip("act_tier", tName, tCol)) s_tierFilter = 0;
+                        }
+                    }
+                    if (canCraftBrowse)
+                    {
+                        if (inCraftMode && s_craftStation != 0 && s_craftStation < 5)
+                        {
+                            if (tryActiveChip("act_st", TR(kStations[s_craftStation]), chipGold)) s_craftStation = 0;
+                        }
+                        if (s_craftReadyOnly)
+                        {
+                            if (tryActiveChip("act_rdy", TR("Ready to craft"), IM_COL32(94, 156, 118, 255))) s_craftReadyOnly = false;
+                        }
+                        if (s_craftProfitOnly)
+                        {
+                            if (tryActiveChip("act_prof", TR("Profitable only"), chipGold)) s_craftProfitOnly = false;
+                        }
+                    }
+
+                    if (!firstChip) ImGui::SameLine(0.0f, 6.0f * g_scale);
+                    const ImVec4 clrBg(0.42f, 0.14f, 0.14f, 0.94f);
+                    if (PrettyButton(clrLbl, false, &clrBg, 9.0f, 3.0f, 3.0f))
+                        clearAllFilters();
+                }
+
+                // Pet type tabs right below when browsing Pets (Todos, Caes, Gatos, Aves, Outros)
+                if (inPetsMode)
+                {
+                    const auto& allPets = Checklist::Pets();
+                    int cType[5] = { static_cast<int>(allPets.size()), 0, 0, 0, 0 };
+                    for (const auto& p : allPets)
+                    {
+                        if (p.category == "dog") ++cType[1];
+                        else if (p.category == "cat") ++cType[2];
+                        else if (p.category == "bird") ++cType[3];
+                        else ++cType[4];
+                    }
+                    static const char* kPetTabs[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
+                    for (int pt = 0; pt < 5; ++pt)
+                    {
+                        if (pt > 0) ImGui::SameLine();
+                        char ptLbl[48];
+                        snprintf(ptLbl, sizeof ptLbl, "%s  %d##ptab%d", TR(kPetTabs[pt]), cType[pt], pt);
+                        if (PrettyButton(ptLbl, s_ccPetFilter == pt, nullptr, 12.0f, 5.0f, 12.0f))
+                            s_ccPetFilter = pt;
+                    }
+                }
+                if (optChanged) MapPins::SetOptions(opt);
+
+                const std::string q = Lower(s_query);
+
+                // Dedicated views for: (1) Complete Armor Sets, (2) Real Mounts, (3) Adoptable Pets
+                if (inSetsMode)
+                {
+                    const auto& sets = Checklist::ItemSets();
+                    struct SetViewRow { const Checklist::ItemSetEntry* set; int ownedCnt; int totalCnt; float pct; int maxTier; };
+                    std::vector<SetViewRow> srows;
+                    srows.reserve(sets.size());
+                    for (const auto& s : sets)
+                    {
+                        int ownCnt = 0, mTier = 0;
+                        bool qMatch = q.empty() || Contains(s.namePtBr, q) || Contains(s.setKey, q);
+                        for (uint32_t pk : s.itemKeys)
+                        {
+                            if (Checklist::IsOwned(pk)) ++ownCnt;
+                            if (const Item* pi = ItemDb::Find(pk))
+                            {
+                                if (pi->tier > mTier) mTier = pi->tier;
+                                if (!qMatch && (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q))) qMatch = true;
+                            }
+                        }
+                        if (!qMatch) continue;
+                        const int tot = static_cast<int>(s.itemKeys.size());
+                        if (s_onlyMissing && ownCnt >= tot) continue;
+                        srows.push_back({ &s, ownCnt, tot, tot > 0 ? static_cast<float>(ownCnt) / static_cast<float>(tot) : 0.0f, mTier });
+                    }
+                    std::sort(srows.begin(), srows.end(), [&](const SetViewRow& a, const SetViewRow& b) {
+                        if (s_sortMode == 2 && a.maxTier != b.maxTier) return a.maxTier > b.maxTier;
+                        if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
+                        return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
+                    });
+                    ImGui::TextDisabled("%s: %d", TR("Complete Armor Sets"), static_cast<int>(srows.size()));
+                    ImGui::Separator();
+                    if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                    {
+                        ImDrawList* sdl = ImGui::GetWindowDrawList();
+                        const float rowH = 92.0f * g_scale;
+                        int scrollTargetIndex = -1;
+                        if (s_ccScrollToSet)
+                        {
+                            for (int i = 0; i < static_cast<int>(srows.size()); ++i)
+                                if (srows[i].set->setKey == s_ccSelSetKey) { scrollTargetIndex = i; break; }
+                        }
+                        ImGuiListClipper clipper;
+                        clipper.Begin(static_cast<int>(srows.size()));
+                        if (scrollTargetIndex >= 0)
+                            clipper.IncludeItemByIndex(scrollTargetIndex);
+                        while (clipper.Step())
+                        {
+                        for (int si = clipper.DisplayStart; si < clipper.DisplayEnd; ++si)
+                        {
+                            const auto& sr = srows[si];
+                            const bool sSel = (s_ccSelSetKey == sr.set->setKey);
+                            const bool sDone = (sr.ownedCnt >= sr.totalCnt);
+                            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                            const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + rowH);
+                            ImGui::PushID(static_cast<int>(90000 + si));
+                            if (ImGui::InvisibleButton("##setcard", ImVec2(p1.x - p0.x, rowH)))
+                            {
+                                s_ccSelSetKey = sr.set->setKey;
+                                s_ccSetFocusItemKey = 0;
+                                s_ccSelKey = 0;
+                                s_ccDetailScroll = true;
+                            }
+                            if (s_ccScrollToSet && scrollTargetIndex == si)
+                            {
+                                ImGui::SetScrollHereY(0.5f);
+                                s_ccScrollToSet = false;
+                            }
+                            const bool hov = ImGui::IsItemHovered();
+                            sdl->AddRectFilled(p0, p1, TierCardBackground(sr.maxTier), 7.0f * g_scale);
+                            if (sSel || hov)
+                                sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sSel ? 18 : 8), 7.0f * g_scale);
+                            sdl->AddRect(p0, p1, sSel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                      : (sDone ? IM_COL32(74, 198, 125, 200)
+                                                               : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 145))),
+                                         7.0f, 0, sSel || hov ? 1.6f : 1.0f);
+
+                            const ImVec2 mouse = ImGui::GetIO().MousePos;
+                            const bool clickedSet = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+                            const float ts = 46.0f * g_scale;
+                            const float tgap = 7.0f * g_scale;
+                            const float tx0 = p0.x + 12.0f * g_scale;
+                            const float ty0 = p0.y + 34.0f * g_scale;
+                            ImFont* setFont = ImGui::GetFont();
+                            const float setFontSize = ImGui::GetFontSize();
+                            const std::string setName = FitCardLabel(setFont, setFontSize, sr.set->namePtBr, p1.x - tx0 - 12.0f * g_scale);
+                            sdl->PushClipRect(ImVec2(tx0, p0.y + 2.0f * g_scale), ImVec2(p1.x - 8.0f * g_scale, p0.y + 31.0f * g_scale), true);
+                            sdl->AddText(setFont, setFontSize, ImVec2(tx0, p0.y + 8.0f * g_scale), ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText), setName.c_str());
+                            sdl->PopClipRect();
+                            if (hov && setName != sr.set->namePtBr)
+                            {
+                                ImGui::BeginTooltip();
+                                ImGui::TextUnformatted(sr.set->namePtBr.c_str());
+                                ImGui::EndTooltip();
+                            }
+
+                            for (size_t pi = 0; pi < sr.set->itemKeys.size() && pi < 6; ++pi)
+                            {
+                                const uint32_t pk = sr.set->itemKeys[pi];
+                                const Item* pit = ItemDb::Find(pk);
+                                const bool pOwned = Checklist::IsOwned(pk);
+                                const bool pSpoil = (opt.noSpoilers && !pOwned);
+                                const ImVec2 tp0(tx0 + pi * (ts + tgap), ty0);
+                                const ImVec2 tp1(tp0.x + ts, tp0.y + ts);
+                                const bool pHov = (mouse.x >= tp0.x && mouse.x <= tp1.x && mouse.y >= tp0.y && mouse.y <= tp1.y);
+                                sdl->AddRectFilled(tp0, tp1, IM_COL32(14, 12, 11, 240), 5.0f);
+                                DrawKeyVisual(sdl, ImVec2(tp0.x + 2, tp0.y + 2), ImVec2(tp1.x - 2, tp1.y - 2), pk,
+                                              ChecklistCat::Gear, pOwned ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(pit ? pit->tier : 0),
+                                              pit, true, pOwned, 4.0f, 1.0f, pSpoil);
+                                sdl->AddRect(tp0, tp1, pHov ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                            : (pOwned ? IM_COL32(72, 200, 115, 220) : IM_COL32(62, 52, 40, 155)),
+                                             5.0f, 0, pHov ? 1.8f : 1.1f);
+                                DrawCheckBadge(sdl, ImVec2(tp1.x - 7 * g_scale, tp0.y + 7 * g_scale), 6.5f * g_scale, pOwned, false);
+                                if (pHov && pit)
+                                {
+                                    if (clickedSet) { s_ccSelKey = pk; s_ccSelSetKey.clear(); s_ccDetailScroll = true; }
+                                    if (ImGui::BeginItemTooltip())
+                                    {
+                                        ImGui::TextColored(pOwned ? kGood : kGold, "%s", pSpoil ? "???" : ItemDisplayName(pit));
+                                        ImGui::EndTooltip();
+                                    }
+                                }
+                            }
+
+                            const float rightInfoX = tx0 + 6 * (ts + tgap) + 12.0f * g_scale;
+                            if (!sr.set->effectPtBr.empty() && rightInfoX + 120 * g_scale < p1.x - 95 * g_scale)
+                            {
+                                sdl->PushClipRect(ImVec2(rightInfoX, p0.y + 2.0f * g_scale),
+                                                  ImVec2(p1.x - 92.0f * g_scale, p1.y - 2.0f * g_scale), true);
+                                const std::string rowEffect = CleanGameKeyHints(sr.set->effectPtBr);
+                                sdl->AddText(ImVec2(rightInfoX, ty0 + 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), rowEffect.c_str());
+                                sdl->PopClipRect();
+                            }
+
+                            char cntTxt[24], pctTxt[16];
+                            snprintf(cntTxt, sizeof cntTxt, "%d / %d", sr.ownedCnt, sr.totalCnt);
+                            snprintf(pctTxt, sizeof pctTxt, "%.0f %%", sr.pct * 100.0f);
+                            const ImVec2 rc(p1.x - 38 * g_scale, p0.y + rowH * 0.5f);
+                            DrawArcRing(sdl, rc, 25 * g_scale, std::max(sr.pct, 0.01f), IM_COL32(55, 45, 34, 150),
+                                        sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold), 3.2f * g_scale);
+                            const ImVec2 ps = ImGui::CalcTextSize(pctTxt);
+                            sdl->AddText(ImVec2(rc.x - ps.x * 0.5f, rc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kText), pctTxt);
+                            const ImVec2 cs = ImGui::CalcTextSize(cntTxt);
+                            sdl->AddText(ImVec2(rc.x - 36 * g_scale - cs.x, rc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kGoldDim), cntTxt);
+                            ImGui::PopID();
+                            ImGui::Dummy(ImVec2(0, 6 * g_scale));
+                        }
+                        }
+                    }
+                    ImGui::EndChild();
+                }
+                else if (inMountsMode || inPetsMode)
+                {
+                    struct EntRow { uint32_t key; std::string name; std::string sub; bool hasCoord; float x, z; };
+                    std::vector<EntRow> erows;
+                    if (inMountsMode)
+                    {
+                        for (const auto& m : Checklist::Mounts())
+                        {
+                            const bool owned = Checklist::IsOwned(m.synthKey);
+                            if (s_onlyMissing && owned) continue;
+                            if (!q.empty() && !Contains(m.namePtBr, q) && !Contains(m.familyPtBr, q)) continue;
+                            erows.push_back({ m.synthKey, m.namePtBr, m.familyPtBr, m.hasCoord, m.x, m.z });
+                        }
+                    }
+                    else
+                    {
+                        static const char* kCatKey[5] = { "", "dog", "cat", "bird", "other" };
+                        for (const auto& p : Checklist::Pets())
+                        {
+                            if (s_ccPetFilter > 0 && p.category != kCatKey[s_ccPetFilter]) continue;
+                            const bool owned = Checklist::IsOwned(p.synthKey);
+                            if (s_onlyMissing && owned) continue;
+                            if (!q.empty() && !Contains(p.namePtBr, q) && !Contains(p.regionPtBr, q) && !Contains(p.category, q)) continue;
+                            const char* catPt = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
+                            erows.push_back({ p.synthKey, p.namePtBr, std::string(catPt) + " \xC2\xB7 " + p.regionPtBr, p.hasCoord, p.x, p.z });
+                        }
+                    }
+                    std::sort(erows.begin(), erows.end(), [&](const EntRow& a, const EntRow& b) {
+                        if (s_sortMode == 1 && ls.hasPos)
+                        {
+                            const float da = a.hasCoord ? hypotf(a.x - ls.playerX, a.z - ls.playerZ) : 1e9f;
+                            const float db = b.hasCoord ? hypotf(b.x - ls.playerX, b.z - ls.playerZ) : 1e9f;
+                            if (da != db) return da < db;
+                        }
+                        return _stricmp(a.name.c_str(), b.name.c_str()) < 0;
+                    });
+                    std::vector<EntRow> normalMountRows, legendaryMountRows;
+                    if (inMountsMode)
+                    {
+                        for (const auto& row : erows)
+                        {
+                            const auto* mount = Checklist::FindMount(row.key);
+                            (mount && IsLegendaryMount(*mount) ? legendaryMountRows : normalMountRows).push_back(row);
+                        }
+                    }
+                    const int shownCount = inMountsMode ? static_cast<int>(normalMountRows.size() + legendaryMountRows.size()) : static_cast<int>(erows.size());
+                    ImGui::TextDisabled(TR("%d items shown"), shownCount);
+                    ImGui::Separator();
+                    if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                    {
+                        ImDrawList* edl = ImGui::GetWindowDrawList();
+                        auto drawEntityRows = [&](const std::vector<EntRow>& rows)
+                        {
+                        if (opt.listStyle == 0)
+                        {
+                            const float gap = 14.0f * g_scale;
+                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
+                            const float preferredTileW = 148.0f * g_scale;
+                            const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
+                            const float tileW = std::max(80.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
+                            const float tileH = tileW * (172.0f / 148.0f);
+                            const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
+                            ImGuiListClipper clipper;
+                            clipper.Begin(totalRows, tileH + gap);
+                            while (clipper.Step())
+                            {
+                                for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                                {
+                                    for (int col = 0; col < cols; ++col)
+                                    {
+                                        const int idx = r * cols + col;
+                                        if (idx >= static_cast<int>(rows.size())) break;
+                                        const auto& er = rows[idx];
+                                        const bool owned = Checklist::IsOwned(er.key);
+                                        const bool spoilHide = (opt.noSpoilers && !owned);
+                                        const bool sel = (s_ccSelKey == er.key);
+                                        if (col > 0) ImGui::SameLine(0.0f, gap);
+                                        ImGui::PushID(static_cast<int>(er.key));
+                                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                        const ImVec2 p1(p0.x + tileW, p0.y + tileH);
+                                        const ImVec2 bc(p1.x - 15 * g_scale, p0.y + 15 * g_scale);
+                                        const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14 * g_scale, bc.y - 14 * g_scale), ImVec2(bc.x + 14 * g_scale, bc.y + 14 * g_scale));
+                                        if (ImGui::InvisibleButton("##mptile", ImVec2(tileW, tileH)))
+                                        {
+                                            s_ccSelKey = er.key;
+                                            s_ccSelSetKey.clear();
+                                            s_ccDetailScroll = true;
+                                            if (inBadge || ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) Checklist::CycleManual(er.key);
+                                        }
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) { s_ccSelKey = er.key; Checklist::CycleManual(er.key); }
+                                        const bool hov = ImGui::IsItemHovered();
+                                        if (hov && !spoilHide)
+                                        {
+                                            ImGui::BeginTooltip();
+                                            ImGui::TextUnformatted(er.name.c_str());
+                                            if (!er.sub.empty()) ImGui::TextDisabled("%s", er.sub.c_str());
+                                            ImGui::EndTooltip();
+                                        }
+                                        const Checklist::MountEntry* mountData = inMountsMode ? Checklist::FindMount(er.key) : nullptr;
+                                        const bool legendaryMount = mountData && IsLegendaryMount(*mountData);
+                                        const ImU32 mountCardBg = legendaryMount ? TierCardBackground(5)
+                                            : (sel ? IM_COL32(54, 45, 28, 242) : (owned ? IM_COL32(20, 36, 25, 242) : IM_COL32(21, 20, 25, 242)));
+                                        edl->AddRectFilled(p0, p1, mountCardBg, 8.0f);
+                                        const float artSz = tileW - 28 * g_scale;
+                                        const float acx = (p0.x + p1.x) * 0.5f, acy = p0.y + (tileH - 34 * g_scale) * 0.5f + 4 * g_scale;
+                                        DrawKeyVisual(edl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f), ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
+                                                      er.key, ChecklistCat::MountsPets, ImGui::ColorConvertFloat4ToU32(kGoldDim), nullptr, true, owned, 7.0f, 1.0f, spoilHide);
+                                        const ImU32 mountBorder = legendaryMount ? TierColor(5)
+                                            : (sel ? ImGui::ColorConvertFloat4ToU32(kGold) : (owned ? IM_COL32(74, 198, 125, 230) : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 155))));
+                                        edl->AddRect(p0, p1, mountBorder, 8.0f, 0, sel || hov || legendaryMount ? 1.8f : 1.1f);
+                                        DrawCheckBadge(edl, bc, 10.5f * g_scale, owned, false);
+                                        const ImVec2 f0(p0.x + 2, p1.y - 32 * g_scale), f1(p1.x - 2, p1.y - 2);
+                                        edl->AddRectFilled(f0, f1, IM_COL32(14, 15, 17, 244), 6.0f);
+                                        const char* nm = spoilHide ? "???" : er.name.c_str();
+                                        ImFont* labelFont = ImGui::GetFont();
+                                        const float labelSize = ImGui::GetFontSize();
+                                        const std::string fittedName = FitCardLabel(labelFont, labelSize, nm, tileW - 20.0f * g_scale);
+                                        edl->PushClipRect(ImVec2(f0.x + 4 * g_scale, f0.y + 1 * g_scale), ImVec2(f1.x - 4 * g_scale, f1.y - 1 * g_scale), true);
+                                        edl->AddText(labelFont, labelSize, ImVec2(f0.x + 7 * g_scale, f0.y + 5 * g_scale), ImGui::ColorConvertFloat4ToU32(kText), fittedName.c_str());
+                                        edl->PopClipRect();
+                                        ImGui::PopID();
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            const float mpCardH = 48.0f * g_scale;
+                            const float mpGap   = 4.0f * g_scale;
+                            const float rowH    = mpCardH + mpGap;
+                            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, mpGap));
+                            ImGuiListClipper clipper;
+                            clipper.Begin(static_cast<int>(rows.size()), rowH);
+                            while (clipper.Step())
+                            {
+                                for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                                {
+                                    const auto& er = rows[r];
+                                    const bool owned = Checklist::IsOwned(er.key);
+                                    const bool spoilHide = (opt.noSpoilers && !owned);
+                                    const bool sel = (s_ccSelKey == er.key);
+                                    const bool isTrk = (Checklist::TrackedKey() == er.key);
+                                    const Checklist::MountEntry* mountData = inMountsMode ? Checklist::FindMount(er.key) : nullptr;
+                                    const Checklist::PetEntry*   petData   = !inMountsMode ? Checklist::FindPet(er.key) : nullptr;
+                                    const bool legendaryMount = mountData && IsLegendaryMount(*mountData);
+                                    const bool canGuideMp = !spoilHide && (er.hasCoord || isTrk);
+
+                                    ImGui::PushID(static_cast<int>(er.key));
+                                    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                    const float rowFullW = ImGui::GetContentRegionAvail().x;
+                                    const ImVec2 p1(p0.x + rowFullW, p0.y + mpCardH);
+                                    const float midY = (p0.y + p1.y) * 0.5f;
+                                    const ImVec2 bc(p1.x - 18.0f * g_scale, midY);
+                                    const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14.0f * g_scale, bc.y - 14.0f * g_scale),
+                                                                                    ImVec2(bc.x + 14.0f * g_scale, bc.y + 14.0f * g_scale));
+
+                                    const char* actLbl = TR("Guide");
+                                    const ImVec2 actTs = ImGui::CalcTextSize(actLbl);
+                                    const float actPillW = canGuideMp ? (actTs.x + 22.0f * g_scale) : 0.0f;
+                                    const float actPillH = 24.0f * g_scale;
+                                    const float checkReserveW = 34.0f * g_scale;
+                                    const float actZoneW = canGuideMp ? (actPillW + 6.0f * g_scale) : 0.0f;
+                                    const float mainClickW = std::max(60.0f, rowFullW - checkReserveW - actZoneW);
+
+                                    if (ImGui::InvisibleButton("##mprow", ImVec2(mainClickW, mpCardH)))
+                                    {
+                                        s_ccSelKey = er.key; s_ccSelSetKey.clear(); s_ccDetailScroll = true;
+                                        if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) Checklist::CycleManual(er.key);
+                                    }
+                                    if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) { s_ccSelKey = er.key; Checklist::CycleManual(er.key); }
+                                    const bool rowHov = ImGui::IsItemHovered();
+
+                                    bool actHov = false;
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    if (ImGui::InvisibleButton("##mpact", ImVec2(actZoneW + checkReserveW, mpCardH)))
+                                    {
+                                        if (inBadge) Checklist::CycleManual(er.key);
+                                        else if (canGuideMp)
+                                        {
+                                            if (isTrk) CancelTrackedItem(er.key);
+                                            else
+                                            {
+                                                const float ey = mountData ? mountData->y : (petData ? petData->y : 0.0f);
+                                                const uint32_t pid = MapPins::AddPin(er.x, ey, er.z, PinKind::Collectible, er.key, er.name.c_str(), er.sub.c_str(), 4.0f);
+                                                if (pid) { MapPins::FollowPin(pid); Checklist::SetTrackedKey(er.key); }
+                                                events::SetWorldMapPin(er.x, ey, er.z, 0);
+                                                s_ccSelKey = er.key; s_ccSelSetKey.clear();
+                                            }
+                                        }
+                                    }
+                                    actHov = canGuideMp && ImGui::IsItemHovered() && !inBadge;
+                                    const bool hov = rowHov || actHov || inBadge;
+
+                                    if (rowHov && !spoilHide)
+                                    {
+                                        ImGui::BeginTooltip();
+                                        ImGui::TextColored(legendaryMount ? ImGui::ColorConvertU32ToFloat4(TierColor(5)) : kText, "%s", er.name.c_str());
+                                        if (!er.sub.empty()) ImGui::TextDisabled("%s", er.sub.c_str());
+                                        ImGui::EndTooltip();
+                                    }
+                                    edl->AddRectFilled(p0, p1, sel ? IM_COL32(40, 24, 27, 234) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
+                                    edl->AddRect(p0, p1, sel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                             : (legendaryMount && !spoilHide ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline)), 3.5f * g_scale);
+                                    if (legendaryMount && !spoilHide)
+                                        ml::ui::Widgets::DrawRarityAccentBar(edl, p0, p1, 5, g_scale);
+
+                                    const float th = 40.0f * g_scale;
+                                    const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (mpCardH - th) * 0.5f);
+                                    const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                                    DrawKeyVisual(edl, tp0, tp1, er.key, ChecklistCat::MountsPets,
+                                                  legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim),
+                                                  nullptr, true, owned, 5.0f, 1.0f, spoilHide);
+
+                                    DrawCheckBadge(edl, bc, 9.5f * g_scale, owned, isTrk);
+                                    float rightBlockLeft = p1.x - checkReserveW;
+                                    if (canGuideMp)
+                                    {
+                                        const ImVec2 ap0(rightBlockLeft - actPillW, midY - actPillH * 0.5f);
+                                        const ImVec2 ap1(rightBlockLeft, midY + actPillH * 0.5f);
+                                        const ImU32 aBg = isTrk
+                                            ? (actHov ? IM_COL32(46, 104, 66, 248) : IM_COL32(34, 78, 50, 242))
+                                            : (actHov ? IM_COL32(147, 19, 19, 250) : IM_COL32(110, 16, 20, 238));
+                                        edl->AddRectFilled(ap0, ap1, aBg, actPillH * 0.5f);
+                                        edl->AddRect(ap0, ap1, isTrk ? IM_COL32(84, 212, 134, 215) : IM_COL32(230, 209, 171, actHov ? 200 : 120), actPillH * 0.5f);
+                                        DrawMiniTarget(edl, ImVec2(ap0.x + 10.0f * g_scale, midY), 4.8f * g_scale, IM_COL32(246, 244, 238, 245));
+                                        edl->AddText(ImVec2(ap0.x + 17.0f * g_scale, midY - actTs.y * 0.5f), IM_COL32(248, 244, 236, 252), actLbl);
+                                        rightBlockLeft = ap0.x - 8.0f * g_scale;
+                                    }
+                                    if (!spoilHide && er.hasCoord && ls.hasPos)
+                                    {
+                                        char dStr[24];
+                                        FormatDist(hypotf(er.x - ls.playerX, er.z - ls.playerZ), dStr, sizeof dStr);
+                                        const ImVec2 dsz = ImGui::CalcTextSize(dStr);
+                                        edl->AddText(ImVec2(rightBlockLeft - dsz.x, midY - dsz.y * 0.5f),
+                                                     ImGui::ColorConvertFloat4ToU32(kTextDim), dStr);
+                                        rightBlockLeft -= (dsz.x + 8.0f * g_scale);
+                                    }
+
+                                    const float textX = tp1.x + 10.0f * g_scale;
+                                    const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                                    const char* dispNm = spoilHide ? "???" : er.name.c_str();
+                                    const ImVec2 nmSz = ImGui::CalcTextSize(dispNm);
+                                    edl->PushClipRect(ImVec2(textX, p0.y), ImVec2(std::max(textX + 24.0f, rightBlockLeft - 4.0f * g_scale), p1.y), true);
+                                    edl->AddText(ImVec2(textX, lineY),
+                                                 (!spoilHide && legendaryMount) ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(spoilHide ? kMuted : kText),
+                                                 dispNm);
+                                    if (!spoilHide && !er.sub.empty())
+                                    {
+                                        std::string subLine = " \xC2\xB7 " + er.sub;
+                                        if (legendaryMount) subLine += std::string(" \xC2\xB7 ") + TR(TierNameKey(5));
+                                        edl->AddText(ImVec2(textX + nmSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), subLine.c_str());
+                                    }
+                                    edl->PopClipRect();
+                                    ImGui::PopID();
+                                }
+                            }
+                            ImGui::PopStyleVar();
+                        }
+                        };
+                        if (inMountsMode)
+                        {
+                            ImGui::TextColored(kGold, "%s", TR("Normal mounts"));
+                            drawEntityRows(normalMountRows);
+                            ImGui::Spacing();
+                            ImGui::Separator();
+                            ImGui::TextColored(kGold, "%s", TR("Legendary mounts"));
+                            drawEntityRows(legendaryMountRows);
+                        }
+                        else drawEntityRows(erows);
+                    }
+                    ImGui::EndChild();
+                }
+                else
+                {
+                // Build filtered item list (cached across frames; nearby key-set changes debounced to prevent UI jitter)
+                static std::vector<const Item*> s_cachedRows;
+                static std::unordered_map<uint32_t, std::pair<long long, int>> s_cachedCraftEcon;
+                static CcNavMode   s_cNav           = static_cast<CcNavMode>(-1);
+                static int         s_cCat           = -1;
+                static int         s_cSub           = -99;
+                static int         s_cMiss          = -1;
+                static int         s_cNear          = -1;
+                static int         s_cSort          = -1;
+                static int         s_cCraftSt       = -1;
+                static bool        s_cCraftRdy      = false;
+                static bool        s_cCraftProf     = false;
+                static int         s_cOrigin        = -1;
+                static int         s_cTier          = 99;
+                static bool        s_cNoSpoil       = false;
+                static std::string s_cQuery;
+                static uint64_t    s_cVer           = 0;
+                static uint64_t    s_cNearSetStamp  = 0;
+                static ULONGLONG   s_lastNearMs     = 0;
+
+                const uint64_t curVer = Checklist::Version();
+                const ULONGLONG nowMs = GetTickCount64();
+                const bool baseDirty = (forceNearRefresh ||
+                                        s_cNav != s_ccNav || s_cCat != s_ccCat || s_cSub != s_ccSub ||
+                                        s_cMiss != s_onlyMissing || s_cNear != s_onlyNearby ||
+                                        s_cSort != s_sortMode || s_cCraftSt != s_craftStation ||
+                                        s_cCraftRdy != s_craftReadyOnly || s_cCraftProf != s_craftProfitOnly ||
+                                        s_cOrigin != s_originFilter || s_cTier != s_tierFilter ||
+                                        s_cNoSpoil != opt.noSpoilers || s_cQuery != q || s_cVer != curVer);
+                // When filtering only-nearby items, wait at least 3.0s between key-set updates so tiles stay steady under the cursor;
+                // when simply sorting a full category by closest, NEVER auto-jump rows on movement â€” user clicks "Refresh" or changes filter.
+                const bool nearSetDirty = (s_onlyNearby != 0 && s_cNearSetStamp != nearSetStamp && (nowMs - s_lastNearMs >= 3000));
+                const bool dirtyList = baseDirty || nearSetDirty;
+
+                auto matchesOrigin = [&](uint32_t key) -> bool {
+                    if (s_originFilter == 0) return true;
+                    const std::string& src = Checklist::SourcesOf(key);
+                    if (s_originFilter == 9) return src.empty();
+                    if (src.empty()) return false;
+                    auto has = [&](const char* prefix) { return src.find(prefix) != std::string::npos; };
+                    if (s_originFilter == 1) return has("Loja: ") || has("Shop/Obj: ");
+                    if (s_originFilter == 2) return has("Bau/Caixa: ") || has("Chao do mundo: ") || has("Objeto no mundo: ") || has("Chest/Obj: ") || has("Local no mapa: ");
+                    if (s_originFilter == 3) return has("Dropa de: ") || has("Equip/Drop: ") || has("Drop: ") || has("Furtar: ") || has("Esfolar: ");
+                    if (s_originFilter == 4) return has("Missao: ") || has("Expedicao: ");
+                    if (s_originFilter == 5) return has("Fabricar: ") || has("Craft: ") || has("Projeto: ") || has("Projeto do site: ") || has("Receita ensina: ");
+                    if (s_originFilter == 6) return has("Confianca: ") || has("Gift: ") || has("Putpocket: ") || has("Threat: ");
+                    if (s_originFilter == 7) return has("Captura/Pesca: ") || has("Coleta no mundo: ") || has("Coletar: ") || has("Capturar: ") || has("Pesquisa: ") || has("MiniGame_Success: ") || has("Help: ");
+                    if (s_originFilter == 8)
+                    {
+                        static const char* known[] = { "Loja: ", "Shop/Obj: ", "Bau/Caixa: ", "Chao do mundo: ", "Objeto no mundo: ", "Chest/Obj: ", "Local no mapa: ",
+                            "Dropa de: ", "Equip/Drop: ", "Drop: ", "Furtar: ", "Esfolar: ", "Missao: ", "Expedicao: ", "Fabricar: ", "Craft: ", "Projeto: ", "Projeto do site: ",
+                            "Receita ensina: ", "Confianca: ", "Gift: ", "Putpocket: ", "Threat: ", "Captura/Pesca: ", "Coleta no mundo: ", "Coletar: ", "Capturar: ", "Pesquisa: ", "MiniGame_Success: ", "Help: " };
+                        for (const char* p : known) if (has(p)) return false;
+                        return true;
+                    }
+                    return false;
+                };
+                auto matchesTier = [&](int t) -> bool {
+                    if (s_tierFilter == 0) return true;
+                    if (s_tierFilter == -1) return t >= 3;
+                    if (s_tierFilter == 5) return t >= 5;
+                    return t == s_tierFilter;
+                };
+
+                if (dirtyList)
+                {
+                    s_cNav          = s_ccNav;
+                    s_cCat          = s_ccCat;
+                    s_cSub          = s_ccSub;
+                    s_cMiss         = s_onlyMissing;
+                    s_cNear         = s_onlyNearby;
+                    s_cSort         = s_sortMode;
+                    s_cCraftSt      = s_craftStation;
+                    s_cCraftRdy     = s_craftReadyOnly;
+                    s_cCraftProf    = s_craftProfitOnly;
+                    s_cOrigin       = s_originFilter;
+                    s_cTier         = s_tierFilter;
+                    s_cNoSpoil      = opt.noSpoilers;
+                    s_cQuery        = q;
+                    s_cVer          = curVer;
+                    s_cNearSetStamp = nearSetStamp;
+                    s_lastNearMs    = nowMs;
+
+                    s_cachedRows.clear();
+                    s_cachedCraftEcon.clear();
+                    const auto& allCraftDb = GetAllCraftDb();
+                    if (inCraftMode)
+                    {
+                        const auto& craftDb = GetGearCraftDb();
+                        s_cachedRows.reserve(craftDb.entries.size());
+                        for (const GearCraftEntry& ge : craftDb.entries)
+                        {
+                            const Item* it = ge.item;
+                            if (!matchesTier(it->tier)) continue;
+                            if (s_craftStation == 1 && ge.recipes.find("Forja / Bigorna") == std::string::npos) continue;
+                            if (s_craftStation == 2 && ge.recipes.find("Panela Kuku") == std::string::npos) continue;
+                            if (s_craftStation == 3 && ge.recipes.find("Caldeirao de Alquimia") == std::string::npos) continue;
+                            if (s_craftStation == 4 && ge.recipes.find("Bancada de Carpintaria") == std::string::npos) continue;
+                            if (s_craftReadyOnly && !CanCraftAnyRecipe(ge.recipes)) continue;
+                            long long recProf = 0;
+                            int recBatch = 0;
+                            const bool hasEcon = ComputeRecipeEconomics(ge.recipes, it, &recProf, &recBatch);
+                            if (s_craftProfitOnly && (!hasEcon || recProf <= 0)) continue;
+                            if (!matchesOrigin(it->key)) continue;
+                            if (s_onlyNearby && !findNearByKey(it->key)) continue;
+                            if (!q.empty() &&
+                                !Contains(it->name, q) &&
+                                !Contains(it->stringKey, q) &&
+                                !Contains(it->klass, q) &&
+                                !Contains(it->tags, q) &&
+                                !Contains(Checklist::PtBrName(it->key), q) &&
+                                !Contains(Checklist::SourcesOf(it->key), q) &&
+                                !Contains(TR(Checklist::CategoryName(Checklist::CategoryOf(*it))), q) &&
+                                ge.loRecipes.find(q) == std::string::npos)
+                            {
+                                continue;
+                            }
+                            if (s_onlyMissing || opt.noSpoilers)
+                            {
+                                const bool isOwned = Checklist::IsOwned(it->key);
+                                if (s_onlyMissing && isOwned) continue;
+                                if (!q.empty() && opt.noSpoilers && !isOwned) continue;
+                            }
+                            if (hasEcon) s_cachedCraftEcon[it->key] = { recProf, recBatch };
+                            s_cachedRows.push_back(it);
+                        }
+                    }
+                    else if (s_ccNav == CcNavMode::History)
+                    {
+                        const auto hist = Checklist::RecentHistory(300);
+                        for (const auto& h : hist)
+                        {
+                            const Item* it = ItemDb::Find(h.first);
+                            if (!it) continue;
+                            if (!matchesTier(it->tier)) continue;
+                            if (s_onlyNearby && !findNearByKey(it->key)) continue;
+                            if (!q.empty() && !Contains(it->name, q) && !Contains(it->stringKey, q) &&
+                                !Contains(it->klass, q) && !Contains(Checklist::PtBrName(it->key), q) &&
+                                !Contains(Checklist::SourcesOf(it->key), q))
+                            {
+                                continue;
+                            }
+                            s_cachedRows.push_back(it);
+                        }
+                    }
+                    else
+                    {
+                        const auto& catList = Checklist::Catalog();
+                        s_cachedRows.reserve(catList.size());
+                        for (const CachedItemMeta& m : catList)
+                        {
+                            const Item* it = m.item;
+                            if (it->name.empty() && it->klass == "dev") continue;
+                            if (s_ccNav == CcNavMode::Category)
+                            {
+                                if (m.cat != curCat) continue;
+                                if (s_ccSub >= 0 && m.sub != s_ccSub) continue;
+                            }
+                            if (!matchesTier(it->tier)) continue;
+                            if (!matchesOrigin(it->key)) continue;
+                            if (s_onlyNearby && !findNearByKey(it->key)) continue;
+                            if (canCraftBrowse && (s_craftReadyOnly || s_craftProfitOnly))
+                            {
+                                const auto cit = allCraftDb.recipesByKey.find(it->key);
+                                if (cit == allCraftDb.recipesByKey.end()) continue;
+                                if (s_craftReadyOnly && !CanCraftAnyRecipe(cit->second)) continue;
+                                if (s_craftProfitOnly)
+                                {
+                                    long long prof = 0;
+                                    if (!ComputeRecipeEconomics(cit->second, it, &prof, nullptr) || prof <= 0) continue;
+                                }
+                            }
+                            if (!q.empty() &&
+                                m.loName.find(q) == std::string::npos &&
+                                m.loPtBrName.find(q) == std::string::npos &&
+                                m.loKey.find(q) == std::string::npos &&
+                                m.loClass.find(q) == std::string::npos &&
+                                m.loTags.find(q) == std::string::npos &&
+                                !Contains(Checklist::SourcesOf(it->key), q) &&
+                                !Contains(TR(Checklist::CategoryName(m.cat)), q) &&
+                                !Contains(TR(Checklist::SubCategoryName(m.cat, m.sub)), q))
+                            {
+                                continue;
+                            }
+                            const bool checkOwned = (s_ccNav == CcNavMode::MyCollection || s_onlyMissing || (!q.empty() && opt.noSpoilers));
+                            if (checkOwned)
+                            {
+                                const bool isOwned = Checklist::IsOwned(it->key);
+                                if (s_ccNav == CcNavMode::MyCollection && !isOwned) continue;
+                                if (s_onlyMissing && isOwned) continue;
+                                if (!q.empty() && opt.noSpoilers && !isOwned) continue;
+                            }
+                            s_cachedRows.push_back(it);
+                        }
+                    }
+
+                    if (s_ccNav != CcNavMode::History)
+                    {
+                        if (s_sortMode == 3)
+                        {
+                            for (const Item* it : s_cachedRows)
+                            {
+                                if (s_cachedCraftEcon.find(it->key) != s_cachedCraftEcon.end()) continue;
+                                const auto cit = allCraftDb.recipesByKey.find(it->key);
+                                if (cit != allCraftDb.recipesByKey.end())
+                                {
+                                    long long prof = 0; int batch = 0;
+                                    if (ComputeRecipeEconomics(cit->second, it, &prof, &batch))
+                                        s_cachedCraftEcon[it->key] = { prof, batch };
+                                }
+                            }
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
+                                const auto ia = s_cachedCraftEcon.find(a->key);
+                                const auto ib = s_cachedCraftEcon.find(b->key);
+                                const bool ha = (ia != s_cachedCraftEcon.end());
+                                const bool hb = (ib != s_cachedCraftEcon.end());
+                                if (ha != hb) return ha;
+                                if (ha && ia->second.first != ib->second.first)
+                                    return ia->second.first > ib->second.first;
+                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                            });
+                        }
+                        else if (s_sortMode == 0)
+                        {
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [](const Item* a, const Item* b) {
+                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                            });
+                        }
+                        else if (s_sortMode == 1)
+                        {
+                            auto itemDist = [&](uint32_t key) -> float {
+                                if (const auto* n = findNearByKey(key)) return n->dist;
+                                if (ls.hasPos)
+                                {
+                                    Checklist::ItemCoord ic;
+                                    if (Checklist::CoordsOf(key, &ic))
+                                        return hypotf(ic.x - ls.playerX, ic.z - ls.playerZ);
+                                }
+                                return 1e9f;
+                            };
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
+                                const float da = itemDist(a->key), db = itemDist(b->key);
+                                if (da != db) return da < db;
+                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                            });
+                        }
+                        else if (s_sortMode == 2)
+                        {
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [](const Item* a, const Item* b) {
+                                if (a->tier != b->tier) return a->tier > b->tier;
+                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                            });
+                        }
+                    }
+                }
+                const std::vector<const Item*>& rows = s_cachedRows;
+                static std::unordered_map<std::string, int> s_duplicateNames;
+                static size_t s_duplicateCatalogSize = 0;
+                static std::string s_duplicateLanguage;
+                const std::string duplicateLanguage = Text::Language() ? Text::Language() : "";
+                const auto& duplicateCatalog = Checklist::Catalog();
+                if (s_duplicateCatalogSize != duplicateCatalog.size() || s_duplicateLanguage != duplicateLanguage)
+                {
+                    s_duplicateNames.clear();
+                    for (const CachedItemMeta& meta : duplicateCatalog)
+                        if (meta.item) ++s_duplicateNames[ItemDisplayName(meta.item)];
+                    s_duplicateCatalogSize = duplicateCatalog.size();
+                    s_duplicateLanguage = duplicateLanguage;
+                }
+
+                if (s_ccNav == CcNavMode::History)
+                {
+                    const loot::SessionStats ss = loot::GetSessionStats();
+                    ml::ui::Widgets::SectionCardBegin("hist_sess_card", TR("Session Farm & Yield"), nullptr, g_fontSub, g_scale);
+                    const DWORD nowTick = GetTickCount();
+                    const DWORD elapsedSec = ss.startedAtMs ? std::max<DWORD>(1, (nowTick - ss.startedAtMs) / 1000) : 1;
+                    const double hours = static_cast<double>(elapsedSec) / 3600.0;
+                    const long long copperPerHr = ss.startedAtMs && hours > 0.002 ? static_cast<long long>(ss.totalValueCopper / hours) : 0;
+                    const long itemsPerHr = ss.startedAtMs && hours > 0.002 ? static_cast<long>(ss.totalItems / hours) : 0;
+                    char durBuf[24];
+                    snprintf(durBuf, sizeof durBuf, "%02lu:%02lu",
+                             static_cast<unsigned long>(elapsedSec / 60), static_cast<unsigned long>(elapsedSec % 60));
+
+                    ImGui::Text(TR("Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d"),
+                                durBuf, ss.totalItems, itemsPerHr, ss.totalValueCopper, copperPerHr, ss.newDiscoveries);
+                    if (ss.topCount > 0)
+                    {
+                        for (int ti = 0; ti < ss.topCount && ti < 5; ++ti)
+                        {
+                            if (ti > 0) ImGui::SameLine();
+                            char tbuf[96];
+                            snprintf(tbuf, sizeof tbuf, "%s x%ld", ss.top[ti].name, ss.top[ti].count);
+                            ImGui::PushID(ti + 98200);
+                            if (AuditFilterChip(tbuf, false, ImGui::ColorConvertFloat4ToU32(kGoldDim), g_scale, 8.0f, 3.0f) && ss.top[ti].itemKey)
+                            {
+                                s_ccSelKey = ss.top[ti].itemKey;
+                                s_ccDetailScroll = true;
+                            }
+                            ImGui::PopID();
+                        }
+                    }
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Reset stats"), false, nullptr, 10.0f, 3.5f, 3.0f))
+                        loot::ResetSessionStats();
+                    ml::ui::Widgets::SectionCardEnd(g_scale);
+
+                    // Rule Audit: Recently Skipped items with 1-click Always / Never override (#4)
+                    static loot::SkippedAuditRow s_auditBuf[24];
+                    const int auditN = loot::CopySkippedAudit(s_auditBuf, 24);
+                    ml::ui::Widgets::SectionCardBegin("hist_audit_card", TR("Rule Audit: Recently Skipped"), nullptr, g_fontSub, g_scale);
+                    if (auditN == 0)
+                    {
+                        ImGui::TextDisabled("%s", TR("No items skipped by filters yet this session."));
+                    }
+                    else
+                    {
+                        const float auditH = std::min(176.0f, static_cast<float>(auditN) * 30.0f + 8.0f) * g_scale;
+                        if (ImGui::BeginChild("##hist_audit_scroll", ImVec2(0, auditH), ImGuiChildFlags_None))
+                        {
+                            if (ImGui::BeginTable("##hist_audit_tbl", 3, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg))
+                            {
+                                ImGui::TableSetupColumn("item", ImGuiTableColumnFlags_WidthStretch);
+                                ImGui::TableSetupColumn("alw",  ImGuiTableColumnFlags_WidthFixed, 76.0f * g_scale);
+                                ImGui::TableSetupColumn("nev",  ImGuiTableColumnFlags_WidthFixed, 76.0f * g_scale);
+                                for (int ai = 0; ai < auditN; ++ai)
+                                {
+                                    const loot::SkippedAuditRow& ar = s_auditBuf[ai];
+                                    const Item* it = ItemDb::Find(ar.itemKey);
+                                    const char* disp = it ? ItemDisplayName(it) : ar.name;
+                                    const auto ruleIt = c.itemRule.find(ar.itemKey);
+                                    const int curRule = (ruleIt == c.itemRule.end()) ? 0 : ruleIt->second;
+
+                                    ImGui::PushID(static_cast<int>(ar.itemKey) + 99100 + ai);
+                                    ImGui::TableNextRow();
+                                    ImGui::TableSetColumnIndex(0);
+                                    ImGui::PushStyleColor(ImGuiCol_Text, (it && it->tier >= 2) ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText);
+                                    char lblBuf[112];
+                                    snprintf(lblBuf, sizeof lblBuf, "%s  (%s)##aud_sel", disp, TranslateNearbyVerdict(ar.reason));
+                                    if (ImGui::Selectable(lblBuf, s_ccSelKey == ar.itemKey))
+                                    {
+                                        s_ccSelKey = ar.itemKey;
+                                        s_ccSelSetKey.clear();
+                                        s_ccDetailScroll = true;
+                                    }
+                                    ImGui::PopStyleColor();
+
+                                    ImGui::TableSetColumnIndex(1);
+                                    const ImVec4 alwCol(0.14f, 0.36f, 0.22f, 0.96f);
+                                    if (PrettyButton(TR("Always"), curRule == 1, curRule == 1 ? &alwCol : nullptr, 8.0f, 2.5f, 3.0f))
+                                    {
+                                        c.itemRule[ar.itemKey] = (curRule == 1) ? 0 : 1;
+                                        if (c.itemRule[ar.itemKey] == 0) c.itemRule.erase(ar.itemKey);
+                                        Settings::MarkDirty();
+                                    }
+                                    ImGui::TableSetColumnIndex(2);
+                                    const ImVec4 nevCol(0.42f, 0.14f, 0.14f, 0.96f);
+                                    if (PrettyButton(TR("Never"), curRule == -1, curRule == -1 ? &nevCol : nullptr, 8.0f, 2.5f, 3.0f))
+                                    {
+                                        c.itemRule[ar.itemKey] = (curRule == -1) ? 0 : -1;
+                                        if (c.itemRule[ar.itemKey] == 0) c.itemRule.erase(ar.itemKey);
+                                        Settings::MarkDirty();
+                                    }
+                                    ImGui::PopID();
+                                }
+                                ImGui::EndTable();
+                            }
+                        }
+                        ImGui::EndChild();
+                    }
+                    ml::ui::Widgets::SectionCardEnd(g_scale);
+                }
+
+                char cntHdr[48];
+                if (inCraftMode) snprintf(cntHdr, sizeof cntHdr, TR("%d recipes"), static_cast<int>(rows.size()));
+                else             snprintf(cntHdr, sizeof cntHdr, TR("%d items"), static_cast<int>(rows.size()));
+                ImGui::TextDisabled("%s", cntHdr);
+                ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
+
+                if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                {
+                    if (s_ccRestoreCenterScroll && s_ccSetBack.nav == CcNavMode::Category)
+                    {
+                        ImGui::SetScrollY(s_ccRestoreScrollY);
+                        s_ccRestoreCenterScroll = false;
+                    }
+                    s_ccItemsScrollY = ImGui::GetScrollY();
+                    ImDrawList* idl = ImGui::GetWindowDrawList();
+                    if (opt.listStyle == 0)
+                    {
+                        const float gap = 15.0f * g_scale;
+                        const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
+                        const float preferredTileW = 166.0f * g_scale;
+                        const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
+                        const float tileW = std::max(80.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
+                        const float tileH = tileW * (196.0f / 166.0f);
+                        const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
+                        ImGuiListClipper clipper;
+                        clipper.Begin(totalRows, tileH + gap);
+                        while (clipper.Step())
+                        {
+                            for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                            {
+                                for (int col = 0; col < cols; ++col)
+                                {
+                                    const int idx = r * cols + col;
+                                    if (idx >= static_cast<int>(rows.size())) break;
+                                    const Item* it = rows[idx];
+                                    const CheckEntryState es = Checklist::StateOf(it->key);
+                                    const bool owned = es.IsOwned();
+                                    const bool spoilHide = (opt.noSpoilers && !owned);
+                                    const bool sel = (s_ccSelKey == it->key);
+                                    const bool isTrk = (Checklist::TrackedKey() == it->key);
+                                    const loot::Nearby* nearHit = findNearByKey(it->key);
+                                    const char* dispName = spoilHide ? "???" : ItemDisplayName(it);
+                                    std::string cardName = dispName;
+                                    if (!spoilHide && s_duplicateNames[dispName] > 1)
+                                    {
+                                        const size_t sep = it->stringKey.find_last_of('_');
+                                        if (sep != std::string::npos && sep + 1 < it->stringKey.size())
+                                        {
+                                            const std::string suffix = it->stringKey.substr(sep + 1);
+                                            if (suffix.size() >= 3 && std::all_of(suffix.begin(), suffix.end(), [](unsigned char ch) { return std::isdigit(ch) != 0; }))
+                                                cardName += " #" + suffix;
+                                        }
+                                    }
+
+                                    if (col > 0) ImGui::SameLine(0.0f, gap);
+                                    ImGui::PushID(static_cast<int>(it->key));
+                                    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                    const ImVec2 p1(p0.x + tileW, p0.y + tileH);
+                                    const ImVec2 bc(p1.x - 15 * g_scale, p0.y + 15 * g_scale);
+                                    const float bHitR = 14.0f * g_scale;
+                                    const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - bHitR, bc.y - bHitR),
+                                                                                    ImVec2(bc.x + bHitR, bc.y + bHitR));
+                                    if (ImGui::InvisibleButton("##tile", ImVec2(tileW, tileH)))
+                                    {
+                                        if (ImGui::GetIO().KeyShift && s_ccSelKey != it->key)
+                                        {
+                                            s_compareKey = it->key;
+                                        }
+                                        else
+                                        {
+                                            s_ccSelKey = it->key;
+                                            s_ccSelSetKey.clear();
+                                            s_ccDetailScroll = true;
+                                            if (inBadge || ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                                                Checklist::CycleManual(it->key);
+                                        }
+                                    }
+                                    if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+                                    {
+                                        s_ccSelKey = it->key;
+                                        s_ccSelSetKey.clear();
+                                    }
+                                    DrawCardContextPopup("##card_ctx", it, spoilHide, owned, isTrk, nearHit);
+                                    const bool hov = ImGui::IsItemHovered();
+                                    const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
+                                    const ImU32 rawBgTop = spoilHide ? IM_COL32(26, 25, 30, 245) : TierCardBackground(it->tier);
+                                    const ImU32 bgTop = owned ? ((rawBgTop & 0x00FFFFFFu) | (175u << 24)) : rawBgTop;
+                                    idl->AddRectFilled(p0, p1, bgTop, 3.5f * g_scale);
+                                    if (hov && !sel)
+                                        idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 8), 3.5f * g_scale);
+
+                                    const float footerH = 48.0f * g_scale;
+                                    const float topPad  = 24.0f * g_scale;
+                                    const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 8 * g_scale);
+                                    const float acx = (p0.x + p1.x) * 0.5f;
+                                    const float acy = p0.y + topPad + (tileH - footerH - topPad) * 0.5f;
+                                    DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
+                                                   ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
+                                                   Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
+                                                   it, true, owned, 7.0f, owned ? 0.78f : 1.0f, spoilHide);
+
+                                    const ImU32 rimCol = sel ? (spoilHide ? IM_COL32(134, 118, 91, 175) : tc)
+                                                             : (spoilHide ? IM_COL32(72, 58, 44, 145)
+                                                                          : (hov ? tc : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi)));
+                                    idl->AddRect(p0, p1, rimCol, 3.5f * g_scale, 0, (sel || hov) ? 1.8f : 1.0f);
+                                    if (!spoilHide && !sel)
+                                        ml::ui::Widgets::DrawRarityAccentBar(idl, p0, p1, it->tier, g_scale);
+
+                                    Checklist::ItemCoord icGrid;
+                                    const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
+                                    const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
+                                    float topNextX = p0.x + 7 * g_scale;
+                                    if (!spoilHide)
+                                    {
+                                        char topBadge[24];
+                                        snprintf(topBadge, sizeof topBadge, "T%d", it->tier);
+                                        const ImVec2 tbs = ImGui::CalcTextSize(topBadge);
+                                        const ImVec2 tb0(topNextX, p0.y + 7 * g_scale);
+                                        const ImVec2 tb1(tb0.x + tbs.x + 10 * g_scale, tb0.y + tbs.y + 4 * g_scale);
+                                        idl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
+                                        idl->AddRect(tb0, tb1, TierTintAlpha(it->tier, 175), 5.0f, 0, 1.0f);
+                                        idl->AddText(ImVec2(tb0.x + 5 * g_scale, tb0.y + 2.0f * g_scale), tc, topBadge);
+                                        topNextX = tb1.x + 5 * g_scale;
+                                    }
+
+                                    // Clean distance pill in top header row (never covering artwork!)
+                                    if (hasDistPill)
+                                    {
+                                        char distBuf[24];
+                                        if (nearHit) FormatDist(nearHit->dist, distBuf, sizeof distBuf);
+                                        else         FormatDist(hypotf(icGrid.x - ls.playerX, icGrid.z - ls.playerZ), distBuf, sizeof distBuf);
+                                        const ImVec2 ds = ImGui::CalcTextSize(distBuf);
+                                        const float icoSz = 9.0f * g_scale;
+                                        const float pw = icoSz + ds.x + 13.0f * g_scale;
+                                        const float ph = ds.y + 4.0f * g_scale;
+                                        if (topNextX + pw < bc.x - 14.0f * g_scale)
+                                        {
+                                            const ImVec2 dp0(topNextX, p0.y + 7 * g_scale);
+                                            const ImVec2 dp1(dp0.x + pw, dp0.y + ph);
+                                            idl->AddRectFilled(dp0, dp1, IM_COL32(14, 15, 17, 224), ph * 0.45f);
+                                            idl->AddRect(dp0, dp1, nearHit ? IM_COL32(230, 209, 171, 175) : IM_COL32(134, 118, 91, 145), ph * 0.45f, 0, 1.0f);
+                                            DrawMiniPin(idl, ImVec2(dp0.x + 8.0f * g_scale, (dp0.y + dp1.y) * 0.5f), icoSz * 0.52f,
+                                                        ImGui::ColorConvertFloat4ToU32(nearHit ? kGold : kGoldDim));
+                                            idl->AddText(ImVec2(dp0.x + icoSz + 8.0f * g_scale, dp0.y + 2.0f * g_scale),
+                                                         ImGui::ColorConvertFloat4ToU32(nearHit ? kGold : kTextDim), distBuf);
+                                        }
+                                    }
+
+                                    if (hov && inBadge)
+                                        idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
+                                    DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
+
+                                    // 2-line wrapped footer with clean gradient backdrop
+                                    const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
+                                    const int fTopA = owned ? 140 : 190;
+                                    const int fBotA = owned ? 185 : 244;
+                                    idl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, fTopA), IM_COL32(14, 13, 14, fTopA),
+                                                                 IM_COL32(12, 11, 12, fBotA), IM_COL32(12, 11, 12, fBotA));
+                                    const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
+                                    ImFont* gf = ImGui::GetFont();
+                                    const float gfSz = ImGui::GetFontSize() * 0.90f;
+                                    const ImVec2 wrappedSz = gf->CalcTextSizeA(gfSz, wrapW, wrapW, cardName.c_str());
+                                    const float txtY = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - wrappedSz.y) * 0.5f);
+                                    const float txtX = (wrappedSz.y <= gfSz * 1.35f)
+                                        ? (f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
+                                        : (f0.x + 6.0f * g_scale);
+                                    idl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
+                                    idl->AddText(gf, gfSz, ImVec2(txtX, txtY),
+                                                 owned ? IM_COL32(236, 246, 228, 250) : IM_COL32(238, 228, 208, 248),
+                                                 cardName.c_str(), nullptr, wrapW);
+                                    idl->PopClipRect();
+
+                                    if (hov && !spoilHide)
+                                    {
+                                        ImGui::BeginTooltip();
+                                        ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", cardName.c_str());
+                                        ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)", FriendlyTagName(it->klass).c_str(), TR(TierNameKey(it->tier)), it->tier);
+                                        const auto& allCraftGrid = GetAllCraftDb();
+                                        const auto cit = allCraftGrid.recipesByKey.find(it->key);
+                                        if (cit != allCraftGrid.recipesByKey.end())
+                                            DrawItemRecipeTooltipBody(it, cit->second);
+                                        ImGui::EndTooltip();
+                                    }
+                                    if (owned)
+                                    {
+                                        idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 145), 3.5f * g_scale);
+                                        if (hov && inBadge)
+                                            idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
+                                        DrawCheckBadge(idl, bc, 10.5f * g_scale, true, isTrk);
+                                    }
+                                    ImGui::PopID();
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // Compact single-line CrimsonQoL rows: [40px icon] Name (rarity) · Type · Tier  [PRONTO xN]  [dist + action + check]
+                        const float cardH  = 48.0f * g_scale;
+                        const float rowGap = 4.0f * g_scale;
+                        const float rowH   = cardH + rowGap;
+                        const auto& allCraftList = GetAllCraftDb();
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, rowGap));
+                        ImGuiListClipper clipper;
+                        clipper.Begin(static_cast<int>(rows.size()), rowH);
+                        while (clipper.Step())
+                        {
+                            for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                            {
+                                const Item* it = rows[r];
+                                if (!it) { ImGui::Dummy(ImVec2(0, cardH)); continue; }
+                                const CheckEntryState es = Checklist::StateOf(it->key);
+                                const bool owned = es.IsOwned();
+                                const bool spoilHide = (opt.noSpoilers && !owned);
+                                const bool sel = (s_ccSelKey == it->key);
+                                const bool isTrk = (Checklist::TrackedKey() == it->key);
+                                const loot::Nearby* nearHit = findNearByKey(it->key);
+                                const ChecklistCat cat = Checklist::CategoryOf(*it);
+                                const char* dispName = spoilHide ? "???" : ItemDisplayName(it);
+
+                                Checklist::ItemCoord icRow{};
+                                const bool hasStaticCoord = (!nearHit && !spoilHide && Checklist::CoordsOf(it->key, &icRow));
+                                const bool hasNav = !spoilHide && (nearHit != nullptr || hasStaticCoord);
+
+                                ImGui::PushID(static_cast<int>(it->key));
+                                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                const float rowFullW = ImGui::GetContentRegionAvail().x;
+                                const ImVec2 p1(p0.x + rowFullW, p0.y + cardH);
+                                const float midY = (p0.y + p1.y) * 0.5f;
+                                const ImVec2 bc(p1.x - 18.0f * g_scale, midY);
+                                const float bHitR = 14.0f * g_scale;
+                                const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - bHitR, bc.y - bHitR),
+                                                                                ImVec2(bc.x + bHitR, bc.y + bHitR));
+
+                                const char* actLbl = (hasNav || isTrk) ? TR("Guide") : TR("Goals");
+                                const ImVec2 actTs = ImGui::CalcTextSize(actLbl);
+                                const float actPillW = !spoilHide ? (actTs.x + 22.0f * g_scale) : 0.0f;
+                                const float actPillH = 24.0f * g_scale;
+                                const float checkReserveW = 34.0f * g_scale;
+                                const float actZoneW = !spoilHide ? (actPillW + 6.0f * g_scale) : 0.0f;
+                                const float mainClickW = std::max(60.0f, rowFullW - checkReserveW - actZoneW);
+
+                                if (ImGui::InvisibleButton("##lrow", ImVec2(mainClickW, cardH)))
+                                {
+                                    if (ImGui::GetIO().KeyShift && s_ccSelKey != it->key)
+                                    {
+                                        s_compareKey = it->key;
+                                    }
+                                    else
+                                    {
+                                        s_ccSelKey = it->key;
+                                        s_ccSelSetKey.clear();
+                                        s_ccDetailScroll = true;
+                                        if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                                            Checklist::CycleManual(it->key);
+                                    }
+                                }
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+                                {
+                                    s_ccSelKey = it->key;
+                                    s_ccSelSetKey.clear();
+                                }
+                                DrawCardContextPopup("##lcard_ctx", it, spoilHide, owned, isTrk, nearHit);
+                                const bool rowHov = ImGui::IsItemHovered();
+
+                                bool actHov = false;
+                                if (!spoilHide)
+                                {
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    if (ImGui::InvisibleButton("##lact", ImVec2(actZoneW + checkReserveW, cardH)))
+                                    {
+                                        if (inBadge)
+                                        {
+                                            Checklist::CycleManual(it->key);
+                                        }
+                                        else if (isTrk)
+                                        {
+                                            CancelTrackedItem(it->key);
+                                        }
+                                        else if (hasNav)
+                                        {
+                                            PinAndNavigateItem(it->key);
+                                            s_ccSelKey = it->key;
+                                            s_ccSelSetKey.clear();
+                                        }
+                                        else
+                                        {
+                                            ToggleWishlist(it->key);
+                                        }
+                                    }
+                                    if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+                                    {
+                                        s_ccSelKey = it->key;
+                                        s_ccSelSetKey.clear();
+                                        ImGui::OpenPopup("##lcard_ctx");
+                                    }
+                                    actHov = ImGui::IsItemHovered() && !inBadge;
+                                }
+                                else
+                                {
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    if (ImGui::InvisibleButton("##lchk", ImVec2(checkReserveW, cardH)))
+                                        Checklist::CycleManual(it->key);
+                                }
+
+                                const bool hov = rowHov || actHov || inBadge;
+                                if (sel)
+                                {
+                                    idl->AddRectFilled(p0, p1, IM_COL32(40, 24, 27, 232), 3.5f * g_scale);
+                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 1.4f);
+                                }
+                                else if (hov)
+                                {
+                                    idl->AddRectFilled(p0, p1, IM_COL32(34, 38, 46, 220), 3.5f * g_scale);
+                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 3.5f * g_scale, 0, 1.0f);
+                                }
+                                else
+                                {
+                                    idl->AddRectFilled(p0, p1, IM_COL32(22, 25, 31, 205), 3.5f * g_scale);
+                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 3.5f * g_scale, 0, 1.0f);
+                                }
+                                ml::ui::Widgets::DrawRarityAccentBar(idl, p0, p1, spoilHide ? 0 : it->tier, g_scale);
+
+                                // Left 40px square icon with Tier border & subtle aura
+                                const float th = 40.0f * g_scale;
+                                const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (cardH - th) * 0.5f);
+                                const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                                idl->AddRectFilledMultiColor(tp0, tp1, IM_COL32(14, 15, 17, 245), IM_COL32(14, 15, 17, 245),
+                                                             spoilHide ? IM_COL32(21, 20, 25, 245) : TierTintAlpha(it->tier, 54),
+                                                             spoilHide ? IM_COL32(21, 20, 25, 245) : TierTintAlpha(it->tier, 54));
+                                idl->AddRect(tp0, tp1, spoilHide ? IM_COL32(58, 50, 42, 160) : TierColor(it->tier), 4.5f, 0, 1.4f);
+                                DrawItemVisual(idl, ImVec2(tp0.x + 1.5f, tp0.y + 1.5f), ImVec2(tp1.x - 1.5f, tp1.y - 1.5f), cat,
+                                               owned ? TierColor(it->tier) : IM_COL32(158, 146, 130, 210),
+                                               it, true, owned, 4.0f, owned ? 0.78f : 1.0f, spoilHide);
+
+                                // Right compact block: [Distance] + [Action Pill] + [Check Badge]
+                                if (hov && inBadge)
+                                    idl->AddCircle(bc, 12.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.5f);
+                                DrawCheckBadge(idl, bc, 9.5f * g_scale, owned, isTrk);
+
+                                float rightBlockLeft = p1.x - checkReserveW;
+                                if (!spoilHide)
+                                {
+                                    const ImVec2 ap0(rightBlockLeft - actPillW, midY - actPillH * 0.5f);
+                                    const ImVec2 ap1(rightBlockLeft, midY + actPillH * 0.5f);
+                                    const bool wishOn = !(hasNav || isTrk) && IsWishlisted(it->key);
+                                    const ImU32 aBg = (isTrk || wishOn)
+                                        ? (actHov ? IM_COL32(46, 104, 66, 248) : IM_COL32(34, 78, 50, 242))
+                                        : (hasNav ? (actHov ? IM_COL32(147, 19, 19, 250) : IM_COL32(110, 16, 20, 238))
+                                                  : (actHov ? IM_COL32(58, 50, 36, 245) : IM_COL32(34, 34, 38, 235)));
+                                    const ImU32 aBd = (isTrk || wishOn)
+                                        ? IM_COL32(84, 212, 134, 215)
+                                        : IM_COL32(230, 209, 171, actHov ? 200 : 120);
+                                    idl->AddRectFilled(ap0, ap1, aBg, actPillH * 0.5f);
+                                    idl->AddRect(ap0, ap1, aBd, actPillH * 0.5f);
+                                    DrawMiniTarget(idl, ImVec2(ap0.x + 10.0f * g_scale, midY), 4.8f * g_scale,
+                                                   (isTrk || wishOn) ? IM_COL32(180, 248, 202, 255) : IM_COL32(246, 244, 238, 245));
+                                    idl->AddText(ImVec2(ap0.x + 17.0f * g_scale, midY - actTs.y * 0.5f),
+                                                 IM_COL32(248, 244, 236, 252), actLbl);
+                                    rightBlockLeft = ap0.x - 8.0f * g_scale;
+                                }
+
+                                char dStr[24] = "";
+                                bool dNear = false;
+                                if (nearHit)
+                                {
+                                    FormatDist(nearHit->dist, dStr, sizeof dStr);
+                                    dNear = true;
+                                }
+                                else if (ls.hasPos && hasStaticCoord)
+                                {
+                                    FormatDist(hypotf(icRow.x - ls.playerX, icRow.z - ls.playerZ), dStr, sizeof dStr);
+                                }
+                                if (dStr[0])
+                                {
+                                    const ImVec2 ds = ImGui::CalcTextSize(dStr);
+                                    const float dx = rightBlockLeft - ds.x;
+                                    idl->AddText(ImVec2(dx, midY - ds.y * 0.5f),
+                                                 ImGui::ColorConvertFloat4ToU32(dNear ? kGold : kTextDim), dStr);
+                                    rightBlockLeft = dx - 10.0f * g_scale;
+                                }
+
+                                // Craft readiness check: ONLY show "PRONTO xN" badge on the row when craftable
+                                const auto cit = !spoilHide ? allCraftList.recipesByKey.find(it->key) : allCraftList.recipesByKey.end();
+                                const bool hasCraftRec = (!spoilHide && cit != allCraftList.recipesByKey.end());
+                                bool isRdy = false;
+                                int recBatch = 0;
+                                if (hasCraftRec)
+                                {
+                                    int bestHave = 0, bestTot = 0;
+                                    isRdy = BestRecipeReadiness(cit->second, &bestHave, &bestTot);
+                                    if (isRdy)
+                                    {
+                                        auto eIt = s_cachedCraftEcon.find(it->key);
+                                        if (eIt != s_cachedCraftEcon.end())
+                                        {
+                                            recBatch = eIt->second.second;
+                                        }
+                                        else
+                                        {
+                                            long long dummyProf = 0;
+                                            ComputeRecipeEconomics(cit->second, it, &dummyProf, &recBatch);
+                                        }
+                                    }
+                                }
+
+                                const float tx = tp1.x + 10.0f * g_scale;
+                                const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                                const ImVec2 nameSz = ImGui::CalcTextSize(dispName);
+                                char subBuf[128];
+                                if (spoilHide)
+                                    snprintf(subBuf, sizeof subBuf, " \xC2\xB7 %s", TR(Checklist::CategoryName(cat)));
+                                else
+                                    snprintf(subBuf, sizeof subBuf, " \xC2\xB7 %s \xC2\xB7 %s",
+                                             it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
+                                             TR(TierNameKey(it->tier)));
+                                const ImVec2 subSz = ImGui::CalcTextSize(subBuf);
+
+                                float textClipRight = rightBlockLeft - 4.0f * g_scale;
+                                if (isRdy)
+                                {
+                                    char rdyBuf[48];
+                                    snprintf(rdyBuf, sizeof rdyBuf, "%s x%d", TR("READY"), std::max(1, recBatch));
+                                    const ImVec2 rsz = ImGui::CalcTextSize(rdyBuf);
+                                    const float rpw = rsz.x + 12.0f * g_scale;
+                                    const float rph = rsz.y + 4.0f * g_scale;
+                                    const float naturalRx = tx + nameSz.x + subSz.x + 8.0f * g_scale;
+                                    const float rx = std::min(naturalRx, rightBlockLeft - rpw - 4.0f * g_scale);
+                                    if (rx > tx + 36.0f * g_scale)
+                                    {
+                                        const ImVec2 rp0(rx, midY - rph * 0.5f);
+                                        const ImVec2 rp1(rx + rpw, midY + rph * 0.5f);
+                                        idl->AddRectFilled(rp0, rp1, IM_COL32(34, 92, 54, 238), 4.0f * g_scale);
+                                        idl->AddRect(rp0, rp1, IM_COL32(92, 212, 138, 205), 4.0f * g_scale);
+                                        idl->AddText(ImVec2(rp0.x + 6.0f * g_scale, midY - rsz.y * 0.5f),
+                                                     IM_COL32(180, 248, 202, 255), rdyBuf);
+                                        textClipRight = rp0.x - 6.0f * g_scale;
+                                    }
+                                }
+
+                                idl->PushClipRect(ImVec2(tx, p0.y), ImVec2(std::max(tx + 24.0f, textClipRight), p1.y), true);
+                                idl->AddText(ImVec2(tx, lineY),
+                                             (!spoilHide && it->tier >= 2) ? TierColor(it->tier) : ImGui::ColorConvertFloat4ToU32(spoilHide ? kMuted : kText),
+                                             dispName);
+                                idl->AddText(ImVec2(tx + nameSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), subBuf);
+                                idl->PopClipRect();
+
+                                if (owned)
+                                {
+                                    idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 120), 3.5f * g_scale);
+                                    if (hov && inBadge)
+                                        idl->AddCircle(bc, 12.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.5f);
+                                    DrawCheckBadge(idl, bc, 9.5f * g_scale, true, isTrk);
+                                }
+
+                                // Tooltip (IsItemHovered): full ingredient list + detailed profit breakdown
+                                if (rowHov && !spoilHide)
+                                {
+                                    ImGui::BeginTooltip();
+                                    ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", dispName);
+                                    ImGui::TextDisabled("%s \xC2\xB7 %s (Tier %d)",
+                                                        it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
+                                                        TR(TierNameKey(it->tier)), it->tier);
+                                    if (dStr[0])
+                                        ImGui::TextColored(dNear ? kGold : kTextDim, "%s", dStr);
+                                    if (hasCraftRec)
+                                        DrawItemRecipeTooltipBody(it, cit->second);
+                                    ImGui::EndTooltip();
+                                }
+                                else if (actHov && !spoilHide)
+                                {
+                                    ImGui::BeginTooltip();
+                                    if (isTrk) ImGui::TextUnformatted(TR("Untrack"));
+                                    else if (hasNav) ImGui::TextUnformatted(TR("Guide on map"));
+                                    else ImGui::TextUnformatted(IsWishlisted(it->key) ? TR("Remove from goals") : TR("Pin in goals"));
+                                    ImGui::EndTooltip();
+                                }
+                                ImGui::PopID();
+                            }
+                        }
+                        ImGui::PopStyleVar();
+                    }
+                }
+                ImGui::EndChild();
+                } // end normal catalog/history list
+            }
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::EndChild();
+
+        // --------------------------------------------------- COL 3: RIGHT DETAIL PANEL ---
+        if (showRight)
+        {
+            ImGui::SameLine();
+            if (ImGui::BeginChild("##cc_right_detail", ImVec2(rightW, 0), ImGuiChildFlags_Borders))
+            {
+                if (s_ccDetailScroll) { ImGui::SetScrollY(0.0f); s_ccDetailScroll = false; }
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const ImVec2 w0 = ImGui::GetWindowPos();
+                const ImVec2 w1(w0.x + ImGui::GetWindowWidth(), w0.y + ImGui::GetWindowHeight());
+                DrawBackdropGlow(dl, w0, w1);
+
+                const float cardW = std::max(100.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
+                const Item* detailTintItem = ItemDb::Find(s_ccSelKey);
+                const bool hideDetailTier = detailTintItem && opt.noSpoilers && !Checklist::IsOwned(detailTintItem->key);
+                const ImU32 detailCardBg = detailTintItem && !hideDetailTier
+                    ? TierCardBackground(detailTintItem->tier) : IM_COL32(21, 20, 25, 245);
+                auto drawHighContrastCard = [&](const char* title, ImVec4 barCol, const char* body, ImVec4 textCol = kText) {
+                    if (!body || !body[0]) return;
+                    const ImVec2 c0 = ImGui::GetCursorScreenPos();
+                    const float innerPad = 18.0f * g_scale;
+                    const float innerWrapW = std::max(80.0f * g_scale, cardW - innerPad * 2.0f);
+                    dl->ChannelsSplit(2);
+                    dl->ChannelsSetCurrent(1);
+                    ImGui::Dummy(ImVec2(0, 10 * g_scale));
+                    ImGui::SetCursorScreenPos(ImVec2(c0.x + innerPad, ImGui::GetCursorScreenPos().y));
+                    ImGui::BeginGroup();
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerWrapW);
+                    if (title && title[0])
+                    {
+                        ImGui::TextColored(barCol, "%s", title);
+                        ImGui::Dummy(ImVec2(0, 2 * g_scale));
+                    }
+                    ImGui::TextColored(textCol, "%s", body);
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndGroup();
+                    ImGui::Dummy(ImVec2(0, 10 * g_scale));
+                    const ImVec2 c1(c0.x + cardW, ImGui::GetCursorScreenPos().y);
+                    dl->ChannelsSetCurrent(0);
+                    dl->AddRectFilled(c0, c1, detailCardBg, 7.0f);
+                    dl->AddRect(c0, c1, IM_COL32(134, 118, 91, 155), 7.0f, 0, 1.0f);
+                    dl->AddRectFilled(c0, ImVec2(c0.x + 3.5f * g_scale, c1.y), ImGui::ColorConvertFloat4ToU32(barCol), 2.0f);
+                    dl->ChannelsMerge();
+                    ImGui::SetCursorScreenPos(ImVec2(c0.x, c1.y + 6 * g_scale));
+                };
+
+                auto renderCoordPinActions = [&](uint32_t entityKey, const char* dispName, const char* note,
+                                                 bool hasRealLoc, bool hasAnyPos, float px, float py, float pz,
+                                                 const char* locTitle, const char* locSub, bool isNearWorld) {
+                    int pinCountForKey = 0;
+                    uint32_t firstPinForKey = 0;
+                    bool followingThisKey = false;
+                    const std::vector<MapPin> snap = MapPins::Snapshot();
+                    for (const MapPin& mp : snap)
+                    {
+                        if (mp.itemKey == entityKey)
+                        {
+                            ++pinCountForKey;
+                            if (!firstPinForKey) firstPinForKey = mp.id;
+                            if (opt.followedPin == mp.id) followingThisKey = true;
+                        }
+                    }
+                    // These two controls represent one navigation state. Treat
+                    // either persisted half as active so an older unsynced
+                    // session still displays both buttons consistently.
+                    const bool isTrk = followingThisKey || (Checklist::TrackedKey() == entityKey);
+
+                    static uint32_t  s_pinToastKey = 0;
+                    static ULONGLONG s_pinToastAt  = 0;
+                    static bool      s_pinToastGameOk = false;
+
+                    auto pinWorld = [&](bool toggleOffIfPinned) {
+                        if (toggleOffIfPinned && pinCountForKey > 0)
+                        {
+                            for (const MapPin& mp : snap)
+                                if (mp.itemKey == entityKey) MapPins::RemovePin(mp.id);
+                            if (followingThisKey) MapPins::FollowPin(0);
+                            if (Checklist::TrackedKey() == entityKey) Checklist::SetTrackedKey(0);
+                            if (isTrk) events::ClearWorldMapDestination();
+                            s_pinToastKey = 0;
+                            return;
+                        }
+                        uint32_t np = firstPinForKey;
+                        if (np && isNearWorld)
+                        {
+                            MapPin existingPin{};
+                            if (MapPins::FindPin(np, &existingPin))
+                            {
+                                const float dx = existingPin.x - px, dz = existingPin.z - pz;
+                                if (dx * dx + dz * dz > 1600.0f) // replace stale off-origin pin with live true-world pos
+                                {
+                                    MapPins::RemovePin(np);
+                                    np = 0;
+                                }
+                            }
+                        }
+                        if (!np)
+                            np = MapPins::AddPin(px, py, pz, PinKind::Collectible, entityKey, dispName, note, 4.0f);
+                        if (np)
+                        {
+                            MapPins::FollowPin(np);
+                            Checklist::SetTrackedKey(entityKey);
+                        }
+                        const bool gameOk = hasAnyPos ? events::SetWorldMapPin(px, py, pz, 0) : false;
+                        s_pinToastKey = entityKey;
+                        s_pinToastAt = GetTickCount64();
+                        s_pinToastGameOk = gameOk;
+                    };
+                    auto toggleNavigation = [&]() {
+                        if (isTrk)
+                        {
+                            if (followingThisKey) MapPins::FollowPin(0);
+                            if (Checklist::TrackedKey() == entityKey) Checklist::SetTrackedKey(0);
+                            events::ClearWorldMapDestination();
+                        }
+                        else pinWorld(false);
+                    };
+
+                    // Top action pills row: [Pin on the game's map] + [Follow on the mini-map] (wraps cleanly if row is tight)
+                    char pinLbl[72];
+                    if (pinCountForKey > 0) snprintf(pinLbl, sizeof pinLbl, TR("Pin on the game's map (%d)"), pinCountForKey);
+                    else                    snprintf(pinLbl, sizeof pinLbl, "%s", TR("Pin on the game's map"));
+                    const char* folLbl = isTrk ? TR("Following on the mini-map") : TR("Follow on the mini-map");
+                    const float pillH = 31.0f * g_scale;
+                    const float icoGap = 16.0f * g_scale;
+                    const ImVec2 tsPin = ImGui::CalcTextSize(pinLbl);
+                    const ImVec2 tsFol = ImGui::CalcTextSize(folLbl);
+                    const float pwPin = std::min(cardW, tsPin.x + icoGap + 24.0f * g_scale);
+                    const float pwFol = std::min(cardW, tsFol.x + icoGap + 24.0f * g_scale);
+                    const float pillGap = 8.0f * g_scale;
+                    {
+                        const ImVec2 bp0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 bp1(bp0.x + pwPin, bp0.y + pillH);
+                        ImGui::PushID(static_cast<int>(entityKey) + 51000);
+                        if (ImGui::InvisibleButton("##pin_world", ImVec2(pwPin, pillH)))
+                            pinWorld(true);
+                        const bool hov = ImGui::IsItemHovered();
+                        const ImU32 pBg = pinCountForKey > 0
+                            ? (hov ? IM_COL32(140, 96, 36, 248) : IM_COL32(118, 78, 28, 245))
+                            : (hov ? IM_COL32(147, 19, 19, 252) : IM_COL32(118, 16, 20, 246));
+                        dl->AddRectFilled(bp0, bp1, pBg, pillH * 0.5f);
+                        dl->AddRect(bp0, bp1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(230, 209, 171, 140), pillH * 0.5f, 0, 1.1f);
+                        DrawMiniPin(dl, ImVec2(bp0.x + 17.0f * g_scale, bp0.y + pillH * 0.5f), 6.8f * g_scale, IM_COL32(246, 248, 250, 245));
+                        dl->AddText(ImVec2(bp0.x + 12.0f * g_scale + icoGap, bp0.y + (pillH - tsPin.y) * 0.5f),
+                                    IM_COL32(248, 250, 252, 252), pinLbl);
+                        ImGui::PopID();
+                    }
+
+                    if (pwPin + pillGap + pwFol <= cardW) ImGui::SameLine(0.0f, pillGap);
+                    {
+                        const ImVec2 bp0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 bp1(bp0.x + pwFol, bp0.y + pillH);
+                        ImGui::PushID(static_cast<int>(entityKey) + 52000);
+                        if (ImGui::InvisibleButton("##follow_mini", ImVec2(pwFol, pillH)))
+                            toggleNavigation();
+                        const bool hov = ImGui::IsItemHovered();
+                        const ImU32 fBg = isTrk
+                            ? (hov ? IM_COL32(42, 92, 58, 246) : IM_COL32(34, 76, 48, 244))
+                            : (hov ? IM_COL32(43, 47, 50, 248) : IM_COL32(30, 30, 32, 244));
+                        dl->AddRectFilled(bp0, bp1, fBg, pillH * 0.5f);
+                        dl->AddRect(bp0, bp1,
+                                    isTrk ? IM_COL32(74, 198, 125, 220) : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 145)),
+                                    pillH * 0.5f, 0, 1.1f);
+                        DrawMiniTarget(dl, ImVec2(bp0.x + 17.0f * g_scale, bp0.y + pillH * 0.5f), 6.8f * g_scale,
+                                       isTrk ? IM_COL32(138, 236, 178, 255) : IM_COL32(236, 242, 246, 238));
+                        dl->AddText(ImVec2(bp0.x + 12.0f * g_scale + icoGap, bp0.y + (pillH - tsFol.y) * 0.5f),
+                                    isTrk ? IM_COL32(224, 250, 236, 255) : IM_COL32(234, 242, 246, 245), folLbl);
+                        ImGui::PopID();
+                    }
+                    ImGui::Spacing();
+
+                    // Interactive Location Card (Petrol Slate -> Seafoam Emerald whenHeading there)
+                    if (hasRealLoc && locTitle && *locTitle)
+                    {
+                        const char* goBtnLbl = isTrk ? TR("Heading there") : TR("Go there");
+                        const float goBtnH = 34.0f * g_scale;
+                        const float goIcoGap = 16.0f * g_scale;
+                        const ImVec2 goTs = ImGui::CalcTextSize(goBtnLbl);
+                        const float goBtnW = std::max(114.0f * g_scale, goTs.x + goIcoGap + 24.0f * g_scale);
+                        const float textXOff = 54.0f * g_scale;
+                        const float rightPad = goBtnW + 22.0f * g_scale;
+
+                        const ImVec2 lc0 = ImGui::GetCursorScreenPos();
+                        const float lcW = cardW;
+                        const float innerTextW = std::max(80.0f * g_scale, lcW - textXOff - rightPad);
+
+                        dl->ChannelsSplit(2);
+                        dl->ChannelsSetCurrent(1);
+
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff, lc0.y + 11.0f * g_scale));
+                        ImGui::BeginGroup();
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerTextW);
+                        ImGui::TextColored(ImVec4(0.95f, 0.96f, 0.97f, 1.0f), "%s", locTitle);
+                        if (locSub && *locSub)
+                            ImGui::TextColored(kTextDim, "%s", locSub);
+                        ImGui::PopTextWrapPos();
+                        ImGui::EndGroup();
+
+                        // Line 3: pin glyph + distance + direction
+                        char distLine[96] = "";
+                        if (ls.hasPos)
+                        {
+                            char dStr[24];
+                            FormatDist(hypotf(px - ls.playerX, pz - ls.playerZ), dStr, sizeof dStr);
+                            snprintf(distLine, sizeof distLine, TR("%s straight-line from you (%s)"), dStr, CardinalDir(px - ls.playerX, pz - ls.playerZ));
+                        }
+                        else
+                        {
+                            snprintf(distLine, sizeof distLine, "[%.0f, %.0f]", px, pz);
+                        }
+                        const float distY = ImGui::GetCursorScreenPos().y + 2.0f * g_scale;
+                        DrawMiniPin(dl, ImVec2(lc0.x + textXOff + 6.0f * g_scale, distY + ImGui::GetTextLineHeight() * 0.5f),
+                                    5.8f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGoldDim));
+                        dl->PushClipRect(ImVec2(lc0.x + textXOff + 14.0f * g_scale, distY - 2.0f),
+                                         ImVec2(lc0.x + lcW - rightPad + 4.0f * g_scale, distY + ImGui::GetTextLineHeight() + 4.0f), true);
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff + 16.0f * g_scale, distY));
+                        ImGui::TextColored(isTrk ? kGood : kGold, "%s", distLine);
+                        dl->PopClipRect();
+
+                        const float minCardBottom = lc0.y + 72.0f * g_scale;
+                        const float textBottom = distY + ImGui::GetTextLineHeight() + 11.0f * g_scale;
+                        const ImVec2 lc1(lc0.x + lcW, std::max(minCardBottom, textBottom));
+
+                        // Interactive right-side Go there / Heading there pill
+                        const ImVec2 gb0(lc1.x - goBtnW - 12.0f * g_scale, (lc0.y + lc1.y - goBtnH) * 0.5f);
+                        const ImVec2 gb1(gb0.x + goBtnW, gb0.y + goBtnH);
+                        ImGui::SetCursorScreenPos(gb0);
+                        ImGui::PushID(static_cast<int>(entityKey) + 53000);
+                        if (ImGui::InvisibleButton("##go_there_card", ImVec2(goBtnW, goBtnH)))
+                            toggleNavigation();
+                        const bool goHov = ImGui::IsItemHovered();
+                        ImGui::PopID();
+
+                        const ImU32 gBg = isTrk
+                            ? (goHov ? IM_COL32(68, 116, 76, 250) : IM_COL32(58, 98, 64, 245))
+                            : (goHov ? IM_COL32(147, 19, 19, 252) : IM_COL32(118, 16, 20, 246));
+                        dl->AddRectFilled(gb0, gb1, gBg, goBtnH * 0.5f);
+                        dl->AddRect(gb0, gb1, isTrk ? IM_COL32(74, 198, 125, 215) : IM_COL32(230, 209, 171, 145), goBtnH * 0.5f, 0, 1.0f);
+                        const ImVec2 gIcoC(gb0.x + 17.0f * g_scale, gb0.y + goBtnH * 0.5f);
+                        if (isTrk)
+                        {
+                            const float r = 5.2f * g_scale;
+                            dl->AddLine(ImVec2(gIcoC.x - r * 0.7f, gIcoC.y), ImVec2(gIcoC.x - r * 0.1f, gIcoC.y + r * 0.55f), IM_COL32(226, 252, 238, 255), 1.9f);
+                            dl->AddLine(ImVec2(gIcoC.x - r * 0.1f, gIcoC.y + r * 0.55f), ImVec2(gIcoC.x + r * 0.8f, gIcoC.y - r * 0.55f), IM_COL32(226, 252, 238, 255), 1.9f);
+                        }
+                        else
+                        {
+                            DrawMiniTarget(dl, gIcoC, 6.4f * g_scale, IM_COL32(246, 250, 252, 248));
+                        }
+                        dl->AddText(ImVec2(gb0.x + 12.0f * g_scale + goIcoGap, gb0.y + (goBtnH - goTs.y) * 0.5f),
+                                    isTrk ? IM_COL32(224, 252, 236, 255) : IM_COL32(248, 250, 252, 252), goBtnLbl);
+
+                        // Left circular emblem (chest for static spot / pin for live world)
+                        const ImVec2 emC(lc0.x + 28.0f * g_scale, (lc0.y + lc1.y) * 0.5f);
+                        dl->AddCircleFilled(emC, 16.5f * g_scale, isTrk ? IM_COL32(38, 72, 48, 230) : IM_COL32(39, 33, 28, 230), 24);
+                        if (isNearWorld) DrawMiniPin(dl, emC, 8.2f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
+                        else             DrawMiniChest(dl, emC, 12.0f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
+
+                        dl->ChannelsSetCurrent(0);
+                        dl->AddRectFilled(lc0, lc1, isTrk ? IM_COL32(32, 62, 42, 244) : IM_COL32(21, 20, 25, 244), 9.0f);
+                        dl->AddRect(lc0, lc1, isTrk ? IM_COL32(74, 198, 125, 220) : IM_COL32(134, 118, 91, 155), 9.0f, 0, isTrk ? 1.4f : 1.0f);
+                        dl->ChannelsMerge();
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x, lc1.y + 8.0f * g_scale));
+                    }
+
+                    if (s_pinToastKey == entityKey && (GetTickCount64() - s_pinToastAt) < 5000)
+                    {
+                        ImGui::TextColored(s_pinToastGameOk ? kGood : kWarn, "%s",
+                                           s_pinToastGameOk ? TR("Pinned on World Map (known location)!")
+                                                            : TR("Pinned in overlay (in-game map offline or no coordinates)"));
+                        ImGui::Spacing();
+                    }
+                };
+
+                const Checklist::ItemSetEntry* selSet   = !s_ccSelSetKey.empty() ? Checklist::FindSet(s_ccSelSetKey) : nullptr;
+                const Checklist::MountEntry*   selMount = (s_ccSelKey && IsSynthMountKey(s_ccSelKey)) ? Checklist::FindMount(s_ccSelKey) : nullptr;
+                const Checklist::PetEntry*     selPet   = (s_ccSelKey && IsSynthPetKey(s_ccSelKey)) ? Checklist::FindPet(s_ccSelKey) : nullptr;
+                const Item*                    selItem  = (s_ccSelKey && !selMount && !selPet) ? ItemDb::Find(s_ccSelKey) : nullptr;
+
+                {
+                    const char* closeLbl = TR("Close");
+                    const float closeW = ImGui::CalcTextSize(closeLbl).x + 22.0f * g_scale;
+                    ImGui::AlignTextToFramePadding();
+                    ImGui::TextDisabled("%s", TR("Inspect item"));
+                    ImGui::SameLine();
+                    ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), cardW - closeW + ImGui::GetStyle().WindowPadding.x));
+                    if (PrettyButton(closeLbl, false, nullptr, 10.0f, 3.0f, 4.0f, nullptr, &kCrimsonHi))
+                    {
+                        s_ccSelKey = 0;
+                        s_ccSelSetKey.clear();
+                    }
+                    ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                }
+
+                if (selSet)
+                {
+                    int ownCnt = 0;
+                    for (uint32_t pk : selSet->itemKeys) if (Checklist::IsOwned(pk)) ++ownCnt;
+                    const int tot = static_cast<int>(selSet->itemKeys.size());
+                    const float frac = tot > 0 ? static_cast<float>(ownCnt) / static_cast<float>(tot) : 0.0f;
+
+                    if (s_ccSetBack.valid && PrettyButton(TR("Back to item"), false, nullptr, 12.0f, 4.0f, 8.0f))
+                    {
+                        s_ccNav = s_ccSetBack.nav;
+                        s_ccCat = s_ccSetBack.cat;
+                        s_ccSub = s_ccSetBack.sub;
+                        s_ccSelKey = s_ccSetBack.itemKey;
+                        s_ccSelSetKey = s_ccSetBack.setKey;
+                        memcpy(s_query, s_ccSetBack.query, sizeof s_query);
+                        s_onlyMissing = s_ccSetBack.onlyMissing;
+                        s_onlyNearby = s_ccSetBack.onlyNearby;
+                        s_sortMode = s_ccSetBack.sortMode;
+                        s_originFilter = s_ccSetBack.originFilter;
+                        s_tierFilter = s_ccSetBack.tierFilter;
+                        s_ccRestoreScrollY = s_ccSetBack.centerScrollY;
+                        s_ccRestoreCenterScroll = (s_ccSetBack.nav == CcNavMode::Overview || s_ccSetBack.nav == CcNavMode::Category);
+                        s_ccSetBack.valid = false;
+                        s_ccSetFocusItemKey = 0;
+                        s_ccDetailScroll = true;
+                    }
+
+                    ImGui::PushFont(g_fontHead);
+                    ImGui::TextColored(kGold, "%s", selSet->namePtBr.c_str());
+                    ImGui::PopFont();
+                    ImGui::TextColored(ownCnt >= tot ? kGood : kTextDim, "%d / %d  (%.0f %%)", ownCnt, tot, frac * 100.0f);
+
+                    static std::string s_setPinMsg;
+                    static ULONGLONG   s_setPinAt = 0;
+                    if (ownCnt < tot)
+                    {
+                        ImGui::SameLine(0.0f, 12.0f * g_scale);
+                        const ImVec4 pinFill(0.46f, 0.08f, 0.10f, 0.96f);
+                        if (PrettyButton(TR("Pin missing on map"), true, &pinFill, 12.0f, 4.5f, 10.0f))
+                        {
+                            int pinnedCnt = 0;
+                            uint32_t closestPin = 0;
+                            uint32_t closestKey = 0;
+                            float closestDist = FLT_MAX;
+                            float clX = 0.0f, clY = 0.0f, clZ = 0.0f;
+                            for (uint32_t pk : selSet->itemKeys)
+                            {
+                                if (Checklist::IsOwned(pk)) continue;
+                                float px = 0.0f, py = 0.0f, pz = 0.0f;
+                                bool hasC = false;
+                                if (const loot::Nearby* nh = findNearByKey(pk))
+                                {
+                                    px = nh->x; py = nh->y; pz = nh->z; hasC = true;
+                                }
+                                else
+                                {
+                                    Checklist::ItemCoord sc;
+                                    if (Checklist::CoordsOf(pk, &sc) && IsAcquireCoord(sc))
+                                    {
+                                        px = sc.x; py = sc.y; pz = sc.z; hasC = true;
+                                    }
+                                }
+                                if (!hasC) continue;
+                                const Item* pit = ItemDb::Find(pk);
+                                const uint32_t pid = MapPins::AddPin(px, py, pz, PinKind::Collectible, pk,
+                                                                     pit ? ItemDisplayName(pit) : selSet->namePtBr.c_str(),
+                                                                     selSet->namePtBr.c_str(), 4.0f);
+                                if (pid)
+                                {
+                                    ++pinnedCnt;
+                                    const float d = ls.hasPos ? hypotf(px - ls.playerX, pz - ls.playerZ) : 0.0f;
+                                    if (!closestPin || d < closestDist)
+                                    {
+                                        closestDist = d;
+                                        closestPin = pid;
+                                        closestKey = pk;
+                                        clX = px; clY = py; clZ = pz;
+                                    }
+                                }
+                            }
+                            if (pinnedCnt > 0 && closestPin)
+                            {
+                                MapPins::FollowPin(closestPin);
+                                Checklist::SetTrackedKey(closestKey);
+                                events::SetWorldMapPin(clX, clY, clZ, 0);
+                                char buf[96];
+                                snprintf(buf, sizeof buf, TR("%d missing piece(s) pinned on map!"), pinnedCnt);
+                                s_setPinMsg = buf;
+                            }
+                            else
+                            {
+                                s_setPinMsg = TR("No missing pieces with known coordinates in this set.");
+                            }
+                            s_setPinAt = GetTickCount64();
+                        }
+                        ImGui::SameLine(0.0f, 8.0f * g_scale);
+                        if (PrettyButton(TR("GPS Route"), false, nullptr, 11.0f, 4.5f, 3.0f))
+                        {
+                            std::vector<RouteStop> setStops;
+                            for (uint32_t pk : selSet->itemKeys)
+                            {
+                                if (Checklist::IsOwned(pk)) continue;
+                                Checklist::ItemCoord sc{};
+                                float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+                                bool hasC = false;
+                                if (const loot::Nearby* nh = findNearByKey(pk)) { sx = nh->x; sy = nh->y; sz = nh->z; hasC = true; }
+                                else if (Checklist::CoordsOf(pk, &sc) && IsAcquireCoord(sc)) { sx = sc.x; sy = sc.y; sz = sc.z; hasC = true; }
+                                if (!hasC) continue;
+                                const Item* pit = ItemDb::Find(pk);
+                                setStops.push_back({ pk, sx, sy, sz, pit ? std::string(ItemDisplayName(pit)) : selSet->namePtBr });
+                            }
+                            StartChainRoute(selSet->namePtBr.c_str(), std::move(setStops), ls.playerX, ls.playerZ, ls.hasPos);
+                        }
+                        ImGui::SameLine(0.0f, 8.0f * g_scale);
+                        const ImVec4 goalSetFill(0.46f, 0.22f, 0.08f, 0.96f);
+                        if (PrettyButton(TR("Plan Full Set"), false, &goalSetFill, 12.0f, 4.5f, 10.0f))
+                        {
+                            int added = 0;
+                            for (uint32_t pk : selSet->itemKeys)
+                            {
+                                if (!Checklist::IsOwned(pk) && AddWishlistGoal(pk, 1))
+                                    ++added;
+                            }
+                            char gbuf[96];
+                            if (added > 0) snprintf(gbuf, sizeof gbuf, TR("Set planned: %d missing piece(s) added to Goals!"), added);
+                            else           snprintf(gbuf, sizeof gbuf, "%s", TR("All missing pieces are already in Goals."));
+                            s_setPinMsg = gbuf;
+                            s_setPinAt = GetTickCount64();
+                        }
+                    }
+                    if (!s_setPinMsg.empty() && (GetTickCount64() - s_setPinAt) < 5000)
+                        ImGui::TextColored(kGold, "%s", s_setPinMsg.c_str());
+
+                    ImGui::Spacing();
+                    if (!selSet->effectPtBr.empty())
+                    {
+                        Section(TR("Set bonuses & effects"));
+                        const std::string effectText = CleanGameKeyHints(selSet->effectPtBr, true);
+                        drawHighContrastCard(nullptr, kGold, effectText.c_str(), kText);
+                    }
+
+                    // Full Set Crafting Materials & Cost Summary (#6)
+                    {
+                        const auto& setCraftDb = GetAllCraftDb();
+                        std::vector<GoalAggMat> setMats;
+                        int craftableMissing = 0;
+                        int totalMissing = 0;
+                        long long missingSellVal = 0;
+                        for (uint32_t pk : selSet->itemKeys)
+                        {
+                            if (Checklist::IsOwned(pk)) continue;
+                            ++totalMissing;
+                            if (const Item* pi = ItemDb::Find(pk))
+                                if (pi->value > 0) missingSellVal += pi->value;
+                            const auto cit = setCraftDb.recipesByKey.find(pk);
+                            if (cit == setCraftDb.recipesByKey.end()) continue;
+                            const std::vector<ParsedRecipe> prs = ParseRecipesString(cit->second);
+                            if (!prs.empty() && !prs[0].ings.empty())
+                            {
+                                ++craftableMissing;
+                                std::vector<uint32_t> vis;
+                                for (const RecipeIngredient& ri : prs[0].ings)
+                                    ExpandIngredientRec(ri.key, ri.tagSpec, ri.name, ri.need, 0, vis, setMats);
+                            }
+                        }
+                        if (totalMissing > 0 && !setMats.empty())
+                        {
+                            long long setMatCost = 0;
+                            int matsReady = 0;
+                            for (const GoalAggMat& gm : setMats)
+                            {
+                                if (gm.key)
+                                {
+                                    if (const Item* gi = ItemDb::Find(gm.key))
+                                        if (gi->value > 0) setMatCost += gi->value * gm.need;
+                                }
+                                if (OwnedIngredientCount(gm.key, gm.tagSpec) >= gm.need) ++matsReady;
+                            }
+                            Section(TR("Full Set Crafting Economy"));
+                            ml::ui::Widgets::SectionCardBegin("set_craft_econ", nullptr, nullptr, g_fontSub, g_scale);
+                            ImGui::TextColored(kGold, TR("Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper"),
+                                               craftableMissing, totalMissing, matsReady, setMats.size(), setMatCost);
+                            if (missingSellVal > 0 && setMatCost > 0)
+                                ImGui::TextDisabled(TR("Missing gear list price: %lld copper (Craft delta: %+lld)"),
+                                                    missingSellVal, missingSellVal - setMatCost);
+                            const size_t showN = std::min<size_t>(8, setMats.size());
+                            for (size_t smi = 0; smi < showN; ++smi)
+                            {
+                                const GoalAggMat& gm = setMats[smi];
+                                const long long have = OwnedIngredientCount(gm.key, gm.tagSpec);
+                                const bool ok = (have >= gm.need);
+                                ImGui::TextColored(ok ? kGood : kWarn, "  %s: %lld / %d", gm.name.c_str(), have, gm.need);
+                            }
+                            if (setMats.size() > showN)
+                                ImGui::TextDisabled("  +%zu %s", setMats.size() - showN, TR("more"));
+                            ml::ui::Widgets::SectionCardEnd(g_scale);
+                        }
+                    }
+
+                    Section(TR("Pieces in this set"));
+                    for (uint32_t pk : selSet->itemKeys)
+                    {
+                        const Item* pit = ItemDb::Find(pk);
+                        if (!pit) continue;
+                        const bool pOwned = Checklist::IsOwned(pk);
+                        const bool pSpoil = (opt.noSpoilers && !pOwned);
+                        const bool cameFromThisPiece = (pk == s_ccSetFocusItemKey);
+                        ImGui::PushID(static_cast<int>(pk) + 41000);
+                        const float ch = 60.0f * g_scale;
+                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + ch);
+                        if (ImGui::InvisibleButton("##set_piece", ImVec2(p1.x - p0.x, ch)))
+                        {
+                            s_ccSelKey = pk;
+                            s_ccSelSetKey.clear();
+                            s_ccDetailScroll = true;
+                        }
+                        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) Checklist::CycleManual(pk);
+                        const bool hov = ImGui::IsItemHovered();
+                        dl->AddRectFilled(p0, p1, cameFromThisPiece ? IM_COL32(76, 57, 22, 245) : (hov ? IM_COL32(42, 36, 26, 235) : IM_COL32(21, 20, 25, 238)), 6.0f);
+                        dl->AddRect(p0, p1, (hov || cameFromThisPiece) ? ImGui::ColorConvertFloat4ToU32(kGold) : (pOwned ? TierColor(pit->tier) : IM_COL32(134, 118, 91, 150)), 6.0f, 0, cameFromThisPiece ? 2.2f : 1.0f);
+                        const float ir = 22.0f * g_scale;
+                        const ImVec2 ic(p0.x + 28 * g_scale, p0.y + ch * 0.5f);
+                        DrawKeyVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir), pk,
+                                      ChecklistCat::Gear, TierColor(pit->tier), pit, true, pOwned, 5.0f, 1.0f, pSpoil);
+                        dl->AddText(ImVec2(p0.x + 58 * g_scale, p0.y + 10 * g_scale),
+                                    (!pSpoil && pit->tier >= 2) ? TierColor(pit->tier) : ImGui::ColorConvertFloat4ToU32(kText),
+                                    pSpoil ? "???" : ItemDisplayName(pit));
+                        dl->AddText(ImVec2(p0.x + 58 * g_scale, p0.y + 33 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim),
+                                    pit->klass.empty() ? "-" : pit->klass.c_str());
+                        DrawCheckBadge(dl, ImVec2(p1.x - 18 * g_scale, p0.y + ch * 0.5f), 9.5f * g_scale, pOwned, false);
+                        ImGui::PopID();
+                        ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                    }
+                }
+                else if (selMount || selPet)
+                {
+                    const uint32_t ek = selMount ? selMount->synthKey : selPet->synthKey;
+                    const bool owned = Checklist::IsOwned(ek);
+                    const bool spoilHide = (opt.noSpoilers && !owned);
+                    const std::string& rawName = selMount ? selMount->namePtBr : selPet->namePtBr;
+                    const char* dispName = spoilHide ? "???" : rawName.c_str();
+                    const std::string& rawDesc = selMount ? selMount->descPtBr : selPet->descPtBr;
+                    const bool legendaryMount = selMount && IsLegendaryMount(*selMount);
+                    const std::string& subLbl  = selMount ? selMount->familyPtBr
+                        : std::string((selPet->category == "dog") ? TR("Dogs") : (selPet->category == "cat") ? TR("Cats") : (selPet->category == "bird") ? TR("Birds") : TR("Others")) + "  \xC2\xB7  " + selPet->regionPtBr;
+
+                    const ImVec2 sc0 = ImGui::GetCursorScreenPos();
+                    const float thumb = 94.0f * g_scale;
+                    dl->ChannelsSplit(2);
+                    dl->ChannelsSetCurrent(1);
+                    const ImVec2 hp(sc0.x + 10 * g_scale, sc0.y + 10 * g_scale), hp1(hp.x + thumb, hp.y + thumb);
+                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14 * g_scale, sc0.y + 12 * g_scale));
+                    ImGui::BeginGroup();
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - 12.0f * g_scale) - ImGui::GetCursorScreenPos().x));
+                    ImGui::PushFont(g_fontHead);
+                    ImGui::TextColored(kText, "%s", dispName);
+                    ImGui::PopFont();
+                    ImGui::TextColored(kGold, "%s", subLbl.c_str());
+                    if (selMount && !selMount->statsLine.empty() && !spoilHide)
+                        ImGui::TextColored(kTextDim, "%s", selMount->statsLine.c_str());
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndGroup();
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 20 * g_scale, ImGui::GetItemRectMax().y + 10 * g_scale));
+                    dl->ChannelsSetCurrent(0);
+                    dl->AddRectFilled(sc0, sc1, legendaryMount ? TierCardBackground(5) : IM_COL32(25, 23, 25, 248), 8.0f * g_scale);
+                    dl->AddRect(sc0, sc1, legendaryMount ? TierColor(5) : IM_COL32(134, 118, 91, 165), 8.0f);
+                    dl->AddRectFilled(hp, hp1, IM_COL32(14, 15, 17, 245), 7.0f);
+                    dl->AddRect(hp, hp1, legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim), 7.0f, 0, 2.0f);
+                    DrawKeyVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), ek,
+                                  ChecklistCat::MountsPets, legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGold), nullptr, false, owned, 6.0f, 1.0f, spoilHide);
+                    dl->ChannelsMerge();
+                    ImGui::SetCursorScreenPos(ImVec2(sc0.x, sc1.y + 10 * g_scale));
+
+                    if (!rawDesc.empty() && !spoilHide)
+                        drawHighContrastCard(nullptr, kGoldDim, rawDesc.c_str(), kText);
+
+                    // Collection status banner
+                    {
+                        const ImVec2 st0 = ImGui::GetCursorScreenPos();
+                        const float stH = 48.0f * g_scale;
+                        const ImVec2 st1(st0.x + cardW, st0.y + stH);
+                        dl->AddRectFilled(st0, st1, owned ? IM_COL32(24, 47, 32, 236) : IM_COL32(39, 30, 31, 236), 7.0f * g_scale);
+                        dl->AddRect(st0, st1, owned ? IM_COL32(74, 198, 125, 175) : IM_COL32(134, 118, 91, 160), 7.0f);
+                        const char* btnLbl = owned ? TR("Remove / Toggle") : TR("Add to my collection");
+                        const float btnW = ImGui::CalcTextSize(btnLbl).x + 24 * g_scale;
+                        dl->PushClipRect(ImVec2(st0.x + 12 * g_scale, st0.y), ImVec2(st1.x - btnW - 18 * g_scale, st1.y), true);
+                        dl->AddText(ImVec2(st0.x + 16 * g_scale, st0.y + (stH - ImGui::GetTextLineHeight()) * 0.5f),
+                                    owned ? ImGui::ColorConvertFloat4ToU32(kGood) : ImGui::ColorConvertFloat4ToU32(kGold),
+                                    owned ? TR("In your collection") : TR("Not found yet"));
+                        dl->PopClipRect();
+                        ImGui::SetCursorScreenPos(ImVec2(st1.x - btnW - 10 * g_scale, st0.y + (stH - 29 * g_scale) * 0.5f));
+                        const ImVec4 tgFill = owned ? ImVec4(0.46f, 0.06f, 0.08f, 1.0f) : ImVec4(0.18f, 0.44f, 0.25f, 1.0f);
+                        if (PrettyButton(btnLbl, true, &tgFill, 12.0f, 5.5f, 11.0f)) Checklist::CycleManual(ek);
+                        ImGui::SetCursorScreenPos(ImVec2(st0.x, st1.y + 10 * g_scale));
+                    }
+
+                    if (!spoilHide)
+                    {
+                        if (selPet)
+                        {
+                            if (!selPet->tipPtBr.empty())
+                                drawHighContrastCard(TR("Tip"), kCrimsonHi, selPet->tipPtBr.c_str(), kText);
+                            if (!selPet->favFoodPtBr.empty())
+                                drawHighContrastCard(TR("Favorite food"), kGold, selPet->favFoodPtBr.c_str(), kGood);
+                            if (!selPet->trustItemsPtBr.empty())
+                                drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), selPet->trustItemsPtBr.c_str(), kText);
+                        }
+                        else if (selMount && !selMount->trustItems.empty())
+                        {
+                            drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), selMount->trustItems.c_str(), kText);
+                        }
+                    }
+
+                    Section(TR("Where to get it"));
+                    const bool hasLoc = (selMount ? selMount->hasCoord : selPet->hasCoord) && !spoilHide;
+                    const float lx = selMount ? selMount->x : selPet->x;
+                    const float ly = selMount ? selMount->y : selPet->y;
+                    const float lz = selMount ? selMount->z : selPet->z;
+                    const std::string& cname = selMount ? selMount->coordName : selPet->coordName;
+                    renderCoordPinActions(ek, dispName, subLbl.c_str(), hasLoc, hasLoc || ls.hasPos,
+                                          hasLoc ? lx : (ls.hasPos ? ls.playerX : 0.0f),
+                                          hasLoc ? ly : (ls.hasPos ? ls.playerY : 0.0f),
+                                          hasLoc ? lz : (ls.hasPos ? ls.playerZ : 0.0f),
+                                          hasLoc ? cname.c_str() : nullptr, nullptr, false);
+                    const std::string& steps = selMount ? selMount->howToObtain : selPet->howToObtain;
+                    if (!steps.empty() && !spoilHide)
+                    {
+                        size_t pos = 0;
+                        while (pos < steps.size())
+                        {
+                            size_t bar = steps.find('|', pos);
+                            if (bar == std::string::npos) bar = steps.size();
+                            const std::string seg = steps.substr(pos, bar - pos);
+                            pos = (bar < steps.size()) ? (bar + 1) : bar;
+                            drawHighContrastCard(TR("How to obtain"), kGold, seg.c_str(), kText);
+                        }
+                    }
+                }
+                else if (!selItem)
+                {
+                    ImGui::Dummy(ImVec2(0, 18 * g_scale));
+                    const ImVec2 cp(w0.x + rightW * 0.5f, ImGui::GetCursorScreenPos().y + 22 * g_scale);
+                    DrawOrnamentDiamond(dl, cp, 24 * g_scale, ImGui::ColorConvertFloat4ToU32(kGoldDim));
+                    ImGui::Dummy(ImVec2(0, 56 * g_scale));
+
+                    ImGui::PushFont(g_fontHead);
+                    const char* emptyTitle = TR("Choose a piece or a collection");
+                    const ImVec2 ets = ImGui::CalcTextSize(emptyTitle);
+                    ImGui::SetCursorPosX(std::max(10.0f, (rightW - ets.x) * 0.5f));
+                    ImGui::TextColored(kText, "%s", emptyTitle);
+                    ImGui::PopFont();
+                    ImGui::TextWrapped("%s", TR("Its details card appears here: where to find it, stats and a button to pin or navigate straight to it."));
+                    ImGui::Dummy(ImVec2(0, 14 * g_scale));
+
+                    CollectionSection(TR("Closer to you"));
+                    int shown = 0;
+                    for (size_t i = 0; i < s_ovNearSlots.size() && shown < 5; ++i)
+                    {
+                        const loot::Nearby* nh = &s_ovNearSlots[i];
+                        const Item* ni = ItemDb::Find(nh->itemKey);
+                        if (!IsPopInGearItem(ni)) continue;
+                        const bool owned = Checklist::IsOwned(ni->key);
+                        const bool nSpoil = (opt.noSpoilers && !owned);
+                        ImGui::PushID(static_cast<int>(ni->key) + 6000);
+                        const float ch = 60.0f * g_scale;
+                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 p1(p0.x + cardW, p0.y + ch);
+                        if (ImGui::InvisibleButton("##rc_near", ImVec2(cardW, ch))) { s_ccSelKey = ni->key; s_ccSelSetKey.clear(); s_ccDetailScroll = true; }
+                        const bool hov = ImGui::IsItemHovered();
+                        dl->AddRectFilled(p0, p1, hov ? IM_COL32(42, 36, 26, 232) : IM_COL32(21, 20, 25, 232), 6.0f);
+                        dl->AddRect(p0, p1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 155), 6.0f);
+                        {
+                            const float ir = 21.0f * g_scale;
+                            const ImVec2 ic(p0.x + 28 * g_scale, p0.y + ch * 0.5f);
+                            DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
+                                           Checklist::CategoryOf(*ni), TierColor(ni->tier), ni, true, owned, 5.0f, 1.0f, nSpoil);
+                        }
+                        dl->PushClipRect(ImVec2(p0.x + 54 * g_scale, p0.y), ImVec2(p1.x - 32 * g_scale, p1.y), true);
+                        dl->AddText(ImVec2(p0.x + 56 * g_scale, p0.y + 9 * g_scale), ImGui::ColorConvertFloat4ToU32(kText),
+                                    nSpoil ? "???" : ItemDisplayName(ni));
+                        char sub[96];
+                        snprintf(sub, sizeof sub, "%s  \xC2\xB7  %.0f m", ni->klass.empty() ? "-" : FriendlyTagName(ni->klass).c_str(), nh->dist);
+                        dl->AddText(ImVec2(p0.x + 56 * g_scale, p0.y + 32 * g_scale), ImGui::ColorConvertFloat4ToU32(kGoldDim), sub);
+                        dl->PopClipRect();
+                        DrawCheckBadge(dl, ImVec2(p1.x - 18 * g_scale, p0.y + ch * 0.5f), 9.5f * g_scale, owned, false);
+                        ImGui::PopID();
+                        ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                        ++shown;
+                    }
+                    if (shown == 0) ImGui::TextDisabled(TR("No Set or Tier 3+ equipment nearby."));
+                }
+                else
+                {
+                    const CheckEntryState es = Checklist::StateOf(selItem->key);
+                    const bool owned = es.IsOwned();
+                    const bool spoilHide = (opt.noSpoilers && !owned);
+                    const ChecklistCat cat = Checklist::CategoryOf(*selItem);
+                    const char* dispName = spoilHide ? "???" : ItemDisplayName(selItem);
+                    const loot::Nearby* nearHit = findNearByKey(selItem->key);
+                    if (!nearHit)
+                    {
+                        const loot::Nearby* ov = findOvSlotByKey(selItem->key);
+                        if (ov && ov->eid) nearHit = ov; // only live rows count as scanner detections
+                    }
+                    Checklist::ItemCoord staticCoord;
+                    const bool hasStaticCoord = !spoilHide && Checklist::CoordsOf(selItem->key, &staticCoord);
+
+                    // Top Item Showcase Card (tier tint and compact item badge)
+                    const ImVec2 sc0 = ImGui::GetCursorScreenPos();
+                    const float thumb = 90.0f * g_scale;
+                    dl->ChannelsSplit(2);
+                    dl->ChannelsSetCurrent(1);
+                    const ImVec2 hp(sc0.x + 10 * g_scale, sc0.y + 10 * g_scale);
+                    const ImVec2 hp1(hp.x + thumb, hp.y + thumb);
+
+                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14 * g_scale, sc0.y + 12 * g_scale));
+                    ImGui::BeginGroup();
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - 12.0f * g_scale) - ImGui::GetCursorScreenPos().x));
+                    ImGui::PushFont(g_fontHead);
+                    ImGui::TextColored(kText, "%s", dispName);
+                    ImGui::PopFont();
+                    if (!spoilHide)
+                        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(TierColor(selItem->tier)), "%s  \xC2\xB7  Tier %d",
+                                           TR(TierNameKey(selItem->tier)), selItem->tier);
+                    ImGui::TextDisabled("%s", selItem->klass.empty() ? TR(Checklist::CategoryName(cat)) : selItem->klass.c_str());
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndGroup();
+
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 20 * g_scale, ImGui::GetItemRectMax().y + 10 * g_scale));
+                    dl->ChannelsSetCurrent(0);
+                    const ImU32 showcaseBg = spoilHide ? IM_COL32(25, 23, 25, 248)
+                                                       : TierCardBackground(selItem->tier);
+                    dl->AddRectFilled(sc0, sc1, showcaseBg, 8.0f * g_scale);
+                    dl->AddRect(sc0, sc1, IM_COL32(134, 118, 91, 165), 8.0f);
+                    dl->AddCircleFilled(ImVec2(hp.x + thumb * 0.5f, hp.y + thumb * 0.5f), thumb * 0.56f,
+                                        spoilHide ? IM_COL32(30, 30, 32, 190) : TierTintAlpha(selItem->tier, 48), 32);
+                    dl->AddRectFilled(hp, hp1, IM_COL32(14, 15, 17, 248), 7.0f);
+                    dl->AddRect(hp, hp1, spoilHide ? IM_COL32(134, 118, 91, 170) : TierColor(selItem->tier), 7.0f, 0, 2.2f);
+                    DrawItemVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), cat,
+                                   owned ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(selItem->tier),
+                                   selItem, false, owned, 6.0f, 1.0f, spoilHide);
+                    dl->ChannelsMerge();
+                    ImGui::SetCursorScreenPos(ImVec2(sc0.x, sc1.y + 10 * g_scale));
+
+                    const std::string& lore = ItemLoreDesc(selItem->key);
+                    if (!lore.empty() && !spoilHide)
+                        drawHighContrastCard(nullptr, kGoldDim, lore.c_str(), kText);
+
+                    // If item belongs to an Armor Set, show an interactive shortcut banner straight to that Set
+                    if (!spoilHide)
+                    {
+                        if (const Checklist::ItemSetEntry* itemSet = FindSetForItem(selItem->key))
+                        {
+                            int setOwned = 0;
+                            for (uint32_t pk : itemSet->itemKeys)
+                                if (Checklist::IsOwned(pk)) ++setOwned;
+                            const ImVec2 sb0 = ImGui::GetCursorScreenPos();
+                            const float sbH = 38.0f * g_scale;
+                            const ImVec2 sb1(sb0.x + cardW, sb0.y + sbH);
+                            ImGui::PushID(static_cast<int>(selItem->key) + 33000);
+                            if (ImGui::InvisibleButton("##goto_set", ImVec2(cardW, sbH)))
+                            {
+                                s_ccSetBack.valid = true;
+                                s_ccSetBack.nav = s_ccNav;
+                                s_ccSetBack.cat = s_ccCat;
+                                s_ccSetBack.sub = s_ccSub;
+                                s_ccSetBack.itemKey = s_ccSelKey;
+                                s_ccSetBack.setKey = s_ccSelSetKey;
+                                memcpy(s_ccSetBack.query, s_query, sizeof s_query);
+                                s_ccSetBack.onlyMissing = s_onlyMissing;
+                                s_ccSetBack.onlyNearby = s_onlyNearby;
+                                s_ccSetBack.sortMode = s_sortMode;
+                                s_ccSetBack.originFilter = s_originFilter;
+                                s_ccSetBack.tierFilter = s_tierFilter;
+                                s_ccSetBack.centerScrollY = (s_ccNav == CcNavMode::Overview) ? s_ccOverviewScrollY :
+                                                             (s_ccNav == CcNavMode::Category) ? s_ccItemsScrollY : 0.0f;
+                                s_ccSetFocusItemKey = selItem->key;
+                                s_ccNav = CcNavMode::Category;
+                                s_ccCat = static_cast<int>(ChecklistCat::Gear);
+                                s_ccSub = -2;
+                                s_ccSelSetKey = itemSet->setKey;
+                                s_ccSelKey = 0;
+                                s_query[0] = 0;
+                                s_onlyMissing = 0;
+                                s_ccScrollToSet = true;
+                                s_ccDetailScroll = true;
+                            }
+                            const bool sHov = ImGui::IsItemHovered();
+                            dl->AddRectFilled(sb0, sb1, sHov ? IM_COL32(54, 45, 28, 235) : IM_COL32(39, 33, 28, 232), 7.0f);
+                            dl->AddRect(sb0, sb1, sHov ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(178, 155, 115, 170), 7.0f);
+                            char sbTxt[128];
+                            snprintf(sbTxt, sizeof sbTxt, TR("Set piece: %s (%d/%d)"), itemSet->namePtBr.c_str(), setOwned, static_cast<int>(itemSet->itemKeys.size()));
+                            const char* vLbl = TR("View Set");
+                            const ImVec2 vsz = ImGui::CalcTextSize(vLbl);
+                            const float rightTagW = vsz.x + 22 * g_scale;
+                            dl->PushClipRect(ImVec2(sb0.x + 12 * g_scale, sb0.y), ImVec2(sb1.x - rightTagW - 12 * g_scale, sb1.y), true);
+                            dl->AddText(ImVec2(sb0.x + 16 * g_scale, sb0.y + (sbH - ImGui::GetTextLineHeight()) * 0.5f),
+                                        ImGui::ColorConvertFloat4ToU32(kGold), sbTxt);
+                            dl->PopClipRect();
+                            dl->AddText(ImVec2(sb1.x - rightTagW + 10 * g_scale, sb0.y + (sbH - vsz.y) * 0.5f),
+                                        IM_COL32(247, 218, 168, 255), vLbl);
+                            ImGui::PopID();
+                            ImGui::Dummy(ImVec2(0, 6 * g_scale));
+                        }
+                    }
+
+                    // Stats table with clean dividers; raw internal engine tags collapsed behind "Technical details"
+                    static bool s_showTechTags = false;
+                    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(18.0f * g_scale, 11.0f * g_scale));
+                    if (ImGui::BeginTable("##cc_r_specs", 2, ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_RowBg))
+                    {
+                        ImGui::TableSetupColumn("k", ImGuiTableColumnFlags_WidthFixed, 124 * g_scale);
+                        ImGui::TableSetupColumn("v", ImGuiTableColumnFlags_WidthStretch);
+                        auto rkv = [&](const char* k, const char* v, ImVec4 vc = kText) {
+                            ImGui::TableNextRow();
+                            ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", k);
+                            ImGui::TableSetColumnIndex(1); ImGui::TextColored(vc, "%s", v);
+                        };
+                        rkv(TR("Category"), TR(Checklist::CategoryName(cat)), kGold);
+                        rkv(TR("Subcategory"), TR(Checklist::SubCategoryName(cat, Checklist::SubCategoryOf(*selItem))));
+                        if (selItem->heal > 0) { char hb[32]; snprintf(hb, sizeof hb, "+%d HP", selItem->heal); rkv(TR("Effect"), hb, kGood); }
+                        if (selItem->value >= 0) { char vb[48]; snprintf(vb, sizeof vb, TR("%lld copper"), selItem->value); rkv(TR("List price"), vb, kGoldDim); }
+                        if (es.found > 0)
+                        {
+                            const time_t t = static_cast<time_t>(es.found);
+                            struct tm lt{};
+                            if (localtime_s(&lt, &t) == 0) { char tb[32]; strftime(tb, sizeof tb, "%d/%m/%Y %H:%M", &lt); rkv(TR("First found"), tb, kGood); }
+                        }
+                        if (!selItem->tags.empty() && !spoilHide && s_showTechTags)
+                        {
+                            ImGui::TableNextRow();
+                            ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Attributes"));
+                            ImGui::TableSetColumnIndex(1);
+                            ImGui::PushTextWrapPos(0.0f);
+                            const std::string friendlyTags = FormatFriendlyTags(selItem->tags);
+                            ImGui::TextColored(kTextDim, "%s", friendlyTags.c_str());
+                            ImGui::PopTextWrapPos();
+                        }
+                        ImGui::EndTable();
+                    }
+                    ImGui::PopStyleVar();
+                    if (!spoilHide)
+                    {
+                        if (!selItem->tags.empty())
+                        {
+                            if (PrettyButton(s_showTechTags ? TR("Hide tags") : TR("Show tags"), s_showTechTags, nullptr, 10.0f, 3.5f, 3.0f))
+                                s_showTechTags = !s_showTechTags;
+                            ImGui::SameLine();
+                        }
+                        const bool wishOn = IsWishlisted(selItem->key);
+                        const ImVec4 wCol(0.46f, 0.22f, 0.08f, 0.96f);
+                        if (PrettyButton(wishOn ? TR("Pinned in goals") : TR("Pin goal"), wishOn, wishOn ? &wCol : nullptr, 10.0f, 3.5f, 3.0f))
+                            ToggleWishlist(selItem->key);
+                        ImGui::SameLine();
+                        const bool isCmpSelf = (s_compareKey == selItem->key);
+                        if (PrettyButton(isCmpSelf ? TR("Comparing (Base)") : TR("Compare"), isCmpSelf, nullptr, 10.0f, 3.5f, 3.0f))
+                            s_compareKey = isCmpSelf ? 0 : selItem->key;
+                    }
+
+                    // Side-by-Side Comparison Panel (#4) when comparing two distinct items
+                    if (!spoilHide && s_compareKey != 0 && s_compareKey != selItem->key)
+                    {
+                        if (const Item* cmpItem = ItemDb::Find(s_compareKey))
+                        {
+                            ImGui::Spacing();
+                            ml::ui::Widgets::SectionCardBegin("cmp_panel", TR("Side-by-Side Comparison"),
+                                                              TR("Shift+Click any item to update comparison."), g_fontSub, g_scale);
+                            if (ImGui::BeginTable("##cmp_tbl", 3, ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_RowBg))
+                            {
+                                ImGui::TableSetupColumn("metric", ImGuiTableColumnFlags_WidthFixed, 92.0f * g_scale);
+                                ImGui::TableSetupColumn("base",   ImGuiTableColumnFlags_WidthStretch);
+                                ImGui::TableSetupColumn("cur",    ImGuiTableColumnFlags_WidthStretch);
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Item"));
+                                ImGui::TableSetColumnIndex(1); ImGui::TextColored(kGoldDim, "%s", ItemDisplayName(cmpItem));
+                                ImGui::TableSetColumnIndex(2); ImGui::TextColored(kGold,    "%s", dispName);
+
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Tier"));
+                                ImGui::TableSetColumnIndex(1); ImGui::Text("T%d", cmpItem->tier);
+                                ImGui::TableSetColumnIndex(2);
+                                {
+                                    const int dTier = selItem->tier - cmpItem->tier;
+                                    if (dTier != 0) ImGui::TextColored(dTier > 0 ? kGood : kCrimsonHi, "T%d (%+d)", selItem->tier, dTier);
+                                    else            ImGui::Text("T%d (=)", selItem->tier);
+                                }
+
+                                if (cmpItem->heal > 0 || selItem->heal > 0)
+                                {
+                                    ImGui::TableNextRow();
+                                    ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Effect"));
+                                    ImGui::TableSetColumnIndex(1); ImGui::Text("+%d HP", cmpItem->heal);
+                                    ImGui::TableSetColumnIndex(2);
+                                    {
+                                        const int dHeal = selItem->heal - cmpItem->heal;
+                                        if (dHeal != 0) ImGui::TextColored(dHeal > 0 ? kGood : kCrimsonHi, "+%d HP (%+d)", selItem->heal, dHeal);
+                                        else            ImGui::Text("+%d HP", selItem->heal);
+                                    }
+                                }
+
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("List price"));
+                                ImGui::TableSetColumnIndex(1);
+                                if (cmpItem->value >= 0) ImGui::Text("%lld", cmpItem->value); else ImGui::TextDisabled("-");
+                                ImGui::TableSetColumnIndex(2);
+                                if (selItem->value >= 0 && cmpItem->value >= 0)
+                                {
+                                    const long long dVal = selItem->value - cmpItem->value;
+                                    if (dVal != 0) ImGui::TextColored(dVal > 0 ? kGood : kCrimsonHi, "%lld (%+lld)", selItem->value, dVal);
+                                    else           ImGui::Text("%lld (=)", selItem->value);
+                                }
+                                else if (selItem->value >= 0) ImGui::Text("%lld", selItem->value);
+                                else ImGui::TextDisabled("-");
+
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Status"));
+                                ImGui::TableSetColumnIndex(1);
+                                {
+                                    const bool co = Checklist::IsOwned(cmpItem->key);
+                                    ImGui::TextColored(co ? kGood : kWarn, "%s", TR(co ? "Owned" : "Missing"));
+                                }
+                                ImGui::TableSetColumnIndex(2);
+                                ImGui::TextColored(owned ? kGood : kWarn, "%s", TR(owned ? "Owned" : "Missing"));
+
+                                const Checklist::ItemSetEntry* sA = FindSetForItem(cmpItem->key);
+                                const Checklist::ItemSetEntry* sB = FindSetForItem(selItem->key);
+                                if (sA || sB)
+                                {
+                                    ImGui::TableNextRow();
+                                    ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Sets"));
+                                    ImGui::TableSetColumnIndex(1); ImGui::TextWrapped("%s", sA ? sA->namePtBr.c_str() : "-");
+                                    ImGui::TableSetColumnIndex(2); ImGui::TextWrapped("%s", sB ? sB->namePtBr.c_str() : "-");
+                                }
+                                ImGui::EndTable();
+                            }
+                            if (PrettyButton(TR("Swap items"), false, nullptr, 10.0f, 3.0f, 3.0f))
+                            {
+                                const uint32_t oldCur = selItem->key;
+                                s_ccSelKey = s_compareKey;
+                                s_compareKey = oldCur;
+                            }
+                            ImGui::SameLine();
+                            if (PrettyButton(TR("Clear comparison"), false, nullptr, 10.0f, 3.0f, 3.0f))
+                                s_compareKey = 0;
+                            ml::ui::Widgets::SectionCardEnd(g_scale);
+                        }
+                    }
+
+                    ImGui::Spacing();
+                    // Collection status banner card (inline DrawList + clean right-aligned pill toggle)
+                    {
+                        const ImVec2 st0 = ImGui::GetCursorScreenPos();
+                        const float stW = cardW;
+                        const float stH = 48.0f * g_scale;
+                        const ImVec2 st1(st0.x + stW, st0.y + stH);
+                        dl->AddRectFilled(st0, st1, owned ? IM_COL32(24, 47, 32, 236) : IM_COL32(39, 30, 31, 236), 7.0f * g_scale);
+                        dl->AddRect(st0, st1, owned ? IM_COL32(74, 198, 125, 175) : IM_COL32(134, 118, 91, 160), 7.0f);
+                        const char* btnLbl = owned ? TR("Remove / Toggle") : TR("Add to my collection");
+                        const float btnW = ImGui::CalcTextSize(btnLbl).x + 24 * g_scale;
+                        const char* stLbl = owned ? TR("In your collection") : TR("Not found yet");
+                        dl->PushClipRect(ImVec2(st0.x + 12 * g_scale, st0.y), ImVec2(st1.x - btnW - 18 * g_scale, st1.y), true);
+                        dl->AddText(ImVec2(st0.x + 16 * g_scale, st0.y + (stH - ImGui::GetTextLineHeight()) * 0.5f),
+                                    owned ? ImGui::ColorConvertFloat4ToU32(kGood) : ImGui::ColorConvertFloat4ToU32(kGold), stLbl);
+                        dl->PopClipRect();
+
+                        ImGui::SetCursorScreenPos(ImVec2(st1.x - btnW - 10 * g_scale, st0.y + (stH - 29 * g_scale) * 0.5f));
+                        const ImVec4 tgFill = owned ? ImVec4(0.46f, 0.06f, 0.08f, 1.0f) : ImVec4(0.18f, 0.44f, 0.25f, 1.0f);
+                        if (PrettyButton(btnLbl, true, &tgFill, 12.0f, 5.5f, 11.0f))
+                            Checklist::CycleManual(selItem->key);
+                        ImGui::SetCursorScreenPos(ImVec2(st0.x, st1.y + 10 * g_scale));
+                    }
+
+                    Section(TR("Where to get it"));
+                    const float px = nearHit ? nearHit->x : (hasStaticCoord ? staticCoord.x : (ls.hasPos ? ls.playerX : 0.0f));
+                    const float py = nearHit ? nearHit->y : (hasStaticCoord ? staticCoord.y : (ls.hasPos ? ls.playerY : 0.0f));
+                    const float pz = nearHit ? nearHit->z : (hasStaticCoord ? staticCoord.z : (ls.hasPos ? ls.playerZ : 0.0f));
+                    const char* staticLocTitle = TR("Catalog location");
+                    if (hasStaticCoord)
+                    {
+                        if (staticCoord.source == "Loja") staticLocTitle = TR("Shop location from catalog");
+                        else if (staticCoord.source == "Bau") staticLocTitle = TR("Chest location from catalog");
+                        else if (staticCoord.source == "Expedicao") staticLocTitle = TR("Expedition location from catalog");
+                        else if (staticCoord.source == "Pesquisa") staticLocTitle = TR("Research location from catalog");
+                        else if (staticCoord.source == "Ferreiro") staticLocTitle = TR("Blacksmith / crafting location");
+                        else if (staticCoord.source == "Recuperar") staticLocTitle = TR("Recovery NPC (after obtaining/losing)");
+                    }
+                    const char* cardLocTitle = nearHit ? TR("Detected nearby in the world")
+                                                       : (hasStaticCoord ? staticLocTitle : nullptr);
+                    const char* cardLocSub   = nearHit ? TranslateNearbyVerdict(nearHit->verdict)
+                                                       : (hasStaticCoord ? staticCoord.source.c_str() : nullptr);
+                    renderCoordPinActions(selItem->key, dispName, selItem->klass.c_str(),
+                                          (nearHit != nullptr || hasStaticCoord),
+                                          (nearHit || hasStaticCoord || ls.hasPos), px, py, pz,
+                                          cardLocTitle, cardLocSub, (nearHit != nullptr));
+                    if (hasStaticCoord && !nearHit && !spoilHide)
+                    {
+                        ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s", TR("Map coordinates"), staticCoord.x, staticCoord.z,
+                                            TR("Region not included in catalog"));
+                        if (PrettyButton(TR("Report wrong location"), false, nullptr, 10.0f, 3.0f, 4.0f))
+                        {
+                            char report[512];
+                            snprintf(report, sizeof report, "Master Looter location report\nItem: %s (key %u)\nSource: %s\nCoordinates: X %.1f, Y %.1f, Z %.1f\nRegion: unknown",
+                                     dispName, selItem->key, staticCoord.source.c_str(), staticCoord.x, staticCoord.y, staticCoord.z);
+                            ImGui::SetClipboardText(report);
+                            State::Get().Notify(TR("Location report copied to clipboard."), 2400);
+                        }
+                    }
+                    if ((nearHit || hasStaticCoord) && ls.hasPos)
+                        ImGui::TextDisabled("%s", TR("The in-game map calculates the route distance after you mark the destination."));
+
+                    // Obtainment sections strictly ordered:
+                    //   1) Direct how-to-obtain ("Como obter")
+                    //   2) Crafting / Blueprints ("Onde craftar / FabricaÃ§Ã£o") if any
+                    //   3) Recover ("Onde recuperar") if any
+                    const std::string& rawSrc = Checklist::SourcesOf(selItem->key);
+                    if (!rawSrc.empty() && !spoilHide)
+                    {
+                        struct ParsedSrc { std::string lbl; std::string body; ImVec4 col; int group; };
+                        std::vector<ParsedSrc> directGrp, craftGrp, recoverGrp;
+                        size_t pos = 0;
+                        while (pos < rawSrc.size())
+                        {
+                            size_t bar = rawSrc.find('|', pos);
+                            if (bar == std::string::npos) bar = rawSrc.size();
+                            const std::string seg = rawSrc.substr(pos, bar - pos);
+                            pos = (bar < rawSrc.size()) ? (bar + 1) : bar;
+
+                            const char* label = nullptr;
+                            const char* body  = seg.c_str();
+                            ImVec4 badgeCol = kGold;
+                            int group = 0; // 0 = direct obtain, 1 = craft, 2 = recover
+                            struct SrcPrefix { const char* pfx; const char* lbl; ImVec4 col; int grp; };
+                            static const SrcPrefix kSrcPrefixes[] = {
+                                { "Receita ensina: ",        "Receita ensina",     ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Projeto do site: ",       "Projeto necess\xC3\xA1rio (crimsondesert.gg)", ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Projeto: ",              "Projeto",            ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Fabricar: ",             "Fabrica\xC3\xA7\xC3\xA3o", ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
+                                { "Loja: ",                 "Loja / Mercador",    ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Missao: ",               "Miss\xC3\xA3o",      ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Bau/Caixa: ",            "Ba\xC3\xBA / Caixa", ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Dropa de: ",             "Saque de inimigos",  ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Furtar: ",               "Furtar",             ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Esfolar: ",              "Esfolar",            ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Coletar: ",              "Coletar",            ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Capturar: ",             "Capturar",           ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Captura/Pesca: ",        "Pesca / Captura",    ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
+                                { "Objeto no mundo: ",      "Objeto no mundo",    ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Local no mapa: ",        "Local no mapa",      ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Chao do mundo: ",        "Ch\xC3\xA3o do mundo", ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Expedicao: ",            "Expedi\xC3\xA7\xC3\xA3o", ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Pesquisa: ",             "Pesquisa",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Confianca: ",            "Confian\xC3\xA7\x61 (NPC)", ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
+                                { "Recuperar apos perder: ", "Recuperar",         ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
+                                { "Equipamento inicial: ",  "Equipamento inicial",ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
+                                { "Coleta no mundo: ",      "Coleta no mundo",    ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                                { "Threat: ",               "Amea\xC3\xA7\x61 (Alvo)", ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Gift: ",                 "Presente / Recompensa", ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "MiniGame_Success: ",     "Minijogo",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Help: ",                 "Ajuda / Evento",     ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Putpocket: ",            "Furtar / Troca",     ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Craft: ",                nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
+                                { "Equip/Drop: ",           nullptr,              ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Drop: ",                 nullptr,              ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Chest/Obj: ",            nullptr,              ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Shop/Obj: ",             nullptr,              ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Gather: ",               nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                            };
+                            for (const SrcPrefix& sp : kSrcPrefixes)
+                            {
+                                const size_t plen = strlen(sp.pfx);
+                                if (seg.compare(0, plen, sp.pfx) == 0)
+                                {
+                                    body += plen;
+                                    badgeCol = sp.col;
+                                    group = sp.grp;
+                                    if (sp.lbl) label = sp.lbl;
+                                    else if (strcmp(sp.pfx, "Craft: ") == 0) label = TR("Crafting");
+                                    else if (strcmp(sp.pfx, "Equip/Drop: ") == 0) label = TR("Worn / Drop");
+                                    else if (strcmp(sp.pfx, "Drop: ") == 0) label = TR("Drop source");
+                                    else if (strcmp(sp.pfx, "Chest/Obj: ") == 0) label = TR("Chest / Object");
+                                    else if (strcmp(sp.pfx, "Shop/Obj: ") == 0) label = TR("Shop / Object");
+                                    else label = TR("Gather node");
+                                    break;
+                                }
+                            }
+                            if (!label)
+                            {
+                                const size_t colon = seg.find(": ");
+                                if (colon != std::string::npos && colon < 28)
+                                {
+                                    static thread_local std::string s_dynLbl;
+                                    s_dynLbl = seg.substr(0, colon);
+                                    label = s_dynLbl.c_str();
+                                    body = seg.c_str() + colon + 2;
+                                }
+                                else
+                                {
+                                    label = TR("How to obtain");
+                                }
+                            }
+                            ParsedSrc ps{ label, body, badgeCol, group };
+                            if (group == 1) craftGrp.push_back(std::move(ps));
+                            else if (group == 2) recoverGrp.push_back(std::move(ps));
+                            else directGrp.push_back(std::move(ps));
+                        }
+                        if (!directGrp.empty())
+                        {
+                            ImGui::TextColored(kGold, "%s", TR("How to obtain (Direct)"));
+                            for (const auto& ps : directGrp)
+                            {
+                                drawHighContrastCard(ps.lbl.c_str(), ps.col, ps.body.c_str(), kText);
+                                const bool enemySource = ps.lbl == TR("Saque de inimigos") ||
+                                                         ps.lbl == TR("Furtar") || ps.lbl == TR("Esfolar");
+                                if (!enemySource) continue;
+                                const auto enemies = ParseBestiaryEnemyNames(ps.body.c_str());
+                                if (enemies.empty()) continue;
+                                ImGui::TextDisabled("%s", TR("Open an enemy in the Drop Bestiary:"));
+                                ImGui::PushID(static_cast<int>(selItem->key));
+                                ImGui::PushID(ps.lbl.c_str());
+                                for (const auto& enemy : enemies)
+                                {
+                                    std::string button = enemy.first;
+                                    if (!enemy.second.empty()) button += " (" + enemy.second + ")";
+                                    ImGui::PushID(enemy.first.c_str());
+                                    if (ImGui::Button(button.c_str(), ImVec2(ImGui::GetContentRegionAvail().x, 0)))
+                                    {
+                                        s_bestJumpEnemy = enemy.first;
+                                        s_ccNav = CcNavMode::Bestiary;
+                                        s_ccSelSetKey.clear();
+                                    }
+                                    ImGui::PopID();
+                                }
+                                ImGui::PopID();
+                                ImGui::PopID();
+                            }
+                        }
+                        if (!craftGrp.empty())
+                        {
+                            ImGui::TextColored(kGood, "%s", TR("Crafting / Blueprints"));
+                            const long long sellVal = (selItem && selItem->value > 0) ? selItem->value : 0;
+                            for (size_t gi = 0; gi < craftGrp.size(); ++gi)
+                            {
+                                const auto& ps = craftGrp[gi];
+                                const std::string dispBody = TranslateRecipeDisplay(ps.body);
+                                drawHighContrastCard(ps.lbl.c_str(), ps.col, dispBody.c_str(), kText);
+
+                                int bh = 0, bt = 0;
+                                const bool isRdy = BestRecipeReadiness(ps.body, &bh, &bt);
+                                long long profit = 0;
+                                int batch = 0;
+                                const bool hasEcon = ComputeRecipeEconomics(ps.body, selItem, &profit, &batch);
+                                const std::vector<ParsedRecipe> prs = ParseRecipesString(ps.body);
+
+                                if (bt > 0)
+                                {
+                                    if (isRdy)
+                                        ImGui::TextColored(kGood, "%s x%d  (%d/%d mat.)", TR("READY"), std::max(1, batch), bh, bt);
+                                    else
+                                        ImGui::TextColored(kWarn, "%s: %d/%d mat.", TR("Crafting"), bh, bt);
+                                }
+                                if (hasEcon)
+                                {
+                                    long long matCost = 0;
+                                    if (!prs.empty())
+                                    {
+                                        for (const RecipeIngredient& ri : prs[0].ings)
+                                        {
+                                            if (ri.key)
+                                            {
+                                                if (const Item* ii = ItemDb::Find(ri.key))
+                                                    if (ii->value > 0) matCost += ii->value * ri.need;
+                                            }
+                                        }
+                                    }
+                                    if (sellVal > 0 || matCost > 0 || profit != 0)
+                                    {
+                                        char sellTxt[48], costTxt[48], profTxt[64];
+                                        FormatReadableCopper(sellVal, sellTxt, sizeof sellTxt, false, false);
+                                        FormatReadableCopper(matCost, costTxt, sizeof costTxt, false, false);
+                                        FormatReadableCopper(profit, profTxt, sizeof profTxt, true, true);
+                                        ImGui::TextDisabled("%s: %s \xC2\xB7 %s: %s", TR("List price"), sellTxt, TR("Materials"), costTxt);
+                                        ImGui::TextColored(profit > 0 ? kGood : (profit < 0 ? kWarn : kMuted),
+                                                           "%s \xC2\xB7 %s x%d", profTxt, TR("Can craft now:"), batch);
+                                    }
+                                }
+
+                                for (size_t rpi = 0; rpi < prs.size(); ++rpi)
+                                {
+                                    if (prs[rpi].ings.empty()) continue;
+                                    for (size_t ii = 0; ii < prs[rpi].ings.size(); ++ii)
+                                    {
+                                        const RecipeIngredient& ri = prs[rpi].ings[ii];
+                                        char uidBuf[40];
+                                        snprintf(uidBuf, sizeof uidBuf, "ing_%zu_%zu_%zu", gi, rpi, ii);
+                                        if (DrawIngredientChip(uidBuf, ri.name, ri.key, ri.tagSpec, ri.need,
+                                                               ii > 0, w0.x + cardW, 10.0f, 3.5f, 9.0f) && ri.key)
+                                        {
+                                            s_ccSelKey = ri.key;
+                                            s_ccSelSetKey.clear();
+                                            s_ccDetailScroll = true;
+                                        }
+                                    }
+                                    ImGui::Dummy(ImVec2(0, 3 * g_scale));
+                                }
+                            }
+                        }
+                        if (!recoverGrp.empty())
+                        {
+                            ImGui::TextColored(kWarn, "%s", TR("Recover lost item"));
+                            for (const auto& ps : recoverGrp) drawHighContrastCard(ps.lbl.c_str(), ps.col, ps.body.c_str(), kText);
+                        }
+                        if (rawSrc.find('+') != std::string::npos)
+                            ImGui::TextDisabled("%s", TR("Source lists may be summarized; +N means more entries were omitted."));
+                    }
+                    else
+                    {
+                        drawHighContrastCard(TR("Source not listed"), kGoldDim,
+                                             TR("The catalog does not include a confirmed way to obtain this item."), kTextDim);
+                    }
+                    if (!spoilHide && !nearHit && !hasStaticCoord && !rawSrc.empty())
+                    {
+                        drawHighContrastCard(TR("No exact map location"), kGoldDim,
+                                             TR("The catalog lists a way to obtain this item, but has no exact coordinates for a route marker."), kTextDim);
+                    }
+                    if (!spoilHide)
+                    {
+                        const bool sourceMissing = rawSrc.empty();
+                        const char* reportLabel = TR(sourceMissing ? "Suggest an item source" : "Report incorrect source");
+                        if (PrettyButton(reportLabel, false, nullptr, 10.0f, 3.0f, 4.0f))
+                        {
+                            char report[2048];
+                            snprintf(report, sizeof report,
+                                     "Master Looter source report\nItem: %s\nEnglish name: %s\nKey: %u\nCategory: %s\nCurrent source: %s\nSuggested correction: ",
+                                     dispName, selItem->name.c_str(), selItem->key,
+                                     TR(Checklist::CategoryName(Checklist::CategoryOf(*selItem))),
+                                     sourceMissing ? "(not listed)" : rawSrc.c_str());
+                            ImGui::SetClipboardText(report);
+                            State::Get().Notify(TR("Source report copied to clipboard."), 2400);
+                        }
+                    }
+                    if (!spoilHide)
+                    {
+                        const auto& adbInsp = GetAllCraftDb();
+                        const auto uit = adbInsp.usedByIng.find(selItem->key);
+                        if (uit != adbInsp.usedByIng.end() && !uit->second.empty())
+                        {
+                            ImGui::Spacing();
+                            Section(TR("Used in Recipes"));
+                            const float chipMaxX = w0.x + cardW;
+                            const size_t maxShow = std::min<size_t>(uit->second.size(), 14);
+                            for (size_t ui = 0; ui < maxShow; ++ui)
+                            {
+                                const Item* target = ItemDb::Find(uit->second[ui]);
+                                if (!target) continue;
+                                const char* tname = ItemDisplayName(target);
+                                if (ui > 0)
+                                {
+                                    const ImVec2 tsz = ImGui::CalcTextSize(tname);
+                                    if (ImGui::GetItemRectMax().x + tsz.x + 24.0f * g_scale + ImGui::GetStyle().ItemSpacing.x < chipMaxX)
+                                        ImGui::SameLine();
+                                }
+                                ImGui::PushID(static_cast<int>(target->key) + 55800);
+                                if (AuditFilterChip(tname, false, TierColor(target->tier), g_scale, 9.0f, 3.5f))
+                                {
+                                    s_ccSelKey = target->key;
+                                    s_ccSelSetKey.clear();
+                                    s_ccDetailScroll = true;
+                                }
+                                ImGui::PopID();
+                            }
+                            if (uit->second.size() > maxShow)
+                                ImGui::TextDisabled("+%zu %s", uit->second.size() - maxShow, TR("more"));
+                        }
+                    }
+                    ImGui::Spacing();
+                    ImGui::TextDisabled("%s", TR("Automatically marks when picked up or present in your inventory."));
+                }
+            }
+            ImGui::EndChild();
+        }
+    }
+
+    static void TabMapSettings()
+    {
+        RadarOptions opt = MapPins::GetOptions();
+        bool optChanged = false;
+        const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
+        const float mapChipMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+        auto sameLineIfFits = [&](float nextW) {
+            if (ImGui::GetItemRectMax().x + nextW + ImGui::GetStyle().ItemSpacing.x < mapChipMaxX)
+                ImGui::SameLine();
+        };
+
+        ml::ui::Widgets::SectionCardBegin("map_cfg_opts", TR("Map & Pins Behavior"), nullptr, g_fontSub, g_scale);
+        optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
+        optChanged |= CfgToggle(TR("Auto-Pin Chests & Missing"), &opt.autoPinChests);
+        optChanged |= CfgToggle(TR("Auto-loot goal items"), &opt.autoLootGoals);
+        optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("map_cfg_appear", TR("Map icon appearance"), nullptr, g_fontSub, g_scale);
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, ImGui::GetContentRegionAvail().x));
+        optChanged |= ImGui::SliderFloat(TR("Icon size"), &opt.mapIconSize, 12.0f, 40.0f, "%.0f px");
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, ImGui::GetContentRegionAvail().x));
+        optChanged |= ImGui::SliderFloat(TR("Icon transparency"), &opt.mapIconAlpha, 0.35f, 1.0f, "%.0f%%");
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, ImGui::GetContentRegionAvail().x));
+        optChanged |= ImGui::SliderInt(TR("Maximum map icons"), &opt.mapIconLimit, 50, 1000);
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("map_cfg_filters", TR("Map item filters"), nullptr, g_fontSub, g_scale);
+        ImGui::TextColored(kGold, "%s", TR("Map item types"));
+        for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
+        {
+            const ChecklistCat cat = static_cast<ChecklistCat>(ci);
+            const uint32_t bit = 1u << ci;
+            const bool active = (opt.mapItemCategoryMask & bit) != 0;
+            const char* categoryName = TR(Checklist::CategoryName(cat));
+            if (ci > 0) sameLineIfFits(ImGui::CalcTextSize(categoryName).x + 24.0f * g_scale);
+            if (AuditFilterChip(categoryName, active, chipGold, g_scale, 10.0f, 4.5f))
+            {
+                opt.mapItemCategoryMask ^= bit;
+                optChanged = true;
+            }
+        }
+        ImGui::Spacing();
+        ImGui::TextColored(kGold, "%s", TR("Map item rarity"));
+        if (AuditFilterChip(TR("All rarities"), (opt.mapRarityMask & 0x3Fu) == 0x3Fu,
+                                        chipGold, g_scale, 10.0f, 4.5f))
+        {
+            opt.mapRarityMask = 0x3Fu;
+            opt.mapMinTier = 0;
+            optChanged = true;
+        }
+        for (int tier = 0; tier <= 5; ++tier)
+        {
+            char tierKey[24];
+            snprintf(tierKey, sizeof tierKey, "Tier %d", tier);
+            const uint32_t bit = 1u << tier;
+            const bool active = (opt.mapRarityMask & bit) != 0;
+            sameLineIfFits(ImGui::CalcTextSize(TR(tierKey)).x + 24.0f * g_scale);
+            if (AuditFilterChip(TR(tierKey), active, TierColor(tier), g_scale, 10.0f, 4.5f))
+            {
+                opt.mapRarityMask ^= bit;
+                opt.mapMinTier = 0;
+                optChanged = true;
+            }
+        }
+        ImGui::Spacing();
+        ImGui::TextColored(kGold, "%s", TR("Saved map filters"));
+        for (int slot = 0; slot < 3; ++slot)
+        {
+            ImGui::PushID(7600 + slot);
+            char saveLabel[32], useLabel[32];
+            snprintf(saveLabel, sizeof saveLabel, "%s %d", TR("Save filter"), slot + 1);
+            snprintf(useLabel, sizeof useLabel, "%s %d", TR("Use filter"), slot + 1);
+            if (slot) ImGui::SameLine();
+            if (PrettyButton(saveLabel, false, nullptr, 9.0f, 4.0f, 3.0f))
+            {
+                opt.mapItemPresetMasks[slot] = opt.mapItemCategoryMask;
+                optChanged = true;
+            }
+            ImGui::SameLine();
+            ImGui::BeginDisabled(opt.mapItemPresetMasks[slot] == 0);
+            if (PrettyButton(useLabel, opt.mapItemPresetMasks[slot] == opt.mapItemCategoryMask, nullptr, 9.0f, 4.0f, 3.0f))
+            {
+                opt.mapItemCategoryMask = opt.mapItemPresetMasks[slot];
+                optChanged = true;
+            }
+            ImGui::EndDisabled();
+            ImGui::PopID();
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        if (optChanged) MapPins::SetOptions(opt);
+    }
+
+    static void TabMap()
+    {
+        const loot::Status s = loot::GetStatus();
+        static loot::Nearby nearRows[loot::kNearbyRows];
+        const int nearN = loot::CopyNearby(nearRows, loot::kNearbyRows);
+        static bool s_hideOwnedPins = false;
+        static bool s_showBlacksmithLayer = false;
+        static bool s_showShopLayer = false;
+        static char s_circuitNameBuf[64] = "";
+        static int  s_selCircuitIdx = 0;
+
+        RadarOptions opt = MapPins::GetOptions();
+        const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
+
+        // Progress summary & quick layer chips
+        const ChecklistStats colStats = Checklist::ComputeStats();
+        const float colFrac = colStats.total > 0 ? static_cast<float>(colStats.owned) / static_cast<float>(colStats.total) : 0.0f;
+        {
+            ImGui::TextColored(kGold, "%s", TR("World & Collectibles"));
+            ImGui::SameLine(0.0f, 12.0f * g_scale);
+            ImGui::TextDisabled(TR("%d / %d collected (%.0f%%)"), colStats.owned, colStats.total, colFrac * 100.0f);
+            ImGui::SameLine(0.0f, 14.0f * g_scale);
+            ImGui::TextDisabled(TR("Nearby: %d  |  Missing nearby: %d"), nearN, s.missingNearby);
+        }
+
+        const float mapChipMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+        auto sameLineIfFits = [&](float nextW) {
+            if (ImGui::GetItemRectMax().x + nextW + ImGui::GetStyle().ItemSpacing.x < mapChipMaxX)
+                ImGui::SameLine();
+        };
+        if (AuditFilterChip(TR("Hide already collected"), s_hideOwnedPins, chipGold, g_scale, 11.0f, 4.5f))
+            s_hideOwnedPins = !s_hideOwnedPins;
+        sameLineIfFits(ImGui::CalcTextSize(TR("Show Blacksmiths")).x + 24.0f * g_scale);
+        if (AuditFilterChip(TR("Show Blacksmiths"), s_showBlacksmithLayer, chipGold, g_scale, 10.0f, 4.5f))
+            s_showBlacksmithLayer = !s_showBlacksmithLayer;
+        sameLineIfFits(ImGui::CalcTextSize(TR("Show Shops")).x + 24.0f * g_scale);
+        if (AuditFilterChip(TR("Show Shops"), s_showShopLayer, chipGold, g_scale, 10.0f, 4.5f))
+            s_showShopLayer = !s_showShopLayer;
+        sameLineIfFits(220.0f * g_scale);
+        if (s.hasPos)
+            ImGui::TextDisabled(TR("Player: %.1f, %.1f, %.1f"), s.playerX, s.playerY, s.playerZ);
+        else
+            ImGui::TextDisabled(TR("Waiting for player coordinates in world..."));
+
+        const std::vector<MapPin> pins = MapPins::Snapshot();
+        static float s_pxPerM = 1.6f;
+        static float s_panX = 0.0f, s_panZ = 0.0f;
+        static bool s_gameMapWasOpen = false;
+        static bool s_gameSpanBaselineSet = false;
+        static float s_gameZoomAtOpen = 1.0f;
+        const ml::game::WorldMapSnapshot gameMap = ml::game::ReadWorldMapSnapshot();
+        const bool gameSpanAvailable = std::isfinite(gameMap.mapSpan) &&
+            gameMap.mapSpan >= 0.05f && gameMap.mapSpan <= 10.0f;
+        if (gameMap.known && gameMap.open)
+        {
+            if (gameSpanAvailable && !s_gameSpanBaselineSet)
+            {
+                s_gameZoomAtOpen = 2.4f / gameMap.mapSpan;
+                s_gameSpanBaselineSet = true;
+            }
+            s_gameMapWasOpen = true;
+        }
+        else if (s_gameMapWasOpen)
+        {
+            s_gameMapWasOpen = false;
+            s_gameSpanBaselineSet = false;
+            s_panX = 0.0f;
+            s_panZ = 0.0f;
+        }
+
+        // Mini-map & Saved Pins at the TOP of the Journal Map tab
+        const float totalW = ImGui::GetContentRegionAvail().x;
+        const float mapW = std::max(240.0f, totalW * 0.56f);
+        const float listW = std::max(180.0f, totalW - mapW - ImGui::GetStyle().ItemSpacing.x);
+        const float mapAreaH = std::clamp(ImGui::GetContentRegionAvail().y * 0.54f, 260.0f * g_scale, 460.0f * g_scale);
+
+        if (ImGui::BeginChild("##map_canvas_pane", ImVec2(mapW, mapAreaH), ImGuiChildFlags_Borders))
+        {
+            if (ImGui::SmallButton(TR("Recenter"))) { s_panX = 0.0f; s_panZ = 0.0f; }
+            ImGui::SameLine();
+            const bool fitPinsRequested = ImGui::SmallButton(TR("Frame pins"));
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(130 * g_scale);
+            ImGui::SliderFloat(TR("Zoom"), &s_pxPerM, 0.25f, 6.0f, "%.2fx");
+            ImGui::SameLine();
+            if (s_gameMapWasOpen && gameSpanAvailable && s_gameSpanBaselineSet)
+                ImGui::TextDisabled(TR("Game map zoom: %.2fx"), 2.4f / gameMap.mapSpan);
+            else if (s_gameMapWasOpen)
+                ImGui::TextDisabled(TR("Game map detected; native scale unavailable"));
+            else
+                ImGui::TextDisabled(TR("Drag to pan, wheel to zoom"));
+
+            const ImVec2 avail = ImGui::GetContentRegionAvail();
+            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+            const ImVec2 canvasSize(std::max(180.0f, avail.x), std::max(220.0f, avail.y));
+            const ImVec2 p1(p0.x + canvasSize.x, p0.y + canvasSize.y);
+            if (fitPinsRequested)
+            {
+                float minX = s.hasPos ? s.playerX : 0.0f, maxX = minX;
+                float minZ = s.hasPos ? s.playerZ : 0.0f, maxZ = minZ;
+                bool anyPin = false;
+                for (const MapPin& pin : pins)
+                {
+                    if (s_hideOwnedPins && pin.itemKey != 0 && Checklist::IsOwned(pin.itemKey)) continue;
+                    minX = std::min(minX, pin.x); maxX = std::max(maxX, pin.x);
+                    minZ = std::min(minZ, pin.z); maxZ = std::max(maxZ, pin.z);
+                    anyPin = true;
+                }
+                if (anyPin)
+                {
+                    const float spanX = std::max(80.0f, maxX - minX);
+                    const float spanZ = std::max(80.0f, maxZ - minZ);
+                    s_pxPerM = std::clamp(std::min((canvasSize.x - 56.0f * g_scale) / spanX,
+                                                   (canvasSize.y - 56.0f * g_scale) / spanZ), 0.25f, 8.0f);
+                    const float centerX = (minX + maxX) * 0.5f;
+                    const float centerZ = (minZ + maxZ) * 0.5f;
+                    s_panX = centerX - (s.hasPos ? s.playerX : 0.0f);
+                    s_panZ = centerZ - (s.hasPos ? s.playerZ : 0.0f);
+                }
+                else { s_panX = 0.0f; s_panZ = 0.0f; }
+            }
+            ImGui::InvisibleButton("##worldmap_canvas", canvasSize);
+            const bool hovered = ImGui::IsItemHovered();
+            if (hovered && ImGui::GetIO().MouseWheel != 0.0f)
+                s_pxPerM = std::clamp(s_pxPerM * (ImGui::GetIO().MouseWheel > 0 ? 1.15f : 0.87f), 0.2f, 8.0f);
+            if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+            {
+                const ImVec2 delta = ImGui::GetIO().MouseDelta;
+                const float zoomRatio = s_gameMapWasOpen && gameSpanAvailable && s_gameSpanBaselineSet
+                    ? std::clamp((2.4f / gameMap.mapSpan) / s_gameZoomAtOpen, 0.25f, 4.0f) : 1.0f;
+                const float pxPerM = s_pxPerM * zoomRatio;
+                s_panX -= delta.x / pxPerM;
+                s_panZ += delta.y / pxPerM;
+            }
+
+            const float gameZoomRatio = s_gameMapWasOpen && gameSpanAvailable && s_gameSpanBaselineSet
+                ? std::clamp((2.4f / gameMap.mapSpan) / s_gameZoomAtOpen, 0.25f, 4.0f) : 1.0f;
+            const float mapPxPerM = s_pxPerM * gameZoomRatio;
+
+            const float nativeCenterX = s_gameMapWasOpen ? gameMap.mapOriginX : (s.hasPos ? s.playerX : 0.0f);
+            const float nativeCenterZ = s_gameMapWasOpen ? gameMap.mapOriginZ : (s.hasPos ? s.playerZ : 0.0f);
+            const float cxWorld = nativeCenterX + s_panX;
+            const float czWorld = nativeCenterZ + s_panZ;
+            const ImVec2 mid((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);
+
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            dl->PushClipRect(p0, p1, true);
+            dl->AddRectFilled(p0, p1, IM_COL32(10, 12, 15, 240));
+
+            // 50 m coordinate grid
+            const float stepPx = 50.0f * mapPxPerM;
+            if (stepPx >= 14.0f)
+            {
+                const float offX = std::fmod(-cxWorld * mapPxPerM, stepPx);
+                const float offY = std::fmod(czWorld * mapPxPerM, stepPx);
+                for (float gx = mid.x + offX - stepPx * std::ceil((mid.x - p0.x) / stepPx); gx <= p1.x; gx += stepPx)
+                    dl->AddLine(ImVec2(gx, p0.y), ImVec2(gx, p1.y), IM_COL32(65, 55, 40, 72));
+                for (float gy = mid.y + offY - stepPx * std::ceil((mid.y - p0.y) / stepPx); gy <= p1.y; gy += stepPx)
+                    dl->AddLine(ImVec2(p0.x, gy), ImVec2(p1.x, gy), IM_COL32(65, 55, 40, 72));
+            }
+
+            auto toScreen = [&](float wx, float wz) -> ImVec2 {
+                return ImVec2(mid.x + (wx - cxWorld) * mapPxPerM, mid.y - (wz - czWorld) * mapPxPerM);
+            };
+            auto inViewport = [&](ImVec2 sp) -> bool {
+                return sp.x >= p0.x - 32.0f && sp.x <= p1.x + 32.0f && sp.y >= p0.y - 40.0f && sp.y <= p1.y + 40.0f;
+            };
+
+            const ImVec2 mouse = ImGui::GetIO().MousePos;
+            const char* hoverTip = nullptr;
+            char hoverBuf[192] = "";
+
+            // Live nearby dots (viewport-culled)
+            for (int i = 0; i < nearN; ++i)
+            {
+                if (s_hideOwnedPins && !nearRows[i].checklistMissing && nearRows[i].itemKey && Checklist::IsOwned(nearRows[i].itemKey))
+                    continue;
+                const ImVec2 sp = toScreen(nearRows[i].x, nearRows[i].z);
+                if (!inViewport(sp)) continue;
+                const PinKind pk = static_cast<PinKind>(std::clamp(nearRows[i].pinKind, 0, 4));
+                const ImU32 col = nearRows[i].checklistMissing
+                    ? ImGui::ColorConvertFloat4ToU32(kGold)
+                    : (nearRows[i].loot ? ImGui::ColorConvertFloat4ToU32(kGood) : PinColor(pk, false));
+                dl->AddCircleFilled(sp, nearRows[i].checklistMissing ? 5.0f : 3.2f, col);
+                if (hovered && std::fabs(mouse.x - sp.x) <= 6.0f && std::fabs(mouse.y - sp.y) <= 6.0f)
+                {
+                    snprintf(hoverBuf, sizeof hoverBuf, "%s (%.1fm)%s", nearRows[i].name, nearRows[i].dist, nearRows[i].checklistMissing ? " [Checklist]" : "");
+                    hoverTip = hoverBuf;
+                }
+            }
+
+            // Saved pins (viewport-culled + optional hide-collected filter)
+            for (const MapPin& pin : pins)
+            {
+                const bool pinOwned = (pin.itemKey != 0 && Checklist::IsOwned(pin.itemKey));
+                if (s_hideOwnedPins && pinOwned) continue;
+                const ImVec2 sp = toScreen(pin.x, pin.z);
+                const bool followed = (opt.followedPin == pin.id);
+                if (followed && s.hasPos)
+                {
+                    const ImVec2 pp = toScreen(s.playerX, s.playerZ);
+                    DrawDottedLine(dl, pp, sp, ImGui::ColorConvertFloat4ToU32(kGold), 8.5f * g_scale);
+                }
+                if (!inViewport(sp)) continue;
+                const ImU32 col = followed ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : PinColor(pin.kind, false);
+                DrawTeardropPin(dl, sp, (followed ? 10.5f : 7.8f) * g_scale, col, followed);
+
+                if (followed && s.hasPos)
+                {
+                    const float d = std::sqrt((pin.x - s.playerX) * (pin.x - s.playerX) + (pin.z - s.playerZ) * (pin.z - s.playerZ));
+                    char pill[48];
+                    snprintf(pill, sizeof pill, TR("GO THERE -> %.0fm"), d);
+                    const ImVec2 ts = ImGui::CalcTextSize(pill);
+                    const ImVec2 b0(sp.x - ts.x * 0.5f - 10 * g_scale, sp.y + 6 * g_scale);
+                    const ImVec2 b1(sp.x + ts.x * 0.5f + 10 * g_scale, b0.y + ts.y + 8 * g_scale);
+                    dl->AddRectFilled(b0, b1, ImGui::ColorConvertFloat4ToU32(kCrimsonHi), 3.0f * g_scale);
+                    dl->AddRect(b0, b1, ImGui::ColorConvertFloat4ToU32(kGold), 3.0f * g_scale, 0, 1.1f);
+                    dl->AddText(ImVec2(b0.x + 10 * g_scale, b0.y + 4 * g_scale), ImGui::ColorConvertFloat4ToU32(kText), pill);
+                }
+
+                if (hovered && std::fabs(mouse.x - sp.x) <= 12.0f && std::fabs(mouse.y - (sp.y - 10.0f)) <= 16.0f)
+                {
+                    const float d = s.hasPos ? std::sqrt((pin.x - s.playerX) * (pin.x - s.playerX) + (pin.z - s.playerZ) * (pin.z - s.playerZ)) : 0.0f;
+                    snprintf(hoverBuf, sizeof hoverBuf, "%s [%s] (%.1fm)%s%s", pin.name, TR(MapPins::KindName(pin.kind)), d, pin.note[0] ? "\n" : "", pin.note);
+                    hoverTip = hoverBuf;
+                }
+            }
+
+            // Chain GPS Route visualization on map canvas (#2)
+            if (s_routeActive && s_routeIdx < s_routeStops.size())
+            {
+                for (size_t ri = s_routeIdx; ri < s_routeStops.size(); ++ri)
+                {
+                    const ImVec2 sp = toScreen(s_routeStops[ri].x, s_routeStops[ri].z);
+                    if (ri + 1 < s_routeStops.size())
+                    {
+                        const ImVec2 spN = toScreen(s_routeStops[ri + 1].x, s_routeStops[ri + 1].z);
+                        if (inViewport(sp) || inViewport(spN))
+                            DrawDottedLine(dl, sp, spN, IM_COL32(216, 185, 121, 165), 7.5f * g_scale);
+                    }
+                    if (!inViewport(sp)) continue;
+                    const bool isCur = (ri == s_routeIdx);
+                    dl->AddCircleFilled(sp, (isCur ? 7.0f : 4.5f) * g_scale,
+                                        isCur ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(216, 185, 121, 160), 16);
+                    char numBuf[12];
+                    snprintf(numBuf, sizeof numBuf, "%zu", ri + 1);
+                    dl->AddText(ImVec2(sp.x + 8.0f * g_scale, sp.y - 7.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), numBuf);
+                }
+            }
+
+            // Blacksmith & Shop index layers (#5, viewport-culled + right-click to GPS)
+            if (s_showBlacksmithLayer || s_showShopLayer)
+            {
+                static std::vector<Checklist::StationCoord> s_forgeCoords, s_shopCoords;
+                static uint64_t s_stVer = 0;
+                const uint64_t cver = Checklist::Version();
+                if (s_stVer != cver)
+                {
+                    s_stVer = cver;
+                    s_forgeCoords = Checklist::ListCoordsBySource("Ferreiro");
+                    s_shopCoords  = Checklist::ListCoordsBySource("Loja");
+                }
+                auto drawStationLayer = [&](const std::vector<Checklist::StationCoord>& list, ImU32 fillCol, const char* kindLbl) {
+                    const float r = 5.5f * g_scale;
+                    for (const auto& sc : list)
+                    {
+                        const ImVec2 sp = toScreen(sc.x, sc.z);
+                        if (!inViewport(sp)) continue;
+                        dl->AddQuadFilled(ImVec2(sp.x, sp.y - r), ImVec2(sp.x + r, sp.y), ImVec2(sp.x, sp.y + r), ImVec2(sp.x - r, sp.y), fillCol);
+                        dl->AddQuad(ImVec2(sp.x, sp.y - r), ImVec2(sp.x + r, sp.y), ImVec2(sp.x, sp.y + r), ImVec2(sp.x - r, sp.y), IM_COL32(20, 18, 16, 220), 1.2f);
+                        if (hovered && std::fabs(mouse.x - sp.x) <= r + 4.0f && std::fabs(mouse.y - sp.y) <= r + 4.0f)
+                        {
+                            const float d = s.hasPos ? hypotf(sc.x - s.playerX, sc.z - s.playerZ) : 0.0f;
+                            snprintf(hoverBuf, sizeof hoverBuf, "%s (%.0fm)\n%s", kindLbl, d, TR("Right-click to set GPS"));
+                            hoverTip = hoverBuf;
+                            if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+                            {
+                                const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, kindLbl, sc.source.c_str(), 0.0f);
+                                if (pid) MapPins::FollowPin(pid);
+                                events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
+                            }
+                        }
+                    }
+                };
+                if (s_showBlacksmithLayer) drawStationLayer(s_forgeCoords, IM_COL32(212, 154, 74, 240), TR("Blacksmith"));
+                if (s_showShopLayer)       drawStationLayer(s_shopCoords,  IM_COL32(94, 156, 118, 240), TR("Shop / Vendor"));
+            }
+
+            // Depleted resource respawn countdown rings (#6, viewport-culled)
+            {
+                static loot::DepletedNode s_depBuf[64];
+                const int depN = loot::CopyDepletedNodes(s_depBuf, 64);
+                const DWORD nowDep = GetTickCount();
+                for (int di = 0; di < depN; ++di)
+                {
+                    const loot::DepletedNode& dn = s_depBuf[di];
+                    const ImVec2 sp = toScreen(dn.x, dn.z);
+                    if (!inViewport(sp)) continue;
+                    const uint32_t elapsed = nowDep - dn.harvestedAtMs;
+                    const uint32_t est = dn.estRespawnMs ? dn.estRespawnMs : 180000;
+                    const float remFrac = std::clamp(1.0f - static_cast<float>(elapsed) / static_cast<float>(est), 0.05f, 1.0f);
+                    const ImU32 ringCol = (dn.kind == 1) ? IM_COL32(212, 154, 74, 220) : IM_COL32(94, 156, 118, 220);
+                    DrawArcRing(dl, sp, 10.5f * g_scale, remFrac, IM_COL32(45, 42, 38, 175), ringCol, 2.4f * g_scale);
+                    dl->AddCircleFilled(sp, 3.0f * g_scale, ringCol, 12);
+                    if (hovered && std::fabs(mouse.x - sp.x) <= 11.0f * g_scale && std::fabs(mouse.y - sp.y) <= 11.0f * g_scale)
+                    {
+                        const uint32_t remMs = (elapsed < est) ? (est - elapsed) : 0;
+                        const unsigned remSec = remMs / 1000;
+                        snprintf(hoverBuf, sizeof hoverBuf, TR("%s (Respawn ~%um %02us)"),
+                                 dn.name, remSec / 60, remSec % 60);
+                        hoverTip = hoverBuf;
+                    }
+                }
+            }
+
+            // Player gold arrow marker
+            if (s.hasPos)
+            {
+                const ImVec2 pp = toScreen(s.playerX, s.playerZ);
+                dl->AddTriangleFilled(
+                    ImVec2(pp.x, pp.y - 8 * g_scale),
+                    ImVec2(pp.x - 6 * g_scale, pp.y + 6 * g_scale),
+                    ImVec2(pp.x + 6 * g_scale, pp.y + 6 * g_scale),
+                    ImGui::ColorConvertFloat4ToU32(kGold));
+                dl->AddTriangleFilled(
+                    ImVec2(pp.x, pp.y + 2 * g_scale),
+                    ImVec2(pp.x - 4 * g_scale, pp.y + 6 * g_scale),
+                    ImVec2(pp.x + 4 * g_scale, pp.y + 6 * g_scale),
+                    IM_COL32(24, 20, 16, 255));
+            }
+
+            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kBronze));
+            dl->PopClipRect();
+            if (hoverTip) ImGui::SetTooltip("%s", hoverTip);
+        }
+        ImGui::EndChild();
+
+        ImGui::SameLine();
+        if (ImGui::BeginChild("##map_pins_pane", ImVec2(listW, mapAreaH), ImGuiChildFlags_Borders))
+        {
+            int visCount = 0;
+            for (const MapPin& pin : pins)
+            {
+                if (s_hideOwnedPins && pin.itemKey != 0 && Checklist::IsOwned(pin.itemKey)) continue;
+                ++visCount;
+            }
+            ImGui::Text(TR("Saved Pins (%d)"), visCount);
+            ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
+            if (visCount == 0)
+            {
+                ImGui::TextDisabled(TR("No pins saved yet. Pin your position or enable Auto-Pin."));
+            }
+            else
+            {
+                static const PinKind kOrder[] = { PinKind::Collectible, PinKind::Chest, PinKind::Resource, PinKind::Creature, PinKind::Custom };
+                for (PinKind grpKind : kOrder)
+                {
+                    int grpCnt = 0;
+                    for (const MapPin& pin : pins)
+                    {
+                        if (pin.kind != grpKind) continue;
+                        if (s_hideOwnedPins && pin.itemKey != 0 && Checklist::IsOwned(pin.itemKey)) continue;
+                        ++grpCnt;
+                    }
+                    if (grpCnt == 0) continue;
+
+                    char hdr[64];
+                    snprintf(hdr, sizeof hdr, "%s (%d)##grp%d", TR(MapPins::KindName(grpKind)), grpCnt, static_cast<int>(grpKind));
+                    if (ImGui::CollapsingHeader(hdr, ImGuiTreeNodeFlags_DefaultOpen))
+                    {
+                        for (const MapPin& pin : pins)
+                        {
+                            if (pin.kind != grpKind) continue;
+                            if (s_hideOwnedPins && pin.itemKey != 0 && Checklist::IsOwned(pin.itemKey)) continue;
+                            ImGui::PushID(static_cast<int>(pin.id));
+                            const bool followed = (opt.followedPin == pin.id);
+                            const float d = s.hasPos
+                                ? std::sqrt((pin.x - s.playerX) * (pin.x - s.playerX) + (pin.z - s.playerZ) * (pin.z - s.playerZ))
+                                : 0.0f;
+                            ImGui::TextColored(followed ? kGold : kText, "%s", pin.name);
+                            ImGui::SameLine();
+                            if (s.hasPos) ImGui::TextDisabled("(%.0fm)", d);
+                            if (pin.note[0]) ImGui::TextDisabled("  %s", pin.note);
+                            if (ImGui::SmallButton(followed ? TR("Unfollow") : TR("Follow")))
+                            {
+                                MapPins::FollowPin(followed ? 0 : pin.id);
+                                opt = MapPins::GetOptions();
+                            }
+                            ImGui::SameLine();
+                            if (ImGui::SmallButton(TR("Center")))
+                            {
+                                s_panX = pin.x - (s.hasPos ? s.playerX : 0.0f);
+                                s_panZ = pin.z - (s.hasPos ? s.playerZ : 0.0f);
+                            }
+                            ImGui::SameLine();
+                            if (ImGui::SmallButton(TR("Delete"))) MapPins::RemovePin(pin.id);
+                            ImGui::Separator();
+                            ImGui::PopID();
+                        }
+                    }
+                }
+            }
+        }
+        ImGui::EndChild();
+
+        // Operational Map Actions below the mini-map (Routes, Stations, Pin Position)
+        ImGui::Spacing();
+        ml::ui::Widgets::SectionCardBegin("map_ops_routes", TR("Routes & Navigation"), nullptr, g_fontSub, g_scale);
+        {
+            const ChecklistCat activeCat = static_cast<ChecklistCat>(std::clamp(s_ccCat, 0, static_cast<int>(ChecklistCat::Count) - 1));
+            if (PrettyButton(TR("Route: Active Category"), false, nullptr, 11.0f, 4.5f, 3.0f))
+            {
+                std::vector<RouteStop> catStops;
+                for (const CachedItemMeta& m : Checklist::Catalog())
+                {
+                    if (!m.item || m.cat != activeCat || Checklist::IsOwned(m.item->key)) continue;
+                    Checklist::ItemCoord ic{};
+                    if (Checklist::CoordsOf(m.item->key, &ic) && IsAcquireCoord(ic))
+                        catStops.push_back({ m.item->key, ic.x, ic.y, ic.z, ItemDisplayName(m.item) });
+                }
+                StartChainRoute(TR(Checklist::CategoryName(activeCat)), std::move(catStops), s.playerX, s.playerZ, s.hasPos);
+            }
+            sameLineIfFits(ImGui::CalcTextSize(TR("Route: Pinned Goals")).x + 26.0f * g_scale);
+            if (PrettyButton(TR("Route: Pinned Goals"), false, nullptr, 11.0f, 4.5f, 3.0f))
+            {
+                EnsureWishlistLoaded();
+                std::vector<RouteStop> gStops;
+                for (const WishlistGoal& g : s_wishlistGoals)
+                {
+                    if (Checklist::IsOwned(g.key)) continue;
+                    Checklist::ItemCoord ic{};
+                    const Item* gi = ItemDb::Find(g.key);
+                    if (gi && Checklist::CoordsOf(g.key, &ic) && IsAcquireCoord(ic))
+                        gStops.push_back({ g.key, ic.x, ic.y, ic.z, ItemDisplayName(gi) });
+                }
+                StartChainRoute(TR("Pinned Goals"), std::move(gStops), s.playerX, s.playerZ, s.hasPos);
+            }
+            sameLineIfFits(ImGui::CalcTextSize(TR("Nearest Blacksmith")).x + 26.0f * g_scale);
+            const ImVec4 forgeBg(0.42f, 0.28f, 0.12f, 0.94f);
+            if (PrettyButton(TR("Nearest Blacksmith"), false, &forgeBg, 11.0f, 4.5f, 3.0f))
+            {
+                Checklist::StationCoord sc{};
+                if (Checklist::FindNearestBySource("Ferreiro", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
+                {
+                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Blacksmith"), sc.source.c_str(), 0.0f);
+                    if (pid) MapPins::FollowPin(pid);
+                    events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
+                    s_showBlacksmithLayer = true;
+                    State::Get().Notify(TR("GPS set to nearest Blacksmith."), 2400);
+                }
+                else
+                {
+                    State::Get().Notify(TR("No Blacksmith coordinates indexed."), 2200);
+                }
+            }
+            sameLineIfFits(ImGui::CalcTextSize(TR("Nearest Shop")).x + 26.0f * g_scale);
+            const ImVec4 shopBg(0.14f, 0.34f, 0.24f, 0.94f);
+            if (PrettyButton(TR("Nearest Shop"), false, &shopBg, 11.0f, 4.5f, 3.0f))
+            {
+                Checklist::StationCoord sc{};
+                if (Checklist::FindNearestBySource("Loja", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
+                {
+                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), sc.source.c_str(), 0.0f);
+                    if (pid) MapPins::FollowPin(pid);
+                    events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
+                    s_showShopLayer = true;
+                    State::Get().Notify(TR("GPS set to nearest Shop."), 2400);
+                }
+                else
+                {
+                    State::Get().Notify(TR("No Shop coordinates indexed."), 2200);
+                }
+            }
+            if (s.hasPos)
+            {
+                sameLineIfFits(ImGui::CalcTextSize(TR("Add Stop Here")).x + 26.0f * g_scale);
+                if (PrettyButton(TR("Add Stop Here"), false, nullptr, 11.0f, 4.5f, 3.0f))
+                {
+                    char stName[48];
+                    snprintf(stName, sizeof stName, "%s #%zu", TR("Stop"), s_routeStops.size() + 1);
+                    s_routeStops.push_back({ 0, s.playerX, s.playerY, s.playerZ, stName });
+                    if (!s_routeActive) { s_routeActive = true; NavigateToRouteStop(0); }
+                    else State::Get().Notify(TR("Added stop to active route."), 1800);
+                }
+            }
+            if (s_routeActive && s_routeIdx < s_routeStops.size())
+            {
+                sameLineIfFits(280.0f * g_scale);
+                ImGui::TextColored(kGold, TR("Route %zu/%zu: %s"), s_routeIdx + 1, s_routeStops.size(), s_routeStops[s_routeIdx].name.c_str());
+                ImGui::SameLine();
+                if (PrettyButton(TR("Next Stop"), false, nullptr, 10.0f, 4.0f, 3.0f))
+                    NavigateToRouteStop(s_routeIdx + 1);
+                ImGui::SameLine();
+                const ImVec4 stopBg(0.42f, 0.14f, 0.14f, 0.94f);
+                if (PrettyButton(TR("Stop Route"), false, &stopBg, 10.0f, 4.0f, 3.0f))
+                    StopChainRoute();
+            }
+
+            // Saved Circuits Bar
+            EnsureSavedCircuitsLoaded();
+            if (!s_savedCircuits.empty() || !s_routeStops.empty())
+            {
+                if (!s_savedCircuits.empty())
+                {
+                    s_selCircuitIdx = std::clamp(s_selCircuitIdx, 0, static_cast<int>(s_savedCircuits.size()) - 1);
+                    const auto& curC = s_savedCircuits[s_selCircuitIdx];
+                    char preview[96];
+                    snprintf(preview, sizeof preview, "%s (%zu)", curC.name.c_str(), curC.stops.size());
+                    ImGui::SetNextItemWidth(200.0f * g_scale);
+                    if (ImGui::BeginCombo("##saved_circuits", preview))
+                    {
+                        for (int ci = 0; ci < static_cast<int>(s_savedCircuits.size()); ++ci)
+                        {
+                            char itemLbl[96];
+                            snprintf(itemLbl, sizeof itemLbl, "%s (%zu)##circ_%d", s_savedCircuits[ci].name.c_str(), s_savedCircuits[ci].stops.size(), ci);
+                            if (ImGui::Selectable(itemLbl, s_selCircuitIdx == ci)) s_selCircuitIdx = ci;
+                        }
+                        ImGui::EndCombo();
+                    }
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Load Circuit"), false, nullptr, 10.0f, 4.0f, 3.0f))
+                    {
+                        const SavedCircuit& sc = s_savedCircuits[s_selCircuitIdx];
+                        StartChainRoute(sc.name.c_str(), sc.stops, s.playerX, s.playerZ, s.hasPos);
+                    }
+                    ImGui::SameLine();
+                    const ImVec4 delBg(0.42f, 0.14f, 0.14f, 0.94f);
+                    if (PrettyButton(TR("Delete"), false, &delBg, 10.0f, 4.0f, 3.0f))
+                    {
+                        s_savedCircuits.erase(s_savedCircuits.begin() + s_selCircuitIdx);
+                        SaveCircuitsFile();
+                        s_selCircuitIdx = 0;
+                    }
+                }
+                if (!s_routeStops.empty())
+                {
+                    if (!s_savedCircuits.empty()) sameLineIfFits(290.0f * g_scale);
+                    ImGui::SetNextItemWidth(160.0f * g_scale);
+                    ImGui::InputTextWithHint("##circ_name", TR("Circuit name..."), s_circuitNameBuf, sizeof s_circuitNameBuf);
+                    ImGui::SameLine();
+                    if (PrettyButton(TR("Save Circuit"), false, nullptr, 10.0f, 4.0f, 3.0f))
+                    {
+                        const char* nm = s_circuitNameBuf[0] ? s_circuitNameBuf : (s_routeTitle.empty() ? TR("Custom Circuit") : s_routeTitle.c_str());
+                        SaveOrReplaceCircuit(nm, s_routeStops);
+                        s_circuitNameBuf[0] = 0;
+                        State::Get().Notify(TR("Circuit saved!"), 2200);
+                    }
+                }
+            }
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("map_ops_pins", TR("Pin Position"), nullptr, g_fontSub, g_scale);
+        static char s_pinName[64] = "";
+        static char s_pinNote[96] = "";
+        static int  s_pinKind = 0;
+        const char* kindLabels[] = {
+            TR("Custom"), TR("Chest"), TR("Resource"), TR("Creature"), TR("Collectible")
+        };
+        ImGui::SetNextItemWidth(160 * g_scale);
+        ImGui::InputTextWithHint("##pinname", TR("Pin name"), s_pinName, sizeof s_pinName);
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(160 * g_scale);
+        ImGui::InputTextWithHint("##pinnote", TR("Note (optional)"), s_pinNote, sizeof s_pinNote);
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(120 * g_scale);
+        ImGui::Combo("##pinkind", &s_pinKind, kindLabels, static_cast<int>(PinKind::Count));
+        ImGui::SameLine();
+        ImGui::BeginDisabled(!s.hasPos);
+        if (PrettyButton(TR("Pin at Player"), false, nullptr, 11.0f, 5.0f, 3.0f))
+        {
+            const PinKind k = static_cast<PinKind>(std::clamp(s_pinKind, 0, static_cast<int>(PinKind::Count) - 1));
+            const char* nm = s_pinName[0] ? s_pinName : TR(MapPins::KindName(k));
+            MapPins::AddPin(s.playerX, s.playerY, s.playerZ, k, Checklist::TrackedKey(), nm, s_pinNote, 0.0f);
+            s_pinName[0] = 0;
+            s_pinNote[0] = 0;
+        }
+        ImGui::SameLine();
+        if (PrettyButton(TR("Pin closest missing"), true, nullptr, 11.0f, 5.0f, 3.0f))
+        {
+            float bestD = 1e12f;
+            float bx = 0.0f, by = 0.0f, bz = 0.0f;
+            uint32_t bKey = 0;
+            const char* bName = nullptr;
+            for (const CachedItemMeta& m : Checklist::Catalog())
+            {
+                if (!m.item || Checklist::IsOwned(m.item->key)) continue;
+                Checklist::ItemCoord ic{};
+                if (!Checklist::CoordsOf(m.item->key, &ic) || !IsAcquireCoord(ic)) continue;
+                const float dx = ic.x - s.playerX;
+                const float dz = ic.z - s.playerZ;
+                const float d = std::sqrt(dx * dx + dz * dz); // world meters; independent of map zoom
+                if (d < bestD)
+                {
+                    bestD = d; bx = ic.x; by = ic.y; bz = ic.z;
+                    bKey = m.item->key;
+                    bName = ItemDisplayName(m.item);
+                }
+            }
+            if (bKey != 0 && bName)
+            {
+                const uint32_t pid = MapPins::AddPin(bx, by, bz, PinKind::Collectible, bKey, bName, "", 2.0f);
+                if (pid) MapPins::FollowPin(pid);
+                Checklist::SetTrackedKey(bKey);
+            }
+            else
+            {
+                State::Get().Notify(TR("No missing collectible coordinates nearby."));
+            }
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (PrettyButton(TR("Clear Auto Pins"), false, nullptr, 11.0f, 5.0f, 3.0f)) MapPins::ClearAutoPins();
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+    }
+
+    struct DiscoveryToastItem { uint32_t key; DWORD until; };
+
+    static bool DrawDiscoveryToast(const RadarOptions& opt)
+    {
+        static std::vector<DiscoveryToastItem> s_queue;
+        const std::vector<uint32_t> fresh = Checklist::ConsumeDiscoveries();
+        const DWORD now = GetTickCount();
+        for (uint32_t k : fresh)
+        {
+            if (!opt.discoveryToast) continue;
+            const Item* discovered = ItemDb::Find(k);
+            if (!discovered) continue;
+            const int category = static_cast<int>(Checklist::CategoryOf(*discovered));
+            if (category < 0 || category >= static_cast<int>(ChecklistCat::Count) ||
+                (opt.discoveryCategoryMask & (1u << category)) == 0) continue;
+            const DWORD start = s_queue.empty() ? now : std::max(now, s_queue.back().until);
+            s_queue.push_back({ k, start + 4500 });
+            if (s_queue.size() > 6) s_queue.erase(s_queue.begin());
+        }
+        while (!s_queue.empty() && static_cast<LONG>(s_queue.front().until - now) <= 0)
+            s_queue.erase(s_queue.begin());
+        if (!opt.discoveryToast || s_queue.empty()) return false;
+
+        const DiscoveryToastItem& cur = s_queue.front();
+        const LONG left = static_cast<LONG>(cur.until - now);
+        if (left > 4500) return false;
+        const Item* it = ItemDb::Find(cur.key);
+        if (!it) return false;
+
+        const float fadeIn  = std::clamp((4500 - left) / 350.0f, 0.0f, 1.0f);
+        const float fadeOut = std::clamp(left / 600.0f, 0.0f, 1.0f);
+        const float alpha   = std::min(fadeIn, fadeOut);
+
+        const ChecklistStats cs = Checklist::ComputeStats();
+        const ChecklistCat cat = Checklist::CategoryOf(*it);
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        const float w = 310.0f * g_scale;
+        const float h = 68.0f * g_scale;
+        const float pad = 22.0f * g_scale;
+        const bool right  = (opt.toastCorner == 1 || opt.toastCorner == 3);
+        const bool bottom = (opt.toastCorner == 2 || opt.toastCorner == 3);
+        const ImVec2 pos(right ? (disp.x - w - pad) : pad, bottom ? (disp.y - h - pad) : pad);
+
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(0.88f * alpha);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
+        ImGui::PushStyleColor(ImGuiCol_Border, kGold);
+        const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                       ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (ImGui::Begin("##ml_toast", nullptr, flags))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 wp = ImGui::GetWindowPos();
+            dl->AddRectFilled(wp, ImVec2(wp.x + 5 * g_scale, wp.y + h), ImGui::ColorConvertFloat4ToU32(kCrimsonHi));
+            const ImVec2 mc(wp.x + 30 * g_scale, wp.y + h * 0.5f);
+            dl->AddCircleFilled(mc, 18 * g_scale, IM_COL32(39, 33, 28, static_cast<int>(240 * alpha)));
+            dl->AddCircle(mc, 18 * g_scale, TierColor(it->tier), 24, 1.8f);
+            {
+                const float ir = 15.0f * g_scale;
+                DrawItemVisual(dl, ImVec2(mc.x - ir, mc.y - ir), ImVec2(mc.x + ir, mc.y + ir),
+                               cat, ImGui::ColorConvertFloat4ToU32(kGold), it, false, true, ir, alpha);
+            }
+
+            ImGui::SetCursorPos(ImVec2(56 * g_scale, 7 * g_scale));
+            ImGui::TextColored(kGold, "%s", TR("NEW COLLECTION PIECE!"));
+            ImGui::SetCursorPos(ImVec2(56 * g_scale, 25 * g_scale));
+            ImGui::TextColored(kText, "%s", ItemDisplayName(it));
+            ImGui::SetCursorPos(ImVec2(56 * g_scale, 43 * g_scale));
+            ImGui::TextDisabled("%s  (%d / %d)", TR(Checklist::CategoryName(cat)), cs.owned, cs.total);
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar();
+        return (bottom && right);
+    }
+
+    static void DrawNearbyPopIn(const RadarOptions& opt, bool toastBottomRight)
+    {
+        if (!s_popState.active || s_popState.items.empty())
+        {
+            s_popState.wasHovered = false;
+            return;
+        }
+        const std::vector<PopInItem>& items = s_popState.items;
+        const float fadeAlpha = s_popState.fadeAlpha;
+        const float timeFrac  = s_popState.timeFrac;
+
+        const State& st = State::Get();
+        const bool interactive = st.Captures();
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        const float popW = 432.0f * g_scale;
+        const float rowH = 64.0f * g_scale;
+        const float hdrH = 38.0f * g_scale;
+        const float popH = hdrH + static_cast<float>(items.size()) * (rowH + 6.0f * g_scale) + 14.0f * g_scale;
+        const float padX = 22.0f * g_scale;
+        const float padY = toastBottomRight ? (104.0f * g_scale) : (22.0f * g_scale);
+        const ImVec2 pos(disp.x - popW - padX, disp.y - popH - padY);
+
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(popW, popH), ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(0.95f * fadeAlpha);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, fadeAlpha);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12 * g_scale, 8 * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 11.0f * g_scale);
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, 0.80f * fadeAlpha));
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                                 ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        // Also detect clicks when the OS/game cursor is visible (e.g. inventory/cursor mode while menu is closed/minimized)
+        static bool s_lbtnWas = false;
+        const bool lbtnDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        const bool osClick = (!interactive && lbtnDown && !s_lbtnWas && State::ForegroundIsOurs());
+        s_lbtnWas = lbtnDown;
+        POINT osPt{};
+        bool hasOsPt = false;
+        if (osClick)
+        {
+            CURSORINFO ci{}; ci.cbSize = sizeof ci;
+            if (GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING))
+            {
+                if (GetCursorPos(&osPt))
+                {
+                    ScreenToClient(GetForegroundWindow(), &osPt);
+                    hasOsPt = true;
+                }
+            }
+        }
+
+        s_popState.wasHovered = false;
+        if (ImGui::Begin("##ml_nearby_popin", nullptr, flags))
+        {
+            s_popState.wasHovered = interactive && ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 wp = ImGui::GetWindowPos();
+            dl->AddRectFilled(wp, ImVec2(wp.x + popW, wp.y + hdrH), IM_COL32(21, 20, 25, static_cast<int>(242 * fadeAlpha)), 11.0f * g_scale, ImDrawFlags_RoundCornersTop);
+            dl->AddRectFilled(wp, ImVec2(wp.x + popW, wp.y + hdrH), IM_COL32(118, 16, 20, static_cast<int>(170 * fadeAlpha)), 11.0f * g_scale, ImDrawFlags_RoundCornersTop);
+            // Subtle 20s countdown bar along header bottom edge in Official Gold
+            dl->AddRectFilled(ImVec2(wp.x + 2, wp.y + hdrH - 2.5f),
+                              ImVec2(wp.x + 2 + (popW - 4.0f) * timeFrac, wp.y + hdrH),
+                              IM_COL32(230, 209, 171, static_cast<int>(235 * fadeAlpha)));
+
+            char hdrLbl[64];
+            snprintf(hdrLbl, sizeof hdrLbl, "%s (%d)", TR("Nearby Items"), static_cast<int>(items.size()));
+            ImGui::TextColored(kGold, "%s", hdrLbl);
+            const ImVec2 hHintTs = ImGui::CalcTextSize(TR("Click to view details"));
+            ImGui::SameLine(std::max(180.0f * g_scale, popW - hHintTs.x - 16.0f * g_scale));
+            ImGui::TextColored(kTextDim, "%s", TR("Click to view details"));
+
+            for (size_t i = 0; i < items.size(); ++i)
+            {
+                const Item* it = ItemDb::Find(items[i].key);
+                if (!it) continue;
+                const bool owned = Checklist::IsOwned(it->key);
+                const bool spoilHide = (opt.noSpoilers && !owned);
+                const ImU32 tierCol = spoilHide ? IM_COL32(87, 77, 64, 200) : TierColor(it->tier);
+                ImGui::PushID(static_cast<int>(it->key) + 94000);
+                const ImVec2 r0 = ImGui::GetCursorScreenPos();
+                const ImVec2 r1(r0.x + ImGui::GetContentRegionAvail().x, r0.y + rowH);
+                bool trig = false;
+                if (interactive)
+                {
+                    if (ImGui::InvisibleButton("##poprow", ImVec2(r1.x - r0.x, rowH))) trig = true;
+                }
+                else
+                {
+                    ImGui::Dummy(ImVec2(r1.x - r0.x, rowH));
+                    if (hasOsPt && osPt.x >= r0.x && osPt.x <= r1.x && osPt.y >= r0.y && osPt.y <= r1.y) trig = true;
+                }
+                const bool hov = interactive && ImGui::IsItemHovered();
+                dl->AddRectFilled(r0, r1, hov ? IM_COL32(42, 36, 26, 240) : IM_COL32(14, 15, 17, 240), 7.0f);
+                dl->AddRect(r0, r1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, spoilHide ? 110 : 185), 7.0f, 0, hov ? 1.6f : 1.2f);
+                dl->AddRectFilled(r0, ImVec2(r0.x + 3.5f * g_scale, r1.y), tierCol, 2.0f);
+
+                const float ir = 23.0f * g_scale;
+                const ImVec2 ic(r0.x + 31 * g_scale, r0.y + rowH * 0.5f);
+                dl->AddCircleFilled(ic, ir, spoilHide ? IM_COL32(28, 36, 40, 180) : TierTintAlpha(it->tier, 36), 28);
+                DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
+                               Checklist::CategoryOf(*it), tierCol, it, true, owned, 6.0f, fadeAlpha, spoilHide);
+                const bool isGoalItem = IsWishlisted(it->key);
+                const bool isSetItem = (FindSetForItem(it->key) != nullptr);
+                const char* popBadge = nullptr;
+                ImU32 popBadgeBg = 0, popBadgeFg = 0;
+                if (isGoalItem && !spoilHide)
+                {
+                    popBadge   = TR("GOAL");
+                    popBadgeBg = IM_COL32(168, 102, 24, static_cast<int>(240 * fadeAlpha));
+                    popBadgeFg = IM_COL32(255, 242, 200, static_cast<int>(255 * fadeAlpha));
+                }
+                else if (!owned && !spoilHide)
+                {
+                    if (isSetItem)
+                    {
+                        popBadge   = TR("SET PIECE");
+                        popBadgeBg = IM_COL32(147, 19, 19, static_cast<int>(235 * fadeAlpha));
+                        popBadgeFg = IM_COL32(247, 218, 168, static_cast<int>(255 * fadeAlpha));
+                    }
+                    else
+                    {
+                        popBadge   = TR("NEW");
+                        popBadgeBg = IM_COL32(34, 88, 52, static_cast<int>(235 * fadeAlpha));
+                        popBadgeFg = IM_COL32(118, 224, 156, static_cast<int>(255 * fadeAlpha));
+                    }
+                }
+                const float badgePadW = popBadge ? (ImGui::CalcTextSize(popBadge).x + 22.0f * g_scale) : 0.0f;
+
+                dl->PushClipRect(ImVec2(r0.x + 60 * g_scale, r0.y), ImVec2(std::max(r0.x + 80 * g_scale, r1.x - 38 * g_scale - badgePadW), r1.y), true);
+                dl->AddText(ImVec2(r0.x + 62 * g_scale, r0.y + 6 * g_scale), ImGui::ColorConvertFloat4ToU32(kText),
+                            spoilHide ? "???" : ItemDisplayName(it));
+                char tline[80];
+                snprintf(tline, sizeof tline, "Tier %d \xC2\xB7 %s", it->tier, TR(TierNameKey(it->tier)));
+                dl->AddText(ImVec2(r0.x + 62 * g_scale, r0.y + 24 * g_scale),
+                            spoilHide ? ImGui::ColorConvertFloat4ToU32(kTextDim) : tierCol,
+                            spoilHide ? "???" : tline);
+                char dsub[64];
+                snprintf(dsub, sizeof dsub, "%.0f m \xC2\xB7 %s", items[i].dist, CardinalDir(items[i].dx, items[i].dz));
+                DrawMiniPin(dl, ImVec2(r0.x + 68 * g_scale, r0.y + 44 * g_scale + ImGui::GetTextLineHeight() * 0.45f),
+                            5.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
+                dl->AddText(ImVec2(r0.x + 78 * g_scale, r0.y + 42 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), dsub);
+                dl->PopClipRect();
+                if (popBadge)
+                {
+                    const ImVec2 bsz = ImGui::CalcTextSize(popBadge);
+                    const ImVec2 bp0(r1.x - 36 * g_scale - bsz.x - 14 * g_scale, r0.y + 8 * g_scale);
+                    const ImVec2 bp1(r1.x - 36 * g_scale, bp0.y + bsz.y + 5 * g_scale);
+                    dl->AddRectFilled(bp0, bp1, popBadgeBg, 4.0f * g_scale);
+                    dl->AddText(ImVec2(bp0.x + 7 * g_scale, bp0.y + 2.5f * g_scale), popBadgeFg, popBadge);
+                }
+                DrawCheckBadge(dl, ImVec2(r1.x - 19 * g_scale, r0.y + rowH * 0.5f), 9.5f * g_scale, owned, false);
+
+                if (trig) OpenItemDetails(it->key);
+                ImGui::PopID();
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar(3);
+    }
+
+    static bool s_lastToastBR = false;
+
+    static void DrawFollowedCompass(const RadarOptions& opt)
+    {
+        if (!opt.followedPin) return;
+        const loot::Status s = loot::GetStatus();
+        MapPin fp{};
+        if (!MapPins::FindPin(opt.followedPin, &fp)) return;
+        // A collected target is no longer a useful destination. Remove its
+        // active pin and the game's waypoint as soon as the checklist updates.
+        if (fp.itemKey && Checklist::IsOwned(fp.itemKey))
+        {
+            MapPins::RemovePin(fp.id);
+            if (Checklist::TrackedKey() == fp.itemKey) Checklist::SetTrackedKey(0);
+            events::ClearWorldMapDestination();
+            return;
+        }
+        const char* targetName = fp.name;
+        const float targetX = fp.x, targetZ = fp.z;
+
+        const bool hasDistance = s.hasPos;
+        const float dx = hasDistance ? targetX - s.playerX : 0.0f;
+        const float dz = hasDistance ? targetZ - s.playerZ : 0.0f;
+        const float dist = hasDistance ? std::sqrt(dx * dx + dz * dz) : 0.0f;
+        // CardinalDir treats +Z as north; keep the arrow's screen-space
+        // bearing aligned with that same world direction (clockwise from Up).
+        const float ang = hasDistance ? std::atan2(dx, dz) : 0.0f;
+
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        char dTxt[32];
+        FormatDist(dist, dTxt, sizeof dTxt);
+        char line[128];
+        if (hasDistance)
+            snprintf(line, sizeof line, "%s  \xC2\xB7  %s (%s)", targetName, dTxt, CardinalDir(dx, dz));
+        else
+            snprintf(line, sizeof line, "%s", targetName);
+        const ImVec2 lsz = ImGui::CalcTextSize(line);
+        const bool interactive = State::Get().Captures();
+        const float w = std::clamp(lsz.x + 78.0f * g_scale + (interactive ? 24.0f * g_scale : 0.0f), 190.0f * g_scale, 460.0f * g_scale);
+        const float h = 34.0f * g_scale;
+
+        ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 16.0f * g_scale), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 5.0f * g_scale));
+        ImGui::PushStyleColor(ImGuiCol_Border, kGold);
+        ImGui::SetNextWindowBgAlpha(0.84f);
+        if (ImGui::Begin("##ml_compass", nullptr, flags))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 wp = ImGui::GetWindowPos();
+            const ImVec2 ac(wp.x + 18.0f * g_scale, wp.y + h * 0.5f);
+            // Dark glass compass bezel, keeping the established crimson/gold palette.
+            dl->AddCircleFilled(ac, 11.0f * g_scale, IM_COL32(14, 18, 22, 220), 24);
+            dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.2f * g_scale), 8.8f * g_scale, IM_COL32(128, 42, 43, 105), 24);
+            dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.2f);
+            if (hasDistance)
+            {
+                const float sn = std::sin(ang), cs = std::cos(ang);
+                auto rot = [&](float lx, float ly) -> ImVec2 {
+                    return ImVec2(ac.x + (lx * cs - ly * sn) * g_scale, ac.y + (lx * sn + ly * cs) * g_scale);
+                };
+                // A glassy compass arrow, rotated from the player's position
+                // toward the target. +Z is north, matching CardinalDir above.
+                const ImVec2 local[] = {
+                    ImVec2(0.0f, -8.0f), ImVec2(3.8f, 1.0f), ImVec2(1.25f, 0.0f),
+                    ImVec2(1.25f, 6.2f), ImVec2(-1.25f, 6.2f), ImVec2(-1.25f, 0.0f),
+                    ImVec2(-3.8f, 1.0f)
+                };
+                ImVec2 arrowPts[IM_ARRAYSIZE(local)];
+                for (int i = 0; i < IM_ARRAYSIZE(local); ++i)
+                    arrowPts[i] = rot(local[i].x, local[i].y);
+                dl->AddConvexPolyFilled(arrowPts, IM_ARRAYSIZE(arrowPts), IM_COL32(235, 224, 197, 205));
+                for (int i = 0; i < IM_ARRAYSIZE(arrowPts); ++i)
+                    dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 0.85f * g_scale);
+                dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.0f * g_scale);
+                dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 0.7f * g_scale);
+            }
+            else dl->AddCircleFilled(ac, 2.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
+            const float textX = wp.x + 36.0f * g_scale;
+            const float textRight = wp.x + w - (interactive ? 35.0f : 8.0f) * g_scale;
+            dl->PushClipRect(ImVec2(textX, wp.y), ImVec2(std::max(textX, textRight), wp.y + h), true);
+            dl->AddText(ImVec2(textX, wp.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32(kText), line);
+            dl->PopClipRect();
+            if (interactive)
+            {
+                const ImVec2 closeSize(20.0f * g_scale, 22.0f * g_scale);
+                const ImVec2 closePos(wp.x + w - closeSize.x - 7.0f * g_scale,
+                                      wp.y + (h - closeSize.y) * 0.5f);
+                ImGui::SetCursorScreenPos(closePos);
+                const bool closeClicked = ImGui::InvisibleButton("##cmp_stop", closeSize);
+                const bool closeHovered = ImGui::IsItemHovered();
+                const ImVec2 closeMin(closePos.x, closePos.y);
+                const ImVec2 closeMax(closePos.x + closeSize.x, closePos.y + closeSize.y);
+                dl->AddRectFilled(closeMin, closeMax, closeHovered ? IM_COL32(112, 31, 35, 235) : IM_COL32(28, 28, 32, 220), 6.0f * g_scale);
+                dl->AddText(ImVec2(closePos.x + (closeSize.x - ImGui::CalcTextSize("X").x) * 0.5f,
+                                   closePos.y + (closeSize.y - ImGui::GetTextLineHeight()) * 0.5f),
+                            ImGui::ColorConvertFloat4ToU32(kText), "X");
+                if (closeClicked)
+                {
+                    MapPins::FollowPin(0);
+                    Checklist::SetTrackedKey(0);
+                }
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar(2);
+    }
+
+    static void DrawGoalsHud(const RadarOptions& opt)
+    {
+        EnsureWishlistLoaded();
+        if (!s_goalsHudVisible || s_wishlistGoals.empty()) return;
+        const State& st = State::Get();
+        // Do not cover the full menu when Goals view itself is open
+        if (st.menuOpen && !st.menuWatch && s_ccNav == CcNavMode::Wishlist) return;
+
+        // Cached goal material aggregation & throttled (250ms) live counts so Present() has zero per-frame allocations/locks.
+        struct HudRow { GoalAggMat mat; long long have; float nearDist; bool ready; };
+        static std::vector<GoalAggMat> s_hudMats;
+        static uint64_t                s_hudMatVer = 0;
+        static std::vector<HudRow>     s_hudRows;
+        static int                     s_hudReadyCnt = 0;
+        static uint64_t                s_hudSnapGoalVer = 0;
+        static uint64_t                s_hudSnapChkVer  = UINT64_MAX;
+        static ULONGLONG               s_hudLastSampleAt = 0;
+
+        if (s_hudMatVer != s_wishlistVersion)
+        {
+            s_hudMats = ComputeGoalMaterials();
+            s_hudMatVer = s_wishlistVersion;
+        }
+        if (s_hudMats.empty()) return;
+
+        const uint64_t chkVer = Checklist::Version();
+        const ULONGLONG nowHud = GetTickCount64();
+        if (s_hudSnapGoalVer != s_wishlistVersion || s_hudSnapChkVer != chkVer || (nowHud - s_hudLastSampleAt) >= 250)
+        {
+            s_hudSnapGoalVer  = s_wishlistVersion;
+            s_hudSnapChkVer   = chkVer;
+            s_hudLastSampleAt = nowHud;
+
+            const loot::Status s = loot::GetStatus();
+            static loot::Nearby s_hudNear[loot::kNearbyRows];
+            const int nearN = (s.started && s.actorManager) ? loot::CopyNearby(s_hudNear, loot::kNearbyRows) : 0;
+            auto findNearMatDist = [&](const GoalAggMat& am) -> float {
+                for (int i = 0; i < nearN; ++i)
+                {
+                    if (am.key && s_hudNear[i].itemKey == am.key) return s_hudNear[i].dist;
+                    if (!am.tagSpec.empty() && s_hudNear[i].itemKey)
+                    {
+                        if (const Item* ni = ItemDb::Find(s_hudNear[i].itemKey))
+                        {
+                            size_t p = 0;
+                            while (p < am.tagSpec.size())
+                            {
+                                while (p < am.tagSpec.size() && am.tagSpec[p] == ' ') ++p;
+                                size_t e = am.tagSpec.find(' ', p);
+                                if (e == std::string::npos) e = am.tagSpec.size();
+                                if (e > p && ni->HasTag(am.tagSpec.substr(p, e - p))) return s_hudNear[i].dist;
+                                p = e;
+                            }
+                        }
+                    }
+                }
+                return -1.0f;
+            };
+
+            s_hudRows.clear();
+            s_hudRows.reserve(s_hudMats.size());
+            s_hudReadyCnt = 0;
+            for (const GoalAggMat& am : s_hudMats)
+            {
+                const long long have = OwnedIngredientCount(am.key, am.tagSpec);
+                const bool rdy = (am.key || !am.tagSpec.empty()) && (have >= am.need);
+                if (rdy) ++s_hudReadyCnt;
+                s_hudRows.push_back({ am, have, (!rdy) ? findNearMatDist(am) : -1.0f, rdy });
+            }
+            std::stable_sort(s_hudRows.begin(), s_hudRows.end(), [](const HudRow& a, const HudRow& b) {
+                if (a.ready != b.ready) return !a.ready;
+                const bool an = (a.nearDist >= 0.0f), bn = (b.nearDist >= 0.0f);
+                if (an != bn) return an;
+                return false;
+            });
+        }
+
+        const std::vector<HudRow>& rows = s_hudRows;
+        if (rows.empty()) return;
+
+        const size_t shown = std::min<size_t>(6, rows.size());
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        const float w = 310.0f * g_scale;
+        const float rowH = 26.0f * g_scale;
+        const float h = 38.0f * g_scale + static_cast<float>(shown) * rowH + (rows.size() > shown ? 18.0f * g_scale : 6.0f * g_scale);
+        const float topY = (opt.toastCorner == 1) ? 104.0f * g_scale : 22.0f * g_scale;
+        const bool interactive = st.Captures();
+
+        ImGui::SetNextWindowPos(ImVec2(disp.x - w - 22.0f * g_scale, topY), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f * g_scale);
+        ImGui::PushStyleColor(ImGuiCol_Border, kBronze);
+        ImGui::SetNextWindowBgAlpha(0.82f);
+        if (ImGui::Begin("##ml_goals_hud", nullptr, flags))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 wp = ImGui::GetWindowPos();
+            dl->AddRectFilled(wp, ImVec2(wp.x + w, wp.y + 30.0f * g_scale), IM_COL32(92, 14, 18, 195), 10.0f * g_scale, ImDrawFlags_RoundCornersTop);
+            char hdr[64];
+            snprintf(hdr, sizeof hdr, "%s (%d)  \xC2\xB7  %d/%d", TR("Goals"),
+                     static_cast<int>(s_wishlistGoals.size()), s_hudReadyCnt, static_cast<int>(s_hudMats.size()));
+            ImGui::TextColored(kGold, "%s", hdr);
+            if (interactive)
+            {
+                ImGui::SameLine(w - 28.0f * g_scale);
+                if (ImGui::SmallButton("X##ghud_close")) { s_goalsHudVisible = false; SaveWishlist(); }
+            }
+            ImGui::Dummy(ImVec2(0, 3 * g_scale));
+            for (size_t ri = 0; ri < shown; ++ri)
+            {
+                const HudRow& hr = rows[ri];
+                const bool isNear = (hr.nearDist >= 0.0f);
+                const ImVec2 r0 = ImGui::GetCursorScreenPos();
+                const ImVec2 r1(r0.x + w - 16.0f * g_scale, r0.y + rowH - 3 * g_scale);
+                ImGui::Dummy(ImVec2(r1.x - r0.x, rowH - 2 * g_scale));
+                const float frac = hr.mat.need > 0 ? std::clamp(static_cast<float>(hr.have) / static_cast<float>(hr.mat.need), 0.0f, 1.0f) : 0.0f;
+                dl->AddRectFilled(r0, r1, IM_COL32(20, 19, 24, 215), 4.0f);
+                if (frac > 0.0f)
+                {
+                    dl->AddRectFilled(r0, ImVec2(r0.x + (r1.x - r0.x) * frac, r1.y),
+                                      hr.ready ? IM_COL32(34, 92, 54, 145) : IM_COL32(128, 28, 30, 120), 4.0f);
+                }
+                dl->AddRect(r0, r1, hr.ready ? IM_COL32(82, 206, 128, 190) : (isNear ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(198, 56, 56, 175)), 4.0f);
+                char cnt[48];
+                if (isNear) snprintf(cnt, sizeof cnt, "%lld/%d \xC2\xB7 %.0fm!", hr.have, hr.mat.need, hr.nearDist);
+                else        snprintf(cnt, sizeof cnt, "%lld/%d", hr.have, hr.mat.need);
+                const ImVec2 cs = ImGui::CalcTextSize(cnt);
+                dl->PushClipRect(ImVec2(r0.x + 6 * g_scale, r0.y), ImVec2(std::max(r0.x + 40 * g_scale, r1.x - cs.x - 10 * g_scale), r1.y), true);
+                dl->AddText(ImVec2(r0.x + 6 * g_scale, r0.y + 3 * g_scale), ImGui::ColorConvertFloat4ToU32(hr.ready ? kGood : kText), hr.mat.name.c_str());
+                dl->PopClipRect();
+                dl->AddText(ImVec2(r1.x - cs.x - 6 * g_scale, r0.y + 3 * g_scale),
+                            ImGui::ColorConvertFloat4ToU32(isNear ? kGold : (hr.ready ? kGood : ImVec4(0.95f, 0.56f, 0.56f, 1.0f))), cnt);
+            }
+            if (rows.size() > shown)
+                ImGui::TextDisabled("+%d %s", static_cast<int>(rows.size() - shown), TR("more"));
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar();
+    }
+
+    // Compact borderless dark pill when menu is closed: Auto-Loot ON/PAUSED + active pin/tracked item.
+    // Zero per-frame heap allocations; renders strictly on Render Thread.
+    static void DrawCompactTrackerHud(const RadarOptions& opt, bool autoLootEnabled)
+    {
+        if (!opt.trackerHud) return;
+        const State& st = State::Get();
+        if (st.menuOpen && !st.menuWatch) return;
+
+        const loot::Status ls = loot::GetStatus();
+        const bool activeOk = ls.started && ls.resolved && autoLootEnabled && !ls.settling;
+        const char* statusTxt = !autoLootEnabled
+            ? TR("Auto-Loot: OFF")
+            : (ls.settling ? TR("Auto-Loot: PAUSED") : TR("Auto-Loot: ON"));
+
+        char targetSuffix[160] = "";
+        if (s_routeActive && s_routeIdx < s_routeStops.size() && ls.hasPos)
+        {
+            const RouteStop& rs = s_routeStops[s_routeIdx];
+            const float dx = rs.x - ls.playerX;
+            const float dz = rs.z - ls.playerZ;
+            const float dist = std::sqrt(dx * dx + dz * dz);
+            char dTxt[32];
+            FormatDist(dist, dTxt, sizeof dTxt);
+            snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s %zu/%zu: %s (%s %s)",
+                     TR("Route"), s_routeIdx + 1, s_routeStops.size(), rs.name.c_str(), dTxt, CardinalDir(dx, dz));
+        }
+        else if (opt.followedPin && ls.hasPos)
+        {
+            MapPin fp{};
+            if (MapPins::FindPin(opt.followedPin, &fp))
+            {
+                const float dx = fp.x - ls.playerX;
+                const float dz = fp.z - ls.playerZ;
+                const float dist = std::sqrt(dx * dx + dz * dz);
+                char dTxt[32];
+                FormatDist(dist, dTxt, sizeof dTxt);
+                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s (%s %s)", fp.name, dTxt, CardinalDir(dx, dz));
+            }
+        }
+        else if (const uint32_t tk = Checklist::TrackedKey())
+        {
+            if (const Item* ti = ItemDb::Find(tk))
+            {
+                const char* dn = ItemDisplayName(ti);
+                Checklist::ItemCoord tc{};
+                if (ls.hasPos && Checklist::CoordsOf(tk, &tc))
+                {
+                    const float dx = tc.x - ls.playerX;
+                    const float dz = tc.z - ls.playerZ;
+                    const float dist = std::sqrt(dx * dx + dz * dz);
+                    char dTxt[32];
+                    FormatDist(dist, dTxt, sizeof dTxt);
+                    snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s (%s %s)", dn, dTxt, CardinalDir(dx, dz));
+                }
+                else
+                {
+                    snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s", dn);
+                }
+            }
+        }
+
+        char bagSuffix[48] = "";
+        bool bagWarnAmber = false;
+        bool bagWarnCrit  = false;
+        if (ls.bagSlots > 0)
+        {
+            const int pct = (ls.bagUsed * 100) / ls.bagSlots;
+            if (ls.bagFull || pct >= 98)
+            {
+                bagWarnCrit = true;
+                snprintf(bagSuffix, sizeof bagSuffix, "  \xC2\xB7  %s (%d/%d)", TR("Bag FULL"), ls.bagUsed, ls.bagSlots);
+            }
+            else if (pct >= 85)
+            {
+                bagWarnAmber = true;
+                snprintf(bagSuffix, sizeof bagSuffix, "  \xC2\xB7  %s %d%% (%d/%d)", TR("Bag"), pct, ls.bagUsed, ls.bagSlots);
+            }
+        }
+
+        char fullBuf[272];
+        snprintf(fullBuf, sizeof fullBuf, "%s%s%s", statusTxt, targetSuffix, bagSuffix);
+
+        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+        const ImVec2 tsz = ImGui::CalcTextSize(fullBuf);
+        const float h = 32.0f * g_scale;
+        const float w = std::clamp(tsz.x + 38.0f * g_scale, 140.0f * g_scale, 680.0f * g_scale);
+        const ImVec2 p0(18.0f * g_scale, 18.0f * g_scale);
+        const ImVec2 p1(p0.x + w, p0.y + h);
+
+        ImGui::SetNextWindowPos(p0, ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        const ImVec4 borderCol = bagWarnCrit
+            ? ImVec4(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, 0.85f)
+            : (bagWarnAmber ? ImVec4(ml::ui::Tokens::kAmberWarn.x, ml::ui::Tokens::kAmberWarn.y, ml::ui::Tokens::kAmberWarn.z, 0.78f)
+                            : ImVec4(ml::ui::Tokens::kHairline.x, ml::ui::Tokens::kHairline.y, ml::ui::Tokens::kHairline.z, 0.24f));
+        ImGui::PushStyleColor(ImGuiCol_Border, borderCol);
+        ImGui::SetNextWindowBgAlpha(0.78f);
+        if (ImGui::Begin("##ml_compact_hud", nullptr,
+                         ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
+                         ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImU32 boltCol = bagWarnCrit
+                ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi)
+                : (bagWarnAmber ? ImGui::ColorConvertFloat4ToU32(kWarn)
+                                : (activeOk ? ImGui::ColorConvertFloat4ToU32(kGood)
+                                            : (ls.settling ? ImGui::ColorConvertFloat4ToU32(kWarn) : ImGui::ColorConvertFloat4ToU32(kMuted))));
+            ml::ui::Widgets::DrawVectorBolt(dl, ImVec2(p0.x + 14.0f * g_scale, p0.y + h * 0.5f), 6.5f * g_scale, boltCol);
+            dl->PushClipRect(ImVec2(p0.x + 25.0f * g_scale, p0.y), ImVec2(p1.x - 8.0f * g_scale, p1.y), true);
+            dl->AddText(ImVec2(p0.x + 26.0f * g_scale, p0.y + (h - tsz.y) * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32(bagWarnCrit ? kCrimsonHi : (bagWarnAmber ? kWarn : kText)), fullBuf);
+            dl->PopClipRect();
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar(2);
+        if (g_fontSmall) ImGui::PopFont();
+    }
+
+    static void DrawRadarHud(bool autoLootEnabled)
+    {
+        UpdateActiveRoute();
+        const RadarOptions opt = MapPins::GetOptions();
+        if (opt.autoLootGoals) SyncGoalNeedsIfDirty();
+        s_lastToastBR = DrawDiscoveryToast(opt);
+        DrawGoalsHud(opt);
+        DrawCompactTrackerHud(opt, autoLootEnabled);
+    }
+
     static void TabNearby()
     {
         const loot::Status s = loot::GetStatus();
@@ -1458,10 +10317,10 @@ namespace ml::gui
         static loot::Nearby rows[loot::kNearbyRows];
         const int n = loot::CopyNearby(rows, loot::kNearbyRows);
         if (s.listed > n) ImGui::TextColored(kWarn, TR("Showing the nearest %d of %d. The rest are further away."), n, s.listed);
-        if (ImGui::BeginTable("nearby", 4, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH))
+        if (ImGui::BeginTable("nearby", 4, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 300.0f * g_scale)))
         {
             ImGui::TableSetupScrollFreeze(0, 1);
-            ImGui::TableSetupColumn("m", ImGuiTableColumnFlags_WidthFixed, 50 * g_scale);
+            ImGui::TableSetupColumn(TR("Distance (m)"), ImGuiTableColumnFlags_WidthFixed, 82 * g_scale);
             ImGui::TableSetupColumn(TR("Object"), ImGuiTableColumnFlags_WidthStretch);
             ImGui::TableSetupColumn(TR("Class"), ImGuiTableColumnFlags_WidthFixed, 130 * g_scale);
             ImGui::TableSetupColumn(TR("Decision"), ImGuiTableColumnFlags_WidthFixed, 300 * g_scale);
@@ -1470,10 +10329,27 @@ namespace ml::gui
             {
                 ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(0); ImGui::Text("%.1f", rows[i].dist);
-                ImGui::TableSetColumnIndex(1); ImGui::TextUnformatted(TR(rows[i].name));
+                char friendlyName[128] = {};
+                const char* rawName = rows[i].name;
+                const bool rawPath = rawName[0] == '/' || std::strchr(rawName, '\\') != nullptr;
+                if (rawPath)
+                {
+                    const char* base = rawName + std::strlen(rawName);
+                    while (base > rawName && base[-1] != '/' && base[-1] != '\\') --base;
+                    snprintf(friendlyName, sizeof friendlyName, "%s", base);
+                    for (char* ch = friendlyName; *ch; ++ch) if (*ch == '_' || *ch == '-') *ch = ' ';
+                    if (_strnicmp(friendlyName, "gimmick ", 8) == 0)
+                        memmove(friendlyName, friendlyName + 8, std::strlen(friendlyName + 8) + 1);
+                }
+                else if (_stricmp(rawName, "entity") == 0)
+                    snprintf(friendlyName, sizeof friendlyName, "%s", TR("Unidentified object"));
+                else
+                    snprintf(friendlyName, sizeof friendlyName, "%s", TR(rawName));
+                ImGui::TableSetColumnIndex(1); ImGui::TextUnformatted(friendlyName);
                 if (ImGui::BeginItemTooltip())
                 {
                     ImGui::Text(TR("entity %08X"), rows[i].eid);
+                    if (rawPath) ImGui::Text(TR("Raw object path: %s"), rawName);
                     // What a rule can be written against, on the row where the
                     // verdict was seen: the class for the Classes tab, the tags
                     // for the Tags tab.
@@ -1488,7 +10364,7 @@ namespace ml::gui
                     }
                     ImGui::EndTooltip();
                 }
-                ImGui::TableSetColumnIndex(2); ImGui::TextDisabled("%s", TR(rows[i].klass));
+                ImGui::TableSetColumnIndex(2); ImGui::TextDisabled("%s", rows[i].klass[0] ? TR(rows[i].klass) : TR("Unknown"));
                 ImGui::TableSetColumnIndex(3);
                 ImGui::TextColored(rows[i].loot ? kGood : kMuted, "%s", TR(rows[i].verdict));
             }
@@ -1539,17 +10415,12 @@ namespace ml::gui
         OnOff("DirectX 12 hooks", st.hooksOk, "installed", "failed");
         {
             Config& c = Settings::Get();
-            if (ImGui::Checkbox(TR("Wrap the swapchain"), &c.wrapSwapChain)) Settings::MarkDirty();
-            ImGui::SameLine();
-            ImGui::TextDisabled(TR("takes effect next launch"));
-            if (ImGui::BeginItemTooltip())
-            {
-                ImGui::TextUnformatted(TR("On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\n"
-                                       "Off, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, "
-                                       "and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another "
-                                       "overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game."));
-                ImGui::EndTooltip();
-            }
+            if (CfgToggle(TR("Wrap the swapchain"), &c.wrapSwapChain,
+                          "Takes effect next launch.\n\nOn, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\n"
+                          "Off, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, "
+                          "and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another "
+                          "overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game."))
+                Settings::MarkDirty();
         }
         OnOff("Item database", ItemDb::Loaded(), "loaded", "missing MasterLooter.items.tsv");
         if (ItemDb::Loaded()) { ImGui::SameLine(); ImGui::TextDisabled(TR("%d items, %d classes, %d tags"), ItemDb::Count(), static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size())); }
@@ -1576,6 +10447,19 @@ namespace ml::gui
         // in at startup, long out of the log panel by the time anyone looks.
         OnOff("Stop pets looting", loot::hooks::PetLootingHooked(), "hooked, both switches work",
               "not available on this build, neither switch does anything");
+        {
+            const ml::game::WorldMapSnapshot wm = ml::game::ReadWorldMapSnapshot();
+            ImGui::TextUnformatted(TR("World map state")); s_statusLabel.Next();
+            if (wm.known)
+                ImGui::TextColored(wm.open ? kGood : kTextDim,
+                    TR("hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d"),
+                    static_cast<unsigned long long>(wm.hits), reinterpret_cast<void*>(wm.root),
+                    wm.open ? TR("open") : TR("closed"), wm.mapSpan,
+                    static_cast<unsigned>(wm.b30), static_cast<unsigned>(wm.b34), static_cast<unsigned>(wm.b35),
+                    wm.b54, wm.stateB5C);
+            else
+                ImGui::TextDisabled(TR("waiting for map update hook (hits %llu)"), static_cast<unsigned long long>(wm.hits));
+        }
         const char* tbl = s.itemTable == 1 ? "rows verified against our database" : s.itemTable == 2 ? "names readable, rows differ" : s.itemTable == -1 ? "unavailable" : "not probed yet";
         OnOff("Item table", s.itemTable > 0, tbl, tbl);
         ImGui::Text(TR("Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d"), s.scans, s.sent, s.pumpTicks, s.faults, s.learned);
@@ -1603,7 +10487,7 @@ namespace ml::gui
         Section(TR("Log"));
         static std::vector<std::string> lines;
         Log::Snapshot(lines, 80);
-        if (ImGui::BeginChild("log", ImVec2(0, 0), ImGuiChildFlags_Borders))
+        if (ImGui::BeginChild("log", ImVec2(0, 240.0f * g_scale), ImGuiChildFlags_Borders))
         {
             // Every line is "[HH:MM:SS.mmm] [level] text", so the level sits at
             // a fixed offset and the panel can colour by it. Only the two lines
@@ -2164,17 +11048,12 @@ namespace ml::gui
         Section(TR("General"));
         {
             bool enabled = s_psm.enabled != 0;
-            if (ImGui::Checkbox(TR("Private Storage Master on"), &enabled)) { s_psm.enabled = enabled; PsmApply(api); }
-            ImGui::SameLine();
-            ImGui::TextDisabled("%s", TR("takes effect next launch"));
+            if (CfgToggle(TR("Private Storage Master on"), &enabled, "Takes effect next launch.")) { s_psm.enabled = enabled; PsmApply(api); }
             bool debug = s_psm.debugLog != 0;
-            if (ImGui::Checkbox(TR("Detailed log"), &debug)) { s_psm.debugLog = debug; PsmApply(api); }
-            // 1.0.1 started rotating its logs, and the key-block exports came
-            // with it, so their presence says which text is true.
-            if (api->getKeyBlock)
-                Help("Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.");
-            else
-                Help("Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.");
+            const char* dbgHelp = api->getKeyBlock
+                ? "Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions."
+                : "Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.";
+            if (CfgToggle(TR("Detailed log"), &debug, dbgHelp)) { s_psm.debugLog = debug; PsmApply(api); }
         }
 
         Section(TR("Store loot"));
@@ -2188,41 +11067,45 @@ namespace ml::gui
             if (!avail) ImGui::TextColored(kWarn, "%s", TR("Not on this game version: Private Storage Master could not find the move it needs."));
             ImGui::BeginDisabled(!avail);
             bool on = s_psmAuto.enabled != 0;
-            if (ImGui::Checkbox(TR("Put what Master Looter picks up into storage"), &on)) { s_psmAuto.enabled = on; PsmApplyAuto(api); }
-            Help("A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. "
-                 "Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, "
-                 "keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.");
-            if (ImGui::Checkbox(TR("Show a notice when loot is stored"), &c.notifyAutoStore)) Settings::MarkDirty();
-            Help("At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.");
-            if (ImGui::Checkbox(TR("Store what your pet loots from bodies"), &c.petLootToStorage)) Settings::MarkDirty();
-            Help("A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. "
-                 "Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.");
+            if (CfgToggle(TR("Put what Master Looter picks up into storage"), &on,
+                          "A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. "
+                          "Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, "
+                          "keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag."))
+            { s_psmAuto.enabled = on; PsmApplyAuto(api); }
+            if (CfgToggle(TR("Show a notice when loot is stored"), &c.notifyAutoStore,
+                          "At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only."))
+                Settings::MarkDirty();
+            if (CfgToggle(TR("Store what your pet loots from bodies"), &c.petLootToStorage,
+                          "A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. "
+                          "Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag."))
+                Settings::MarkDirty();
             ImGui::BeginDisabled(!on);
             ImGui::TextDisabled("%s", TR("Each item goes to the first storage in this list that takes it."));
             if (s_psmPotOk && s_psmPot.installed)
             {
                 ImGui::PushID(400 + PSM_WEAPONS_POT);
                 bool pot = s_psmPot.autoStore != 0;
-                if (ImGui::Checkbox(api->storageName(PSM_WEAPONS_POT), &pot)) { s_psmPot.autoStore = pot; PsmApplyPot(api); }
+                if (CfgToggle(api->storageName(PSM_WEAPONS_POT), &pot)) { s_psmPot.autoStore = pot; PsmApplyPot(api); }
                 ImGui::PopID();
             }
             for (const int i : kPsmAutoOrder)
             {
                 ImGui::PushID(400 + i);
                 bool st = s_psmAuto.storages[i] != 0;
-                if (ImGui::Checkbox(api->storageName(i), &st)) { s_psmAuto.storages[i] = st; PsmApplyAuto(api); }
+                if (CfgToggle(api->storageName(i), &st)) { s_psmAuto.storages[i] = st; PsmApplyAuto(api); }
                 ImGui::PopID();
             }
             bool only = s_psmAuto.onlyGained != 0;
-            if (ImGui::Checkbox(TR("Only move what was picked up"), &only)) { s_psmAuto.onlyGained = only; PsmApplyAuto(api); }
-            Help("On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.");
+            if (CfgToggle(TR("Only move what was picked up"), &only,
+                          "On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes."))
+            { s_psmAuto.onlyGained = only; PsmApplyAuto(api); }
             ImGui::EndDisabled();
             PsmNeverMoveList(api);
             ImGui::EndDisabled();
         }
 
         Section(TR("Keys"));
-        ImGui::TextDisabled("%s", TR("A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it."));
+        Help("A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.");
         bool dirty = false;
         for (int i = 0; i < PSM_STORAGES; ++i)
             dirty |= PsmKeyRow(api, api->storageName(i), kPsmHelp[i], s_psm.keys[i], kPsmKeyTarget + i, i, c);
@@ -2235,16 +11118,17 @@ namespace ml::gui
         if (s_psmBlockOk)
         {
             bool on = s_psmBlock.on != 0;
-            if (ImGui::Checkbox(TR("Hold other keys back while Ctrl is down"), &on)) { s_psmBlock.on = on; PsmApplyBlock(api); }
-            Help("While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. "
-                 "Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.");
+            if (CfgToggle(TR("Hold other keys back while Ctrl is down"), &on,
+                          "While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. "
+                          "Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through."))
+            { s_psmBlock.on = on; PsmApplyBlock(api); }
             if (PsmKeyRow(api, TR("Turn that on and off"), "Turns the key block on and off while you play, and saves it.",
                           s_psmBlock.toggleKey, kPsmKeyTarget + kPsmBlockRow, kPsmBlockRow, c))
                 PsmApplyBlock(api);
         }
 
         Section(TR("Controller"));
-        ImGui::TextDisabled("%s", TR("Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held."));
+        Help("Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.");
         for (int i = 0; i < PSM_STORAGES; ++i)
             dirty |= PsmPadRow(api, api->storageName(i), s_psm.pads[i], kPsmPadTarget + i, i, c);
         if (s_psmPotOk && s_psmPot.installed &&
@@ -2256,8 +11140,9 @@ namespace ml::gui
         ImGui::TextColored(kGoldDim, "%s", TR("Size changes take effect the next time the game starts."));
         {
             bool alone = s_psm.leaveCapacityAlone != 0;
-            if (ImGui::Checkbox(TR("Leave every size alone"), &alone)) { s_psm.leaveCapacityAlone = alone; PsmApply(api); }
-            Help("For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.");
+            if (CfgToggle(TR("Leave every size alone"), &alone,
+                          "For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides."))
+            { s_psm.leaveCapacityAlone = alone; PsmApply(api); }
         }
         ImGui::BeginDisabled(s_psm.leaveCapacityAlone != 0);
         for (int i = 0; i < PSM_STORAGES; ++i)
@@ -2417,10 +11302,21 @@ namespace ml::gui
         ImGui::PushFont(g_fontHead);
         const ImVec2 size = ImGui::CalcTextSize(st.notice, nullptr, false, wrap);
         ImGui::PopFont();
-        ImGui::SetNextWindowPos(ImVec2((disp.x - size.x) * 0.5f - 18 * g_scale, disp.y * 0.12f));
-        ImGui::SetNextWindowBgAlpha(0.70f * alpha);
+        const int corner = std::clamp(MapPins::GetOptions().toastCorner, 0, 3);
+        const float padX = 18.0f * g_scale;
+        const float padY = 9.0f * g_scale;
+        const float windowW = size.x + 2.0f * padX;
+        const float windowH = size.y + 2.0f * padY;
+        const float margin = 18.0f * g_scale;
+        const float x = (corner == 1 || corner == 3) ? disp.x - windowW - margin : margin;
+        const float y = (corner >= 2) ? disp.y - windowH - 110.0f * g_scale : margin;
+        ImGui::SetNextWindowPos(ImVec2(std::max(margin, x), std::max(margin, y)));
+        ImGui::SetNextWindowBgAlpha(0.92f * alpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18 * g_scale, 9 * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.25f);
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(kPanel.x, kPanel.y, kPanel.z, 0.92f));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, 0.90f));
         if (ImGui::Begin("##mlnotice", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize |
                                                    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav))
         {
@@ -2431,7 +11327,8 @@ namespace ml::gui
             ImGui::PopFont();
         }
         ImGui::End();
-        ImGui::PopStyleVar(2);
+        ImGui::PopStyleColor(2);
+        ImGui::PopStyleVar(3);
     }
 
     // The menu's cursor is virtual, and the moment ImGui is handed it decides
@@ -2450,142 +11347,706 @@ namespace ml::gui
     // menu's pointer sits on that pixel and will not move. Sov's log of that
     // day: ImGui at 1118,684 with the virtual cursor at 1031,566 and the OS
     // cursor clipped to 1118,684..1118,684.
+    struct GameMapItemMarker
+    {
+        const Item* item = nullptr;
+        Checklist::ItemCoord coord;
+        float distance = 0.0f;
+    };
+
+    // This window is drawn over the game's own map while the normal Master
+    // Looter menu is closed. Coordinates and the game's inverse map scale are
+    // sampled from the same root that drives the in-mod Map & Pins canvas.
+    static void DrawGameMapOverlay()
+    {
+        const ml::game::WorldMapSnapshot map = ml::game::ReadWorldMapSnapshot();
+        if (!map.known || !map.open || !std::isfinite(map.mapSpan) || map.mapSpan < 0.05f || map.mapSpan > 10.0f)
+            return;
+
+        const loot::Status status = loot::GetStatus();
+        if (!status.hasPos) return;
+        const RadarOptions options = MapPins::GetOptions();
+
+        static uint64_t s_coordVersion = UINT64_MAX;
+        static DWORD s_refreshAt = 0;
+        static float s_lastPlayerX = FLT_MAX, s_lastPlayerZ = FLT_MAX, s_lastRadius = -1.0f;
+        static uint32_t s_lastCategoryMask = 0;
+        static uint32_t s_lastRarityMask = UINT32_MAX;
+        static std::vector<GameMapItemMarker> s_allCoords;
+        static std::vector<GameMapItemMarker> s_missing;
+        const uint64_t version = Checklist::Version();
+        if (version != s_coordVersion)
+        {
+            s_allCoords.clear();
+            for (const CachedItemMeta& meta : Checklist::Catalog())
+            {
+                if (!meta.item || !meta.item->key) continue;
+                Checklist::ItemCoord coord;
+                if (Checklist::CoordsOf(meta.item->key, &coord))
+                    s_allCoords.push_back({ meta.item, std::move(coord), 0.0f });
+            }
+            s_coordVersion = version;
+            s_refreshAt = 0;
+        }
+        const DWORD now = GetTickCount();
+        const bool filterChanged = options.mapItemCategoryMask != s_lastCategoryMask ||
+                                    options.mapRarityMask != s_lastRarityMask ||
+                                    options.mapItemRadius != s_lastRadius ||
+                                    std::hypot(status.playerX - s_lastPlayerX, status.playerZ - s_lastPlayerZ) > 2.0f;
+        if (!s_refreshAt || filterChanged || static_cast<DWORD>(now - s_refreshAt) >= 1200)
+        {
+            s_missing.clear();
+            s_missing.reserve(s_allCoords.size());
+            for (const GameMapItemMarker& row : s_allCoords)
+            {
+                if (Checklist::IsOwned(row.item->key)) continue;
+                const int category = static_cast<int>(Checklist::CategoryOf(*row.item));
+                if (category < 0 || category >= static_cast<int>(ChecklistCat::Count) ||
+                    (options.mapItemCategoryMask & (1u << category)) == 0) continue;
+                const int tier = std::clamp(row.item->tier, 0, 5);
+                if ((options.mapRarityMask & (1u << tier)) == 0) continue;
+                GameMapItemMarker candidate = row;
+                candidate.distance = std::hypot(candidate.coord.x - status.playerX, candidate.coord.z - status.playerZ);
+                if (std::isfinite(candidate.distance) && candidate.distance <= options.mapItemRadius)
+                    s_missing.push_back(std::move(candidate));
+            }
+            std::stable_sort(s_missing.begin(), s_missing.end(), [](const GameMapItemMarker& a, const GameMapItemMarker& b) {
+                return a.distance < b.distance;
+            });
+            s_refreshAt = now;
+            s_lastPlayerX = status.playerX; s_lastPlayerZ = status.playerZ;
+            s_lastRadius = options.mapItemRadius; s_lastCategoryMask = options.mapItemCategoryMask;
+            s_lastRarityMask = options.mapRarityMask;
+        }
+
+        const ImVec2 display = ImGui::GetIO().DisplaySize;
+        if (display.x < 640.0f || display.y < 400.0f) return;
+        // The game reports its UI zoom as 2.4 / span, but its world-to-screen
+        // projection uses 1 / span. The 2.4 factor made pins drift away from
+        // the map during a drag and move too far when zooming.
+        const float gameMapZoom = 2.4f / map.mapSpan;
+        const float pixelsPerMeter = 1.0f / map.mapSpan;
+        if (!std::isfinite(gameMapZoom) || !std::isfinite(pixelsPerMeter) || pixelsPerMeter <= 0.0f) return;
+        // Keep the native map readable at wide zooms; below 1.38x the catalog
+        // pins add more clutter than value. The nearby list remains available.
+        const bool drawMapIcons = gameMapZoom >= 1.38f;
+        const ImVec2 mapCenter(display.x * 0.5f, display.y * 0.5f);
+        ImDrawList* markers = ImGui::GetBackgroundDrawList();
+        float cursorX = 0.0f, cursorY = 0.0f;
+        const bool hasCursor = ml::input::CursorOverlayPosition(&cursorX, &cursorY);
+        static bool s_mapMouseWasDown = false;
+        const bool mapMouseDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        const bool mapMouseClick = mapMouseDown && !s_mapMouseWasDown;
+        s_mapMouseWasDown = mapMouseDown;
+        const bool mapTypesPanelClick = mapMouseClick && hasCursor &&
+            cursorX >= g_mapTypePanelRect.x && cursorX <= g_mapTypePanelRect.z &&
+            cursorY >= g_mapTypePanelRect.y && cursorY <= g_mapTypePanelRect.w;
+
+        // Keep the collectible filters beside the native map so they can be
+        // changed without closing it or opening the mod menu.
+        {
+            ImGui::SetNextWindowPos(ImVec2(display.x - 286.0f * g_scale, 142.0f * g_scale), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+            ImGui::SetNextWindowSize(ImVec2(270.0f * g_scale, 0.0f));
+            ImGui::SetNextWindowBgAlpha(0.88f);
+            ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+                ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
+            if (ImGui::Begin("##map_item_types", nullptr, flags))
+            {
+                RadarOptions mapOptions = MapPins::GetOptions();
+                ImGui::TextColored(kGold, "%s", TR("Map item types"));
+                for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
+                {
+                    const uint32_t bit = 1u << ci;
+                    const char* name = TR(Checklist::CategoryName(static_cast<ChecklistCat>(ci)));
+                    bool enabled = (mapOptions.mapItemCategoryMask & bit) != 0;
+                    if (ImGui::Checkbox(name, &enabled))
+                    {
+                        if (enabled) mapOptions.mapItemCategoryMask |= bit;
+                        else mapOptions.mapItemCategoryMask &= ~bit;
+                        MapPins::SetOptions(mapOptions);
+                    }
+                }
+                const ImVec2 panelPos = ImGui::GetWindowPos();
+                const ImVec2 panelSize = ImGui::GetWindowSize();
+                g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
+            }
+            ImGui::End();
+        }
+        const Item* hoveredItem = nullptr;
+        PinKind hoveredKind = PinKind::Custom;
+        std::string hoveredName;
+        float hoveredDistance = 0.0f;
+        float hoverScore = FLT_MAX;
+        float hoveredWorldX = 0.0f, hoveredWorldY = 0.0f, hoveredWorldZ = 0.0f;
+        uint32_t hoveredPinId = 0;
+        bool mapClickHandled = mapTypesPanelClick;
+
+        auto project = [&](float x, float z) {
+            return ImVec2(mapCenter.x + (x - map.mapOriginX) * pixelsPerMeter,
+                          mapCenter.y - (z - map.mapOriginZ) * pixelsPerMeter);
+        };
+        auto drawMarker = [&](const Item* item, float x, float y, float z, PinKind kind, uint32_t pinId, bool followed,
+                              const char* label, float distance) {
+            const ImVec2 p = project(x, z);
+            if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) return;
+            const float size = followed ? options.mapIconSize * 1.25f : options.mapIconSize;
+            const ImVec2 a(p.x - size * 0.5f, p.y - size * 0.5f), b(p.x + size * 0.5f, p.y + size * 0.5f);
+            const ImU32 accent = item ? TierColor(item->tier) : PinColor(kind, followed);
+            const int alpha = static_cast<int>(std::clamp(options.mapIconAlpha, 0.35f, 1.0f) * 220.0f);
+            markers->AddCircleFilled(p, size * 0.67f, IM_COL32(8, 9, 11, alpha), 24);
+            markers->AddCircle(p, size * 0.67f, followed ? ImGui::ColorConvertFloat4ToU32(kGold) : accent, 24, followed ? 2.2f : 1.4f);
+            if (item)
+            {
+                DrawItemVisual(markers, a, b, Checklist::CategoryOf(*item), accent, item,
+                               true, false, 4.0f, 0.98f, options.noSpoilers);
+            }
+            else
+            {
+                markers->AddCircleFilled(p, 4.0f, accent, 16);
+            }
+            if (hasCursor)
+            {
+                const float dx = cursorX - p.x, dy = cursorY - p.y;
+                const float score = dx * dx + dy * dy;
+                const float hitRadius = std::max(15.0f, size * 0.75f) * g_scale;
+                if (score <= hitRadius * hitRadius && score < hoverScore)
+                {
+                    hoverScore = score;
+                    hoveredItem = item;
+                    hoveredKind = kind;
+                    hoveredName = item && options.noSpoilers && !Checklist::IsOwned(item->key)
+                        ? "???" : (label ? label : "");
+                    hoveredDistance = distance;
+                    hoveredWorldX = x; hoveredWorldY = y; hoveredWorldZ = z;
+                    hoveredPinId = pinId;
+                    if (mapMouseClick && !mapClickHandled)
+                    {
+                        uint32_t targetId = pinId;
+                        if (!targetId)
+                            targetId = MapPins::AddPin(x, y, z, kind, item ? item->key : 0,
+                                                       label ? label : TR("Map target"), "", 4.0f);
+                        if (targetId) MapPins::FollowPin(targetId);
+                        events::SetWorldMapPin(x, y, z, 0);
+                        mapClickHandled = true;
+                    }
+                }
+            }
+        };
+
+        static std::vector<MapPin> s_ovMapPins;
+        static std::unordered_set<uint32_t> s_ovPinnedItems;
+        static ULONGLONG s_ovPinsAt = 0;
+        if (drawMapIcons)
+        {
+            const ULONGLONG nowPinsMs = GetTickCount64();
+            if (s_ovPinsAt == 0 || (nowPinsMs - s_ovPinsAt) >= 250)
+            {
+                s_ovPinsAt = nowPinsMs;
+                s_ovMapPins = MapPins::Snapshot();
+                s_ovPinnedItems.clear();
+                s_ovPinnedItems.reserve(s_ovMapPins.size());
+                for (const MapPin& pin : s_ovMapPins)
+                    if (pin.itemKey) s_ovPinnedItems.insert(pin.itemKey);
+            }
+        }
+        const std::vector<MapPin>& pins = s_ovMapPins;
+        const std::unordered_set<uint32_t>& pinnedItems = s_ovPinnedItems;
+        if (drawMapIcons)
+        {
+            size_t visibleMarkers = 0;
+            for (const MapPin& pin : pins)
+            {
+                if (pin.itemKey && Checklist::IsOwned(pin.itemKey)) continue;
+                const Item* item = pin.itemKey ? ItemDb::Find(pin.itemKey) : nullptr;
+                if (item)
+                {
+                    const int category = static_cast<int>(Checklist::CategoryOf(*item));
+                    if (category < 0 || category >= static_cast<int>(ChecklistCat::Count) ||
+                        (options.mapItemCategoryMask & (1u << category)) == 0) continue;
+                    const int tier = std::clamp(item->tier, 0, 5);
+                    if ((options.mapRarityMask & (1u << tier)) == 0) continue;
+                }
+                const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
+                drawMarker(item, pin.x, pin.y, pin.z, pin.kind, pin.id, options.followedPin == pin.id,
+                           item ? ItemDisplayName(item) : pin.name, distance);
+                if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
+            }
+            if (visibleMarkers < static_cast<size_t>(options.mapIconLimit))
+            {
+                for (const GameMapItemMarker& row : s_missing)
+                {
+                    if (pinnedItems.find(row.item->key) != pinnedItems.end()) continue;
+                    const ImVec2 p = project(row.coord.x, row.coord.z);
+                    if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) continue;
+                    drawMarker(row.item, row.coord.x, row.coord.y, row.coord.z, PinKind::Collectible, 0, false,
+                               ItemDisplayName(row.item), row.distance);
+                    if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
+                }
+            }
+        }
+
+        static bool s_tooltipActive = false;
+        static uint32_t s_tooltipKey = 0;
+        static PinKind s_tooltipKind = PinKind::Custom;
+        static std::string s_tooltipName;
+        static float s_tooltipDistance = 0.0f;
+        static ImVec2 s_tooltipPos(0.0f, 0.0f);
+        const float tooltipW = std::min(340.0f * g_scale, display.x - 24.0f);
+        const float tooltipH = (hoveredItem || (s_tooltipActive && s_tooltipKey)) ? 142.0f * g_scale : 96.0f * g_scale;
+        if (hasCursor && (hoveredItem || !hoveredName.empty()))
+        {
+            s_tooltipActive = true;
+            s_tooltipKey = hoveredItem ? hoveredItem->key : 0;
+            s_tooltipKind = hoveredKind;
+            s_tooltipName = hoveredName;
+            s_tooltipDistance = hoveredDistance;
+            s_tooltipPos = ImVec2(cursorX + 18.0f * g_scale, cursorY + 18.0f * g_scale);
+            if (s_tooltipPos.x + tooltipW > display.x - 8.0f * g_scale) s_tooltipPos.x = cursorX - tooltipW - 18.0f * g_scale;
+            if (s_tooltipPos.y + tooltipH > display.y - 8.0f * g_scale) s_tooltipPos.y = cursorY - tooltipH - 18.0f * g_scale;
+            s_tooltipPos.x = std::clamp(s_tooltipPos.x, 8.0f * g_scale, display.x - tooltipW - 8.0f * g_scale);
+            s_tooltipPos.y = std::clamp(s_tooltipPos.y, 8.0f * g_scale, display.y - tooltipH - 8.0f * g_scale);
+        }
+        // The tooltip is offset from the marker, so the cursor must leave the
+        // marker before it can reach the card. Keep it alive across that gap;
+        // otherwise it disappears just before the cursor enters the button.
+        else if (s_tooltipActive && hasCursor && cursorX >= s_tooltipPos.x - 48.0f * g_scale && cursorX <= s_tooltipPos.x + tooltipW + 48.0f * g_scale &&
+                 cursorY >= s_tooltipPos.y - 48.0f * g_scale && cursorY <= s_tooltipPos.y + tooltipH + 48.0f * g_scale)
+        {
+            hoveredItem = s_tooltipKey ? ItemDb::Find(s_tooltipKey) : nullptr;
+            hoveredKind = s_tooltipKind;
+            hoveredName = s_tooltipName;
+            hoveredDistance = s_tooltipDistance;
+        }
+        else
+        {
+            s_tooltipActive = false;
+        }
+
+        if (hasCursor && (hoveredItem || !hoveredName.empty()))
+        {
+            const float tipW = tooltipW;
+            const float tipH = tooltipH;
+            const ImVec2 tipPos = s_tooltipPos;
+            ImDrawList* tip = ImGui::GetForegroundDrawList();
+            const ImVec2 tipEnd(tipPos.x + tipW, tipPos.y + tipH);
+            const ImU32 tierColor = hoveredItem ? TierColor(hoveredItem->tier) : IM_COL32(190, 153, 85, 230);
+            tip->AddRectFilled(tipPos, tipEnd,
+                               hoveredItem ? TierCardBackground(hoveredItem->tier) : IM_COL32(13, 13, 16, 248),
+                               6.0f * g_scale);
+            tip->AddRect(tipPos, tipEnd, tierColor, 6.0f * g_scale, 0, 1.4f * g_scale);
+            if (hoveredItem)
+                tip->AddRectFilled(tipPos, ImVec2(tipPos.x + 4.0f * g_scale, tipEnd.y), tierColor, 3.0f * g_scale);
+            const float iconSize = 48.0f * g_scale;
+            const ImVec2 iconMin(tipPos.x + 9.0f * g_scale, tipPos.y + 12.0f * g_scale);
+            const ImVec2 iconMax(iconMin.x + iconSize, iconMin.y + iconSize);
+            if (hoveredItem)
+            {
+                const ImU32 color = TierColor(hoveredItem->tier);
+                tip->AddRectFilled(iconMin, iconMax, IM_COL32(7, 8, 10, 255), 4.0f * g_scale);
+                DrawItemVisual(tip, iconMin, iconMax, Checklist::CategoryOf(*hoveredItem), color, hoveredItem,
+                               true, false, 3.0f, 1.0f, options.noSpoilers);
+            }
+            else
+            {
+                tip->AddCircleFilled(ImVec2(iconMin.x + iconSize * 0.5f, iconMin.y + iconSize * 0.5f),
+                                     7.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20);
+            }
+            const char* title = hoveredName.empty() ? TR(MapPins::KindName(hoveredKind)) : hoveredName.c_str();
+            const float textX = iconMax.x + 10.0f * g_scale;
+            tip->PushClipRect(ImVec2(textX, tipPos.y + 6.0f * g_scale), ImVec2(tipEnd.x - 7.0f * g_scale, tipEnd.y - 5.0f * g_scale), true);
+            tip->AddText(ImVec2(textX, tipPos.y + 12.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), title);
+            const char* kindLabel = hoveredItem
+                ? TR(Checklist::CategoryName(Checklist::CategoryOf(*hoveredItem)))
+                : TR(MapPins::KindName(hoveredKind));
+            char kindAndTier[128];
+            if (hoveredItem)
+                snprintf(kindAndTier, sizeof kindAndTier, "%s  ·  %s", kindLabel, TR(TierNameKey(hoveredItem->tier)));
+            else
+                snprintf(kindAndTier, sizeof kindAndTier, "%s", kindLabel);
+            tip->AddText(ImVec2(textX, tipPos.y + 34.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), kindAndTier);
+            char distanceLabel[32];
+            snprintf(distanceLabel, sizeof distanceLabel, "%.0f m", hoveredDistance);
+            tip->AddText(ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceLabel);
+            if (hoveredItem)
+            {
+                const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
+                std::string source = rawSources.substr(0, rawSources.find('|'));
+                if (source.empty()) source = TR("Source not listed");
+                const float sourceMaxW = std::max(20.0f, tipW - (textX - tipPos.x) - 10.0f * g_scale);
+                while (!source.empty() && ImGui::CalcTextSize(source.c_str()).x > sourceMaxW)
+                    source.pop_back();
+                if (source.size() < rawSources.size() && source.size() > 3) source.replace(source.size() - 3, 3, "...");
+                char sourceLabel[256];
+                snprintf(sourceLabel, sizeof sourceLabel, "%s %s", TR("Source:"), source.c_str());
+                tip->AddText(ImVec2(textX, tipPos.y + 73.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sourceLabel);
+                tip->PopClipRect();
+
+                const ImVec2 buttonMin(textX, tipPos.y + 99.0f * g_scale);
+                const ImVec2 buttonMax(tipEnd.x - 9.0f * g_scale, tipPos.y + 130.0f * g_scale);
+                const bool alreadyGoal = IsWishlisted(hoveredItem->key);
+                const bool buttonHover = hasCursor && cursorX >= buttonMin.x && cursorX <= buttonMax.x &&
+                                         cursorY >= buttonMin.y && cursorY <= buttonMax.y;
+                tip->AddRectFilled(buttonMin, buttonMax,
+                    alreadyGoal ? IM_COL32(42, 70, 52, 235) : (buttonHover ? IM_COL32(126, 40, 42, 250) : IM_COL32(78, 31, 34, 245)),
+                    4.0f * g_scale);
+                tip->AddRect(buttonMin, buttonMax, tierColor, 4.0f * g_scale, 0, 1.0f * g_scale);
+                const char* buttonLabel = alreadyGoal ? TR("Already in goals") : TR("Add to goals");
+                const ImVec2 buttonText = ImGui::CalcTextSize(buttonLabel);
+                tip->AddText(ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
+                             ImGui::ColorConvertFloat4ToU32(kText), buttonLabel);
+                if (buttonHover && mapMouseClick && !alreadyGoal)
+                {
+                    if (AddWishlistGoal(hoveredItem->key, 1))
+                    {
+                        char notice[320];
+                        snprintf(notice, sizeof notice, TR("Added to goals: %s"), hoveredName.c_str());
+                        State::Get().Notify(notice, 2200);
+                    }
+                    mapClickHandled = true;
+                }
+            }
+            else
+            {
+                tip->AddText(ImVec2(textX, tipPos.y + 70.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), TR("Click to set game destination"));
+                tip->PopClipRect();
+            }
+        }
+    }
+
+    static void PollPersonalMilestones(const RadarOptions& options)
+    {
+        static DWORD s_nextCheck = 0;
+        static bool s_initialized = false;
+        static std::vector<bool> s_previousCategories(static_cast<size_t>(ChecklistCat::Count), false);
+        static std::unordered_set<std::string> s_previousSets;
+        const DWORD now = GetTickCount();
+        if (static_cast<LONG>(now - s_nextCheck) < 0) return;
+        s_nextCheck = now + 2500;
+        if (!options.milestoneAlerts)
+        {
+            s_initialized = false;
+            s_previousSets.clear();
+            std::fill(s_previousCategories.begin(), s_previousCategories.end(), false);
+            return;
+        }
+        if (Checklist::Catalog().empty()) return;
+
+        const ChecklistStats stats = Checklist::ComputeStats();
+        std::vector<bool> completedCategories(static_cast<size_t>(ChecklistCat::Count), false);
+        for (int i = 0; i < static_cast<int>(ChecklistCat::Count); ++i)
+            completedCategories[static_cast<size_t>(i)] = stats.catTotal[i] > 0 && stats.catOwned[i] >= stats.catTotal[i];
+
+        std::unordered_set<std::string> completedSets;
+        std::vector<std::string> newlyCompleted;
+        for (const Checklist::ItemSetEntry& set : Checklist::ItemSets())
+        {
+            if (set.setKey.empty() || set.itemKeys.empty()) continue;
+            bool complete = true;
+            for (uint32_t key : set.itemKeys)
+            {
+                if (!Checklist::IsOwned(key)) { complete = false; break; }
+            }
+            if (!complete) continue;
+            completedSets.insert(set.setKey);
+            if (s_initialized && options.milestoneAlerts && s_previousSets.find(set.setKey) == s_previousSets.end())
+                newlyCompleted.push_back(set.namePtBr.empty() ? set.setKey : set.namePtBr);
+        }
+
+        if (s_initialized && options.milestoneAlerts)
+        {
+            for (int i = 0; i < static_cast<int>(ChecklistCat::Count); ++i)
+            {
+                if (completedCategories[static_cast<size_t>(i)] && !s_previousCategories[static_cast<size_t>(i)])
+                    newlyCompleted.emplace_back(TR(Checklist::CategoryName(static_cast<ChecklistCat>(i))));
+            }
+        }
+        s_previousCategories = std::move(completedCategories);
+        s_previousSets = std::move(completedSets);
+        if (!s_initialized) { s_initialized = true; return; }
+        if (!options.milestoneAlerts || newlyCompleted.empty()) return;
+
+        char notice[320];
+        if (newlyCompleted.size() == 1)
+            snprintf(notice, sizeof notice, TR("Personal milestone completed: %s"), newlyCompleted.front().c_str());
+        else
+            snprintf(notice, sizeof notice, TR("%d personal milestones completed; first: %s"),
+                     static_cast<int>(newlyCompleted.size()), newlyCompleted.front().c_str());
+        State::Get().Notify(notice, 4200);
+    }
+
     void FeedInput()
     {
         State& st = State::Get();
         ImGuiIO& io = ImGui::GetIO();
         const bool capt = st.Captures();
+        float mapCursorX = 0.0f, mapCursorY = 0.0f;
+        const bool mapCursorValid = !capt && ml::input::CursorOverlayPosition(&mapCursorX, &mapCursorY);
+        const ml::game::WorldMapSnapshot map = mapCursorValid ? ml::game::ReadWorldMapSnapshot() : ml::game::WorldMapSnapshot{};
+        st.mapFilterCaptureMouse = map.known && map.open && mapCursorValid &&
+            mapCursorX >= g_mapTypePanelRect.x && mapCursorX <= g_mapTypePanelRect.z &&
+            mapCursorY >= g_mapTypePanelRect.y && mapCursorY <= g_mapTypePanelRect.w;
         io.MouseDrawCursor = capt;
         static bool s_wasCapt = false;
         if (capt != s_wasCapt) { s_wasCapt = capt; if (capt) input::MenuOpened(); else input::MenuClosed(); }
         if (capt) input::FeedMouse(io);
-        else { io.AddMousePosEvent(-FLT_MAX, -FLT_MAX); io.AddFocusEvent(capt); } // nothing hovers or reacts while watching
+        else if (st.mapFilterCaptureMouse)
+        {
+            io.AddMousePosEvent(mapCursorX, mapCursorY);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0);
+            io.AddFocusEvent(true);
+        }
+        else
+        {
+            io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+            io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
+            io.AddFocusEvent(capt);
+        } // nothing hovers or reacts while watching
     }
 
     void Render()
     {
         State& st = State::Get();
-        // Every tab edits the live Config; the loot worker copies it under this lock.
-        std::lock_guard<std::recursive_mutex> lock(Settings::Mutex());
-        Config& c = Settings::Get();
+        PollPersonalMilestones(MapPins::GetOptions());
 
-        // Language follows the config wherever the config came from.
-        //
-        // It used to be applied in exactly two places, both of them buttons on
-        // the Language section, so a preset, a restored backup or a hand edit
-        // picked up by the live reload all changed the setting and left the menu
-        // in the old language. The Load-preset tooltip promises it replaces
-        // every setting, and this was the one it silently did not. Worse, the
-        // text box then showed the stale value, which is a one-click way to
-        // overwrite what was just restored.
-        //
-        // Here rather than in Settings on purpose: every Text::Load call has
-        // always run on the render thread, and the string table is read while
-        // this function draws.
+        // When menu is closed, never block the DX12 Render Thread waiting on Settings::Mutex()
+        // and never run disk SaveIfDirty I/O inside Present() (handled by Worker Thread).
         static std::string s_appliedLang;
-        static bool s_langInit = false;
-        if (!s_langInit) { s_appliedLang = c.language; s_langInit = true; }
-        // A preset, a backup or an edited ini can carry a different
-        // language. The glyphs have to follow, or Chinese, Japanese, Korean,
-        // Thai and Vietnamese text draws as question marks until a language
-        // button is pressed.
-        else if (c.language != s_appliedLang) { s_appliedLang = c.language; Text::Load(c.language.c_str()); g_fontsDirty = true; }
+        static bool        s_langInit = false;
+        static bool        s_cachedShowHud = true;
+        static bool        s_cachedAutoLoot = true;
+        static float       s_menuAlpha = 0.0f;
 
         ImGuiIO& io = ImGui::GetIO();
-        const bool capt = st.Captures();
+        const float fadeStep = (io.DeltaTime > 0.0f ? io.DeltaTime : (1.0f / 60.0f)) / 0.14f;
+        s_menuAlpha = st.menuOpen
+            ? std::min(1.0f, s_menuAlpha + fadeStep)
+            : std::max(0.0f, s_menuAlpha - fadeStep);
+
+        if (!st.menuOpen && s_menuAlpha <= 0.005f)
+        {
+            std::unique_lock<std::recursive_mutex> tryLk(Settings::Mutex(), std::try_to_lock);
+            if (tryLk.owns_lock())
+            {
+                const Config& rc = Settings::Get();
+                s_cachedShowHud = rc.showHud;
+                s_cachedAutoLoot = rc.enabled;
+                if (!s_langInit) { s_appliedLang = rc.language; s_langInit = true; }
+                else if (rc.language != s_appliedLang) { s_appliedLang = rc.language; Text::Load(rc.language.c_str()); g_fontsDirty = true; }
+            }
+            if (s_cachedShowHud || st.noticeImportant) DrawNotice();
+            DrawRadarHud(s_cachedAutoLoot);
+            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+            DrawGameMapOverlay();
+            DrawFollowedCompass(MapPins::GetOptions());
+            st.textCapture = false;
+            if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
+            return;
+        }
+
+        // Menu is open (or fading out): if closing, avoid stalling Render Thread on mutex
+        std::unique_lock<std::recursive_mutex> menuLk(Settings::Mutex(), std::defer_lock);
+        if (st.menuOpen)
+            menuLk.lock();
+        else if (!menuLk.try_lock())
+        {
+            if (s_cachedShowHud || st.noticeImportant) DrawNotice();
+            DrawRadarHud(s_cachedAutoLoot);
+            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+            DrawGameMapOverlay();
+            DrawFollowedCompass(MapPins::GetOptions());
+            return;
+        }
+
+        Config& c = Settings::Get();
+        s_cachedShowHud = c.showHud;
+        s_cachedAutoLoot = c.enabled;
+        if (!s_langInit) { s_appliedLang = c.language; s_langInit = true; }
+        else if (c.language != s_appliedLang) { s_appliedLang = c.language; Text::Load(c.language.c_str()); g_fontsDirty = true; }
+
+        const bool capt = st.menuOpen && st.Captures();
 
         if (c.showHud || st.noticeImportant) DrawNotice();
-        if (!st.menuOpen) { st.textCapture = false; if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; } return; }
+        DrawRadarHud(c.enabled);
 
-        ImGui::SetNextWindowSize(ImVec2(900 * g_scale, 640 * g_scale), ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowPos(ImVec2(80 * g_scale, 80 * g_scale), ImGuiCond_FirstUseEver);
-        bool open = true;
-        const ImGuiWindowFlags watchFlags = st.menuWatch ? (ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus) : 0;
-        if (st.menuWatch) ImGui::SetNextWindowBgAlpha(0.72f);
+        {
+            const ImVec2 disp = io.DisplaySize;
+            const float winW = std::min(std::max(960.0f * g_scale, disp.x * 0.90f), std::max(520.0f, disp.x - 32.0f));
+            const float winH = std::min(std::max(940.0f * g_scale, disp.y * 0.90f), std::max(440.0f, disp.y - 32.0f));
+            ImGui::SetNextWindowSize(ImVec2(winW, winH), g_resizeMenu ? ImGuiCond_Always : ImGuiCond_Once);
+            g_resizeMenu = false;
+            ImGui::SetNextWindowPos(ImVec2(std::max(8.0f, (disp.x - winW) * 0.5f), std::max(8.0f, (disp.y - winH) * 0.5f)), ImGuiCond_Once);
+        }
+        bool open = st.menuOpen;
+        const bool closingFade = !st.menuOpen;
+        const ImGuiWindowFlags watchFlags = (st.menuWatch || closingFade)
+            ? (ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus)
+            : 0;
+        if (st.menuWatch) ImGui::SetNextWindowBgAlpha(0.76f * s_menuAlpha);
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, s_menuAlpha);
         if (ImGui::Begin("Master Looter", &open, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | watchFlags))
         {
-            // A line of explanation that outgrows the window wraps instead
-            // of running off its edge. The English was written to fit; the
-            // translations were not.
             ImGui::PushTextWrapPos(0.0f);
-            // Title strip: serif name in gold, version and close on the right, bronze rule.
-            ImGui::PushFont(g_fontHead);
-            ImGui::TextColored(kGold, TR("MASTER LOOTER"));
-            ImGui::PopFont();
-            ImGui::SameLine();
-            ImGui::TextColored(kTextDim, "  v%s", ML_VERSION_FULL);
-            const float closeW = ImGui::CalcTextSize("Close").x + ImGui::CalcTextSize("Watch").x + ImGui::GetStyle().FramePadding.x * 4 + ImGui::GetStyle().ItemSpacing.x;
-            ImGui::SameLine();
-            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - closeW);
-            if (ImGui::SmallButton(TR("Watch"))) st.menuWatch = true;
-            // KeyName returns one shared buffer for most keys, so two calls in
-            // one argument list print the same name twice. Copy the first.
-            const std::string menuKeyName = Settings::KeyName(c.menuKey);
-            if (ImGui::BeginItemTooltip())
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ChecklistStats cs = Checklist::ComputeStats();
+            const float pct = cs.total > 0 ? static_cast<float>(cs.owned) / static_cast<float>(cs.total) : 0.0f;
+            RadarOptions opt = MapPins::GetOptions();
+            bool optDirty = false;
+
+            // --- CRIMSONQOL TOP HEADER BAR ---
             {
-                if (c.keyWatch) ImGui::Text(TR("Keep the menu on screen while you play. %s brings it back, %s closes it."), menuKeyName.c_str(), Settings::KeyName(c.keyWatch));
-                else            ImGui::Text(TR("Keep the menu on screen while you play. %s brings it back."), menuKeyName.c_str());
-                ImGui::EndTooltip();
+                const ImVec2 h0 = ImGui::GetCursorScreenPos();
+                const float availW = ImGui::GetContentRegionAvail().x;
+                const float barH = 58.0f * g_scale;
+                const float barInnerH = barH - 6.0f;
+
+                dl->AddRectFilledMultiColor(h0, ImVec2(h0.x + availW, h0.y + barInnerH),
+                                            IM_COL32(71, 35, 40, 210), IM_COL32(21, 20, 25, 235),   // #472328 -> #151419
+                                            IM_COL32(14, 15, 17, 235), IM_COL32(52, 20, 24, 210));
+                dl->AddRectFilled(h0, ImVec2(h0.x + 3.5f * g_scale, h0.y + barInnerH), IM_COL32(147, 19, 19, 255), 2.0f); // #931313 flush left accent
+
+                // Title + % + count cleanly vertically centered on aligned baselines
+                char pctBuf[24], cntBuf[48];
+                snprintf(pctBuf, sizeof pctBuf, "%.0f %%", pct * 100.0f);
+                snprintf(cntBuf, sizeof cntBuf, TR("%d of %d"), cs.owned, cs.total);
+
+                ImFont* hFont = g_fontHead ? g_fontHead : ImGui::GetFont();
+                const float hFontSz = hFont->FontSize;
+                const ImVec2 titSz = hFont->CalcTextSizeA(hFontSz, FLT_MAX, 0.0f, TR("Collection"));
+                const ImVec2 pctSz = hFont->CalcTextSizeA(hFontSz, FLT_MAX, 0.0f, pctBuf);
+                const ImVec2 cntSz = ImGui::CalcTextSize(cntBuf);
+
+                const float titleX = h0.x + 14.0f * g_scale;
+                const float pctX   = titleX + titSz.x + 12.0f * g_scale;
+                const float cntX   = pctX + pctSz.x + 12.0f * g_scale;
+                const float headY  = h0.y + (barInnerH - titSz.y) * 0.5f;
+                const float cntY   = headY + (titSz.y - cntSz.y) * 0.68f; // align optical baseline cleanly
+
+                dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), ImGui::ColorConvertFloat4ToU32(kGold), TR("Collection"));
+                dl->AddText(hFont, hFontSz, ImVec2(pctX, headY), ImGui::ColorConvertFloat4ToU32(kText), pctBuf);
+                dl->AddText(ImVec2(cntX, cntY), ImGui::ColorConvertFloat4ToU32(kTextDim), cntBuf);
+
+                // Right top controls: vertically centered state switch & compact buttons (navigation stays in sidebar)
+                const float padX = 28.0f * g_scale;
+                const float gapX = ImGui::GetStyle().ItemSpacing.x;
+                const float btnHReal = ImGui::GetTextLineHeight() + 12.0f * g_scale;
+                const float barBtnY = h0.y + (barH - 6.0f - btnHReal) * 0.5f;
+                auto btnW = [&](const char* lbl) { return ImGui::CalcTextSize(lbl).x + padX; };
+
+                char alSwitchBuf[64];
+                snprintf(alSwitchBuf, sizeof alSwitchBuf, "%s \xC2\xB7 %s", TR("Auto-Loot"), c.enabled ? TR("ACTIVE") : TR("INACTIVE"));
+                const float trackW = 24.0f * g_scale;
+                const float trackH = 12.0f * g_scale;
+                const float alPadX = 11.0f * g_scale;
+                const float alTextGap = 7.0f * g_scale;
+                const float alSwitchW = alPadX * 2.0f + trackW + alTextGap + ImGui::CalcTextSize(alSwitchBuf).x;
+                const float tipsBtnW = ImGui::CalcTextSize("?").x + 20.0f * g_scale;
+                const float xBtnW = ImGui::CalcTextSize("X").x + 22.0f * g_scale;
+                const float fixedRightW = btnW(TR("Spoilers")) + alSwitchW + btnW(TR("Watch")) + tipsBtnW + xBtnW + 4.0f * gapX;
+                const float fixedStartX = h0.x + availW - fixedRightW;
+
+                ImGui::SetCursorScreenPos(ImVec2(fixedStartX, barBtnY));
+                if (PrettyButton(TR("Spoilers"), opt.noSpoilers, nullptr, 13.0f, 6.0f, 11.0f)) { opt.noSpoilers = !opt.noSpoilers; optDirty = true; }
+                ImGui::SameLine();
+                {
+                    const ImVec2 sp0 = ImGui::GetCursorScreenPos();
+                    const ImVec2 sp1(sp0.x + alSwitchW, sp0.y + btnHReal);
+                    const bool alClicked = ImGui::InvisibleButton("##ml_autoloot_switch", ImVec2(alSwitchW, btnHReal));
+                    const bool alHov = ImGui::IsItemHovered();
+                    const ImU32 fillCol = c.enabled
+                        ? (alHov ? IM_COL32(46, 74, 52, 235) : IM_COL32(31, 52, 37, 225))
+                        : (alHov ? IM_COL32(44, 46, 54, 235) : IM_COL32(22, 25, 31, 235));
+                    const ImU32 rimCol = c.enabled
+                        ? ImGui::ColorConvertFloat4ToU32(kGold)
+                        : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi);
+                    dl->AddRectFilled(sp0, sp1, fillCol, 5.0f * g_scale);
+                    dl->AddRect(sp0, sp1, rimCol, 5.0f * g_scale, 0, 1.0f);
+
+                    const float tx0 = sp0.x + alPadX;
+                    const float ty0 = sp0.y + (btnHReal - trackH) * 0.5f;
+                    const ImU32 trackCol = c.enabled ? IM_COL32(74, 152, 92, 255) : IM_COL32(58, 62, 72, 230);
+                    dl->AddRectFilled(ImVec2(tx0, ty0), ImVec2(tx0 + trackW, ty0 + trackH), trackCol, trackH * 0.5f);
+                    const float knobR = (trackH - 4.0f * g_scale) * 0.5f;
+                    const float knobX = c.enabled ? (tx0 + trackW - 2.0f * g_scale - knobR) : (tx0 + 2.0f * g_scale + knobR);
+                    dl->AddCircleFilled(ImVec2(knobX, ty0 + trackH * 0.5f), knobR,
+                                        c.enabled ? IM_COL32(247, 238, 212, 255) : IM_COL32(175, 178, 185, 235));
+
+                    const ImVec2 lblSz = ImGui::CalcTextSize(alSwitchBuf);
+                    dl->AddText(ImVec2(tx0 + trackW + alTextGap, sp0.y + (btnHReal - lblSz.y) * 0.5f),
+                                c.enabled ? IM_COL32(247, 228, 184, 255) : ImGui::ColorConvertFloat4ToU32(kTextDim),
+                                alSwitchBuf);
+
+                    if (alHov) ImGui::SetTooltip("%s", TR("Auto-loot on / off"));
+                    if (alClicked)
+                    {
+                        c.enabled = !c.enabled;
+                        Settings::MarkDirty();
+                        LOG("[loot] auto-loot switched %s in the title bar", c.enabled ? "on" : "off");
+                        State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
+                    }
+                }
+                ImGui::SameLine();
+                if (PrettyButton(TR("Watch"), st.menuWatch, nullptr, 13.0f, 6.0f, 11.0f)) st.menuWatch = true;
+                ImGui::SameLine();
+                if (PrettyButton("?##ml_tips", false, nullptr, 10.0f, 6.0f, 11.0f))
+                    ImGui::OpenPopup("##ml_shortcut_tips_popup");
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Shortcut Tips"));
+                ImGui::SameLine();
+                const ImVec4 closeFill(0.086f, 0.098f, 0.122f, 0.92f);
+                if (PrettyButton("X", false, &closeFill, 11.0f, 6.0f, 5.0f, nullptr, &kCrimsonHi)) open = false;
+
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f * g_scale, 12.0f * g_scale));
+                if (ImGui::BeginPopup("##ml_shortcut_tips_popup"))
+                {
+                    if (g_fontSub) ImGui::PushFont(g_fontSub);
+                    ImGui::TextColored(kGold, "%s", TR("Keyboard & Mouse Shortcuts"));
+                    if (g_fontSub) ImGui::PopFont();
+                    ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+                    const std::string menuKeyStr = Settings::KeyName(c.menuKey);
+                    ml::ui::Widgets::Keycap(menuKeyStr.c_str(), TR("Close"), g_scale);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    ml::ui::Widgets::Keycap("CTRL+F", TR("Search"), g_scale);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    ml::ui::Widgets::Keycap("ESC", TR("Clear Filters"), g_scale);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    ml::ui::Widgets::Keycap(TR("RMB"), TR("Quick Actions"), g_scale);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    ml::ui::Widgets::Keycap("SHIFT+LMB", TR("Compare equipment"), g_scale);
+                    ImGui::EndPopup();
+                }
+                ImGui::PopStyleVar();
+
+                if (optDirty) MapPins::SetOptions(opt);
+
+                // Reset cursor cleanly below header bar + official crimson-to-gold progress bar
+                ImGui::SetCursorScreenPos(ImVec2(h0.x, h0.y + barH));
+                dl->AddLine(ImVec2(h0.x, h0.y + barH - 5), ImVec2(h0.x + availW, h0.y + barH - 5), ImGui::GetColorU32(kBronzeDim), 1.5f);
+                if (pct > 0.0f)
+                    dl->AddRectFilledMultiColor(ImVec2(h0.x, h0.y + barH - 6), ImVec2(h0.x + availW * pct, h0.y + barH - 3),
+                                                IM_COL32(147, 19, 19, 255), ImGui::ColorConvertFloat4ToU32(kGold),
+                                                ImGui::ColorConvertFloat4ToU32(kGold), IM_COL32(147, 19, 19, 255));
+                ImGui::Dummy(ImVec2(0, 2 * g_scale));
             }
-            ImGui::SameLine();
-            if (ImGui::SmallButton(TR("Close"))) open = false;
+
             if (st.menuWatch)
             {
+                const std::string menuKeyName = Settings::KeyName(c.menuKey);
                 if (c.keyWatch) ImGui::TextColored(kGold, TR("Watch mode: the game has your controls. %s to interact, %s to close."), menuKeyName.c_str(), Settings::KeyName(c.keyWatch));
                 else            ImGui::TextColored(kGold, TR("Watch mode: the game has your controls. %s to interact."), menuKeyName.c_str());
             }
+
+            if (ImGui::BeginChild("##cc_main_area", ImVec2(0, 0), ImGuiChildFlags_None))
             {
-                const ImVec2 a = ImGui::GetCursorScreenPos();
-                const float w = ImGui::GetContentRegionAvail().x;
-                ImDrawList* dl = ImGui::GetWindowDrawList();
-                dl->AddLine(ImVec2(a.x, a.y + 2), ImVec2(a.x + w, a.y + 2), ImGui::GetColorU32(kBronze), 1.0f);
-                dl->AddLine(ImVec2(a.x, a.y + 5), ImVec2(a.x + w * 0.35f, a.y + 5), ImGui::GetColorU32(kGoldDim), 1.0f);
-                ImGui::Dummy(ImVec2(0, 8 * g_scale));
+                DrawCollectionBody(c);
             }
-            struct TabDef { const char* name; void (*fn)(Config&); };
-            static const TabDef tabs[] = {
-                { "General", TabGeneral }, { "Looting", TabLooting }, { "Classes", TabClasses }, { "Tags", TabTags },
-                { "Items", TabItems }, { "Nearby", [](Config&) { TabNearby(); } }, { "Status", [](Config&) { TabStatus(); } },
-            };
-            if (ImGui::BeginTabBar("tabs", ImGuiTabBarFlags_DrawSelectedOverline))
-            {
-                for (const TabDef& t : tabs)
-                {
-                    // The label changes with the language; the id after
-                    // ### does not, so the open tab survives a switch.
-                    char label[96];
-                    snprintf(label, sizeof label, "%s###%s", TR(t.name), t.name);
-                    ImGui::PushFont(g_fontHead);
-                    const bool sel = ImGui::BeginTabItem(label);
-                    ImGui::PopFont();
-                    if (sel) { ImGui::Dummy(ImVec2(0, 4 * g_scale)); t.fn(c); ImGui::EndTabItem(); }
-                }
-                // Right of Status, and only when Private Storage Master is installed.
-                if (psm::Installed())
-                {
-                    char label[96];
-                    snprintf(label, sizeof label, "%s###Storage", TR("Storage"));
-                    ImGui::PushFont(g_fontHead);
-                    const bool sel = ImGui::BeginTabItem(label);
-                    ImGui::PopFont();
-                    if (sel) { ImGui::Dummy(ImVec2(0, 4 * g_scale)); TabStorage(c); ImGui::EndTabItem(); }
-                }
-                // Last, and only when a mod that raises stack limits is loaded.
-                if (stack::Installed())
-                {
-                    char label[96];
-                    snprintf(label, sizeof label, "%s###Stacks", TR("Stacks"));
-                    ImGui::PushFont(g_fontHead);
-                    const bool sel = ImGui::BeginTabItem(label);
-                    ImGui::PopFont();
-                    if (sel) { ImGui::Dummy(ImVec2(0, 4 * g_scale)); TabStacks(c); ImGui::EndTabItem(); }
-                }
-                ImGui::EndTabBar();
-            }
+            ImGui::EndChild();
             ImGui::PopTextWrapPos();
         }
         ImGui::End();
-        if (!open) { st.menuOpen = false; st.menuWatch = false; }
+        ImGui::PopStyleVar();
+        DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+        DrawFollowedCompass(MapPins::GetOptions());
+        if (st.menuOpen && !open) { st.menuOpen = false; st.menuWatch = false; }
         st.textCapture = capt && io.WantTextInput;
     }
 }

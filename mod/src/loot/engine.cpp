@@ -25,12 +25,15 @@
 #include "../hooks/xinput_hook.h"
 #include "../hooks/dx12_hook.h"
 #include "../core/itemdb.h"
+#include "../core/checklist.h"
+#include "../core/mappins.h"
 #include "../core/mod.h"
 #include "../core/log.h"
 #include "../core/paths.h"
 #include "../core/rules.h"
 #include "../core/settings.h"
 #include "../core/state.h"
+#include "../core/text.h"
 #include "../gui/storage_link.h"
 
 namespace ml::loot
@@ -52,6 +55,62 @@ namespace ml::loot
     static std::vector<Nearby> g_nearby;
     static std::vector<Recent> g_recent;
     static long g_session[4] = {};
+    static bool g_goalAutoActive = false;
+    static bool g_collectorAutoActive = false;
+    static int  g_alwaysMinTier = 0;
+    static bool g_skipT1Gear = false;
+
+    struct TopLootAccum
+    {
+        uint32_t  itemKey = 0;
+        char      name[64] = "";
+        long      count = 0;
+        long long totalCopper = 0;
+    };
+    static DWORD g_sessStartMs = 0;
+    static long  g_sessItems = 0;
+    static long long g_sessCopper = 0;
+    static int   g_sessDiscBaseline = 0;
+    static std::vector<TopLootAccum> g_sessTop;
+    static std::vector<DepletedNode> g_depletedNodes;
+    static std::vector<SkippedAuditRow> g_skippedAudit;
+    static uint32_t g_learnedRespawnMs[3] = { 120000, 240000, 180000 }; // plant, ore, wood
+
+    static bool ShouldOverrideForGoal(const Item* it, const char* refusedRule, const Config* cfgPtr = nullptr)
+    {
+        if (!it || !refusedRule) return false;
+        if (!g_goalAutoActive && !g_collectorAutoActive && g_alwaysMinTier <= 0) return false;
+        // Fail-closed: never override explicit user block ("item override" / "tag never"), dev, quest, or protected items.
+        if (strcmp(refusedRule, "item override") == 0 ||
+            strcmp(refusedRule, "tag never") == 0 ||
+            strcmp(refusedRule, "dev item") == 0 ||
+            strcmp(refusedRule, "quest item") == 0 ||
+            strcmp(refusedRule, "quest equipment") == 0 ||
+            strcmp(refusedRule, "protected") == 0)
+            return false;
+        if (it->klass == "dev" || it->HasTag("quest") ||
+            it->HasTag("memory-fragment") || it->HasTag("housing-only") ||
+            (it->HasTag("gimmick") && !it->HasTag("material")) ||
+            (it->HasTag("important") && it->HasTag("no-sell")))
+            return false;
+        if (cfgPtr && strcmp(refusedRule, "switch") == 0)
+        {
+            const Rules::Verdict dr = Rules::Decide(*it, *cfgPtr);
+            if (!dr.loot && (strcmp(dr.rule, "item override") == 0 || strcmp(dr.rule, "tag never") == 0))
+                return false;
+        }
+        if (g_alwaysMinTier > 0 && it->tier >= g_alwaysMinTier)
+            return true;
+        if (g_collectorAutoActive && Checklist::IsMissing(it->key))
+            return true;
+        if (g_goalAutoActive)
+        {
+            int have = 0, need = 0;
+            if (Checklist::MatchesActiveGoalNeed(*it, &have, &need) && have < need)
+                return true;
+        }
+        return false;
+    }
 
     static void Note(const char* fmt, ...)
     {
@@ -78,8 +137,9 @@ namespace ml::loot
         uint16_t gtid = 0;   // the gather block's own id, which is not stable between sessions
         uint8_t  type = 0xFF, cat = 0, cat2 = 0, dead = 0, locked = 0, gkind = 0;
         bool inter = false, item = false, gather = false, ai = false, noIid = false;
-        bool twin = false, heap = false, mine = false, filled = false, banned = false;
+        bool twin = false, heap = false, mine = false, filled = false, banned = false, hasWorldPos = false;
         Vec3 pos;
+        Vec3 worldPos;
         float d = 0;
         char key[64] = "";    // engine string key from the live table
         char node[160] = "";  // the node's prefab path, which is also its name
@@ -1803,7 +1863,7 @@ namespace ml::loot
         if (Settings::Get().notifyAutoStore)
         {
             char shown[272];
-            snprintf(shown, sizeof shown, "Master Looter: %s", msg);
+            snprintf(shown, sizeof shown, "CrimsonQoL: %s", msg);
             State::Get().Notify(shown, 3500);
         }
     }
@@ -1901,8 +1961,11 @@ namespace ml::loot
                 InvalidateBagBaseline();
             }
         }
-        static uint16_t types[2048]; static long long qty[2048];
-        const int n = game::InventoryTypes(types, qty, 2048);
+        static uint16_t types[4096]; static long long qty[4096];
+        const int n = game::InventoryTypes(types, qty, 4096);
+        Checklist::ObserveInventoryRows(types, n);
+        Checklist::ObserveInventoryCounts(types, qty, n);
+        Checklist::SaveIfDirty(false);
         std::vector<std::pair<uint16_t, long long>> cur(n);
         for (int i = 0; i < n; ++i) cur[i] = { types[i], qty[i] };
         std::vector<uint16_t> rose;
@@ -1924,11 +1987,12 @@ namespace ml::loot
         g_invPrevValid = true;
         std::vector<std::pair<uint16_t, long long>> bagRose;   // row, units
         {
-            static uint16_t btypes[1024]; static long long bqty[1024];
-            const int bn = game::BagTypes(btypes, bqty, 1024);
+            static uint16_t btypes[2048]; static long long bqty[2048];
+            const int bn = game::BagTypes(btypes, bqty, 2048);
             if (bn < 0) { g_bagPrevValid = false; g_storeTally.clear(); }
             else
             {
+                Checklist::ObserveCarriedBagCounts(btypes, bqty, bn);
                 std::vector<std::pair<uint16_t, long long>> bcur(bn);
                 for (int i = 0; i < bn; ++i) bcur[i] = { btypes[i], bqty[i] };
                 if (g_bagPrevValid)
@@ -2040,9 +2104,9 @@ namespace ml::loot
         if (g_bagFull && Settings::Get().notifyBagFull && now - g_bagFullSaid > 30000)
         {
             g_bagFullSaid = now;
-            char msg[96];
-            if (cap) snprintf(msg, sizeof msg, "Master Looter: bag full, %d of %d slots", used, cap);
-            else     snprintf(msg, sizeof msg, "Master Looter: bag full, nothing is being picked up");
+            char msg[128];
+            if (cap) snprintf(msg, sizeof msg, TR("CrimsonQoL: bag full, %d of %d slots"), used, cap);
+            else     snprintf(msg, sizeof msg, "%s", TR("CrimsonQoL: bag full, nothing is being picked up"));
             State::Get().Notify(msg, 5000, true);
         }
         // Auto-store. Every rise is held for AutoStorePass, which runs later in
@@ -2598,6 +2662,7 @@ namespace ml::loot
     {
         const char* off = GatherSwitchOff(kind, cfg);
         if (!off || !y || kind == GatherKind::CampFarm) return off;
+        if (ShouldOverrideForGoal(y, "switch", &cfg)) return nullptr;
         const Rules::Verdict a = Rules::ExplicitAlways(*y, cfg);
         if (!a.loot) return off;
         unsigned n;
@@ -4382,7 +4447,7 @@ namespace ml::loot
             if (ruled)
             {
                 const Rules::Verdict r = Rules::Decide(*ruled, cfg);
-                if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                if (!r.loot && !ShouldOverrideForGoal(ruled, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
             }
             else if (c.key[0])
             {
@@ -4408,6 +4473,13 @@ namespace ml::loot
         // at once, so there is nothing to choose from before it lands.
         if (v.act == Action::Take && cfg.skipCarriedGear && c.db && c.tid && Rules::IsUnstackableGear(*c.db))
             if (const char* why = CarriedGear(*c.db, c.tid, c.eid, c.d, GetTickCount())) return skip(why);
+        if (v.act == Action::Take && g_skipT1Gear && c.db && c.tid && Rules::IsUnstackableGear(*c.db) && c.db->tier <= 1)
+        {
+            const Rules::Verdict r = Rules::Decide(*c.db, cfg);
+            if (strcmp(r.rule, "item override") != 0 && strcmp(r.rule, "tag always") != 0 &&
+                !ShouldOverrideForGoal(c.db, "tier 1 gear", &cfg))
+                return skip("tier 1 gear skipped");
+        }
 
         switch (v.act)
         {
@@ -4430,7 +4502,7 @@ namespace ml::loot
                 if (const Item* it = CatchItem(c.species))
                 {
                     const Rules::Verdict r = Rules::Decide(*it, cfg);
-                    if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                    if (!r.loot && !ShouldOverrideForGoal(it, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
                 }
                 else
                 {
@@ -4477,7 +4549,7 @@ namespace ml::loot
             if (yield && !c.db)
             {
                 const Rules::Verdict r = Rules::Decide(*yield, cfg);
-                if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                if (!r.loot && !ShouldOverrideForGoal(yield, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
             }
             // And a node that names nothing it holds has no item rule to be
             // asked about it at all. Ask what the gimmick row says it can hand
@@ -4517,7 +4589,7 @@ namespace ml::loot
                 if (yield)
                 {
                     const Rules::Verdict r = Rules::Decide(*yield, cfg);
-                    if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                    if (!r.loot && !ShouldOverrideForGoal(yield, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
                 }
                 else
                 {
@@ -5265,6 +5337,12 @@ namespace ml::loot
 
     static bool ReadWorldPos(uintptr_t ent, float out[3])
     {
+        Vec3 wp{};
+        if (game::TransformSyncWorldPos(ent, &wp))
+        {
+            out[0] = wp.x; out[1] = wp.y; out[2] = wp.z;
+            return true;
+        }
         const uintptr_t tf = ent ? game::Transform(game::Comps(ent)) : 0;
         float twin[3] = {};
         if (!tf || !mem::ReadF32x3(tf + 0x324, out) || !mem::ReadF32x3(tf + 0x3D0, twin)) return false;
@@ -5281,10 +5359,10 @@ namespace ml::loot
         g_bodyDropAt = { eid, now, { w[0], w[1], w[2] }, { scanAt.x, scanAt.y, scanAt.z } };
         ReleaseSRWLockExclusive(&g_bodyDropLock);
         static uint32_t s_said = 0;
-        if (g_debugLog && s_said != eid)
+        if (s_said != eid)
         {
             s_said = eid;
-            LOG("[drop] %08X, the character being played, stands at %.1f %.1f %.1f in the world, %.1f %.1f %.1f as the scan reads it",
+            LOG("[worldpos] %08X world=(%.1f, %.1f, %.1f) scan=(%.1f, %.1f, %.1f)",
                 eid, w[0], w[1], w[2], scanAt.x, scanAt.y, scanAt.z);
         }
     }
@@ -6112,8 +6190,8 @@ namespace ml::loot
             // saw arrive, and a silent removal reads as a bug or a theft.
             if (nw && cfg.showHud)
             {
-                char msg[300];
-                snprintf(msg, sizeof msg, "Master Looter: deleted %s. A companion picked it up and your rules refuse it.", notice);
+                char msg[320];
+                snprintf(msg, sizeof msg, TR("CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it."), notice);
                 State::Get().Notify(msg, 6000, true);
             }
             windowUntil = 0; base.clear();
@@ -6269,8 +6347,8 @@ namespace ml::loot
             LOG("[pet] sweep: judged what arrived: %d kinds deleted, %d kept", deleted, kept);
             if (nw && cfg.showHud)
             {
-                char msg[300];
-                snprintf(msg, sizeof msg, "Master Looter: deleted %s. A companion picked it up and your rules refuse it.", notice);
+                char msg[320];
+                snprintf(msg, sizeof msg, TR("CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it."), notice);
                 State::Get().Notify(msg, 6000, true);
             }
             rebase();
@@ -7079,6 +7157,7 @@ namespace ml::loot
             ++inRange;
             g_seen[eid] = { e, q, now };
             Cand k; k.ent = e; k.eid = eid; k.d = d; k.pos = q;
+            k.hasWorldPos = game::TransformSyncWorldPos(e, &k.worldPos);
             k.route = game::Route(e); k.type = game::TypeTag(e); k.parent = game::ParentEid(e);
             if (list.size() < 256) list.push_back(k);
             else
@@ -7108,6 +7187,7 @@ namespace ml::loot
                 it->second.pos = q;
                 const float dx = q.x - mp.x, dy = q.y - mp.y, dz = q.z - mp.z;
                 Cand k; k.ent = it->second.ent; k.eid = eid2; k.pos = q;
+                k.hasWorldPos = game::TransformSyncWorldPos(it->second.ent, &k.worldPos);
                 k.d = std::sqrt(dx * dx + dy * dy + dz * dz);
                 if (k.d <= cfg.scanRange) { k.route = game::Route(k.ent); k.type = game::TypeTag(k.ent); k.parent = game::ParentEid(k.ent); list.push_back(k); }
             }
@@ -7628,7 +7708,78 @@ namespace ml::loot
 
         // Decide, publish, and act.
         std::vector<Nearby> nearby;
-        int lootable = 0, listed = 0;
+        int lootable = 0, listed = 0, missingNearby = 0;
+        const RadarOptions radarOpt = MapPins::GetOptions();
+        g_goalAutoActive = radarOpt.autoLootGoals;
+        g_collectorAutoActive = radarOpt.autoLootMissing;
+        g_alwaysMinTier = radarOpt.alwaysLootMinTier;
+        g_skipT1Gear = radarOpt.skipTier1Gear;
+
+        // Compute translation vector from regional scan origin (+0xB4) to true global world frame (+0x324)
+        // so World Map pins, Saved MapPins, Status.playerX/Y/Z, and Nearby coords match MasterLooter.itemcoords.tsv.
+        Vec3 worldOff{};
+        bool hasWorldOff = false;
+        {
+            AcquireSRWLockShared(&g_bodyDropLock);
+            const DropAt bd = g_bodyDropAt;
+            ReleaseSRWLockShared(&g_bodyDropLock);
+            const uint32_t scanEid = g_bodyEid ? g_bodyEid : g_meEid;
+            // The scan frame's regional origin moves as the player changes
+            // regions. Never carry a recent-looking offset across a pivot
+            // change or keep using one after its live transform stopped
+            // publishing; that turns static map coordinates into false
+            // distances for several seconds after a transition.
+            if (scanEid && bd.eid == scanEid && bd.at && (now - bd.at) < 500)
+            {
+                worldOff = { bd.pos[0] - bd.scan[0], bd.pos[1] - bd.scan[1], bd.pos[2] - bd.scan[2] };
+                hasWorldOff = true;
+            }
+            else if (g_me && !g_bodyEid)
+            {
+                float wp[3] = {};
+                if (ReadWorldPos(g_me, wp))
+                {
+                    worldOff = { wp[0] - mp.x, wp[1] - mp.y, wp[2] - mp.z };
+                    hasWorldOff = true;
+                }
+            }
+        }
+        auto toWorld = [&](Vec3 scanPos) -> Vec3 {
+            return hasWorldOff ? Vec3{ scanPos.x + worldOff.x, scanPos.y + worldOff.y, scanPos.z + worldOff.z } : scanPos;
+        };
+
+        // Detect respawned gather nodes & learn respawn interval cleanly under g_mu
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            if (!g_depletedNodes.empty())
+            {
+                for (auto it = g_depletedNodes.begin(); it != g_depletedNodes.end();)
+                {
+                    const uint32_t elapsed = now - it->harvestedAtMs;
+                    bool respawned = false;
+                    if (elapsed >= 15000)
+                    {
+                        for (const Cand& c : list)
+                        {
+                            if (!c.filled || !(c.gather || c.mine)) continue;
+                            const Vec3 cw = c.hasWorldPos ? c.worldPos : toWorld(c.pos);
+                            const float dx = cw.x - it->x, dz = cw.z - it->z;
+                            if (dx * dx + dz * dz <= 9.0f)
+                            {
+                                const uint32_t kidx = (it->kind < 3) ? it->kind : 0;
+                                if (elapsed <= 600000)
+                                    g_learnedRespawnMs[kidx] = (g_learnedRespawnMs[kidx] + elapsed) / 2;
+                                respawned = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (respawned || elapsed > 600000) it = g_depletedNodes.erase(it);
+                    else ++it;
+                }
+            }
+        }
+
         std::vector<Verdict> verdicts(list.size());
         for (size_t i = 0; i < list.size(); ++i)
         {
@@ -7639,9 +7790,42 @@ namespace ml::loot
             // chance the ownership guess is wrong about it.
             if (verdicts[i].own && !verdicts[i].loot) continue;
             ++listed;
-            if (nearby.size() < kNearbyRows)
+            const Item* itemRef = list[i].db ? list[i].db : NodeYield(list[i]);
+            if (!itemRef && list[i].species) itemRef = CatchItem(list[i].species);
+            const uint32_t itemKey = itemRef ? itemRef->key : 0;
+            const bool miss = itemKey != 0 && Checklist::IsMissing(itemKey);
+            if (miss) ++missingNearby;
+            const bool isChest = list[i].nodeType && KindFromName(list[i].nodeType->kind) == GatherKind::Container;
+            int pk = static_cast<int>(PinKind::Custom);
+            if (isChest) pk = static_cast<int>(PinKind::Chest);
+            else if (list[i].gather) pk = static_cast<int>(PinKind::Resource);
+            else if (list[i].ai && list[i].dead != 1) pk = static_cast<int>(PinKind::Creature);
+            else if (itemRef)
+            {
+                const ChecklistCat cc = Checklist::CategoryOf(*itemRef);
+                if (cc == ChecklistCat::Keys || cc == ChecklistCat::Lore || cc == ChecklistCat::Abyss || cc == ChecklistCat::AbyssGear)
+                    pk = static_cast<int>(PinKind::Collectible);
+            }
+
+            const Vec3 wPos = list[i].hasWorldPos ? list[i].worldPos : toWorld(list[i].pos);
+            const bool wPosValid = list[i].hasWorldPos || hasWorldOff;
+            if (wPosValid && radarOpt.autoPinChests && !list[i].banned && (isChest || miss))
+            {
+                const PinKind autoKind = isChest ? PinKind::Chest : (pk != 0 ? static_cast<PinKind>(pk) : PinKind::Collectible);
+                MapPins::AddPin(wPos.x, wPos.y, wPos.z, autoKind, itemKey,
+                                Label(list[i]), isChest ? "Chest" : "Missing", 6.0f);
+            }
+
+            if (nearby.size() < 512)
             {
                 Nearby n{}; n.eid = list[i].eid; n.dist = list[i].d; n.loot = verdicts[i].loot;
+                n.x = wPos.x; n.y = wPos.y; n.z = wPos.z;
+                n.itemKey = itemKey; n.pinKind = pk; n.checklistMissing = miss;
+                const bool isWorn = (list[i].item && list[i].cat2 == 0x11) || (strcmp(verdicts[i].why, "worn by someone") == 0);
+                const bool isLiving = (list[i].ai && list[i].dead != 1) || OnLivingCreature(list[i]) || (strcmp(verdicts[i].why, "on a living creature") == 0);
+                const bool isCorpse = (list[i].ai && list[i].dead == 1);
+                n.worldDropOrChest = !isWorn && !isLiving && !isCorpse &&
+                                     (isChest || list[i].item || (!list[i].gather && verdicts[i].loot));
                 strncpy(n.name, Label(list[i]), sizeof n.name - 1);
                 strncpy(n.klass, list[i].db ? list[i].db->klass.c_str() : list[i].speciesClass ? list[i].speciesClass : (list[i].gather ? "gather node" : list[i].dead == 1 ? "corpse" : ""), sizeof n.klass - 1);
                 if (verdicts[i].detail[0]) snprintf(n.verdict, sizeof n.verdict, "%s: %s", verdicts[i].why, verdicts[i].detail);
@@ -7651,6 +7835,11 @@ namespace ml::loot
                 nearby.push_back(n);
             }
         }
+        std::sort(nearby.begin(), nearby.end(), [](const Nearby& a, const Nearby& b) {
+            return a.dist < b.dist;
+        });
+        if (nearby.size() > kNearbyRows) nearby.resize(kNearbyRows);
+        MapPins::SaveIfDirty(false);
 
         // Say once per object why it was skipped, so a wrong verdict can be
         // read straight from the log without the verbose switch.
@@ -7701,6 +7890,36 @@ namespace ml::loot
             g_why[k.eid] = v.why;
             ++s_whyInWindow;
             ++g_whyLines;
+            if (!v.own && k.d <= diagRange)
+            {
+                const Item* sItem = k.db ? k.db : NodeYield(k);
+                if (!sItem && k.species) sItem = CatchItem(k.species);
+                if (sItem && sItem->key)
+                {
+                    std::lock_guard<std::mutex> lk(g_mu);
+                    bool upd = false;
+                    for (auto& sr : g_skippedAudit)
+                    {
+                        if (sr.itemKey == sItem->key)
+                        {
+                            strncpy(sr.reason, v.why, sizeof sr.reason - 1);
+                            sr.whenMs = now;
+                            upd = true;
+                            break;
+                        }
+                    }
+                    if (!upd)
+                    {
+                        SkippedAuditRow row{};
+                        row.itemKey = sItem->key;
+                        strncpy(row.name, Label(k), sizeof row.name - 1);
+                        strncpy(row.reason, v.why, sizeof row.reason - 1);
+                        row.whenMs = now;
+                        g_skippedAudit.insert(g_skippedAudit.begin(), row);
+                        if (g_skippedAudit.size() > 24) g_skippedAudit.pop_back();
+                    }
+                }
+            }
             // "mine" is the back-reference to the player actor found in the
             // item's own fields. Printed so a log can say whether Damiane's
             // worn gear points at her, which decides whether the body can be
@@ -8396,6 +8615,66 @@ namespace ml::loot
                         }
                     }
                     InterlockedIncrement(&g_session[static_cast<int>(v.act)]);
+                    {
+                        const Item* sessIt = k.db ? k.db : (v.act == Action::Gather ? NodeYield(k) : (v.act == Action::Catch && k.species ? CatchItem(k.species) : nullptr));
+                        const long long itemVal = (sessIt && sessIt->value > 0) ? sessIt->value : 0;
+                        const uint32_t sKey = sessIt ? sessIt->key : 0;
+                        const char* sLbl = sessIt ? (!Checklist::PtBrName(sessIt->key).empty() ? Checklist::PtBrName(sessIt->key).c_str() : sessIt->Label()) : Label(k);
+                        std::lock_guard<std::mutex> lk(g_mu);
+                        if (!g_sessStartMs) g_sessStartMs = now;
+                        ++g_sessItems;
+                        g_sessCopper += itemVal;
+                        bool updatedTop = false;
+                        for (auto& tr : g_sessTop)
+                        {
+                            if ((sKey && tr.itemKey == sKey) || (!sKey && _stricmp(tr.name, sLbl) == 0))
+                            {
+                                ++tr.count;
+                                tr.totalCopper += itemVal;
+                                updatedTop = true;
+                                break;
+                            }
+                        }
+                        if (!updatedTop && g_sessTop.size() < 256)
+                        {
+                            TopLootAccum nt{};
+                            nt.itemKey = sKey;
+                            strncpy(nt.name, sLbl, sizeof nt.name - 1);
+                            nt.count = 1;
+                            nt.totalCopper = itemVal;
+                            g_sessTop.push_back(nt);
+                        }
+                        if (v.act == Action::Gather || breakIt)
+                        {
+                            const Vec3 depW = toWorld(k.pos);
+                            const GatherKind gk = NodeKind(k);
+                            uint8_t nKind = 0;
+                            if (gk == GatherKind::Ore || gk == GatherKind::Stone || breakIt) nKind = 1;
+                            else if (gk == GatherKind::Wood) nKind = 2;
+                            bool dupDep = false;
+                            for (auto& dn : g_depletedNodes)
+                            {
+                                const float dx = dn.x - depW.x, dz = dn.z - depW.z;
+                                if (dx * dx + dz * dz <= 12.25f)
+                                {
+                                    dn.harvestedAtMs = now;
+                                    dupDep = true;
+                                    break;
+                                }
+                            }
+                            if (!dupDep)
+                            {
+                                if (g_depletedNodes.size() >= 64) g_depletedNodes.erase(g_depletedNodes.begin());
+                                DepletedNode dn{};
+                                dn.x = depW.x; dn.y = depW.y; dn.z = depW.z;
+                                dn.harvestedAtMs = now;
+                                dn.kind = nKind;
+                                dn.estRespawnMs = g_learnedRespawnMs[nKind];
+                                strncpy(dn.name, Label(k), sizeof dn.name - 1);
+                                g_depletedNodes.push_back(dn);
+                            }
+                        }
+                    }
                     // Wide enough for a name and a distance. At 80 a long prefab
                     // path consumed the buffer and the distance was truncated away,
                     // which is how ten ore pickups were logged with no range at all.
@@ -8440,7 +8719,25 @@ namespace ml::loot
             g_status.candidates = static_cast<int>(list.size());
             g_status.listed = listed;
             g_status.lootable = lootable;
+            g_status.missingNearby = missingNearby;
         }
+        Vec3 mpWorld = mp;
+        bool hasTrueWorldPos = hasWorldOff;
+        if (hasWorldOff)
+        {
+            mpWorld = toWorld(mp);
+        }
+        else if (g_me && !g_bodyEid)
+        {
+            float wp[3] = {};
+            if (ReadWorldPos(g_me, wp))
+            {
+                mpWorld = { wp[0], wp[1], wp[2] };
+                hasTrueWorldPos = true;
+            }
+        }
+        g_status.playerX = mpWorld.x; g_status.playerY = mpWorld.y; g_status.playerZ = mpWorld.z;
+        g_status.hasPos = hasTrueWorldPos && (mpWorld.x != 0.f || mpWorld.y != 0.f || mpWorld.z != 0.f);
         g_status.actorManager = true;
         g_status.playerFound = true;
         g_status.playerEid = g_meEid;
@@ -8567,8 +8864,17 @@ namespace ml::loot
                 }
             }
             const bool want = cfg.enabled || burst || st.menuOpen;
-            if (g_scanDisabled) ScanRecovered(GetTickCount());
-            if (want && !g_scanDisabled) ScanGuarded(cfg, cfg.enabled || burst, burst);
+            static DWORD s_lastBgScan = 0;
+            const DWORD bgNow = GetTickCount();
+            const bool doBgScan = (!want && (bgNow - s_lastBgScan >= 350));
+            if (g_scanDisabled) ScanRecovered(bgNow);
+            if ((want || doBgScan) && !g_scanDisabled)
+            {
+                if (doBgScan) s_lastBgScan = bgNow;
+                ScanGuarded(cfg, cfg.enabled || burst, burst);
+            }
+            Checklist::SaveIfDirty(false);
+            MapPins::SaveIfDirty(false);
             {
                 std::lock_guard<std::mutex> lk(g_mu);
                 g_status.sendAllowed = events::SendAllowed();
@@ -8639,6 +8945,64 @@ namespace ml::loot
         return n;
     }
     long SessionCount(int action) { return (action >= 0 && action < 4) ? g_session[action] : 0; }
+
+    SessionStats GetSessionStats()
+    {
+        SessionStats out{};
+        std::vector<TopLootAccum> copyTop;
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            out.startedAtMs = g_sessStartMs;
+            out.totalItems = g_sessItems;
+            out.totalValueCopper = g_sessCopper;
+            out.newDiscoveries = std::max(0, Checklist::SessionDiscoveryCount() - g_sessDiscBaseline);
+            copyTop = g_sessTop;
+        }
+        std::sort(copyTop.begin(), copyTop.end(), [](const TopLootAccum& a, const TopLootAccum& b) {
+            if (a.count != b.count) return a.count > b.count;
+            return a.totalCopper > b.totalCopper;
+        });
+        out.topCount = std::min(8, static_cast<int>(copyTop.size()));
+        for (int i = 0; i < out.topCount; ++i)
+        {
+            out.top[i].itemKey = copyTop[i].itemKey;
+            strncpy(out.top[i].name, copyTop[i].name, sizeof out.top[i].name - 1);
+            out.top[i].count = copyTop[i].count;
+            out.top[i].totalCopper = copyTop[i].totalCopper;
+        }
+        return out;
+    }
+
+    void ResetSessionStats()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        for (int i = 0; i < 4; ++i) InterlockedExchange(&g_session[i], 0);
+        g_sessStartMs = GetTickCount();
+        g_sessItems = 0;
+        g_sessCopper = 0;
+        g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
+        g_sessTop.clear();
+        g_skippedAudit.clear();
+    }
+
+    int CopyDepletedNodes(DepletedNode* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        std::lock_guard<std::mutex> lk(g_mu);
+        const int n = std::min(max, static_cast<int>(g_depletedNodes.size()));
+        for (int i = 0; i < n; ++i) out[i] = g_depletedNodes[i];
+        return n;
+    }
+
+    int CopySkippedAudit(SkippedAuditRow* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        std::lock_guard<std::mutex> lk(g_mu);
+        const int n = std::min(max, static_cast<int>(g_skippedAudit.size()));
+        for (int i = 0; i < n; ++i) out[i] = g_skippedAudit[i];
+        return n;
+    }
+
     void ForgetLearned() { InterlockedExchange(&g_forget, 1); }   // the worker owns the table; it clears it on its next pass
     // Both logged, because a report that auto-loot would not turn off came
     // with a log that could not say whether it had ever been on.
@@ -8646,13 +9010,13 @@ namespace ml::loot
     {
         InterlockedExchange(&g_burst, 1);
         LOG("[loot] looting everything in range once, on the burst key");
-        State::Get().Notify("Master Looter: looting everything in range", 1500);
+        State::Get().Notify(TR("CrimsonQoL: looting everything in range"), 1500);
     }
     void SetAuto(bool on)
     {
         { std::lock_guard<std::recursive_mutex> lk(Settings::Mutex()); Settings::Get().enabled = on; Settings::MarkDirty(); }
         LOG("[loot] auto-loot switched %s by its key", on ? "on" : "off");
-        State::Get().Notify(on ? "Master Looter: auto-loot on" : "Master Looter: auto-loot off");
+        State::Get().Notify(on ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
     }
 
     // Said plainly, because the cost of leaving this on is a bounty and the
@@ -8662,7 +9026,7 @@ namespace ml::loot
         { std::lock_guard<std::recursive_mutex> lk(Settings::Mutex()); Settings::Get().lootOwned = on; Settings::MarkDirty(); }
         // Every remembered take-or-steal answer was given about the other case.
         g_ownAns.clear();
-        State::Get().Notify(on ? "Master Looter: taking owned goods, the game calls this stealing"
-                               : "Master Looter: leaving owned goods alone", 2500);
+        State::Get().Notify(on ? TR("CrimsonQoL: taking owned goods, the game calls this stealing")
+                               : TR("CrimsonQoL: leaving owned goods alone"), 2500);
     }
 }

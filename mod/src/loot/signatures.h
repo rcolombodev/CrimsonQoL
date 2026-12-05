@@ -13,6 +13,19 @@
 
 namespace ml::sig
 {
+    // CrimsonDesert 1.0.0.3850 world-map root. This update method is vtable
+    // slot 36 of UIGamePlayControlRootWorldMap; its first float argument is dt.
+    inline constexpr const char* kSig_WorldMapUpdate =
+        "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 20 57 41 54 41 55 41 56 41 57 "
+        "48 81 EC F0 00 00 00 C5 F8 29 70 C8 C5 F8 29 78 B8";
+    // Slot 0 of that class's vtable is its scalar deleting destructor. Resolve
+    // it from the RTTI vtable that also contains kSig_WorldMapUpdate, then use
+    // this byte check before installing the hook. The RVA is a guarded fallback
+    // for builds where runtime RTTI scanning cannot see the packed type record.
+    inline constexpr unsigned kRva_WorldMapScalarDtor = 0x0FD0280;
+    inline constexpr const char* kSig_WorldMapScalarDtor =
+        "48 89 5C 24 08 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? F6 C3 01 74 ?? E8 ?? ?? ?? ?? B9 0E 02 00 00";
+
     // --- Event system -------------------------------------------------------
     // tls_init followed 0x60 bytes later by desc_lookup (the two are matched
     // together because tls_init alone matches three times). The TLS index in
@@ -518,4 +531,41 @@ namespace ml::sig
     inline constexpr unsigned kOff_Ev_Buffer   = 0x70;
     inline constexpr unsigned kOff_Ev_Flag78   = 0x78;
     inline constexpr unsigned kOff_Desc_Size   = 0x18; // u16 payload size on the descriptor
+
+    // --- WorldMap native pin creation (SendCreatePinReq, 0x0A0C) -----------
+    // Called from UIGamePlayControlRootWorldMap on the game thread:
+    //   actor -> [actor + 0x68] -> [comps + 0x168] -> owner = [misc + 0x08]
+    //   SendCreatePinReq(owner, 0, &pinKey, &pos3, &shape, &icon, &isTrace)
+    // isTrace = 1 sets the golden Trace / GPS waypoint pin; pinKey = -1 creates new.
+    inline constexpr const char* kSig_SendCreatePinReq =
+        "48 89 5C 24 08 48 89 74 24 18 89 54 24 10 55 57 41 54 41 56 41 57 "
+        "48 8D AC 24 ?? ?? FF FF B8 ?? ?? 00 00 E8 ?? ?? ?? ?? 48 2B E0 "
+        "49 8B F9 4D 8B D0 48 8B D9 45 33 F6 66 44 89 75 90 C6 45 92 FF "
+        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 60 C6 44 24 68 01 "
+        "4C 8D 25 ?? ?? ?? ?? 4C 89 64 24 60 48 8D 45 95 48 89 44 24 70 "
+        "48 C7 44 24 78 C1 7F 00 00 44 88 75 80 "
+        "48 8B 44 24 60 4C 8B 48 08 48 8D 35 ?? ?? ?? ?? 41 B8 08 00 00 00 49 8B D2 48 8D 4C 24 60 4C 3B CE 75 07 E8 ?? ?? ?? ?? EB 03 41 FF D1 "
+        "48 8B 44 24 60 4C 8B 48 08 41 B8 0C 00 00 00";
+    inline constexpr unsigned kOff_Comps_PinMisc  = 0x168; // misc component holding pin marker lists
+    inline constexpr unsigned kOff_PinMisc_Owner  = 0x08;  // owner arg passed as rcx to SendCreatePinReq
+
+    // --- WorldMap native Self Destination ("Definir destino", 0x084E) ----
+    // SetWorldMapNavigationTarget(nullptr, &destDesc /* {-1, 0x16} */, &pos3)
+    // calculates the pathfinder route, creates the 3D beacon and sets the UI
+    // WorldMap / Compass destination. SendCreateOrChangeSelfDestinationReq(owner,
+    // 0, &pos3, &enable) persists the destination in ContentsMisc [misc + 0x258].
+    inline constexpr const char* kSig_SendSelfDestReq =
+        "48 89 5C 24 08 48 89 74 24 18 89 54 24 10 55 57 41 54 41 56 41 57 "
+        "48 8D AC 24 A0 80 FF FF B8 60 80 00 00 E8 ?? ?? ?? ?? 48 2B E0 "
+        "49 8B F9 4D 8B D0 48 8B D9 33 F6 66 89 75 90 C6 45 92 FF "
+        "4C 8D 35 ?? ?? ?? ?? 4C 89 74 24 60 C6 44 24 68 01 "
+        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 60 48 8D 45 95 48 89 44 24 70 "
+        "48 C7 44 24 78 C1 7F 00 00 40 88 75 80 "
+        "48 8B 44 24 60 4C 8B 48 08 4C 8D 25 ?? ?? ?? ?? 41 B8 0C 00 00 00 "
+        "49 8B D2 48 8D 4C 24 60 4D 3B CC 75 07 E8 ?? ?? ?? ?? EB 03 41 FF D1 "
+        "48 8B 44 24 60 4C 8B 48 08 41 B8 01 00 00 00";
+    inline constexpr const char* kSig_SetNavDest =
+        "48 8B C4 48 89 58 10 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 "
+        "48 8D 68 A1 48 81 EC C0 00 00 00 C5 F8 29 70 B8 "
+        "4D 8B F8 4C 8B E2 45 33 ED 65 48 8B 04 25 58 00 00 00 4C 8B 30 B9 FB 01 00 00";
 }

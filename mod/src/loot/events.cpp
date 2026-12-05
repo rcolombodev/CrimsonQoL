@@ -91,6 +91,8 @@ namespace ml::events
     static PendAct g_pendAct[64]; static int g_pendActN = 0;
     struct PendDelete { uint64_t aval; uint16_t tid, c; uint64_t dval; uint16_t count; uint32_t player, route; bool set; };
     static PendDelete g_pendDel[16]; static int g_pendDelN = 0;
+    struct PendPin { float x, y, z; uint8_t isTrace; bool clearDestination = false; };
+    static PendPin g_pendPin[8]; static int g_pendPinN = 0;
     static PetPickup g_pet[32]; static volatile LONG g_petN = 0;
     // Guards g_pet and g_seen. A game thread writes a slot and the scan thread
     // drains the ring, and without a lock a write could land in a slot the
@@ -969,11 +971,168 @@ namespace ml::events
         if (drive) *drive = g_pendDrvN;
     }
 
+    static bool PinNow(const PendPin& p)
+    {
+        const uintptr_t fnPin  = game::F().sendPin;
+        const uintptr_t fnDest = game::F().sendDest;
+        const uintptr_t fnNav  = game::F().setNavDest;
+        if (!fnPin && !fnDest && !fnNav)
+        {
+            LOG_ERR("[mappin] no WorldMap pin/destination signatures resolved");
+            return false;
+        }
+        const uintptr_t actor = game::ControlledActor();
+        if (!actor)
+        {
+            LOG_ERR("[mappin] ControlledActor is null; cannot create map pin/destination");
+            return false;
+        }
+        uintptr_t comps = 0, misc = 0, owner = 0, vt = 0;
+        if (!mem::ReadPtr(actor + sig::kOff_Ent_Comps, &comps) || !comps ||
+            !mem::ReadPtr(comps + sig::kOff_Comps_PinMisc, &misc) || !misc ||
+            !mem::ReadPtr(misc + sig::kOff_PinMisc_Owner, &owner) || !owner ||
+            !mem::ReadPtr(owner, &vt) || !mem::InImage(vt))
+        {
+            LOG_ERR("[mappin] failed walking actor->comps(+0x%X)->misc(+0x%X)->owner(+0x%X) from actor %p",
+                    sig::kOff_Ent_Comps, sig::kOff_Comps_PinMisc, sig::kOff_PinMisc_Owner,
+                    reinterpret_cast<void*>(actor));
+            return false;
+        }
+
+        if (p.clearDestination)
+        {
+            if (!fnDest)
+            {
+                LOG_ERR("[mappin] cannot clear WorldMap destination: disable function not resolved");
+                return false;
+            }
+            const float pos[3] = {};
+            const uint8_t enable = 0;
+            using FnSendSelfDestReq = void(__fastcall*)(void*, uint32_t, const float*, const uint8_t*);
+            auto fn = reinterpret_cast<FnSendSelfDestReq>(fnDest);
+            __try
+            {
+                fn(reinterpret_cast<void*>(owner), 0, pos, &enable);
+                LOG("[mappin] cleared active WorldMap destination");
+                return true;
+            }
+            __except (EXCEPTION_EXECUTE_HANDLER)
+            {
+                LOG_ERR("[mappin] SEH exception 0x%08X while clearing WorldMap destination", GetExceptionCode());
+                return false;
+            }
+        }
+
+        const float pos[3] = { p.x, p.y, p.z };
+        uint8_t shape = 0, icon = 0, curShape = 0, curIcon = 0;
+        if (mem::Read8(misc + 0x2F0, &curShape) && curShape < 14) shape = curShape;
+        if (mem::Read8(misc + 0x2F1, &curIcon) && curIcon < 15)   icon = curIcon;
+        const uint8_t isTrace = p.isTrace ? 1 : 0;
+
+        bool pinOk = false, navOk = false, destOk = false;
+        if (fnPin)
+        {
+            using FnSendCreatePinReq = void(__fastcall*)(
+                void* owner, uint32_t unused, const uint64_t* key, const float* pos,
+                const uint8_t* shape, const uint8_t* icon, const uint8_t* isTrace);
+            auto fn = reinterpret_cast<FnSendCreatePinReq>(fnPin);
+            const uint64_t pinKey = 0xFFFFFFFFFFFFFFFFULL;
+            __try
+            {
+                fn(reinterpret_cast<void*>(owner), 0, &pinKey, pos, &shape, &icon, &isTrace);
+                pinOk = true;
+            }
+            __except (EXCEPTION_EXECUTE_HANDLER)
+            {
+                LOG_ERR("[mappin] SEH exception 0x%08X in SendCreatePinReq at (%.1f, %.1f, %.1f)",
+                        GetExceptionCode(), p.x, p.y, p.z);
+            }
+        }
+
+        // Also set active navigation route / destination ("Definir destino")
+        if (fnNav)
+        {
+            struct alignas(8) NavTargetDesc
+            {
+                uint64_t key = 0xFFFFFFFFFFFFFFFFULL;
+                uint8_t  type = 0x16;
+                uint8_t  pad[7] = {};
+            };
+            using FnSetNavDest = uint8_t(__fastcall*)(void* unused, const NavTargetDesc* desc, const float* pos);
+            auto fn = reinterpret_cast<FnSetNavDest>(fnNav);
+            const NavTargetDesc desc{};
+            __try
+            {
+                navOk = fn(nullptr, &desc, pos) != 0;
+            }
+            __except (EXCEPTION_EXECUTE_HANDLER)
+            {
+                LOG_ERR("[mappin] SEH exception 0x%08X in SetWorldMapNavigationTarget at (%.1f, %.1f, %.1f)",
+                        GetExceptionCode(), p.x, p.y, p.z);
+            }
+        }
+        if (fnDest)
+        {
+            using FnSendSelfDestReq = void(__fastcall*)(
+                void* owner, uint32_t unused, const float* pos, const uint8_t* enable);
+            auto fn = reinterpret_cast<FnSendSelfDestReq>(fnDest);
+            const uint8_t enable = 1;
+            __try
+            {
+                fn(reinterpret_cast<void*>(owner), 0, pos, &enable);
+                destOk = true;
+            }
+            __except (EXCEPTION_EXECUTE_HANDLER)
+            {
+                LOG_ERR("[mappin] SEH exception 0x%08X in SendCreateOrChangeSelfDestinationReq at (%.1f, %.1f, %.1f)",
+                        GetExceptionCode(), p.x, p.y, p.z);
+            }
+        }
+
+        LOG("[mappin] Pin+Dest: pin=%d nav=%d destReq=%d (shape=%u icon=%u trace=%u) at (%.1f, %.1f, %.1f) owner=%p",
+            pinOk ? 1 : 0, navOk ? 1 : 0, destOk ? 1 : 0,
+            static_cast<unsigned>(shape), static_cast<unsigned>(icon), static_cast<unsigned>(isTrace),
+            p.x, p.y, p.z, reinterpret_cast<void*>(owner));
+        return pinOk || navOk || destOk;
+    }
+
+    bool SetWorldMapPin(float x, float y, float z, uint8_t isTrace)
+    {
+        if (!game::F().sendPin && !game::F().sendDest && !game::F().setNavDest)
+        {
+            LOG_ERR("[mappin] SetWorldMapPin skipped: pin/dest functions not resolved");
+            return false;
+        }
+        const PendPin p{ x, y, z, isTrace, false };
+        if (OnGameThread()) return PinNow(p);
+        Lock();
+        const bool room = g_pendPinN < 8;
+        if (room) g_pendPin[g_pendPinN++] = p;
+        Unlock();
+        return room;
+    }
+
+    bool ClearWorldMapDestination()
+    {
+        if (!game::F().sendDest)
+        {
+            LOG_ERR("[mappin] ClearWorldMapDestination skipped: disable function not resolved");
+            return false;
+        }
+        const PendPin p{ 0.0f, 0.0f, 0.0f, 0, true };
+        if (OnGameThread()) return PinNow(p);
+        Lock();
+        const bool room = g_pendPinN < 8;
+        if (room) g_pendPin[g_pendPinN++] = p;
+        Unlock();
+        return room;
+    }
+
     int DropPending()
     {
         Lock();
-        const int n = g_pendActN + g_pendArmN + g_pendDrvN;
-        g_pendActN = g_pendArmN = g_pendDrvN = 0;
+        const int n = g_pendActN + g_pendArmN + g_pendDrvN + g_pendPinN;
+        g_pendActN = g_pendArmN = g_pendDrvN = g_pendPinN = 0;
         Unlock();
         // The searches those were are cancelled, so a body the player then
         // searches by hand is the player's.
@@ -984,11 +1143,12 @@ namespace ml::events
     void Drain()
     {
         if (InterlockedCompareExchange(&g_draining, 1, 0) != 0) return;
-        PendAct acts[64]; PendArm arms[32]; PendDrive drvs[32]; int an, rn, dn;
+        PendAct acts[64]; PendArm arms[32]; PendDrive drvs[32]; PendPin pins[8]; int an, rn, dn, pn;
         Lock();
         rn = g_pendArmN; memcpy(arms, g_pendArm, sizeof(PendArm) * rn); g_pendArmN = 0;
         an = g_pendActN; memcpy(acts, g_pendAct, sizeof(PendAct) * an); g_pendActN = 0;
         dn = g_pendDrvN; memcpy(drvs, g_pendDrv, sizeof(PendDrive) * dn); g_pendDrvN = 0;
+        pn = g_pendPinN; memcpy(pins, g_pendPin, sizeof(PendPin) * pn); g_pendPinN = 0;
         PendDelete dels[16]; const int xn = g_pendDelN; memcpy(dels, g_pendDel, sizeof(PendDelete) * xn); g_pendDelN = 0;
         Unlock();
         for (int i = 0; i < xn; ++i) DeleteNow(dels[i]);
@@ -996,6 +1156,7 @@ namespace ml::events
         for (int i = 0; i < an; ++i) SendNow(acts[i].act, acts[i].eid, acts[i].player, acts[i].route, acts[i].mode,
                                              acts[i].skinInter, acts[i].skinChr);
         for (int i = 0; i < dn; ++i) DriveNow(drvs[i]);
+        for (int i = 0; i < pn; ++i) PinNow(pins[i]);
         InterlockedExchange(&g_draining, 0);
     }
 

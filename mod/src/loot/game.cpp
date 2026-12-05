@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -21,9 +22,18 @@ namespace ml::game
 
     // ------------------------------------------------------------ resolve ----
     static Fns      g_f;
-    static SigResult g_sigs[16];
+    static SigResult g_sigs[20];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
+    static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
+    static std::atomic<bool> g_worldMapKnown{ false }, g_worldMapOpen{ false };
+    static std::atomic<uint64_t> g_worldMapHits{ 0 };
+    static std::atomic<uint8_t> g_worldMapB30{ 0 };
+    static std::atomic<uint8_t> g_worldMapB34{ 0 }, g_worldMapB35{ 0 };
+    static std::atomic<uint32_t> g_worldMapB54{ 0 };
+    static std::atomic<int32_t> g_worldMapStateB5C{ 0 };
+    static std::atomic<float> g_worldMapZoom{ 0.0f }, g_worldMapTargetZoom{ 0.0f };
+    static std::atomic<float> g_worldMapSpan{ 0.0f }, g_worldMapOriginX{ 0.0f }, g_worldMapOriginZ{ 0.0f };
 
     static void OwnerOf(uintptr_t dest, char* owner, size_t n)
     {
@@ -102,7 +112,7 @@ namespace ml::game
         uintptr_t a = mem::FindUnique(pattern, &hits);
         char owner[MAX_PATH] = "";
         if (!a && !hits) a = FindUnderPatch(pattern, owner, sizeof owner);
-        if (g_sigN < 16) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
+        if (g_sigN < 20) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
         if (a && owner[0])
             LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
                 name, static_cast<unsigned long long>(mem::Rva(a)), owner);
@@ -462,6 +472,9 @@ namespace ml::game
                      hits, ctl, act);
         }
         g_f.stateDriver  = Scan("gimmick_driver", kSig_StateDriver, false);
+        g_f.sendPin      = Scan("send_pin", kSig_SendCreatePinReq, false);
+        g_f.sendDest     = Scan("send_dest", kSig_SendSelfDestReq, false);
+        g_f.setNavDest   = Scan("set_nav_dest", kSig_SetNavDest, false);
         {
             size_t h = 0;
             g_f.invHolder = mem::FindUnique(kSig_InvHolder3840, &h) ? Scan("inv_holder", kSig_InvHolder3840, false)
@@ -507,8 +520,8 @@ namespace ml::game
                     static_cast<unsigned long long>(gim ? mem::Rva(gim) : 0));
             }
         }
-        if (g_sigN < 16) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
-        if (g_sigN < 16) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 20) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 20) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
         LOG("[sig] iteminfo global %s, gimmickinfo global %s",
             g_f.itemTableGlobal ? "found" : "missing", g_f.gimmickTableGlobal ? "found" : "missing");
 
@@ -561,6 +574,121 @@ namespace ml::game
     int SigCount() { return g_sigN; }
     const SigResult& Sig(int i) { return g_sigs[i]; }
     bool RequiredOk() { return g_requiredOk; }
+
+    void ObserveWorldMap(uintptr_t root)
+    {
+        if (!mem::Plausible(root)) return;
+        const uint64_t hits = g_worldMapHits.fetch_add(1, std::memory_order_relaxed) + 1;
+        uint8_t b30 = 0, b34 = 0, b35 = 0;
+        uint32_t b54 = 0;
+        int32_t stateB5C = 0;
+        float zoom = 0.0f, targetZoom = 0.0f;
+        float mapSpan = 0.0f, mapOriginX = 0.0f, mapOriginZ = 0.0f;
+        if (!mem::Read8(root + 0xB30, &b30) || !mem::Read8(root + 0xB34, &b34) || !mem::Read8(root + 0xB35, &b35) ||
+            !mem::ReadBytes(root + 0xB54, &b54, sizeof b54) ||
+            !mem::ReadBytes(root + 0xB5C, &stateB5C, sizeof stateB5C) ||
+            !mem::ReadBytes(root + 0xC78, &zoom, sizeof zoom) ||
+            !mem::ReadBytes(root + 0xC7C, &targetZoom, sizeof targetZoom) ||
+            !mem::ReadBytes(root + 0xAF8, &mapSpan, sizeof mapSpan) ||
+            !mem::ReadBytes(root + 0xAB8, &mapOriginX, sizeof mapOriginX) ||
+            !mem::ReadBytes(root + 0xABC, &mapOriginZ, sizeof mapOriginZ))
+            return;
+
+        const float safeZoom = std::isfinite(zoom) ? zoom : 0.0f;
+        const float safeTargetZoom = std::isfinite(targetZoom) ? targetZoom : 0.0f;
+        const float safeMapSpan = std::isfinite(mapSpan) ? mapSpan : 0.0f;
+        const float safeMapOriginX = std::isfinite(mapOriginX) ? mapOriginX : 0.0f;
+        const float safeMapOriginZ = std::isfinite(mapOriginZ) ? mapOriginZ : 0.0f;
+        // B54 is a transient update mask: it flickers while changing zoom and
+        // map filters. B35 remains set for the open map (including far zoom-out)
+        // and clears when the map closes, so use it for visibility.
+        const bool spanValid = safeMapSpan >= 0.05f && safeMapSpan <= 10.0f;
+        const bool mapOpen = spanValid && b35 != 0;
+        g_worldMapRoot.store(root, std::memory_order_release);
+        g_worldMapB30.store(b30, std::memory_order_relaxed);
+        g_worldMapB54.store(b54, std::memory_order_relaxed);
+        g_worldMapB34.store(b34, std::memory_order_relaxed);
+        g_worldMapB35.store(b35, std::memory_order_relaxed);
+        g_worldMapStateB5C.store(stateB5C, std::memory_order_relaxed);
+        g_worldMapOpen.store(mapOpen, std::memory_order_relaxed);
+        g_worldMapZoom.store(safeZoom, std::memory_order_relaxed);
+        g_worldMapTargetZoom.store(safeTargetZoom, std::memory_order_relaxed);
+        g_worldMapSpan.store(safeMapSpan, std::memory_order_relaxed);
+        g_worldMapOriginX.store(safeMapOriginX, std::memory_order_relaxed);
+        g_worldMapOriginZ.store(safeMapOriginZ, std::memory_order_relaxed);
+        g_worldMapKnown.store(true, std::memory_order_release);
+
+        // Keep a compact trace: state transitions are always logged, while
+        // eased zoom is sampled at 0.05 increments so a wheel animation cannot
+        // flood the file. The Status tab shows the exact live values.
+        static uintptr_t lastRoot = 0;
+        static uint8_t lastB30 = 0xFF, lastB34 = 0xFF, lastB35 = 0xFF;
+        static uint32_t lastB54 = UINT32_MAX;
+        static int32_t lastState = INT32_MIN;
+        static bool lastMapOpen = false;
+        static float lastLoggedSpan = -1000.0f;
+        const bool stateChanged = root != lastRoot || b30 != lastB30 || b34 != lastB34 || b35 != lastB35 || b54 != lastB54 ||
+                                  stateB5C != lastState || mapOpen != lastMapOpen;
+        const bool scaleChanged = std::fabs(safeMapSpan - lastLoggedSpan) >= 0.05f;
+        if (stateChanged || scaleChanged)
+        {
+            LOG("[world map state] hits %llu root %p open=%u +B30=%02X +B34=%02X +B35=%02X +B54=%08X +B5C=%d span +AF8=%.5f origin +AB8=%.2f +ABC=%.2f oldZoom +C78=%.4f target +C7C=%.4f",
+                static_cast<unsigned long long>(hits), reinterpret_cast<void*>(root), static_cast<unsigned>(mapOpen),
+                b30, b34, b35, b54, stateB5C, safeMapSpan, safeMapOriginX, safeMapOriginZ, safeZoom, safeTargetZoom);
+            lastRoot = root; lastB30 = b30; lastB34 = b34; lastB35 = b35; lastB54 = b54; lastState = stateB5C;
+            lastMapOpen = mapOpen;
+            lastLoggedSpan = safeMapSpan;
+        }
+
+    }
+
+    void ForgetWorldMap(uintptr_t root)
+    {
+        uintptr_t expected = root;
+        if (g_worldMapRoot.compare_exchange_strong(expected, 0, std::memory_order_acq_rel))
+            g_worldMapKnown.store(false, std::memory_order_release);
+    }
+
+    void ClearWorldMapSnapshot()
+    {
+        g_worldMapRoot.store(0, std::memory_order_release);
+        g_worldMapKnown.store(false, std::memory_order_release);
+        g_worldMapOpen.store(false, std::memory_order_relaxed);
+        g_worldMapB30.store(0, std::memory_order_relaxed);
+        g_worldMapB54.store(0, std::memory_order_relaxed);
+        g_worldMapB34.store(0, std::memory_order_relaxed);
+        g_worldMapB35.store(0, std::memory_order_relaxed);
+        g_worldMapStateB5C.store(0, std::memory_order_relaxed);
+        g_worldMapZoom.store(0.0f, std::memory_order_relaxed);
+        g_worldMapTargetZoom.store(0.0f, std::memory_order_relaxed);
+        g_worldMapSpan.store(0.0f, std::memory_order_relaxed);
+        g_worldMapOriginX.store(0.0f, std::memory_order_relaxed);
+        g_worldMapOriginZ.store(0.0f, std::memory_order_relaxed);
+        g_worldMapHits.store(0, std::memory_order_relaxed);
+    }
+
+    WorldMapSnapshot ReadWorldMapSnapshot()
+    {
+        WorldMapSnapshot s;
+        s.hits = g_worldMapHits.load(std::memory_order_relaxed);
+        s.known = g_worldMapKnown.load(std::memory_order_acquire);
+        if (s.known)
+        {
+            s.root = g_worldMapRoot.load(std::memory_order_acquire);
+            s.b34 = g_worldMapB34.load(std::memory_order_relaxed);
+            s.b35 = g_worldMapB35.load(std::memory_order_relaxed);
+            s.b30 = g_worldMapB30.load(std::memory_order_relaxed);
+            s.b54 = g_worldMapB54.load(std::memory_order_relaxed);
+            s.stateB5C = g_worldMapStateB5C.load(std::memory_order_relaxed);
+            s.open = g_worldMapOpen.load(std::memory_order_relaxed);
+            s.zoom = g_worldMapZoom.load(std::memory_order_relaxed);
+            s.targetZoom = g_worldMapTargetZoom.load(std::memory_order_relaxed);
+            s.mapSpan = g_worldMapSpan.load(std::memory_order_relaxed);
+            s.mapOriginX = g_worldMapOriginX.load(std::memory_order_relaxed);
+            s.mapOriginZ = g_worldMapOriginZ.load(std::memory_order_relaxed);
+        }
+        return s;
+    }
 
     // ------------------------------------------------------ actor manager ----
     static uintptr_t g_mgrVt[4];
@@ -789,6 +917,15 @@ namespace ml::game
         return true;
     }
 
+    bool TransformSyncWorldPos(uintptr_t e, Vec3* out)
+    {
+        const uintptr_t tf = Transform(Comps(e));
+        if (!tf || !mem::Readable(tf + kOff_Tf_Pos, 0x48)) return false;
+        uint8_t buf[0x48] = {};
+        if (!mem::ReadBytes(tf + kOff_Tf_Pos, buf, sizeof buf)) return false;
+        return TransformSyncWorldPosFromBytes(buf, out);
+    }
+
     uint32_t ParentEid(uintptr_t e)
     {
         const uintptr_t tf = Transform(Comps(e));
@@ -854,7 +991,7 @@ namespace ml::game
         uintptr_t barr = 0; uint32_t bn = 0;
         if (!mem::ReadPtr(holder + kOff_Inv_Buckets, &barr) || !mem::Read32(holder + kOff_Inv_BucketN, &bn) || bn > 64)
         { g_invN = 0; g_invHolderRead = 0; g_qty.clear(); g_bagQty.clear(); return; }
-        for (uint32_t b = 0; b < bn && n < 2048; ++b)
+        for (uint32_t b = 0; b < bn; ++b)
         {
             uintptr_t bk = 0, slots = 0; uint16_t sn = 0;
             if (!mem::ReadPtr(barr + 8ull * b, &bk)) continue;
@@ -881,13 +1018,14 @@ namespace ml::game
             if (b == kInv_BagBucket) bagRead = true;
             cap += sn;
             int hereN = 0;
-            for (uint16_t i = 0; i < sn && n < 2048; ++i)
+            for (uint16_t i = 0; i < sn; ++i)
             {
                 const uintptr_t s = slots + static_cast<uintptr_t>(i) * stride;
                 uint16_t type = 0; uint32_t iid = 0;
                 if (!mem::Read16(s + kOff_Slot_TypeId, &type) || type == 0xFFFF || type == 0) continue;
                 if (!mem::Read32(s, &iid) || !iid || iid == 0xFFFFFFFF) continue;
-                g_inv[n++] = iid; ++hereN;
+                if (n < 2048) g_inv[n++] = iid;
+                ++hereN;
                 uint64_t q = 0;
                 long long count = (mem::Read64(s + 0x10, &q) && q > 0 && q < 100000000ull) ? static_cast<long long>(q) : 1;
                 qty.emplace_back(type, count);

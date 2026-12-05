@@ -6,6 +6,7 @@
 #include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_5.h>
+#include <wrl/client.h>
 #include <atomic>
 #include <vector>
 
@@ -21,6 +22,7 @@
 #include "../core/mod.h"
 #include "../core/settings.h"
 #include "../core/state.h"
+#include "../gui/icons.h"
 #include "../gui/menu.h"
 #include "../loot/farhook.h"
 
@@ -152,6 +154,7 @@ namespace ml::hooks
     static ID3D12DescriptorHeap*      g_rtvHeap     = nullptr;
     static ID3D12DescriptorHeap*      g_srvHeap     = nullptr;
     static ID3D12GraphicsCommandList* g_commandList = nullptr;
+    static UINT                       g_srvDescSize = 0;
     // SRV heap capacity: slot 0 ImGui font, slots 1-3 the fixed UI atlases,
     // the rest a session budget for lazily-loaded per-item icons (~64KB of
     // GPU memory each; see icons.cpp).
@@ -167,7 +170,7 @@ namespace ml::hooks
     // real cost is one texture per icon actually looked at, so a session that
     // never opens Add Item pays nothing extra. If this is ever exhausted again
     // the answer is LRU eviction, not another bump.
-    static constexpr UINT             kSrvHeapSlots = 8;
+    static constexpr UINT             kSrvHeapSlots = 4096;
     // The most-recent DIRECT queue confirmed to live on the swapchain's device
     // (i.e. the present queue). Published ONLY from hkExecuteCommandLists while
     // the queue argument is guaranteed alive, and AddRef'd - we never keep
@@ -418,16 +421,14 @@ namespace ml::hooks
             rsDesc.NumStaticSamplers = 1;
             rsDesc.pStaticSamplers   = &sampler;
 
-            ID3DBlob* sig = nullptr;
-            ID3DBlob* err = nullptr;
+            Microsoft::WRL::ComPtr<ID3DBlob> sig;
+            Microsoft::WRL::ComPtr<ID3DBlob> err;
             const HRESULT serialized = D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sig, &err);
-            if (err) err->Release();
             if (FAILED(serialized))
                 return false;
 
             const HRESULT created = g_device->CreateRootSignature(
                 0, sig->GetBufferPointer(), sig->GetBufferSize(), IID_PPV_ARGS(&g_compositeRootSig));
-            sig->Release();
             if (FAILED(created))
                 return false;
         }
@@ -629,9 +630,31 @@ namespace ml::hooks
             LOG_ERR("InitImGui: swapChain->GetDevice failed.");
             return false;
         }
+        g_srvDescSize = g_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+        auto cleanupPartialInit = []() {
+            CleanupRenderTargets();
+            for (auto& f : g_frames)
+            {
+                if (f.commandAllocator) { f.commandAllocator->Release(); f.commandAllocator = nullptr; }
+            }
+            g_frames.clear();
+            if (g_commandList) { g_commandList->Release(); g_commandList = nullptr; }
+            if (g_fence)       { g_fence->Release();       g_fence = nullptr; }
+            if (g_fenceEvent)  { CloseHandle(g_fenceEvent); g_fenceEvent = nullptr; }
+            if (g_rtvHeap)     { g_rtvHeap->Release();     g_rtvHeap = nullptr; }
+            if (g_srvHeap)     { g_srvHeap->Release();     g_srvHeap = nullptr; }
+            if (g_device)      { g_device->Release();      g_device = nullptr; }
+            g_srvDescSize = 0;
+        };
 
         DXGI_SWAP_CHAIN_DESC desc = {};
-        swapChain->GetDesc(&desc);
+        if (FAILED(swapChain->GetDesc(&desc)))
+        {
+            LOG_ERR("InitImGui: swapChain->GetDesc failed.");
+            cleanupPartialInit();
+            return false;
+        }
         g_hwnd        = desc.OutputWindow;
         g_bufferCount = desc.BufferCount;
         g_scWidth     = desc.BufferDesc.Width;
@@ -656,6 +679,7 @@ namespace ml::hooks
             if (FAILED(g_device->CreateDescriptorHeap(&d, IID_PPV_ARGS(&g_srvHeap))))
             {
                 LOG_ERR("InitImGui: SRV heap creation failed.");
+                cleanupPartialInit();
                 return false;
             }
         }
@@ -669,6 +693,7 @@ namespace ml::hooks
             if (FAILED(g_device->CreateDescriptorHeap(&d, IID_PPV_ARGS(&g_rtvHeap))))
             {
                 LOG_ERR("InitImGui: RTV heap creation failed.");
+                cleanupPartialInit();
                 return false;
             }
         }
@@ -681,6 +706,7 @@ namespace ml::hooks
                     IID_PPV_ARGS(&g_frames[i].commandAllocator))))
             {
                 LOG_ERR("InitImGui: command allocator %u creation failed.", i);
+                cleanupPartialInit();
                 return false;
             }
         }
@@ -691,6 +717,7 @@ namespace ml::hooks
                 IID_PPV_ARGS(&g_commandList))))
         {
             LOG_ERR("InitImGui: command list creation failed.");
+            cleanupPartialInit();
             return false;
         }
         g_commandList->Close();
@@ -702,24 +729,28 @@ namespace ml::hooks
         if (FAILED(g_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_fence))))
         {
             LOG_ERR("InitImGui: fence creation failed.");
+            cleanupPartialInit();
             return false;
         }
         g_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
         if (!g_fenceEvent)
         {
             LOG_ERR("InitImGui: fence event creation failed.");
+            cleanupPartialInit();
             return false;
         }
 
         if (!CreateRenderTargets(swapChain))
         {
             LOG_ERR("InitImGui: render target creation failed.");
+            cleanupPartialInit();
             return false;
         }
 
         if (!CreateOffscreenTarget(g_scWidth, g_scHeight))
         {
             LOG_ERR("InitImGui: offscreen target creation failed.");
+            cleanupPartialInit();
             return false;
         }
 
@@ -746,6 +777,7 @@ namespace ml::hooks
             g_srvHeap->GetCPUDescriptorHandleForHeapStart(),
             g_srvHeap->GetGPUDescriptorHandleForHeapStart());
 
+        gui::IconsInit(g_device, g_srvHeap, 2, kSrvHeapSlots - 2);
 
         input::Init(g_hwnd);
 
@@ -795,10 +827,10 @@ namespace ml::hooks
             EnterCriticalSection(&g_queueLock);
             if (queue != g_presentQueue)
             {
-                ID3D12Device* d = nullptr;
+                Microsoft::WRL::ComPtr<ID3D12Device> d;
                 if (SUCCEEDED(queue->GetDevice(IID_PPV_ARGS(&d))))
                 {
-                    if (d == g_device)
+                    if (d.Get() == g_device)
                     {
                         // New most-recent DIRECT queue on our device: take a ref,
                         // drop the ref on the previous one.
@@ -814,7 +846,6 @@ namespace ml::hooks
                             LOG("Present queue captured (heuristic - creation queue not yet seen).");
                         }
                     }
-                    d->Release();
                 }
             }
             LeaveCriticalSection(&g_queueLock);
@@ -840,13 +871,10 @@ namespace ml::hooks
         // so a concurrent republish can't pull it out from under us. Not
         // captured yet? Skip - it arrives within a frame via
         // hkExecuteCommandLists.
-        ID3D12CommandQueue* submitQueue = nullptr;
+        Microsoft::WRL::ComPtr<ID3D12CommandQueue> submitQueue;
         EnterCriticalSection(&g_queueLock);
         if (g_presentQueue)
-        {
-            submitQueue = g_presentQueue;
-            submitQueue->AddRef();
-        }
+            submitQueue = g_presentQueue; // ComPtr adds ref cleanly under lock
         LeaveCriticalSection(&g_queueLock);
         if (!submitQueue)
             return false;
@@ -898,6 +926,7 @@ namespace ml::hooks
             input::SetOverlaySize(tw, th);
         }
         gui::FeedInput();   // after the backend's own cursor poll, before the frame is built
+        gui::IconsBeginFrame(g_fenceValue + 1, g_fence ? g_fence->GetCompletedValue() : 0);
         ImGui::NewFrame();
 
         gui::Render();
@@ -910,7 +939,6 @@ namespace ml::hooks
             // Live index outran our (just-reconciled) frame array - never index
             // out of bounds. Should not happen after ReconcileSwapChain, but a
             // freed device is worse than a dropped overlay frame.
-            submitQueue->Release();
             return false;
         }
         FrameContext& frame = g_frames[idx];
@@ -918,11 +946,19 @@ namespace ml::hooks
         if (frame.fenceValue != 0 && g_fence->GetCompletedValue() < frame.fenceValue)
         {
             g_fence->SetEventOnCompletion(frame.fenceValue, g_fenceEvent);
-            WaitForSingleObject(g_fenceEvent, 1000);
+            if (WaitForSingleObject(g_fenceEvent, 1000) != WAIT_OBJECT_0 &&
+                g_fence->GetCompletedValue() < frame.fenceValue)
+            {
+                // GPU hasn't finished with this frame's allocator yet; skip rather than corrupting it.
+                return false;
+            }
         }
 
-        frame.commandAllocator->Reset();
-        g_commandList->Reset(frame.commandAllocator, nullptr);
+        if (FAILED(frame.commandAllocator->Reset()) ||
+            FAILED(g_commandList->Reset(frame.commandAllocator, nullptr)))
+        {
+            return false;
+        }
 
         // --- Pass 1: ImGui draws into the offscreen SDR target -------------
         D3D12_RESOURCE_BARRIER offscreenBarrier = {};
@@ -939,6 +975,7 @@ namespace ml::hooks
         g_commandList->ClearRenderTargetView(g_offscreenRtv, transparent, 0, nullptr);
         g_commandList->SetDescriptorHeaps(1, &g_srvHeap);
 
+        gui::IconsUpload(g_commandList, g_fenceValue + 1, g_fence ? g_fence->GetCompletedValue() : 0);
 
         ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), g_commandList);
 
@@ -972,8 +1009,7 @@ namespace ml::hooks
         g_commandList->SetGraphicsRoot32BitConstants(0, 4, &params, 0);
 
         D3D12_GPU_DESCRIPTOR_HANDLE offscreenSrvGpu = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
-        offscreenSrvGpu.ptr += static_cast<UINT64>(kOffscreenSrvSlot) *
-            g_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        offscreenSrvGpu.ptr += static_cast<UINT64>(kOffscreenSrvSlot) * g_srvDescSize;
         g_commandList->SetGraphicsRootDescriptorTable(1, offscreenSrvGpu);
 
         g_commandList->DrawInstanced(3, 1, 0, 0);
@@ -983,16 +1019,12 @@ namespace ml::hooks
         g_commandList->ResourceBarrier(1, &barrier);
 
         if (FAILED(g_commandList->Close()))
-        {
-            submitQueue->Release();
             return false;
-        }
 
         ID3D12CommandList* toExec[] = { g_commandList };
         submitQueue->ExecuteCommandLists(1, toExec);
         submitQueue->Signal(g_fence, ++g_fenceValue);
         frame.fenceValue = g_fenceValue;
-        submitQueue->Release();
         return true;
     }
 
@@ -1102,7 +1134,7 @@ namespace ml::hooks
     {
         if (!g_device) return;
 
-        ID3D12DeviceRemovedExtendedData* dred = nullptr;
+        Microsoft::WRL::ComPtr<ID3D12DeviceRemovedExtendedData> dred;
         if (FAILED(g_device->QueryInterface(IID_PPV_ARGS(&dred))) || !dred)
         {
             LOG_ERR("DRED: interface unavailable on this device - fault cause not captured.");
@@ -1145,8 +1177,6 @@ namespace ml::hooks
         {
             LOG_ERR("DRED: no page fault recorded - not a bad-address access.");
         }
-
-        dred->Release();
     }
 
     // Fail safe: if our overlay work removed the device, stop rendering instead
@@ -1177,7 +1207,12 @@ namespace ml::hooks
     {
         if (!g_imguiReady) return;
         DXGI_SWAP_CHAIN_DESC desc = {};
-        if (SUCCEEDED(swapChain->GetDesc(&desc)))
+        if (FAILED(swapChain->GetDesc(&desc)))
+        {
+            LOG_ERR("PostResizeRebuild: swapChain->GetDesc failed, retrying on the next present.");
+            ForgetChain();
+            return;
+        }
         {
             if (desc.BufferCount != g_bufferCount && !ResizeFrameResources(desc.BufferCount))
             {
@@ -1490,7 +1525,7 @@ namespace ml::hooks
         if (IsSystemOwner(mod)) return true;
         if (_stricmp(mod, "gameoverlayrenderer64.dll") == 0) return true;
         // RivaTuner's OSD draws on whatever chain reaches its detour, like
-        // Steam's. Stacked on it, this mod and Crimson Collection each logged
+        // Steam's. Stacked on it, this mod and CrimsonQoL each logged
         // one frame and then nothing (issue #237); a run where RTSS hooked
         // Present after the wrapper went in drew both mods.
         if (_stricmp(mod, "RTSSHooks64.dll") == 0) return true;
@@ -2454,13 +2489,13 @@ namespace ml::hooks
         }
 
         bool ok = false;
-        ID3D12Device*              device  = nullptr;
-        ID3D12CommandQueue*        queue   = nullptr;
-        ID3D12CommandAllocator*    alloc   = nullptr;
-        ID3D12GraphicsCommandList* list    = nullptr;
-        IDXGIFactory4*             factory = nullptr;
-        IDXGISwapChain1*           swap1   = nullptr;
-        IDXGISwapChain3*           swap3   = nullptr;
+        Microsoft::WRL::ComPtr<ID3D12Device>              device;
+        Microsoft::WRL::ComPtr<ID3D12CommandQueue>        queue;
+        Microsoft::WRL::ComPtr<ID3D12CommandAllocator>    alloc;
+        Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> list;
+        Microsoft::WRL::ComPtr<IDXGIFactory4>             factory;
+        Microsoft::WRL::ComPtr<IDXGISwapChain1>           swap1;
+        Microsoft::WRL::ComPtr<IDXGISwapChain3>           swap3;
 
         do
         {
@@ -2474,7 +2509,7 @@ namespace ml::hooks
 
             if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc))))
                 break;
-            if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc, nullptr, IID_PPV_ARGS(&list))))
+            if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc.Get(), nullptr, IID_PPV_ARGS(&list))))
                 break;
 
             if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
@@ -2490,33 +2525,26 @@ namespace ml::hooks
             scd.SwapEffect       = DXGI_SWAP_EFFECT_FLIP_DISCARD;
             scd.AlphaMode        = DXGI_ALPHA_MODE_UNSPECIFIED;
 
-            if (FAILED(factory->CreateSwapChainForHwnd(queue, hwnd, &scd, nullptr, nullptr, &swap1)))
+            if (FAILED(factory->CreateSwapChainForHwnd(queue.Get(), hwnd, &scd, nullptr, nullptr, &swap1)))
                 break;
-            if (FAILED(swap1->QueryInterface(IID_PPV_ARGS(&swap3))))
+            if (FAILED(swap1.As(&swap3)))
                 break;
 
             // vtable[8]  IDXGISwapChain::Present
             // vtable[13] IDXGISwapChain::ResizeBuffers
             // vtable[38] IDXGISwapChain3::SetColorSpace1
-            void** swapVtbl = *reinterpret_cast<void***>(swap3);
+            void** swapVtbl = *reinterpret_cast<void***>(swap3.Get());
             presentAddr    = swapVtbl[8];
             resizeAddr     = swapVtbl[13];
             colorSpaceAddr = swapVtbl[38];
 
             // vtable[10] ID3D12CommandQueue::ExecuteCommandLists
-            void** queueVtbl = *reinterpret_cast<void***>(queue);
+            void** queueVtbl = *reinterpret_cast<void***>(queue.Get());
             execAddr = queueVtbl[10];
 
             ok = true;
         } while (false);
 
-        if (swap3)   swap3->Release();
-        if (swap1)   swap1->Release();
-        if (factory) factory->Release();
-        if (list)    list->Release();
-        if (alloc)   alloc->Release();
-        if (queue)   queue->Release();
-        if (device)  device->Release();
         DestroyWindow(hwnd);
         UnregisterClassW(wc.lpszClassName, wc.hInstance);
         return ok;
@@ -2577,6 +2605,9 @@ namespace ml::hooks
         MH_DisableHook(MH_ALL_HOOKS);
         input::Shutdown();
         hooks::RemoveXInputHooks();
+
+        WaitForOverlayIdle();
+        gui::IconsShutdown();
 
         if (g_imguiReady)
         {

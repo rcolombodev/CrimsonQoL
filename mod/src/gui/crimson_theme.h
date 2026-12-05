@@ -1,0 +1,76 @@
+#pragma once
+#include <imgui.h>
+#include <cstddef>
+#include <cstdint>
+
+namespace ml::ui
+{
+    namespace Tokens
+    {
+        // Layered obsidian / graphite surfaces (HDR-safe ivory & subdued champagne accents)
+        inline constexpr ImVec4 kObsidianBg  { 0.055f, 0.063f, 0.078f, 0.90f }; // rgba(14, 16, 20, 0.90)
+        inline constexpr ImVec4 kElevatedBg  { 0.086f, 0.098f, 0.122f, 0.92f }; // rgba(22, 25, 31, 0.92)
+        inline constexpr ImVec4 kRecessedBg  { 0.039f, 0.047f, 0.059f, 0.85f }; // rgba(10, 12, 15, 0.85)
+
+        inline constexpr ImVec4 kHairline    { 0.769f, 0.678f, 0.518f, 0.16f }; // rgba(196, 173, 132, 0.16)
+        inline constexpr ImVec4 kHairlineHi  { 0.769f, 0.678f, 0.518f, 0.38f };
+
+        inline constexpr ImVec4 kGoldChamp   { 0.847f, 0.725f, 0.475f, 1.00f }; // #D8B979
+        inline constexpr ImVec4 kGoldDim     { 0.620f, 0.530f, 0.365f, 1.00f };
+        inline constexpr ImVec4 kCrimsonBase { 0.651f, 0.196f, 0.196f, 1.00f }; // #A63232
+        inline constexpr ImVec4 kCrimsonHi   { 0.769f, 0.243f, 0.243f, 1.00f }; // #C43E3E
+
+        inline constexpr ImVec4 kSageGood    { 0.369f, 0.612f, 0.463f, 1.00f }; // #5E9C76
+        inline constexpr ImVec4 kAmberWarn   { 0.831f, 0.604f, 0.290f, 1.00f }; // #D49A4A
+
+        inline constexpr ImVec4 kIvoryText   { 0.918f, 0.902f, 0.863f, 1.00f }; // #EAE6DC (never #FFFFFF)
+        inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
+    }
+
+    // Applies the unified Crimson Desert AAA dark-fantasy theme & responsive 4px/8px grid.
+    void ApplyCrimsonTheme(float scale, int palette = 0);
+
+    namespace Widgets
+    {
+        // Soft horizontal gradient hairline that fades at both ends via ImDrawList.
+        void GradientDivider(float scale, float padY = 4.0f);
+
+        // Elevated thematic section card with 1px champagne hairline and subtle 1-line caption.
+        void SectionCardBegin(const char* id, const char* title, const char* subtitle, ImFont* headFont, float scale);
+        void SectionCardEnd(float scale);
+
+        // Modern animated pill switch (io.DeltaTime interpolated, zero per-frame allocations).
+        bool Toggle(const char* label, bool* value, const char* microDesc, float scale, float labelWidth = 0.0f);
+
+        // Refined thin-track slider with champagne fill bar and right-aligned tabular unit readout.
+        bool SliderFloatUnit(const char* label, float* v, float vmin, float vmax,
+                             const char* unitFmt, const char* zeroText, float scale);
+        bool SliderIntUnit(const char* label, int* v, int vmin, int vmax,
+                           const char* unitFmt, const char* zeroText, float scale, bool logarithmic = false);
+
+        // Recessed search input with vector magnifying glass, Ctrl+F focus support, and quick clear button.
+        bool SearchInput(const char* id, const char* hint, char* buf, size_t bufSize,
+                         float width, float scale, bool requestFocus);
+
+        // Crisp 3px chamfered filter chip with subtle active accent.
+        bool FilterChip(const char* label, bool active, ImU32 accentCol, float scale,
+                        float padX = 10.0f, float padY = 4.5f);
+
+        // Subtle 2px rarity accent bar on card edges (zero rainbow clutter).
+        void DrawRarityAccentBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, int tier, float scale);
+
+        // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
+        void SafetyBadge(const char* label, bool activeGood, float scale);
+
+        // Footer keycap badge: "[KEY] Action".
+        void Keycap(const char* keyName, const char* actionText, float scale);
+
+        // Vector ImDrawList icons (scalable to 4K with zero external font dependency).
+        void DrawVectorMagnifier(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+        void DrawVectorShield(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+        void DrawVectorBolt(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+        void DrawVectorPin(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+        void DrawVectorDatabase(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+        void DrawVectorAnvil(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
+    }
+}
