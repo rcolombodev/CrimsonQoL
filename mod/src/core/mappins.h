@@ -62,11 +62,15 @@ namespace ml
         uint32_t mapRarityMask   = 0x3Fu;
         bool  milestoneAlerts   = false;
         bool  advancedMode      = false;  // show diagnostic settings tabs (Tags, Items, Nearby, Status)
+        bool  radarRotateWithPlayer = true; // true = rotate radar with player Yaw, false = fixed North-up
+        bool  topCompass        = false;  // optional compact RPG top tactical compass bar
+        bool  radarShowStatic   = true;   // include static itemcoords.tsv markers on the tactical radar
     };
 
     // Persistent world map pins and tactical radar configuration.
     namespace MapPins
     {
+        uint64_t Version();
         const char* KindName(PinKind kind);
 
         void Load();

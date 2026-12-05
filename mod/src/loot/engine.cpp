@@ -27,6 +27,7 @@
 #include "../core/itemdb.h"
 #include "../core/checklist.h"
 #include "../core/mappins.h"
+#include "../core/openedchests.h"
 #include "../core/mod.h"
 #include "../core/log.h"
 #include "../core/paths.h"
@@ -5333,18 +5334,78 @@ namespace ml::loot
     // The scan's reading of the same point sits beside it, so the difference
     // between the two frames is known wherever the player stands. A hand drop
     // names its spot in the world frame and the scan works in the other.
-    struct DropAt { uint32_t eid; DWORD at; float pos[3]; float scan[3]; };
+    struct DropAt { uint32_t eid; DWORD at; float pos[3]; float scan[3]; bool hasYaw; float yaw; };
     static DropAt g_bodyDropAt{};
     static SRWLOCK g_bodyDropLock = SRWLOCK_INIT;
 
-    static bool ReadWorldPos(uintptr_t ent, float out[3])
+    struct KnownChest
+    {
+        uint32_t eid = 0;
+        uint32_t itemKey = 0;
+        float    x = 0.0f, y = 0.0f, z = 0.0f;
+        DWORD    seenAt = 0;
+        char     name[64] = "";
+    };
+    static constexpr int kKnownChestsCap = 128;
+    static KnownChest g_knownChests[kKnownChestsCap] = {};
+    static int        g_knownChestNext = 0;
+    static SRWLOCK    g_knownChestLock = SRWLOCK_INIT;
+
+    static void NoteKnownChest(uint32_t eid, uint32_t itemKey, const Vec3& wp, const char* name, DWORD now)
+    {
+        if (!eid) return;
+        AcquireSRWLockExclusive(&g_knownChestLock);
+        int slot = -1;
+        for (int i = 0; i < kKnownChestsCap; ++i)
+        {
+            if (g_knownChests[i].eid == eid) { slot = i; break; }
+        }
+        if (slot < 0)
+        {
+            slot = g_knownChestNext;
+            g_knownChestNext = (g_knownChestNext + 1) % kKnownChestsCap;
+        }
+        g_knownChests[slot].eid = eid;
+        g_knownChests[slot].itemKey = itemKey;
+        g_knownChests[slot].x = wp.x;
+        g_knownChests[slot].y = wp.y;
+        g_knownChests[slot].z = wp.z;
+        g_knownChests[slot].seenAt = now;
+        snprintf(g_knownChests[slot].name, sizeof g_knownChests[slot].name, "%s", name ? name : "");
+        ReleaseSRWLockExclusive(&g_knownChestLock);
+    }
+
+    static bool FindKnownChest(uint32_t eid, KnownChest* out)
+    {
+        if (!eid || !out) return false;
+        const DWORD now = GetTickCount();
+        bool found = false;
+        AcquireSRWLockShared(&g_knownChestLock);
+        for (const KnownChest& c : g_knownChests)
+        {
+            if (c.eid == eid && (now - c.seenAt) < 20000)
+            {
+                *out = c;
+                found = true;
+                break;
+            }
+        }
+        ReleaseSRWLockShared(&g_knownChestLock);
+        return found;
+    }
+
+    static bool ReadWorldPos(uintptr_t ent, float out[3], float* yawOut = nullptr, bool* hasYawOut = nullptr)
     {
         Vec3 wp{};
-        if (game::TransformSyncWorldPos(ent, &wp))
+        float yaw = 0.0f;
+        if (game::TransformSyncWorldPos(ent, &wp, &yaw))
         {
             out[0] = wp.x; out[1] = wp.y; out[2] = wp.z;
+            if (yawOut) *yawOut = yaw;
+            if (hasYawOut) *hasYawOut = true;
             return true;
         }
+        if (hasYawOut) *hasYawOut = false;
         const uintptr_t tf = ent ? game::Transform(game::Comps(ent)) : 0;
         float twin[3] = {};
         if (!tf || !mem::ReadF32x3(tf + 0x324, out) || !mem::ReadF32x3(tf + 0x3D0, twin)) return false;
@@ -5356,9 +5417,11 @@ namespace ml::loot
     static void PublishBodyDropAt(uintptr_t ent, uint32_t eid, const Vec3& scanAt, DWORD now)
     {
         float w[3];
-        if (!ReadWorldPos(ent, w)) return;
+        float yaw = 0.0f;
+        bool hasYaw = false;
+        if (!ReadWorldPos(ent, w, &yaw, &hasYaw)) return;
         AcquireSRWLockExclusive(&g_bodyDropLock);
-        g_bodyDropAt = { eid, now, { w[0], w[1], w[2] }, { scanAt.x, scanAt.y, scanAt.z } };
+        g_bodyDropAt = { eid, now, { w[0], w[1], w[2] }, { scanAt.x, scanAt.y, scanAt.z }, hasYaw, yaw };
         ReleaseSRWLockExclusive(&g_bodyDropLock);
         static uint32_t s_said = 0;
         if (s_said != eid)
@@ -5398,6 +5461,20 @@ namespace ml::loot
         {
             w.holder = 0;
             w.byPet = false;
+            if (target && sender)
+            {
+                KnownChest kc{};
+                uint32_t senderEid = 0;
+                const bool hasSenderEid = game::Eid(sender, &senderEid);
+                const bool isPlayerOrMod = (hasSenderEid && (senderEid >> 24) == game::kTagPlayer) ||
+                                           ChestOpenedRecently(target) || events::SearchedRecently(target);
+                if (isPlayerOrMod && FindKnownChest(target, &kc))
+                {
+                    if (OpenedChests::MarkOpened(kc.x, kc.y, kc.z, kc.itemKey, kc.name))
+                        LOG("[chests] auto-marked opened chest %08X (%s) at %.1f, %.1f, %.1f",
+                            target, kc.name, kc.x, kc.y, kc.z);
+                }
+            }
             if (chest)
             {
                 // Every pick-up anybody makes passes here, so only a container
@@ -7835,7 +7912,11 @@ namespace ml::loot
 
             const Vec3 wPos = list[i].hasWorldPos ? list[i].worldPos : toWorld(list[i].pos);
             const bool wPosValid = list[i].hasWorldPos || hasWorldOff;
-            if (wPosValid && radarOpt.autoPinChests && !list[i].banned && (isChest || miss))
+            const bool isContainer = isChest || NodeKind(list[i]) == GatherKind::Container;
+            if (wPosValid && isContainer)
+                NoteKnownChest(list[i].eid, itemKey, wPos, Label(list[i]), now);
+            if (wPosValid && radarOpt.autoPinChests && !list[i].banned && (isChest || miss) &&
+                !(isContainer && OpenedChests::IsOpened(wPos.x, wPos.y, wPos.z)))
             {
                 const PinKind autoKind = isChest ? PinKind::Chest : (pk != 0 ? static_cast<PinKind>(pk) : PinKind::Collectible);
                 MapPins::AddPin(wPos.x, wPos.y, wPos.z, autoKind, itemKey,
@@ -8749,6 +8830,19 @@ namespace ml::loot
         }
         Vec3 mpWorld = mp;
         bool hasTrueWorldPos = hasWorldOff;
+        bool hasPlayerYaw = false;
+        float playerYaw = 0.0f;
+        {
+            AcquireSRWLockShared(&g_bodyDropLock);
+            const DropAt bd = g_bodyDropAt;
+            ReleaseSRWLockShared(&g_bodyDropLock);
+            const uint32_t scanEid = g_bodyEid ? g_bodyEid : g_meEid;
+            if (scanEid && bd.eid == scanEid && bd.at && (now - bd.at) < 500 && bd.hasYaw)
+            {
+                hasPlayerYaw = true;
+                playerYaw = bd.yaw;
+            }
+        }
         if (hasWorldOff)
         {
             mpWorld = toWorld(mp);
@@ -8756,14 +8850,19 @@ namespace ml::loot
         else if (g_me && !g_bodyEid)
         {
             float wp[3] = {};
-            if (ReadWorldPos(g_me, wp))
+            float yaw = 0.0f;
+            bool hy = false;
+            if (ReadWorldPos(g_me, wp, &yaw, &hy))
             {
                 mpWorld = { wp[0], wp[1], wp[2] };
                 hasTrueWorldPos = true;
+                if (hy) { hasPlayerYaw = true; playerYaw = yaw; }
             }
         }
         g_status.playerX = mpWorld.x; g_status.playerY = mpWorld.y; g_status.playerZ = mpWorld.z;
         g_status.hasPos = hasTrueWorldPos && (mpWorld.x != 0.f || mpWorld.y != 0.f || mpWorld.z != 0.f);
+        g_status.hasYaw = hasPlayerYaw && std::isfinite(playerYaw);
+        g_status.playerYaw = g_status.hasYaw ? playerYaw : 0.0f;
         g_status.actorManager = true;
         g_status.playerFound = true;
         g_status.playerEid = g_meEid;
@@ -8909,6 +9008,7 @@ namespace ml::loot
             }
             Checklist::SaveIfDirty(false);
             MapPins::SaveIfDirty(false);
+            OpenedChests::SaveIfDirty(false);
             {
                 std::lock_guard<std::mutex> lk(g_mu);
                 g_status.sendAllowed = events::SendAllowed();

@@ -47,6 +47,7 @@ namespace ml
         // already does something in this game and picking one for you is worse
         // than making you choose. Issue #37.
         int   keyOwned       = 0;
+        int   keyMarkChest   = 0;      // optional hotkey to mark the nearest chest as opened
         // Pad shortcuts: an XINPUT button mask each, two buttons or more, 0 when
         // unbound. Two at once because every single button is already the game's.
         // Hook XInput so the menu can take the pad while it is open, and so a

@@ -116,9 +116,35 @@ namespace ml::game
     uint8_t  Cat2(uintptr_t e);                 // status category byte; 0x11 worn item, 0 when unreadable
     uintptr_t Transform(uintptr_t comps);
     bool     WorldPos(uintptr_t e, Vec3* out);  // parent-relative position in scan frame
+    // Extracts horizontal heading (Yaw, radians clockwise from +Z / North)
+    // from a transform quaternion (qx, qy, qz, qw). Returns false if
+    // non-finite or norm^2 is outside [0.25, 2.25].
+    inline bool QuaternionToYawRad(float qx, float qy, float qz, float qw, float* yawOut)
+    {
+        if (!yawOut) return false;
+        if (!std::isfinite(qx) || !std::isfinite(qy) || !std::isfinite(qz) || !std::isfinite(qw))
+            return false;
+        const double qNormSq = double(qx) * qx + double(qy) * qy + double(qz) * qz + double(qw) * qw;
+        if (!std::isfinite(qNormSq) || qNormSq < 0.25 || qNormSq > 2.25)
+            return false;
+        const double inv = 1.0 / std::sqrt(qNormSq);
+        const double x = double(qx) * inv, y = double(qy) * inv, z = double(qz) * inv, w = double(qw) * inv;
+        // Rotate North (+Z) by normalized quaternion onto the horizontal XZ plane.
+        const double fx = 2.0 * (w * y + x * z);
+        const double fz = 1.0 - 2.0 * (x * x + y * y);
+        if (!std::isfinite(fx) || !std::isfinite(fz) || (fx * fx + fz * fz) < 1e-8)
+        {
+            *yawOut = 0.0f;
+            return true;
+        }
+        *yawOut = static_cast<float>(std::atan2(fx, fz));
+        return true;
+    }
+
     // Full global world coordinates reconstructed from the 0x48-byte TransformSync
     // block at tf + 0xB4..0xFC (local + 1000m sector, parent scale/quat, parent pos + sector).
-    inline bool TransformSyncWorldPosFromBytes(const uint8_t* buf, Vec3* out)
+    // Optionally extracts horizontal Yaw (radians clockwise from +Z / North) from the quaternion.
+    inline bool TransformSyncWorldPosFromBytes(const uint8_t* buf, Vec3* out, float* yawRadOut = nullptr)
     {
         if (!buf || !out) return false;
         float l[3] = {}, sc[3] = {}, q[4] = {}, p[3] = {};
@@ -157,9 +183,10 @@ namespace ml::game
         out->x = static_cast<float>(wx);
         out->y = static_cast<float>(wy);
         out->z = static_cast<float>(wz);
+        if (yawRadOut) QuaternionToYawRad(q[0], q[1], q[2], q[3], yawRadOut);
         return true;
     }
-    bool     TransformSyncWorldPos(uintptr_t e, Vec3* out);
+    bool     TransformSyncWorldPos(uintptr_t e, Vec3* out, float* yawRadOut = nullptr);
     uint32_t ParentEid(uintptr_t e);            // 0 when none
 
     // --- inventory ----------------------------------------------------------

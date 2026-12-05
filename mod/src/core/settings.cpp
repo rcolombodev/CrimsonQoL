@@ -149,6 +149,7 @@ namespace ml::Settings
         else if (k == "KeyBurst")         c.keyBurst = Key("KeyBurst", v, 0x7A, true);
         else if (k == "KeyWatch")         c.keyWatch = Key("KeyWatch", v, 0x22, true);
         else if (k == "KeyOwned")         c.keyOwned = Key("KeyOwned", v, 0, true);
+        else if (k == "KeyMarkChest")     c.keyMarkChest = Key("KeyMarkChest", v, 0, true);
         else if (k == "PadOwned")         c.padOwned  = static_cast<unsigned>(strtoul(v.c_str(), nullptr, 0));
         else if (k == "ScansPerSec")      c.scansPerSec = Clamp(v, 1, 30);
         else if (k == "PerScan")          c.perScan = Clamp(v, 0, 64);
@@ -561,6 +562,7 @@ namespace ml::Settings
         struct { const char* name; int* vk; } other[] = {
             { "KeyToggle", &c.keyToggle }, { "KeyBurst", &c.keyBurst },
             { "KeyWatch", &c.keyWatch },   { "KeyOwned", &c.keyOwned },
+            { "KeyMarkChest", &c.keyMarkChest },
         };
         for (auto& o : other)
             if (*o.vk && *o.vk == c.menuKey)
@@ -908,7 +910,7 @@ namespace ml::Settings
         snprintf(b, sizeof b, "HookXInput=%d\n", c.hookXInput); s += b;
         snprintf(b, sizeof b, "OreBonus=%d\n", c.oreBonus); s += b;
         snprintf(b, sizeof b, "Language=%s\n", c.language.c_str()); s += b;
-        snprintf(b, sizeof b, "KeyOwned=%d\nPadOwned=%u\n", c.keyOwned, c.padOwned); s += b;
+        snprintf(b, sizeof b, "KeyOwned=%d\nPadOwned=%u\nKeyMarkChest=%d\n", c.keyOwned, c.padOwned, c.keyMarkChest); s += b;
         snprintf(b, sizeof b, "PadMenu=%u\nPadToggle=%u\nPadBurst=%u\nPadWatch=%u\n",
                  c.padMenu, c.padToggle, c.padBurst, c.padWatch); s += b;
         snprintf(b, sizeof b, "ScansPerSec=%d\nPerScan=%d\nBurstPerKey=%d\nRetryAfterMs=%d\n",

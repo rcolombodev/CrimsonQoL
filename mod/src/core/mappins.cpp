@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -20,6 +21,9 @@ namespace ml::MapPins
     static uint32_t            g_nextId     = 1;
     static bool                g_dirty      = false;
     static DWORD               g_dirtySince = 0;
+    static std::atomic<uint64_t> g_version{ 1 };
+
+    uint64_t Version() { return g_version.load(std::memory_order_acquire); }
 
     const char* KindName(PinKind kind)
     {
@@ -188,6 +192,17 @@ namespace ml::MapPins
                     g_opts.advancedMode = adv != 0;
                 continue;
             }
+            if (strncmp(line, "#OPT11\t", 7) == 0)
+            {
+                int rot = 1, cmp = 0, st = 1;
+                if (sscanf(line + 7, "%d\t%d\t%d", &rot, &cmp, &st) >= 1)
+                {
+                    g_opts.radarRotateWithPlayer = rot != 0;
+                    g_opts.topCompass = cmp != 0;
+                    g_opts.radarShowStatic = st != 0;
+                }
+                continue;
+            }
             if (line[0] == '#' || strncmp(line, "id\t", 3) == 0) continue;
 
             // id \t x \t y \t z \t kind \t itemKey \t created \t name \t note
@@ -221,6 +236,7 @@ namespace ml::MapPins
             g_opts.mapItemRadius = 500.0f;
             g_dirty = true;
         }
+        g_version.fetch_add(1, std::memory_order_release);
         LOG("[pins] loaded %d saved map pin(s)", static_cast<int>(g_pins.size()));
     }
 
@@ -252,6 +268,10 @@ namespace ml::MapPins
         fprintf(f, "#OPT8\t%.1f\t%.2f\t%d\n", g_opts.mapIconSize, g_opts.mapIconAlpha, g_opts.mapIconLimit);
         fprintf(f, "#OPT9\t%d\t%u\t%d\n", g_opts.mapMinTier, g_opts.mapRarityMask, g_opts.milestoneAlerts ? 1 : 0);
         fprintf(f, "#OPT10\t%d\n", g_opts.advancedMode ? 1 : 0);
+        fprintf(f, "#OPT11\t%d\t%d\t%d\n",
+                g_opts.radarRotateWithPlayer ? 1 : 0,
+                g_opts.topCompass ? 1 : 0,
+                g_opts.radarShowStatic ? 1 : 0);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)
         {
@@ -326,6 +346,7 @@ namespace ml::MapPins
         g_pins.push_back(pin);
         g_dirty = true;
         g_dirtySince = GetTickCount();
+        g_version.fetch_add(1, std::memory_order_release);
         return pin.id;
     }
 
@@ -339,6 +360,7 @@ namespace ml::MapPins
             if (g_opts.followedPin == id) g_opts.followedPin = 0;
             g_dirty = true;
             g_dirtySince = GetTickCount();
+            g_version.fetch_add(1, std::memory_order_release);
             return true;
         }
         return false;
@@ -357,6 +379,7 @@ namespace ml::MapPins
             g_pins.erase(newEnd, g_pins.end());
             g_dirty = true;
             g_dirtySince = GetTickCount();
+            g_version.fetch_add(1, std::memory_order_release);
         }
     }
 
@@ -414,5 +437,6 @@ namespace ml::MapPins
         g_opts.followedPin = id;
         g_dirty = true;
         g_dirtySince = GetTickCount();
+        g_version.fetch_add(1, std::memory_order_release);
     }
 }

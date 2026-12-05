@@ -1008,6 +1008,7 @@ namespace ml::Checklist
     namespace
     {
         std::unordered_map<uint32_t, ItemCoord> g_coords;
+        std::vector<CoordEntry>                 g_coordsList;
         bool                                    g_coordsLoaded = false;
 
         void EnsureCoordsLocked()
@@ -1020,6 +1021,7 @@ namespace ml::Checklist
                 return;
 
             g_coords.reserve(4096);
+            g_coordsList.reserve(4096);
             size_t pos = 0;
             bool header = true;
             while (pos < text.size())
@@ -1054,7 +1056,8 @@ namespace ml::Checklist
                                 c.x = std::strtof(row.c_str() + p2 + 1, nullptr);
                                 c.y = std::strtof(row.c_str() + p3 + 1, nullptr);
                                 c.z = std::strtof(row.c_str() + p4 + 1, nullptr);
-                                g_coords.emplace(ik, std::move(c));
+                                if (g_coords.emplace(ik, c).second)
+                                    g_coordsList.push_back({ ik, std::move(c.source), c.x, c.y, c.z });
                             }
                         }
                     }
@@ -1095,6 +1098,13 @@ namespace ml::Checklist
         if (it == g_coords.end()) return false;
         if (out) *out = it->second;
         return true;
+    }
+
+    std::vector<CoordEntry> AllCoords()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureCoordsLocked();
+        return g_coordsList;
     }
 
     std::vector<StationCoord> ListCoordsBySource(const char* srcSubstr)

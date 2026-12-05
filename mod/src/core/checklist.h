@@ -171,6 +171,13 @@ namespace ml
 
         // Static world coordinate loaded lazily from MasterLooter.itemcoords.tsv.
         bool CoordsOf(uint32_t key, ItemCoord* out);
+        struct CoordEntry
+        {
+            uint32_t    key = 0;
+            std::string source;
+            float       x = 0.0f, y = 0.0f, z = 0.0f;
+        };
+        std::vector<CoordEntry> AllCoords();
         struct StationCoord
         {
             uint32_t    key = 0;

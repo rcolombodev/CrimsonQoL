@@ -1042,13 +1042,13 @@ namespace ml::game
         return true;
     }
 
-    bool TransformSyncWorldPos(uintptr_t e, Vec3* out)
+    bool TransformSyncWorldPos(uintptr_t e, Vec3* out, float* yawRadOut)
     {
         const uintptr_t tf = Transform(Comps(e));
         if (!tf || !mem::Readable(tf + kOff_Tf_Pos, 0x48)) return false;
         uint8_t buf[0x48] = {};
         if (!mem::ReadBytes(tf + kOff_Tf_Pos, buf, sizeof buf)) return false;
-        return TransformSyncWorldPosFromBytes(buf, out);
+        return TransformSyncWorldPosFromBytes(buf, out, yawRadOut);
     }
 
     uint32_t ParentEid(uintptr_t e)

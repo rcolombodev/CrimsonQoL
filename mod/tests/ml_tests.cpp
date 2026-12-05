@@ -21,6 +21,8 @@
 #include "core/itemdb.h"
 #include "core/farmstats.h"
 #include "core/mappins.h"
+#include "core/openedchests.h"
+#include "core/radarcache.h"
 #include "core/recipes.h"
 #include "core/settracker.h"
 #include "core/paths.h"
@@ -727,6 +729,170 @@ static void TransformSyncWorld()
     // Case 3: Zeroed buffer (uninitialized transform / invalid quat) must reject
     uint8_t zbuf[0x48] = {};
     Check(!game::TransformSyncWorldPosFromBytes(zbuf, &wp), "TransformSyncWorldPosFromBytes rejects zero quaternion block");
+
+    // Case 4: Quaternion -> Yaw extraction (North=0, East=+pi/2, West=-pi/2, South=+-pi)
+    float yaw = 999.0f;
+    Check(game::QuaternionToYawRad(0.0f, 0.0f, 0.0f, 1.0f, &yaw) && std::fabs(yaw) < 1e-5f,
+          "QuaternionToYawRad: identity quaternion faces North (0 rad)");
+    Check(game::QuaternionToYawRad(0.0f, s, 0.0f, s, &yaw) && std::fabs(yaw - 1.5707963f) < 1e-4f,
+          "QuaternionToYawRad: +90 deg Y rotation faces East (+pi/2 rad)");
+    Check(game::QuaternionToYawRad(0.0f, -s, 0.0f, s, &yaw) && std::fabs(yaw + 1.5707963f) < 1e-4f,
+          "QuaternionToYawRad: -90 deg Y rotation faces West (-pi/2 rad)");
+    Check(game::QuaternionToYawRad(0.0f, 1.0f, 0.0f, 0.0f, &yaw) && std::fabs(std::fabs(yaw) - 3.1415926f) < 1e-4f,
+          "QuaternionToYawRad: 180 deg Y rotation faces South (+-pi rad)");
+    // Unnormalized within [0.25, 2.25] norm^2 still normalizes cleanly
+    Check(game::QuaternionToYawRad(0.0f, s * 1.2f, 0.0f, s * 1.2f, &yaw) && std::fabs(yaw - 1.5707963f) < 1e-4f,
+          "QuaternionToYawRad: normalizes slightly scaled quaternion");
+    Check(!game::QuaternionToYawRad(0.0f, 0.0f, 0.0f, 0.0f, &yaw),
+          "QuaternionToYawRad: rejects zero quaternion");
+    // Combined TransformSyncWorldPosFromBytes position + Yaw extraction (using Case 2 buf)
+    yaw = 0.0f;
+    Check(game::TransformSyncWorldPosFromBytes(buf, &wp, &yaw) && std::fabs(yaw - 1.5707963f) < 1e-4f,
+          "TransformSyncWorldPosFromBytes extracts Yaw alongside world position");
+}
+
+static void Phase2BRadarAndChests(const std::wstring& appdata)
+{
+    const std::wstring ccDir = appdata + L"\\CrimsonQoL";
+    CreateDirectoryW(ccDir.c_str(), nullptr);
+    DeleteFileW((ccDir + L"\\CrimsonQoL.opened_chests.tsv").c_str());
+
+    // 1) OpenedChests persistence, deduplication, elevation separation, unmark, and clear
+    OpenedChests::Load();
+    Check(OpenedChests::Count() == 0, "OpenedChests starts empty when file is missing");
+    const uint64_t ov0 = OpenedChests::Version();
+    Check(OpenedChests::MarkOpened(100.0f, 50.0f, 200.0f, 1, "Gold Chest", 4.5f),
+          "OpenedChests::MarkOpened records new chest coordinate");
+    Check(OpenedChests::Version() > ov0, "OpenedChests::MarkOpened bumps Version");
+    Check(!OpenedChests::MarkOpened(101.5f, 50.2f, 201.0f, 1, "Gold Chest Dup", 4.5f),
+          "OpenedChests::MarkOpened deduplicates nearby chest within radius");
+    Check(OpenedChests::MarkOpened(100.0f, 65.0f, 200.0f, 1, "Upper Floor Chest", 4.5f),
+          "OpenedChests::MarkOpened keeps chests separated vertically (>6m)");
+    Check(OpenedChests::IsOpened(101.0f, 50.0f, 201.0f, 4.5f),
+          "OpenedChests::IsOpened detects matching coordinate");
+    Check(!OpenedChests::IsOpened(130.0f, 50.0f, 200.0f, 4.5f),
+          "OpenedChests::IsOpened returns false for distant coordinate");
+    Check(OpenedChests::Save(true), "OpenedChests::Save writes TSV");
+
+    OpenedChests::Load();
+    Check(OpenedChests::Count() == 2, "OpenedChests::Load restores 2 persisted chest coordinates");
+    Check(OpenedChests::IsOpened(100.5f, 50.0f, 200.5f, 4.5f),
+          "OpenedChests::Load preserves exact chest coordinates");
+    Check(OpenedChests::UnmarkNearest(100.0f, 65.0f, 200.0f, 5.0f) && OpenedChests::Count() == 1,
+          "OpenedChests::UnmarkNearest removes targeted chest");
+
+    // 2) Spatial RadarCache quantized cell caching, Checklist::Version() & OpenedChests::Version() invalidation
+    RadarCache::SpatialIndex idx;
+    const auto& all = ItemDb::All();
+    Check(all.size() >= 3, "ItemDb ready for RadarCache tests");
+    if (all.size() < 3) return;
+    const uint32_t kNearItem = all[0].key;
+    const uint32_t kChestItem = all[1].key;
+    const uint32_t kFarItem = all[2].key;
+
+    std::vector<Checklist::CoordEntry> coords = {
+        { kNearItem,  "Mundo", 15.0f, 10.0f, 20.0f },   // cell (0, 0)
+        { kChestItem, "Bau",   100.0f, 50.0f, 200.0f }, // cell (2, 4) — matches opened chest above!
+        { kFarItem,   "Mundo", 420.0f, 10.0f, 420.0f }, // cell (8, 8)
+    };
+    idx.RebuildFromCoords(coords);
+    Check(idx.Stats().indexedNodes == 3 && idx.Stats().cellCount == 3,
+          "RadarCache indexes coordinates into quantized 50m cells");
+
+    std::unordered_set<uint32_t> ownedSet;
+    auto ownedFn = [&](uint32_t k) { return ownedSet.count(k) != 0; };
+    auto openedFn = [&](float x, float y, float z) { return OpenedChests::IsOpened(x, y, z); };
+    uint64_t mockChkVer = 1;
+
+    RadarCache::StaticQuery q{};
+    q.px = 10.0f; q.pz = 10.0f; q.radius = 55.0f; // inside cell (0, 0)
+    const auto& res1 = idx.QueryStatic(q, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+    Check(res1.size() == 1 && res1[0].key == kNearItem,
+          "RadarCache::QueryStatic returns only local cell neighborhood");
+    Check(idx.Stats().cellQueryRebuilds == 1 && idx.Stats().cacheHits == 0,
+          "RadarCache initial query performs 1 cell rebuild");
+
+    // Move within the same 50m cell (0, 0) -> MUST be a cache hit (0 extra rebuilds)
+    q.px = 42.0f; q.pz = 44.0f;
+    const auto& res2 = idx.QueryStatic(q, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+    Check(res2.size() == 1 && idx.Stats().cellQueryRebuilds == 1 && idx.Stats().cacheHits == 1,
+          "RadarCache moving within same 50m cell hits cache with zero rebuild");
+
+    // Mark item owned & bump Checklist::Version() -> cache invalidates and hides owned item
+    ownedSet.insert(kNearItem);
+    ++mockChkVer;
+    const auto& res3 = idx.QueryStatic(q, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+    Check(res3.empty() && idx.Stats().cellQueryRebuilds == 2,
+          "RadarCache invalidates on Checklist::Version() bump and hides owned items");
+
+    // Query near chest cell (2, 4): opened chest is hidden while OpenedChests marks it,
+    // and reappears immediately when OpenedChests::ClearAll() bumps OpenedChests::Version().
+    q.px = 105.0f; q.pz = 205.0f;
+    const auto& resChestHidden = idx.QueryStatic(q, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+    Check(resChestHidden.empty(), "RadarCache hides opened chest at persisted coordinate");
+    OpenedChests::ClearAll();
+    const auto& resChestShown = idx.QueryStatic(q, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+    Check(resChestShown.size() == 1 && resChestShown[0].key == kChestItem && resChestShown[0].isChest,
+          "RadarCache invalidates on OpenedChests::Version() bump when chest is cleared");
+
+    // 3) Combined Snapshot: Static + Live Nearby + User Pins + Active CraftRoute + Goal highlight
+    ownedSet.clear();
+    ++mockChkVer;
+    RadarOptions ro{};
+    ro.hudRange = 60.0f;
+    ro.radarShowStatic = true;
+    ro.mapItemCategoryMask = (1u << 10) - 1u;
+    ro.mapRarityMask = 0x3Fu;
+
+    RadarCache::LiveInput live[1]{};
+    live[0].eid = 0xB0000001u;
+    live[0].itemKey = 0;
+    live[0].kind = PinKind::Resource;
+    live[0].x = 25.0f; live[0].y = 10.0f; live[0].z = 18.0f;
+    live[0].dist = 17.0f;
+    live[0].isGoalNeed = true;
+    live[0].name = "Live Ore Vein";
+
+    MapPin customPin{};
+    customPin.id = 77;
+    customPin.x = 30.0f; customPin.y = 10.0f; customPin.z = 15.0f;
+    customPin.kind = PinKind::Custom;
+    std::snprintf(customPin.name, sizeof customPin.name, "Custom Marker");
+    ro.followedPin = 77;
+
+    RadarCache::RouteTargetInput route{};
+    route.active = true;
+    route.itemKey = kFarItem;
+    route.x = 420.0f; route.y = 10.0f; route.z = 420.0f;
+    route.label = "Auto-GPS Target";
+
+    std::vector<RadarCache::RadarMarker> combined;
+    idx.BuildCombinedSnapshot(true, 10.0f, 10.0f, 10.0f, ro, live, 1, { customPin }, route,
+                              mockChkVer, OpenedChests::Version(), combined, ownedFn, openedFn,
+                              [&](uint32_t k) { return k == kNearItem; });
+    Check(combined.size() == 4, "Combined snapshot merges Static, Live, Pin, and CraftRoute target");
+    bool hasRoute = false, hasGoalStatic = false, hasFollowed = false, hasLive = false;
+    for (const auto& m : combined)
+    {
+        if (m.source == RadarCache::MarkerSource::RouteTarget && m.isRouteTarget) hasRoute = true;
+        if (m.source == RadarCache::MarkerSource::StaticCoord && m.itemKey == kNearItem && m.isGoalNeed) hasGoalStatic = true;
+        if (m.source == RadarCache::MarkerSource::UserPin && m.pinId == 77 && m.isFollowed) hasFollowed = true;
+        if (m.source == RadarCache::MarkerSource::LiveNearby && m.isGoalNeed) hasLive = true;
+    }
+    Check(hasRoute && hasGoalStatic && hasFollowed && hasLive,
+          "Combined snapshot preserves source kinds, goal flags, followed pin, and Auto-GPS target");
+
+    // RadarOptions #OPT11 persistence
+    ro.radarRotateWithPlayer = false;
+    ro.topCompass = true;
+    ro.radarShowStatic = false;
+    MapPins::SetOptions(ro);
+    Check(MapPins::Save(true), "MapPins::Save persists #OPT11 radar options");
+    MapPins::Load();
+    const RadarOptions roLoaded = MapPins::GetOptions();
+    Check(!roLoaded.radarRotateWithPlayer && roLoaded.topCompass && !roLoaded.radarShowStatic,
+          "MapPins::Load restores #OPT11 tactical radar & compass options");
+    DeleteFileW((ccDir + L"\\CrimsonQoL.opened_chests.tsv").c_str());
 }
 
 // ---- Sprint 1B: recipe index, profit scanner, set tracker, farm metrics ------------------------------
@@ -875,6 +1041,7 @@ static void CraftGraphTests()
     stock[2] = 2; stock[3] = 1;
     r = CraftGraph::Build(1, 1, rf, hv);
     Check(r.Ready() && r.raw.empty(), "CraftGraph: intermediate stock replaces its subtree");
+    stock.clear();
     stock[2] = 1; stock[4] = 3;
     r = CraftGraph::Build(1, 1, rf, hv);
     Check(r.totalMissing == 1 && r.raw.size() == 1 && r.raw[0].key == 3, "CraftGraph: partial intermediate uses raw stock (1x(2) from 3x(4))");
@@ -952,6 +1119,7 @@ int main()
     CraftGraphTests();
     FarmRates();
     TransformSyncWorld();
+    Phase2BRadarAndChests(appdata);
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

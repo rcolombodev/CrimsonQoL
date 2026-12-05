@@ -13,6 +13,7 @@
 #include "checklist.h"
 #include "recipes.h"
 #include "mappins.h"
+#include "openedchests.h"
 #include "log.h"
 #include "paths.h"
 #include "settings.h"
@@ -926,6 +927,7 @@ namespace ml::Mod
             if (Checklist::ImportedLastCount() > 0)
                 LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
             MapPins::Load();
+            OpenedChests::Load();
 
             State::Get().dataReady.store(true, std::memory_order_release);
 
@@ -951,6 +953,7 @@ namespace ml::Mod
             {
                 Checklist::Save(false);
                 MapPins::Save(false);
+                OpenedChests::Save(false);
             }
             Settings::Save();
             Log::Shutdown();

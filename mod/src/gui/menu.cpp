@@ -25,8 +25,10 @@
 #include "../core/itemdb.h"
 #include "../core/log.h"
 #include "../core/mappins.h"
+#include "../core/openedchests.h"
 #include "../core/farmstats.h"
 #include "../core/paths.h"
+#include "../core/radarcache.h"
 #include "../core/recipes.h"
 #include "../core/settracker.h"
 #include "../core/rules.h"
@@ -678,6 +680,80 @@ namespace ml::gui
         State::Get().Notify(TR("Enter through the portal to open CrimsonQoL."), 5000, true);
     }
 
+    static bool MarkNearestChestOpened()
+    {
+        const loot::Status s = loot::GetStatus();
+        if (!s.hasPos)
+        {
+            State::Get().Notify(TR("Waiting for player coordinates in world..."), 2000);
+            return false;
+        }
+        float bestD2 = 25.0f * 25.0f;
+        float bx = s.playerX, by = s.playerY, bz = s.playerZ;
+        uint32_t bKey = 0;
+        const char* bLabel = "Chest";
+        bool foundChest = false;
+        char labelBuf[64] = "Chest";
+
+        // 1) Check live nearby containers first.
+        static loot::Nearby rows[loot::kNearbyRows];
+        const int n = (s.started && s.actorManager) ? loot::CopyNearby(rows, loot::kNearbyRows) : 0;
+        for (int i = 0; i < n; ++i)
+        {
+            if (rows[i].pinKind != static_cast<int>(PinKind::Chest)) continue;
+            if (OpenedChests::IsOpened(rows[i].x, rows[i].y, rows[i].z)) continue;
+            const float dx = rows[i].x - s.playerX, dz = rows[i].z - s.playerZ;
+            const float d2 = dx * dx + dz * dz;
+            if (d2 <= bestD2)
+            {
+                bestD2 = d2; bx = rows[i].x; by = rows[i].y; bz = rows[i].z;
+                bKey = rows[i].itemKey;
+                snprintf(labelBuf, sizeof labelBuf, "%s", rows[i].name[0] ? rows[i].name : "Chest");
+                bLabel = labelBuf;
+                foundChest = true;
+            }
+        }
+        // 2) Check static chests from spatial cache.
+        if (!foundChest)
+        {
+            RadarCache::HudCache().EnsureLoaded();
+            RadarCache::StaticQuery sq{};
+            sq.px = s.playerX; sq.pz = s.playerZ; sq.radius = 25.0f;
+            sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+            sq.rarityMask = 0x3Fu;
+            sq.hideOwned = false;
+            sq.hideOpenedChests = true;
+            const auto& statics = RadarCache::HudCache().QueryStatic(sq, Checklist::Version(), OpenedChests::Version());
+            for (const auto& sn : statics)
+            {
+                if (!sn.isChest) continue;
+                const float dx = sn.x - s.playerX, dz = sn.z - s.playerZ;
+                const float d2 = dx * dx + dz * dz;
+                if (d2 <= bestD2)
+                {
+                    bestD2 = d2; bx = sn.x; by = sn.y; bz = sn.z;
+                    bKey = sn.key;
+                    snprintf(labelBuf, sizeof labelBuf, "%s", sn.name.empty() ? "Chest" : sn.name.c_str());
+                    bLabel = labelBuf;
+                    foundChest = true;
+                }
+            }
+        }
+        const bool added = OpenedChests::MarkOpened(bx, by, bz, bKey, bLabel);
+        if (added)
+        {
+            char msg[160];
+            snprintf(msg, sizeof msg, TR("Marked chest as opened: %s"), bLabel);
+            State::Get().Notify(msg, 2200);
+            LOG("[chests] manually marked opened (%s) at %.1f, %.1f, %.1f", bLabel, bx, by, bz);
+        }
+        else
+        {
+            State::Get().Notify(TR("Chest already marked as opened nearby."), 1800);
+        }
+        return added;
+    }
+
     void PollToggle()
     {
         Settings::Poll(); // every frame, even when nothing is drawn
@@ -765,6 +841,12 @@ namespace ml::gui
         if (esc && !s_escWas && st.Captures() && !st.textCapture && !st.rebindCapture)
             st.menuOpen = false;
         s_escWas = esc;
+
+        static bool s_markChestWas = false;
+        const bool markChest = front && KeyDown(c.keyMarkChest);
+        if (markChest && !s_markChestWas && !st.rebindCapture && !st.textCapture && State::HotkeysFree(c.keyMarkChest))
+            MarkNearestChestOpened();
+        s_markChestWas = markChest;
     }
 
     // Equipment classification helpers (shared by WantsDraw, Overview, and Nearby Pop-In)
@@ -1113,10 +1195,9 @@ namespace ml::gui
         if (st.menuOpen) return true;
         if (dataReady)
         {
-            // Keep the HUD render path alive while a destination is being followed.
-            // Otherwise the compass only redraws when the map, menu, or another
-            // temporary notice happens to keep the overlay active.
-            if (MapPins::GetOptions().followedPin) return true;
+            // Keep the HUD render path alive while a destination, radar, compass, or Auto-GPS is active.
+            const RadarOptions ro = MapPins::GetOptions();
+            if (ro.followedPin || ro.radarHud || ro.topCompass || ro.trackerHud || CraftRoute::Active()) return true;
             if (s_popState.active && !s_popState.items.empty()) return true;
             if (!s_lootTicker.empty()) return true;
         }
@@ -1335,10 +1416,10 @@ namespace ml::gui
     // is never taken, because the menu is where keys get bound again. Each
     // row writes its label down as it draws; the labels stay literal at the
     // KeyRow calls because that is where the translation template finds them.
-    static const char* s_keyRowLabel[5] = {};
+    static const char* s_keyRowLabel[6] = {};
     static const char* KeyRowLabel(int target)
     {
-        return target >= 0 && target < 5 && s_keyRowLabel[target] ? s_keyRowLabel[target] : "another key";
+        return target >= 0 && target < 6 && s_keyRowLabel[target] ? s_keyRowLabel[target] : "another key";
     }
     static int* KeySlot(Config& c, int target)
     {
@@ -1349,6 +1430,7 @@ namespace ml::gui
         case 2: return &c.keyBurst;
         case 3: return &c.keyWatch;
         case 4: return &c.keyOwned;
+        case 5: return &c.keyMarkChest;
         }
         return nullptr;
     }
@@ -1357,7 +1439,7 @@ namespace ml::gui
     static bool TakeKey(Config& c, int target, int vk)
     {
         char msg[200];
-        for (int t = 0; t < 5; ++t)
+        for (int t = 0; t < 6; ++t)
         {
             int* other = KeySlot(c, t);
             if (t == target || !other || *other != vk) continue;
@@ -1673,6 +1755,7 @@ namespace ml::gui
         dirty |= KeyRow("Watch mode (menu stays up, you keep playing)", c, 3);
         dirty |= KeyRow("Take goods that belong to someone, on / off", c, 4);
         Help(TR("Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu."));
+        dirty |= KeyRow("Mark nearby chest opened", c, 5);
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
         Section(TR("Language"));
@@ -9683,6 +9766,25 @@ namespace ml::gui
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
+        ml::ui::Widgets::SectionCardBegin("map_cfg_radar", TR("Tactical Radar & Compass"), nullptr, g_fontSub, g_scale);
+        optChanged |= CfgToggle(TR("Radar HUD"), &opt.radarHud);
+        optChanged |= CfgToggle(TR("Tactical Compass"), &opt.topCompass);
+        optChanged |= CfgToggle(TR("Rotate with character"), &opt.radarRotateWithPlayer);
+        optChanged |= CfgToggle(TR("Show static map items"), &opt.radarShowStatic);
+        optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar size"), &opt.hudSize, 120.0f, 360.0f, "%.0f px", nullptr, g_scale);
+        optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar range"), &opt.hudRange, 15.0f, 200.0f, "%.0f m", nullptr, g_scale);
+        ImGui::Spacing();
+        ImGui::TextDisabled(TR("Opened chests tracked: %d"), OpenedChests::Count());
+        if (PrettyButton(TR("Mark chest opened"), false, nullptr, 10.0f, 4.5f, 3.0f))
+            MarkNearestChestOpened();
+        ImGui::SameLine();
+        const ImVec4 clrBg(0.42f, 0.14f, 0.14f, 0.94f);
+        ImGui::BeginDisabled(OpenedChests::Count() == 0);
+        if (PrettyButton(TR("Clear opened chests"), false, &clrBg, 10.0f, 4.5f, 3.0f))
+            OpenedChests::ClearAll();
+        ImGui::EndDisabled();
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
         ml::ui::Widgets::SectionCardBegin("map_cfg_appear", TR("Map icon appearance"), nullptr, g_fontSub, g_scale);
         ImGui::SetNextItemWidth(std::min(360.0f * g_scale, ImGui::GetContentRegionAvail().x));
         optChanged |= ImGui::SliderFloat(TR("Icon size"), &opt.mapIconSize, 12.0f, 40.0f, "%.0f px");
@@ -10617,6 +10719,424 @@ namespace ml::gui
 
     static bool s_lastToastBR = false;
 
+    static const char* RadarCardinalLabel(int idx, bool ptLang)
+    {
+        static const char* kPt[] = { "N", "NE", "L", "SE", "S", "SO", "O", "NO" };
+        static const char* kEn[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+        const int i = idx & 7;
+        return ptLang ? kPt[i] : kEn[i];
+    }
+
+    static float WrapAnglePi(float a)
+    {
+        constexpr float kPi = 3.14159265358979f;
+        constexpr float kTwoPi = 6.28318530717958f;
+        while (a >  kPi) a -= kTwoPi;
+        while (a < -kPi) a += kTwoPi;
+        return a;
+    }
+
+    static void RefreshCombinedRadarSnapshot(const RadarOptions& opt, const loot::Status& ls,
+                                             std::vector<RadarCache::RadarMarker>& outMarkers)
+    {
+        RadarCache::HudCache().EnsureLoaded();
+
+        static std::vector<MapPin> s_pinSnap;
+        static uint64_t s_pinSnapVer = UINT64_MAX;
+        const uint64_t pinVer = MapPins::Version();
+        if (s_pinSnapVer != pinVer)
+        {
+            s_pinSnapVer = pinVer;
+            s_pinSnap = MapPins::Snapshot();
+        }
+
+        static loot::Nearby s_nearBuf[loot::kNearbyRows];
+        static RadarCache::LiveInput s_liveBuf[loot::kNearbyRows];
+        const int nearN = (ls.started && ls.actorManager) ? loot::CopyNearby(s_nearBuf, loot::kNearbyRows) : 0;
+        for (int i = 0; i < nearN; ++i)
+        {
+            const loot::Nearby& n = s_nearBuf[i];
+            RadarCache::LiveInput& li = s_liveBuf[i];
+            li = RadarCache::LiveInput{};
+            li.eid = n.eid;
+            li.itemKey = n.itemKey;
+            li.kind = static_cast<PinKind>(std::clamp(n.pinKind, 0, static_cast<int>(PinKind::Count) - 1));
+            li.x = n.x; li.y = n.y; li.z = n.z; li.dist = n.dist;
+            li.lootable = n.loot;
+            li.missing = n.checklistMissing;
+            li.isChest = (n.pinKind == static_cast<int>(PinKind::Chest));
+            li.name = n.name;
+            if (n.itemKey)
+            {
+                if (const Item* it = ItemDb::Find(n.itemKey))
+                {
+                    li.tier = std::clamp(it->tier, 0, 5);
+                    li.category = static_cast<int>(Checklist::CategoryOf(*it));
+                    li.isGoalNeed = Checklist::MatchesActiveGoalNeed(*it);
+                }
+            }
+        }
+
+        RadarCache::RouteTargetInput rti{};
+        const CraftRoute::Status crs = CraftRoute::GetStatus();
+        if (crs.active && crs.hasTarget)
+        {
+            rti.active = true;
+            rti.itemKey = crs.targetKey;
+            rti.x = crs.tx; rti.y = crs.ty; rti.z = crs.tz;
+            rti.isStation = (crs.phase == CraftRoute::Phase::Crafting);
+            rti.label = crs.targetLabel.c_str();
+        }
+
+        RadarCache::HudCache().BuildCombinedSnapshot(
+            ls.hasPos, ls.playerX, ls.playerY, ls.playerZ,
+            opt, s_liveBuf, nearN, s_pinSnap, rti,
+            Checklist::Version(), OpenedChests::Version(), outMarkers);
+    }
+
+    static ImU32 RadarMarkerAccent(const RadarCache::RadarMarker& m)
+    {
+        if (m.isRouteTarget) return ImGui::ColorConvertFloat4ToU32(kCrimsonHi);
+        if (m.isFollowed)    return ImGui::ColorConvertFloat4ToU32(kGold);
+        if (m.itemKey)       return TierColor(m.tier);
+        return PinColor(m.kind, m.isMissing);
+    }
+
+    static void DrawTopTacticalCompass(const RadarOptions& opt, const loot::Status& ls,
+                                       const std::vector<RadarCache::RadarMarker>& markers,
+                                       const std::string& lang)
+    {
+        if (!opt.topCompass) return;
+        const State& st = State::Get();
+        if (st.menuOpen && !st.menuWatch) return;
+
+        const bool ptLang = (lang.rfind("pt", 0) == 0);
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        if (disp.x < 520.0f) return;
+
+        const float w = std::clamp(480.0f * g_scale, 300.0f, disp.x - 40.0f);
+        const float h = 38.0f * g_scale;
+        const ImVec2 p0((disp.x - w) * 0.5f, 14.0f * g_scale);
+        const ImVec2 p1(p0.x + w, p0.y + h);
+        const bool interactive = st.Captures();
+
+        ImGui::SetNextWindowPos(p0, ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairlineHi);
+        ImGui::SetNextWindowBgAlpha(0.84f);
+        if (ImGui::Begin("##ml_top_compass", nullptr, flags))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const float padX = 16.0f * g_scale;
+            const float midX = p0.x + w * 0.5f;
+            const float tapeHalfW = (w * 0.5f) - padX;
+            const float tapeY = p0.y + h * 0.44f;
+            const float refYaw = ls.hasYaw ? ls.playerYaw : 0.0f;
+            constexpr float kHalfFov = 1.57079632679f; // +/- 90 deg
+
+            // Dark-fantasy obsidian gradient + champagne end hairlines
+            dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kObsidianBg), 8.0f * g_scale);
+            dl->AddLine(ImVec2(p0.x + padX, tapeY), ImVec2(p1.x - padX, tapeY),
+                        ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 1.0f);
+            // Center reticle diamond
+            dl->AddTriangleFilled(ImVec2(midX, p0.y + 2.0f * g_scale),
+                                  ImVec2(midX - 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                                  ImVec2(midX + 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                                  ImGui::ColorConvertFloat4ToU32(kGold));
+
+            dl->PushClipRect(ImVec2(p0.x + 6.0f * g_scale, p0.y), ImVec2(p1.x - 6.0f * g_scale, p1.y), true);
+
+            // 15-degree tick marks and 8 cardinal directions (N/S/L/O)
+            for (int deg = 0; deg < 360; deg += 15)
+            {
+                const float rad = static_cast<float>(deg) * 0.0174532925f;
+                const float d = WrapAnglePi(rad - refYaw);
+                if (std::fabs(d) > kHalfFov + 0.05f) continue;
+                const float sx = midX + (d / kHalfFov) * tapeHalfW;
+                const bool isMainCard = (deg % 90) == 0;
+                const bool isInterCard = (deg % 45) == 0;
+                const float tickH = isMainCard ? 7.0f * g_scale : (isInterCard ? 5.0f * g_scale : 3.0f * g_scale);
+                dl->AddLine(ImVec2(sx, tapeY - tickH * 0.5f), ImVec2(sx, tapeY + tickH * 0.5f),
+                            isMainCard ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(154, 150, 142, 145), 1.1f);
+                if (isInterCard)
+                {
+                    const char* lbl = RadarCardinalLabel(deg / 45, ptLang);
+                    const ImVec2 tsz = ImGui::CalcTextSize(lbl);
+                    const ImU32 col = (deg == 0)
+                        ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi)
+                        : (isMainCard ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kMuted));
+                    dl->AddText(ImVec2(sx - tsz.x * 0.5f, p0.y + 3.0f * g_scale), col, lbl);
+                }
+            }
+
+            // Project spatial radar markers + route target onto compass tape
+            const RadarCache::RadarMarker* hoverM = nullptr;
+            const ImVec2 mouse = ImGui::GetIO().MousePos;
+            const RadarCache::RadarMarker* activeBanner = nullptr;
+            int shownCount = 0;
+            for (const RadarCache::RadarMarker& m : markers)
+            {
+                const bool priority = m.isRouteTarget || m.isFollowed || m.isGoalNeed;
+                if (!priority && shownCount >= 18) continue;
+                if (m.isRouteTarget || (m.isFollowed && !activeBanner)) activeBanner = &m;
+
+                const float bearing = std::atan2(m.dx, m.dz);
+                const float rel = WrapAnglePi(bearing - refYaw);
+                const bool clamped = std::fabs(rel) > kHalfFov;
+                if (clamped && !priority) continue;
+
+                const float clampedRel = std::clamp(rel, -kHalfFov, kHalfFov);
+                const float sx = midX + (clampedRel / kHalfFov) * tapeHalfW;
+                const float sy = p0.y + h * 0.68f;
+                const ImU32 accent = RadarMarkerAccent(m);
+
+                if (m.isGoalNeed)
+                    dl->AddQuad(ImVec2(sx, sy - 6.5f * g_scale), ImVec2(sx + 6.5f * g_scale, sy),
+                                ImVec2(sx, sy + 6.5f * g_scale), ImVec2(sx - 6.5f * g_scale, sy),
+                                ImGui::ColorConvertFloat4ToU32(kGold), 1.4f);
+
+                if (m.isRouteTarget || m.isFollowed)
+                {
+                    dl->AddCircleFilled(ImVec2(sx, sy), 5.2f * g_scale, accent, 16);
+                    dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                }
+                else if (m.isChest)
+                {
+                    const float r = 4.2f * g_scale;
+                    dl->AddRectFilled(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), accent, 1.5f);
+                    dl->AddRect(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), IM_COL32(10, 12, 15, 230), 1.5f);
+                }
+                else
+                {
+                    dl->AddCircleFilled(ImVec2(sx, sy), 3.8f * g_scale, accent, 12);
+                    dl->AddCircle(ImVec2(sx, sy), 3.8f * g_scale, IM_COL32(10, 12, 15, 220), 12, 1.0f);
+                }
+
+                if (priority || shownCount < 3)
+                {
+                    char dBuf[20];
+                    snprintf(dBuf, sizeof dBuf, "%.0fm", m.dist);
+                    if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                    const ImVec2 dsz = ImGui::CalcTextSize(dBuf);
+                    dl->AddText(ImVec2(sx + 7.0f * g_scale, sy - dsz.y * 0.5f), accent, dBuf);
+                    if (g_fontSmall) ImGui::PopFont();
+                }
+
+                if (interactive && std::fabs(mouse.x - sx) <= 8.0f * g_scale && std::fabs(mouse.y - sy) <= 8.0f * g_scale)
+                    hoverM = &m;
+                ++shownCount;
+            }
+            dl->PopClipRect();
+
+            if (hoverM)
+                ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+
+            // Subtle Auto-GPS / Followed target sub-pill directly below the compass tape
+            if (activeBanner)
+            {
+                char sub[128];
+                snprintf(sub, sizeof sub, "%s: %s  \xC2\xB7  %.0fm",
+                         activeBanner->isRouteTarget ? TR("Auto-GPS") : TR("Target"),
+                         activeBanner->name[0] ? activeBanner->name : TR(MapPins::KindName(activeBanner->kind)),
+                         activeBanner->dist);
+                ImDrawList* fdl = ImGui::GetForegroundDrawList();
+                const ImVec2 ssz = ImGui::CalcTextSize(sub);
+                const float pw = ssz.x + 20.0f * g_scale;
+                const float ph = ssz.y + 6.0f * g_scale;
+                const ImVec2 sp0(midX - pw * 0.5f, p1.y + 3.0f * g_scale);
+                const ImVec2 sp1(sp0.x + pw, sp0.y + ph);
+                fdl->AddRectFilled(sp0, sp1, IM_COL32(14, 16, 20, 215), 5.0f * g_scale);
+                fdl->AddRect(sp0, sp1, activeBanner->isRouteTarget ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), 5.0f * g_scale);
+                fdl->AddText(ImVec2(sp0.x + 10.0f * g_scale, sp0.y + 3.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), sub);
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar(2);
+    }
+
+    static void DrawTacticalRadarWindow(RadarOptions opt, const loot::Status& ls,
+                                        const std::vector<RadarCache::RadarMarker>& markers,
+                                        const std::string& lang)
+    {
+        if (!opt.radarHud) return;
+        const State& st = State::Get();
+        if (st.menuOpen && !st.menuWatch) return;
+
+        const bool ptLang = (lang.rfind("pt", 0) == 0);
+        const bool interactive = st.Captures();
+        const float sizePx = std::clamp(opt.hudSize, 120.0f, 360.0f) * g_scale;
+        const float hdrH = 22.0f * g_scale;
+        const float ftrH = interactive ? 26.0f * g_scale : 18.0f * g_scale;
+        const float winW = sizePx + 14.0f * g_scale;
+        const float winH = sizePx + hdrH + ftrH + 8.0f * g_scale;
+
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        ImGui::SetNextWindowPos(ImVec2(18.0f * g_scale, std::max(60.0f * g_scale, disp.y - winH - 22.0f * g_scale)),
+                                ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
+
+        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                 ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoMove;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(7.0f * g_scale, 5.0f * g_scale));
+        ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairlineHi);
+        ImGui::SetNextWindowBgAlpha(0.86f);
+        if (ImGui::Begin("##ml_tactical_radar", nullptr, flags))
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 wp = ImGui::GetWindowPos();
+            const float range = std::clamp(opt.hudRange, 15.0f, 200.0f);
+            const float radiusPx = sizePx * 0.46f;
+            const ImVec2 center(wp.x + winW * 0.5f, wp.y + hdrH + sizePx * 0.5f);
+
+            // Header bar: mode + range
+            dl->AddText(ImVec2(wp.x + 8.0f * g_scale, wp.y + 4.0f * g_scale),
+                        ImGui::ColorConvertFloat4ToU32(kGold),
+                        opt.radarRotateWithPlayer ? TR("Radar (Yaw)") : TR("Radar (North)"));
+            char rngBuf[24];
+            snprintf(rngBuf, sizeof rngBuf, "%.0fm", range);
+            const ImVec2 rsz = ImGui::CalcTextSize(rngBuf);
+            dl->AddText(ImVec2(wp.x + winW - rsz.x - 8.0f * g_scale, wp.y + 4.0f * g_scale),
+                        ImGui::ColorConvertFloat4ToU32(kTextDim), rngBuf);
+
+            // Obsidian circular radar plate + concentric rings
+            dl->AddCircleFilled(center, radiusPx + 4.0f * g_scale, IM_COL32(10, 12, 15, 238), 48);
+            dl->AddCircle(center, radiusPx + 4.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGoldDim), 48, 1.4f);
+            dl->AddCircle(center, radiusPx, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 48, 1.0f);
+            dl->AddCircle(center, radiusPx * 0.5f, IM_COL32(196, 173, 132, 36), 36, 1.0f);
+
+            const float rotYaw = (opt.radarRotateWithPlayer && ls.hasYaw) ? ls.playerYaw : 0.0f;
+            const float sn = std::sin(rotYaw);
+            const float cs = std::cos(rotYaw);
+
+            // Rotated crosshairs and N/S/L/O cardinal markers on the rim
+            for (int c = 0; c < 4; ++c)
+            {
+                const float angle = static_cast<float>(c) * 1.57079632679f; // 0=N, 1=E/L, 2=S, 3=W/O
+                const float wx = std::sin(angle), wz = std::cos(angle);
+                const float rx =  wx * cs - wz * sn;
+                const float rf =  wx * sn + wz * cs;
+                const ImVec2 rimPt(center.x + rx * radiusPx, center.y - rf * radiusPx);
+                dl->AddLine(center, rimPt, IM_COL32(196, 173, 132, 32), 1.0f);
+                const char* lbl = RadarCardinalLabel(c * 2, ptLang);
+                const ImVec2 lsz = ImGui::CalcTextSize(lbl);
+                const ImVec2 txtPt(center.x + rx * (radiusPx - 8.0f * g_scale) - lsz.x * 0.5f,
+                                   center.y - rf * (radiusPx - 8.0f * g_scale) - lsz.y * 0.5f);
+                dl->AddText(txtPt, c == 0 ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+            }
+
+            // Plot combined spatial snapshot markers
+            const ImVec2 mouse = ImGui::GetIO().MousePos;
+            const RadarCache::RadarMarker* hoverM = nullptr;
+            float hoverD2 = 100.0f * g_scale * g_scale;
+            const float pxPerM = radiusPx / range;
+
+            for (const RadarCache::RadarMarker& m : markers)
+            {
+                const bool pinPriority = m.isRouteTarget || m.isFollowed;
+                if (!pinPriority && m.dist > range) continue;
+
+                const float lr = m.dx * cs - m.dz * sn;
+                const float lf = m.dx * sn + m.dz * cs;
+                float mx = lr * pxPerM;
+                float my = -lf * pxPerM;
+                const float len = std::hypot(mx, my);
+                const bool clamped = len > radiusPx - 3.0f * g_scale;
+                if (clamped)
+                {
+                    if (!pinPriority) continue;
+                    const float inv = (radiusPx - 3.0f * g_scale) / std::max(0.001f, len);
+                    mx *= inv;
+                    my *= inv;
+                }
+
+                const ImVec2 pt(center.x + mx, center.y + my);
+                const ImU32 accent = RadarMarkerAccent(m);
+
+                if (pinPriority)
+                    DrawDottedLine(dl, center, pt, accent, 6.0f * g_scale);
+
+                if (m.isGoalNeed)
+                    dl->AddCircle(pt, 6.4f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.4f);
+
+                if (m.isRouteTarget || m.isFollowed)
+                {
+                    dl->AddCircleFilled(pt, 4.8f * g_scale, accent, 16);
+                    dl->AddCircle(pt, 6.8f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                }
+                else if (m.isChest)
+                {
+                    const float r = 3.8f * g_scale;
+                    dl->AddRectFilled(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), accent, 1.5f);
+                    dl->AddRect(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), IM_COL32(10, 12, 15, 220), 1.5f);
+                }
+                else if (m.kind == PinKind::Creature)
+                {
+                    const float r = 4.0f * g_scale;
+                    dl->AddTriangleFilled(ImVec2(pt.x, pt.y - r), ImVec2(pt.x - r, pt.y + r * 0.8f),
+                                          ImVec2(pt.x + r, pt.y + r * 0.8f), accent);
+                }
+                else
+                {
+                    dl->AddCircleFilled(pt, 3.4f * g_scale, accent, 12);
+                    dl->AddCircle(pt, 3.4f * g_scale, IM_COL32(10, 12, 15, 210), 12, 0.9f);
+                }
+
+                if (interactive)
+                {
+                    const float md2 = (mouse.x - pt.x) * (mouse.x - pt.x) + (mouse.y - pt.y) * (mouse.y - pt.y);
+                    if (md2 <= hoverD2) { hoverD2 = md2; hoverM = &m; }
+                }
+            }
+
+            // Player directional chevron at center
+            const float arrowYaw = (opt.radarRotateWithPlayer || !ls.hasYaw) ? 0.0f : ls.playerYaw;
+            const float asn = std::sin(arrowYaw), acs = std::cos(arrowYaw);
+            auto rotArrow = [&](float lx, float ly) -> ImVec2 {
+                return ImVec2(center.x + (lx * acs - ly * asn) * g_scale,
+                              center.y + (lx * asn + ly * acs) * g_scale);
+            };
+            const ImVec2 pTri[3] = { rotArrow(0.0f, -6.5f), rotArrow(-4.8f, 4.8f), rotArrow(4.8f, 4.8f) };
+            dl->AddTriangleFilled(pTri[0], pTri[1], pTri[2], ImGui::ColorConvertFloat4ToU32(kGold));
+            dl->AddTriangle(pTri[0], pTri[1], pTri[2], IM_COL32(14, 16, 20, 240), 1.0f);
+
+            if (hoverM)
+                ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+
+            // Footer: interactive quick buttons or marker count summary
+            ImGui::SetCursorScreenPos(ImVec2(wp.x + 8.0f * g_scale, wp.y + hdrH + sizePx + 2.0f * g_scale));
+            if (interactive)
+            {
+                bool optChanged = false;
+                if (ImGui::SmallButton(opt.radarRotateWithPlayer ? TR("Yaw##rad") : TR("North##rad")))
+                {
+                    opt.radarRotateWithPlayer = !opt.radarRotateWithPlayer;
+                    optChanged = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::SmallButton(TR("Mark Chest##rad")))
+                    MarkNearestChestOpened();
+                if (optChanged) MapPins::SetOptions(opt);
+            }
+            else
+            {
+                ImGui::TextDisabled("%d %s", static_cast<int>(markers.size()), TR("markers"));
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleColor();
+        ImGui::PopStyleVar(2);
+    }
+
     static void DrawFollowedCompass(const RadarOptions& opt)
     {
         if (!opt.followedPin) return;
@@ -10997,7 +11517,7 @@ namespace ml::gui
         if (g_fontSmall) ImGui::PopFont();
     }
 
-    static void DrawRadarHud(bool autoLootEnabled)
+    static void DrawRadarHud(bool autoLootEnabled, const std::string& lang)
     {
         UpdateActiveRoute();
         const RadarOptions opt = MapPins::GetOptions();
@@ -11005,6 +11525,15 @@ namespace ml::gui
         s_lastToastBR = DrawDiscoveryToast(opt);
         DrawGoalsHud(opt);
         DrawCompactTrackerHud(opt, autoLootEnabled);
+
+        if (State::Get().dataReady.load(std::memory_order_acquire) && (opt.radarHud || opt.topCompass))
+        {
+            const loot::Status ls = loot::GetStatus();
+            static std::vector<RadarCache::RadarMarker> s_radarMarkers;
+            RefreshCombinedRadarSnapshot(opt, ls, s_radarMarkers);
+            if (opt.topCompass) DrawTopTacticalCompass(opt, ls, s_radarMarkers, lang);
+            if (opt.radarHud)   DrawTacticalRadarWindow(opt, ls, s_radarMarkers, lang);
+        }
     }
 
     static void TabNearby()
@@ -11457,7 +11986,7 @@ namespace ml::gui
         // reach them, and a Shift one only while the key block is off.
         if (k.mods & (PSM_MOD_CTRL | PSM_MOD_ALT)) return nullptr;
         if (k.mods && s_psmBlockOk && s_psmBlock.on) return nullptr;
-        if (k.vk == c.menuKey || k.vk == c.keyToggle || k.vk == c.keyBurst || k.vk == c.keyWatch || k.vk == c.keyOwned)
+        if (k.vk == c.menuKey || k.vk == c.keyToggle || k.vk == c.keyBurst || k.vk == c.keyWatch || k.vk == c.keyOwned || k.vk == c.keyMarkChest)
             return TR("a Master Looter key");
         return nullptr;
     }
@@ -12073,48 +12602,53 @@ namespace ml::gui
         if (!status.hasPos) return;
         const RadarOptions options = MapPins::GetOptions();
 
-        static uint64_t s_coordVersion = UINT64_MAX;
         static DWORD s_refreshAt = 0;
         static float s_lastPlayerX = FLT_MAX, s_lastPlayerZ = FLT_MAX, s_lastRadius = -1.0f;
         static uint32_t s_lastCategoryMask = 0;
         static uint32_t s_lastRarityMask = UINT32_MAX;
-        static std::vector<GameMapItemMarker> s_allCoords;
+        static int s_lastMinTier = -1;
+        static uint64_t s_lastCheckVer = UINT64_MAX;
+        static uint64_t s_lastChestVer = UINT64_MAX;
         static std::vector<GameMapItemMarker> s_missing;
         const uint64_t version = Checklist::Version();
-        if (version != s_coordVersion)
-        {
-            s_allCoords.clear();
-            for (const CachedItemMeta& meta : Checklist::Catalog())
-            {
-                if (!meta.item || !meta.item->key) continue;
-                Checklist::ItemCoord coord;
-                if (Checklist::CoordsOf(meta.item->key, &coord))
-                    s_allCoords.push_back({ meta.item, std::move(coord), 0.0f });
-            }
-            s_coordVersion = version;
-            s_refreshAt = 0;
-        }
+        const uint64_t chestVersion = OpenedChests::Version();
+        RadarCache::WorldMapCache().EnsureLoaded();
         const DWORD now = GetTickCount();
         const bool filterChanged = options.mapItemCategoryMask != s_lastCategoryMask ||
                                     options.mapRarityMask != s_lastRarityMask ||
+                                    options.mapMinTier != s_lastMinTier ||
                                     options.mapItemRadius != s_lastRadius ||
+                                    version != s_lastCheckVer ||
+                                    chestVersion != s_lastChestVer ||
                                     std::hypot(status.playerX - s_lastPlayerX, status.playerZ - s_lastPlayerZ) > 2.0f;
         if (!s_refreshAt || filterChanged || static_cast<DWORD>(now - s_refreshAt) >= 1200)
         {
+            RadarCache::StaticQuery sq{};
+            sq.px = status.playerX;
+            sq.pz = status.playerZ;
+            sq.radius = options.mapItemRadius;
+            sq.categoryMask = options.mapItemCategoryMask;
+            sq.rarityMask = options.mapRarityMask;
+            sq.minTier = options.mapMinTier;
+            sq.hideOwned = true;
+            sq.hideOpenedChests = true;
+            sq.acquireOnly = false;
+            const std::vector<RadarCache::StaticNode>& cached =
+                RadarCache::WorldMapCache().QueryStatic(sq, version, chestVersion);
+
             s_missing.clear();
-            s_missing.reserve(s_allCoords.size());
-            for (const GameMapItemMarker& row : s_allCoords)
+            s_missing.reserve(cached.size());
+            for (const RadarCache::StaticNode& sn : cached)
             {
-                if (Checklist::IsOwned(row.item->key)) continue;
-                const int category = static_cast<int>(Checklist::CategoryOf(*row.item));
-                if (category < 0 || category >= static_cast<int>(ChecklistCat::Count) ||
-                    (options.mapItemCategoryMask & (1u << category)) == 0) continue;
-                const int tier = std::clamp(row.item->tier, 0, 5);
-                if ((options.mapRarityMask & (1u << tier)) == 0) continue;
-                GameMapItemMarker candidate = row;
-                candidate.distance = std::hypot(candidate.coord.x - status.playerX, candidate.coord.z - status.playerZ);
-                if (std::isfinite(candidate.distance) && candidate.distance <= options.mapItemRadius)
-                    s_missing.push_back(std::move(candidate));
+                const Item* it = ItemDb::Find(sn.key);
+                if (!it) continue;
+                const float distance = std::hypot(sn.x - status.playerX, sn.z - status.playerZ);
+                if (!std::isfinite(distance) || distance > options.mapItemRadius) continue;
+                GameMapItemMarker candidate{};
+                candidate.item = it;
+                candidate.coord = { sn.source, sn.x, sn.y, sn.z };
+                candidate.distance = distance;
+                s_missing.push_back(std::move(candidate));
             }
             std::stable_sort(s_missing.begin(), s_missing.end(), [](const GameMapItemMarker& a, const GameMapItemMarker& b) {
                 return a.distance < b.distance;
@@ -12122,7 +12656,8 @@ namespace ml::gui
             s_refreshAt = now;
             s_lastPlayerX = status.playerX; s_lastPlayerZ = status.playerZ;
             s_lastRadius = options.mapItemRadius; s_lastCategoryMask = options.mapItemCategoryMask;
-            s_lastRarityMask = options.mapRarityMask;
+            s_lastRarityMask = options.mapRarityMask; s_lastMinTier = options.mapMinTier;
+            s_lastCheckVer = version; s_lastChestVer = chestVersion;
         }
 
         const ImVec2 display = ImGui::GetIO().DisplaySize;
@@ -12169,6 +12704,22 @@ namespace ml::gui
                     {
                         if (enabled) mapOptions.mapItemCategoryMask |= bit;
                         else mapOptions.mapItemCategoryMask &= ~bit;
+                        MapPins::SetOptions(mapOptions);
+                    }
+                }
+                ImGui::Spacing();
+                ImGui::TextColored(kGold, "%s", TR("Map item rarity"));
+                for (int tier = 0; tier <= 5; ++tier)
+                {
+                    char tLbl[16];
+                    snprintf(tLbl, sizeof tLbl, "T%d##wmr_%d", tier, tier);
+                    const uint32_t bit = 1u << tier;
+                    bool on = (mapOptions.mapRarityMask & bit) != 0;
+                    if (tier > 0 && tier != 3) ImGui::SameLine();
+                    if (ImGui::Checkbox(tLbl, &on))
+                    {
+                        if (on) mapOptions.mapRarityMask |= bit;
+                        else mapOptions.mapRarityMask &= ~bit;
                         MapPins::SetOptions(mapOptions);
                     }
                 }
@@ -12296,9 +12847,10 @@ namespace ml::gui
         static PinKind s_tooltipKind = PinKind::Custom;
         static std::string s_tooltipName;
         static float s_tooltipDistance = 0.0f;
+        static float s_tooltipWorldX = 0.0f, s_tooltipWorldY = 0.0f, s_tooltipWorldZ = 0.0f;
         static ImVec2 s_tooltipPos(0.0f, 0.0f);
         const float tooltipW = std::min(340.0f * g_scale, display.x - 24.0f);
-        const float tooltipH = (hoveredItem || (s_tooltipActive && s_tooltipKey)) ? 142.0f * g_scale : 96.0f * g_scale;
+        const float tooltipH = (hoveredItem || (s_tooltipActive && s_tooltipKey)) ? 142.0f * g_scale : 112.0f * g_scale;
         if (hasCursor && (hoveredItem || !hoveredName.empty()))
         {
             s_tooltipActive = true;
@@ -12306,6 +12858,7 @@ namespace ml::gui
             s_tooltipKind = hoveredKind;
             s_tooltipName = hoveredName;
             s_tooltipDistance = hoveredDistance;
+            s_tooltipWorldX = hoveredWorldX; s_tooltipWorldY = hoveredWorldY; s_tooltipWorldZ = hoveredWorldZ;
             s_tooltipPos = ImVec2(cursorX + 18.0f * g_scale, cursorY + 18.0f * g_scale);
             if (s_tooltipPos.x + tooltipW > display.x - 8.0f * g_scale) s_tooltipPos.x = cursorX - tooltipW - 18.0f * g_scale;
             if (s_tooltipPos.y + tooltipH > display.y - 8.0f * g_scale) s_tooltipPos.y = cursorY - tooltipH - 18.0f * g_scale;
@@ -12322,6 +12875,7 @@ namespace ml::gui
             hoveredKind = s_tooltipKind;
             hoveredName = s_tooltipName;
             hoveredDistance = s_tooltipDistance;
+            hoveredWorldX = s_tooltipWorldX; hoveredWorldY = s_tooltipWorldY; hoveredWorldZ = s_tooltipWorldZ;
         }
         else
         {
@@ -12413,8 +12967,27 @@ namespace ml::gui
             }
             else
             {
-                tip->AddText(ImVec2(textX, tipPos.y + 70.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), TR("Click to set game destination"));
+                tip->AddText(ImVec2(textX, tipPos.y + 58.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), TR("Click to set game destination"));
                 tip->PopClipRect();
+                if (hoveredKind == PinKind::Chest)
+                {
+                    const ImVec2 buttonMin(textX, tipPos.y + 78.0f * g_scale);
+                    const ImVec2 buttonMax(tipEnd.x - 9.0f * g_scale, tipPos.y + 104.0f * g_scale);
+                    const bool buttonHover = hasCursor && cursorX >= buttonMin.x && cursorX <= buttonMax.x &&
+                                             cursorY >= buttonMin.y && cursorY <= buttonMax.y;
+                    tip->AddRectFilled(buttonMin, buttonMax,
+                        buttonHover ? IM_COL32(126, 40, 42, 250) : IM_COL32(78, 31, 34, 245), 4.0f * g_scale);
+                    tip->AddRect(buttonMin, buttonMax, tierColor, 4.0f * g_scale, 0, 1.0f * g_scale);
+                    const char* buttonLabel = TR("Mark chest opened");
+                    const ImVec2 buttonText = ImGui::CalcTextSize(buttonLabel);
+                    tip->AddText(ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
+                                 ImGui::ColorConvertFloat4ToU32(kText), buttonLabel);
+                    if (buttonHover && mapMouseClick)
+                    {
+                        OpenedChests::MarkOpened(hoveredWorldX, hoveredWorldY, hoveredWorldZ, 0, hoveredName.c_str());
+                        mapClickHandled = true;
+                    }
+                }
             }
         }
     }
@@ -12698,13 +13271,14 @@ namespace ml::gui
                 else if (rc.language != s_appliedLang) { s_appliedLang = rc.language; Text::Load(rc.language.c_str()); g_fontsDirty = true; }
             }
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
-            DrawRadarHud(s_cachedAutoLoot);
+            DrawRadarHud(s_cachedAutoLoot, s_appliedLang);
             if (dataReady)
             {
-                DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+                const RadarOptions hudOpt = MapPins::GetOptions();
+                DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
-                DrawFollowedCompass(MapPins::GetOptions());
+                if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
             }
             st.textCapture = false;
             if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
@@ -12718,13 +13292,14 @@ namespace ml::gui
         else if (!menuLk.try_lock())
         {
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
-            DrawRadarHud(s_cachedAutoLoot);
+            DrawRadarHud(s_cachedAutoLoot, s_appliedLang);
             if (dataReady)
             {
-                DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+                const RadarOptions hudOpt = MapPins::GetOptions();
+                DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
-                DrawFollowedCompass(MapPins::GetOptions());
+                if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
             }
             return;
         }
@@ -12738,7 +13313,7 @@ namespace ml::gui
         const bool capt = st.menuOpen && st.Captures();
 
         if (c.showHud || st.noticeImportant) DrawNotice();
-        DrawRadarHud(c.enabled);
+        DrawRadarHud(c.enabled, s_appliedLang);
 
         {
             const ImVec2 disp = io.DisplaySize;
@@ -12930,9 +13505,10 @@ namespace ml::gui
         ImGui::PopStyleVar();
         if (dataReady)
         {
-            DrawNearbyPopIn(MapPins::GetOptions(), s_lastToastBR);
+            const RadarOptions hudOpt = MapPins::GetOptions();
+            DrawNearbyPopIn(hudOpt, s_lastToastBR);
             DrawLootTicker(true);
-            DrawFollowedCompass(MapPins::GetOptions());
+            if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
         }
         if (st.menuOpen && !open) { st.menuOpen = false; st.menuWatch = false; }
         st.textCapture = capt && io.WantTextInput;

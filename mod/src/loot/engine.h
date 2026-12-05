@@ -24,6 +24,8 @@ namespace ml::loot
         bool  bagFull = false;             // no room, or sends stopped landing
         bool  hasPos = false;
         float playerX = 0, playerY = 0, playerZ = 0;
+        bool  hasYaw = false;
+        float playerYaw = 0; // radians clockwise from +Z (North)
         uint32_t playerEid = 0;
         long  scans = 0, sent = 0, faults = 0, pumpTicks = 0;
         float lastScanMs = 0;
