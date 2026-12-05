@@ -1578,9 +1578,9 @@ namespace ml::loot
 
     static void DropLearnedFile()
     {
-        const std::wstring path = Paths::File(L"MasterLooter.learned.tsv");
+        const std::wstring path = Paths::File(L"CrimsonQoL.learned.tsv");
         if (DeleteFileW(path.c_str()))
-            LOG("[learn] removed MasterLooter.learned.tsv: a node's type number changes between sessions, so remembered yields cannot be trusted");
+            LOG("[learn] removed CrimsonQoL.learned.tsv: a node's type number changes between sessions, so remembered yields cannot be trusted");
     }
     static const Item* LearnedYield(uint16_t nodeType, const char* node)
     {

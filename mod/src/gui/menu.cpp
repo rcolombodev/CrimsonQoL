@@ -2797,7 +2797,7 @@ namespace ml::gui
     static std::wstring GoalsPath()
     {
         const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"MasterLooter.goals.tsv") : (d + L"MasterLooter.goals.tsv");
+        return d.empty() ? Paths::File(L"CrimsonQoL.goals.tsv") : (d + L"CrimsonQoL.goals.tsv");
     }
 
     static bool SaveWishlist()
@@ -3024,7 +3024,7 @@ namespace ml::gui
     static std::wstring RoutesPath()
     {
         const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"MasterLooter.routes.tsv") : (d + L"MasterLooter.routes.tsv");
+        return d.empty() ? Paths::File(L"CrimsonQoL.routes.tsv") : (d + L"CrimsonQoL.routes.tsv");
     }
 
     static bool SaveCircuitsFile()
@@ -12045,7 +12045,7 @@ namespace ml::gui
             : 0;
         if (st.menuWatch) ImGui::SetNextWindowBgAlpha(0.76f * s_menuAlpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, s_menuAlpha);
-        if (ImGui::Begin("Master Looter", &open, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | watchFlags))
+        if (ImGui::Begin("CrimsonQoL", &open, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | watchFlags))
         {
             ImGui::PushTextWrapPos(0.0f);
             ImDrawList* dl = ImGui::GetWindowDrawList();

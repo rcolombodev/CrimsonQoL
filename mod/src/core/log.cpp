@@ -23,7 +23,7 @@ namespace ml::Log
     static std::wstring In(const wchar_t* name) { return (g_dir.empty() ? Paths::Dir() : g_dir) + name; }
 
     std::wstring Dir()  { std::lock_guard<std::mutex> lk(g_mu); return g_dir.empty() ? Paths::Dir() : g_dir; }
-    std::wstring Path() { std::lock_guard<std::mutex> lk(g_mu); return In(L"MasterLooter.log"); }
+    std::wstring Path() { std::lock_guard<std::mutex> lk(g_mu); return In(L"CrimsonQoL.log"); }
 
     static std::string Stamp()
     {
@@ -106,17 +106,17 @@ namespace ml::Log
         // read as age: 01 is the session before this one, 05 the furthest back.
         for (int i = kOldArchives; i >= kArchives; --i)
         {
-            _snwprintf_s(to, _countof(to), _TRUNCATE, L"MasterLooter.%02d.log", i);
+            _snwprintf_s(to, _countof(to), _TRUNCATE, L"CrimsonQoL.%02d.log", i);
             DeleteFileW(In(to).c_str());
         }
         for (int i = kArchives - 1; i >= 1; --i)
         {
-            _snwprintf_s(from, _countof(from), _TRUNCATE, L"MasterLooter.%02d.log", i);
-            _snwprintf_s(to,   _countof(to),   _TRUNCATE, L"MasterLooter.%02d.log", i + 1);
+            _snwprintf_s(from, _countof(from), _TRUNCATE, L"CrimsonQoL.%02d.log", i);
+            _snwprintf_s(to,   _countof(to),   _TRUNCATE, L"CrimsonQoL.%02d.log", i + 1);
             MoveFileExW(In(from).c_str(), In(to).c_str(), MOVEFILE_REPLACE_EXISTING);
         }
-        MoveFileExW(In(L"MasterLooter.log").c_str(),
-                    In(L"MasterLooter.01.log").c_str(), MOVEFILE_REPLACE_EXISTING);
+        MoveFileExW(In(L"CrimsonQoL.log").c_str(),
+                    In(L"CrimsonQoL.01.log").c_str(), MOVEFILE_REPLACE_EXISTING);
     }
 
     // LogFolder=1 sends the log into bin64\logs, made here when it is
@@ -139,8 +139,8 @@ namespace ml::Log
         wchar_t name[64];
         for (int i = 0; i <= kOldArchives; ++i)
         {
-            if (i == 0) wcscpy_s(name, L"MasterLooter.log");
-            else _snwprintf_s(name, _countof(name), _TRUNCATE, L"MasterLooter.%02d.log", i);
+            if (i == 0) wcscpy_s(name, L"CrimsonQoL.log");
+            else _snwprintf_s(name, _countof(name), _TRUNCATE, L"CrimsonQoL.%02d.log", i);
             if (MoveFileExW(Paths::File(name).c_str(), (dir + name).c_str(), 0)) ++moved;
         }
         g_dir = dir;
@@ -153,7 +153,7 @@ namespace ml::Log
         if (g_claimed) return;
         g_claimed = true;
         Rotate();
-        g_file = _wfopen(In(L"MasterLooter.log").c_str(), L"w");
+        g_file = _wfopen(In(L"CrimsonQoL.log").c_str(), L"w");
         if (!g_file) return;
         for (const auto& l : g_pending)
         {

@@ -37,7 +37,7 @@ namespace ml::MapPins
     static std::wstring PinsPath()
     {
         const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"MasterLooter.pins.tsv") : (d + L"MasterLooter.pins.tsv");
+        return d.empty() ? Paths::File(L"CrimsonQoL.pins.tsv") : (d + L"CrimsonQoL.pins.tsv");
     }
 
     static void SanitizeTabField(const char* src, char* dst, size_t n)

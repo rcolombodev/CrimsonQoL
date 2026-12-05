@@ -399,7 +399,7 @@ static bool WriteText(const std::wstring& path, const char* text)
 
 static void NotVeins()
 {
-    const std::wstring ini = Paths::File(L"MasterLooter.ini");
+    const std::wstring ini = Paths::File(L"CrimsonQoL.ini");
     Check(WriteText(ini,
         "[MasterLooter]\r\nConfigVersion=9\r\n\r\n"
         "[NotVeins]\r\n"
@@ -455,7 +455,7 @@ static void NotVeins()
 
 static void ClassMultipliers()
 {
-    const std::wstring ini = Paths::File(L"MasterLooter.ini");
+    const std::wstring ini = Paths::File(L"CrimsonQoL.ini");
     Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\n"), "the multiplier-free ini is written");
     Settings::Load();
     Check(Settings::Snapshot().classMult.empty(), "no class is multiplied when the ini names none");
@@ -513,12 +513,10 @@ static void PlacedHousing()
 
 static void ChecklistAndPins(const std::wstring& appdata)
 {
-    const std::wstring mlDir = appdata + L"\\MasterLooter";
     const std::wstring ccDir = appdata + L"\\CrimsonQoL";
-    CreateDirectoryW(mlDir.c_str(), nullptr);
     CreateDirectoryW(ccDir.c_str(), nullptr);
-    DeleteFileW((mlDir + L"\\MasterLooter.checklist.tsv").c_str());
-    DeleteFileW((mlDir + L"\\MasterLooter.pins.tsv").c_str());
+    DeleteFileW((ccDir + L"\\CrimsonQoL.checklist.tsv").c_str());
+    DeleteFileW((ccDir + L"\\CrimsonQoL.pins.tsv").c_str());
 
     const auto& all = ItemDb::All();
     Check(all.size() >= 3, "ItemDb has items for checklist tests");

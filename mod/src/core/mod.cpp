@@ -41,7 +41,7 @@ namespace ml::Mod
     static bool ClaimInstance(HMODULE module)
     {
         wchar_t name[64];
-        swprintf(name, 64, L"Local\\MasterLooter.Instances.%lu", GetCurrentProcessId());
+        swprintf(name, 64, L"Local\\CrimsonQoL.Instances.%lu", GetCurrentProcessId());
         g_instMap = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(Instances), name);
         if (!g_instMap) return true;
         const bool existed = GetLastError() == ERROR_ALREADY_EXISTS;
@@ -145,7 +145,7 @@ namespace ml::Mod
                 wchar_t low[MAX_PATH];
                 wcsncpy_s(low, me.szModule, _TRUNCATE);
                 _wcslwr_s(low);
-                if (!wcsstr(low, L"loot") || wcsstr(low, L"masterlooter")) continue;
+                if (!wcsstr(low, L"loot") || wcsstr(low, L"crimsonqol")) continue;
                 WideCharToMultiByte(CP_UTF8, 0, me.szModule, -1, g_otherLoot, sizeof g_otherLoot, nullptr, nullptr);
                 wcsncpy_s(path, me.szExePath, _TRUNCATE);
                 break;
@@ -313,7 +313,7 @@ namespace ml::Mod
         Found all[256];
         int n = 0;
         WIN32_FIND_DATAW fd{};
-        const HANDLE h = FindFirstFileW(Paths::File(L"MasterLooter-overflow-*.dmp").c_str(), &fd);
+        const HANDLE h = FindFirstFileW(Paths::File(L"CrimsonQoL-overflow-*.dmp").c_str(), &fd);
         if (h == INVALID_HANDLE_VALUE) return;
         do
         {
@@ -350,12 +350,12 @@ namespace ml::Mod
         const HMODULE dbghelp = LoadLibraryW(L"dbghelp.dll");
         const auto write = dbghelp ? reinterpret_cast<MiniDumpWriteDumpFn>(GetProcAddress(dbghelp, "MiniDumpWriteDump")) : nullptr;
         if (!write) { LOG_ERR("[crash] dbghelp.dll not loaded; no dump on a stack overflow this session"); return 0; }
-        LOG("[crash] a stack overflow writes MasterLooter-overflow-*.dmp in %ls; the newest %d are kept.", Paths::Dir().c_str(), kKeepDumps);
+        LOG("[crash] a stack overflow writes CrimsonQoL-overflow-*.dmp in %ls; the newest %d are kept.", Paths::Dir().c_str(), kKeepDumps);
         if (WaitForSingleObject(g_dumpAsk, INFINITE) != WAIT_OBJECT_0) return 0;
 
         SYSTEMTIME st{}; GetLocalTime(&st);
         wchar_t name[64];
-        swprintf(name, 64, L"MasterLooter-overflow-%04d%02d%02d-%02d%02d%02d.dmp",
+        swprintf(name, 64, L"CrimsonQoL-overflow-%04d%02d%02d-%02d%02d%02d.dmp",
                  st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
         const std::wstring path = Paths::File(name);
         const HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -888,7 +888,7 @@ namespace ml::Mod
                 if (low.find(menu) != std::string::npos)
                     LOG("[modules] %s is another mod menu and opens on Insert (DesertLink also on F10, which toggles auto-loot here). "
                         "This mod's menu key is %s, so one press can open both menus at once, and two menus drawing over each other "
-                        "can look like flicker. Set MenuKey in MasterLooter.ini to another key to tell.",
+                        "can look like flicker. Set MenuKey in CrimsonQoL.ini to another key to tell.",
                         menu, Settings::KeyName(Settings::Get().menuKey));
         }
     }
@@ -903,7 +903,7 @@ namespace ml::Mod
         Log::Claim();
         Settings::Claim();
         if (Settings::RestoredFromCopy())
-            State::Get().Notify(TR("CrimsonQoL: MasterLooter.ini was missing, so your settings were put back from the copy kept in AppData."), 8000, true);
+            State::Get().Notify(TR("CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData."), 8000, true);
         if (ItemDb::Load())
             LOG_OK("Item database loaded (%s): %d items, %d classes, %d tags, %d placed housing prefabs, %d dishes with a health value.", ItemDb::Source(), ItemDb::Count(),
                    static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size()), ItemDb::PlacedCount(), ItemDb::HealCount());

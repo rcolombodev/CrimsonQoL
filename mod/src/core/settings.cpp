@@ -32,7 +32,7 @@ namespace ml::Settings
     Config& Get() { return g_cfg; }
     std::recursive_mutex& Mutex() { return g_mutex; }
     Config Snapshot() { std::lock_guard<std::recursive_mutex> lk(g_mutex); return g_cfg; }
-    const std::wstring& Path() { if (g_path.empty()) g_path = Paths::File(L"MasterLooter.ini"); return g_path; }
+    const std::wstring& Path() { if (g_path.empty()) g_path = Paths::File(L"CrimsonQoL.ini"); return g_path; }
     int Generation() { return g_generation; }
 
     static ULONGLONG FileTime()
@@ -89,7 +89,7 @@ namespace ml::Settings
             if (unbindable) return 0;
             char was[64];
             snprintf(was, sizeof was, "%s", KeyName(def));
-            LOG("MasterLooter.ini: %s=%s asks for no key, and %s cannot be left unbound, so it stays %s.",
+            LOG("CrimsonQoL.ini: %s=%s asks for no key, and %s cannot be left unbound, so it stays %s.",
                 name, v.c_str(), name, was);
             return def;
         };
@@ -119,7 +119,7 @@ namespace ml::Settings
         }
         char was[64];
         snprintf(was, sizeof was, "%s", KeyName(def));
-        LOG("MasterLooter.ini: %s=%s is not a key this mod can read, so it stays %s. Write a key name such as End or F12, "
+        LOG("CrimsonQoL.ini: %s=%s is not a key this mod can read, so it stays %s. Write a key name such as End or F12, "
             "or a number%s.", name, v.c_str(), was, unbindable ? ", or leave it empty for no key" : "; this key cannot be left unbound");
         return def;
     }
@@ -238,11 +238,11 @@ namespace ml::Settings
         const std::wstring& d = Paths::DataDir();
         return d.empty() ? Paths::File(fallback) : d + name;
     }
-    static std::wstring BackupDir() { return InData(L"backups", L"MasterLooter.backups"); }
-    static std::wstring CopyPath() { const std::wstring& d = Paths::DataDir(); return d.empty() ? std::wstring() : d + L"MasterLooter.ini"; }
+    static std::wstring BackupDir() { return InData(L"backups", L"CrimsonQoL.backups"); }
+    static std::wstring CopyPath() { const std::wstring& d = Paths::DataDir(); return d.empty() ? std::wstring() : d + L"CrimsonQoL.ini"; }
     static const wchar_t* const kCollectionFiles[] = {
-        L"MasterLooter.checklist.tsv", L"MasterLooter.pins.tsv",
-        L"MasterLooter.goals.tsv", L"MasterLooter.routes.tsv"
+        L"CrimsonQoL.checklist.tsv", L"CrimsonQoL.pins.tsv",
+        L"CrimsonQoL.goals.tsv", L"CrimsonQoL.routes.tsv"
     };
     static std::wstring CollectionRoot()
     {
@@ -821,7 +821,7 @@ namespace ml::Settings
         {
             if (g_generation > 0)
             {
-                LOG("[settings] MasterLooter.ini is empty on disk, so the reload is skipped and the current settings stay.");
+                LOG("[settings] CrimsonQoL.ini is empty on disk, so the reload is skipped and the current settings stay.");
                 return;
             }
             present = false;
@@ -858,7 +858,7 @@ namespace ml::Settings
         // launch's own load nothing is claimed yet, and Claim does it instead.
         if (!g_fromCopy) RefreshCopy();
         LOG("Settings %s: %d class rules, %d class floors, %d class multipliers, %d tag rules, %d item rules.",
-            g_fromCopy ? "restored from the copy in AppData, because MasterLooter.ini was missing" : present ? "loaded" : "defaulted (no ini yet)",
+            g_fromCopy ? "restored from the copy in AppData, because CrimsonQoL.ini was missing" : present ? "loaded" : "defaulted (no ini yet)",
             static_cast<int>(c.classRule.size()), static_cast<int>(c.classFloor.size()), static_cast<int>(c.classMult.size()), static_cast<int>(c.tagRule.size()), static_cast<int>(c.itemRule.size()));
         // Every range and switch that decides whether a thing is reached, written
         // down once. A report that something was taken "from further than I set"
@@ -996,7 +996,7 @@ namespace ml::Settings
     // so swapping between "everything" and "ore run" is two clicks, and so a
     // set of rules survives anything that happens to the live file.
 
-    static std::wstring PresetDir() { return InData(L"presets", L"MasterLooter.presets"); }
+    static std::wstring PresetDir() { return InData(L"presets", L"CrimsonQoL.presets"); }
 
     // Preset names become file names, so only what is safe in one is kept.
     std::string CleanPresetName(const char* raw)
@@ -1157,7 +1157,7 @@ namespace ml::Settings
             PutU64(f, static_cast<uint64_t>(data.size()));
             return data.empty() || fwrite(data.data(), 1, data.size(), f) == data.size();
         };
-        if (ok) ok = writeEntry("MasterLooter.ini", ini);
+        if (ok) ok = writeEntry("CrimsonQoL.ini", ini);
         const std::wstring root = CollectionRoot();
         for (const wchar_t* filename : kCollectionFiles)
         {
@@ -1198,7 +1198,7 @@ namespace ml::Settings
             uint64_t bytes = 0;
             if (!GetU64(bundle, pos, bytes) || bytes > 64u * 1024u * 1024u || bytes > bundle.size() - pos) return false;
             total += bytes; if (total > 256u * 1024u * 1024u) return false;
-            const bool allowed = name == "MasterLooter.ini" ||
+            const bool allowed = name == "CrimsonQoL.ini" ||
                 std::any_of(std::begin(kCollectionFiles), std::end(kCollectionFiles), [&](const wchar_t* w) {
                     std::string expected; for (wchar_t c : std::wstring(w)) expected.push_back(c < 128 ? static_cast<char>(c) : '?');
                     return name == expected;
@@ -1207,14 +1207,14 @@ namespace ml::Settings
             entries.emplace(std::move(name), bundle.substr(pos, static_cast<size_t>(bytes)));
             pos += static_cast<size_t>(bytes);
         }
-        if (pos != bundle.size() || !entries.count("MasterLooter.ini") || entries["MasterLooter.ini"].empty()) return false;
+        if (pos != bundle.size() || !entries.count("CrimsonQoL.ini") || entries["CrimsonQoL.ini"].empty()) return false;
 
         const std::string stamp = StampNow(("-portable-" + std::to_string(GetTickCount64())).c_str());
         CreateDirectoryW(BackupDir().c_str(), nullptr);
         const std::wstring stage = CollectionBackupPath(stamp) + L".tmp";
         RemoveCollectionFolder(stage);
         if (!CreateDirectoryW(stage.c_str(), nullptr)) return false;
-        bool ok = WriteText(BackupPath(stamp), entries["MasterLooter.ini"]);
+        bool ok = WriteText(BackupPath(stamp), entries["CrimsonQoL.ini"]);
         for (const wchar_t* filename : kCollectionFiles)
         {
             if (!ok) break;
@@ -1292,17 +1292,17 @@ namespace ml::Settings
     void Claim()
     {
         g_claimed = true;
-        CopyOldFolder(L"MasterLooter.backups", BackupDir(), "backups");
-        CopyOldFolder(L"MasterLooter.presets", PresetDir(), "presets");
+        CopyOldFolder(L"CrimsonQoL.backups", BackupDir(), "backups");
+        CopyOldFolder(L"CrimsonQoL.presets", PresetDir(), "presets");
         // A blank ini was read as missing, so it is written back the same way.
         // Left blank, the copy refresh below wrote it over the AppData copy.
         if (FileTime() == 0 || g_fromCopy)
         {
             Save();
             if (g_fromCopy)
-                LOG("MasterLooter.ini was missing from bin64, so it was written back from %ls. A mod manager that removes or "
+                LOG("CrimsonQoL.ini was missing from bin64, so it was written back from %ls. A mod manager that removes or "
                     "reinstalls the plugin can take every file named after it. To start from defaults instead, delete that "
-                    "copy as well as MasterLooter.ini.", CopyPath().c_str());
+                    "copy as well as CrimsonQoL.ini.", CopyPath().c_str());
             else
                 LOG("Wrote default settings to %ls", Path().c_str());
             return;
@@ -1359,7 +1359,7 @@ namespace ml::Settings
                 if (!ReadFile(text) || text.find_first_not_of(" \t\r\n") == std::string::npos) return;
                 std::lock_guard<std::recursive_mutex> lk(g_mutex);
                 Load();
-                LOG("MasterLooter.ini changed on disk; reloaded.");
+                LOG("CrimsonQoL.ini changed on disk; reloaded.");
             }
         }
     }

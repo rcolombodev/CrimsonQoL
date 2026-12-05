@@ -472,7 +472,7 @@ namespace ml::Checklist
     static std::wstring ChecklistPath()
     {
         const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"MasterLooter.checklist.tsv") : (d + L"MasterLooter.checklist.tsv");
+        return d.empty() ? Paths::File(L"CrimsonQoL.checklist.tsv") : (d + L"CrimsonQoL.checklist.tsv");
     }
 
     static std::wstring CrimsonQoLOwnedPath()
@@ -593,7 +593,7 @@ namespace ml::Checklist
                 }
                 else
                 {
-                    LOG("[checklist] loaded %d tracked entries from MasterLooter.checklist.tsv", static_cast<int>(g_states.size()));
+                    LOG("[checklist] loaded %d tracked entries from CrimsonQoL.checklist.tsv", static_cast<int>(g_states.size()));
                 }
             }
             else if (!g_blockLegacyImport)

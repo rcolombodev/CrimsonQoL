@@ -48,7 +48,7 @@ namespace ml::Paths
         if (!n || n >= MAX_PATH) return s_dir;
         std::wstring d(buf);
         if (d.back() != L'\\') d += L'\\';
-        d += L"MasterLooter\\";
+        d += L"CrimsonQoL\\";
         if (!CreateDirectoryW(d.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return s_dir;
         s_dir = d;
         return s_dir;

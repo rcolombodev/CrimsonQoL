@@ -358,7 +358,7 @@ namespace ml::hooks
                 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &clear,
                 IID_PPV_ARGS(&g_offscreenTex))))
             return false;
-        g_offscreenTex->SetName(L"MasterLooterOverlayOffscreen");
+        g_offscreenTex->SetName(L"CrimsonQoLOverlayOffscreen");
 
         D3D12_DESCRIPTOR_HEAP_DESC rtvDesc = {};
         rtvDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
@@ -723,7 +723,7 @@ namespace ml::hooks
         g_commandList->Close();
         // Name it so DRED (DumpDred) can tell a fault in OUR overlay submit apart
         // from a Streamline / engine command list.
-        g_commandList->SetName(L"MasterLooterOverlayCmdList");
+        g_commandList->SetName(L"CrimsonQoLOverlayCmdList");
 
         // Fence so we never reset an allocator the GPU is still using.
         if (FAILED(g_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_fence))))
@@ -1529,7 +1529,7 @@ namespace ml::hooks
         // one frame and then nothing (issue #237); a run where RTSS hooked
         // Present after the wrapper went in drew both mods.
         if (_stricmp(mod, "RTSSHooks64.dll") == 0) return true;
-        if (_stricmp(mod, "MasterLooter.asi") == 0) return true;
+        if (_stricmp(mod, "CrimsonQoL.asi") == 0) return true;
         if (_strnicmp(mod, "sl.", 3) == 0 || _strnicmp(mod, "nvngx", 5) == 0) return true;
         return false;
     }
@@ -2421,7 +2421,7 @@ namespace ml::hooks
                 LOG("[creation] the in-place detour never went in, so this mod relies on the slot patch");
             else if (DetourOwner(g_factoryFn, owner, sizeof owner))
                 LOG("[creation] the entry it was installed on jumps into %s%s", owner[0] == '?' ? "an allocated stub" : owner,
-                    _stricmp(owner, "MasterLooter.asi") == 0 ? ", so the detour is still first in line"
+                    _stricmp(owner, "CrimsonQoL.asi") == 0 ? ", so the detour is still first in line"
                                                               : ", so something detoured it after this mod did");
             else
                 LOG("[creation] the entry it was installed on is not detoured any more: something put the original bytes back");
@@ -2477,7 +2477,7 @@ namespace ml::hooks
         WNDCLASSEXW wc = { sizeof(wc) };
         wc.lpfnWndProc   = DefWindowProcW;
         wc.hInstance     = GetModuleHandleW(nullptr);
-        wc.lpszClassName = L"MasterLooterDummyWnd";
+        wc.lpszClassName = L"CrimsonQoLDummyWnd";
         RegisterClassExW(&wc);
 
         HWND hwnd = CreateWindowW(wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW,
