@@ -599,6 +599,7 @@ Bottom Right	Inf. Direito
 Popup Corner	Canto do Popup
 NEW COLLECTION PIECE!	NOVA PEÇA NA COLEÇÃO!
 Collection	Coleção
+Collection Mastery	Domínio da Coleção
 %d of %d	%d de %d
 Spoilers	Revelações
 Map	Mapa

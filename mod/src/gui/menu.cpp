@@ -5711,75 +5711,194 @@ namespace ml::gui
                     }
                     s_ccOverviewScrollY = ImGui::GetScrollY();
                     ImDrawList* ovdl = ImGui::GetWindowDrawList();
-                    // Framed Summary Ring Showcase (Main total ring + 4 clickable top collection rings)
-                    const float ringH = 136.0f * g_scale;
+                    // Tactical Graduated Ruler Showcase (Overall collection mastery + 4 clickable category columns)
+                    const float panelH = 134.0f * g_scale;
                     const ImVec2 rp0 = ImGui::GetCursorScreenPos();
                     // Keep the overview frame visually clear of the scrollbar track.
                     const float rw = std::max(120.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
-                    const ImVec2 rp1(rp0.x + rw, rp0.y + ringH);
-                    ovdl->AddRectFilled(rp0, rp1, IM_COL32(18, 18, 22, 238), 6.0f * g_scale);
-                    ovdl->AddRect(rp0, rp1, IM_COL32(178, 155, 115, 185), 6.0f * g_scale, 0, 1.15f * g_scale);
+                    const ImVec2 rp1(rp0.x + rw, rp0.y + panelH);
+                    const ImU32 panelBgU32    = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kElevatedBg);
+                    const ImU32 recessedU32   = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kRecessedBg);
+                    const ImU32 hairlineU32   = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline);
+                    const ImU32 ivoryU32      = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kIvoryText);
+                    const ImU32 tickTextU32   = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kDisabledText);
+                    const ImVec4 accentVec    = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+                    const ImU32 accentU32     = ImGui::ColorConvertFloat4ToU32(accentVec);
+                    const ImU32 tipMarkerU32  = ImGui::ColorConvertFloat4ToU32(ImVec4(
+                        std::min(1.0f, accentVec.x * 0.35f + 0.65f),
+                        std::min(1.0f, accentVec.y * 0.35f + 0.65f),
+                        std::min(1.0f, accentVec.z * 0.35f + 0.65f),
+                        1.0f));
+                    ovdl->AddRectFilled(rp0, rp1, panelBgU32, 6.0f * g_scale);
+                    ovdl->AddRect(rp0, rp1, hairlineU32, 6.0f * g_scale, 0, 1.0f * g_scale);
                     ImDrawList* dl = ovdl; // ensure every subsequent Overview block draws into ##cc_ov_scroll's clipped drawlist
 
                 {
-                    const ImVec2 mc(rp0.x + 68 * g_scale, rp0.y + ringH * 0.5f);
-                    const float mr = 48 * g_scale;
-                    dl->AddCircleFilled(mc, mr, IM_COL32(14, 15, 17, 240), 40);
-                    DrawArcRing(dl, mc, mr, std::max(allPct, 0.01f), IM_COL32(87, 77, 64, 165), ImGui::ColorConvertFloat4ToU32(kGold), 5.5f * g_scale);
-                    char pctBig[16], cntSmall[24];
-                    snprintf(pctBig, sizeof pctBig, "%.0f %%", allPct * 100.0f);
-                    snprintf(cntSmall, sizeof cntSmall, "%d / %d", stats.owned, stats.total);
-                    ImGui::PushFont(g_fontHead);
-                    const ImVec2 ps = ImGui::CalcTextSize(pctBig);
-                    dl->AddText(ImVec2(mc.x - ps.x * 0.5f, mc.y - 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), pctBig);
-                    ImGui::PopFont();
-                    const ImVec2 cs = ImGui::CalcTextSize(cntSmall);
-                    dl->AddText(ImVec2(mc.x - cs.x * 0.5f, mc.y + 7 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), cntSmall);
+                    ImFont* smFont   = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+                    const float smSz = smFont->FontSize;
+                    ImFont* bodyFont = g_fontBody ? g_fontBody : ImGui::GetFont();
+                    const float bodySz = bodyFont->FontSize;
 
-                    const float remX = rp0.x + 140 * g_scale;
-                    const float slotW = (rp0.x + rw - remX - 8 * g_scale) / 4.0f;
+                    const float padX = 14.0f * g_scale;
+                    const float trackX0 = rp0.x + padX;
+                    const float trackX1 = rp1.x - padX;
+                    const float trackW  = std::max(40.0f * g_scale, trackX1 - trackX0);
+
+                    // Upper band: Collection Mastery header + 0%-100% graduated ruler
+                    auto utf8Upper = [](const char* src) -> std::string {
+                        std::string out = src ? src : "";
+                        for (size_t k = 0; k < out.size(); ++k)
+                        {
+                            unsigned char c = static_cast<unsigned char>(out[k]);
+                            if (c >= 'a' && c <= 'z')
+                            {
+                                out[k] = static_cast<char>(c - ('a' - 'A'));
+                            }
+                            else if (c == 0xC3 && k + 1 < out.size())
+                            {
+                                unsigned char c2 = static_cast<unsigned char>(out[k + 1]);
+                                if (c2 >= 0xA0 && c2 <= 0xBE && c2 != 0xB7)
+                                    out[k + 1] = static_cast<char>(c2 - 0x20);
+                                ++k;
+                            }
+                        }
+                        return out;
+                    };
+
+                    char hdrRight[48];
+                    snprintf(hdrRight, sizeof hdrRight, "%.0f%%  (%d / %d)", allPct * 100.0f, stats.owned, stats.total);
+                    const ImVec2 hdrRSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, hdrRight);
+                    const float hdrMaxLeftW = std::max(24.0f * g_scale, trackW - hdrRSz.x - 12.0f * g_scale);
+                    const std::string hdrLeft = FitCardLabel(smFont, smSz, utf8Upper(TR("Collection Mastery")), hdrMaxLeftW);
+                    const float hdrY = rp0.y + 7.0f * g_scale;
+                    dl->AddText(smFont, smSz, ImVec2(trackX0, hdrY), accentU32, hdrLeft.c_str());
+                    dl->AddText(smFont, smSz, ImVec2(trackX1 - hdrRSz.x, hdrY), ivoryU32, hdrRight);
+
+                    const float tickLblY = rp0.y + 25.0f * g_scale;
+                    const float trackY0  = rp0.y + 47.0f * g_scale;
+                    const float trackH   = 14.0f * g_scale;
+                    const float trackY1  = trackY0 + trackH;
+
+                    // Recessed ruler track + proportional fill + bright tip marker
+                    const float clampedPct = std::clamp(allPct, 0.0f, 1.0f);
+                    const float fillW = (stats.owned > 0)
+                        ? std::clamp(std::max(2.0f * g_scale, trackW * clampedPct), 0.0f, trackW)
+                        : 0.0f;
+                    const float fillX = trackX0 + fillW;
+
+                    dl->AddRectFilled(ImVec2(trackX0, trackY0), ImVec2(trackX1, trackY1), recessedU32, 2.0f * g_scale);
+                    if (fillW > 0.0f)
+                        dl->AddRectFilled(ImVec2(trackX0, trackY0), ImVec2(fillX, trackY1), accentU32, 2.0f * g_scale);
+                    dl->AddRect(ImVec2(trackX0, trackY0), ImVec2(trackX1, trackY1), hairlineU32, 2.0f * g_scale, 0, 1.0f * g_scale);
+
+                    // Minor vertical ticks every 10% (skipping 0/50/100 drawn by major ticks)
+                    const ImU32 minorTickU32 = ScaleColorAlpha(tickTextU32, 0.55f);
+                    const ImU32 majorTickU32 = ScaleColorAlpha(tickTextU32, 0.90f);
+                    for (int pct = 10; pct < 100; pct += 10)
+                    {
+                        if (pct == 50) continue;
+                        const float tx = trackX0 + trackW * (static_cast<float>(pct) / 100.0f);
+                        dl->AddLine(ImVec2(tx, trackY0 - 3.0f * g_scale), ImVec2(tx, trackY0 + 2.5f * g_scale),
+                                    minorTickU32, 1.0f * g_scale);
+                    }
+
+                    // Major ticks & labels at 0%, 25%, 50%, 75%, 100%
+                    constexpr int kMajorMarks[5] = { 0, 25, 50, 75, 100 };
+                    const bool compactLabels = (trackW < 240.0f * g_scale);
+                    for (int mi = 0; mi < 5; ++mi)
+                    {
+                        const int pct = kMajorMarks[mi];
+                        const float tx = trackX0 + trackW * (static_cast<float>(pct) / 100.0f);
+                        dl->AddLine(ImVec2(tx, trackY0 - 5.0f * g_scale), ImVec2(tx, trackY0 + 4.0f * g_scale),
+                                    majorTickU32, 1.3f * g_scale);
+                        if (compactLabels && (pct == 25 || pct == 75)) continue;
+                        char lbl[8];
+                        snprintf(lbl, sizeof lbl, "%d%%", pct);
+                        const ImVec2 lsz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, lbl);
+                        float lx = tx - lsz.x * 0.5f;
+                        if (pct == 0)   lx = trackX0;
+                        if (pct == 100) lx = trackX1 - lsz.x;
+                        dl->AddText(smFont, smSz, ImVec2(lx, tickLblY), tickTextU32, lbl);
+                    }
+
+                    // Bright vertical marker at current progress tip
+                    const float markerX = std::clamp(fillX, trackX0 + 1.0f * g_scale, trackX1 - 1.0f * g_scale);
+                    dl->AddLine(ImVec2(markerX, trackY0 - 2.0f * g_scale), ImVec2(markerX, trackY1 + 2.0f * g_scale),
+                                ScaleColorAlpha(accentU32, 0.35f), 5.0f * g_scale);
+                    dl->AddLine(ImVec2(markerX, trackY0 - 2.0f * g_scale), ImVec2(markerX, trackY1 + 2.0f * g_scale),
+                                tipMarkerU32, 2.0f * g_scale);
+
+                    // Horizontal split between upper ruler and lower 4 symmetrical columns
+                    const float splitY = rp0.y + 69.0f * g_scale;
+                    dl->AddLine(ImVec2(rp0.x + 1.0f * g_scale, splitY), ImVec2(rp1.x - 1.0f * g_scale, splitY),
+                                hairlineU32, 1.0f * g_scale);
+
+                    // Lower band: 4 equal interactive category columns
+                    const float colW = rw / 4.0f;
+                    const float cellPadX = 12.0f * g_scale;
+                    const float barH = 6.0f * g_scale;
+                    const float barY1 = rp1.y - 8.0f * g_scale;
+                    const float barY0 = barY1 - barH;
+                    const float line1Y = splitY + 6.0f * g_scale;
+                    const float line2Y = line1Y + bodySz + 2.0f * g_scale;
+                    const ImU32 hoverBgU32 = ScaleColorAlpha(accentU32, 0.11f);
+
                     for (int i = 0; i < 4; ++i)
                     {
                         const ChecklistCat cat = static_cast<ChecklistCat>(i);
-                        const float cf = stats.catTotal[i] > 0 ? static_cast<float>(stats.catOwned[i]) / static_cast<float>(stats.catTotal[i]) : 0.0f;
-                        const ImVec2 sc(remX + slotW * (i + 0.5f), rp0.y + 46 * g_scale);
-                        const float sr = 27 * g_scale;
+                        const float cf = stats.catTotal[i] > 0
+                            ? static_cast<float>(stats.catOwned[i]) / static_cast<float>(stats.catTotal[i])
+                            : 0.0f;
+                        const float cx0 = rp0.x + colW * i;
+                        const float cx1 = (i == 3) ? rp1.x : (rp0.x + colW * (i + 1));
 
-                        ImGui::SetCursorScreenPos(ImVec2(remX + slotW * i + 4 * g_scale, rp0.y + 6 * g_scale));
+                        if (i > 0)
+                        {
+                            dl->AddLine(ImVec2(cx0, splitY + 4.0f * g_scale), ImVec2(cx0, rp1.y - 4.0f * g_scale),
+                                        hairlineU32, 1.0f * g_scale);
+                        }
+
+                        ImGui::SetCursorScreenPos(ImVec2(cx0, splitY));
                         ImGui::PushID(8600 + i);
-                        if (ImGui::InvisibleButton("##ov_ring", ImVec2(slotW - 8 * g_scale, ringH - 12 * g_scale)))
+                        if (ImGui::InvisibleButton("##ov_col", ImVec2(std::max(1.0f, cx1 - cx0), std::max(1.0f, rp1.y - splitY))))
                         {
                             s_ccNav = CcNavMode::Category;
                             s_ccCat = i;
                             s_ccSub = -1;
                         }
-                        const bool rhov = ImGui::IsItemHovered();
+                        const bool colHov = ImGui::IsItemHovered();
                         ImGui::PopID();
 
-                        if (rhov)
+                        if (colHov)
                         {
-                            dl->AddRectFilled(ImVec2(remX + slotW * i + 4 * g_scale, rp0.y + 6 * g_scale),
-                                              ImVec2(remX + slotW * (i + 1) - 4 * g_scale, rp1.y - 6 * g_scale),
-                                              IM_COL32(42, 36, 26, 135), 7.0f);
+                            ImDrawFlags roundFlags = ImDrawFlags_RoundCornersNone;
+                            if (i == 0) roundFlags = ImDrawFlags_RoundCornersBottomLeft;
+                            else if (i == 3) roundFlags = ImDrawFlags_RoundCornersBottomRight;
+                            dl->AddRectFilled(ImVec2(cx0 + 1.0f * g_scale, splitY + 1.0f * g_scale),
+                                              ImVec2(cx1 - 1.0f * g_scale, rp1.y - 1.0f * g_scale),
+                                              hoverBgU32, (roundFlags != ImDrawFlags_RoundCornersNone) ? 6.0f * g_scale : 0.0f, roundFlags);
                         }
-                        dl->AddCircleFilled(sc, sr, IM_COL32(14, 15, 17, 235), 32);
-                        DrawArcRing(dl, sc, sr, std::max(cf, 0.01f), IM_COL32(87, 77, 64, 150),
-                                    rhov ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold), 3.6f * g_scale);
-                        char spct[16], scnt[24];
-                        snprintf(spct, sizeof spct, "%.0f %%", cf * 100.0f);
-                        const ImVec2 sps = ImGui::CalcTextSize(spct);
-                        dl->AddText(ImVec2(sc.x - sps.x * 0.5f, sc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kText), spct);
-                        const char* nm = TR(Checklist::CategoryName(cat));
-                        const ImVec2 nms = ImGui::CalcTextSize(nm);
-                        const float slotX0 = remX + slotW * i + 5 * g_scale;
-                        const float slotX1 = remX + slotW * (i + 1) - 5 * g_scale;
-                        dl->PushClipRect(ImVec2(slotX0, rp0.y), ImVec2(slotX1, rp1.y), true);
-                        dl->AddText(ImVec2(std::max(slotX0, sc.x - nms.x * 0.5f), sc.y + sr + 6 * g_scale),
-                                    rhov ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kText), nm);
-                        dl->PopClipRect();
-                        snprintf(scnt, sizeof scnt, "%d / %d", stats.catOwned[i], stats.catTotal[i]);
-                        const ImVec2 scs = ImGui::CalcTextSize(scnt);
-                        dl->AddText(ImVec2(sc.x - scs.x * 0.5f, sc.y + sr + 24 * g_scale), ImGui::ColorConvertFloat4ToU32(kGoldDim), scnt);
+
+                        const float cellX0 = cx0 + cellPadX;
+                        const float cellX1 = cx1 - cellPadX;
+                        const float cellW  = std::max(20.0f * g_scale, cellX1 - cellX0);
+
+                        const std::string catTitle = FitCardLabel(bodyFont, bodySz, TR(Checklist::CategoryName(cat)), cellW);
+                        char statBuf[40];
+                        snprintf(statBuf, sizeof statBuf, "%.0f%% \xC2\xB7 %d / %d", cf * 100.0f, stats.catOwned[i], stats.catTotal[i]);
+                        const std::string catStat = FitCardLabel(smFont, smSz, statBuf, cellW);
+
+                        dl->AddText(bodyFont, bodySz, ImVec2(cellX0, line1Y), colHov ? accentU32 : ivoryU32, catTitle.c_str());
+                        dl->AddText(smFont, smSz, ImVec2(cellX0, line2Y), ivoryU32, catStat.c_str());
+
+                        // Category progress bar at cell bottom
+                        const float clampedCf = std::clamp(cf, 0.0f, 1.0f);
+                        const float cFillW = (stats.catOwned[i] > 0)
+                            ? std::clamp(std::max(2.0f * g_scale, cellW * clampedCf), 0.0f, cellW)
+                            : 0.0f;
+                        dl->AddRectFilled(ImVec2(cellX0, barY0), ImVec2(cellX1, barY1), recessedU32, 2.0f * g_scale);
+                        if (cFillW > 0.0f)
+                            dl->AddRectFilled(ImVec2(cellX0, barY0), ImVec2(cellX0 + cFillW, barY1), accentU32, 2.0f * g_scale);
                     }
                 }
                 ImGui::SetCursorScreenPos(ImVec2(rp0.x, rp1.y + 6 * g_scale));

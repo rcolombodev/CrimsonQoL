@@ -187,6 +187,7 @@ Closer to you
 Closest first	
 Collectible	
 Collection	
+Collection Mastery	
 Collection route completed!	
 Collections progress	
 Collector & Tier Rules	
