@@ -36,4 +36,5 @@ namespace ml::hooks
     ImTextureID GetBtnObsidianOrnateTex();
     ImTextureID GetWindowCornerFiligreeTex();
     ImTextureID GetBtnEmeraldCapsuleTex();
+    ImTextureID GetHeaderStoneBgTex();
 }
