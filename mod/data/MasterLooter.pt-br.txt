@@ -1140,7 +1140,7 @@ Attack Reagent	Reagente de Ataque
 Auto-GPS	Auto-GPS
 Automation	Automação
 backpack packaged	mochila embalada
-Can craft now:	Pode fabricar agora:
+Can craft now:	Pronto para fabricar
 Catalyst	Catalisador
 catalyst	catalisador
 Chest already marked as opened nearby.	Baú já marcado como aberto por perto.
@@ -1151,7 +1151,7 @@ Clear opened chests	Limpar baús abertos
 Copper/hour (list price)	Cobre/hora (preço de lista)
 Craft Lucrativo	Craft Lucrativo
 Crafting station	Estação de fabricação
-Crafting Tree	Árvore de Crafting
+Crafting Tree	Árvore de Fabricação
 CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini não foi encontrado, então suas configurações foram restauradas da cópia salva em AppData.
 cycle	ciclo
 Defense Reagent	Reagente de Defesa

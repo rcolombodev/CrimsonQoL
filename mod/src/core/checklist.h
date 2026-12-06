@@ -169,6 +169,10 @@ namespace ml
         const std::string& PtBrName(uint32_t key);
         const std::string& PtBrDesc(uint32_t key);
 
+        // Official PT-BR quest & quest-group localization loaded lazily from MasterLooter.questptbr.tsv.
+        std::string QuestPtBrName(const std::string& enName);
+        std::string TranslateQuestListPtBr(const std::string& rawBody);
+
         // Static world coordinate loaded lazily from MasterLooter.itemcoords.tsv.
         bool CoordsOf(uint32_t key, ItemCoord* out);
         struct CoordEntry

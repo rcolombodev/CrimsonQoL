@@ -3657,7 +3657,7 @@ namespace ml::gui
         {
             const char* hh = strstr(lbl, "##");
             const ImVec2 ts = hh ? ImGui::CalcTextSize(lbl, hh) : ImGui::CalcTextSize(lbl);
-            if (ImGui::GetItemRectMax().x + ts.x + 26 * g_scale < wrapLimitX)
+            if (ImGui::GetItemRectMax().x + ts.x + (padX * 2.0f + 2.0f) * g_scale + ImGui::GetStyle().ItemSpacing.x <= wrapLimitX)
                 ImGui::SameLine();
         }
 
@@ -7758,7 +7758,8 @@ namespace ml::gui
         if (showRight)
         {
             ImGui::SameLine();
-            if (ImGui::BeginChild("##cc_right_detail", ImVec2(rightW, 0), ImGuiChildFlags_Borders))
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f * g_scale, 12.0f * g_scale));
+            if (ImGui::BeginChild("##cc_right_detail", ImVec2(rightW, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
             {
                 if (s_ccDetailScroll) { ImGui::SetScrollY(0.0f); s_ccDetailScroll = false; }
                 ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -7766,7 +7767,8 @@ namespace ml::gui
                 const ImVec2 w1(w0.x + ImGui::GetWindowWidth(), w0.y + ImGui::GetWindowHeight());
                 DrawBackdropGlow(dl, w0, w1);
 
-                const float cardW = std::max(100.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
+                const float contentX0 = ImGui::GetCursorScreenPos().x;
+                const float cardW = std::max(100.0f * g_scale, ImGui::GetContentRegionAvail().x - 2.0f * g_scale);
                 const ImU32 cardNeutralBg = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kElevatedBg);
                 const ImU32 cardRecessedBg = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kRecessedBg);
                 const ImU32 cardHairline = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline);
@@ -8381,14 +8383,14 @@ namespace ml::gui
                 else if (!selItem)
                 {
                     ImGui::Dummy(ImVec2(0, 18 * g_scale));
-                    const ImVec2 cp(w0.x + rightW * 0.5f, ImGui::GetCursorScreenPos().y + 22 * g_scale);
+                    const ImVec2 cp(w0.x + ImGui::GetWindowWidth() * 0.5f, ImGui::GetCursorScreenPos().y + 22 * g_scale);
                     DrawOrnamentDiamond(dl, cp, 24 * g_scale, ImGui::ColorConvertFloat4ToU32(kGoldDim));
                     ImGui::Dummy(ImVec2(0, 56 * g_scale));
 
                     ImGui::PushFont(g_fontHead);
                     const char* emptyTitle = TR("Choose a piece or a collection");
                     const ImVec2 ets = ImGui::CalcTextSize(emptyTitle);
-                    ImGui::SetCursorPosX(std::max(10.0f, (rightW - ets.x) * 0.5f));
+                    ImGui::SetCursorPosX(std::max(ImGui::GetStyle().WindowPadding.x, (ImGui::GetWindowWidth() - ets.x) * 0.5f));
                     ImGui::TextColored(kText, "%s", emptyTitle);
                     ImGui::PopFont();
                     ImGui::TextWrapped("%s", TR("Its details card appears here: where to find it, stats and a button to pin or navigate straight to it."));
@@ -8766,7 +8768,7 @@ namespace ml::gui
                     // Balanced horizontal action bar (tags, goal, compare, collection toggle)
                     ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
                     {
-                        const float barMaxX = w0.x + cardW;
+                        const float barMaxX = contentX0 + cardW;
                         auto sameLineIfFits = [&](const char* lbl, float padX) {
                             const float bw = ImGui::CalcTextSize(lbl).x + padX * 2.0f * g_scale;
                             if (ImGui::GetItemRectMax().x + bw + ImGui::GetStyle().ItemSpacing.x <= barMaxX)
@@ -9026,8 +9028,10 @@ namespace ml::gui
                                           cardLocTitle, cardLocSub, (nearHit != nullptr));
                     if (hasStaticCoord && !nearHit && !spoilHide)
                     {
+                        ImGui::PushTextWrapPos(0.0f);
                         ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s", TR("Map coordinates"), staticCoord.x, staticCoord.z,
                                             TR("Region not included in catalog"));
+                        ImGui::PopTextWrapPos();
                         if (PrettyButton(TR("Report wrong location"), false, nullptr, 10.0f, 3.0f, 4.0f))
                         {
                             char report[512];
@@ -9038,7 +9042,11 @@ namespace ml::gui
                         }
                     }
                     if ((nearHit || hasStaticCoord) && ls.hasPos)
+                    {
+                        ImGui::PushTextWrapPos(0.0f);
                         ImGui::TextDisabled("%s", TR("The in-game map calculates the route distance after you mark the destination."));
+                        ImGui::PopTextWrapPos();
+                    }
 
                     // Obtainment sections strictly ordered:
                     //   1) Direct how-to-obtain ("Como obter")
@@ -9097,6 +9105,9 @@ namespace ml::gui
                                 { "Shop/Obj: ",             nullptr,              ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
                                 { "Gather: ",               nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
                             };
+                            const char* lang = Text::Language();
+                            const bool isPtBr = (lang && _stricmp(lang, "pt-br") == 0);
+                            std::string bodyStr;
                             for (const SrcPrefix& sp : kSrcPrefixes)
                             {
                                 const size_t plen = strlen(sp.pfx);
@@ -9105,6 +9116,11 @@ namespace ml::gui
                                     body += plen;
                                     badgeCol = sp.col;
                                     group = sp.grp;
+                                    if (strcmp(sp.pfx, "Missao: ") == 0 && isPtBr)
+                                    {
+                                        bodyStr = Checklist::TranslateQuestListPtBr(body);
+                                        body = bodyStr.c_str();
+                                    }
                                     if (sp.lbl) label = sp.lbl;
                                     else if (strcmp(sp.pfx, "Craft: ") == 0) label = TR("Crafting");
                                     else if (strcmp(sp.pfx, "Equip/Drop: ") == 0) label = TR("Worn / Drop");
@@ -9225,6 +9241,7 @@ namespace ml::gui
                                     ImGui::TextColored(kTextDim, "%s", TR("No recipe"));
                                 else
                                 {
+                                    ImGui::PushTextWrapPos(0.0f);
                                     drawNode(s_tree.root, 0);
                                     ImGui::Dummy(ImVec2(0, 3 * g_scale));
                                     ImGui::TextColored(kGold, "%s", TR("Missing raw materials"));
@@ -9236,6 +9253,7 @@ namespace ml::gui
                                             : (!rn.tagSpec.empty() ? rn.tagSpec : std::string("?"));
                                         ImGui::TextColored(kWarn, "  %s  x%lld", rnm.c_str(), rn.missing);
                                     }
+                                    ImGui::PopTextWrapPos();
                                 }
 
                                 const bool routeOn = CraftRoute::Active() && CraftRoute::ProductKey() == selItem->key;
@@ -9312,19 +9330,25 @@ namespace ml::gui
                                         ImGui::PushStyleColor(ImGuiCol_TableBorderLight, ml::ui::Tokens::kHairline);
                                         char econTblId[32];
                                         snprintf(econTblId, sizeof econTblId, "##craft_econ_%zu", gi);
-                                        if (ImGui::BeginTable(econTblId, 3, ImGuiTableFlags_BordersInnerV))
+                                        if (ImGui::BeginTable(econTblId, 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp, ImVec2(cardW, 0.0f)))
                                         {
-                                            ImGui::TableSetupColumn("sell", ImGuiTableColumnFlags_WidthStretch);
-                                            ImGui::TableSetupColumn("mat",  ImGuiTableColumnFlags_WidthStretch);
-                                            ImGui::TableSetupColumn("prof", ImGuiTableColumnFlags_WidthStretch);
+                                            ImGui::TableSetupColumn("sell", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+                                            ImGui::TableSetupColumn("mat",  ImGuiTableColumnFlags_WidthStretch, 1.0f);
+                                            ImGui::TableSetupColumn("prof", ImGuiTableColumnFlags_WidthStretch, 1.45f);
                                             ImGui::TableNextRow();
                                             ImGui::TableSetColumnIndex(0);
+                                            ImGui::PushTextWrapPos(0.0f);
                                             ImGui::TextDisabled("%s: %s", TR("List price"), sellTxt);
+                                            ImGui::PopTextWrapPos();
                                             ImGui::TableSetColumnIndex(1);
+                                            ImGui::PushTextWrapPos(0.0f);
                                             ImGui::TextDisabled("%s: %s", TR("Materials"), costTxt);
+                                            ImGui::PopTextWrapPos();
                                             ImGui::TableSetColumnIndex(2);
+                                            ImGui::PushTextWrapPos(0.0f);
                                             ImGui::TextColored(profit > 0 ? kGood : (profit < 0 ? kWarn : kMuted),
                                                                "%s \xC2\xB7 %s x%d", profTxt, TR("Can craft now:"), batch);
+                                            ImGui::PopTextWrapPos();
                                             ImGui::EndTable();
                                         }
                                         ImGui::PopStyleColor();
@@ -9349,7 +9373,7 @@ namespace ml::gui
                                             char uidBuf[40];
                                             snprintf(uidBuf, sizeof uidBuf, "ing_%zu_%zu_%zu", gi, rpi, ii);
                                             if (DrawIngredientChip(uidBuf, ri.name, ri.key, ri.tagSpec, ri.need,
-                                                                   ii > 0, w0.x + cardW, 10.0f, 3.5f, 9.0f) && ri.key)
+                                                                   ii > 0, contentX0 + cardW, 10.0f, 3.5f, 9.0f) && ri.key)
                                             {
                                                 s_ccSelKey = ri.key;
                                                 s_ccSelSetKey.clear();
@@ -9371,7 +9395,11 @@ namespace ml::gui
                             for (const auto& ps : recoverGrp) drawHighContrastCard(ps.lbl.c_str(), ps.col, ps.body.c_str(), kText);
                         }
                         if (rawSrc.find('+') != std::string::npos)
+                        {
+                            ImGui::PushTextWrapPos(0.0f);
                             ImGui::TextDisabled("%s", TR("Source lists may be summarized; +N means more entries were omitted."));
+                            ImGui::PopTextWrapPos();
+                        }
                     }
                     else
                     {
@@ -9407,7 +9435,7 @@ namespace ml::gui
                         {
                             ImGui::Spacing();
                             CollectionSection(TR("Used in Recipes"));
-                            const float chipMaxX = w0.x + cardW;
+                            const float chipMaxX = contentX0 + cardW;
                             const size_t maxShow = std::min<size_t>(usedIn.size(), 14);
                             for (size_t ui = 0; ui < maxShow; ++ui)
                             {
@@ -9434,10 +9462,13 @@ namespace ml::gui
                         }
                     }
                     ImGui::Spacing();
+                    ImGui::PushTextWrapPos(0.0f);
                     ImGui::TextDisabled("%s", TR("Automatically marks when picked up or present in your inventory."));
+                    ImGui::PopTextWrapPos();
                 }
             }
             ImGui::EndChild();
+            ImGui::PopStyleVar();
         }
     }
 
@@ -12702,11 +12733,18 @@ namespace ml::gui
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
                 std::string source = rawSources.substr(0, rawSources.find('|'));
+                const char* tipLang = Text::Language();
+                if (tipLang && _stricmp(tipLang, "pt-br") == 0 && source.compare(0, 8, "Missao: ") == 0)
+                    source = "Miss\xC3\xA3o: " + Checklist::TranslateQuestListPtBr(source.substr(8));
                 if (source.empty()) source = TR("Source not listed");
                 const float sourceMaxW = std::max(20.0f, tipW - (textX - tipPos.x) - 10.0f * g_scale);
+                bool sourceClipped = (rawSources.find('|') != std::string::npos);
                 while (!source.empty() && ImGui::CalcTextSize(source.c_str()).x > sourceMaxW)
+                {
                     source.pop_back();
-                if (source.size() < rawSources.size() && source.size() > 3) source.replace(source.size() - 3, 3, "...");
+                    sourceClipped = true;
+                }
+                if (sourceClipped && source.size() > 3) source.replace(source.size() - 3, 3, "...");
                 char sourceLabel[256];
                 snprintf(sourceLabel, sizeof sourceLabel, "%s %s", TR("Source:"), source.c_str());
                 tip->AddText(ImVec2(textX, tipPos.y + 73.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sourceLabel);

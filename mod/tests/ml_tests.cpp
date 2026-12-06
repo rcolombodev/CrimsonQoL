@@ -615,6 +615,18 @@ static void ChecklistAndPins(const std::wstring& appdata)
           "Checklist::SourcesOf loads real item obtainment sources");
     Check(Checklist::PtBrName(1) == "Cobre" && !Checklist::PtBrDesc(1).empty(),
           "Checklist::PtBrName and PtBrDesc load official crimsondesert.gg PT-BR data");
+    Check(Checklist::QuestPtBrName("Ashen Steps") == "Passos cinzentos" &&
+          Checklist::QuestPtBrName("Where the Wind Guides You") == "Para onde o vento guia",
+          "Checklist::QuestPtBrName translates official PT-BR quest names");
+    Check(Checklist::TranslateQuestListPtBr("Ashen Steps - Where the Wind Guides You") ==
+          "Passos cinzentos - Para onde o vento guia",
+          "Checklist::TranslateQuestListPtBr translates quest group and sub-quest names");
+    Check(Checklist::TranslateQuestListPtBr("Chama do Wyvern - Balthazar, the Wyvernflame") ==
+          "Chama do Wyvern - Balthazar, o l\xC3\xAD" "der das Chamas do Wyvern",
+          "Checklist::TranslateQuestListPtBr preserves commas inside quest titles");
+    Check(Checklist::TranslateQuestListPtBr("Unknown Group - Unknown Quest") ==
+          "Unknown Group - Unknown Quest",
+          "Checklist::TranslateQuestListPtBr falls back to English when missing");
     Check(!Checklist::SourcesOf(53).empty() && Checklist::SourcesOf(53).find("Fabricar:") != std::string::npos,
           "Checklist::SourcesOf includes enriched PT-BR obtainment details");
     const size_t posShop53 = Checklist::SourcesOf(53).find("Loja:");

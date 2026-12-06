@@ -1204,6 +1204,9 @@ namespace ml::Checklist
         std::unordered_map<uint32_t, size_t>        g_petsByKey;
         bool                                        g_petsLoaded = false;
 
+        std::unordered_map<std::string, std::string> g_questPtBr;
+        bool                                         g_questPtBrLoaded = false;
+
         template <typename Fn>
         void ForEachTsvRow(const wchar_t* filename, const wchar_t* resName, const char* hdrPrefix, Fn&& fn)
         {
@@ -1341,6 +1344,18 @@ namespace ml::Checklist
             });
             LOG("[checklist] loaded %d ownable pets", static_cast<int>(g_pets.size()));
         }
+
+        void EnsureQuestPtBrLocked()
+        {
+            if (g_questPtBrLoaded) return;
+            g_questPtBrLoaded = true;
+            g_questPtBr.reserve(12288);
+            ForEachTsvRow(L"MasterLooter.questptbr.tsv", L"ML_QUESTPTBR_TSV", "en\t", [](const std::vector<std::string>& cols) {
+                if (cols.size() < 2 || cols[0].empty() || cols[1].empty()) return;
+                g_questPtBr.emplace(cols[0], cols[1]);
+            });
+            LOG("[checklist] loaded PT-BR quest localization for %d entries", static_cast<int>(g_questPtBr.size()));
+        }
     }
 
     const std::vector<ItemSetEntry>& ItemSets()
@@ -1413,6 +1428,93 @@ namespace ml::Checklist
         return (it != g_petsByKey.end()) ? &g_pets[it->second] : nullptr;
     }
 
+    std::string QuestPtBrName(const std::string& enName)
+    {
+        if (enName.empty()) return enName;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureQuestPtBrLocked();
+        const auto it = g_questPtBr.find(enName);
+        return (it != g_questPtBr.end()) ? it->second : enName;
+    }
+
+    std::string TranslateQuestListPtBr(const std::string& rawBody)
+    {
+        if (rawBody.empty()) return rawBody;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureQuestPtBrLocked();
+        if (g_questPtBr.empty()) return rawBody;
+
+        if (const auto fullIt = g_questPtBr.find(rawBody); fullIt != g_questPtBr.end())
+            return fullIt->second;
+
+        std::vector<std::string> raw;
+        for (size_t p = 0; p < rawBody.size(); )
+        {
+            size_t c = rawBody.find(", ", p);
+            if (c == std::string::npos) c = rawBody.size();
+            raw.push_back(rawBody.substr(p, c - p));
+            p = (c < rawBody.size()) ? (c + 2) : c;
+        }
+
+        auto isEllipsisCount = [](const std::string& s) {
+            if (s.size() < 2 || s[0] != '+') return false;
+            for (size_t i = 1; i < s.size(); ++i)
+                if (s[i] < '0' || s[i] > '9') return false;
+            return true;
+        };
+
+        std::vector<std::string> toks;
+        toks.reserve(raw.size());
+        for (size_t i = 0; i < raw.size(); )
+        {
+            if (i + 1 < raw.size() && !isEllipsisCount(raw[i + 1]))
+            {
+                const std::string cand = raw[i] + ", " + raw[i + 1];
+                const size_t sep = cand.find(" - ");
+                const std::string rhs = (sep != std::string::npos) ? cand.substr(sep + 3) : cand;
+                if (raw[i + 1].find(" - ") == std::string::npos && g_questPtBr.find(rhs) != g_questPtBr.end())
+                {
+                    toks.push_back(cand);
+                    i += 2;
+                    continue;
+                }
+                if (raw[i].find(" - ") == std::string::npos && raw[i + 1].find(" - ") != std::string::npos)
+                {
+                    toks.push_back(cand);
+                    i += 2;
+                    continue;
+                }
+            }
+            toks.push_back(raw[i]);
+            ++i;
+        }
+
+        auto trPart = [&](const std::string& s) -> const std::string& {
+            const auto it = g_questPtBr.find(s);
+            return (it != g_questPtBr.end()) ? it->second : s;
+        };
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        for (size_t i = 0; i < toks.size(); ++i)
+        {
+            if (i > 0) out += ", ";
+            const std::string& tok = toks[i];
+            const size_t dash = tok.find(" - ");
+            if (dash != std::string::npos)
+            {
+                out += trPart(tok.substr(0, dash));
+                out += " - ";
+                out += trPart(tok.substr(dash + 3));
+            }
+            else
+            {
+                out += trPart(tok);
+            }
+        }
+        return out;
+    }
+
     static void EnsureSourcesLocked()
     {
         SourcesOf(0); // ensure g_sourcesLoaded initialized when invoked via helper below
@@ -1429,6 +1531,7 @@ namespace ml::Checklist
         EnsureSetsLocked();
         EnsureMountsLocked();
         EnsurePetsLocked();
+        EnsureQuestPtBrLocked();
         EnsureCatalogLocked();
     }
 
