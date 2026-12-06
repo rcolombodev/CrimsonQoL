@@ -1,0 +1,6 @@
+#pragma once
+
+#define IDR_TEX_CARD_OBSIDIAN_BG    201
+#define IDR_TEX_CARD_FILIGREE_FRAME 202
+#define IDR_TEX_SIGIL_WEAPON        203
+#define IDR_TEX_SIGIL_ARMOR         204

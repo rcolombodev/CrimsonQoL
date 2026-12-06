@@ -2658,6 +2658,26 @@ namespace ml::gui
         return (c & 0x00FFFFFFu) | (static_cast<ImU32>(std::clamp(alpha, 0, 255)) << 24);
     }
 
+    static int ItemSigilType(const Item& it)
+    {
+        const ChecklistCat cat = Checklist::CategoryOf(it);
+        if (cat == ChecklistCat::Gear)
+        {
+            const int sub = Checklist::SubCategoryOf(it);
+            if (sub == 1) return 1;              // Weapons & ammo -> arcane star sigil
+            if (sub == 0 || sub == 2) return 2;  // Armor & shields -> heraldic crest sigil
+            return 0;                            // Accessories -> base runic circle
+        }
+        if (cat == ChecklistCat::AbyssGear)
+        {
+            if (it.HasTag("weapon")) return 1;
+            if (it.HasTag("armor") || it.HasTag("helmet") || it.HasTag("chest") ||
+                it.HasTag("gloves") || it.HasTag("boots") || it.HasTag("shield"))
+                return 2;
+        }
+        return 0;
+    }
+
     static const char* TierNameKey(int tier)
     {
         switch (tier)
@@ -7513,11 +7533,14 @@ namespace ml::gui
                                     DrawCardContextPopup("##card_ctx", it, spoilHide, owned, isTrk, nearHit);
                                     const bool hov = ImGui::IsItemHovered();
                                     const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
-                                    const ImU32 rawBgTop = spoilHide ? IM_COL32(26, 25, 30, 245) : TierCardBackground(it->tier);
-                                    const ImU32 bgTop = owned ? ((rawBgTop & 0x00FFFFFFu) | (175u << 24)) : rawBgTop;
-                                    idl->AddRectFilled(p0, p1, bgTop, 3.5f * g_scale);
+                                    const int sigilType = spoilHide ? 0 : ItemSigilType(*it);
+                                    ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned);
                                     if (hov && !sel)
-                                        idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 8), 3.5f * g_scale);
+                                        idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                    if (sel)
+                                        idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
+                                    else if (hov)
+                                        idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                                     const float footerH = 48.0f * g_scale;
                                     const float topPad  = 24.0f * g_scale;
@@ -7527,16 +7550,7 @@ namespace ml::gui
                                     DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
                                                    ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
                                                    Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
-                                                   it, true, owned, 7.0f, owned ? 0.78f : 1.0f, spoilHide);
-                                    if (owned)
-                                        idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 145), 3.5f * g_scale);
-
-                                    const ImU32 rimCol = sel ? (spoilHide ? IM_COL32(134, 118, 91, 175) : tc)
-                                                             : (spoilHide ? IM_COL32(72, 58, 44, 145)
-                                                                          : (hov ? tc : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi)));
-                                    idl->AddRect(p0, p1, rimCol, 3.5f * g_scale, 0, (sel || hov) ? 1.8f : 1.0f);
-                                    if (!spoilHide && !sel)
-                                        ml::ui::Widgets::DrawRarityAccentBar(idl, p0, p1, it->tier, g_scale);
+                                                   it, true, owned, 7.0f, owned ? 0.86f : 1.0f, spoilHide);
 
                                     Checklist::ItemCoord icGrid;
                                     const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
@@ -7582,10 +7596,10 @@ namespace ml::gui
                                         idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
                                     DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
 
-                                    // 2-line wrapped footer with clean gradient backdrop
-                                    const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
-                                    const int fTopA = owned ? 140 : 190;
-                                    const int fBotA = owned ? 185 : 244;
+                                    // 2-line wrapped footer with clean gradient backdrop rendered over card textures
+                                    const ImVec2 f0(p0.x + 3.0f * g_scale, p1.y - footerH), f1(p1.x - 3.0f * g_scale, p1.y - 3.0f * g_scale);
+                                    const int fTopA = owned ? 165 : 205;
+                                    const int fBotA = owned ? 215 : 244;
                                     idl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, fTopA), IM_COL32(14, 13, 14, fTopA),
                                                                  IM_COL32(12, 11, 12, fBotA), IM_COL32(12, 11, 12, fBotA));
                                     const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
@@ -7942,7 +7956,7 @@ namespace ml::gui
                     const float innerWrapW = std::max(80.0f * g_scale, cardW - innerPad * 2.0f);
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    ImGui::Dummy(ImVec2(0, 8 * g_scale));
+                    ImGui::Dummy(ImVec2(0, innerPad));
                     ImGui::SetCursorScreenPos(ImVec2(c0.x + innerPad, ImGui::GetCursorScreenPos().y));
                     ImGui::BeginGroup();
                     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerWrapW);
@@ -7956,12 +7970,13 @@ namespace ml::gui
                     ImGui::TextColored(textCol, "%s", body);
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
-                    ImGui::Dummy(ImVec2(0, 8 * g_scale));
+                    ImGui::Dummy(ImVec2(0, innerPad));
                     const ImVec2 c1(c0.x + cardW, ImGui::GetCursorScreenPos().y);
                     dl->ChannelsSetCurrent(0);
-                    dl->AddRectFilled(c0, c1, cardNeutralBg, 6.0f * g_scale);
-                    dl->AddRect(c0, c1, cardHairline, 6.0f * g_scale, 0, 1.0f);
-                    dl->AddRectFilled(c0, ImVec2(c0.x + 2.2f * g_scale, c1.y), ImGui::ColorConvertFloat4ToU32(barCol), 1.0f);
+                    const ImU32 accentU32 = ImGui::ColorConvertFloat4ToU32(barCol);
+                    ml::ui::Widgets::DrawTexturedSectionCard(dl, c0, c1, accentU32, g_scale);
+                    dl->AddRectFilled(ImVec2(c0.x + 2.0f * g_scale, c0.y + 12.0f * g_scale),
+                                      ImVec2(c0.x + 4.2f * g_scale, c1.y - 12.0f * g_scale), accentU32, 1.0f);
                     dl->ChannelsMerge();
                     ImGui::SetCursorScreenPos(ImVec2(c0.x, c1.y + 5 * g_scale));
                 };
@@ -8045,8 +8060,8 @@ namespace ml::gui
                         const float goIcoGap = 15.0f * g_scale;
                         const ImVec2 goTs = ImGui::CalcTextSize(goBtnLbl);
                         const float goBtnW = std::max(106.0f * g_scale, goTs.x + goIcoGap + 22.0f * g_scale);
-                        const float textXOff = 50.0f * g_scale;
-                        const float rightPad = goBtnW + 20.0f * g_scale;
+                        const float textXOff = 54.0f * g_scale;
+                        const float rightPad = goBtnW + 24.0f * g_scale;
 
                         const ImVec2 lc0 = ImGui::GetCursorScreenPos();
                         const float lcW = cardW;
@@ -8055,7 +8070,7 @@ namespace ml::gui
                         dl->ChannelsSplit(2);
                         dl->ChannelsSetCurrent(1);
 
-                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff, lc0.y + 10.0f * g_scale));
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff, lc0.y + 14.0f * g_scale));
                         ImGui::BeginGroup();
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerTextW);
                         ImGui::TextColored(kText, "%s", locTitle);
@@ -8089,14 +8104,14 @@ namespace ml::gui
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff + 15.0f * g_scale, distY));
                         ImGui::TextColored(isTrk ? kGood : kGold, "%s", distLine);
                         dl->PopClipRect();
-                        const float textBottom = distY + ImGui::GetTextLineHeight() + 10.0f * g_scale;
+                        const float textBottom = distY + ImGui::GetTextLineHeight() + 14.0f * g_scale;
                         if (g_fontSmall) ImGui::PopFont();
 
-                        const float minCardBottom = lc0.y + 64.0f * g_scale;
+                        const float minCardBottom = lc0.y + 72.0f * g_scale;
                         const ImVec2 lc1(lc0.x + lcW, std::max(minCardBottom, textBottom));
 
                         // Interactive right-side Go there / Heading there pill
-                        const ImVec2 gb0(lc1.x - goBtnW - 10.0f * g_scale, (lc0.y + lc1.y - goBtnH) * 0.5f);
+                        const ImVec2 gb0(lc1.x - goBtnW - 14.0f * g_scale, (lc0.y + lc1.y - goBtnH) * 0.5f);
                         const ImVec2 gb1(gb0.x + goBtnW, gb0.y + goBtnH);
                         ImGui::SetCursorScreenPos(gb0);
                         ImGui::PushID(static_cast<int>(entityKey) + 53000);
@@ -8125,14 +8140,16 @@ namespace ml::gui
                                     isTrk ? IM_COL32(224, 252, 236, 255) : IM_COL32(248, 250, 252, 252), goBtnLbl);
 
                         // Left circular emblem
-                        const ImVec2 emC(lc0.x + 26.0f * g_scale, (lc0.y + lc1.y) * 0.5f);
+                        const ImVec2 emC(lc0.x + 30.0f * g_scale, (lc0.y + lc1.y) * 0.5f);
                         dl->AddCircleFilled(emC, 15.0f * g_scale, isTrk ? IM_COL32(38, 72, 48, 230) : cardRecessedBg, 24);
                         if (isNearWorld) DrawMiniPin(dl, emC, 7.6f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
                         else             DrawMiniChest(dl, emC, 11.2f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
 
                         dl->ChannelsSetCurrent(0);
-                        dl->AddRectFilled(lc0, lc1, isTrk ? IM_COL32(26, 52, 36, 240) : cardNeutralBg, 7.0f * g_scale);
-                        dl->AddRect(lc0, lc1, isTrk ? IM_COL32(74, 198, 125, 210) : cardHairlineHi, 7.0f * g_scale, 0, isTrk ? 1.3f : 1.0f);
+                        const ImU32 locAccent = isTrk ? IM_COL32(74, 198, 125, 255) : ImGui::ColorConvertFloat4ToU32(kGold);
+                        ml::ui::Widgets::DrawTexturedSectionCard(dl, lc0, lc1, locAccent, g_scale);
+                        if (isTrk)
+                            dl->AddRectFilled(lc0, lc1, IM_COL32(26, 72, 44, 68), 3.0f * g_scale);
                         dl->ChannelsMerge();
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x, lc1.y + 6.0f * g_scale));
                     }
@@ -8453,10 +8470,10 @@ namespace ml::gui
                     const float thumb = 94.0f * g_scale;
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    const ImVec2 hp(sc0.x + 10 * g_scale, sc0.y + 10 * g_scale), hp1(hp.x + thumb, hp.y + thumb);
-                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14 * g_scale, sc0.y + 12 * g_scale));
+                    const ImVec2 hp(sc0.x + 14 * g_scale, sc0.y + 14 * g_scale), hp1(hp.x + thumb, hp.y + thumb);
+                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14 * g_scale, sc0.y + 14 * g_scale));
                     ImGui::BeginGroup();
-                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - 12.0f * g_scale) - ImGui::GetCursorScreenPos().x));
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - 14.0f * g_scale) - ImGui::GetCursorScreenPos().x));
                     ImGui::PushFont(g_fontHead);
                     ImGui::TextColored(kText, "%s", dispName);
                     ImGui::PopFont();
@@ -8465,10 +8482,10 @@ namespace ml::gui
                         ImGui::TextColored(kTextDim, "%s", selMount->statsLine.c_str());
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
-                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 20 * g_scale, ImGui::GetItemRectMax().y + 10 * g_scale));
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 28 * g_scale, ImGui::GetItemRectMax().y + 14 * g_scale));
                     dl->ChannelsSetCurrent(0);
-                    dl->AddRectFilled(sc0, sc1, legendaryMount ? TierCardBackground(5) : IM_COL32(25, 23, 25, 248), 8.0f * g_scale);
-                    dl->AddRect(sc0, sc1, legendaryMount ? TierColor(5) : IM_COL32(134, 118, 91, 165), 8.0f);
+                    const ImU32 mpHeroCol = legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
+                    ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, mpHeroCol, 0, g_scale, owned);
                     dl->AddRectFilled(hp, hp1, IM_COL32(14, 15, 17, 245), 7.0f);
                     dl->AddRect(hp, hp1, legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim), 7.0f, 0, 2.0f);
                     DrawKeyVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), ek,
@@ -8610,7 +8627,7 @@ namespace ml::gui
                     Checklist::ItemCoord staticCoord;
                     const bool hasStaticCoord = !spoilHide && Checklist::CoordsOf(selItem->key, &staticCoord);
 
-                    // Top Item Hero Card (neutral elevated surface + radial tier glow + integrated Close button)
+                    // Top Item Hero Card (engraved obsidian + category sigil + 9-slice filigree + Close button)
                     const ImVec2 sc0 = ImGui::GetCursorScreenPos();
                     const float thumb = 82.0f * g_scale;
                     const char* closeLbl = TR("Close");
@@ -8620,11 +8637,11 @@ namespace ml::gui
 
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    const ImVec2 hp(sc0.x + 12 * g_scale, sc0.y + 12 * g_scale);
+                    const ImVec2 hp(sc0.x + 14 * g_scale, sc0.y + 14 * g_scale);
                     const ImVec2 hp1(hp.x + thumb, hp.y + thumb);
 
-                    const float closeX = sc0.x + cardW - closeW - 10.0f * g_scale;
-                    ImGui::SetCursorScreenPos(ImVec2(closeX, sc0.y + 10.0f * g_scale));
+                    const float closeX = sc0.x + cardW - closeW - 14.0f * g_scale;
+                    ImGui::SetCursorScreenPos(ImVec2(closeX, sc0.y + 14.0f * g_scale));
                     if (g_fontSmall) ImGui::PushFont(g_fontSmall);
                     ImGui::PushID(static_cast<int>(selItem->key) + 31000);
                     if (PrettyButton(closeLbl, false, nullptr, 8.0f, 2.5f, 4.0f, nullptr, &kCrimson))
@@ -8637,7 +8654,7 @@ namespace ml::gui
 
                     const float textStartX = hp1.x + 14 * g_scale;
                     const float titleMaxW = std::max(70.0f * g_scale, closeX - textStartX - 8.0f * g_scale);
-                    ImGui::SetCursorScreenPos(ImVec2(textStartX, sc0.y + 11 * g_scale));
+                    ImGui::SetCursorScreenPos(ImVec2(textStartX, sc0.y + 14 * g_scale));
                     ImGui::BeginGroup();
                     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + titleMaxW);
                     ImGui::PushFont(g_fontHead);
@@ -8648,7 +8665,7 @@ namespace ml::gui
                     // Metadata & status badges in g_fontSmall
                     ImGui::Dummy(ImVec2(0, 3.0f * g_scale));
                     if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                    const float badgeMaxX = sc0.x + cardW - 10.0f * g_scale;
+                    const float badgeMaxX = sc0.x + cardW - 14.0f * g_scale;
                     auto drawMetaBadge = [&](const char* txt, ImU32 bgCol, ImU32 bdCol, ImVec4 txtCol, bool trySameLine) {
                         const ImVec2 tsz = ImGui::CalcTextSize(txt);
                         const float bw = tsz.x + 14.0f * g_scale;
@@ -8684,14 +8701,14 @@ namespace ml::gui
                     if (g_fontSmall) ImGui::PopFont();
                     ImGui::EndGroup();
 
-                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 24 * g_scale, ImGui::GetItemRectMax().y + 12 * g_scale));
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 28 * g_scale, ImGui::GetItemRectMax().y + 14 * g_scale));
                     dl->ChannelsSetCurrent(0);
-                    dl->AddRectFilled(sc0, sc1, cardNeutralBg, 8.0f * g_scale);
-                    dl->AddRect(sc0, sc1, cardHairlineHi, 8.0f * g_scale, 0, 1.0f);
-                    ml::ui::Widgets::DrawRarityAccentBar(dl, sc0, sc1, spoilHide ? 1 : selItem->tier, g_scale);
+                    const ImU32 heroCol = spoilHide ? IM_COL32(110, 98, 82, 200) : TierColor(selItem->tier);
+                    const int heroSigil = spoilHide ? 0 : ItemSigilType(*selItem);
+                    ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, heroCol, heroSigil, g_scale, owned);
                     dl->AddCircleFilled(ImVec2(hp.x + thumb * 0.5f, hp.y + thumb * 0.5f), thumb * 0.58f,
-                                        spoilHide ? IM_COL32(30, 30, 32, 160) : TierTintAlpha(selItem->tier, 32), 32);
-                    dl->AddRectFilled(hp, hp1, cardRecessedBg, 6.0f * g_scale);
+                                        spoilHide ? IM_COL32(30, 30, 32, 140) : TierTintAlpha(selItem->tier, 28), 32);
+                    dl->AddRectFilled(hp, hp1, IM_COL32(12, 14, 18, 225), 6.0f * g_scale);
                     dl->AddRect(hp, hp1, spoilHide ? cardHairlineHi : TierColor(selItem->tier), 6.0f * g_scale, 0, 1.8f);
                     DrawItemVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), cat,
                                    owned ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(selItem->tier),
@@ -8703,22 +8720,21 @@ namespace ml::gui
                     if (!lore.empty() && !spoilHide)
                     {
                         const ImVec2 lc0 = ImGui::GetCursorScreenPos();
-                        const float lPad = 12.0f * g_scale;
+                        const float lPad = 14.0f * g_scale;
                         const float lWrapW = std::max(80.0f * g_scale, cardW - lPad * 2.0f);
                         dl->ChannelsSplit(2);
                         dl->ChannelsSetCurrent(1);
-                        ImGui::Dummy(ImVec2(0, 9 * g_scale));
+                        ImGui::Dummy(ImVec2(0, lPad));
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x + lPad, ImGui::GetCursorScreenPos().y));
                         ImGui::BeginGroup();
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + lWrapW);
                         ImGui::TextColored(kTextDim, "%s", lore.c_str());
                         ImGui::PopTextWrapPos();
                         ImGui::EndGroup();
-                        ImGui::Dummy(ImVec2(0, 9 * g_scale));
+                        ImGui::Dummy(ImVec2(0, lPad));
                         const ImVec2 lc1(lc0.x + cardW, ImGui::GetCursorScreenPos().y);
                         dl->ChannelsSetCurrent(0);
-                        dl->AddRectFilled(lc0, lc1, cardRecessedBg, 6.0f * g_scale);
-                        dl->AddRect(lc0, lc1, cardHairline, 6.0f * g_scale, 0, 1.0f);
+                        ml::ui::Widgets::DrawTexturedSectionCard(dl, lc0, lc1, cardHairlineHi, g_scale);
                         dl->ChannelsMerge();
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x, lc1.y + 10 * g_scale));
                     }
@@ -8794,12 +8810,14 @@ namespace ml::gui
                     const ItemEnchantLevel* selEnch = (cstats && s_ccEnchLevel > 0) ? cstats->FindEnchantLevel(s_ccEnchLevel) : nullptr;
                     if (s_ccEnchLevel > 0 && !selEnch) s_ccEnchLevel = 0;
 
+                    ml::ui::Widgets::SectionCardBegin("item_specs_card", nullptr, nullptr, g_fontSub, g_scale);
+                    const float spInnerW = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().x);
+
                     if (cstats && !cstats->enchantLevels.empty())
                     {
-                        ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
                         if (g_fontSmall) ImGui::PushFont(g_fontSmall);
                         ImGui::TextColored(kTextDim, "%s:", TR("Enhancement"));
-                        const float wrapMaxX = sc0.x + cardW;
+                        const float wrapMaxX = contentX0 + cardW - 14.0f * g_scale;
                         auto drawEnchChip = [&](int lvl) {
                             char lbl[16];
                             snprintf(lbl, sizeof lbl, "+%d", lvl);
@@ -8815,12 +8833,12 @@ namespace ml::gui
                         for (const ItemEnchantLevel& el : cstats->enchantLevels)
                             drawEnchChip(el.level);
                         if (g_fontSmall) ImGui::PopFont();
-                        ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                        ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
                     }
 
                     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(8.0f * g_scale, 5.5f * g_scale));
                     ImGui::PushStyleColor(ImGuiCol_TableBorderLight, ml::ui::Tokens::kHairline);
-                    if (ImGui::BeginTable("##cc_r_specs", 2, ImGuiTableFlags_BordersInnerH))
+                    if (ImGui::BeginTable("##cc_r_specs", 2, ImGuiTableFlags_BordersInnerH, ImVec2(spInnerW, 0.0f)))
                     {
                         ImGui::TableSetupColumn("k", ImGuiTableColumnFlags_WidthFixed, 124.0f * g_scale);
                         ImGui::TableSetupColumn("v", ImGuiTableColumnFlags_WidthStretch);
@@ -8925,6 +8943,7 @@ namespace ml::gui
                     }
                     ImGui::PopStyleColor();
                     ImGui::PopStyleVar();
+                    ml::ui::Widgets::SectionCardEnd(g_scale, spoilHide ? cardHairlineHi : TierColor(selItem->tier));
 
                     // Balanced horizontal action bar (tags, goal, compare, collection toggle)
                     ImGui::Dummy(ImVec2(0, 10.0f * g_scale));
@@ -8981,7 +9000,7 @@ namespace ml::gui
                             {
                                 const ImVec2 sk0 = ImGui::GetCursorScreenPos();
                                 const float skPadX = 14.0f * g_scale;
-                                const float skPadY = 9.0f * g_scale;
+                                const float skPadY = 12.0f * g_scale;
                                 const float skWrapW = std::max(80.0f * g_scale, cardW - skPadX * 2.0f);
                                 dl->ChannelsSplit(2);
                                 dl->ChannelsSetCurrent(1);
@@ -9016,10 +9035,10 @@ namespace ml::gui
                                 ImGui::Dummy(ImVec2(0, skPadY));
                                 const ImVec2 sk1(sk0.x + cardW, ImGui::GetCursorScreenPos().y);
                                 dl->ChannelsSetCurrent(0);
-                                dl->AddRectFilled(sk0, sk1, cardNeutralBg, 6.0f * g_scale);
-                                dl->AddRect(sk0, sk1, cardHairline, 6.0f * g_scale, 0, 1.0f);
-                                dl->AddRectFilled(sk0, ImVec2(sk0.x + 2.2f * g_scale, sk1.y),
-                                                  ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldDim), 1.0f);
+                                const ImU32 skAccent = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldDim);
+                                ml::ui::Widgets::DrawTexturedSectionCard(dl, sk0, sk1, skAccent, g_scale);
+                                dl->AddRectFilled(ImVec2(sk0.x + 2.0f * g_scale, sk0.y + 12.0f * g_scale),
+                                                  ImVec2(sk0.x + 4.2f * g_scale, sk1.y - 12.0f * g_scale), skAccent, 1.0f);
                                 dl->ChannelsMerge();
                                 ImGui::SetCursorScreenPos(ImVec2(sk0.x, sk1.y + 10.0f * g_scale));
                             }
@@ -9357,87 +9376,92 @@ namespace ml::gui
                             ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
 
                             // ---- Crafting Tree (recursive) + Auto-GPS route -------------------------
-                            if (selItem && ImGui::CollapsingHeader(TR("Crafting Tree")))
+                            if (selItem)
                             {
-                                static uint32_t s_treeKey = 0;
-                                static uint64_t s_treeVer = ~0ull;
-                                static CraftGraph::Result s_tree;
-                                const uint64_t treeVer = Checklist::Version();
-                                if (s_treeKey != selItem->key || s_treeVer != treeVer)
+                                ml::ui::Widgets::SectionCardBegin("craft_tree_card", nullptr, nullptr, g_fontSub, g_scale);
+                                if (ImGui::CollapsingHeader(TR("Crafting Tree")))
                                 {
-                                    s_tree = CraftGraph::BuildLive(selItem->key, 1);
-                                    s_treeKey = selItem->key;
-                                    s_treeVer = treeVer;
-                                }
-                                std::function<void(const CraftGraph::Node&, int)> drawNode;
-                                drawNode = [&](const CraftGraph::Node& nd, int depth) {
-                                    const std::string nm = !nd.name.empty() ? nd.name
-                                        : (!nd.tagSpec.empty() ? nd.tagSpec : std::string("?"));
-                                    ImGui::PushID(&nd);
-                                    ImGui::Indent(depth > 0 ? 12.0f * g_scale : 0.0f);
-                                    if (nd.crafted)
+                                    static uint32_t s_treeKey = 0;
+                                    static uint64_t s_treeVer = ~0ull;
+                                    static CraftGraph::Result s_tree;
+                                    const uint64_t treeVer = Checklist::Version();
+                                    if (s_treeKey != selItem->key || s_treeVer != treeVer)
                                     {
-                                        ImGui::TextColored(kGood, "%s x%lld", nm.c_str(), nd.need);
-                                        if (!nd.station.empty())
-                                        {
-                                            ImGui::SameLine(0.0f, 8.0f * g_scale);
-                                            ImGui::TextColored(kTextDim, "(%s)", nd.station.c_str());
-                                        }
-                                        for (const CraftGraph::Node& ch : nd.children) drawNode(ch, depth + 1);
+                                        s_tree = CraftGraph::BuildLive(selItem->key, 1);
+                                        s_treeKey = selItem->key;
+                                        s_treeVer = treeVer;
                                     }
+                                    std::function<void(const CraftGraph::Node&, int)> drawNode;
+                                    drawNode = [&](const CraftGraph::Node& nd, int depth) {
+                                        const std::string nm = !nd.name.empty() ? nd.name
+                                            : (!nd.tagSpec.empty() ? nd.tagSpec : std::string("?"));
+                                        ImGui::PushID(&nd);
+                                        ImGui::Indent(depth > 0 ? 12.0f * g_scale : 0.0f);
+                                        if (nd.crafted)
+                                        {
+                                            ImGui::TextColored(kGood, "%s x%lld", nm.c_str(), nd.need);
+                                            if (!nd.station.empty())
+                                            {
+                                                ImGui::SameLine(0.0f, 8.0f * g_scale);
+                                                ImGui::TextColored(kTextDim, "(%s)", nd.station.c_str());
+                                            }
+                                            for (const CraftGraph::Node& ch : nd.children) drawNode(ch, depth + 1);
+                                        }
+                                        else
+                                        {
+                                            const long long miss = nd.need - nd.fromStock;
+                                            ImGui::TextColored(miss > 0 ? kWarn : kGood, "%s  %lld/%lld", nm.c_str(),
+                                                               nd.fromStock, nd.need);
+                                            if (nd.cycleCut)
+                                            {
+                                                ImGui::SameLine(0.0f, 8.0f * g_scale);
+                                                ImGui::TextColored(kTextDim, "(%s)", TR("cycle"));
+                                            }
+                                        }
+                                        ImGui::Unindent(depth > 0 ? 12.0f * g_scale : 0.0f);
+                                        ImGui::PopID();
+                                    };
+                                    if (!s_tree.hasRecipe)
+                                        ImGui::TextColored(kTextDim, "%s", TR("No recipe"));
                                     else
                                     {
-                                        const long long miss = nd.need - nd.fromStock;
-                                        ImGui::TextColored(miss > 0 ? kWarn : kGood, "%s  %lld/%lld", nm.c_str(),
-                                                           nd.fromStock, nd.need);
-                                        if (nd.cycleCut)
+                                        ImGui::PushTextWrapPos(0.0f);
+                                        drawNode(s_tree.root, 0);
+                                        ImGui::Dummy(ImVec2(0, 3 * g_scale));
+                                        ImGui::TextColored(kGold, "%s", TR("Missing raw materials"));
+                                        if (s_tree.raw.empty())
+                                            ImGui::TextColored(kGood, "%s", TR("Everything needed is in the bag"));
+                                        for (const CraftGraph::RawNeed& rn : s_tree.raw)
                                         {
-                                            ImGui::SameLine(0.0f, 8.0f * g_scale);
-                                            ImGui::TextColored(kTextDim, "(%s)", TR("cycle"));
+                                            const std::string rnm = !rn.name.empty() ? rn.name
+                                                : (!rn.tagSpec.empty() ? rn.tagSpec : std::string("?"));
+                                            ImGui::TextColored(kWarn, "  %s  x%lld", rnm.c_str(), rn.missing);
+                                        }
+                                        ImGui::PopTextWrapPos();
+                                    }
+
+                                    const bool routeOn = CraftRoute::Active() && CraftRoute::ProductKey() == selItem->key;
+                                    if (routeOn)
+                                    {
+                                        const CraftRoute::Status rs = CraftRoute::GetStatus();
+                                        if (rs.hasTarget)
+                                            ImGui::TextColored(kGood, "%s: %s", TR("Heading to"), rs.targetLabel.c_str());
+                                        else if (rs.noLocation)
+                                            ImGui::TextColored(kWarn, "%s", TR("No known location for the missing materials"));
+                                        if (ImGui::Button(TR("Stop Route"), ImVec2(0, 28.0f * g_scale)))
+                                        {
+                                            CraftRoute::Stop();
+                                            events::ClearWorldMapDestination();
                                         }
                                     }
-                                    ImGui::Unindent(depth > 0 ? 12.0f * g_scale : 0.0f);
-                                    ImGui::PopID();
-                                };
-                                if (!s_tree.hasRecipe)
-                                    ImGui::TextColored(kTextDim, "%s", TR("No recipe"));
-                                else
-                                {
-                                    ImGui::PushTextWrapPos(0.0f);
-                                    drawNode(s_tree.root, 0);
-                                    ImGui::Dummy(ImVec2(0, 3 * g_scale));
-                                    ImGui::TextColored(kGold, "%s", TR("Missing raw materials"));
-                                    if (s_tree.raw.empty())
-                                        ImGui::TextColored(kGood, "%s", TR("Everything needed is in the bag"));
-                                    for (const CraftGraph::RawNeed& rn : s_tree.raw)
+                                    else if (s_tree.hasRecipe)
                                     {
-                                        const std::string rnm = !rn.name.empty() ? rn.name
-                                            : (!rn.tagSpec.empty() ? rn.tagSpec : std::string("?"));
-                                        ImGui::TextColored(kWarn, "  %s  x%lld", rnm.c_str(), rn.missing);
+                                        if (ImGui::Button(TR("Track Route (Auto-GPS)"), ImVec2(0, 28.0f * g_scale)))
+                                            CraftRoute::Start(selItem->key, 1);
                                     }
-                                    ImGui::PopTextWrapPos();
+                                    ImGui::Dummy(ImVec2(0, 4 * g_scale));
                                 }
-
-                                const bool routeOn = CraftRoute::Active() && CraftRoute::ProductKey() == selItem->key;
-                                if (routeOn)
-                                {
-                                    const CraftRoute::Status rs = CraftRoute::GetStatus();
-                                    if (rs.hasTarget)
-                                        ImGui::TextColored(kGood, "%s: %s", TR("Heading to"), rs.targetLabel.c_str());
-                                    else if (rs.noLocation)
-                                        ImGui::TextColored(kWarn, "%s", TR("No known location for the missing materials"));
-                                    if (ImGui::Button(TR("Stop Route"), ImVec2(0, 28.0f * g_scale)))
-                                    {
-                                        CraftRoute::Stop();
-                                        events::ClearWorldMapDestination();
-                                    }
-                                }
-                                else if (s_tree.hasRecipe)
-                                {
-                                    if (ImGui::Button(TR("Track Route (Auto-GPS)"), ImVec2(0, 28.0f * g_scale)))
-                                        CraftRoute::Start(selItem->key, 1);
-                                }
-                                ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                                ml::ui::Widgets::SectionCardEnd(g_scale, IM_COL32(107, 217, 122, 255));
                             }
 
                             const long long sellVal = (selItem && selItem->value > 0) ? selItem->value : 0;
@@ -9451,6 +9475,12 @@ namespace ml::gui
                                 const bool hasEcon = Recipes::EvaluateParsedLive(prs, sellVal, &ev);
                                 const long long profit = ev.profitPerUnit;
                                 const int batch = ev.craftable;
+
+                                char cardId[32];
+                                snprintf(cardId, sizeof cardId, "craft_grp_%zu", gi);
+                                ml::ui::Widgets::SectionCardBegin(cardId, nullptr, nullptr, g_fontSub, g_scale);
+                                const float cfInnerW = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().x);
+                                const float cfMaxX = contentX0 + cardW - 14.0f * g_scale;
 
                                 // Compact subheader + readiness status without repeating dense recipe text
                                 if (g_fontSub) ImGui::PushFont(g_fontSub);
@@ -9488,13 +9518,13 @@ namespace ml::gui
                                         FormatReadableCopper(matCost, costTxt, sizeof costTxt, false, false);
                                         FormatReadableCopper(profit, profTxt, sizeof profTxt, true, true);
                                         if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                                        if (cardW >= 400.0f * g_scale)
+                                        if (cfInnerW >= 360.0f * g_scale)
                                         {
                                             ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(6.0f * g_scale, 3.0f * g_scale));
                                             ImGui::PushStyleColor(ImGuiCol_TableBorderLight, ml::ui::Tokens::kHairline);
                                             char econTblId[32];
                                             snprintf(econTblId, sizeof econTblId, "##craft_econ_%zu", gi);
-                                            if (ImGui::BeginTable(econTblId, 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp, ImVec2(cardW, 0.0f)))
+                                            if (ImGui::BeginTable(econTblId, 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp, ImVec2(cfInnerW, 0.0f)))
                                             {
                                                 ImGui::TableSetupColumn("sell", ImGuiTableColumnFlags_WidthStretch, 1.0f);
                                                 ImGui::TableSetupColumn("mat",  ImGuiTableColumnFlags_WidthStretch, 1.0f);
@@ -9521,7 +9551,7 @@ namespace ml::gui
                                         else
                                         {
                                             // Compact 2-line layout for narrow detail panels
-                                            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + cardW);
+                                            ImGui::PushTextWrapPos(0.0f);
                                             ImGui::TextDisabled("%s: %s  \xC2\xB7  %s: %s",
                                                                 TR("List price"), sellTxt, TR("Materials"), costTxt);
                                             ImGui::TextColored(profit > 0 ? kGood : (profit < 0 ? kWarn : kMuted),
@@ -9535,7 +9565,9 @@ namespace ml::gui
                                 if (prs.empty())
                                 {
                                     const std::string dispBody = TranslateRecipeDisplay(ps.body);
-                                    drawHighContrastCard(nullptr, ps.col, dispBody.c_str(), kText);
+                                    ImGui::PushTextWrapPos(0.0f);
+                                    ImGui::TextColored(kText, "%s", dispBody.c_str());
+                                    ImGui::PopTextWrapPos();
                                 }
                                 else
                                 {
@@ -9548,7 +9580,7 @@ namespace ml::gui
                                             char uidBuf[40];
                                             snprintf(uidBuf, sizeof uidBuf, "ing_%zu_%zu_%zu", gi, rpi, ii);
                                             if (DrawIngredientChip(uidBuf, ri.name, ri.key, ri.tagSpec, ri.need,
-                                                                   ii > 0, contentX0 + cardW, 10.0f, 3.5f, 9.0f) && ri.key)
+                                                                   ii > 0, cfMaxX, 10.0f, 3.5f, 9.0f) && ri.key)
                                             {
                                                 s_ccSelKey = ri.key;
                                                 s_ccSelSetKey.clear();
@@ -9558,6 +9590,8 @@ namespace ml::gui
                                         ImGui::Dummy(ImVec2(0, 3 * g_scale));
                                     }
                                 }
+
+                                ml::ui::Widgets::SectionCardEnd(g_scale, ImGui::ColorConvertFloat4ToU32(ps.col));
                             }
                         }
                         if (!recoverGrp.empty())

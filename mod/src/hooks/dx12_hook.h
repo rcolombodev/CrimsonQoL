@@ -3,6 +3,8 @@
 // Changes: Master Looter namespaces, logger, settings and menu hooks; icon atlas code removed.
 #pragma once
 
+#include <imgui.h>
+
 namespace ml::hooks
 {
     // Grabs the DX12 present/queue vtable pointers from a throwaway device and
@@ -18,4 +20,10 @@ namespace ml::hooks
     // the game's factory can make a swapchain, and whether this mod's
     // creation detour is still in line and has ever run.
     void LogSwapChainCreationPath();
+
+    // Embedded card/sigil textures loaded into the D3D12 SRV heap (0 if device not ready).
+    ImTextureID GetCardObsidianBgTex();
+    ImTextureID GetCardFiligreeFrameTex();
+    ImTextureID GetSigilWeaponTex();
+    ImTextureID GetSigilArmorTex();
 }

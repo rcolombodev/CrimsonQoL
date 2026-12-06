@@ -3,6 +3,12 @@
 // next to the plugin overrides the built-in copy (see Paths::ReadDataText).
 #include <windows.h>
 #include "version.h"
+#include "resource.h"
+
+IDR_TEX_CARD_OBSIDIAN_BG    RCDATA "../assets/card_obsidian_bg.png"
+IDR_TEX_CARD_FILIGREE_FRAME RCDATA "../assets/card_filigree_frame.png"
+IDR_TEX_SIGIL_WEAPON        RCDATA "../assets/sigil_weapon.png"
+IDR_TEX_SIGIL_ARMOR         RCDATA "../assets/sigil_armor.png"
 
 ML_ITEMS_TSV       RCDATA "../data/MasterLooter.items.tsv"
 ML_CREATURES_TSV   RCDATA "../data/MasterLooter.creatures.tsv"

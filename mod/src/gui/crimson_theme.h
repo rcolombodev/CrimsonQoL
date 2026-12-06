@@ -51,7 +51,7 @@ namespace ml::ui
 
         // Elevated thematic section card with 1px champagne hairline and subtle 1-line caption.
         void SectionCardBegin(const char* id, const char* title, const char* subtitle, ImFont* headFont, float scale);
-        void SectionCardEnd(float scale);
+        void SectionCardEnd(float scale, ImU32 accentCol = 0);
 
         // Modern animated pill switch (io.DeltaTime interpolated, zero per-frame allocations).
         bool Toggle(const char* label, bool* value, const char* microDesc, float scale, float labelWidth = 0.0f);
@@ -72,6 +72,18 @@ namespace ml::ui
 
         // Subtle 2px rarity accent bar on card edges (zero rainbow clutter).
         void DrawRarityAccentBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, int tier, float scale);
+
+        // 9-slice textured quad renderer: preserves fixed corners and stretches only straight edges & center.
+        void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,
+                             ImVec2 texSize, float cornerPx, ImU32 tintCol, float dstCornerPx = -1.0f);
+
+        // Engraved obsidian background + category sigil (0=runic, 1=weapon, 2=armor) + 9-slice filigree frame.
+        void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                      ImU32 tierCol, int sigilType, float scale, bool owned);
+
+        // Deep obsidian section card (#101217) + soft accent-tinted 9-slice filigree frame for detail cards.
+        void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                     ImU32 accentCol, float scale);
 
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);

@@ -1,4 +1,5 @@
 #include "crimson_theme.h"
+#include "../hooks/dx12_hook.h"
 
 #include <imgui_internal.h>
 #include <algorithm>
@@ -171,7 +172,7 @@ namespace ml::ui
             win->WorkRect.Max.x = p0.x + pad + innerW;
             win->ContentRegionRect.Max.x = p0.x + pad + innerW;
 
-            ImGui::SetCursorScreenPos(ImVec2(p0.x + pad, p0.y + pad * 0.85f));
+            ImGui::SetCursorScreenPos(ImVec2(p0.x + pad, p0.y + pad));
             const float localWrapEndX = ImGui::GetCursorPosX() + innerW;
             ImGui::BeginGroup();
             ImGui::PushID(id);
@@ -195,24 +196,23 @@ namespace ml::ui
             }
         }
 
-        void SectionCardEnd(float scale)
+        void SectionCardEnd(float scale, ImU32 accentCol)
         {
             ImGui::PopTextWrapPos();
             ImGui::PopItemWidth();
             ImGui::PopID();
             ImGui::EndGroup();
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            const CardState st = (s_cardDepth > 0) ? s_cardStack[--s_cardDepth] : CardState{ ImGui::GetItemRectMin(), ImGui::GetContentRegionAvail().x, 12.0f * scale, 0.0f, 0.0f };
+            const CardState st = (s_cardDepth > 0) ? s_cardStack[--s_cardDepth] : CardState{ ImGui::GetItemRectMin(), ImGui::GetContentRegionAvail().x, 14.0f * scale, 0.0f, 0.0f };
             ImGuiWindow* win = ImGui::GetCurrentWindow();
             if (st.prevWorkMaxX > 0.0f) win->WorkRect.Max.x = st.prevWorkMaxX;
             if (st.prevContentMaxX > 0.0f) win->ContentRegionRect.Max.x = st.prevContentMaxX;
 
-            const ImVec2 p1(st.topLeft.x + st.width, ImGui::GetItemRectMax().y + st.pad * 0.85f);
+            const ImVec2 p1(st.topLeft.x + st.width, ImGui::GetItemRectMax().y + st.pad);
 
             dl->ChannelsSetCurrent(0);
-            const float round = 4.0f * scale;
-            dl->AddRectFilled(st.topLeft, p1, ImGui::ColorConvertFloat4ToU32(Tokens::kElevatedBg), round);
-            dl->AddRect(st.topLeft, p1, IM_COL32(112, 122, 138, 58), round, 0, 1.0f * scale);
+            const ImU32 cardAccent = (accentCol != 0) ? accentCol : ImGui::ColorConvertFloat4ToU32(Tokens::kGoldDim);
+            DrawTexturedSectionCard(dl, st.topLeft, p1, cardAccent, scale);
             dl->ChannelsMerge();
 
             ImGui::SetCursorScreenPos(ImVec2(st.topLeft.x, p1.y + 8.0f * scale));
@@ -477,6 +477,171 @@ namespace ml::ui
             else if (tier == 3) col = IM_COL32( 94, 164, 226, 220);
             else if (tier == 2) col = IM_COL32(110, 184, 138, 215); // Tier 2: High-contrast Sage (#6EB88A)
             dl->AddRectFilled(p0, ImVec2(p0.x + 2.2f * scale, p1.y), col, 1.0f * scale);
+        }
+
+        static void ComputeCoverUV(float cardW, float cardH, float texW, float texH,
+                                   ImVec2* outUv0, ImVec2* outUv1)
+        {
+            const float cardRatio = (cardH > 1.0f) ? (cardW / cardH) : 1.0f;
+            const float texRatio  = (texH > 1.0f) ? (texW / texH) : 1.0f;
+            float u0 = 0.0f, v0 = 0.0f, u1 = 1.0f, v1 = 1.0f;
+            if (cardRatio > texRatio * 1.05f)
+            {
+                const float span = std::clamp(texRatio / cardRatio, 0.45f, 1.0f);
+                v0 = 0.5f - span * 0.5f;
+                v1 = 0.5f + span * 0.5f;
+            }
+            else if (texRatio > cardRatio * 1.05f)
+            {
+                const float span = std::clamp(cardRatio / texRatio, 0.45f, 1.0f);
+                u0 = 0.5f - span * 0.5f;
+                u1 = 0.5f + span * 0.5f;
+            }
+            *outUv0 = ImVec2(u0, v0);
+            *outUv1 = ImVec2(u1, v1);
+        }
+
+        static void DrawBaseRunicCircle(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
+        {
+            if (r <= 4.0f) return;
+            dl->AddCircle(c, r, col, 48, 1.3f);
+            dl->AddCircle(c, r * 0.84f, col, 44, 1.1f);
+            dl->AddCircle(c, r * 0.54f, (col & 0x00FFFFFFu) | (static_cast<ImU32>((col >> 24) * 2 / 3) << 24), 32, 1.0f);
+            for (int i = 0; i < 8; ++i)
+            {
+                const float ang = static_cast<float>(i) * 0.78539816f;
+                const float ca = std::cos(ang), sa = std::sin(ang);
+                const float r0 = (i % 2 == 0) ? r * 0.84f : r * 0.90f;
+                const float r1 = (i % 2 == 0) ? r * 1.07f : r * 1.02f;
+                dl->AddLine(ImVec2(c.x + ca * r0, c.y + sa * r0),
+                            ImVec2(c.x + ca * r1, c.y + sa * r1), col, (i % 2 == 0) ? 1.4f : 1.0f);
+            }
+        }
+
+        void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,
+                             ImVec2 texSize, float cornerPx, ImU32 tintCol, float dstCornerPx)
+        {
+            if (!dl || !tex || texSize.x <= 0.0f || texSize.y <= 0.0f) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            const float u = std::clamp(cornerPx / texSize.x, 0.0f, 0.49f);
+            const float v = std::clamp(cornerPx / texSize.y, 0.0f, 0.49f);
+            const float baseDst = (dstCornerPx > 0.0f) ? dstCornerPx : cornerPx;
+            const float cx = std::min(baseDst, w * 0.48f);
+            const float cy = std::min(baseDst, h * 0.48f);
+
+            const float xs[4]  = { p0.x, p0.x + cx, p1.x - cx, p1.x };
+            const float ys[4]  = { p0.y, p0.y + cy, p1.y - cy, p1.y };
+            const float us[4]  = { 0.0f, u, 1.0f - u, 1.0f };
+            const float vs[4]  = { 0.0f, v, 1.0f - v, 1.0f };
+
+            for (int iy = 0; iy < 3; ++iy)
+            {
+                if (ys[iy + 1] <= ys[iy]) continue;
+                for (int ix = 0; ix < 3; ++ix)
+                {
+                    if (xs[ix + 1] <= xs[ix]) continue;
+                    dl->AddImage(tex,
+                                 ImVec2(xs[ix], ys[iy]),
+                                 ImVec2(xs[ix + 1], ys[iy + 1]),
+                                 ImVec2(us[ix], vs[iy]),
+                                 ImVec2(us[ix + 1], vs[iy + 1]),
+                                 tintCol);
+                }
+            }
+        }
+
+        void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                      ImU32 tierCol, int sigilType, float scale, bool owned)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex();
+            const ImU32 bgTint = owned ? IM_COL32(182, 186, 194, 232) : IM_COL32(255, 255, 255, 250);
+            if (bgTex)
+            {
+                ImVec2 uv0, uv1;
+                ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);
+                dl->AddImage(bgTex, p0, p1, uv0, uv1, bgTint);
+            }
+            else
+            {
+                dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 228) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
+            }
+
+            // Center the category sigil in the item artwork region
+            float cx = (p0.x + p1.x) * 0.5f;
+            float cy = (p0.y + p1.y) * 0.5f;
+            float sigilSz = 0.0f;
+            if (w >= h * 1.35f)
+            {
+                // Wide Hero Card: anchor sigil behind the left thumbnail slot
+                cx = p0.x + h * 0.5f;
+                cy = p0.y + h * 0.5f;
+                sigilSz = std::min(h * 0.88f, w * 0.45f);
+            }
+            else
+            {
+                const float topPad  = std::min(24.0f * scale, h * 0.16f);
+                const float footerH = std::min(48.0f * scale, h * 0.28f);
+                cy = p0.y + topPad + (h - footerH - topPad) * 0.5f;
+                sigilSz = std::min(w * 0.82f, std::max(16.0f, h - footerH - topPad) * 0.96f);
+            }
+
+            const ImU32 sigilTint = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(owned ? 28 : 36) << 24);
+            ImTextureID sigilTex = 0;
+            if (sigilType == 1)      sigilTex = ml::hooks::GetSigilWeaponTex();
+            else if (sigilType == 2) sigilTex = ml::hooks::GetSigilArmorTex();
+
+            if (sigilTex)
+            {
+                const float half = sigilSz * 0.5f;
+                dl->AddImage(sigilTex,
+                             ImVec2(cx - half, cy - half),
+                             ImVec2(cx + half, cy + half),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), sigilTint);
+            }
+            else
+            {
+                DrawBaseRunicCircle(dl, ImVec2(cx, cy), sigilSz * 0.44f, sigilTint);
+            }
+
+            const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
+            const ImU32 frameTint = (tierCol & 0x00FFFFFFu) | (220u << 24);
+            const float dstCorner = std::min({ 31.0f * scale, w * 0.40f, h * 0.40f });
+            if (frameTex)
+                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 96.0f, frameTint, dstCorner);
+            else
+                dl->AddRect(p0, p1, frameTint, 4.0f * scale, 0, 1.5f * scale);
+        }
+
+        void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 accentCol, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            dl->AddRectFilled(p0, p1, IM_COL32(16, 18, 23, 244), 3.0f * scale);
+            if (const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex())
+            {
+                ImVec2 uv0, uv1;
+                ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);
+                dl->AddImage(bgTex, p0, p1, uv0, uv1, IM_COL32(236, 238, 245, 208));
+            }
+
+            const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
+            const ImU32 frameTint = (accentCol & 0x00FFFFFFu) | (145u << 24);
+            const float dstCorner = std::min({ 26.0f * scale, w * 0.36f, h * 0.38f });
+            if (frameTex)
+                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 96.0f, frameTint, dstCorner);
+            else
+                dl->AddRect(p0, p1, frameTint, 3.0f * scale, 0, 1.0f * scale);
         }
 
         void SafetyBadge(const char* label, bool activeGood, float scale)

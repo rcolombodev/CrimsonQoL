@@ -6,8 +6,11 @@
 #include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_5.h>
+#include <objbase.h>
+#include <wincodec.h>
 #include <wrl/client.h>
 #include <atomic>
+#include <cstring>
 #include <vector>
 
 #include <MinHook.h>
@@ -18,8 +21,10 @@
 #include "input.h"
 #include "xinput_hook.h"
 #include "hdr_composite_shader.h"
+#include "../resource.h"
 #include "../core/log.h"
 #include "../core/mod.h"
+#include "../core/paths.h"
 #include "../core/settings.h"
 #include "../core/state.h"
 #include "../gui/icons.h"
@@ -225,10 +230,261 @@ namespace ml::hooks
     static UINT                        g_offscreenW       = 0;
     static UINT                        g_offscreenH       = 0;
 
-    // Fixed SRV heap slot for the offscreen texture, reserved right after the
-    // ImGui font (slot 0). icons.cpp's fixed atlases + item-icon budget are
-    // pushed one slot later to make room (see the IconsInit call below).
-    static constexpr UINT kOffscreenSrvSlot = 1;
+    // Fixed SRV heap slots:
+    //   0     = ImGui font atlas
+    //   1     = offscreen HDR composite target
+    //   2..5  = embedded obsidian / filigree / sigil card textures
+    //   6+    = lazy per-item icon cache (IconsInit)
+    static constexpr UINT kOffscreenSrvSlot     = 1;
+    static constexpr UINT kCardBgSrvSlot        = 2;
+    static constexpr UINT kCardFrameSrvSlot     = 3;
+    static constexpr UINT kSigilWeaponSrvSlot   = 4;
+    static constexpr UINT kSigilArmorSrvSlot    = 5;
+    static constexpr UINT kFirstIconSrvSlot     = 6;
+
+    struct EmbeddedCardTexture
+    {
+        ID3D12Resource* tex      = nullptr;
+        ID3D12Resource* upload   = nullptr;
+        UINT            width    = 0;
+        UINT            height   = 0;
+        UINT            rowPitch = 0;
+        ImTextureID     texId    = 0;
+        bool            uploaded = false;
+    };
+
+    static EmbeddedCardTexture g_cardTextures[4];
+    static UINT64              g_cardTexUploadFence = 0;
+
+    static void ReleaseCardTextures()
+    {
+        for (EmbeddedCardTexture& ct : g_cardTextures)
+        {
+            if (ct.upload) { ct.upload->Release(); ct.upload = nullptr; }
+            if (ct.tex)    { ct.tex->Release();    ct.tex = nullptr; }
+            ct.width = ct.height = ct.rowPitch = 0;
+            ct.texId = 0;
+            ct.uploaded = false;
+        }
+        g_cardTexUploadFence = 0;
+    }
+
+    static bool DecodePngResourceWic(int resId, UINT* outW, UINT* outH, std::vector<uint8_t>* outRgba)
+    {
+        const HMODULE mod = ml::Paths::Module();
+        if (!mod) return false;
+        const HRSRC res = FindResourceW(mod, MAKEINTRESOURCEW(resId), MAKEINTRESOURCEW(10) /* RT_RCDATA */);
+        if (!res) return false;
+        const HGLOBAL hMem = LoadResource(mod, res);
+        const void* data = hMem ? LockResource(hMem) : nullptr;
+        const DWORD size = SizeofResource(mod, res);
+        if (!data || !size) return false;
+
+        const HRESULT hrCom = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        const bool needUninit = (hrCom == S_OK || hrCom == S_FALSE);
+        bool ok = false;
+        {
+            Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+            if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+                                           IID_PPV_ARGS(&factory))) && factory)
+            {
+                Microsoft::WRL::ComPtr<IWICStream> stream;
+                Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
+                Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
+                Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+                if (SUCCEEDED(factory->CreateStream(&stream)) &&
+                    SUCCEEDED(stream->InitializeFromMemory(
+                        const_cast<BYTE*>(reinterpret_cast<const BYTE*>(data)), size)) &&
+                    SUCCEEDED(factory->CreateDecoderFromStream(
+                        stream.Get(), nullptr, WICDecodeMetadataCacheOnDemand, &decoder)) &&
+                    SUCCEEDED(decoder->GetFrame(0, &frame)) &&
+                    SUCCEEDED(frame->GetSize(outW, outH)) &&
+                    *outW > 0 && *outH > 0 &&
+                    SUCCEEDED(factory->CreateFormatConverter(&converter)) &&
+                    SUCCEEDED(converter->Initialize(
+                        frame.Get(), GUID_WICPixelFormat32bppRGBA,
+                        WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom)))
+                {
+                    const UINT stride = (*outW) * 4u;
+                    outRgba->resize(static_cast<size_t>(stride) * (*outH));
+                    if (SUCCEEDED(converter->CopyPixels(nullptr, stride,
+                                                        static_cast<UINT>(outRgba->size()), outRgba->data())))
+                    {
+                        ok = true;
+                    }
+                }
+            }
+        }
+        if (needUninit) CoUninitialize();
+        return ok;
+    }
+
+    static void InitCardTextures()
+    {
+        ReleaseCardTextures();
+        if (!g_device || !g_srvHeap) return;
+
+        struct Spec { int resId; UINT slot; const char* name; };
+        static constexpr Spec kSpecs[4] = {
+            { IDR_TEX_CARD_OBSIDIAN_BG,    kCardBgSrvSlot,      "card_obsidian_bg" },
+            { IDR_TEX_CARD_FILIGREE_FRAME, kCardFrameSrvSlot,   "card_filigree_frame" },
+            { IDR_TEX_SIGIL_WEAPON,        kSigilWeaponSrvSlot, "sigil_weapon" },
+            { IDR_TEX_SIGIL_ARMOR,         kSigilArmorSrvSlot,  "sigil_armor" },
+        };
+
+        const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
+        const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
+
+        for (int i = 0; i < 4; ++i)
+        {
+            UINT w = 0, h = 0;
+            std::vector<uint8_t> rgba;
+            if (!DecodePngResourceWic(kSpecs[i].resId, &w, &h, &rgba))
+            {
+                LOG_ERR("InitCardTextures: failed to decode %s (resId=%d).", kSpecs[i].name, kSpecs[i].resId);
+                continue;
+            }
+
+            const UINT rowBytes = w * 4u;
+            const UINT alignedPitch = (rowBytes + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u)
+                                      & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u);
+            const UINT64 uploadBytes = static_cast<UINT64>(alignedPitch) * h;
+
+            D3D12_HEAP_PROPERTIES defaultHeap = {};
+            defaultHeap.Type = D3D12_HEAP_TYPE_DEFAULT;
+            D3D12_RESOURCE_DESC texDesc = {};
+            texDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+            texDesc.Width            = w;
+            texDesc.Height           = h;
+            texDesc.DepthOrArraySize = 1;
+            texDesc.MipLevels        = 1;
+            texDesc.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
+            texDesc.SampleDesc.Count = 1;
+            texDesc.Layout           = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+
+            ID3D12Resource* tex = nullptr;
+            if (FAILED(g_device->CreateCommittedResource(
+                    &defaultHeap, D3D12_HEAP_FLAG_NONE, &texDesc,
+                    D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&tex))))
+            {
+                LOG_ERR("InitCardTextures: texture creation failed for %s.", kSpecs[i].name);
+                continue;
+            }
+
+            D3D12_HEAP_PROPERTIES uploadHeap = {};
+            uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+            D3D12_RESOURCE_DESC bufDesc = {};
+            bufDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
+            bufDesc.Width            = uploadBytes;
+            bufDesc.Height           = 1;
+            bufDesc.DepthOrArraySize = 1;
+            bufDesc.MipLevels        = 1;
+            bufDesc.Format           = DXGI_FORMAT_UNKNOWN;
+            bufDesc.SampleDesc.Count = 1;
+            bufDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+            ID3D12Resource* uploadBuf = nullptr;
+            if (FAILED(g_device->CreateCommittedResource(
+                    &uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
+                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuf))))
+            {
+                tex->Release();
+                LOG_ERR("InitCardTextures: upload buffer creation failed for %s.", kSpecs[i].name);
+                continue;
+            }
+
+            void* mapped = nullptr;
+            D3D12_RANGE noRead{ 0, 0 };
+            if (FAILED(uploadBuf->Map(0, &noRead, &mapped)) || !mapped)
+            {
+                uploadBuf->Release();
+                tex->Release();
+                continue;
+            }
+            uint8_t* dst = static_cast<uint8_t*>(mapped);
+            for (UINT r = 0; r < h; ++r)
+            {
+                std::memcpy(dst + static_cast<size_t>(r) * alignedPitch,
+                            rgba.data() + static_cast<size_t>(r) * rowBytes,
+                            rowBytes);
+            }
+            uploadBuf->Unmap(0, nullptr);
+
+            const SIZE_T offset = static_cast<SIZE_T>(kSpecs[i].slot) * g_srvDescSize;
+            D3D12_CPU_DESCRIPTOR_HANDLE cpu = { cpuBase.ptr + offset };
+            D3D12_GPU_DESCRIPTOR_HANDLE gpu = { gpuBase.ptr + offset };
+
+            D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+            srvDesc.Format                  = DXGI_FORMAT_R8G8B8A8_UNORM;
+            srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
+            srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+            srvDesc.Texture2D.MipLevels     = 1;
+            g_device->CreateShaderResourceView(tex, &srvDesc, cpu);
+
+            EmbeddedCardTexture& ct = g_cardTextures[i];
+            ct.tex      = tex;
+            ct.upload   = uploadBuf;
+            ct.width    = w;
+            ct.height   = h;
+            ct.rowPitch = alignedPitch;
+            ct.texId    = static_cast<ImTextureID>(gpu.ptr);
+            ct.uploaded = false;
+        }
+    }
+
+    static void UploadCardTexturesIfNeeded(ID3D12GraphicsCommandList* cmdList, UINT64 nextSubmitFence, UINT64 completedFence)
+    {
+        if (!cmdList) return;
+
+        if (g_cardTexUploadFence != 0 && completedFence >= g_cardTexUploadFence)
+        {
+            for (EmbeddedCardTexture& ct : g_cardTextures)
+            {
+                if (ct.uploaded && ct.upload)
+                {
+                    ct.upload->Release();
+                    ct.upload = nullptr;
+                }
+            }
+        }
+
+        std::vector<D3D12_RESOURCE_BARRIER> barriers;
+        for (EmbeddedCardTexture& ct : g_cardTextures)
+        {
+            if (!ct.tex || !ct.upload || ct.uploaded) continue;
+
+            D3D12_TEXTURE_COPY_LOCATION srcLoc = {};
+            srcLoc.pResource                          = ct.upload;
+            srcLoc.Type                               = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+            srcLoc.PlacedFootprint.Offset             = 0;
+            srcLoc.PlacedFootprint.Footprint.Format   = DXGI_FORMAT_R8G8B8A8_UNORM;
+            srcLoc.PlacedFootprint.Footprint.Width    = ct.width;
+            srcLoc.PlacedFootprint.Footprint.Height   = ct.height;
+            srcLoc.PlacedFootprint.Footprint.Depth    = 1;
+            srcLoc.PlacedFootprint.Footprint.RowPitch = ct.rowPitch;
+
+            D3D12_TEXTURE_COPY_LOCATION dstLoc = {};
+            dstLoc.pResource        = ct.tex;
+            dstLoc.Type             = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+            dstLoc.SubresourceIndex = 0;
+
+            cmdList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, nullptr);
+
+            D3D12_RESOURCE_BARRIER b = {};
+            b.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+            b.Transition.pResource   = ct.tex;
+            b.Transition.Subresource = 0;
+            b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+            b.Transition.StateAfter  = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+            barriers.push_back(b);
+
+            ct.uploaded = true;
+            g_cardTexUploadFence = nextSubmitFence;
+        }
+
+        if (!barriers.empty())
+            cmdList->ResourceBarrier(static_cast<UINT>(barriers.size()), barriers.data());
+    }
 
     static ID3D12RootSignature* g_compositeRootSig = nullptr;
     static ID3D12PipelineState* g_compositePSO     = nullptr;
@@ -633,6 +889,7 @@ namespace ml::hooks
         g_srvDescSize = g_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
         auto cleanupPartialInit = []() {
+            ReleaseCardTextures();
             CleanupRenderTargets();
             for (auto& f : g_frames)
             {
@@ -777,7 +1034,8 @@ namespace ml::hooks
             g_srvHeap->GetCPUDescriptorHandleForHeapStart(),
             g_srvHeap->GetGPUDescriptorHandleForHeapStart());
 
-        gui::IconsInit(g_device, g_srvHeap, 2, kSrvHeapSlots - 2);
+        InitCardTextures();
+        gui::IconsInit(g_device, g_srvHeap, kFirstIconSrvSlot, kSrvHeapSlots - kFirstIconSrvSlot);
 
         input::Init(g_hwnd);
 
@@ -975,7 +1233,9 @@ namespace ml::hooks
         g_commandList->ClearRenderTargetView(g_offscreenRtv, transparent, 0, nullptr);
         g_commandList->SetDescriptorHeaps(1, &g_srvHeap);
 
-        gui::IconsUpload(g_commandList, g_fenceValue + 1, g_fence ? g_fence->GetCompletedValue() : 0);
+        const UINT64 completedFence = g_fence ? g_fence->GetCompletedValue() : 0;
+        UploadCardTexturesIfNeeded(g_commandList, g_fenceValue + 1, completedFence);
+        gui::IconsUpload(g_commandList, g_fenceValue + 1, completedFence);
 
         ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), g_commandList);
 
@@ -2607,6 +2867,7 @@ namespace ml::hooks
         hooks::RemoveXInputHooks();
 
         WaitForOverlayIdle();
+        ReleaseCardTextures();
         gui::IconsShutdown();
 
         if (g_imguiReady)
@@ -2650,4 +2911,9 @@ namespace ml::hooks
         if (g_rtvHeap)     { g_rtvHeap->Release();     g_rtvHeap = nullptr; }
         if (g_device)      { g_device->Release();      g_device = nullptr; }
     }
+
+    ImTextureID GetCardObsidianBgTex()    { return g_imguiReady ? g_cardTextures[0].texId : 0; }
+    ImTextureID GetCardFiligreeFrameTex() { return g_imguiReady ? g_cardTextures[1].texId : 0; }
+    ImTextureID GetSigilWeaponTex()       { return g_imguiReady ? g_cardTextures[2].texId : 0; }
+    ImTextureID GetSigilArmorTex()        { return g_imguiReady ? g_cardTextures[3].texId : 0; }
 }
