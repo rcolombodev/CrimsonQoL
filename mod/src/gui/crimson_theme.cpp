@@ -694,6 +694,213 @@ namespace ml::ui
                 dl->AddRect(p0, p1, frameTint, 3.0f * scale, 0, 1.0f * scale);
         }
 
+        void DrawTexturedObsidianTiled(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 tintCol, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex();
+            if (!bgTex)
+            {
+                dl->AddRectFilled(p0, p1, IM_COL32(14, 16, 21, 245), 4.0f * scale);
+                return;
+            }
+
+            // card_obsidian_bg.png is 512x640 (aspect 0.8). Slice horizontally at 1:1 texel aspect
+            // proportional to panel height, alternating U direction on each tile for seamless joints.
+            const float tileW = std::max(16.0f, h * (512.0f / 640.0f));
+            float x = p0.x;
+            int tileIdx = 0;
+            while (x < p1.x - 0.5f)
+            {
+                const float xNext = std::min(x + tileW, p1.x);
+                const float frac = std::clamp((xNext - x) / tileW, 0.0f, 1.0f);
+                const bool mirror = (tileIdx & 1) != 0;
+                const float u0 = mirror ? 1.0f : 0.0f;
+                const float u1 = mirror ? (1.0f - frac) : frac;
+                dl->AddImage(bgTex, ImVec2(x, p0.y), ImVec2(xNext, p1.y),
+                             ImVec2(u0, 0.0f), ImVec2(u1, 1.0f), tintCol);
+                x = xNext;
+                ++tileIdx;
+            }
+        }
+
+        float OrnateRulerCapWidth(float totalW, float totalH)
+        {
+            if (totalW <= 1.0f || totalH <= 1.0f) return 0.0f;
+            return std::min(totalW * 0.12f, totalH * 1.15f);
+        }
+
+        static void AddDiamondFilled(ImDrawList* dl, ImVec2 c, float rx, float ry, ImU32 col)
+        {
+            const ImVec2 pts[4] = {
+                ImVec2(c.x,      c.y - ry),
+                ImVec2(c.x + rx, c.y),
+                ImVec2(c.x,      c.y + ry),
+                ImVec2(c.x - rx, c.y)
+            };
+            dl->AddQuadFilled(pts[0], pts[1], pts[2], pts[3], col);
+        }
+
+        void DrawOrnateRulerBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float fraction,
+                                ImU32 accentCol, float scale, bool showMilestones)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 4.0f || h <= 2.0f) return;
+
+            const int ar = static_cast<int>((accentCol >> IM_COL32_R_SHIFT) & 0xFFu);
+            const int ag = static_cast<int>((accentCol >> IM_COL32_G_SHIFT) & 0xFFu);
+            const int ab = static_cast<int>((accentCol >> IM_COL32_B_SHIFT) & 0xFFu);
+
+            const ImU32 darkCol     = IM_COL32(static_cast<int>(ar * 0.42f), static_cast<int>(ag * 0.39f), static_cast<int>(ab * 0.34f), 255);
+            const ImU32 darkBotCol  = IM_COL32(static_cast<int>(ar * 0.28f), static_cast<int>(ag * 0.25f), static_cast<int>(ab * 0.22f), 255);
+            const ImU32 midCol      = IM_COL32(static_cast<int>(ar * 0.86f), static_cast<int>(ag * 0.82f), static_cast<int>(ab * 0.78f), 255);
+            const int br = std::min(255, static_cast<int>(ar * 0.58f + 108.0f));
+            const int bg = std::min(255, static_cast<int>(ag * 0.58f + 102.0f));
+            const int bb = std::min(255, static_cast<int>(ab * 0.58f + 92.0f));
+            const ImU32 brightCol   = IM_COL32(br, bg, bb, 255);
+            const ImU32 specCol     = IM_COL32(std::min(255, static_cast<int>(ar * 0.35f + 165.0f)),
+                                               std::min(255, static_cast<int>(ag * 0.35f + 158.0f)),
+                                               std::min(255, static_cast<int>(ab * 0.35f + 145.0f)), 215);
+            const ImU32 coreCol     = IM_COL32(std::min(255, static_cast<int>(ar * 0.18f + 210.0f)),
+                                               std::min(255, static_cast<int>(ag * 0.18f + 206.0f)),
+                                               std::min(255, static_cast<int>(ab * 0.18f + 195.0f)), 255);
+            const ImU32 outerRimCol = IM_COL32(ar, ag, ab, 212);
+            const ImU32 innerRimCol = IM_COL32(static_cast<int>(ar * 0.74f), static_cast<int>(ag * 0.70f), static_cast<int>(ab * 0.64f), 125);
+            const ImU32 trackBgCol  = IM_COL32(10, 11, 14, 248);
+
+            const float capW = OrnateRulerCapWidth(w, h);
+            const float cy   = (p0.y + p1.y) * 0.5f;
+            const float barX0 = p0.x + capW;
+            const float barX1 = p1.x - capW;
+            const float barW  = std::max(1.0f, barX1 - barX0);
+
+            const ImVec2 outPts[6] = {
+                ImVec2(p0.x,  cy),
+                ImVec2(barX0, p0.y),
+                ImVec2(barX1, p0.y),
+                ImVec2(p1.x,  cy),
+                ImVec2(barX1, p1.y),
+                ImVec2(barX0, p1.y)
+            };
+            dl->AddConvexPolyFilled(outPts, 6, trackBgCol);
+
+            const float inset = std::clamp(h * 0.16f, 1.1f * scale, 2.2f * scale);
+            const float insetX = inset * 1.35f;
+            const ImVec2 inPts[6] = {
+                ImVec2(p0.x + insetX, cy),
+                ImVec2(barX0,         p0.y + inset),
+                ImVec2(barX1,         p0.y + inset),
+                ImVec2(p1.x - insetX, cy),
+                ImVec2(barX1,         p1.y - inset),
+                ImVec2(barX0,         p1.y - inset)
+            };
+
+            const float clampedFrac = std::clamp(fraction, 0.0f, 1.0f);
+            if (clampedFrac > 0.0001f)
+            {
+                const float fy0 = inPts[1].y;
+                const float fy1 = inPts[5].y;
+                const float fh  = std::max(1.0f, fy1 - fy0);
+                const float fcy = (fy0 + fy1) * 0.5f;
+                const float fillX = std::clamp(barX0 + std::max(2.0f * scale, barW * clampedFrac), barX0, barX1);
+
+                // Left pointed end-cap fill
+                dl->AddTriangleFilled(inPts[0], ImVec2(barX0, fy0), ImVec2(barX0, fy1), darkCol);
+
+                // Two-tone metallic gradient fill + top-center specular sheen + crisp inner highlight
+                dl->AddRectFilledMultiColor(ImVec2(barX0, fy0), ImVec2(fillX, fcy),
+                                            midCol, brightCol, midCol, darkCol);
+                dl->AddRectFilledMultiColor(ImVec2(barX0, fcy), ImVec2(fillX, fy1),
+                                            darkCol, midCol, darkBotCol, darkBotCol);
+                dl->AddRectFilledMultiColor(ImVec2(barX0, fy0 + fh * 0.10f), ImVec2(fillX, fy0 + fh * 0.44f),
+                                            IM_COL32(br, bg, bb, 35), IM_COL32(br, bg, bb, 155),
+                                            IM_COL32(br, bg, bb, 40), IM_COL32(br, bg, bb, 10));
+                dl->AddLine(ImVec2(barX0, fy0 + 0.7f * scale), ImVec2(fillX, fy0 + 0.7f * scale),
+                            specCol, std::max(0.8f, 0.9f * scale));
+
+                if (clampedFrac >= 0.999f)
+                    dl->AddTriangleFilled(ImVec2(barX1, fy0), inPts[3], ImVec2(barX1, fy1), brightCol);
+            }
+
+            // Subtle ornamental X-finials inside the < and > end-caps
+            if (capW >= 6.0f * scale)
+            {
+                const float fSpan = capW * 0.42f;
+                const float fDy   = (inPts[5].y - inPts[1].y) * 0.34f;
+                dl->AddLine(ImVec2(p0.x + insetX + fSpan * 0.35f, cy), ImVec2(barX0 - 1.5f * scale, cy - fDy), innerRimCol, 0.9f * scale);
+                dl->AddLine(ImVec2(p0.x + insetX + fSpan * 0.35f, cy), ImVec2(barX0 - 1.5f * scale, cy + fDy), innerRimCol, 0.9f * scale);
+                dl->AddLine(ImVec2(p1.x - insetX - fSpan * 0.35f, cy), ImVec2(barX1 + 1.5f * scale, cy - fDy), innerRimCol, 0.9f * scale);
+                dl->AddLine(ImVec2(p1.x - insetX - fSpan * 0.35f, cy), ImVec2(barX1 + 1.5f * scale, cy + fDy), innerRimCol, 0.9f * scale);
+                dl->AddLine(ImVec2(barX0, inPts[1].y), ImVec2(barX0, inPts[5].y), innerRimCol, 0.9f * scale);
+                dl->AddLine(ImVec2(barX1, inPts[2].y), ImVec2(barX1, inPts[4].y), innerRimCol, 0.9f * scale);
+            }
+
+            // Double ornamental border
+            dl->AddPolyline(outPts, 6, outerRimCol, ImDrawFlags_Closed, std::max(1.0f, 1.15f * scale));
+            dl->AddPolyline(inPts,  6, innerRimCol, ImDrawFlags_Closed, std::max(0.75f, 0.85f * scale));
+
+            // Ruler milestone ticks (10% minor hairlines + 0/25/50/75/100% gold top diamonds)
+            if (showMilestones)
+            {
+                const ImU32 minorTickCol = IM_COL32(ar, ag, ab, 95);
+                const ImU32 innerTickCol = IM_COL32(ar, ag, ab, 32);
+                for (int pct = 10; pct < 100; pct += 10)
+                {
+                    if (pct == 50) continue;
+                    const float tx = barX0 + barW * (static_cast<float>(pct) / 100.0f);
+                    dl->AddLine(ImVec2(tx, p0.y - 3.0f * scale), ImVec2(tx, p0.y + 2.2f * scale),
+                                minorTickCol, std::max(0.9f, 1.0f * scale));
+                    dl->AddLine(ImVec2(tx, p0.y + 2.5f * scale), ImVec2(tx, p1.y - 2.5f * scale),
+                                innerTickCol, std::max(0.8f, 0.9f * scale));
+                }
+
+                constexpr int kMajorMarks[5] = { 0, 25, 50, 75, 100 };
+                const float drx = 2.6f * scale;
+                const float dry = 4.3f * scale;
+                for (int mi = 0; mi < 5; ++mi)
+                {
+                    const float tx = barX0 + barW * (static_cast<float>(kMajorMarks[mi]) / 100.0f);
+                    const ImVec2 dc(tx, p0.y - 0.5f * scale);
+                    dl->AddLine(ImVec2(tx, p0.y + dry * 0.8f), ImVec2(tx, p0.y + dry + 2.5f * scale),
+                                IM_COL32(ar, ag, ab, 115), std::max(1.0f, 1.1f * scale));
+                    AddDiamondFilled(dl, dc, drx + 0.9f * scale, dry + 0.9f * scale, IM_COL32(10, 11, 14, 225));
+                    AddDiamondFilled(dl, dc, drx, dry, brightCol);
+                }
+            }
+
+            // Glowing 4-point diamond marker at current progress tip
+            const float tipX = (clampedFrac > 0.0001f)
+                ? std::clamp(barX0 + barW * clampedFrac, barX0, barX1)
+                : barX0;
+            const ImVec2 tipC(tipX, cy);
+            if (clampedFrac > 0.0001f)
+            {
+                const float ry = h * 0.5f + (showMilestones ? 4.8f : 3.2f) * scale;
+                const float rx = ry * 0.78f;
+
+                dl->AddCircleFilled(tipC, ry * 1.45f, IM_COL32(ar, ag, ab, 24), 24);
+                dl->AddCircleFilled(tipC, ry * 0.96f, IM_COL32(ar, ag, ab, 54), 20);
+                // Subtle 4-point star light rays
+                AddDiamondFilled(dl, tipC, rx * 1.75f, ry * 0.22f, IM_COL32(br, bg, bb, 138));
+                AddDiamondFilled(dl, tipC, rx * 0.22f, ry * 1.42f, IM_COL32(br, bg, bb, 138));
+                // Dark crisp rim + golden diamond + bright white-gold core
+                AddDiamondFilled(dl, tipC, rx + 1.0f * scale, ry + 1.0f * scale, IM_COL32(10, 11, 14, 215));
+                AddDiamondFilled(dl, tipC, rx, ry, brightCol);
+                AddDiamondFilled(dl, tipC, rx * 0.54f, ry * 0.54f, coreCol);
+            }
+            else
+            {
+                const float ry = h * 0.5f + 1.2f * scale;
+                const float rx = ry * 0.72f;
+                AddDiamondFilled(dl, tipC, rx, ry, innerRimCol);
+            }
+        }
+
         void SafetyBadge(const char* label, bool activeGood, float scale)
         {
             const ImVec2 sz = ImGui::CalcTextSize(label);

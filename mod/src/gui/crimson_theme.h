@@ -93,6 +93,18 @@ namespace ml::ui
         void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                      ImU32 accentCol, float scale);
 
+        // Horizontally mirrored 1:1-aspect obsidian stone tiling (zero UV stretch on wide panels).
+        void DrawTexturedObsidianTiled(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                       ImU32 tintCol, float scale);
+
+        // Returns the horizontal cap inset (in pixels) used by DrawOrnateRulerBar for each pointed end.
+        float OrnateRulerCapWidth(float totalW, float totalH);
+
+        // Ornate double-bordered ruler bar with pointed diamond ends, metallic gradient fill,
+        // 4-point glowing diamond tip marker, and optional 10%/25% milestone ticks & diamonds.
+        void DrawOrnateRulerBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float fraction,
+                                ImU32 accentCol, float scale, bool showMilestones);
+
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);
 
