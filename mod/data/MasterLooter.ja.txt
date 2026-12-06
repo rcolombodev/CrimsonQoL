@@ -19,13 +19,10 @@
 %d items, %d classes, %d tags	アイテム%d件、クラス%d件、タグ%d件
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d行は無視されました。%%dまたは%%sのプレースホルダーが英語原文と一致しないため、そのまま使うと誤った値が表示されるおそれがあります。
 %d matches%s	%d件一致%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	今回のセッションで%d種類の採集ポイントを学習しました。採集ポイントは生成元のプレハブ名で識別され、テーブルにない場合は何かを産出した時点で初めて識別されます。種類番号はセッションごとに変わるため、終了すると記憶は残りません。
 %d objects within scan range, %d lootable now.	スキャン範囲内に%d個のオブジェクト、うち現在ルート可能なのは%d個です。
 %d overrides	上書き設定%d件
 %s (key %u, row %d, tier %d)	%s（キー%u、行%d、等級%d）
 %s (never looted)	%s（常にルートしない）
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%sは機械翻訳であり、まだ誰も確認していません。修正はGitHubまたはNexusのページで歓迎します。
-%s translated by %s.	%s（翻訳：%s）
 %s, let go to keep it	%s、離すと保存されます
 1 match%s	1件一致%s
 3 of 3	3/3
@@ -38,7 +35,6 @@ allowed	許可
 always	常に
 always beats the class rule; never beats always	「常に」はクラスのルールより優先され、「決して」は「常に」より優先されます
 Ammunition	弾薬
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	クラスを問わず「クエスト」タグが付いたすべてのアイテム。オフにするとストーリー用アイテムやパズルの部品は自分で拾うことになります。
 Arm mechanism containers too	機関の入れ物も起動する
 Arm nodes ourselves	採集ポイントを自動起動する
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	起動は壁を無視します。距離を短く保たないと、隣の部屋の壁越しに採集してしまいます。鉱脈は例外で、反応するまで数秒かかり、真上まで来てから頼んでは遅すぎて使い物にならないため、常に最大25mまで対象にします。
@@ -91,7 +87,6 @@ does not respond	反応しません
 Draw water from wells	井戸から水を汲む
 Engine	エンジン
 English	英語
-English. %d line(s) seen this session.	英語。このセッションで%d行が表示されました。
 entity	エンティティ
 entity %08X	エンティティ %08X
 entity %08X, %d items across every store	エンティティ %08X、全格納先合計%d個
@@ -136,15 +131,12 @@ Item database	アイテムデータベース
 Item table	アイテムテーブル
 Items	アイテム
 Items lying in the world, including drops from enemies.	世界に落ちているアイテム。敵のドロップ品も含みます。
-Items no shop will buy, in every class but currency.	通貨を除き、クラスを問わずどの店でも買い取ってもらえないアイテム。
 Items on the ground	地面のアイテム
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	クエストのタグが付いたアイテムはそのまま残されるので、パズルや物語のアイテムが自動で取られることはありません。アイテム自身のタグを読むため、あなたが拾うものすべてと、中身をこのMODが名指しできる採集ポイントすべてを対象とします。二つだけ対象外があります。名指しできない採集ポイントは、その種類のスイッチで決まります。そこにはタグを読み取るアイテムが存在しないからです。もう一つ、死骸の皮剥ぎは、MODが何が届いたかを一度も見ないまま報酬を出します。
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	ゲームデータにあるアイテムの定価で判定します。店に売るときの買取額はこれより低くなります。定価のないアイテムはこれによる絞り込みの対象になりません。
-Keep the menu on screen while you play. %s brings it back, %s closes it.	プレイ中もメニューを画面に表示したままにします。%sで呼び戻し、%sで閉じます。
 Keys	キー
 Keys and tools	鍵と道具
 Language	言語
-Language \"%s\": %d line(s) translated, %d seen this session.	言語 \"%s\"：%d行を翻訳済み、このセッションで%d行を表示。
 learned from the game	ゲームから学習済み
 Load	読み込み
 loaded	読み込み済み
@@ -159,7 +151,6 @@ Loot everything in range now	範囲内を今すぐ全てルート
 Loot everything in range once	範囲内を1回だけ全てルート
 loot: %s	ルート：%s
 Looting	ルート
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s（対応ゲームビルド %s）
 Materials	素材
 mechanism part	機関の部品
@@ -183,7 +174,6 @@ not ready (node empty)	未準備（採集ポイントが空）
 not resolved yet	まだ解決していません
 not started	未開始
 not yet	まだ
-Nothing else is drawn while the menu is closed.	メニューが閉じている間、他には何も描画されません。
 nothing taken yet this session	このセッションではまだ何も取得していません
 Object	オブジェクト
 object	オブジェクト
@@ -193,14 +183,12 @@ Objects per burst press	1回の一斉取得あたりのオブジェクト数
 Objects per scan	1回のスキャンあたりのオブジェクト数
 on the player	本人に近すぎる
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	オンにすると鉱脈はその場で採掘され、つるはしを振ることは一切ありません。オフでは鉱脈には手を付けず、自分で崩した鉱石片だけが拾われます。鉱脈を開かせること自体が仕組みの核心のため、起動が必要です。
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	オンにするとオーバーレイはDLSSフレーム生成の下で描画されます。これにはMODがゲームへラップ済みのスワップチェーンを渡す必要があります。\n\nオフではオーバーレイはPresentフックを介して描画されます。フレーム生成がオンでない限り見た目は変わらず、他のオーバーレイMODも介入する経路をMODが避けるようになります。他のオーバーレイMODと同時に起動できない場合はこれを試してください。ゲームを起動せずにMasterLooter.iniのWrapSwapChainとして設定することもできます。
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	グループ単位で1クリックです。下の表では個別のクラスも設定でき、グループは一部だけオンの場合にダッシュ記号で表示されます。
 Open and close this menu	このメニューを開閉
 Open folder	フォルダを開く
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	エクスプローラーでフォルダを開きます。ログは起動のたびに書き直され、報告の際に添付するものです。
 Ore and stone	鉱石と石
 ore off	鉱石オフ
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	鉱石、宝石、石材、木材、毛皮、薬草、交易品など、その他の製作素材。
 out of range	範囲外
 Overlay	オーバーレイ
 Override	上書き
@@ -222,12 +210,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	保護対象アイテム名
 Puts every setting and rule back to what it was at that moment.	すべての設定とルールをその時点の状態に戻します。
 puzzle or protected mechanism	パズルまたは保護された機関
-Quest items	クエストアイテム
 quest or memory trigger	クエストまたは記憶のトリガー
 Ranges (metres)	範囲（メートル）
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	ネズミ、リス、鳥、トカゲ、カエル、サンショウウオなど、ゲームが丸ごとバッグに入れるその他の生き物。
 Reaching nodes	採集ポイントへの到達
-Read from the file beside the plugin, not the copy inside it.	プラグイン内蔵の版ではなく、プラグイン横のファイルから読み込みます。
 Rebind	再割り当て
 Recent loot	最近のルート
 Refresh	更新
@@ -253,8 +239,6 @@ Showing current overrides. Type to search all %d items.	現在の上書き設定
 Showing the nearest %d of %d. The rest are further away.	最も近い%d件（全%d件中）を表示中です。残りはさらに遠くにあります。
 Skip all	全てスキップ
 Skip quest equipment	クエスト装備を拾わない
-Quest equipment	クエスト装備
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	ゲームが重要と印を付け、どの店も買い取らない装備を、すべての分類で対象にします。オフにすると、クエスト用の道具はその場に残ります。
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	ゲームが重要と印を付け、どの店も買い取らない道具と装備です。肥料散布器と潤滑剤散布器、ククの槍、斥候の指輪と首飾りなど251点で、ほぼすべてが定価銅貨1枚です。地面から早く拾ってしまうと、クエストの手順が前後することがあります。\n\n二つの印を合わせて見るため、片方しか持たない品は対象外です。フィールド散布器は売却できませんが重要の印がないので、これまでどおり拾います。
 Skip items shops refuse to buy	店が買い取らないアイテムをスキップ
 Skip quest items	クエストアイテムをスキップ
@@ -276,7 +260,6 @@ Take items the database cannot name	データベースに名前がないアイ�
 Pets and companions follow the filters	ペットと仲間はフィルターに従う
 Take owned goods on / off	所有物の取得 オン/オフ
 take this one by hand, looting it can lock the quest	これは手で取ってください。自動で取るとクエストが進まなくなることがあります
-takes effect next launch	次回起動時に反映されます
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	エンジンは周囲をスキャンし、ルールが許可するものを取得します。オフにすると自動取得は行われませんが、一斉取得キーは引き続き使えます。
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	ゲームは、プレイヤーが到達できると判断したときにのみ採集ポイントのデータを埋めます。起動はこれを離れた場所から要求するもので、鉱脈をその場で採掘できるのもこの仕組みによります。鉱脈が反応するまで数秒かかる一方、茂みは一瞬で反応します。
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	ゲームは取得済みオブジェクトを遅延させて消去します。これにより、消える途中の同じオブジェクトが二重に送信されるのを防ぎます。
@@ -294,7 +277,6 @@ unidentified nodes off	未識別の採集ポイントオフ
 unidentified: could be a fish, a flying insect or a bird	未識別：魚、飛ぶ昆虫、鳥のいずれかの可能性
 unidentified: could be an insect or a small animal	未識別：昆虫または小動物の可能性
 unnamed item	無名のアイテム
-Unsellable items	売却不可のアイテム
 Use this language	この言語を使用
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	ゲーム自体の「取得か窃盗か」の判定を利用します。所有物は一度観測されるまでスキップされます。
 using the player's own field	プレイヤー自身のフィールドを使用中
@@ -332,7 +314,6 @@ your rules refuse everything this node holds	あなたのルールはこの採�
 part of a mechanism, not loose loot	仕掛けの一部で、落ちている戦利品ではありません
 yours, just out of your hand	自分のもの、手から離れただけ
 %d last time	前回は%d
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	前回から設定が変わった状態でゲームを起動すると1つバックアップが書き込まれ、直近12個がプラグイン横のMasterLooter.backupsに保存されます。プリセットはMasterLooter.presetsにあります。再インストールをまたいで残したい場合はどちらかのフォルダをコピーしてください。
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	キーまたはコントローラーの組み合わせでその保管庫をどこからでも開け、もう一度押すと閉じます。別の保管庫のキーはそちらへ直接切り替えます。
 a Master Looter key	Master Looterのキー
 a Master Looter shortcut	Master Looterのショートカット
@@ -461,7 +442,6 @@ you dropped this	自分で捨てたもの
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	ホタルの群れのように、ゲームが専用のアイテムを与えていない生き物は、このスイッチとクラスタブで判定されます。ホタルの群れはそこでinsectとして扱われます。照らし合わせるアイテムがないため、タグやアイテムのルールは届きません。
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Private Storage Master 1.1.4 からは Arrow も初期状態でリストに入っているため、拾い直した矢は矢筒に残ります。
 a placed Field Pot or Bonfire	設置された野外鍋か焚き火
-Keep the menu on screen while you play. %s brings it back.	プレイ中もメニューを画面に表示したままにします。%sで呼び戻します。
 Watch mode: the game has your controls. %s to interact.	監視モード：操作はゲーム側にあります。%sで対話します。
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	キーは単独で1つ。CtrlやAltを押している間はこれらのキーが反応しないため、CtrlやAltとの組み合わせは読み取られません。
 a crafting station	製作設備
@@ -469,14 +449,10 @@ Dyes	染料
 dyes off	染料オフ
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	全60種の染料。すでに知っているものも、まだ知らないものも含みます。ゲームはすべての染料に家具のタグも付けていますが、染料についてはこのスイッチが決めます。店の棚にある染料は店主の所有物なので、「他人の所有物を取得する」がオンでない限り取りません。初期設定はオフです。
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	鳥は餌台が少なくとも1パーセント埋まっている間しか降りてこないため、ゲーム本来の大きさのままです。
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	クラスタブでクラスに設定した下限は、そのクラスについてこの値の代わりに使われます。スライダーをCtrl+クリックすると数値を入力できます。
 Clear floors	下限をクリア
 Floor	下限
 general	一般
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	このクラスのアイテムのうち、定価がこの銅貨数より低いものは、一般タブの最低定価の代わりにこの値で判定されて拾われません。ドラッグするか、Ctrl+クリックで数値を入力します。0 のときは一般タブに従います。
-%s, %d rules	%s、ルール %d 件
-%s, no rules	%s、ルールなし
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	前回から設定が変わった状態でゲームが起動するとバックアップが書き込まれ、最新の12件が保持されます。バックアップ、プリセット、MasterLooter.ini のコピーは %s に保存され、プラグインを再インストールするMODマネージャーからは届きません。MasterLooter.ini がなくなっていた場合は、次回起動時にこのコピーから戻されます。
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	オフにすると、MODが画面に出す通知を隠します。次の4つは確認が必要なため表示されます：バッグ満杯（下に専用のスイッチあり）、別のルートMODのインストール、監視モードのメニュー、MasterLooter.ini が消えた後に戻された設定。
 Show on-screen notices	画面に通知を表示する
 a door, switch or other mechanism, not loot	ドアやスイッチなどの仕掛け、戦利品ではない
@@ -489,10 +465,8 @@ Clear multipliers	倍率をクリア
 every stack at least %d, by %s	すべてのスタックが最低 %d、%s による
 item name not loaded yet	アイテム名はまだ読み込まれていません
 item names unavailable	アイテム名を利用できません
-Multiplier	倍率
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	鉱石、宝石、石、木材、皮、薬草、染料、交易品、その他の製作素材。
 part of the Reed Field quest, take it by hand	Reed Field クエストの一部。手で取ってください
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	このMODが処理する採取ノードや鉱脈が、このクラスをこの倍数だけドロップします。ゲーム自身のドロップ数を通して行われます。地面にある物、遺体、死骸は倍にならず、手で集めた物も同様です。
 
 # CrimsonQoL UI translations
 %d / %d collected (%.0f%%)	%d / %d 収集済み (%.0f%%)
@@ -537,7 +511,6 @@ Amethyst	アメジスト
 Attack Reagent	攻撃試薬
 Attributes	属性
 Auto-Loot	自動ルート
-Auto-loot goal items	目標アイテムを自動ルート
 Auto-loot missing goal ingredients	不足中の目標素材を自動ルート
 Auto-Loot: OFF	自動ルート: オフ
 Auto-Loot: ON	自動ルート: オン
@@ -575,7 +548,6 @@ Chest / Object	宝箱 / オブジェクト
 Chest location from catalog	カタログの宝箱位置
 Chests & World	宝箱とワールド
 Choose a piece or a collection	パーツまたはコレクションを選択
-Choose how collection items are arranged.	コレクションアイテムの並び順を選択します。
 Circuit name...	ルート名...
 Circuit saved!	ルートを保存しました！
 Clam	貝
@@ -592,12 +564,9 @@ Closer to you	近い順
 Closest first	最寄り優先
 Collectible	収集品
 Collection	コレクション
-Collection & Overlay	コレクションとオーバーレイ
-Collection layout	コレクションレイアウト
 Collection route completed!	収集ルートが完了しました！
 Collections progress	コレクション進捗
 Collector & Tier Rules	コレクターとTierルール
-Collector Mode	コレクターモード
 Collector Mode: auto-loot missing items	コレクターモード: 未入手を自動ルート
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	カテゴリがオフでもピン留めされた目標の必要素材を収集します（クエストと盗みは保護）。
 Color palette	カラーパレット
@@ -635,7 +604,6 @@ Drop Bestiary	ドロップ図鑑
 Drop source	ドロップ元
 Dropped in world	ワールドにドロップ
 Drops	敵のドロップ
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	時間: %s  |  ルート数: %ld (%ld/h)  |  価値: %lld カッパー (%lld/h)  |  新規: %d
 Effect	効果
 Enable or restrict categories collected automatically in the world.	ワールドで自動ルートされるカテゴリを有効または制限します。
 Enter through the portal to open CrimsonQoL.	ポータルを通って CrimsonQoL を開きます。
@@ -652,8 +620,6 @@ fish legendary-fish	魚 伝説の魚
 Flower Pot	植木鉢
 flower-pot	植木鉢
 Follow	追跡
-Follow on the mini-map	ミニマップで追跡
-Following on the mini-map	ミニマップで追跡中
 Frame pins	ピンを画面内に収める
 Fruit	果物
 fruit	果物
@@ -763,7 +729,6 @@ No pins saved yet. Pin your position or enable Auto-Pin.	保存されたピン�
 No Set or Tier 3+ equipment nearby.	近くにセット装備または Tier 3+ 装備がありません。
 No Shop coordinates indexed.	ショップの座標が登録されていません。
 No source listed	入手元データなし
-No spoilers	ネタバレなし
 No uncollected stops with coordinates found for route.	ルート用の座標付き未収集ポイントが見つかりません。
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	ノードは配置元のプレハブ名で命名されます；一覧にないものは初回獲得時に識別されます。ノードの種類番号はセッションごとに変わるため、終了後は記憶されません。
 none saved yet	保存なし
@@ -941,9 +906,7 @@ ATK	攻撃力
 Auto-GPS	オートGPS
 Chest already marked as opened nearby.	近くの宝箱はすでに開封済みとしてマークされています。
 Clear opened chests	開封済み宝箱をリセット
-Complete	完了
 Copper/hour (list price)	銅貨/時（定価基準）
-Could not place the map pin yet.	まだマップピンを設置できませんでした。
 Craft Lucrativo	高利益クラフト
 Crafting Tree	クラフトツリー
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: プラグインの2つ目のコピーがインストールされているため起動しませんでした。ログに両方のファイル名があります。1つ削除してください。
@@ -971,11 +934,9 @@ List price estimate: product list price minus the list price of its ingredients.
 Loading databases...	データベースを読み込み中...
 Loading item data...	アイテムデータを読み込み中...
 looted	取得済み
-Map pin set: %s	マップピンを設定: %s
 Mark chest opened	宝箱を開封済みにする
 Mark Chest##rad	宝箱マーク##rad
 Mark nearby chest opened	近くの宝箱を開封済みにする
-Mark on map	マップにマーク
 Marked chest as opened: %s	宝箱を開封済みとしてマーク: %s
 markers	マーカー
 Missing	未所持
@@ -986,7 +947,6 @@ No recipe	レシピなし
 North##rad	北##rad
 Nothing looted yet this session.	このセッションではまだ何も取得していません。
 Nothing profitable matches the current filters.	現在のフィルターに一致する利益の出るクラフトがありません。
-Obtained	所持済み
 Opened chests tracked: %d	追跡中の開封済み宝箱: %d
 Profitable crafts	高利益クラフト
 Radar (North)	レーダー（北固定）

@@ -32,22 +32,18 @@ namespace ml
         bool  radarHud       = false;  // floating compact radar on screen during play
         float hudSize        = 190.0f; // pixel side of floating radar
         float hudRange       = 55.0f;  // metres shown on floating radar
-        bool  alertMissing   = false;  // highlight missing Checklist objects on screen
         bool  autoPinChests  = true;   // remember discovered containers & missing items
         uint32_t followedPin = 0;      // active target pin id, 0 = none
 
         // CrimsonQoL style companion visuals
         int   listStyle      = 0;      // 0 = visual cards grid, 1 = detailed table rows
         bool  noSpoilers     = false;  // hide undiscovered item names until found
-        bool  showDetails    = true;   // show right-side item card in Checklist tab
         bool  discoveryToast = true;   // animated toast popup when discovering a new item
         int   toastCorner    = 3;      // 0=TL, 1=TR, 2=BL, 3=BR (100,100)
         uint32_t discoveryCategoryMask = (1u << 10) - 1u; // Checklist categories allowed to raise discovery popups
         bool  trackerHud     = false;  // floating collection progress & nearby alerts HUD
-        float alertDistance     = 40.0f;  // distance threshold for "Very close!" alerts
         float mapItemRadius    = 500.0f; // radius for missing-item markers on the native map
         uint32_t mapItemCategoryMask = (1u << 10) - 1u; // Checklist categories shown on the native map
-        uint32_t favoriteCategoryMask = (1u << 0) | (1u << 1) | (1u << 5);
         uint32_t mapItemPresetMasks[3] = {};
         bool  autoLootGoals     = false;  // automatically prioritize/collect ingredients needed for Pinned Goals
         bool  autoLootMissing   = false;  // collector mode: pick up unowned collection items even if category switch is off
@@ -58,13 +54,14 @@ namespace ml
         float mapIconSize       = 22.0f;
         float mapIconAlpha      = 0.92f;
         int   mapIconLimit      = 500;
-        int   mapMinTier         = 0;
         uint32_t mapRarityMask   = 0x3Fu;
         bool  milestoneAlerts   = false;
-        bool  advancedMode      = false;  // show diagnostic settings tabs (Tags, Items, Nearby, Status)
         bool  radarRotateWithPlayer = true; // true = rotate radar with player Yaw, false = fixed North-up
         bool  topCompass        = false;  // optional compact RPG top tactical compass bar
         bool  radarShowStatic   = true;   // include static itemcoords.tsv markers on the tactical radar
+        int   radarCorner       = 0;      // 0=Top-Left, 1=Top-Right, 2=Bottom-Left, 3=Bottom-Right
+        float radarOffsetX      = 18.0f;  // horizontal margin in px (at scale 1.0) from chosen corner
+        float radarOffsetY      = 22.0f;  // vertical margin in px (at scale 1.0) from chosen corner
     };
 
     // Persistent world map pins and tactical radar configuration.

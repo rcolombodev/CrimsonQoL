@@ -228,6 +228,15 @@
           "format": "vk",
           "order": 9
         },
+        "KeyMarkChest": {
+          "label": "Mark nearest chest as opened",
+          "type": "key",
+          "group": "Keys",
+          "default": "0",
+          "help": "Unbound until you set it, and 0 or an empty value unbinds it again. Marks the nearest chest as opened so it no longer appears as uncollected on the radar and map.",
+          "format": "vk",
+          "order": 10
+        },
         "PadMenu": {
           "label": "Open and close the menu (controller)",
           "type": "int",

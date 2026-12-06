@@ -481,20 +481,6 @@ namespace ml::ui
                         ImVec2(c.x + r * 0.85f, c.y + r * 0.85f), col, 1.8f);
         }
 
-        void DrawVectorShield(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
-        {
-            const ImVec2 pts[5] = {
-                ImVec2(c.x, c.y - r * 0.85f),
-                ImVec2(c.x + r * 0.72f, c.y - r * 0.45f),
-                ImVec2(c.x + r * 0.56f, c.y + r * 0.35f),
-                ImVec2(c.x, c.y + r * 0.85f),
-                ImVec2(c.x - r * 0.56f, c.y + r * 0.35f)
-            };
-            dl->AddPolyline(pts, 5, col, ImDrawFlags_Closed, 1.5f);
-            dl->AddLine(ImVec2(c.x - r * 0.72f, c.y - r * 0.45f), ImVec2(c.x, c.y - r * 0.85f), col, 1.5f);
-            dl->AddLine(ImVec2(c.x - r * 0.72f, c.y - r * 0.45f), ImVec2(c.x - r * 0.56f, c.y + r * 0.35f), col, 1.5f);
-        }
-
         void DrawVectorBolt(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
         {
             const ImVec2 pts[6] = {
@@ -506,29 +492,6 @@ namespace ml::ui
                 ImVec2(c.x + r * 0.06f, c.y - r * 0.10f)
             };
             dl->AddConvexPolyFilled(pts, 6, col);
-        }
-
-        void DrawVectorPin(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
-        {
-            dl->AddCircle(ImVec2(c.x, c.y - r * 0.25f), r * 0.45f, col, 16, 1.5f);
-            dl->AddTriangleFilled(
-                ImVec2(c.x - r * 0.36f, c.y - r * 0.05f),
-                ImVec2(c.x + r * 0.36f, c.y - r * 0.05f),
-                ImVec2(c.x, c.y + r * 0.85f), col);
-        }
-
-        void DrawVectorDatabase(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
-        {
-            dl->AddRect(ImVec2(c.x - r * 0.7f, c.y - r * 0.75f), ImVec2(c.x + r * 0.7f, c.y - r * 0.20f), col, 2.0f, 0, 1.4f);
-            dl->AddRect(ImVec2(c.x - r * 0.7f, c.y - r * 0.05f), ImVec2(c.x + r * 0.7f, c.y + r * 0.45f), col, 2.0f, 0, 1.4f);
-            dl->AddLine(ImVec2(c.x - r * 0.7f, c.y + r * 0.68f), ImVec2(c.x + r * 0.7f, c.y + r * 0.68f), col, 1.4f);
-        }
-
-        void DrawVectorAnvil(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
-        {
-            dl->AddRectFilled(ImVec2(c.x - r * 0.75f, c.y - r * 0.40f), ImVec2(c.x + r * 0.75f, c.y - r * 0.05f), col, 1.5f);
-            dl->AddRectFilled(ImVec2(c.x - r * 0.35f, c.y - r * 0.05f), ImVec2(c.x + r * 0.35f, c.y + r * 0.42f), col);
-            dl->AddRectFilled(ImVec2(c.x - r * 0.60f, c.y + r * 0.42f), ImVec2(c.x + r * 0.60f, c.y + r * 0.68f), col, 1.5f);
         }
     }
 }

@@ -98,7 +98,7 @@ namespace ml
         // Ahplla on Discord, 5 November 2026. The game hands the mod no area
         // name, so home is told by what stands round the player: camp farm
         // plots, planted seeds and furniture only a player can place. Off by
-        // default, and ini only for now for the same reason as the line above.
+        // default; toggled under General in the in-game menu.
         bool  pauseAtHome    = false;
         // Take nothing while the played character rides a mount. zkam on the
         // Nexus posts tab, 17 November 2026, issue #230: collecting everything

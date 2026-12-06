@@ -22,13 +22,10 @@
 %d items, %d classes, %d tags	%d esinettä, %d luokkaa, %d tunnistetta
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d rivi(ä) ohitettiin: niiden %%d- tai %%s-paikkamerkit eivät vastanneet englanninkielistä tekstiä, ja niiden käyttö olisi tulostanut väärät arvot.
 %d matches%s	%d osumaa%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	%d pistetyyppiä opittu tällä pelikerralla. Pisteet nimetään sen prefabin mukaan, josta ne sijoitettiin; kaiken, mitä taulukko ei tunne, tunnistetaan heti, kun se ensimmäisen kerran tuottaa jotain. Pisteen tyyppinumero vaihtuu pelikertojen välillä, joten mitään ei muisteta pelin sulkemisen jälkeen.
 %d objects within scan range, %d lootable now.	%d kohdetta hakualueella, %d lootattavissa nyt.
 %d overrides	%d poikkeusta
 %s (key %u, row %d, tier %d)	%s (näppäin %u, rivi %d, taso %d)
 %s (never looted)	%s (ei koskaan lootattu)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%s on konekäännös, jota kukaan ei ole vielä tarkistanut. Korjaukset ovat tervetulleita GitHubissa tai Nexus-sivulla.
-%s translated by %s.	%s, kääntäjä: %s.
 %s, let go to keep it	%s, päästä irti tallentaaksesi
 1 match%s	1 osuma%s
 3 of 3	3/3
@@ -41,7 +38,6 @@ allowed	sallittu
 always	aina
 always beats the class rule; never beats always	aina-asetus voittaa luokkasäännön, ei koskaan -asetus voittaa aina-asetuksen
 Ammunition	Ammukset
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Kaikki tehtävä-tunnisteella merkitty, kaikissa luokissa. Pois päältä jättää tarinaesineet ja pulmapelin osat sinun itsesi poimittaviksi.
 Arm mechanism containers too	Aktivoi myös mekanismisäiliöt
 Arm nodes ourselves	Aktivoi pisteet itse
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivointi ei välitä seinistä. Pidä se lyhyenä, tai keräät tavaraa viereisen huoneen seinän läpi. Malmi on poikkeus ja siihen ulotutaan aina jopa 25 metrin päästä, koska suoni vastaa vasta muutaman sekunnin kuluttua, ja jos sitä pyydetään vasta sen päällä seistessä, se aukeaa liian myöhään ollakseen hyödyksi.
@@ -94,7 +90,6 @@ does not respond	ei vastaa
 Draw water from wells	Nosta vettä kaivoista
 Engine	Moottori
 English	Englanti
-English. %d line(s) seen this session.	Englanti. %d riviä nähty tällä pelikerralla.
 entity	entity
 entity %08X	entity %08X
 entity %08X, %d items across every store	entity %08X, %d esinettä kaikissa varastoissa
@@ -139,15 +134,12 @@ Item database	Esinetietokanta
 Item table	Esinetaulukko
 Items	Esineet
 Items lying in the world, including drops from enemies.	Maailmassa lojuvat esineet, mukaan lukien vihollisten pudottamat.
-Items no shop will buy, in every class but currency.	Esineet, joita mikään kauppa ei osta, kaikissa luokissa paitsi valuutassa.
 Items on the ground	Maassa olevat esineet
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Tehtäväksi merkityt esineet jätetään rauhaan, jotta pulma- ja tarinaesineitä ei oteta automaattisesti. Se lukee esineen omat tunnisteet, joten se kattaa kaiken minkä poimit ja jokaisen pisteen, jonka sisällön modi osaa nimetä. Kaksi asiaa jää ulkopuolelle. Pisteestä, jota se ei osaa nimetä, päättää sen lajin kytkin, sillä siellä ei ole esinettä, josta tunniste luettaisiin. Ja raadon nylkeminen maksaa ilman että modi näkee koskaan, mitä saapui.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Se käyttää esineen listahintaa pelin tiedoista, ja kauppa maksaa myydessä vähemmän. Esineitä, joilla ei ole listahintaa, ei koskaan suodateta tällä.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Pidä valikko näytöllä pelin aikana. %s tuo sen takaisin, %s sulkee sen.
 Keys	Avaimet
 Keys and tools	Avaimet ja työkalut
 Language	Kieli
-Language \"%s\": %d line(s) translated, %d seen this session.	Kieli \"%s\": %d riviä käännetty, %d nähty tällä pelikerralla.
 learned from the game	opittu pelistä
 Load	Lataa
 loaded	ladattu
@@ -162,7 +154,6 @@ Loot everything in range now	Lootaa kaikki kantaman sisällä nyt
 Loot everything in range once	Lootaa kaikki kantaman sisällä kerran
 loot: %s	lootaa: %s
 Looting	Lootti
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s, pelin versio %s
 Materials	Materiaalit
 mechanism part	mekanismin osa
@@ -186,7 +177,6 @@ not ready (node empty)	ei valmis (piste tyhjä)
 not resolved yet	ei vielä selvitetty
 not started	ei käynnistetty
 not yet	ei vielä
-Nothing else is drawn while the menu is closed.	Mitään muuta ei piirretä, kun valikko on suljettu.
 nothing taken yet this session	ei mitään otettu vielä tällä pelikerralla
 Object	Kohde
 object	kohde
@@ -196,14 +186,12 @@ Objects per burst press	Kohteita per pikalootin painallus
 Objects per scan	Kohteita per haku
 on the player	pelaajan päällä
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Päällä ollessaan suoni louhitaan siinä missä se on, etkä koskaan heiluta hakkua. Pois päältä ollessaan suonet jätetään rauhaan, ja vain irti lyömäsi palaset poimitaan. Vaatii aktivoinnin, sillä koko temppu on pyytää suonta aukeamaan.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Päällä ollessaan overlay piirtyy DLSS-kehystenluonnin alle, mikä vaatii tämän modin antavan pelille käärityn swapchainin.\n\nPois päältä ollessaan overlay piirtyy sen sijaan present-hookin kautta. Kaikki näyttää samalta, ellei kehystenluonti ole päällä, ja modi pysyy pois poluilta, joita muutkin overlay-modit muokkaavat. Kokeile tätä, jos peli ei käynnisty toisen overlay-modin kanssa; sen voi asettaa WrapSwapChain-arvona MasterLooter.ini-tiedostossa käynnistämättä peliä.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Yksi klikkaus per perhe. Alla oleva taulukko asettaa silti yksittäisiä luokkia; ryhmä näyttää viivan, kun vain osa siitä on päällä.
 Open and close this menu	Avaa ja sulje tämä valikko
 Open folder	Avaa kansio
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Avaa kansion Resurssienhallinnassa. Loki kirjoitetaan uudelleen joka käynnistyksellä, ja se on se, mikä liitetään vikailmoitukseen.
 Ore and stone	Malmi ja kivi
 ore off	malmi pois päältä
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Malmi, jalokivet, kivi, puutavara, nahat, yrtit, kauppatavarat ja muut valmistuksen raaka-aineet.
 out of range	kantaman ulkopuolella
 Overlay	Overlay
 Override	Poikkeus
@@ -225,12 +213,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	suojatun esineen nimi
 Puts every setting and rule back to what it was at that moment.	Palauttaa jokaisen asetuksen ja säännön siihen, mitä se oli sillä hetkellä.
 puzzle or protected mechanism	pulma tai suojattu mekanismi
-Quest items	Tehtäväesineet
 quest or memory trigger	tehtävä- tai muistolaukaisin
 Ranges (metres)	Kantamat (metriä)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Rotat, oravat, linnut, liskot, sammakot ja salamanterit: kaikki muu, minkä peli laittaa laukkuun kokonaisena.
 Reaching nodes	Pisteisiin ulottuminen
-Read from the file beside the plugin, not the copy inside it.	Luetaan liitännäisen vieressä olevasta tiedostosta, ei sen sisällä olevasta kopiosta.
 Rebind	Sido uudelleen
 Recent loot	Viimeisin saalis
 Refresh	Päivitä
@@ -256,8 +242,6 @@ Showing current overrides. Type to search all %d items.	Näytetään nykyiset po
 Showing the nearest %d of %d. The rest are further away.	Näytetään lähimmät %d/%d. Loput ovat kauempana.
 Skip all	Ohita kaikki
 Skip quest equipment	Ohita tehtävävarusteet
-Quest equipment	Tehtävävarusteet
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Varusteet, jotka peli merkitsee tärkeiksi ja joita mikään kauppa ei osta, kaikissa luokissa. Pois: tehtävätyökalut jäävät paikoilleen.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Työkalut ja varusteet, jotka peli merkitsee tärkeiksi ja joita mikään kauppa ei osta: lannoite- ja voiteluruiskut, Kuku-keihäät, tiedustelijan sormukset ja kaulakorut. 251 esinettä, lähes kaikkien listahinta yksi kupari, ja yhden poimiminen maasta liian aikaisin voi sotkea tehtävän vaiheen.\n\nSe lukee molemmat merkinnät yhdessä, joten esine jossa on vain toinen niistä ei kuulu tähän. Peltoruisku on myyntikelvoton eikä merkitty tärkeäksi, ja tulee edelleen mukaan.
 Skip items shops refuse to buy	Ohita esineet, joita kaupat eivät osta
 Skip quest items	Ohita tehtäväesineet
@@ -279,7 +263,6 @@ Take items the database cannot name	Ota esineet, joita tietokanta ei osaa nimet�
 Pets and companions follow the filters	Lemmikit ja kumppanit noudattavat suodattimia
 Take owned goods on / off	Ota omistettua tavaraa, päälle / pois
 take this one by hand, looting it can lock the quest	ota tämä käsin, sen ryöstäminen voi lukita tehtävän
-takes effect next launch	astuu voimaan seuraavalla käynnistyksellä
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Moottori hakee ympäriltäsi ja ottaa sen, minkä säännöt sallivat. Pois päältä tarkoittaa, ettei mitään oteta automaattisesti; pikalootin näppäin toimii silti.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Peli täyttää pisteen tiedot vain, kun se arvioi sinun ulottuvan siihen. Aktivointi pyytää sitä tekemään niin etäältä, mikä myös mahdollistaa malmisuonen louhimisen siinä missä se on. Suonet vastaavat vasta useiden sekuntien kuluttua, kun pensas vastaa murto-osassa siitä.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Peli poistaa otetut kohteet viiveellä. Tämä estää saman kohteen lähettämisen kahdesti, kun se on häviämässä.
@@ -297,7 +280,6 @@ unidentified nodes off	tunnistamattomat pisteet pois päältä
 unidentified: could be a fish, a flying insect or a bird	tunnistamaton: voi olla kala, lentävä hyönteinen tai lintu
 unidentified: could be an insect or a small animal	tunnistamaton: voi olla hyönteinen tai pieni eläin
 unnamed item	nimeämätön esine
-Unsellable items	Myymättömät esineet
 Use this language	Käytä tätä kieltä
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Käyttää pelin omaa Ota tai varasta -tarkistusta; omistettu tavara ohitetaan, kunnes se on havaittu kerran.
 using the player's own field	käyttäen pelaajan omaa kenttää
@@ -335,7 +317,6 @@ your rules refuse everything this node holds	sääntösi hylkäävät kaiken mit
 part of a mechanism, not loose loot	osa mekanismia, ei irrallista saalista
 yours, just out of your hand	sinun, juuri kädestäsi pudonnut
 %d last time	%d viimeksi
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Varmuuskopio kirjoitetaan, kun peli käynnistyy asetuksilla, jotka ovat muuttuneet edellisestä kerrasta, ja viimeiset kaksitoista säilytetään kansiossa MasterLooter.backups liitännäisen vieressä. Esiasetukset ovat kansiossa MasterLooter.presets. Kopioi kumpi tahansa kansio säilyttääksesi sen uudelleenasennuksen yli.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Näppäin tai ohjainyhdistelmä avaa kyseisen varaston mistä tahansa ja sulkee sen taas. Toisen varaston näppäin vaihtaa suoraan siihen.
 a Master Looter key	Master Looterin näppäin
 a Master Looter shortcut	Master Looterin pikanäppäin
@@ -464,7 +445,6 @@ you dropped this	pudotit tämän itse
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Olennon, jolle peli ei anna omaa esinettä, kuten tulikärpäsyhdyskunnan, ratkaisevat tämä kytkin ja Luokat-välilehti, jolla tulikärpäsyhdyskunta lasketaan luokkaan insect. Mikään tunniste- tai esinesääntö ei ulotu siihen, koska ei ole esinettä, johon sääntöä voisi verrata.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Private Storage Master 1.1.4:stä lähtien listalla on oletuksena myös Arrow, joten takaisin poimimasi nuolet jäävät viiniin.
 a placed Field Pot or Bonfire	paikalleen asetettu kenttäpata tai nuotio
-Keep the menu on screen while you play. %s brings it back.	Pidä valikko näytöllä pelin aikana. %s tuo sen takaisin.
 Watch mode: the game has your controls. %s to interact.	Seurantatila: peli hallitsee ohjaimiasi. %s ollaksesi vuorovaikutuksessa.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Yksi näppäin yksinään. Ctrl- ja Alt-yhdistelmiä ei koskaan lueta, koska nämä näppäimet ovat hiljaa, kun Ctrl tai Alt on painettuna.
 a crafting station	valmistuspiste
@@ -472,14 +452,10 @@ Dyes	Väriaineet
 dyes off	väriaineet pois päältä
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Kaikki 60 väriainetta, sekä ne jotka jo tunnet että ne joita et tunne. Peli merkitsee jokaisen väriaineen myös huonekaluksi, mutta niistä päättää tämä kytkin. Kaupan hyllyllä olevat väriaineet kuuluvat kauppiaalle, ja ne jätetään paikalleen, ellei Ota tavaraa, joka kuuluu jollekulle ole päällä. Oletuksena pois päältä.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Linnut laskeutuvat vain, kun ruokintapaikka on vähintään yhden prosentin täynnä, joten se pysyy pelin koossa.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	Luokalle Luokat-välilehdellä asetettu raja korvaa tämän kyseisen luokan osalta. Ctrl+napsauta liukusäädintä kirjoittaaksesi luvun.
 Clear floors	Tyhjennä rajat
 Floor	Raja
 general	yleinen
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Tämän luokan esineet, joiden listahinta on alle näin monta kuparia, ohitetaan Yleiset-välilehden Vähimmäislistahinnan sijaan. Vedä, tai Ctrl+napsauta kirjoittaaksesi luvun. Arvolla 0 luokka noudattaa Yleiset-välilehteä.
-%s, %d rules	%s, %d sääntöä
-%s, no rules	%s, ei sääntöjä
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Varmuuskopio kirjoitetaan, kun peli käynnistyy edellisen jälkeen muutetuilla asetuksilla, ja kaksitoista viimeisintä säilytetään. Varmuuskopiot, esiasetukset ja kopio MasterLooter.ini-tiedostosta säilytetään kansiossa %s, johon liitännäisen uudelleen asentava modien hallinta ei ulotu, ja puuttuva MasterLooter.ini palautetaan kopiosta seuraavalla käynnistyksellä.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Pois päältä piilottaa ilmoitukset, joita modi näyttää ruudulla. Neljä näkyy silti, koska ne vaativat huomiotasi: täysi laukku, jolla on oma kytkin alempana; toinen loottimodi asennettuna; valikko Seuraa-tilassa; ja asetukset, jotka palautettiin MasterLooter.ini-tiedoston kadottua.
 Show on-screen notices	Näytä ilmoitukset ruudulla
 a door, switch or other mechanism, not loot	ovi, kytkin tai muu mekanismi, ei saalista
@@ -492,10 +468,8 @@ Clear multipliers	Tyhjennä kertoimet
 every stack at least %d, by %s	jokainen pino vähintään %d, lähde %s
 item name not loaded yet	esineen nimeä ei ole vielä ladattu
 item names unavailable	esineiden nimet eivät ole saatavilla
-Multiplier	Kerroin
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malmi, jalokivet, kivi, puutavara, nahat, yrtit, väriaineet, kauppatavarat ja muut valmistusmateriaalit.
 part of the Reed Field quest, take it by hand	osa Reed Field -tehtävää, ota se käsin
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Kuinka monta kertaa tämän luokan saalis tulee ulos keräyspisteestä tai malmisuonesta, jota tämä moddi työstää, pelin oman pudotusmäärän kautta. Maassa makaavia esineitä, ruumiita ja raatoja ei koskaan kerrota, eikä mitään, minkä keräät käsin.
 %d / %d collected (%.0f%%)	%d / %d kerätty (%.0f%%)
 %d enemies / bosses	%d vihollista / pomoa
 %d items	%d esinettä
@@ -544,7 +518,6 @@ Attack Reagent	Hyökkäysreagenssi
 Attributes	Ominaisuudet
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Keruu
-Auto-loot goal items	Kerää tavoite-esineet automaattisesti
 Auto-loot missing goal ingredients	Kerää puuttuvat tavoiteraaka-aineet automaattisesti
 Auto-Loot: OFF	Auto-Keruu: POIS
 Auto-Loot: ON	Auto-Keruu: PÄÄLLÄ
@@ -583,7 +556,6 @@ Chest already marked as opened nearby.	Lähistön arkku on jo merkitty avatuksi.
 Chest location from catalog	Arkun sijainti luettelosta
 Chests & World	Arkut & Maailma
 Choose a piece or a collection	Valitse osa tai kokoelma
-Choose how collection items are arranged.	Valitse, miten kokoelman esineet järjestetään.
 Circuit name...	Reitin nimi...
 Circuit saved!	Reitti tallennettu!
 Clam	Simpukka
@@ -601,25 +573,20 @@ Closer to you	Lähempänä sinua
 Closest first	Lähin ensin
 Collectible	Keräilyesine
 Collection	Kokoelma
-Collection & Overlay	Kokoelma & Peittokuva
-Collection layout	Kokoelman asettelu
 Collection route completed!	Kokoelmareitti suoritettu!
 Collections progress	Kokoelmien edistyminen
 Collector & Tier Rules	Keräilijän & Tason säännöt
-Collector Mode	Keräilijätila
 Collector Mode: auto-loot missing items	Keräilijätila: kerää puuttuvat esineet
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Kerää kiinnitettyjen tavoitteiden materiaalit, vaikka niiden luokka olisi pois päältä (tehtävät ja varkaus pysyvät suojattuina).
 Color palette	Väripaletti
 Compare	Vertaa
 Compare equipment	Vertaa varusteita
 Comparing (Base)	Vertaillaan (Perus)
-Complete	Valmis
 Complete Armor Sets	Täydet panssarisetit
 Completed Sets	Valmiit setit
 Context Pauses	Tilannetauot
 Copper/hour (list price)	Kuparia/tunti (listahinta)
 Copy missing list	Kopioi puuttuvien lista
-Could not place the map pin yet.	Karttamerkkiä ei voitu vielä asettaa.
 Craft	Valmista
 Craft Lucrativo	Tuottoisa valmistus
 Craftable Gear	Valmistettavat varusteet
@@ -630,7 +597,6 @@ Crafting station	Valmistuspiste
 Crafting Tree	Valmistuspuu
 Creature	Olento
 Crimson and gold	Karmiininpunainen ja kulta
-CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s siirretty kohteesta "%s", jolla ei nyt ole näppäintä.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s avaa tämän valikon, joten se ei voi tehdä myös sitä.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: liitännäisen toinen kopio on asennettu eikä sitä käynnistetty. Loki nimeää molemmat tiedostot; poista toinen.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: toinen saalismodi (%s) on asennettu. Tämän sammuttaminen ei pysäytä sitä; poista toinen.
@@ -662,7 +628,6 @@ Drop source	Saalislähde
 Dropped in world	Pudotettu maailmaan
 Drops	Saaliit
 Durability	Kestävyys
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Aika: %s  |  Kerätty: %ld (%ld/t)  |  Arvo: %lld kuparia (%lld/t)  |  Uusia: %d
 Effect	Vaikutus
 Enable or restrict categories collected automatically in the world.	Ota käyttöön tai rajoita maailmassa automaattisesti kerättäviä luokkia.
 Enhancement	Parannus
@@ -682,8 +647,6 @@ fish legendary-fish	kala legendaarinen-kala
 Flower Pot	Kukkaruukku
 flower-pot	kukkaruukku
 Follow	Seuraa
-Follow on the mini-map	Seuraa minikartalla
-Following on the mini-map	Seurataan minikartalla
 Frame pins	Kehystä merkit
 Fruit	Hedelmä
 fruit	hedelmä
@@ -757,14 +720,12 @@ Map item filters	Karttaesineiden suodattimet
 Map item radius	Karttaesineiden säde
 Map item rarity	Karttaesineiden harvinaisuus
 Map item types	Karttaesineiden tyypit
-Map pin set: %s	Karttamerkki asetettu: %s
 Map target	Karttakohde
 Marine Plants	Merikasvit
 Mark as owned	Merkitse omistetuksi
 Mark chest opened	Merkitse arkku avatuksi
 Mark Chest##rad	Merkitse arkku##rad
 Mark nearby chest opened	Merkitse lähellä oleva arkku avatuksi
-Mark on map	Merkitse kartalle
 Marked chest as opened: %s	Arkku merkitty avatuksi: %s
 markers	merkit
 Maximum map icons	Karttakuvakkeiden enimmäismäärä
@@ -814,7 +775,6 @@ No recipe	Ei reseptiä
 No Set or Tier 3+ equipment nearby.	Lähellä ei ole Setti- tai Taso 3+ -varusteita.
 No Shop coordinates indexed.	Kaupan koordinaatteja ei ole indeksoitu.
 No source listed	Lähdettä ei ilmoitettu
-No spoilers	Ei spoilereita
 No uncollected stops with coordinates found for route.	Reitille ei löytynyt keräämättömiä pysähdyksiä koordinaateilla.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Esiintymät nimetään prefabin mukaan; taulukosta puuttuvat tunnistetaan ensimmäisellä keruulla. Tyyppinumero vaihtuu istuntojen välillä, joten mitään ei muisteta lopetuksen jälkeen.
 none saved yet	ei vielä tallennettu
@@ -827,7 +787,6 @@ Nothing looted yet this session.	Tässä istunnossa ei ole vielä kerätty mitä
 Nothing profitable matches the current filters.	Mikään tuottoisa ei vastaa nykyisiä suodattimia.
 Notify when a collection category or set is completed	Ilmoita, kun kokoelmaluokka tai setti on valmis
 NPCs & Rewards	NPC:t & Palkkiot
-Obtained	Hankittu
 On-screen notices	Näyttöilmoitukset
 Only missing	Vain puuttuvat
 Only missing drops	Vain puuttuvat saaliit

@@ -25,7 +25,6 @@
 #include "core/openedchests.h"
 #include "core/radarcache.h"
 #include "core/recipes.h"
-#include "core/settracker.h"
 #include "core/paths.h"
 #include "core/rules.h"
 #include "core/settings.h"
@@ -680,7 +679,6 @@ static void ChecklistAndPins(const std::wstring& appdata)
     ro.listStyle = 1;
     ro.noSpoilers = true;
     ro.toastCorner = 2;
-    ro.alertDistance = 42.0f;
     MapPins::SetOptions(ro);
     Check(MapPins::Save(true), "MapPins::Save succeeds");
 
@@ -688,7 +686,7 @@ static void ChecklistAndPins(const std::wstring& appdata)
     Check(MapPins::Snapshot().size() == 2, "MapPins::Load restores 2 pins");
     Check(MapPins::GetOptions().followedPin == p2, "MapPins::Load restores followedPin");
     Check(MapPins::GetOptions().hudRange == 95.0f && !MapPins::GetOptions().autoPinChests, "MapPins::Load restores radar options");
-    Check(MapPins::GetOptions().listStyle == 1 && MapPins::GetOptions().noSpoilers && MapPins::GetOptions().toastCorner == 2 && MapPins::GetOptions().alertDistance == 42.0f,
+    Check(MapPins::GetOptions().listStyle == 1 && MapPins::GetOptions().noSpoilers && MapPins::GetOptions().toastCorner == 2,
           "MapPins::Load restores CrimsonQoL companion UI options");
 
     MapPins::ClearAutoPins();

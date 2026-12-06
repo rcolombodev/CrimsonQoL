@@ -213,7 +213,6 @@ namespace ml::RadarCache
             }
             const int clampedTier = std::clamp(tier, 0, 5);
             if ((opt.mapRarityMask & (1u << clampedTier)) == 0) return false;
-            if (opt.mapMinTier > 0 && tier < opt.mapMinTier) return false;
             return true;
         };
 
@@ -226,7 +225,6 @@ namespace ml::RadarCache
             sq.radius = range;
             sq.categoryMask = opt.mapItemCategoryMask;
             sq.rarityMask = opt.mapRarityMask;
-            sq.minTier = opt.mapMinTier;
             sq.hideOwned = true;
             sq.hideOpenedChests = true;
             sq.acquireOnly = true;

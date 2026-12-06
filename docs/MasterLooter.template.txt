@@ -106,7 +106,6 @@ Attributes
 Auto-GPS	
 Auto-Loot	
 Auto-loot enabled	
-Auto-loot goal items	
 Auto-loot missing goal ingredients	
 Auto-loot on / off	
 Auto-Loot: OFF	
@@ -161,7 +160,6 @@ Chest already marked as opened nearby.
 Chest location from catalog	
 Chests & World	
 Choose a piece or a collection	
-Choose how collection items are arranged.	
 Circuit name...	
 Circuit saved!	
 Clam	
@@ -189,19 +187,15 @@ Closer to you
 Closest first	
 Collectible	
 Collection	
-Collection & Overlay	
-Collection layout	
 Collection route completed!	
 Collections progress	
 Collector & Tier Rules	
-Collector Mode	
 Collector Mode: auto-loot missing items	
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	
 Color palette	
 Compare	
 Compare equipment	
 Comparing (Base)	
-Complete	
 Complete Armor Sets	
 Completed Sets	
 container (off)	
@@ -217,7 +211,6 @@ Copy to the clipboard.
 corpse	
 corpse already searched	
 corpse: loot drops separately	
-Could not place the map pin yet.	
 Craft	
 Craft Lucrativo	
 Craftable Gear	
@@ -273,7 +266,6 @@ Drop source
 Dropped in world	
 Drops	
 Durability	
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	
 Dyes	
 dyes off	
 Each item goes to the first storage in this list that takes it.	
@@ -319,8 +311,6 @@ Floor
 Flower Pot	
 flower-pot	
 Follow	
-Follow on the mini-map	
-Following on the mini-map	
 Food and drink	
 Forget	
 found	
@@ -465,14 +455,12 @@ Map item filters
 Map item radius	
 Map item rarity	
 Map item types	
-Map pin set: %s	
 Map target	
 Marine Plants	
 Mark as owned	
 Mark chest opened	
 Mark Chest##rad	
 Mark nearby chest opened	
-Mark on map	
 Marked chest as opened: %s	
 markers	
 Master Looter v%s for game build %s	
@@ -498,7 +486,6 @@ Most profitable
 Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	
 Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	
 Mounts and vehicles	
-Multiplier	
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	
 Mushroom	
@@ -543,7 +530,6 @@ No recipe
 No Set or Tier 3+ equipment nearby.	
 No Shop coordinates indexed.	
 No source listed	
-No spoilers	
 No uncollected stops with coordinates found for route.	
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	
 Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	
@@ -577,7 +563,6 @@ Objects are listed nearest first, with the rule that decided each one. Empty nod
 Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	
 Objects per burst press	
 Objects per scan	
-Obtained	
 Off	
 off	
 off, see the error below	
@@ -667,8 +652,6 @@ Progress by collection. Select a row to browse its items.
 protected item name	
 Put what Master Looter picks up into storage	
 Puts every setting and rule back to what it was at that moment.	
-Quest equipment	
-Quest items	
 quest or memory trigger	
 Quests	
 Quick Actions	
@@ -905,7 +888,6 @@ unit
 Unknown	
 Unmark owned	
 unnamed item	
-Unsellable items	
 Untrack	
 Use filter	
 Use this language	
@@ -930,7 +912,6 @@ Watch mode (menu stays up, you keep playing)
 Watch mode: the game has your controls. %s to interact, %s to close.	
 Watch mode: the game has your controls. %s to interact.	
 Weapons and armor	
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	
 What enters the working list at all. The ranges below are clamped to it.	
 What to collect	
 Where to get it	

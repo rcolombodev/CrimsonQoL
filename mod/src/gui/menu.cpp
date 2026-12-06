@@ -2010,22 +2010,6 @@ namespace ml::gui
         Help(TR("Changes the highlight colors while keeping the dark background and item tier colors."));
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        ml::ui::Widgets::SectionCardBegin("appearance_layout", TR("Collection layout"), nullptr, g_fontSub, g_scale);
-        ImGui::TextDisabled("%s", TR("Choose how collection items are arranged."));
-        const bool grid = opt.listStyle == 0;
-        if (AuditFilterChip(TR("Grid"), grid, ImGui::ColorConvertFloat4ToU32(kGold), g_scale))
-        {
-            opt.listStyle = 0;
-            changed = true;
-        }
-        ImGui::SameLine();
-        if (AuditFilterChip(TR("List"), !grid, ImGui::ColorConvertFloat4ToU32(kGold), g_scale))
-        {
-            opt.listStyle = 1;
-            changed = true;
-        }
-        ml::ui::Widgets::SectionCardEnd(g_scale);
-
         if (changed) MapPins::SetOptions(opt);
     }
 
@@ -2341,21 +2325,6 @@ namespace ml::gui
             }
             // Cross-cutting switches that live on tags rather than classes.
             ImGui::TableNextColumn();
-            bool quest = !c.skipQuestItems;
-            if (CfgToggle(TR("Quest items"), &quest,
-                          "Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands."))
-            { c.skipQuestItems = !quest; Settings::MarkDirty(); }
-            ImGui::TableNextColumn();
-            bool qgear = !c.skipQuestGear;
-            if (CfgToggle(TR("Quest equipment"), &qgear,
-                          "Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie."))
-            { c.skipQuestGear = !qgear; Settings::MarkDirty(); }
-            ImGui::TableNextColumn();
-            bool nosell = !c.skipNoSell;
-            if (CfgToggle(TR("Unsellable items"), &nosell,
-                          "Items no shop will buy, in every class but currency."))
-            { c.skipNoSell = !nosell; Settings::MarkDirty(); }
-            ImGui::TableNextColumn();
             auto mf = c.tagRule.find("memory-fragment"); auto gm = c.tagRule.find("gimmick");
             const bool mfOn = mf != c.tagRule.end() && mf->second > 0, gmOn = gm != c.tagRule.end() && gm->second > 0;
             bool prot = mfOn && gmOn;
@@ -2391,14 +2360,13 @@ namespace ml::gui
         ImGui::TextDisabled(TR("%d classes"), static_cast<int>(ItemDb::Classes().size()));
 
         const std::string f = Lower(filter);
-        if (ImGui::BeginTable("classes", 5, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 320.0f * g_scale)))
+        if (ImGui::BeginTable("classes", 4, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH, ImVec2(0, 320.0f * g_scale)))
         {
             ImGui::TableSetupScrollFreeze(0, 1);
             ImGui::TableSetupColumn(TR("Loot"), ImGuiTableColumnFlags_WidthFixed, 60 * g_scale);
             ImGui::TableSetupColumn(TR("Class"), ImGuiTableColumnFlags_WidthStretch);
             ImGui::TableSetupColumn(TR("Items"), ImGuiTableColumnFlags_WidthFixed, 70 * g_scale);
             ImGui::TableSetupColumn(TR("Floor"), ImGuiTableColumnFlags_WidthFixed, 90 * g_scale);
-            ImGui::TableSetupColumn(TR("Multiplier"), ImGuiTableColumnFlags_WidthFixed, 90 * g_scale);
             ImGui::TableHeadersRow();
             for (const auto& kv : ItemDb::Classes())
             {
@@ -2427,30 +2395,6 @@ namespace ml::gui
                 }
                 if (ImGui::BeginItemTooltip()) { ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f); ImGui::TextUnformatted(TR("Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.")); ImGui::PopTextWrapPos(); ImGui::EndTooltip(); }
                 ImGui::PopID();
-                // Issue #28. A dev item is never multiplied, so it gets no control.
-                ImGui::TableSetColumnIndex(4);
-                if (kv.first != "dev")
-                {
-                    auto mi = c.classMult.find(kv.first);
-                    int mult = mi == c.classMult.end() ? 1 : mi->second;
-                    ImGui::PushID(kv.first.c_str());
-                    ImGui::SetNextItemWidth(-FLT_MIN);
-                    if (ImGui::SliderInt("##mult", &mult, 1, 10, mult > 1 ? "x%d" : TR("off"), ImGuiSliderFlags_AlwaysClamp))
-                    {
-                        if (mult > 1) c.classMult[kv.first] = mult; else c.classMult.erase(kv.first);
-                        Settings::MarkDirty();
-                    }
-                    if (ImGui::BeginItemTooltip())
-                    {
-                        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
-                        ImGui::TextUnformatted(TR("What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand."));
-                        if (!c.classMult.empty() && !ml::loot::hooks::ClassMultipliersHooked())
-                            ImGui::TextColored(kWarn, "%s", TR("Restart the game for the multiplier you picked to take effect."));
-                        ImGui::PopTextWrapPos();
-                        ImGui::EndTooltip();
-                    }
-                    ImGui::PopID();
-                }
             }
             ImGui::EndTable();
         }
@@ -3354,16 +3298,6 @@ namespace ml::gui
         st.menuWatch = false;
     }
 
-    static const Item* FindFirstSubItem(ChecklistCat cat, int sub)
-    {
-        for (const Item& it : ItemDb::All())
-        {
-            if (Checklist::CategoryOf(it) != cat) continue;
-            if (sub < 0 || Checklist::SubCategoryOf(it) == sub) return &it;
-        }
-        return nullptr;
-    }
-
     static void DrawOrnamentDiamond(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
     {
         dl->AddQuad(ImVec2(c.x, c.y - r), ImVec2(c.x + r, c.y), ImVec2(c.x, c.y + r), ImVec2(c.x - r, c.y), col, 1.5f);
@@ -3441,22 +3375,6 @@ namespace ml::gui
             }
             if (!isFormTab || formW >= availW - 4.0f || formWrapOpen)
             {
-                if (s_ccCfgTab == 0)
-                {
-                    RadarOptions opt = MapPins::GetOptions();
-                    bool optChanged = false;
-                    ml::ui::Widgets::SectionCardBegin("cfg_overlay", TR("Collection & Overlay"), nullptr, g_fontSub, g_scale);
-                    if (ImGui::BeginTable("ov_toggles", 2, ImGuiTableFlags_SizingStretchSame))
-                    {
-                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("No spoilers"), &opt.noSpoilers);
-                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
-                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Auto-loot goal items"), &opt.autoLootGoals);
-                        ImGui::TableNextColumn(); optChanged |= CfgToggle(TR("Collector Mode"), &opt.autoLootMissing);
-                        ImGui::EndTable();
-                    }
-                    ml::ui::Widgets::SectionCardEnd(g_scale);
-                    if (optChanged) MapPins::SetOptions(opt);
-                }
                 switch (s_ccCfgTab)
                 {
                     case 0: TabGeneral(c); TabAppearance(); break;
@@ -3565,8 +3483,6 @@ namespace ml::gui
         if (strstr(raw, "ground") || strstr(raw, "drop")) return TR("Dropped in world");
         return TR(raw);
     }
-
-    static uint32_t FindItemKeyByName(const std::string& rawName) { return Recipes::FindItemKeyByName(rawName); }
 
     static std::string TranslateRecipeDisplay(std::string text) { return Recipes::TranslateDisplay(std::move(text)); }
 
@@ -4965,45 +4881,6 @@ namespace ml::gui
                         snprintf(countText, sizeof countText, "%d/%d", owned, total);
                         snprintf(uid, sizeof uid, "sub-%d", sub);
                         sideSubRow(uid, TR(Checklist::SubCategoryName(cat, sub)), countText, s_ccSub == sub, sub);
-                        if (cat == ChecklistCat::MountsPets && sub == 1 && s_ccSub == 1)
-                        {
-                            const auto& pets = Checklist::Pets();
-                            int typeCounts[5] = { static_cast<int>(pets.size()), 0, 0, 0, 0 };
-                            for (const auto& pet : pets)
-                            {
-                                if (pet.category == "dog") ++typeCounts[1];
-                                else if (pet.category == "cat") ++typeCounts[2];
-                                else if (pet.category == "bird") ++typeCounts[3];
-                                else ++typeCounts[4];
-                            }
-                            static const char* typeLabels[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
-                            for (int type = 1; type < 5; ++type)
-                            {
-                                char petCountText[24], petUid[20];
-                                snprintf(petCountText, sizeof petCountText, "%d", typeCounts[type]);
-                                snprintf(petUid, sizeof petUid, "pet-type-%d", type);
-                                const int petFilter = type;
-                                ImGui::PushID(petUid);
-                                const float rowH = 27.0f * g_scale;
-                                ImGui::Indent(12.0f * g_scale);
-                                const ImVec2 p0 = ImGui::GetCursorScreenPos();
-                                const float rowW = ImGui::GetContentRegionAvail().x;
-                                const ImVec2 p1(p0.x + rowW, p0.y + rowH);
-                                const bool clicked = ImGui::InvisibleButton("##side_pet_type", ImVec2(rowW, rowH));
-                                const bool hovered = ImGui::IsItemHovered();
-                                if (s_ccPetFilter == petFilter || hovered)
-                                    dl->AddRectFilled(p0, p1, s_ccPetFilter == petFilter ? IM_COL32(118, 16, 20, 105) : IM_COL32(230, 209, 171, 16), 4.0f * g_scale);
-                                dl->AddText(ImVec2(p0.x + 10.0f * g_scale, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f),
-                                            s_ccPetFilter == petFilter || hovered ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kTextDim),
-                                            TR(typeLabels[type]));
-                                const ImVec2 cntSz = ImGui::CalcTextSize(petCountText);
-                                dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
-                                            ImGui::ColorConvertFloat4ToU32(kMuted), petCountText);
-                                ImGui::Unindent(12.0f * g_scale);
-                                ImGui::PopID();
-                                if (clicked) s_ccPetFilter = petFilter;
-                            }
-                        }
                     }
                     ImGui::Unindent(31.0f * g_scale);
                 }
@@ -8253,20 +8130,16 @@ namespace ml::gui
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x, lc1.y + 6.0f * g_scale));
                     }
 
-                    // Compact Pin + Mini-map toggle row
+                    // Compact Pin toggle row
                     {
                         char pinLbl[72];
                         if (pinCountForKey > 0) snprintf(pinLbl, sizeof pinLbl, TR("Pin on the game's map (%d)"), pinCountForKey);
                         else                    snprintf(pinLbl, sizeof pinLbl, "%s", TR("Pin on the game's map"));
-                        const char* folLbl = isTrk ? TR("Following on the mini-map") : TR("Follow on the mini-map");
                         if (g_fontSmall) ImGui::PushFont(g_fontSmall);
                         const float pillH = 26.0f * g_scale;
                         const float icoGap = 14.0f * g_scale;
                         const ImVec2 tsPin = ImGui::CalcTextSize(pinLbl);
-                        const ImVec2 tsFol = ImGui::CalcTextSize(folLbl);
                         const float pwPin = std::min(cardW, tsPin.x + icoGap + 20.0f * g_scale);
-                        const float pwFol = std::min(cardW, tsFol.x + icoGap + 20.0f * g_scale);
-                        const float pillGap = 6.0f * g_scale;
                         {
                             const ImVec2 bp0 = ImGui::GetCursorScreenPos();
                             const ImVec2 bp1(bp0.x + pwPin, bp0.y + pillH);
@@ -8282,28 +8155,6 @@ namespace ml::gui
                             DrawMiniPin(dl, ImVec2(bp0.x + 14.0f * g_scale, bp0.y + pillH * 0.5f), 5.6f * g_scale, IM_COL32(238, 232, 220, 240));
                             dl->AddText(ImVec2(bp0.x + 10.0f * g_scale + icoGap, bp0.y + (pillH - tsPin.y) * 0.5f),
                                         ImGui::ColorConvertFloat4ToU32(kText), pinLbl);
-                            ImGui::PopID();
-                        }
-
-                        if (pwPin + pillGap + pwFol <= cardW) ImGui::SameLine(0.0f, pillGap);
-                        {
-                            const ImVec2 bp0 = ImGui::GetCursorScreenPos();
-                            const ImVec2 bp1(bp0.x + pwFol, bp0.y + pillH);
-                            ImGui::PushID(static_cast<int>(entityKey) + 52000);
-                            if (ImGui::InvisibleButton("##follow_mini", ImVec2(pwFol, pillH)))
-                                toggleNavigation();
-                            const bool hov = ImGui::IsItemHovered();
-                            const ImU32 fBg = isTrk
-                                ? (hov ? IM_COL32(42, 92, 58, 246) : IM_COL32(34, 76, 48, 244))
-                                : (hov ? IM_COL32(43, 47, 50, 248) : cardRecessedBg);
-                            dl->AddRectFilled(bp0, bp1, fBg, 5.0f * g_scale);
-                            dl->AddRect(bp0, bp1,
-                                        isTrk ? IM_COL32(74, 198, 125, 210) : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : cardHairline),
-                                        5.0f * g_scale, 0, 1.0f);
-                            DrawMiniTarget(dl, ImVec2(bp0.x + 14.0f * g_scale, bp0.y + pillH * 0.5f), 5.6f * g_scale,
-                                           isTrk ? IM_COL32(138, 236, 178, 255) : IM_COL32(226, 222, 214, 230));
-                            dl->AddText(ImVec2(bp0.x + 10.0f * g_scale + icoGap, bp0.y + (pillH - tsFol.y) * 0.5f),
-                                        isTrk ? IM_COL32(224, 250, 236, 255) : ImGui::ColorConvertFloat4ToU32(kTextDim), folLbl);
                             ImGui::PopID();
                         }
                         if (g_fontSmall) ImGui::PopFont();
@@ -9755,7 +9606,6 @@ namespace ml::gui
         ml::ui::Widgets::SectionCardBegin("map_cfg_opts", TR("Map & Pins Behavior"), nullptr, g_fontSub, g_scale);
         optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
         optChanged |= CfgToggle(TR("Auto-Pin Chests & Missing"), &opt.autoPinChests);
-        optChanged |= CfgToggle(TR("Auto-loot goal items"), &opt.autoLootGoals);
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
@@ -9815,7 +9665,6 @@ namespace ml::gui
                                         chipGold, g_scale, 10.0f, 4.5f))
         {
             opt.mapRarityMask = 0x3Fu;
-            opt.mapMinTier = 0;
             optChanged = true;
         }
         for (int tier = 0; tier <= 5; ++tier)
@@ -9828,7 +9677,6 @@ namespace ml::gui
             if (AuditFilterChip(TR(tierKey), active, TierColor(tier), g_scale, 10.0f, 4.5f))
             {
                 opt.mapRarityMask ^= bit;
-                opt.mapMinTier = 0;
                 optChanged = true;
             }
         }
@@ -12664,7 +12512,6 @@ namespace ml::gui
         static float s_lastPlayerX = FLT_MAX, s_lastPlayerZ = FLT_MAX, s_lastRadius = -1.0f;
         static uint32_t s_lastCategoryMask = 0;
         static uint32_t s_lastRarityMask = UINT32_MAX;
-        static int s_lastMinTier = -1;
         static uint64_t s_lastCheckVer = UINT64_MAX;
         static uint64_t s_lastChestVer = UINT64_MAX;
         static std::vector<GameMapItemMarker> s_missing;
@@ -12674,7 +12521,6 @@ namespace ml::gui
         const DWORD now = GetTickCount();
         const bool filterChanged = options.mapItemCategoryMask != s_lastCategoryMask ||
                                     options.mapRarityMask != s_lastRarityMask ||
-                                    options.mapMinTier != s_lastMinTier ||
                                     options.mapItemRadius != s_lastRadius ||
                                     version != s_lastCheckVer ||
                                     chestVersion != s_lastChestVer ||
@@ -12687,7 +12533,6 @@ namespace ml::gui
             sq.radius = options.mapItemRadius;
             sq.categoryMask = options.mapItemCategoryMask;
             sq.rarityMask = options.mapRarityMask;
-            sq.minTier = options.mapMinTier;
             sq.hideOwned = true;
             sq.hideOpenedChests = true;
             sq.acquireOnly = false;
@@ -12714,7 +12559,7 @@ namespace ml::gui
             s_refreshAt = now;
             s_lastPlayerX = status.playerX; s_lastPlayerZ = status.playerZ;
             s_lastRadius = options.mapItemRadius; s_lastCategoryMask = options.mapItemCategoryMask;
-            s_lastRarityMask = options.mapRarityMask; s_lastMinTier = options.mapMinTier;
+            s_lastRarityMask = options.mapRarityMask;
             s_lastCheckVer = version; s_lastChestVer = chestVersion;
         }
 

@@ -23,13 +23,10 @@
 %d items, %d classes, %d tags	%d tárgy, %d kategória, %d címke
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d sor lett figyelmen kívül hagyva: a bennük lévő %%d vagy %%s helyőrzők nem egyeztek az angol szöveggel, használatuk hibás értékeket írna ki.
 %d matches%s	%d találat%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	%d pont típusát ismertük fel ebben a munkamenetben. A pontok nevét az a prefab adja, amelyből létrehozták őket; amit ez a tábla nem ismer, azt az első alkalommal azonosítjuk, amikor ad valamit. Egy pont típusszáma munkamenetenként változik, így kilépés után semmi nem marad megjegyezve.
 %d objects within scan range, %d lootable now.	%d tárgy van a pásztázási hatótávon belül, ebből %d lootolható most.
 %d overrides	%d felülbírálás
 %s (key %u, row %d, tier %d)	%s (kulcs: %u, sor: %d, szint: %d)
 %s (never looted)	%s (soha nem lootolt)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	A(z) %s egy gépi fordítás, amelyet még senki nem ellenőrzött. A javításokat szívesen fogadjuk a GitHubon vagy a Nexus oldalon.
-%s translated by %s.	%s, fordította: %s.
 %s, let go to keep it	%s, engedd el a megtartáshoz
 1 match%s	1 találat%s
 3 of 3	3/3
@@ -42,7 +39,6 @@ allowed	engedélyezett
 always	mindig
 always beats the class rule; never beats always	a „mindig” felülírja a kategória szabályát; a „soha” felülírja a „mindig”-et
 Ammunition	Lőszer
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Minden, ami küldetés címkét visel, bármely kategóriában. Kikapcsolva a történethez tartozó tárgyakat és rejtvénydarabokat neked hagyja, hogy magad vedd fel.
 Arm mechanism containers too	Mechanizmus-tárolók aktiválása is
 Arm nodes ourselves	Pontok automatikus aktiválása
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Az aktiválás nem törődik a falakkal. Tartsd alacsonyan, különben a szomszéd szoba falán át is gyűjteni fogsz. Az érc kivétel, és mindig eléri akár 25 méterről is, mert egy ércér másodpercekig tart, amíg válaszol, és ha csak akkor kérdezed meg, amikor már ott állsz, túl későn nyílik ki ahhoz, hogy hasznodra legyen.
@@ -95,7 +91,6 @@ does not respond	nem válaszol
 Draw water from wells	Víz húzása kutakból
 Engine	Motor
 English	Angol
-English. %d line(s) seen this session.	Angol. %d sort látott ez a munkamenet.
 entity	entity
 entity %08X	entity %08X
 entity %08X, %d items across every store	entity %08X, %d tárgy az összes tárolóban
@@ -140,15 +135,12 @@ Item database	Tárgyadatbázis
 Item table	Tárgytábla
 Items	Tárgyak
 Items lying in the world, including drops from enemies.	A világban heverő tárgyak, beleértve az ellenségek által ejtett tárgyakat is.
-Items no shop will buy, in every class but currency.	Tárgyak, amelyeket egyetlen bolt sem vesz meg, minden kategóriában a pénz kivételével.
 Items on the ground	Földön heverő tárgyak
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	A küldetés címkével ellátott tárgyakat békén hagyja, hogy a fejtörők és a történet tárgyait ne vegye fel magától. A tárgy saját címkéit olvassa, így mindenre kiterjed, amit felveszel, és minden pontra, amelynek tartalmát a mod meg tudja nevezni. Két dolog kívül esik ezen. Azt a pontot, amelyet nem tud megnevezni, a fajtájához tartozó kapcsoló dönti el, mert ott nincs tárgy, amelyről címkét lehetne leolvasni. A tetem megnyúzása pedig úgy fizet, hogy a mod soha nem látja, mi érkezett.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	A tárgy listaárát nézi a játék adataiban, és eladáskor egy bolt ennél kevesebbet fizet. A listaár nélküli tárgyakat ez sosem szűri ki.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Tartsd a menüt a képernyőn, miközben játszol. A(z) %s visszahozza, a(z) %s bezárja.
 Keys	Kulcsok
 Keys and tools	Kulcsok és szerszámok
 Language	Nyelv
-Language \"%s\": %d line(s) translated, %d seen this session.	\"%s\" nyelv: %d sor lefordítva, %d látva ebben a munkamenetben.
 learned from the game	a játékból megtanulva
 Load	Betöltés
 loaded	betöltve
@@ -163,7 +155,6 @@ Loot everything in range now	Minden lootolása hatótávon belül most
 Loot everything in range once	Minden lootolása hatótávon belül egyszer
 loot: %s	zsákmány: %s
 Looting	Lootolás
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s a(z) %s játékverzióhoz
 Materials	Alapanyagok
 mechanism part	mechanizmus alkatrésze
@@ -187,7 +178,6 @@ not ready (node empty)	nem kész (a pont üres)
 not resolved yet	még nincs feloldva
 not started	nem indult el
 not yet	még nem
-Nothing else is drawn while the menu is closed.	Amíg a menü zárva van, semmi más nem jelenik meg.
 nothing taken yet this session	ebben a munkamenetben még semmit sem vettünk fel
 Object	Objektum
 object	objektum
@@ -197,14 +187,12 @@ Objects per burst press	Objektumok gombnyomásonként
 Objects per scan	Objektumok pásztázásonként
 on the player	a játékoson
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Bekapcsolva egy ércér ott lesz learatva, ahol áll, és sosem lendíted meg a csákányt. Kikapcsolva az ércereket békén hagyjuk, és csak a kilazított darabokat vesszük fel. Aktiválást igényel, mert a lényeg éppen az, hogy megkérjük az ércért, hogy nyíljon ki.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Bekapcsolva az overlay a DLSS képkocka-generálás alatt rajzol, ehhez a modnak be kell csomagolt swapchaint adnia a játéknak.\n\nKikapcsolva az overlay helyette a Present hookon keresztül rajzol. Minden ugyanúgy néz ki, hacsak a képkocka-generálás nincs bekapcsolva, és a mod távol marad egy olyan úttól, amit más overlay modok is patch-elnek. Próbáld ki ezt, ha a játék nem indul el egy másik overlay mod mellett; ez WrapSwapChain néven állítható be a MasterLooter.ini fájlban a játék elindítása nélkül.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Egy kattintás egy családonként. Az alábbi táblázat továbbra is egyedi kategóriákat állít be; egy csoport vonást mutat, ha csak egy része van bekapcsolva.
 Open and close this menu	Menü megnyitása és bezárása
 Open folder	Mappa megnyitása
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Megnyitja a mappát az Intézőben. A napló minden indításkor újraíródik, ezt kell csatolni egy hibajelentéshez.
 Ore and stone	Érc és kő
 ore off	érc kikapcsolva
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Érc, drágakövek, kő, fa, bőrök, füvek, kereskedelmi áruk és más kézműves alapanyagok.
 out of range	hatótávon kívül
 Overlay	Overlay
 Override	Felülbírálás
@@ -226,12 +214,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	védett tárgy neve
 Puts every setting and rule back to what it was at that moment.	Minden beállítást és szabályt visszaállít arra, ami abban a pillanatban volt.
 puzzle or protected mechanism	rejtvény vagy védett mechanizmus
-Quest items	Küldetéstárgyak
 quest or memory trigger	küldetés- vagy emlékkiváltó
 Ranges (metres)	Hatótávok (méter)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Patkányok, mókusok, madarak, gyíkok, békák és szalamandrák: bármi más, amit a játék egészben tesz a táskába.
 Reaching nodes	Pontok elérése
-Read from the file beside the plugin, not the copy inside it.	A plugin mellett lévő fájlból olvasunk, nem a benne lévő másolatból.
 Rebind	Újrakötés
 Recent loot	Legutóbbi zsákmány
 Refresh	Frissítés
@@ -257,8 +243,6 @@ Showing current overrides. Type to search all %d items.	A jelenlegi felülbírá
 Showing the nearest %d of %d. The rest are further away.	A legközelebbi %d/%d jelenik meg. A többi messzebb van.
 Skip all	Összes kihagyása
 Skip quest equipment	Küldetésfelszerelés kihagyása
-Quest equipment	Küldetésfelszerelés
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	A játék által fontosnak jelölt felszerelés, amelyet egyetlen bolt sem vesz meg, minden osztályban. Kikapcsolva: a küldetéseszközök a helyükön maradnak.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Eszközök és felszerelés, amelyeket a játék fontosnak jelöl és egyetlen bolt sem vásárol meg: a műtrágya- és kenőanyag-permetezők, a Kuku lándzsák, a felderítőgyűrűk és -nyakláncok. 251 tárgy, szinte mind egyetlen rézérme listaárú, és egy ilyet korán felvenni a földről felboríthat egy küldetéslépést.\n\nA két jelölést együtt olvassa, így egy csak az egyiket viselő tárgyra nem vonatkozik. A tábori permetező eladhatatlan, de nincs fontosnak jelölve, és továbbra is bekerül.
 Skip items shops refuse to buy	Azon tárgyak kihagyása, amelyeket a boltok nem vesznek meg
 Skip quest items	Küldetéstárgyak kihagyása
@@ -280,7 +264,6 @@ Take items the database cannot name	Olyan tárgyak felvétele, amiket az adatbá
 Pets and companions follow the filters	A háziállatok és a társak követik a szűrőket
 Take owned goods on / off	Birtokolt áruk elvétele be / ki
 take this one by hand, looting it can lock the quest	ezt vedd fel kézzel, a felszedése megakaszthatja a küldetést
-takes effect next launch	a következő indításkor lép életbe
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	A motor körülötted pásztáz, és felveszi, amit a szabályok engednek. Kikapcsolva semmi sem lesz automatikusan felvéve; a gyorsfelvétel gomb továbbra is működik.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	A játék csak akkor tölti fel egy pont adatait, ha úgy gondolja, hogy elérheted. Az aktiválás arra kéri, hogy ezt távolról tegye meg, ami azt is lehetővé teszi, hogy egy ércér ott legyen learatva, ahol áll. Az ércereknek több másodpercig tart a válasz, míg egy bokornak ennek csak töredékéig.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	A játék késleltetve távolítja el a felvett objektumokat. Ez megakadályozza, hogy ugyanaz az objektum kétszer legyen elküldve, amíg eltűnik.
@@ -298,7 +281,6 @@ unidentified nodes off	azonosítatlan pontok kikapcsolva
 unidentified: could be a fish, a flying insect or a bird	azonosítatlan: lehet hal, repülő rovar vagy madár
 unidentified: could be an insect or a small animal	azonosítatlan: lehet rovar vagy kisállat
 unnamed item	névtelen tárgy
-Unsellable items	El nem adható tárgyak
 Use this language	Ezt a nyelvet használd
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	A játék saját Elvétel vagy Lopás ellenőrzését használja; a birtokolt árukat kihagyjuk, amíg egyszer meg nem figyeltük.
 using the player's own field	a játékos saját mezőjét használva
@@ -336,7 +318,6 @@ your rules refuse everything this node holds	a szabályaid mindent elutasítanak
 part of a mechanism, not loose loot	egy szerkezet része, nem szabadon heverő zsákmány
 yours, just out of your hand	a tiéd, csak épp kicsúszott a kezedből
 %d last time	%d legutóbb
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Biztonsági mentés készül, amikor a játék úgy indul, hogy a beállítások megváltoztak a legutóbbi óta, és az utolsó tizenkettő megmarad a MasterLooter.backups mappában a plugin mellett. A profilok a MasterLooter.presets mappában vannak. Másold ki bármelyik mappát, ha újratelepítés után is meg akarod tartani.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Egy billentyű vagy kontrollerkombináció bárhonnan megnyitja azt a tárhelyet, és újra megnyomva bezárja. Egy másik tárhely billentyűje egyenesen arra vált.
 a Master Looter key	egy Master Looter billentyű
 a Master Looter shortcut	egy Master Looter gyorsbillentyű
@@ -465,7 +446,6 @@ you dropped this	te dobtad el
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Az a lény, amelynek a játék nem ad saját tárgyat, például egy szentjánosbogár-kolónia, ettől a kapcsolótól és a Kategóriák laptól függ, ahol a szentjánosbogár-kolónia insect kategóriának számít. Semmilyen címke- vagy tárgyszabály nem éri el, mert nincs tárgy, amihez mérni lehetne.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	A Private Storage Master 1.1.4 óta alapból az Arrow is rajta van, így a visszaszedett nyilak a tegezben maradnak.
 a placed Field Pot or Bonfire	lerakott tábori üst vagy tábortűz
-Keep the menu on screen while you play. %s brings it back.	Tartsd a menüt a képernyőn, miközben játszol. A(z) %s visszahozza.
 Watch mode: the game has your controls. %s to interact.	Figyelő mód: a játék irányítja a vezérlést. %s az interakcióhoz.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Egyetlen billentyű önmagában. A Ctrl és Alt kombinációkat soha nem olvassa be, mert ezek a billentyűk hallgatnak, amíg a Ctrl vagy az Alt le van nyomva.
 a crafting station	egy készítőállomás
@@ -473,14 +453,10 @@ Dyes	Festékek
 dyes off	festékek kikapcsolva
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Mind a 60 festék, azok is, amelyeket már ismersz, és azok is, amelyeket nem. A játék minden festéket bútorként is megjelöl, de róluk ez a kapcsoló dönt. A bolt polcán lévő festékek a boltosé, és ott maradnak, hacsak nincs bekapcsolva a Valakihez tartozó áruk elvétele. Alapból kikapcsolva.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	A madarak csak akkor szállnak le, ha az etető legalább egy százalékig tele van, ezért megtartja a játék szerinti méretét.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	A Kategóriák fülön egy kategóriához beállított küszöb ezt helyettesíti annál a kategóriánál. Ctrl+kattintás a csúszkán számot írhatsz be.
 Clear floors	Küszöbök törlése
 Floor	Küszöb
 general	általános
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Az ebbe a kategóriába tartozó, ennyi réznél alacsonyabb listaárú tárgyak kimaradnak, az Általános fül Minimum listaára helyett. Húzd, vagy Ctrl+kattintással írj be számot. 0-nál a kategória az Általános fület követi.
-%s, %d rules	%s, %d szabály
-%s, no rules	%s, nincs szabály
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Biztonsági mentés készül, ha a játék a legutóbbi óta megváltozott beállításokkal indul, és az utolsó tizenkettő megmarad. A mentések, a profilok és a MasterLooter.ini egy másolata itt van: %s, ahová a bővítményt újratelepítő modkezelő nem ér el, és a hiányzó MasterLooter.ini a következő indításkor ebből a másolatból áll vissza.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Kikapcsolva elrejti a mod képernyőn megjelenő értesítéseit. Négy így is megjelenik, mert figyelmet kér: tele táska, aminek lent saját kapcsolója van; másik lootoló mod telepítve; a menü Figyelés módban; és a MasterLooter.ini eltűnése után visszaállított beállítások.
 Show on-screen notices	Értesítések megjelenítése a képernyőn
 a door, switch or other mechanism, not loot	ajtó, kapcsoló vagy más szerkezet, nem zsákmány
@@ -493,10 +469,8 @@ Clear multipliers	Szorzók törlése
 every stack at least %d, by %s	minden kupac legalább %d, forrás: %s
 item name not loaded yet	a tárgy neve még nincs betöltve
 item names unavailable	a tárgynevek nem érhetők el
-Multiplier	Szorzó
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Érc, drágakövek, kő, fa, bőrök, gyógynövények, festékek, kereskedelmi áruk és egyéb barkácsanyagok.
 part of the Reed Field quest, take it by hand	a Reed Field küldetés része, vedd fel kézzel
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hányszor annyi esik ebből az osztályból egy gyűjtőpontból vagy érctelérből, amelyet ez a mod megmunkál, a játék saját ejtési számlálóján keresztül. A földön heverő tárgyakat, a holttesteket és a tetemeket sosem szorozza meg, és azt sem, amit kézzel gyűjtesz.
 %d / %d collected (%.0f%%)	%d / %d összegyűjtve (%.0f%%)
 %d enemies / bosses	%d ellenség / főellenség
 %d items	%d tárgy
@@ -545,7 +519,6 @@ Attack Reagent	Támadó reagens
 Attributes	Tulajdonságok
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Zsákmány
-Auto-loot goal items	Céltárgyak automatikus gyűjtése
 Auto-loot missing goal ingredients	Hiányzó célalapanyagok automatikus gyűjtése
 Auto-Loot: OFF	Auto-Zsákmány: KI
 Auto-Loot: ON	Auto-Zsákmány: BE
@@ -584,7 +557,6 @@ Chest already marked as opened nearby.	A közeli láda már nyitottként van meg
 Chest location from catalog	Láda helye a katalógusból
 Chests & World	Ládák és Világ
 Choose a piece or a collection	Válassz egy darabot vagy gyűjteményt
-Choose how collection items are arranged.	Válaszd ki a gyűjtemény tárgyainak elrendezését.
 Circuit name...	Kör neve...
 Circuit saved!	Kör elmentve!
 Clam	Kagyló
@@ -602,25 +574,20 @@ Closer to you	Közelebb hozzád
 Closest first	Legközelebbi elöl
 Collectible	Gyűjthető
 Collection	Gyűjtemény
-Collection & Overlay	Gyűjtemény és Átfedés
-Collection layout	Gyűjtemény elrendezése
 Collection route completed!	Gyűjtési útvonal teljesítve!
 Collections progress	Gyűjtemények állapota
 Collector & Tier Rules	Gyűjtő és Szintszabályok
-Collector Mode	Gyűjtő mód
 Collector Mode: auto-loot missing items	Gyűjtő mód: hiányzók auto-gyűjtése
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Összegyűjti a kitűzött célokhoz szükséges anyagokat akkor is, ha a kategóriájuk ki van kapcsolva (a küldetések és lopás védve maradnak).
 Color palette	Színpaletta
 Compare	Összehasonlítás
 Compare equipment	Felszerelés összehasonlítása
 Comparing (Base)	Összehasonlítás (Alap)
-Complete	Kész
 Complete Armor Sets	Teljes páncélszettek
 Completed Sets	Teljesített szettek
 Context Pauses	Kontextuális szünetek
 Copper/hour (list price)	Réz/óra (listaár)
 Copy missing list	Hiányzó lista másolása
-Could not place the map pin yet.	Még nem sikerült elhelyezni a térképtűt.
 Craft	Készítés
 Craft Lucrativo	Nyereséges készítés
 Craftable Gear	Készíthető felszerelés
@@ -631,7 +598,6 @@ Crafting station	Készítő állomás
 Crafting Tree	Készítési fa
 Creature	Lény
 Crimson and gold	Bíbor és arany
-CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s áthelyezve ide innen: "%s", amelynek most nincs billentyűje.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s nyitja ezt a menüt, így azt nem teheti meg.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: a bővítmény második példánya telepítve van és nem indult el. A napló mindkét fájlt megnevezi; töröld az egyiket.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: egy másik zsákmány mod (%s) telepítve van. Ennek kikapcsolása nem állítja le; távolítsd el az egyiket.
@@ -663,7 +629,6 @@ Drop source	Zsákmány forrása
 Dropped in world	Világban eldobva
 Drops	Zsákmány
 Durability	Tartósság
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Idő: %s  |  Gyűjtve: %ld (%ld/ó)  |  Érték: %lld réz (%lld/ó)  |  Új: %d
 Effect	Hatás
 Enable or restrict categories collected automatically in the world.	Engedélyezd vagy korlátozd a világban automatikusan gyűjtött kategóriákat.
 Enhancement	Fejlesztés
@@ -683,8 +648,6 @@ fish legendary-fish	hal legendas-hal
 Flower Pot	Virágcserép
 flower-pot	viragcserep
 Follow	Követés
-Follow on the mini-map	Követés a minitérképen
-Following on the mini-map	Követve a minitérképen
 Frame pins	Tűk keretezése
 Fruit	Gyümölcs
 fruit	gyümölcs
@@ -758,14 +721,12 @@ Map item filters	Térképtárgy-szűrők
 Map item radius	Térképtárgy-hatótáv
 Map item rarity	Térképtárgy-ritkaság
 Map item types	Térképtárgy-típusok
-Map pin set: %s	Térképtű beállítva: %s
 Map target	Térképcél
 Marine Plants	Tengeri növények
 Mark as owned	Megjelölés birtokoltként
 Mark chest opened	Láda nyitottnak jelölése
 Mark Chest##rad	Láda jelölése##rad
 Mark nearby chest opened	Közeli láda nyitottnak jelölése
-Mark on map	Megjelölés térképen
 Marked chest as opened: %s	Láda nyitottnak jelölve: %s
 markers	jelölők
 Maximum map icons	Max. térképikon
@@ -815,7 +776,6 @@ No recipe	Nincs recept
 No Set or Tier 3+ equipment nearby.	Nincs Szett vagy Szint 3+ felszerelés a közelben.
 No Shop coordinates indexed.	Nincs indexelt Bolt koordináta.
 No source listed	Nincs megadott forrás
-No spoilers	Nincs spoiler
 No uncollected stops with coordinates found for route.	Nem található koordinátás, még össze nem gyűjtött megálló az útvonalhoz.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	A csomópontok a prefabjukról kapják a nevüket; ami hiányzik a táblából, az az első hozamkor azonosítódik. A típusszám munkamenetenként változik, így kilépés után nem marad meg.
 none saved yet	még nincs mentve
@@ -828,7 +788,6 @@ Nothing looted yet this session.	Még semmi nem lett összegyűjtve ebben a munk
 Nothing profitable matches the current filters.	Semmi nyereséges nem felel meg a szűrőknek.
 Notify when a collection category or set is completed	Értesítés gyűjteménykategória vagy szett teljesítésekor
 NPCs & Rewards	NPC-k és Jutalmak
-Obtained	Megszerezve
 On-screen notices	Képernyő-értesítések
 Only missing	Csak hiányzó
 Only missing drops	Csak hiányzó zsákmány

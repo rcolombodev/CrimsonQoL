@@ -67,10 +67,6 @@ namespace ml::ui
 
         // Vector ImDrawList icons (scalable to 4K with zero external font dependency).
         void DrawVectorMagnifier(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
-        void DrawVectorShield(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
         void DrawVectorBolt(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
-        void DrawVectorPin(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
-        void DrawVectorDatabase(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
-        void DrawVectorAnvil(ImDrawList* dl, ImVec2 center, float r, ImU32 col);
     }
 }

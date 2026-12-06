@@ -19,13 +19,10 @@
 %d items, %d classes, %d tags	%d items, %d klassen, %d labels
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d regel(s) genegeerd: hun %%d- of %%s-plaatshouders kwamen niet overeen met het Engels, en gebruik ervan zou de verkeerde waarden weergeven.
 %d matches%s	%d resultaten%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	%d puntsoorten geleerd deze sessie. Punten worden genoemd naar het prefab waarmee ze geplaatst zijn; alles wat in die tabel ontbreekt, wordt geïdentificeerd zodra het voor het eerst iets oplevert. Het typenummer van een punt verandert tussen sessies, dus er wordt niets onthouden nadat je afsluit.
 %d objects within scan range, %d lootable now.	%d objecten binnen scanbereik, %d nu te looten.
 %d overrides	%d uitzonderingen
 %s (key %u, row %d, tier %d)	%s (sleutel %u, rij %d, niveau %d)
 %s (never looted)	%s (nooit geloot)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%s is een machinevertaling die nog door niemand is gecontroleerd. Correcties zijn welkom op GitHub of de Nexus-pagina.
-%s translated by %s.	%s vertaald door %s.
 %s, let go to keep it	%s, laat los om te bevestigen
 1 match%s	1 resultaat%s
 3 of 3	3 van 3
@@ -38,7 +35,6 @@ allowed	toegestaan
 always	altijd
 always beats the class rule; never beats always	altijd wint van de klasseregel; nooit wint van altijd
 Ammunition	Munitie
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Alles met het label missie, in elke klasse. Uit houdt verhaalvoorwerpen en puzzelstukken voor je eigen handen.
 Arm mechanism containers too	Ook mechanismecontainers activeren
 Arm nodes ourselves	Punten zelf activeren
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Activeren negeert muren. Houd het bereik kort, anders verzamel je door de muur van de volgende kamer heen. Erts is de uitzondering en wordt altijd tot 25 m geactiveerd, omdat een ader seconden nodig heeft om te reageren; pas vragen zodra je erbovenop staat, betekent dat hij te laat opengaat om nog nuttig te zijn.
@@ -91,7 +87,6 @@ does not respond	reageert niet
 Draw water from wells	Water uit putten halen
 Engine	Engine
 English	Engels
-English. %d line(s) seen this session.	Engels. %d regel(s) gezien deze sessie.
 entity	entiteit
 entity %08X	entiteit %08X
 entity %08X, %d items across every store	entiteit %08X, %d items in alle opslagplaatsen
@@ -136,15 +131,12 @@ Item database	Itemdatabase
 Item table	Itemtabel
 Items	Items
 Items lying in the world, including drops from enemies.	Voorwerpen die in de wereld liggen, inclusief drops van vijanden.
-Items no shop will buy, in every class but currency.	Items die geen enkele winkel opkoopt, in elke klasse behalve valuta.
 Items on the ground	Items op de grond
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Items met het label missie worden met rust gelaten, zodat puzzel- en verhaalvoorwerpen niet automatisch worden meegenomen. Het leest de eigen labels van het item, dus het dekt alles wat je oppakt en elk punt waarvan de mod de inhoud kan benoemen. Twee dingen vallen erbuiten. Over een punt dat hij niet kan benoemen beslist de schakelaar van zijn soort, want daar is geen item om een label van af te lezen. En het villen van een kadaver keert uit zonder dat de mod ooit ziet wat er binnenkwam.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Het gebruikt de catalogusprijs van het voorwerp uit de spelgegevens, en een winkel betaalt minder als je verkoopt. Items zonder catalogusprijs worden er nooit door gefilterd.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Houd het menu op het scherm terwijl je speelt. %s brengt het terug, %s sluit het.
 Keys	Toetsen
 Keys and tools	Sleutels en gereedschap
 Language	Taal
-Language \"%s\": %d line(s) translated, %d seen this session.	Taal \"%s\": %d regel(s) vertaald, %d gezien deze sessie.
 learned from the game	geleerd van het spel
 Load	Laden
 loaded	geladen
@@ -159,7 +151,6 @@ Loot everything in range now	Nu alles binnen bereik looten
 Loot everything in range once	Eenmalig alles binnen bereik looten
 loot: %s	loot: %s
 Looting	Loot
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s voor spelversie %s
 Materials	Materialen
 mechanism part	mechanismeonderdeel
@@ -183,7 +174,6 @@ not ready (node empty)	nog niet klaar (punt leeg)
 not resolved yet	nog niet opgelost
 not started	niet gestart
 not yet	nog niet
-Nothing else is drawn while the menu is closed.	Er wordt verder niets getekend terwijl het menu gesloten is.
 nothing taken yet this session	nog niets meegenomen deze sessie
 Object	Object
 object	object
@@ -193,14 +183,12 @@ Objects per burst press	Objecten per snelle druk
 Objects per scan	Objecten per scan
 on the player	op de speler
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Aan wordt een ader ter plekke ontgonnen en zwaai je nooit een pikhouweel. Uit worden aders met rust gelaten en worden alleen de brokken die je losslaat opgepakt. Vereist activering, want de ader vragen om open te gaan is de hele truc.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Aan tekent de overlay onder DLSS-framegeneratie, waarvoor deze mod het spel een gewrapte swapchain moet geven.\n\nUit tekent de overlay via de present-hook in plaats daarvan. Alles ziet er hetzelfde uit tenzij framegeneratie aan staat, en de mod blijft weg van een pad dat andere overlay-mods ook patchen. Probeer dit als het spel niet start naast een andere overlay-mod; het kan als WrapSwapChain in MasterLooter.ini worden ingesteld zonder het spel te starten.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Eén klik per familie. De tabel hieronder stelt nog steeds individuele klassen in; een groep toont een streepje wanneer slechts een deel ervan aan staat.
 Open and close this menu	Dit menu openen en sluiten
 Open folder	Map openen
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Opent de map in Verkenner. Het logboek wordt bij elke start opnieuw geschreven en is wat je bij een melding moet bijvoegen.
 Ore and stone	Erts en steen
 ore off	erts uit
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Erts, edelstenen, steen, hout, huiden, kruiden, handelswaar en andere grondstoffen voor crafting.
 out of range	buiten bereik
 Overlay	Overlay
 Override	Uitzondering
@@ -222,12 +210,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	naam van beschermd item
 Puts every setting and rule back to what it was at that moment.	Zet alle instellingen en regels terug naar wat ze op dat moment waren.
 puzzle or protected mechanism	puzzel of beschermd mechanisme
-Quest items	Missie-items
 quest or memory trigger	missie- of geheugentrigger
 Ranges (metres)	Bereiken (meter)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Ratten, eekhoorns, vogels, hagedissen, kikkers en salamanders: al het andere dat het spel in zijn geheel in de tas stopt.
 Reaching nodes	Punten bereiken
-Read from the file beside the plugin, not the copy inside it.	Gelezen uit het bestand naast de plugin, niet de kopie erin.
 Rebind	Opnieuw toewijzen
 Recent loot	Recente loot
 Refresh	Vernieuwen
@@ -253,8 +239,6 @@ Showing current overrides. Type to search all %d items.	Huidige uitzonderingen w
 Showing the nearest %d of %d. The rest are further away.	De dichtstbijzijnde %d van %d worden getoond. De rest is verder weg.
 Skip all	Alles overslaan
 Skip quest equipment	Questuitrusting overslaan
-Quest equipment	Questuitrusting
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Uitrusting die het spel als belangrijk markeert en die geen winkel koopt, in alle klassen. Uit: questgereedschap blijft liggen.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Gereedschap en uitrusting die het spel als belangrijk markeert en die geen winkel koopt: de mest- en smeermiddelsproeiers, de Kuku-speren, de verkennersringen en -kettingen. 251 voorwerpen, bijna allemaal met een catalogusprijs van één koper, en er een te vroeg van de grond oppakken kan een queststap uit de volgorde halen.\n\nHet leest de twee markeringen samen, dus een voorwerp met er maar één is niet gedekt. De veldsproeier is onverkoopbaar en niet als belangrijk gemarkeerd, en komt nog steeds binnen.
 Skip items shops refuse to buy	Items overslaan die winkels weigeren op te kopen
 Skip quest items	Missie-items overslaan
@@ -276,7 +260,6 @@ Take items the database cannot name	Items meenemen die de database niet kan beno
 Pets and companions follow the filters	Huisdieren en metgezellen volgen de filters
 Take owned goods on / off	Eigendom van anderen meenemen aan/uit
 take this one by hand, looting it can lock the quest	pak deze met de hand, hem plunderen kan de missie blokkeren
-takes effect next launch	wordt actief bij de volgende start
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	De engine scant je omgeving en neemt mee wat de regels toestaan. Uit betekent dat er niets automatisch wordt meegenomen; de sneltoets voor direct looten werkt nog steeds.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Het spel vult de gegevens van een punt pas wanneer het denkt dat je het kunt bereiken. Activeren vraagt het spel dit op afstand te doen, wat ook een ertsader in staat stelt om ter plekke ontgonnen te worden. Aders hebben meerdere seconden nodig om te reageren waar een struik een fractie daarvan nodig heeft.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Het spel verwijdert meegenomen objecten met vertraging. Dit voorkomt dat hetzelfde object twee keer wordt verzonden terwijl het vervaagt.
@@ -294,7 +277,6 @@ unidentified nodes off	niet-geïdentificeerde punten uit
 unidentified: could be a fish, a flying insect or a bird	niet geïdentificeerd: kan een vis, vliegend insect of vogel zijn
 unidentified: could be an insect or a small animal	niet geïdentificeerd: kan een insect of klein dier zijn
 unnamed item	naamloos item
-Unsellable items	Onverkoopbare items
 Use this language	Gebruik deze taal
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Gebruikt de eigen Nemen-of-Stelen-controle van het spel; eigendom van anderen wordt overgeslagen totdat dit één keer is waargenomen.
 using the player's own field	met behulp van het eigen veld van de speler
@@ -332,7 +314,6 @@ your rules refuse everything this node holds	je regels weigeren alles wat dit pu
 part of a mechanism, not loose loot	onderdeel van een mechanisme, geen los buit
 yours, just out of your hand	van jou, net uit je hand
 %d last time	%d vorige keer
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Er wordt een back-up geschreven wanneer het spel start met instellingen die sinds de vorige keer zijn gewijzigd, en de laatste twaalf worden bewaard, in MasterLooter.backups naast de plugin. Voorinstellingen staan in MasterLooter.presets. Kopieer een van beide mappen om ze bij een herinstallatie te behouden.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Een toets of controllercombinatie opent die opslagplaats vanaf overal, en sluit hem weer. De toets van een andere opslagplaats schakelt er direct naartoe.
 a Master Looter key	een Master Looter-toets
 a Master Looter shortcut	een Master Looter-sneltoets
@@ -461,7 +442,6 @@ you dropped this	door jou laten vallen
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Een wezen dat het spel geen eigen item geeft, zoals een vuurvliegjeskolonie, wordt beoordeeld door deze schakelaar en door het tabblad Klassen, waar een vuurvliegjeskolonie als insect telt. Geen label- of itemregel kan het bereiken, omdat er geen item is om de regel aan te toetsen.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Sinds Private Storage Master 1.1.4 staat Arrow er standaard ook op, dus pijlen die je weer opraapt blijven in de pijlkoker.
 a placed Field Pot or Bonfire	een geplaatste veldpot of een kampvuur
-Keep the menu on screen while you play. %s brings it back.	Houd het menu op het scherm terwijl je speelt. %s brengt het terug.
 Watch mode: the game has your controls. %s to interact.	Kijkmodus: het spel heeft je besturing. %s om te interageren.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Eén toets op zichzelf. Combinaties met Ctrl en Alt worden nooit gelezen, omdat deze toetsen stil blijven zolang Ctrl of Alt is ingedrukt.
 a crafting station	een werkstation
@@ -469,14 +449,10 @@ Dyes	Verfstoffen
 dyes off	verfstoffen uit
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 verfstoffen, zowel die je al kent als die je nog niet kent. Het spel markeert elke verfstof ook als meubel, maar deze schakelaar beslist erover. Verfstoffen op een winkelplank zijn van de winkelier en blijven staan, tenzij Goederen meenemen die van iemand anders zijn aan staat. Standaard uit.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Vogels landen alleen zolang de voederplaats voor minstens één procent gevuld is, dus die houdt de grootte uit het spel.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	Een drempel die op het tabblad Klassen voor een klasse is ingesteld, vervangt deze voor die klasse. Ctrl+klik op de schuifregelaar om een getal in te typen.
 Clear floors	Drempels wissen
 Floor	Drempel
 general	algemeen
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Voorwerpen van deze klasse met een catalogusprijs onder zoveel koper worden overgeslagen, in plaats van volgens Minimale catalogusprijs op het tabblad Algemeen. Sleep, of Ctrl+klik om een getal in te typen. Bij 0 volgt de klasse het tabblad Algemeen.
-%s, %d rules	%s, %d regels
-%s, no rules	%s, geen regels
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Er wordt een back-up geschreven wanneer het spel start met instellingen die sinds de vorige zijn gewijzigd, en de laatste twaalf worden bewaard. Back-ups, voorinstellingen en een kopie van MasterLooter.ini staan in %s, buiten bereik van een modmanager die de plug-in opnieuw installeert, en een ontbrekende MasterLooter.ini wordt bij de volgende start uit die kopie teruggezet.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Uit verbergt de meldingen die de mod op het scherm toont. Vier verschijnen toch omdat ze je aandacht nodig hebben: tas vol, met een eigen schakelaar hieronder; een andere loot-mod geïnstalleerd; het menu in Kijken-modus; en instellingen teruggezet nadat MasterLooter.ini verdwenen was.
 Show on-screen notices	Meldingen op het scherm tonen
 a door, switch or other mechanism, not loot	een deur, schakelaar of ander mechanisme, geen buit
@@ -489,10 +465,8 @@ Clear multipliers	Vermenigvuldigers wissen
 every stack at least %d, by %s	elke stapel minstens %d, door %s
 item name not loaded yet	itemnaam nog niet geladen
 item names unavailable	itemnamen niet beschikbaar
-Multiplier	Vermenigvuldiger
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erts, edelstenen, steen, hout, huiden, kruiden, kleurstoffen, handelswaar en ander ambachtsmateriaal.
 part of the Reed Field quest, take it by hand	onderdeel van de Reed Field-quest, pak het met de hand
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hoeveel keer zoveel van deze klasse een verzamelpunt of ertsader die deze mod bewerkt laat vallen, via de eigen dropteller van het spel. Voorwerpen op de grond, lichamen en karkassen worden nooit vermenigvuldigd, en wat je met de hand verzamelt ook niet.
 %d / %d collected (%.0f%%)	%d / %d verzameld (%.0f%%)
 %d enemies / bosses	%d vijanden / bazen
 %d items	%d voorwerpen
@@ -541,7 +515,6 @@ Attack Reagent	Aanvalsreagens
 Attributes	Eigenschappen
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Buit
-Auto-loot goal items	Doelvoorwerpen automatisch oprapen
 Auto-loot missing goal ingredients	Ontbrekende doelingrediënten automatisch oprapen
 Auto-Loot: OFF	Auto-Buit: UIT
 Auto-Loot: ON	Auto-Buit: AAN
@@ -580,7 +553,6 @@ Chest already marked as opened nearby.	Kist in de buurt is al als geopend gemark
 Chest location from catalog	Kistlocatie uit catalogus
 Chests & World	Kisten & Wereld
 Choose a piece or a collection	Kies een stuk of een collectie
-Choose how collection items are arranged.	Kies hoe collectievoorwerpen worden gerangschikt.
 Circuit name...	Circuitnaam...
 Circuit saved!	Circuit opgeslagen!
 Clam	Mossel
@@ -598,25 +570,20 @@ Closer to you	Dichter bij jou
 Closest first	Dichtstbijzijnde eerst
 Collectible	Verzamelobject
 Collection	Collectie
-Collection & Overlay	Collectie & Overlay
-Collection layout	Collectie-indeling
 Collection route completed!	Collectieroute voltooid!
 Collections progress	Collectievoortgang
 Collector & Tier Rules	Verzamelaar- & Rangregels
-Collector Mode	Verzamelaarsmodus
 Collector Mode: auto-loot missing items	Verzamelaarsmodus: ontbrekende voorwerpen oprapen
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Verzamelt materialen voor gepinde doelen, ook als hun categorie uitstaat (missies & diefstal blijven beschermd).
 Color palette	Kleurenpalet
 Compare	Vergelijken
 Compare equipment	Uitrusting vergelijken
 Comparing (Base)	Vergelijken (Basis)
-Complete	Voltooid
 Complete Armor Sets	Volledige pantsersets
 Completed Sets	Voltooide sets
 Context Pauses	Contextpauzes
 Copper/hour (list price)	Koper/uur (catalogusprijs)
 Copy missing list	Ontbrekende lijst kopiëren
-Could not place the map pin yet.	Kon de kaartpin nog niet plaatsen.
 Craft	Maak
 Craft Lucrativo	Winstgevend maken
 Craftable Gear	Maakbare uitrusting
@@ -627,7 +594,6 @@ Crafting station	Werkbank
 Crafting Tree	Maakboom
 Creature	Wezen
 Crimson and gold	Karmozijn en goud
-CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s verplaatst vanaf "%s", dat nu geen toets meer heeft.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s opent dit menu en kan dat dus niet ook doen.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: er is een tweede kopie van de plugin geïnstalleerd en niet gestart. Het logboek noemt beide bestanden; verwijder er een.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: er is een andere buitmod (%s) geïnstalleerd. Deze uitschakelen stopt die niet; verwijder er een.
@@ -659,7 +625,6 @@ Drop source	Buitbron
 Dropped in world	In de wereld gevallen
 Drops	Buit
 Durability	Duurzaamheid
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Duur: %s  |  Geraapt: %ld (%ld/u)  |  Waarde: %lld koper (%lld/u)  |  Nieuw: %d
 Effect	Effect
 Enable or restrict categories collected automatically in the world.	Schakel categorieën in of uit die automatisch in de wereld worden verzameld.
 Enhancement	Verbetering
@@ -679,8 +644,6 @@ fish legendary-fish	vis legendarische-vis
 Flower Pot	Bloempot
 flower-pot	bloempot
 Follow	Volgen
-Follow on the mini-map	Volgen op de minikaart
-Following on the mini-map	Volgend op de minikaart
 Frame pins	Pinnen omkaderen
 Fruit	Fruit
 fruit	fruit
@@ -754,14 +717,12 @@ Map item filters	Kaartvoorwerpfilters
 Map item radius	Kaartvoorwerpradius
 Map item rarity	Zeldzaamheid kaartvoorwerpen
 Map item types	Soorten kaartvoorwerpen
-Map pin set: %s	Kaartpin geplaatst: %s
 Map target	Kaartdoel
 Marine Plants	Zeeplanten
 Mark as owned	Als in bezit markeren
 Mark chest opened	Kist als geopend markeren
 Mark Chest##rad	Markeer kist##rad
 Mark nearby chest opened	Nabije kist als geopend markeren
-Mark on map	Op kaart markeren
 Marked chest as opened: %s	Kist gemarkeerd als geopend: %s
 markers	markeringen
 Maximum map icons	Maximaal aantal kaartpictogrammen
@@ -811,7 +772,6 @@ No recipe	Geen recept
 No Set or Tier 3+ equipment nearby.	Geen Set- of Rang 3+-uitrusting in de buurt.
 No Shop coordinates indexed.	Geen Winkel-coördinaten geïndexeerd.
 No source listed	Geen bron vermeld
-No spoilers	Geen spoilers
 No uncollected stops with coordinates found for route.	Geen niet-verzamelde stops met coördinaten gevonden voor de route.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Knooppunten worden vernoemd naar hun prefab; wat in de tabel ontbreekt wordt geïdentificeerd bij de eerste opbrengst. Het typenummer verandert per sessie, dus niets wordt onthouden na afsluiten.
 none saved yet	nog niets opgeslagen
@@ -824,7 +784,6 @@ Nothing looted yet this session.	Nog niets geraapt in deze sessie.
 Nothing profitable matches the current filters.	Niets winstgevends komt overeen met de huidige filters.
 Notify when a collection category or set is completed	Melden wanneer een collectiecategorie of set is voltooid
 NPCs & Rewards	NPC's & Beloningen
-Obtained	Verkregen
 On-screen notices	Meldingen op scherm
 Only missing	Alleen ontbrekend
 Only missing drops	Alleen ontbrekende buit

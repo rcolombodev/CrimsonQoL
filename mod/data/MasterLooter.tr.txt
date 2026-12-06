@@ -20,13 +20,10 @@
 %d items, %d classes, %d tags	%d eşya, %d sınıf, %d etiket
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d satır yok sayıldı: %%d veya %%s yer tutucuları İngilizce metinle eşleşmiyordu, bunların kullanılması yanlış değerler yazdırırdı.
 %d matches%s	%d eşleşme%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Bu oturumda %d nokta türü öğrenildi. Noktalar, yerleştirildikleri prefaba göre adlandırılır; bu tablonun kaçırdığı her şey ilk kez bir şey verdiğinde tanımlanır. Bir noktanın tür numarası oturumlar arasında değişir, bu yüzden çıktıktan sonra hiçbir şey hatırlanmaz.
 %d objects within scan range, %d lootable now.	%d nesne tarama menzilinde, %d tanesi şu an yağmalanabilir.
 %d overrides	%d geçersiz kılma
 %s (key %u, row %d, tier %d)	%s (anahtar %u, satır %d, seviye %d)
 %s (never looted)	%s (asla yağmalanmadı)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%s, henüz kimsenin gözden geçirmediği bir makine çevirisidir. Düzeltmeler GitHub'da veya Nexus sayfasında memnuniyetle karşılanır.
-%s translated by %s.	%s, %s tarafından çevrildi.
 %s, let go to keep it	%s, kaydetmek için bırak
 1 match%s	1 eşleşme%s
 3 of 3	3/3
@@ -39,7 +36,6 @@ allowed	izinli
 always	her zaman
 always beats the class rule; never beats always	“her zaman” sınıf kuralına üstün gelir; “asla” da “her zaman”a üstün gelir.
 Ammunition	Cephane
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Her sınıfta görev olarak etiketlenmiş her şey. Kapalıyken hikaye eşyaları ve bulmaca parçaları kendi ellerin için saklanır.
 Arm mechanism containers too	Mekanizma konteynerlerini de etkinleştir
 Arm nodes ourselves	Noktaları kendimiz etkinleştir
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Etkinleştirme duvarları görmez. Kısa tut, yoksa bir sonraki odanın duvarından toplarsın. Maden istisnadır ve her zaman 25 m'ye kadar uzaktan denenir, çünkü bir damarın yanıt vermesi saniyeler sürer ve ancak tam üzerine geldiğinde sormak, çok geç açılıp işe yaramaması anlamına gelir.
@@ -92,7 +88,6 @@ does not respond	yanıt vermiyor
 Draw water from wells	Kuyulardan su çek
 Engine	Motor
 English	İngilizce
-English. %d line(s) seen this session.	İngilizce. Bu oturumda %d satır görüldü.
 entity	varlık
 entity %08X	varlık %08X
 entity %08X, %d items across every store	varlık %08X, tüm depolarda %d eşya
@@ -137,15 +132,12 @@ Item database	Eşya veritabanı
 Item table	Eşya tablosu
 Items	Eşyalar
 Items lying in the world, including drops from enemies.	Dünyada duran eşyalar, düşmanların bıraktıkları dahil.
-Items no shop will buy, in every class but currency.	Hiçbir dükkanın satın almadığı eşyalar, para birimi dışındaki her sınıfta.
 Items on the ground	Yerde duran eşyalar
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Görev etiketli eşyalar rahat bırakılır, böylece bulmaca ve hikâye eşyaları kendiliğinden alınmaz. Eşyanın kendi etiketlerini okur, dolayısıyla aldığın her şeyi ve içeriğini modun adlandırabildiği her noktayı kapsar. İki şey bunun dışında kalır. Adlandıramadığı bir noktaya türünün anahtarı karar verir, çünkü orada etiket okunacak bir eşya yoktur. Bir leşi yüzmek ise, mod gelenin ne olduğunu hiç görmeden ödeme yapar.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Eşyanın oyun verilerindeki liste fiyatına bakar, dükkân ise satarken bundan az öder. Liste fiyatı olmayan eşyalar bu filtreyle asla elenmez.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Oynarken menüyü ekranda tut. %s onu geri getirir, %s kapatır.
 Keys	Tuşlar
 Keys and tools	Anahtarlar ve aletler
 Language	Dil
-Language \"%s\": %d line(s) translated, %d seen this session.	Dil \"%s\": %d satır çevrildi, bu oturumda %d satır görüldü.
 learned from the game	oyundan öğrenildi
 Load	Yükle
 loaded	yüklendi
@@ -160,7 +152,6 @@ Loot everything in range now	Menzildeki her şeyi şimdi yağmala
 Loot everything in range once	Menzildeki her şeyi bir kez yağmala
 loot: %s	yağma: %s
 Looting	Yağma
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s, oyun sürümü %s içindir
 Materials	Malzemeler
 mechanism part	mekanizma parçası
@@ -184,7 +175,6 @@ not ready (node empty)	hazır değil (nokta boş)
 not resolved yet	henüz çözülmedi
 not started	başlatılmadı
 not yet	henüz değil
-Nothing else is drawn while the menu is closed.	Menü kapalıyken başka hiçbir şey çizilmez.
 nothing taken yet this session	bu oturumda henüz bir şey alınmadı
 Object	Nesne
 object	nesne
@@ -194,14 +184,12 @@ Objects per burst press	Ani basış başına nesne
 Objects per scan	Tarama başına nesne
 on the player	oyuncunun üzerinde
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Açıkken, bir damar olduğu yerde işlenir ve sen asla kazma sallamazsın. Kapalıyken, damarlar dokunulmadan bırakılır ve yalnızca senin gevşettiğin parçalar alınır. Etkinleştirme gerektirir, çünkü işin sırrı damardan açılmasını istemektir.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Açıkken, overlay DLSS kare oluşturmanın altında çizilir; bu da bu modun oyuna sarmalanmış bir swapchain vermesini gerektirir.\n\nKapalıyken, overlay bunun yerine present kancası üzerinden çizilir. Kare oluşturma açık olmadıkça her şey aynı görünür, ve mod başka overlay modlarının da yamadığı bir yoldan uzak durur. Oyun başka bir overlay moduyla birlikte açılmıyorsa bunu dene; oyunu başlatmadan MasterLooter.ini içinde WrapSwapChain olarak ayarlanabilir.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Aile başına tek tıklama. Aşağıdaki tablo yine de tek tek sınıfları ayarlar; bir grubun yalnızca bir kısmı açıkken tire gösterilir.
 Open and close this menu	Bu menüyü aç ve kapat
 Open folder	Klasörü aç
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Klasörü Explorer'da açar. Günlük her başlatmada yeniden yazılır ve bir bildirime eklenmesi gereken dosyadır.
 Ore and stone	Maden ve taş
 ore off	maden kapalı
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Maden, mücevher, taş, kereste, deri, şifalı bitki, ticaret malı ve diğer üretim malzemeleri.
 out of range	menzil dışında
 Overlay	Overlay
 Override	Geçersiz kılma
@@ -223,12 +211,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	korumalı eşya adı
 Puts every setting and rule back to what it was at that moment.	Her ayarı ve kuralı o andaki haline geri döndürür.
 puzzle or protected mechanism	bulmaca veya korumalı mekanizma
-Quest items	Görev eşyaları
 quest or memory trigger	görev veya hafıza tetikleyicisi
 Ranges (metres)	Menziller (metre)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Fareler, sincaplar, kuşlar, kertenkeleler, kurbağalar ve semenderler: oyunun bütün halinde çantaya koyduğu diğer her şey.
 Reaching nodes	Noktalara ulaşma
-Read from the file beside the plugin, not the copy inside it.	Eklentinin içindeki kopyadan değil, yanındaki dosyadan okunur.
 Rebind	Yeniden ata
 Recent loot	Son yağma
 Refresh	Yenile
@@ -254,8 +240,6 @@ Showing current overrides. Type to search all %d items.	Geçerli geçersiz kılm
 Showing the nearest %d of %d. The rest are further away.	En yakın %d gösteriliyor, toplam %d içinden. Geri kalanlar daha uzakta.
 Skip all	Tümünü atla
 Skip quest equipment	Görev ekipmanını atla
-Quest equipment	Görev ekipmanı
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Oyunun önemli olarak işaretlediği ve hiçbir dükkânın satın almadığı ekipman, tüm sınıflarda. Kapalıyken görev aletleri olduğu yerde kalır.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Oyunun önemli olarak işaretlediği ve hiçbir dükkânın satın almadığı aletler ve ekipman: gübre ve yağ püskürtücüleri, Kuku mızrakları, izci yüzükleri ve kolyeleri. 251 eşya, neredeyse hepsinin liste fiyatı tek bir bakır, ve birini yerden erken almak bir görev adımını sıradan çıkarabilir.\n\nİki işareti birlikte okur, bu yüzden yalnızca birini taşıyan bir eşya kapsama girmez. Tarla Püskürtücüsü satılamaz ama önemli işareti yoktur, ve alınmaya devam eder.
 Skip items shops refuse to buy	Dükkanların satın almayı reddettiği eşyaları atla
 Skip quest items	Görev eşyalarını atla
@@ -277,7 +261,6 @@ Take items the database cannot name	Veritabanının adlandıramadığı eşyalar
 Pets and companions follow the filters	Evcil hayvanlar ve yoldaşlar filtrelere uyar
 Take owned goods on / off	Sahipli eşya alımı açık / kapalı
 take this one by hand, looting it can lock the quest	bunu elle al, toplamak görevi kilitleyebilir
-takes effect next launch	sonraki başlatmada etkili olur
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Motor etrafını tarar ve kuralların izin verdiğini alır. Kapalıyken hiçbir şey otomatik alınmaz; ani alım tuşu yine de çalışır.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Oyun, bir noktanın verisini yalnızca ona ulaşabileceğini düşündüğünde doldurur. Etkinleştirme, bunu uzaktan yapmasını ister; bu da bir maden damarının olduğu yerde işlenmesini sağlayan şeydir. Damarların yanıt vermesi birkaç saniye sürerken bir çalı bunun küçük bir kısmında yanıt verir.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Oyun alınan nesneleri bir gecikmeyle kaldırır. Bu, aynı nesnenin kaybolurken iki kez gönderilmesini önler.
@@ -295,7 +278,6 @@ unidentified nodes off	tanımlanamayan noktalar kapalı
 unidentified: could be a fish, a flying insect or a bird	tanımlanamadı: balık, uçan böcek veya kuş olabilir
 unidentified: could be an insect or a small animal	tanımlanamadı: böcek veya küçük hayvan olabilir
 unnamed item	adsız eşya
-Unsellable items	Satılamaz eşyalar
 Use this language	Bu dili kullan
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Oyunun kendi Al veya Çal kontrolünü kullanır; sahipli eşya bir kez gözlemlenene kadar atlanır.
 using the player's own field	oyuncunun kendi alanını kullanarak
@@ -333,7 +315,6 @@ your rules refuse everything this node holds	kuralların bu noktanın içerdiği
 part of a mechanism, not loose loot	bir düzeneğin parçası, yerdeki ganimet değil
 yours, just out of your hand	senin, elinden yeni çıktı
 %d last time	son seferde %d
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Ayarlar bir öncekinden değiştiyse, oyun her başladığında bir yedek yazılır ve son on iki tanesi, eklentinin yanındaki MasterLooter.backups içinde tutulur. Ön ayarlar MasterLooter.presets içindedir. Bir yeniden kurulumda korumak için iki klasörden birini kopyala.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Bir tuş veya kumanda kombinasyonu o depoyu her yerden açar, ve tekrar basıldığında kapatır. Başka bir deponun tuşu doğrudan ona geçer.
 a Master Looter key	bir Master Looter tuşu
 a Master Looter shortcut	bir Master Looter kısayolu
@@ -462,7 +443,6 @@ you dropped this	sen yere bıraktın
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Oyunun kendine ait bir eşya vermediği bir canlı, örneğin bir ateşböceği kolonisi, bu anahtar ve Sınıflar sekmesi tarafından değerlendirilir; orada ateşböceği kolonisi insect sayılır. Hiçbir etiket veya eşya kuralı ona ulaşamaz, çünkü kuralın karşılaştırılacağı bir eşya yoktur.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Private Storage Master 1.1.4'ten beri Arrow da varsayılan olarak listede, böylece geri topladığın oklar sadakta kalır.
 a placed Field Pot or Bonfire	yerleştirilmiş bir sahra kazanı ya da kamp ateşi
-Keep the menu on screen while you play. %s brings it back.	Oynarken menüyü ekranda tut. %s onu geri getirir.
 Watch mode: the game has your controls. %s to interact.	İzleme modu: kontroller oyunda. Etkileşim için %s.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Tek başına bir tuş. Ctrl ve Alt kombinasyonları asla okunmaz, çünkü Ctrl ya da Alt basılıyken bu tuşlar tepki vermez.
 a crafting station	bir üretim istasyonu
@@ -470,14 +450,10 @@ Dyes	Boyalar
 dyes off	boyalar kapalı
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	60 boyanın tamamı, zaten bildiklerin de henüz bilmediklerin de. Oyun her boyayı mobilya olarak da etiketler, ama onlara bu anahtar karar verir. Bir dükkân rafındaki boyalar dükkân sahibine aittir ve Birine ait eşyaları al açık değilse yerinde bırakılır. Varsayılan olarak kapalı.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Kuşlar yalnızca yemlik en az yüzde bir dolu olduğu sürece konar, bu yüzden oyunun boyutunda kalır.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	Sınıflar sekmesinde bir sınıf için ayarlanan eşik, o sınıf için bunun yerine geçer. Sayı yazmak için kaydırıcıya Ctrl+tıkla.
 Clear floors	Eşikleri temizle
 Floor	Eşik
 general	genel
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Bu sınıftaki, liste fiyatı bu kadar bakırın altında olan eşyalar Genel sekmesindeki Minimum liste fiyatı yerine bununla atlanır. Sürükle ya da sayı yazmak için Ctrl+tıkla. 0'da sınıf Genel sekmesini izler.
-%s, %d rules	%s, %d kural
-%s, no rules	%s, kural yok
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Oyun, sonuncusundan beri değişmiş ayarlarla başladığında bir yedek yazılır ve son on iki yedek tutulur. Yedekler, ön ayarlar ve MasterLooter.ini'nin bir kopyası %s konumunda tutulur; eklentiyi yeniden kuran bir mod yöneticisi oraya ulaşamaz ve eksik bir MasterLooter.ini bir sonraki açılışta bu kopyadan geri konur.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Kapalı, modun ekranda gösterdiği bildirimleri gizler. Dördü yine de görünür çünkü ilgini gerektirir: aşağıda kendi anahtarı olan çanta dolu bildirimi; başka bir yağma modunun kurulu olması; menünün İzle modunda olması; ve MasterLooter.ini kaybolduktan sonra geri konan ayarlar.
 Show on-screen notices	Ekranda bildirim göster
 a door, switch or other mechanism, not loot	bir kapı, anahtar veya başka bir mekanizma, ganimet değil
@@ -490,10 +466,8 @@ Clear multipliers	Katsayıları temizle
 every stack at least %d, by %s	her yığın en az %d, %s tarafından
 item name not loaded yet	eşyanın adı henüz yüklenmedi
 item names unavailable	eşya adları kullanılamıyor
-Multiplier	Katsayı
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Cevher, mücevher, taş, kereste, post, ot, boya, ticaret malı ve diğer üretim malzemeleri.
 part of the Reed Field quest, take it by hand	Reed Field görevinin parçası, elle alın
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Bu modun işlediği bir toplama noktası veya cevher damarı bu sınıftan o kadar kat fazla düşürür, oyunun kendi düşürme sayısı üzerinden. Yerdeki eşyalar, cesetler ve leşler hiçbir zaman çarpılmaz, elle topladığınız şeyler de öyle.
 %d / %d collected (%.0f%%)	%d / %d toplandı (%.0f%%)
 %d enemies / bosses	%d düşman / boss
 %d items	%d eşya
@@ -542,7 +516,6 @@ Attack Reagent	Saldırı Reaktifi
 Attributes	Özellikler
 Auto-GPS	Otomatik GPS
 Auto-Loot	Otomatik Ganimet
-Auto-loot goal items	Hedef eşyaları otomatik topla
 Auto-loot missing goal ingredients	Eksik hedef malzemelerini otomatik topla
 Auto-Loot: OFF	Otomatik Ganimet: KAPALI
 Auto-Loot: ON	Otomatik Ganimet: AÇIK
@@ -581,7 +554,6 @@ Chest already marked as opened nearby.	Yakındaki sandık zaten açılmış olar
 Chest location from catalog	Katalogdan sandık konumu
 Chests & World	Sandıklar ve Dünya
 Choose a piece or a collection	Bir parça veya koleksiyon seçin
-Choose how collection items are arranged.	Koleksiyon eşyalarının nasıl sıralanacağını seçin.
 Circuit name...	Devre adı...
 Circuit saved!	Devre kaydedildi!
 Clam	İstiridye
@@ -599,25 +571,20 @@ Closer to you	Size daha yakın
 Closest first	En yakın önce
 Collectible	Koleksiyonluk
 Collection	Koleksiyon
-Collection & Overlay	Koleksiyon ve Arayüz
-Collection layout	Koleksiyon düzeni
 Collection route completed!	Koleksiyon rotası tamamlandı!
 Collections progress	Koleksiyon ilerlemesi
 Collector & Tier Rules	Koleksiyoncu ve Kademe Kuralları
-Collector Mode	Koleksiyoncu Modu
 Collector Mode: auto-loot missing items	Koleksiyoncu Modu: eksikleri oto-topla
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Kategorisi kapalı olsa bile Sabitlenen Hedefler için gereken malzemeleri toplar (görev ve hırsızlık korunur).
 Color palette	Renk paleti
 Compare	Karşılaştır
 Compare equipment	Ekipmanı karşılaştır
 Comparing (Base)	Karşılaştırılıyor (Temel)
-Complete	Tamamlandı
 Complete Armor Sets	Tam Zırh Setleri
 Completed Sets	Tamamlanan Setler
 Context Pauses	Bağlamsal Duraklatmalar
 Copper/hour (list price)	Bakır/saat (liste fiyatı)
 Copy missing list	Eksik listesini kopyala
-Could not place the map pin yet.	Harita pini henüz yerleştirilemedi.
 Craft	Üret
 Craft Lucrativo	Karlı Üretim
 Craftable Gear	Üretilebilir Ekipman
@@ -628,7 +595,6 @@ Crafting station	Üretim tezgahı
 Crafting Tree	Üretim Ağacı
 Creature	Yaratık
 Crimson and gold	Kızıl ve altın
-CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s buraya "%s" üzerinden taşındı, artık tuşu yok.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s bu menüyü açar, bu yüzden onu da yapamaz.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: eklentinin ikinci bir kopyası yüklü ve başlatılmadı. Günlük her iki dosyayı da adlandırır; birini silin.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: başka bir ganimet modu (%s) yüklü. Bunu kapatmak onu durdurmaz; ikisinden birini kaldırın.
@@ -660,7 +626,6 @@ Drop source	Ganimet kaynağı
 Dropped in world	Dünyaya düştü
 Drops	Ganimetler
 Durability	Dayanıklılık
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Süre: %s  |  Toplanan: %ld (%ld/sa)  |  Değer: %lld bakır (%lld/sa)  |  Yeni: %d
 Effect	Etki
 Enable or restrict categories collected automatically in the world.	Dünyada otomatik toplanan kategorileri etkinleştirin veya kısıtlayın.
 Enhancement	Geliştirme
@@ -680,8 +645,6 @@ fish legendary-fish	balık efsanevi-balık
 Flower Pot	Saksı
 flower-pot	saksi
 Follow	Takip et
-Follow on the mini-map	Mini haritada takip et
-Following on the mini-map	Mini haritada takip ediliyor
 Frame pins	Pinleri çerçevele
 Fruit	Meyve
 fruit	meyve
@@ -755,14 +718,12 @@ Map item filters	Harita eşya filtreleri
 Map item radius	Harita eşya yarıçapı
 Map item rarity	Harita eşya nadirliği
 Map item types	Harita eşya türleri
-Map pin set: %s	Harita pini ayarlandı: %s
 Map target	Harita hedefi
 Marine Plants	Deniz Bitkileri
 Mark as owned	Sahip olundu olarak işaretle
 Mark chest opened	Sandığı açıldı olarak işaretle
 Mark Chest##rad	Sandığı İşaretle##rad
 Mark nearby chest opened	Yakındaki sandığı açıldı işaretle
-Mark on map	Haritada işaretle
 Marked chest as opened: %s	Sandık açıldı olarak işaretlendi: %s
 markers	işaretçi
 Maximum map icons	Maksimum harita simgesi
@@ -812,7 +773,6 @@ No recipe	Tarif yok
 No Set or Tier 3+ equipment nearby.	Yakında Set veya Kademe 3+ ekipman yok.
 No Shop coordinates indexed.	İndekslenmiş Dükkan koordinatı yok.
 No source listed	Kaynak listelenmedi
-No spoilers	Spoiler yok
 No uncollected stops with coordinates found for route.	Rota için koordinatlı toplanmamış durak bulunamadı.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Kaynaklar yerleştirildikleri prefab ile adlandırılır; tabloda olmayanlar ilk ürün verdiğinde tanımlanır. Tür numarası oturumlar arasında değişir, bu yüzden çıktıktan sonra hatırlanmaz.
 none saved yet	henüz kayıt yok
@@ -825,7 +785,6 @@ Nothing looted yet this session.	Bu oturumda henüz hiçbir şey toplanmadı.
 Nothing profitable matches the current filters.	Mevcut filtrelerle eşleşen karlı bir şey yok.
 Notify when a collection category or set is completed	Bir koleksiyon kategorisi veya set tamamlandığında bildir
 NPCs & Rewards	NPC'ler ve Ödüller
-Obtained	Elde edildi
 On-screen notices	Ekran bildirimleri
 Only missing	Sadece eksikler
 Only missing drops	Sadece eksik ganimetler

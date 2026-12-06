@@ -85,7 +85,6 @@ namespace ml::MapPins
                     g_opts.radarHud      = hud != 0;
                     g_opts.hudSize       = (size >= 120.0f && size <= 360.0f) ? size : 190.0f;
                     g_opts.hudRange      = (range >= 15.0f && range <= 200.0f) ? range : 55.0f;
-                    g_opts.alertMissing  = alert != 0;
                     g_opts.autoPinChests = autoPin != 0;
                     g_opts.followedPin   = static_cast<uint32_t>(follow);
                 }
@@ -101,11 +100,9 @@ namespace ml::MapPins
                 {
                     g_opts.listStyle      = (ls == 1) ? 1 : 0;
                     g_opts.noSpoilers     = ns != 0;
-                    g_opts.showDetails    = sd != 0;
                     g_opts.discoveryToast = dt != 0;
                     g_opts.toastCorner    = (tc >= 0 && tc <= 3) ? tc : 3;
                     g_opts.trackerHud     = th != 0;
-                    g_opts.alertDistance  = (ad >= 10.0f && ad <= 160.0f) ? ad : 40.0f;
                     if (parsed >= 8)  g_opts.autoLootGoals     = (alg != 0);
                     if (parsed >= 9)  g_opts.autoLootMissing   = (alm != 0);
                     if (parsed >= 10) g_opts.alwaysLootMinTier = (mint >= 2 && mint <= 5) ? mint : 0;
@@ -156,7 +153,6 @@ namespace ml::MapPins
                 if (sscanf(line + 6, "%lu\t%lu\t%lu\t%lu", &favorites, &p0, &p1, &p2) == 4)
                 {
                     constexpr uint32_t validMask = (1u << 10) - 1u;
-                    g_opts.favoriteCategoryMask = static_cast<uint32_t>(favorites) & validMask;
                     g_opts.mapItemPresetMasks[0] = static_cast<uint32_t>(p0) & validMask;
                     g_opts.mapItemPresetMasks[1] = static_cast<uint32_t>(p1) & validMask;
                     g_opts.mapItemPresetMasks[2] = static_cast<uint32_t>(p2) & validMask;
@@ -179,7 +175,6 @@ namespace ml::MapPins
                 int minTier = 0, alerts = 0; unsigned long rarity = 0x3F;
                 if (sscanf(line + 6, "%d\t%lu\t%d", &minTier, &rarity, &alerts) == 3)
                 {
-                    g_opts.mapMinTier = std::clamp(minTier, 0, 5);
                     g_opts.mapRarityMask = static_cast<uint32_t>(rarity) & 0x3Fu;
                     g_opts.milestoneAlerts = alerts != 0;
                 }
@@ -187,19 +182,22 @@ namespace ml::MapPins
             }
             if (strncmp(line, "#OPT10\t", 7) == 0)
             {
-                int adv = 0;
-                if (sscanf(line + 7, "%d", &adv) == 1)
-                    g_opts.advancedMode = adv != 0;
                 continue;
             }
             if (strncmp(line, "#OPT11\t", 7) == 0)
             {
-                int rot = 1, cmp = 0, st = 1;
-                if (sscanf(line + 7, "%d\t%d\t%d", &rot, &cmp, &st) >= 1)
+                int rot = 1, cmp = 0, st = 1, corner = 0;
+                float offX = 18.0f, offY = 22.0f;
+                const int parsed = sscanf(line + 7, "%d\t%d\t%d\t%d\t%f\t%f",
+                                          &rot, &cmp, &st, &corner, &offX, &offY);
+                if (parsed >= 1)
                 {
                     g_opts.radarRotateWithPlayer = rot != 0;
                     g_opts.topCompass = cmp != 0;
                     g_opts.radarShowStatic = st != 0;
+                    if (parsed >= 4) g_opts.radarCorner  = (corner >= 0 && corner <= 3) ? corner : 0;
+                    if (parsed >= 5) g_opts.radarOffsetX = (offX >= 0.0f && offX <= 1200.0f) ? offX : 18.0f;
+                    if (parsed >= 6) g_opts.radarOffsetY = (offY >= 0.0f && offY <= 1200.0f) ? offY : 22.0f;
                 }
                 continue;
             }
@@ -250,28 +248,29 @@ namespace ml::MapPins
         if (!f) return false;
 
         fputs("# MasterLooter Map Pins\n", f);
-        fprintf(f, "#OPT\t%d\t%.1f\t%.1f\t%d\t%d\t%u\n",
+        fprintf(f, "#OPT\t%d\t%.1f\t%.1f\t0\t%d\t%u\n",
                 g_opts.radarHud ? 1 : 0, g_opts.hudSize, g_opts.hudRange,
-                g_opts.alertMissing ? 1 : 0, g_opts.autoPinChests ? 1 : 0, g_opts.followedPin);
-        fprintf(f, "#OPT2\t%d\t%d\t%d\t%d\t%d\t%d\t%.1f\t%d\t%d\t%d\t%d\n",
-                g_opts.listStyle, g_opts.noSpoilers ? 1 : 0, g_opts.showDetails ? 1 : 0,
+                g_opts.autoPinChests ? 1 : 0, g_opts.followedPin);
+        fprintf(f, "#OPT2\t%d\t%d\t1\t%d\t%d\t%d\t40.0\t%d\t%d\t%d\t%d\n",
+                g_opts.listStyle, g_opts.noSpoilers ? 1 : 0,
                 g_opts.discoveryToast ? 1 : 0, g_opts.toastCorner, g_opts.trackerHud ? 1 : 0,
-                g_opts.alertDistance, g_opts.autoLootGoals ? 1 : 0,
+                g_opts.autoLootGoals ? 1 : 0,
                 g_opts.autoLootMissing ? 1 : 0, g_opts.alwaysLootMinTier,
                 g_opts.skipTier1Gear ? 1 : 0);
-        fprintf(f, "#OPT3\t%.0f\n", g_opts.mapItemRadius);
         fprintf(f, "#OPT4\t%.0f\t%u\n", g_opts.mapItemRadius, g_opts.mapItemCategoryMask);
         fprintf(f, "#OPT5\t%u\n", g_opts.discoveryCategoryMask);
         fprintf(f, "#OPT6\t%.2f\t%d\n", g_opts.menuScale, g_opts.menuPalette);
-        fprintf(f, "#OPT7\t%u\t%u\t%u\t%u\n", g_opts.favoriteCategoryMask,
+        fprintf(f, "#OPT7\t0\t%u\t%u\t%u\n",
                 g_opts.mapItemPresetMasks[0], g_opts.mapItemPresetMasks[1], g_opts.mapItemPresetMasks[2]);
         fprintf(f, "#OPT8\t%.1f\t%.2f\t%d\n", g_opts.mapIconSize, g_opts.mapIconAlpha, g_opts.mapIconLimit);
-        fprintf(f, "#OPT9\t%d\t%u\t%d\n", g_opts.mapMinTier, g_opts.mapRarityMask, g_opts.milestoneAlerts ? 1 : 0);
-        fprintf(f, "#OPT10\t%d\n", g_opts.advancedMode ? 1 : 0);
-        fprintf(f, "#OPT11\t%d\t%d\t%d\n",
+        fprintf(f, "#OPT9\t0\t%u\t%d\n", g_opts.mapRarityMask, g_opts.milestoneAlerts ? 1 : 0);
+        fprintf(f, "#OPT11\t%d\t%d\t%d\t%d\t%.1f\t%.1f\n",
                 g_opts.radarRotateWithPlayer ? 1 : 0,
                 g_opts.topCompass ? 1 : 0,
-                g_opts.radarShowStatic ? 1 : 0);
+                g_opts.radarShowStatic ? 1 : 0,
+                g_opts.radarCorner,
+                g_opts.radarOffsetX,
+                g_opts.radarOffsetY);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)
         {
@@ -419,12 +418,10 @@ namespace ml::MapPins
         g_opts.mapItemRadius = std::clamp(g_opts.mapItemRadius, 300.0f, 5000.0f);
         g_opts.mapItemCategoryMask &= (1u << 10) - 1u;
         g_opts.discoveryCategoryMask &= (1u << 10) - 1u;
-        g_opts.favoriteCategoryMask &= (1u << 10) - 1u;
         for (uint32_t& mask : g_opts.mapItemPresetMasks) mask &= (1u << 10) - 1u;
         g_opts.mapIconSize = std::clamp(g_opts.mapIconSize, 12.0f, 40.0f);
         g_opts.mapIconAlpha = std::clamp(g_opts.mapIconAlpha, 0.35f, 1.0f);
         g_opts.mapIconLimit = std::clamp(g_opts.mapIconLimit, 50, 1000);
-        g_opts.mapMinTier = std::clamp(g_opts.mapMinTier, 0, 5);
         g_opts.mapRarityMask &= 0x3Fu;
         g_dirty = true;
         g_dirtySince = GetTickCount();

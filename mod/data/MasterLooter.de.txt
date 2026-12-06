@@ -22,13 +22,10 @@
 %d items, %d classes, %d tags	%d Gegenstände, %d Klassen, %d Markierungen
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d Zeile(n) wurden ignoriert: ihre %%d- oder %%s-Platzhalter stimmten nicht mit dem Englischen überein, und ihre Verwendung hätte falsche Werte angezeigt.
 %d matches%s	%d Treffer%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	%d Punkttypen wurden in dieser Sitzung erkannt. Punkte werden nach dem Prefab benannt, aus dem sie platziert wurden; alles, was in dieser Tabelle fehlt, wird erkannt, sobald es zum ersten Mal etwas abwirft. Die Typnummer eines Punktes ändert sich zwischen den Sitzungen, daher wird nach dem Beenden nichts davon behalten.
 %d objects within scan range, %d lootable now.	%d Objekte in Scanreichweite, %d davon jetzt lootbar.
 %d overrides	%d Überschreibungen
 %s (key %u, row %d, tier %d)	%s (Taste %u, Zeile %d, Stufe %d)
 %s (never looted)	%s (nie geloottet)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%s ist eine maschinelle Übersetzung, die noch niemand überprüft hat. Korrekturen sind auf GitHub oder der Nexus-Seite willkommen.
-%s translated by %s.	%s, übersetzt von %s.
 %s, let go to keep it	%s, loslassen, um es zu behalten
 1 match%s	1 Treffer%s
 3 of 3	3 von 3
@@ -41,7 +38,6 @@ allowed	erlaubt
 always	immer
 always beats the class rule; never beats always	„immer“ schlägt die Klassenregel; „nie“ schlägt „immer“
 Ammunition	Munition
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Alles, was als Quest markiert ist, über alle Klassen hinweg. Aus lässt Story-Gegenstände und Rätselteile für deine eigenen Hände übrig.
 Arm mechanism containers too	Auch Mechanismus-Behälter aktivieren
 Arm nodes ourselves	Punkte selbst aktivieren
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivierung ignoriert Wände. Halte sie kurz, sonst sammelst du durch die Wand des nächsten Raums. Erz ist die Ausnahme und wird immer bis zu 25 m weit angefragt, denn eine Ader braucht Sekunden zum Antworten, und erst zu fragen, wenn du direkt davorstehst, macht sie so spät auf, dass es nichts mehr nützt.
@@ -94,7 +90,6 @@ does not respond	reagiert nicht
 Draw water from wells	Wasser aus Brunnen schöpfen
 Engine	Engine
 English	Englisch
-English. %d line(s) seen this session.	Englisch. %d Zeile(n) in dieser Sitzung gesehen.
 entity	Entität
 entity %08X	Entität %08X
 entity %08X, %d items across every store	Entität %08X, %d Gegenstände über alle Speicher
@@ -139,15 +134,12 @@ Item database	Gegenstandsdatenbank
 Item table	Gegenstandstabelle
 Items	Gegenstände
 Items lying in the world, including drops from enemies.	Gegenstände, die in der Welt liegen, einschließlich Beute von Gegnern.
-Items no shop will buy, in every class but currency.	Gegenstände, die kein Laden kauft, in allen Klassen außer Währung.
 Items on the ground	Gegenstände am Boden
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Als Quest markierte Gegenstände werden in Ruhe gelassen, damit Rätsel- und Story-Gegenstände nicht automatisch mitgenommen werden. Es liest die eigenen Markierungen des Gegenstands aus und erfasst damit alles, was du aufhebst, und jeden Punkt, dessen Inhalt der Mod benennen kann. Zwei Dinge fallen nicht darunter. Über einen Punkt, den er nicht benennen kann, entscheidet der Schalter für seine Art, denn dort gibt es keinen Gegenstand, an dem sich eine Markierung ablesen ließe. Und das Häuten eines Kadavers zahlt aus, ohne dass der Mod je sieht, was angekommen ist.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Es zählt der Listenpreis des Gegenstands aus den Spieldaten, und ein Händler zahlt beim Verkauf weniger. Gegenstände ohne Listenpreis werden dadurch nie gefiltert.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Behält das Menü beim Spielen auf dem Bildschirm. %s holt es zurück, %s schließt es.
 Keys	Tasten
 Keys and tools	Schlüssel und Werkzeuge
 Language	Sprache
-Language \"%s\": %d line(s) translated, %d seen this session.	Sprache \"%s\": %d Zeile(n) übersetzt, %d in dieser Sitzung gesehen.
 learned from the game	vom Spiel gelernt
 Load	Laden
 loaded	geladen
@@ -162,7 +154,6 @@ Loot everything in range now	Jetzt alles in Reichweite looten
 Loot everything in range once	Einmal alles in Reichweite looten
 loot: %s	looten: %s
 Looting	Loot
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s für Spielversion %s
 Materials	Materialien
 mechanism part	Mechanismusteil
@@ -186,7 +177,6 @@ not ready (node empty)	nicht bereit (Punkt leer)
 not resolved yet	noch nicht aufgelöst
 not started	nicht gestartet
 not yet	noch nicht
-Nothing else is drawn while the menu is closed.	Bei geschlossenem Menü wird nichts anderes gezeichnet.
 nothing taken yet this session	in dieser Sitzung noch nichts mitgenommen
 Object	Objekt
 object	Objekt
@@ -196,14 +186,12 @@ Objects per burst press	Objekte pro Sofort-Tastendruck
 Objects per scan	Objekte pro Scan
 on the player	am Spieler
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	An wird eine Ader dort abgebaut, wo sie steht, und du schwingst nie eine Spitzhacke. Aus werden Adern in Ruhe gelassen, und nur die Brocken, die du herausschlägst, werden aufgesammelt. Erfordert Aktivierung, denn die Ader zum Öffnen zu bewegen ist der ganze Trick.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	An zeichnet das Overlay unter der DLSS-Frame-Generierung, wofür dieser Mod dem Spiel eine umschlossene Swapchain übergeben muss.\n\nAus zeichnet das Overlay stattdessen über den Present-Hook. Alles sieht gleich aus, solange die Frame-Generierung nicht an ist, und der Mod bleibt von einem Pfad fern, den auch andere Overlay-Mods patchen. Probiere das, wenn das Spiel neben einem anderen Overlay-Mod nicht startet; es lässt sich als WrapSwapChain in MasterLooter.ini setzen, ohne das Spiel zu starten.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Ein Klick pro Familie. Die Tabelle unten stellt weiterhin einzelne Klassen ein; eine Gruppe zeigt einen Strich, wenn nur ein Teil davon an ist.
 Open and close this menu	Dieses Menü öffnen und schließen
 Open folder	Ordner öffnen
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Öffnet den Ordner im Explorer. Das Log wird bei jedem Start neu geschrieben und ist das, was du einem Bericht beifügen solltest.
 Ore and stone	Erz und Stein
 ore off	Erz aus
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Erz, Edelsteine, Stein, Holz, Häute, Kräuter, Handelswaren und anderes Handwerksmaterial.
 out of range	außer Reichweite
 Overlay	Overlay
 Override	Überschreibung
@@ -225,12 +213,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	geschützter Gegenstandsname
 Puts every setting and rule back to what it was at that moment.	Setzt jede Einstellung und Regel auf den Stand zu diesem Zeitpunkt zurück.
 puzzle or protected mechanism	Rätsel oder geschützter Mechanismus
-Quest items	Quest-Gegenstände
 quest or memory trigger	Quest- oder Erinnerungsauslöser
 Ranges (metres)	Reichweiten (Meter)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Ratten, Eichhörnchen, Vögel, Echsen, Frösche und Salamander: alles andere, was das Spiel unversehrt in die Tasche legt.
 Reaching nodes	Punkte anfragen
-Read from the file beside the plugin, not the copy inside it.	Wird aus der Datei neben dem Plugin gelesen, nicht aus der Kopie darin.
 Rebind	Neu zuweisen
 Recent loot	Letzter Loot
 Refresh	Aktualisieren
@@ -256,8 +242,6 @@ Showing current overrides. Type to search all %d items.	Zeigt aktuelle Überschr
 Showing the nearest %d of %d. The rest are further away.	Zeigt die nächsten %d von %d. Der Rest ist weiter entfernt.
 Skip all	Alles überspringen
 Skip quest equipment	Questausrüstung überspringen
-Quest equipment	Questausrüstung
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Ausrüstung, die das Spiel als wichtig markiert und die kein Händler kauft, über alle Klassen hinweg. Aus: Questwerkzeug bleibt liegen.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Werkzeug und Ausrüstung, die das Spiel als wichtig markiert und die kein Händler kauft: die Dünger- und Schmiermittelsprüher, die Kuku-Speere, die Späherringe und -ketten. 251 Gegenstände, fast alle mit einem Listenpreis von einem einzigen Kupfer, und einen davon zu früh vom Boden aufzuheben kann einen Questschritt aus der Reihe bringen.\n\nEs werden beide Marken zusammen gelesen, ein Gegenstand mit nur einer davon ist also nicht erfasst. Der Feldsprüher ist unverkäuflich und nicht als wichtig markiert und kommt weiterhin herein.
 Skip items shops refuse to buy	Gegenstände überspringen, die Läden nicht kaufen
 Skip quest items	Quest-Gegenstände überspringen
@@ -279,7 +263,6 @@ Take items the database cannot name	Gegenstände mitnehmen, die die Datenbank ni
 Pets and companions follow the filters	Haustiere und Begleiter halten sich an die Filter
 Take owned goods on / off	Fremdes Eigentum mitnehmen an/aus
 take this one by hand, looting it can lock the quest	dieses von Hand nehmen, automatisches Looten kann die Quest blockieren
-takes effect next launch	wirkt sich erst beim nächsten Start aus
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Die Engine scannt deine Umgebung und nimmt, was die Regeln erlauben. Aus bedeutet, dass nichts automatisch mitgenommen wird; die Sofort-Taste funktioniert weiterhin.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Das Spiel füllt die Daten eines Punktes nur, wenn es meint, dass du ihn erreichen kannst. Aktivierung fragt das aus der Ferne an, was auch das ist, was den Abbau einer Erzader dort erlaubt, wo sie steht. Adern brauchen mehrere Sekunden zum Antworten, wo ein Busch nur einen Bruchteil davon braucht.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Das Spiel entfernt mitgenommene Objekte mit Verzögerung. Das verhindert, dass dasselbe Objekt zweimal gesendet wird, während es ausblendet.
@@ -297,7 +280,6 @@ unidentified nodes off	unidentifizierte Punkte aus
 unidentified: could be a fish, a flying insect or a bird	unidentifiziert: könnte ein Fisch, ein fliegendes Insekt oder ein Vogel sein
 unidentified: could be an insect or a small animal	unidentifiziert: könnte ein Insekt oder ein Kleintier sein
 unnamed item	unbenannter Gegenstand
-Unsellable items	Unverkäufliche Gegenstände
 Use this language	Diese Sprache verwenden
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Nutzt die eigene Mitnehmen-oder-Stehlen-Prüfung des Spiels; fremdes Eigentum wird übersprungen, bis sie einmal beobachtet wurde.
 using the player's own field	über das eigene Feld des Spielers
@@ -335,7 +317,6 @@ your rules refuse everything this node holds	deine Regeln lehnen alles ab, was d
 part of a mechanism, not loose loot	Teil eines Mechanismus, keine lose Beute
 yours, just out of your hand	deins, gerade aus deiner Hand
 %d last time	%d letztes Mal
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Ein Backup wird geschrieben, wenn das Spiel mit seit dem letzten Mal geänderten Einstellungen startet, und die letzten zwölf bleiben erhalten, in MasterLooter.backups neben dem Plugin. Presets liegen in MasterLooter.presets. Kopiere einen der beiden Ordner, um ihn über eine Neuinstallation hinweg zu behalten.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Eine Tasten- oder Controller-Kombination öffnet dieses Lager von überall, und noch einmal schließt es wieder. Die Taste eines anderen Lagers wechselt direkt zu diesem.
 a Master Looter key	eine Taste von Master Looter
 a Master Looter shortcut	eine Tastenkombination von Master Looter
@@ -464,7 +445,6 @@ you dropped this	von dir fallen gelassen
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Ein Wesen, dem das Spiel keinen eigenen Gegenstand gibt, etwa eine Glühwürmchenkolonie, wird von diesem Schalter und vom Reiter Klassen beurteilt, wo eine Glühwürmchenkolonie als insect zählt. Keine Markierungs- oder Gegenstandsregel erreicht es, weil es keinen Gegenstand gibt, an dem sie geprüft werden könnte.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Seit Private Storage Master 1.1.4 steht standardmäßig auch Arrow darauf, sodass Pfeile, die du wieder aufhebst, im Köcher bleiben.
 a placed Field Pot or Bonfire	ein aufgestellter Feldtopf oder ein Lagerfeuer
-Keep the menu on screen while you play. %s brings it back.	Behält das Menü beim Spielen auf dem Bildschirm. %s holt es zurück.
 Watch mode: the game has your controls. %s to interact.	Beobachtungsmodus: Das Spiel hat deine Steuerung. %s zum Interagieren.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Eine einzelne Taste. Kombinationen mit Strg und Alt werden nie erkannt, weil diese Tasten stumm bleiben, solange Strg oder Alt gedrückt ist.
 a crafting station	eine Handwerksstation
@@ -472,14 +452,10 @@ Dyes	Farbstoffe
 dyes off	Farbstoffe aus
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 Farbstoffe, die du schon kennst und die du noch nicht kennst. Das Spiel markiert jeden Farbstoff auch als Möbel, aber über sie entscheidet dieser Schalter. Farbstoffe im Regal eines Ladens gehören dem Händler und bleiben stehen, außer Gegenstände mitnehmen, die jemandem gehören ist an. Standardmäßig aus.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Vögel landen nur, solange das Futterhaus zu mindestens einem Prozent gefüllt ist, deshalb behält es die Größe aus dem Spiel.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	Eine Schwelle, die auf dem Reiter Klassen für eine Klasse gesetzt ist, ersetzt diese hier für diese Klasse. Strg+Klick auf den Regler, um eine Zahl einzugeben.
 Clear floors	Schwellen löschen
 Floor	Schwelle
 general	allgemein
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Gegenstände dieser Klasse mit einem Listenpreis unter so vielen Kupfer werden übersprungen, anstelle des Mindestlistenpreises auf dem Reiter Allgemein. Ziehen oder Strg+Klick, um eine Zahl einzugeben. Bei 0 folgt die Klasse dem Reiter Allgemein.
-%s, %d rules	%s, %d Regeln
-%s, no rules	%s, keine Regeln
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Eine Sicherung wird geschrieben, wenn das Spiel mit seit der letzten geänderten Einstellungen startet, und die letzten zwölf werden behalten. Sicherungen, Voreinstellungen und eine Kopie der MasterLooter.ini liegen in %s, wo ein Mod-Manager, der das Plugin neu installiert, sie nicht erreicht, und eine fehlende MasterLooter.ini wird beim nächsten Start aus dieser Kopie wiederhergestellt.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Aus blendet die Hinweise aus, die der Mod auf dem Bildschirm zeigt. Vier erscheinen trotzdem, weil sie dich brauchen: Tasche voll, mit eigenem Schalter weiter unten; ein weiterer Loot-Mod ist installiert; das Menü ist im Beobachten-Modus; und Einstellungen, die nach dem Verschwinden der MasterLooter.ini zurückgeholt wurden.
 Show on-screen notices	Hinweise auf dem Bildschirm anzeigen
 a door, switch or other mechanism, not loot	eine Tür, ein Schalter oder ein anderer Mechanismus, keine Beute
@@ -492,10 +468,8 @@ Clear multipliers	Multiplikatoren löschen
 every stack at least %d, by %s	jeder Stapel mindestens %d, durch %s
 item name not loaded yet	Gegenstandsname noch nicht geladen
 item names unavailable	Gegenstandsnamen nicht verfügbar
-Multiplier	Multiplikator
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erz, Edelsteine, Stein, Holz, Häute, Kräuter, Farbstoffe, Handelswaren und anderes Handwerksmaterial.
 part of the Reed Field quest, take it by hand	Teil der Reed-Field-Quest, von Hand nehmen
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Wie viele Male die Beute dieser Klasse aus einem Sammelpunkt oder einer Erzader fällt, die diese Mod bearbeitet, über die eigene Abwurfzahl des Spiels. Gegenstände am Boden, Körper und Kadaver werden nie vervielfacht, ebenso wenig alles, was du von Hand einsammelst.
 
 # CrimsonQoL UI translations
 %d / %d collected (%.0f%%)	%d / %d gesammelt (%.0f%%)
@@ -540,7 +514,6 @@ Amethyst	Amethyst
 Attack Reagent	Angriffsreagenz
 Attributes	Attribute
 Auto-Loot	Auto-Loot
-Auto-loot goal items	Zielgegenstände automatisch plündern
 Auto-loot missing goal ingredients	Fehlende Zielzutaten automatisch plündern
 Auto-Loot: OFF	Auto-Loot: AUS
 Auto-Loot: ON	Auto-Loot: AN
@@ -578,7 +551,6 @@ Chest / Object	Truhe / Objekt
 Chest location from catalog	Truhen-Standort aus Katalog
 Chests & World	Truhen & Welt
 Choose a piece or a collection	Wähle ein Teil oder eine Sammlung
-Choose how collection items are arranged.	Wähle, wie Sammlungsgegenstände angeordnet werden.
 Circuit name...	Routenname...
 Circuit saved!	Route gespeichert!
 Clam	Muschel
@@ -595,12 +567,9 @@ Closer to you	Näher bei dir
 Closest first	Nächste zuerst
 Collectible	Sammelobjekt
 Collection	Sammlung
-Collection & Overlay	Sammlung & Overlay
-Collection layout	Sammlungslayout
 Collection route completed!	Sammelroute abgeschlossen!
 Collections progress	Sammlungsfortschritt
 Collector & Tier Rules	Sammler- & Tier-Regeln
-Collector Mode	Sammler-Modus
 Collector Mode: auto-loot missing items	Sammler-Modus: fehlende automatisch plündern
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Sammelt Materialien für angepinnte Ziele, auch wenn ihre Kategorie aus ist (Quests & Diebstahl bleiben geschützt).
 Color palette	Farbpalette
@@ -638,7 +607,6 @@ Drop Bestiary	Loot-Bestiarium
 Drop source	Loot-Quelle
 Dropped in world	In der Welt fallen gelassen
 Drops	Gegner-Loot
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Dauer: %s  |  Geplündert: %ld (%ld/h)  |  Wert: %lld Kupfer (%lld/h)  |  Neu gefunden: %d
 Effect	Effekt
 Enable or restrict categories collected automatically in the world.	Aktiviert oder beschränkt Kategorien, die automatisch in der Welt geplündert werden.
 Enter through the portal to open CrimsonQoL.	Gehe durch das Portal, um CrimsonQoL zu öffnen.
@@ -655,8 +623,6 @@ fish legendary-fish	fisch legendärer-fisch
 Flower Pot	Blumentopf
 flower-pot	blumentopf
 Follow	Folgen
-Follow on the mini-map	Auf der Minikarte folgen
-Following on the mini-map	Wird auf der Minikarte verfolgt
 Frame pins	Pins einrahmen
 Fruit	Obst
 fruit	obst
@@ -766,7 +732,6 @@ No pins saved yet. Pin your position or enable Auto-Pin.	Noch keine Pins gespeic
 No Set or Tier 3+ equipment nearby.	Keine Set- oder Tier-3+-Ausrüstung in der Nähe.
 No Shop coordinates indexed.	Keine Laden-Koordinaten indiziert.
 No source listed	Keine Quelle gelistet
-No spoilers	Keine Spoiler
 No uncollected stops with coordinates found for route.	Keine ungesammelten Stopps mit Koordinaten für die Route gefunden.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Knoten werden nach dem Prefab benannt, aus dem sie platziert wurden; was in dieser Tabelle fehlt, wird beim ersten Fund identifiziert. Die Typnummer eines Knotens ändert sich zwischen Sitzungen, daher wird nach dem Beenden nichts gespeichert.
 none saved yet	keine gespeichert
@@ -944,9 +909,7 @@ ATK	ANG
 Auto-GPS	Auto-GPS
 Chest already marked as opened nearby.	Truhe in der Nähe bereits als geöffnet markiert.
 Clear opened chests	Geöffnete Truhen zurücksetzen
-Complete	Vollständig
 Copper/hour (list price)	Kupfer/Stunde (Listenpreis)
-Could not place the map pin yet.	Kartenmarkierung konnte noch nicht gesetzt werden.
 Craft Lucrativo	Rentables Handwerk
 Crafting Tree	Herstellungsbaum
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: Eine zweite Kopie des Plugins ist installiert und wurde nicht gestartet. Das Log nennt beide Dateien; lösche eine.
@@ -974,11 +937,9 @@ List price estimate: product list price minus the list price of its ingredients.
 Loading databases...	Datenbanken werden geladen...
 Loading item data...	Gegenstandsdaten werden geladen...
 looted	geplündert
-Map pin set: %s	Kartenmarkierung gesetzt: %s
 Mark chest opened	Truhe als geöffnet markieren
 Mark Chest##rad	Truhe markieren##rad
 Mark nearby chest opened	Nahe Truhe als geöffnet markieren
-Mark on map	Auf Karte markieren
 Marked chest as opened: %s	Truhe als geöffnet markiert: %s
 markers	Markierungen
 Missing	Fehlt
@@ -989,7 +950,6 @@ No recipe	Kein Rezept
 North##rad	Norden##rad
 Nothing looted yet this session.	In dieser Sitzung noch nichts geplündert.
 Nothing profitable matches the current filters.	Nichts Rentables entspricht den aktuellen Filtern.
-Obtained	Erhalten
 Opened chests tracked: %d	Erfasste geöffnete Truhen: %d
 Profitable crafts	Rentable Herstellungen
 Radar (North)	Radar (Norden)

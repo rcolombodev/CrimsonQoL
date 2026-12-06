@@ -22,13 +22,10 @@
 %d items, %d classes, %d tags	%d αντικείμενα, %d κατηγορίες, %d ετικέτες
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d γραμμή(ές) αγνοήθηκαν: οι δεσμευτικές θέσεις %%d ή %%s τους δεν ταίριαζαν με το αγγλικό, και η χρήση τους θα εμφάνιζε λανθασμένες τιμές.
 %d matches%s	%d αποτελέσματα%s
-%d node kinds learned this session. Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	%d είδη κόμβων μαθεύτηκαν σε αυτή τη συνεδρία. Οι κόμβοι ονομάζονται από το prefab από το οποίο τοποθετήθηκαν· ό,τι λείπει από αυτόν τον πίνακα αναγνωρίζεται την πρώτη φορά που αποδίδει κάτι. Ο αριθμός τύπου ενός κόμβου αλλάζει μεταξύ συνεδριών, οπότε τίποτα δεν θυμάται μετά την έξοδο.
 %d objects within scan range, %d lootable now.	%d αντικείμενα εντός εμβέλειας σάρωσης, %d με δυνατότητα λουτ τώρα.
 %d overrides	%d παρακάμψεις
 %s (key %u, row %d, tier %d)	%s (κλειδί %u, γραμμή %d, βαθμίδα %d)
 %s (never looted)	%s (δεν λεηλατήθηκε ποτέ)
-%s is a machine translation that nobody has checked yet. Corrections are welcome on GitHub or the Nexus page.	%s είναι αυτόματη μετάφραση που δεν έχει ελέγξει ακόμη κανείς. Διορθώσεις είναι ευπρόσδεκτες στο GitHub ή στη σελίδα του Nexus.
-%s translated by %s.	%s, μετάφραση από %s.
 %s, let go to keep it	%s, άσε τα πλήκτρα για να το κρατήσεις
 1 match%s	1 αποτέλεσμα%s
 3 of 3	3 από 3
@@ -41,7 +38,6 @@ allowed	επιτρέπεται
 always	πάντα
 always beats the class rule; never beats always	το πάντα νικά τον κανόνα κατηγορίας· το ποτέ νικά το πάντα
 Ammunition	Πυρομαχικά
-Anything tagged quest, across every class. Off keeps story pickups and puzzle pieces for your own hands.	Οτιδήποτε έχει ετικέτα αποστολής, σε κάθε κατηγορία. Ανενεργό κρατάει τα αντικείμενα ιστορίας και τα κομμάτια γρίφων για τα δικά σου χέρια.
 Arm mechanism containers too	Όπλισε και τους μηχανισμούς-δοχεία
 Arm nodes ourselves	Αυτόματη όπλιση κόμβων
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Η όπλιση αγνοεί τους τοίχους. Κράτησέ την μικρή, αλλιώς θα συλλέγεις μέσα από τον τοίχο του διπλανού δωματίου. Το μετάλλευμα αποτελεί εξαίρεση και οπλίζεται πάντα μέχρι και 25 μ., γιατί μια φλέβα χρειάζεται δευτερόλεπτα για να απαντήσει, και αν τη ρωτήσεις μόνο όταν είσαι από πάνω της ανοίγει πολύ αργά για να χρησιμεύσει.
@@ -94,7 +90,6 @@ does not respond	δεν ανταποκρίνεται
 Draw water from wells	Άντλησε νερό από πηγάδια
 Engine	Μηχανή
 English	Αγγλικά
-English. %d line(s) seen this session.	Αγγλικά. %d γραμμή(ές) εμφανίστηκαν σε αυτή τη συνεδρία.
 entity	οντότητα
 entity %08X	οντότητα %08X
 entity %08X, %d items across every store	οντότητα %08X, %d αντικείμενα σε όλες τις αποθήκες
@@ -139,15 +134,12 @@ Item database	Βάση δεδομένων αντικειμένων
 Item table	Πίνακας αντικειμένων
 Items	Αντικείμενα
 Items lying in the world, including drops from enemies.	Αντικείμενα πεσμένα στον κόσμο, μαζί με αυτά που ρίχνουν οι εχθροί.
-Items no shop will buy, in every class but currency.	Αντικείμενα που κανένα μαγαζί δεν αγοράζει, σε κάθε κατηγορία εκτός από το νόμισμα.
 Items on the ground	Αντικείμενα στο έδαφος
 Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Τα αντικείμενα με ετικέτα αποστολής αφήνονται ήσυχα, ώστε τα αντικείμενα γρίφων και ιστορίας να μην παίρνονται αυτόματα. Διαβάζει τις δικές του ετικέτες του αντικειμένου, οπότε καλύπτει ό,τι μαζεύεις και κάθε κόμβο του οποίου το περιεχόμενο μπορεί να ονομάσει το mod. Δύο πράγματα μένουν έξω. Έναν κόμβο που δεν μπορεί να ονομάσει τον αποφασίζει ο διακόπτης του είδους του, γιατί εκεί δεν υπάρχει αντικείμενο από το οποίο να διαβαστεί ετικέτα. Και το γδάρσιμο ενός κουφαριού πληρώνει χωρίς το mod να δει ποτέ τι έφτασε.
 It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Μετράει η τιμή καταλόγου του αντικειμένου από τα δεδομένα του παιχνιδιού, και ένα μαγαζί πληρώνει λιγότερα όταν πουλάς. Αντικείμενα χωρίς τιμή καταλόγου δεν φιλτράρονται ποτέ από αυτό.
-Keep the menu on screen while you play. %s brings it back, %s closes it.	Κράτα το μενού στην οθόνη ενώ παίζεις. Το %s το επαναφέρει, το %s το κλείνει.
 Keys	Πλήκτρα
 Keys and tools	Κλειδιά και εργαλεία
 Language	Γλώσσα
-Language \"%s\": %d line(s) translated, %d seen this session.	Γλώσσα \"%s\": %d γραμμή(ές) μεταφρασμένες, %d εμφανίστηκαν σε αυτή τη συνεδρία.
 learned from the game	μαθεύτηκε από το παιχνίδι
 Load	Φόρτωση
 loaded	φορτώθηκε
@@ -162,7 +154,6 @@ Loot everything in range now	Λεηλάτησε τα πάντα εντός εμ�
 Loot everything in range once	Λεηλάτησε τα πάντα εντός εμβέλειας μία φορά
 loot: %s	λουτ: %s
 Looting	Λουτ
-MASTER LOOTER	MASTER LOOTER
 Master Looter v%s for game build %s	Master Looter v%s για έκδοση παιχνιδιού %s
 Materials	Υλικά
 mechanism part	μέρος μηχανισμού
@@ -186,7 +177,6 @@ not ready (node empty)	μη έτοιμο (ο κόμβος είναι άδειο�
 not resolved yet	δεν έχει εντοπιστεί ακόμα
 not started	δεν έχει ξεκινήσει
 not yet	όχι ακόμα
-Nothing else is drawn while the menu is closed.	Τίποτα άλλο δεν σχεδιάζεται ενώ το μενού είναι κλειστό.
 nothing taken yet this session	δεν έχει παρθεί τίποτα ακόμα σε αυτή τη συνεδρία
 Object	Αντικείμενο
 object	αντικείμενο
@@ -196,14 +186,12 @@ Objects per burst press	Αντικείμενα ανά πάτημα ριπής
 Objects per scan	Αντικείμενα ανά σάρωση
 on the player	πάνω στον παίκτη
 On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Ενεργό, μια φλέβα συλλέγεται εκεί που στέκεται και δεν χτυπάς ποτέ με αξίνα. Ανενεργό, οι φλέβες μένουν ανέγγιχτες και μαζεύονται μόνο τα κομμάτια που σπας. Χρειάζεται όπλιση, αφού το να ζητήσεις από τη φλέβα να ανοίξει είναι όλο το κόλπο.
-On, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\nOff, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game.	Ενεργό, η επικάλυψη σχεδιάζεται κάτω από τη δημιουργία καρέ του DLSS, κάτι που απαιτεί το mod να δώσει στο παιχνίδι ένα τυλιγμένο swapchain.\n\nΑνενεργό, η επικάλυψη σχεδιάζεται μέσω του present hook αντ' αυτού. Όλα φαίνονται ίδια εκτός αν η δημιουργία καρέ είναι ενεργή, και το mod μένει μακριά από ένα μονοπάτι που μπαλώνουν και άλλα mods επικάλυψης. Δοκίμασέ το αν το παιχνίδι δεν ξεκινάει μαζί με άλλο mod επικάλυψης· μπορεί να οριστεί ως WrapSwapChain στο MasterLooter.ini χωρίς να ανοίξεις το παιχνίδι.
 One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Ένα κλικ ανά οικογένεια. Ο παρακάτω πίνακας εξακολουθεί να ορίζει μεμονωμένες κατηγορίες· μια ομάδα δείχνει παύλα όταν μόνο μέρος της είναι ενεργό.
 Open and close this menu	Άνοιγμα και κλείσιμο αυτού του μενού
 Open folder	Άνοιγμα φακέλου
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Ανοίγει τον φάκελο στον Explorer. Το αρχείο καταγραφής ξαναγράφεται σε κάθε εκκίνηση και είναι αυτό που πρέπει να επισυνάψεις σε μια αναφορά.
 Ore and stone	Μετάλλευμα και πέτρα
 ore off	μετάλλευμα ανενεργό
-Ore, gems, stone, timber, hides, herbs, trade goods and other crafting input.	Μετάλλευμα, πετράδια, πέτρα, ξυλεία, δέρματα, βότανα, εμπορεύματα και άλλα υλικά κατασκευής.
 out of range	εκτός εμβέλειας
 Overlay	Επικάλυψη
 Override	Παράκαμψη
@@ -225,12 +213,10 @@ Protected by default: a memory chip starts a memory scene when taken, and a puzz
 protected item name	όνομα προστατευμένου αντικειμένου
 Puts every setting and rule back to what it was at that moment.	Επαναφέρει κάθε ρύθμιση και κανόνα σε αυτό που ήταν εκείνη τη στιγμή.
 puzzle or protected mechanism	γρίφος ή προστατευμένος μηχανισμός
-Quest items	Αντικείμενα αποστολής
 quest or memory trigger	ενεργοποιητής αποστολής ή μνήμης
 Ranges (metres)	Εμβέλειες (μέτρα)
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Αρουραίοι, σκίουροι, πουλιά, σαύρες, βάτραχοι και σαλαμάνδρες: ό,τι άλλο βάζει το παιχνίδι ολόκληρο στην τσάντα.
 Reaching nodes	Φτάσιμο κόμβων
-Read from the file beside the plugin, not the copy inside it.	Διαβάζεται από το αρχείο δίπλα στο plugin, όχι το αντίγραφο μέσα σε αυτό.
 Rebind	Επαναρύθμιση
 Recent loot	Πρόσφατα λάφυρα
 Refresh	Ανανέωση
@@ -256,8 +242,6 @@ Showing current overrides. Type to search all %d items.	Εμφανίζονται
 Showing the nearest %d of %d. The rest are further away.	Εμφανίζονται τα %d πιο κοντινά από %d. Τα υπόλοιπα είναι πιο μακριά.
 Skip all	Παράλειψη όλων
 Skip quest equipment	Παράλειψη εξοπλισμού αποστολών
-Quest equipment	Εξοπλισμός αποστολών
-Gear marked important that no shop will buy, across every class. Off leaves quest tools where they lie.	Εξοπλισμός που το παιχνίδι σημειώνει ως σημαντικό και δεν αγοράζει κανένα μαγαζί, σε όλες τις κατηγορίες. Ανενεργό: τα εργαλεία αποστολών μένουν εκεί που είναι.
 Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Εργαλεία και εξοπλισμός που το παιχνίδι σημειώνει ως σημαντικά και δεν τα αγοράζει κανένα μαγαζί: οι ψεκαστήρες λιπάσματος και λιπαντικού, τα δόρατα Kuku, τα δαχτυλίδια και τα κολιέ ανιχνευτή. 251 αντικείμενα, σχεδόν όλα με τιμή καταλόγου ένα χάλκινο, και το να σηκώσεις ένα από το πάτωμα νωρίς μπορεί να βγάλει ένα βήμα αποστολής εκτός σειράς.\n\nΔιαβάζει τα δύο σημάδια μαζί, οπότε ένα αντικείμενο με μόνο το ένα δεν καλύπτεται. Ο ψεκαστήρας πεδίου δεν πωλείται και δεν είναι σημειωμένος ως σημαντικός, και εξακολουθεί να μαζεύεται.
 Skip items shops refuse to buy	Παράλειψε αντικείμενα που τα μαγαζιά αρνούνται να αγοράσουν
 Skip quest items	Παράλειψε αντικείμενα αποστολής
@@ -279,7 +263,6 @@ Take items the database cannot name	Πάρε αντικείμενα που η β
 Pets and companions follow the filters	Τα κατοικίδια και οι σύντροφοι ακολουθούν τα φίλτρα
 Take owned goods on / off	Πάρε ιδιόκτητα αγαθά, ενεργό / ανενεργό
 take this one by hand, looting it can lock the quest	πάρ' το αυτό με το χέρι, το μάζεμά του μπορεί να κλειδώσει την αποστολή
-takes effect next launch	ισχύει από την επόμενη εκκίνηση
 The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Η μηχανή σαρώνει γύρω σου και παίρνει ό,τι επιτρέπουν οι κανόνες. Ανενεργό σημαίνει ότι δεν παίρνεται τίποτα αυτόματα· το πλήκτρο ριπής εξακολουθεί να δουλεύει.
 The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Το παιχνίδι γεμίζει τα δεδομένα ενός κόμβου μόνο όταν πιστεύει ότι μπορείς να τον φτάσεις. Η όπλιση του ζητάει να το κάνει αυτό από απόσταση, κάτι που επιτρέπει επίσης μια φλέβα μεταλλεύματος να συλλέγεται εκεί που στέκεται. Οι φλέβες χρειάζονται αρκετά δευτερόλεπτα για να απαντήσουν εκεί που ένας θάμνος χρειάζεται κλάσμα ενός.
 The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Το παιχνίδι αφαιρεί τα παρμένα αντικείμενα με καθυστέρηση. Αυτό εμποδίζει το ίδιο αντικείμενο να σταλεί δύο φορές όσο ξεθωριάζει.
@@ -297,7 +280,6 @@ unidentified nodes off	αταύτιστοι κόμβοι ανενεργοί
 unidentified: could be a fish, a flying insect or a bird	αταύτιστο: μπορεί να είναι ψάρι, πετούμενο έντομο ή πουλί
 unidentified: could be an insect or a small animal	αταύτιστο: μπορεί να είναι έντομο ή μικρό ζώο
 unnamed item	ανώνυμο αντικείμενο
-Unsellable items	Αντικείμενα που δεν πωλούνται
 Use this language	Χρήση αυτής της γλώσσας
 Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Χρησιμοποιεί τον δικό του έλεγχο Πάρε ή Κλέψε του παιχνιδιού· τα ιδιόκτητα αγαθά παραλείπονται μέχρι να παρατηρηθεί μία φορά.
 using the player's own field	χρησιμοποιώντας το δικό του πεδίο του παίκτη
@@ -335,7 +317,6 @@ your rules refuse everything this node holds	οι κανόνες σου απορ
 part of a mechanism, not loose loot	τμήμα μηχανισμού, όχι ελεύθερη λεία
 yours, just out of your hand	δικό σου, μόλις έξω από το χέρι σου
 %d last time	%d την τελευταία φορά
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept, in MasterLooter.backups next to the plugin. Presets sit in MasterLooter.presets. Copy either folder to keep it across a reinstall.	Γράφεται ένα αντίγραφο ασφαλείας όταν το παιχνίδι ξεκινά με ρυθμίσεις αλλαγμένες από την προηγούμενη φορά, και κρατιούνται τα τελευταία δώδεκα, στο MasterLooter.backups δίπλα στο plugin. Οι προεπιλογές βρίσκονται στο MasterLooter.presets. Αντέγραψε όποιον από τους δύο φακέλους θες για να τον κρατήσεις μετά από επανεγκατάσταση.
 A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Ένας συνδυασμός πλήκτρου ή χειριστηρίου ανοίγει αυτή την αποθήκη από οπουδήποτε, και ξανά την κλείνει. Το πλήκτρο μιας άλλης αποθήκης μεταβαίνει κατευθείαν σε αυτήν.
 a Master Looter key	ένα πλήκτρο του Master Looter
 a Master Looter shortcut	μια συντόμευση του Master Looter
@@ -464,7 +445,6 @@ you dropped this	το πέταξες εσύ
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Ένα πλάσμα στο οποίο το παιχνίδι δεν δίνει δικό του αντικείμενο, όπως μια αποικία πυγολαμπίδων, κρίνεται από αυτόν τον διακόπτη και από την καρτέλα Κατηγορίες, όπου μια αποικία πυγολαμπίδων μετράει ως insect. Κανένας κανόνας ετικέτας ή αντικειμένου δεν μπορεί να το φτάσει, γιατί δεν υπάρχει αντικείμενο με το οποίο να ελεγχθεί.
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Από το Private Storage Master 1.1.4 περιλαμβάνεται από προεπιλογή και το Arrow, οπότε τα βέλη που ξαναμαζεύεις μένουν στη φαρέτρα.
 a placed Field Pot or Bonfire	τοποθετημένη χύτρα εκστρατείας ή φωτιά
-Keep the menu on screen while you play. %s brings it back.	Κράτα το μενού στην οθόνη ενώ παίζεις. Το %s το επαναφέρει.
 Watch mode: the game has your controls. %s to interact.	Λειτουργία παρακολούθησης: το παιχνίδι έχει τα χειριστήριά σου. %s για αλληλεπίδραση.
 One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Ένα πλήκτρο μόνο του. Οι συνδυασμοί με Ctrl και Alt δεν διαβάζονται ποτέ, γιατί αυτά τα πλήκτρα μένουν ανενεργά όσο είναι πατημένο το Ctrl ή το Alt.
 a crafting station	ένας σταθμός κατασκευής
@@ -472,14 +452,10 @@ Dyes	Βαφές
 dyes off	βαφές ανενεργές
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Και οι 60 βαφές, όσες ήδη γνωρίζεις και όσες όχι. Το παιχνίδι σημαίνει κάθε βαφή και ως έπιπλο, αλλά για αυτές αποφασίζει αυτός ο διακόπτης. Οι βαφές στο ράφι ενός καταστήματος ανήκουν στον έμπορο και μένουν στη θέση τους, εκτός αν είναι ενεργό το Πάρε αγαθά που ανήκουν σε κάποιον. Ανενεργό από προεπιλογή.
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Τα πουλιά προσγειώνονται μόνο όσο η ταΐστρα είναι γεμάτη τουλάχιστον κατά ένα τοις εκατό, γι' αυτό κρατά το μέγεθος του παιχνιδιού.
-A floor set for a class on the Classes tab takes the place of this one for that class. Ctrl+click the slider to type a number.	Ένα κατώτατο όριο που ορίζεται για μια κατηγορία στην καρτέλα Κατηγορίες αντικαθιστά αυτό εδώ για εκείνη την κατηγορία. Ctrl+κλικ στο ρυθμιστικό για να πληκτρολογήσεις αριθμό.
 Clear floors	Καθαρισμός ορίων
 Floor	Όριο
 general	γενικό
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Τα αντικείμενα αυτής της κατηγορίας με τιμή καταλόγου κάτω από τόσα χάλκινα παραλείπονται, στη θέση της Ελάχιστης τιμής καταλόγου της καρτέλας Γενικά. Σύρε, ή Ctrl+κλικ για να πληκτρολογήσεις αριθμό. Στο 0 η κατηγορία ακολουθεί την καρτέλα Γενικά.
-%s, %d rules	%s, %d κανόνες
-%s, no rules	%s, χωρίς κανόνες
-A backup is written when the game starts with settings changed since the last one, and the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Ένα αντίγραφο ασφαλείας γράφεται όταν το παιχνίδι ξεκινά με ρυθμίσεις που άλλαξαν από το τελευταίο, και κρατιούνται τα δώδεκα πιο πρόσφατα. Τα αντίγραφα ασφαλείας, οι προεπιλογές και ένα αντίγραφο του MasterLooter.ini φυλάσσονται στο %s, όπου ένας διαχειριστής mod που επανεγκαθιστά το πρόσθετο δεν τα φτάνει, και ένα MasterLooter.ini που λείπει επανέρχεται από αυτό το αντίγραφο στην επόμενη εκκίνηση.
 Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Ανενεργό κρύβει τις ειδοποιήσεις που δείχνει το mod στην οθόνη. Τέσσερις εμφανίζονται ακόμα, γιατί χρειάζονται την προσοχή σου: γεμάτη τσάντα, που έχει δικό της διακόπτη παρακάτω· άλλο mod λουτ εγκατεστημένο· το μενού σε λειτουργία Παρακολούθησης· και ρυθμίσεις που επανήλθαν αφού χάθηκε το MasterLooter.ini.
 Show on-screen notices	Εμφάνιση ειδοποιήσεων στην οθόνη
 a door, switch or other mechanism, not loot	μια πόρτα, ένας διακόπτης ή άλλος μηχανισμός, όχι λάφυρο
@@ -492,10 +468,8 @@ Clear multipliers	Εκκαθάριση πολλαπλασιαστών
 every stack at least %d, by %s	κάθε στοίβα τουλάχιστον %d, από το %s
 item name not loaded yet	το όνομα του αντικειμένου δεν έχει φορτωθεί ακόμα
 item names unavailable	τα ονόματα αντικειμένων δεν είναι διαθέσιμα
-Multiplier	Πολλαπλασιαστής
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Μετάλλευμα, πολύτιμοι λίθοι, πέτρα, ξυλεία, δέρματα, βότανα, βαφές, εμπορεύματα και άλλα υλικά κατασκευής.
 part of the Reed Field quest, take it by hand	μέρος της αποστολής Reed Field, πάρτε το με το χέρι
-What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Πόσες φορές περισσότερα από αυτή την κατηγορία αφήνει ένας κόμβος συλλογής ή μια φλέβα μεταλλεύματος που επεξεργάζεται το mod, μέσω του ίδιου του μετρητή drop του παιχνιδιού. Τα αντικείμενα στο έδαφος, τα πτώματα και τα κουφάρια δεν πολλαπλασιάζονται ποτέ, ούτε ό,τι μαζεύετε με το χέρι.
 %d / %d collected (%.0f%%)	%d / %d συλλέχθηκαν (%.0f%%)
 %d enemies / bosses	%d εχθροί / bosses
 %d items	%d αντικείμενα
@@ -544,7 +518,6 @@ Attack Reagent	Αντιδραστήριο επίθεσης
 Attributes	Χαρακτηριστικά
 Auto-GPS	Αυτόματο GPS
 Auto-Loot	Αυτόματη συλλογή
-Auto-loot goal items	Αυτόματη συλλογή αντικειμένων στόχου
 Auto-loot missing goal ingredients	Αυτόματη συλλογή ελλειπόντων υλικών
 Auto-Loot: OFF	Αυτόματη συλλογή: ΑΝΕΝΕΡΓΗ
 Auto-Loot: ON	Αυτόματη συλλογή: ΕΝΕΡΓΗ
@@ -583,7 +556,6 @@ Chest already marked as opened nearby.	Το κοντινό σεντούκι έχ
 Chest location from catalog	Τοποθεσία σεντουκιού από κατάλογο
 Chests & World	Σεντούκια & Κόσμος
 Choose a piece or a collection	Επιλέξτε ένα κομμάτι ή μια συλλογή
-Choose how collection items are arranged.	Επιλέξτε πώς τακτοποιούνται τα αντικείμενα της συλλογής.
 Circuit name...	Όνομα διαδρομής...
 Circuit saved!	Η διαδρομή αποθηκεύτηκε!
 Clam	Αχιβάδα
@@ -601,25 +573,20 @@ Closer to you	Πιο κοντά σας
 Closest first	Πλησιέστερα πρώτα
 Collectible	Συλλεκτικό
 Collection	Συλλογή
-Collection & Overlay	Συλλογή & Επικάλυψη
-Collection layout	Διάταξη συλλογής
 Collection route completed!	Η διαδρομή συλλογής ολοκληρώθηκε!
 Collections progress	Πρόοδος συλλογών
 Collector & Tier Rules	Κανόνες Συλλέκτη & Βαθμίδας
-Collector Mode	Λειτουργία Συλλέκτη
 Collector Mode: auto-loot missing items	Λειτουργία Συλλέκτη: αυτόματη συλλογή ελλειπόντων
 Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Συλλέγει υλικά για καρφιτσωμένους στόχους ακόμα κι αν η κατηγορία τους είναι κλειστή (αποστολές & κλοπές προστατεύονται).
 Color palette	Παλέτα χρωμάτων
 Compare	Σύγκριση
 Compare equipment	Σύγκριση εξοπλισμού
 Comparing (Base)	Σύγκριση (Βάση)
-Complete	Ολοκληρωμένο
 Complete Armor Sets	Πλήρη σετ πανοπλίας
 Completed Sets	Ολοκληρωμένα σετ
 Context Pauses	Παύσεις περιβάλλοντος
 Copper/hour (list price)	Χαλκός/ώρα (τιμή καταλόγου)
 Copy missing list	Αντιγραφή λίστας ελλειπόντων
-Could not place the map pin yet.	Δεν ήταν δυνατή η τοποθέτηση καρφίτσας στον χάρτη ακόμα.
 Craft	Κατασκευή
 Craft Lucrativo	Κερδοφόρα κατασκευή
 Craftable Gear	Κατασκευάσιμος εξοπλισμός
@@ -630,7 +597,6 @@ Crafting station	Σταθμός κατασκευής
 Crafting Tree	Δέντρο κατασκευής
 Creature	Πλάσμα
 Crimson and gold	Πορφυρό και χρυσό
-CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: Το %s μεταφέρθηκε εδώ από "%s", που τώρα δεν έχει πλήκτρο.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: Το %s ανοίγει αυτό το μενού, οπότε δεν μπορεί να κάνει και αυτό.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: έχει εγκατασταθεί δεύτερο αντίγραφο του πρόσθετου και δεν ξεκίνησε. Το αρχείο καταγραφής αναφέρει και τα δύο· διαγράψτε ένα.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: είναι εγκατεστημένο άλλο mod λαφύρων (%s). Η απενεργοποίηση αυτού δεν το σταματά· αφαιρέστε ένα από τα δύο.
@@ -662,7 +628,6 @@ Drop source	Πηγή λαφύρου
 Dropped in world	Έπεσε στον κόσμο
 Drops	Λάφυρα
 Durability	Αντοχή
-Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Χρόνος: %s  |  Συλλέχθηκαν: %ld (%ld/ώ)  |  Αξία: %lld χαλκός (%lld/ώ)  |  Νέα: %d
 Effect	Επίδραση
 Enable or restrict categories collected automatically in the world.	Ενεργοποιήστε ή περιορίστε τις κατηγορίες που συλλέγονται αυτόματα στον κόσμο.
 Enhancement	Ενίσχυση
@@ -682,8 +647,6 @@ fish legendary-fish	psari thryliko-psari
 Flower Pot	Γλάστρα
 flower-pot	glastra
 Follow	Ακολούθησε
-Follow on the mini-map	Ακολούθηση στον μίνι-χάρτη
-Following on the mini-map	Ακολουθείται στον μίνι-χάρτη
 Frame pins	Πλαίσιο καρφιτσών
 Fruit	Φρούτο
 fruit	φρούτο
@@ -757,14 +720,12 @@ Map item filters	Φίλτρα αντικειμένων χάρτη
 Map item radius	Ακτίνα αντικειμένων χάρτη
 Map item rarity	Σπανιότητα αντικειμένων χάρτη
 Map item types	Τύποι αντικειμένων χάρτη
-Map pin set: %s	Ορίστηκε καρφίτσα χάρτη: %s
 Map target	Στόχος χάρτη
 Marine Plants	Θαλάσσια φυτά
 Mark as owned	Σήμανση ως αποκτημένο
 Mark chest opened	Σήμανση σεντουκιού ως ανοιχτό
 Mark Chest##rad	Σήμανση σεντουκιού##rad
 Mark nearby chest opened	Σήμανση κοντινού σεντουκιού ανοιχτού
-Mark on map	Σήμανση στον χάρτη
 Marked chest as opened: %s	Το σεντούκι σημειώθηκε ως ανοιχτό: %s
 markers	δείκτες
 Maximum map icons	Μέγιστα εικονίδια χάρτη
@@ -814,7 +775,6 @@ No recipe	Χωρίς συνταγή
 No Set or Tier 3+ equipment nearby.	Κανένα σετ ή εξοπλισμός Βαθμίδας 3+ κοντά.
 No Shop coordinates indexed.	Δεν υπάρχουν καταχωρημένες συντεταγμένες Καταστήματος.
 No source listed	Δεν αναφέρεται πηγή
-No spoilers	Χωρίς spoilers
 No uncollected stops with coordinates found for route.	Δεν βρέθηκαν μη συλλεγμένες στάσεις με συντεταγμένες για τη διαδρομή.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Οι κόμβοι ονομάζονται από το prefab τους· όσα λείπουν από τον πίνακα αναγνωρίζονται στην πρώτη συλλογή. Ο αριθμός τύπου αλλάζει μεταξύ συνεδριών, οπότε τίποτα δεν απομνημονεύεται μετά την έξοδο.
 none saved yet	τίποτα αποθηκευμένο
@@ -827,7 +787,6 @@ Nothing looted yet this session.	Τίποτα δεν συλλέχθηκε ακό
 Nothing profitable matches the current filters.	Τίποτα κερδοφόρο δεν ταιριάζει με τα τρέχοντα φίλτρα.
 Notify when a collection category or set is completed	Ειδοποίηση όταν ολοκληρωθεί μια κατηγορία συλλογής ή ένα σετ
 NPCs & Rewards	NPC & Ανταμοιβές
-Obtained	Αποκτήθηκε
 On-screen notices	Ειδοποιήσεις οθόνης
 Only missing	Μόνο ελλείποντα
 Only missing drops	Μόνο ελλείποντα λάφυρα
