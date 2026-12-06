@@ -553,8 +553,26 @@ namespace ml::ui
             }
         }
 
+        void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                         ImU32 tierCol, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
+            const ImU32 frameTint = (tierCol & 0x00FFFFFFu) | (232u << 24);
+            const float dstCorner = std::min({ w * 0.27f, 54.0f * scale, h * 0.40f });
+            if (frameTex)
+                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 156.0f, frameTint, dstCorner);
+            else
+                dl->AddRect(p0, p1, frameTint, 4.0f * scale, 0, 1.5f * scale);
+        }
+
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
-                                      ImU32 tierCol, int sigilType, float scale, bool owned)
+                                      ImU32 tierCol, int sigilType, float scale, bool owned,
+                                      bool drawFrame)
         {
             if (!dl) return;
             const float w = p1.x - p0.x;
@@ -590,10 +608,10 @@ namespace ml::ui
                 const float topPad  = std::min(24.0f * scale, h * 0.16f);
                 const float footerH = std::min(48.0f * scale, h * 0.28f);
                 cy = p0.y + topPad + (h - footerH - topPad) * 0.5f;
-                sigilSz = std::min(w * 0.82f, std::max(16.0f, h - footerH - topPad) * 0.96f);
+                sigilSz = std::min(w * 0.90f, std::max(16.0f, h - footerH - topPad) * 1.12f);
             }
 
-            const ImU32 sigilTint = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(owned ? 28 : 36) << 24);
+            const ImU32 sigilTint = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(owned ? 88 : 102) << 24);
             ImTextureID sigilTex = 0;
             if (sigilType == 1)      sigilTex = ml::hooks::GetSigilWeaponTex();
             else if (sigilType == 2) sigilTex = ml::hooks::GetSigilArmorTex();
@@ -611,13 +629,8 @@ namespace ml::ui
                 DrawBaseRunicCircle(dl, ImVec2(cx, cy), sigilSz * 0.44f, sigilTint);
             }
 
-            const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
-            const ImU32 frameTint = (tierCol & 0x00FFFFFFu) | (220u << 24);
-            const float dstCorner = std::min({ 31.0f * scale, w * 0.40f, h * 0.40f });
-            if (frameTex)
-                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 96.0f, frameTint, dstCorner);
-            else
-                dl->AddRect(p0, p1, frameTint, 4.0f * scale, 0, 1.5f * scale);
+            if (drawFrame)
+                DrawTexturedRarityCardFrame(dl, p0, p1, tierCol, scale);
         }
 
         void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 accentCol, float scale)
@@ -637,9 +650,9 @@ namespace ml::ui
 
             const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
             const ImU32 frameTint = (accentCol & 0x00FFFFFFu) | (145u << 24);
-            const float dstCorner = std::min({ 26.0f * scale, w * 0.36f, h * 0.38f });
+            const float dstCorner = std::min({ w * 0.26f, 40.0f * scale, h * 0.38f });
             if (frameTex)
-                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 96.0f, frameTint, dstCorner);
+                DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 156.0f, frameTint, dstCorner);
             else
                 dl->AddRect(p0, p1, frameTint, 3.0f * scale, 0, 1.0f * scale);
         }

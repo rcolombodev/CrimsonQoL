@@ -7534,16 +7534,27 @@ namespace ml::gui
                                     const bool hov = ImGui::IsItemHovered();
                                     const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
                                     const int sigilType = spoilHide ? 0 : ItemSigilType(*it);
-                                    ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned);
+                                    // Layer 1: Obsidian stone background + category sigil (filigree frame drawn after footer backdrop)
+                                    ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
                                     if (hov && !sel)
                                         idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
-                                    if (sel)
-                                        idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
-                                    else if (hov)
-                                        idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                                     const float footerH = 48.0f * g_scale;
                                     const float topPad  = 24.0f * g_scale;
+
+                                    // Layer 2: Dark footer backdrop drawn BEFORE the filigree frame so bottom arabesques frame the corners
+                                    const ImVec2 f0(p0.x + 1.5f * g_scale, p1.y - footerH), f1(p1.x - 1.5f * g_scale, p1.y - 1.5f * g_scale);
+                                    const int fTopA = owned ? 185 : 210;
+                                    const int fBotA = owned ? 228 : 246;
+                                    const float fadeH = std::min(12.0f * g_scale, footerH * 0.28f);
+                                    idl->AddRectFilledMultiColor(ImVec2(f0.x, f0.y - fadeH * 0.4f), ImVec2(f1.x, f0.y + fadeH),
+                                                                 IM_COL32(13, 12, 14, 0), IM_COL32(13, 12, 14, 0),
+                                                                 IM_COL32(13, 12, 14, fTopA), IM_COL32(13, 12, 14, fTopA));
+                                    idl->AddRectFilledMultiColor(ImVec2(f0.x, f0.y + fadeH), f1,
+                                                                 IM_COL32(13, 12, 14, fTopA), IM_COL32(13, 12, 14, fTopA),
+                                                                 IM_COL32(11, 10, 12, fBotA), IM_COL32(11, 10, 12, fBotA));
+
+                                    // Layer 3: Item artwork & 9-slice filigree frame on top of obsidian/sigil/footer backdrop
                                     const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 8 * g_scale);
                                     const float acx = (p0.x + p1.x) * 0.5f;
                                     const float acy = p0.y + topPad + (tileH - footerH - topPad) * 0.5f;
@@ -7552,6 +7563,13 @@ namespace ml::gui
                                                    Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
                                                    it, true, owned, 7.0f, owned ? 0.86f : 1.0f, spoilHide);
 
+                                    ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale);
+                                    if (sel)
+                                        idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
+                                    else if (hov)
+                                        idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
+
+                                    // Layer 4: Top badges (T1..T6, distance, checkmark) & footer item name text on top of the frame
                                     Checklist::ItemCoord icGrid;
                                     const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
                                     const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
@@ -7596,20 +7614,14 @@ namespace ml::gui
                                         idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
                                     DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
 
-                                    // 2-line wrapped footer with clean gradient backdrop rendered over card textures
-                                    const ImVec2 f0(p0.x + 3.0f * g_scale, p1.y - footerH), f1(p1.x - 3.0f * g_scale, p1.y - 3.0f * g_scale);
-                                    const int fTopA = owned ? 165 : 205;
-                                    const int fBotA = owned ? 215 : 244;
-                                    idl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, fTopA), IM_COL32(14, 13, 14, fTopA),
-                                                                 IM_COL32(12, 11, 12, fBotA), IM_COL32(12, 11, 12, fBotA));
-                                    const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
+                                    const float wrapW = (f1.x - f0.x) - 14.0f * g_scale;
                                     ImFont* gf = ImGui::GetFont();
                                     const float gfSz = ImGui::GetFontSize() * 0.90f;
                                     const ImVec2 wrappedSz = gf->CalcTextSizeA(gfSz, wrapW, wrapW, cardName.c_str());
                                     const float txtY = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - wrappedSz.y) * 0.5f);
                                     const float txtX = (wrappedSz.y <= gfSz * 1.35f)
-                                        ? (f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
-                                        : (f0.x + 6.0f * g_scale);
+                                        ? (f0.x + std::max(7.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
+                                        : (f0.x + 7.0f * g_scale);
                                     idl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
                                     idl->AddText(gf, gfSz, ImVec2(txtX, txtY),
                                                  owned ? IM_COL32(236, 246, 228, 250) : IM_COL32(238, 228, 208, 248),

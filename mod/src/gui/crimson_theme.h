@@ -77,9 +77,14 @@ namespace ml::ui
         void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,
                              ImVec2 texSize, float cornerPx, ImU32 tintCol, float dstCornerPx = -1.0f);
 
-        // Engraved obsidian background + category sigil (0=runic, 1=weapon, 2=armor) + 9-slice filigree frame.
+        // 9-slice filigree frame overlay (tier-tinted border + corner arabesques).
+        void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                         ImU32 tierCol, float scale);
+
+        // Engraved obsidian background + category sigil (0=runic, 1=weapon, 2=armor) + optional 9-slice filigree frame.
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
-                                      ImU32 tierCol, int sigilType, float scale, bool owned);
+                                      ImU32 tierCol, int sigilType, float scale, bool owned,
+                                      bool drawFrame = true);
 
         // Deep obsidian section card (#101217) + soft accent-tinted 9-slice filigree frame for detail cards.
         void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1,

@@ -6,7 +6,7 @@ white (#FFFFFF + alpha) overlays for dynamic D3D12 / ImGui tier color tinting.
 
 Outputs in mod/assets/:
   - card_obsidian_bg.png    (512x640)
-  - card_filigree_frame.png (512x640, 96x96 corner zones for 9-slice)
+  - card_filigree_frame.png (512x640, 156x156 corner zones for 9-slice)
   - sigil_weapon.png        (384x384)
   - sigil_armor.png         (384x384)
 """
@@ -90,6 +90,45 @@ def _draw_diamond(draw: ImageDraw.ImageDraw, cx, cy, rx, ry, angle_rad=0.0, alph
     draw.polygon(pts, fill=alpha)
 
 
+def _draw_acanthus_leaf(draw: ImageDraw.ImageDraw, base, tip, bulge_l, bulge_r, alpha=248):
+    """Draw an asymmetric curved baroque acanthus leaf with filled body and pointed tip."""
+    bx, by = base
+    tx, ty = tip
+    dx, dy = tx - bx, ty - by
+    length = math.hypot(dx, dy)
+    if length < 1e-3:
+        return
+    nx, ny = -dy / length, dx / length
+    c1 = _cubic_bezier(
+        (bx, by),
+        (bx + dx * 0.22 + nx * bulge_l * 1.05, by + dy * 0.22 + ny * bulge_l * 1.05),
+        (bx + dx * 0.64 + nx * bulge_l * 0.68, by + dy * 0.64 + ny * bulge_l * 0.68),
+        (tx, ty),
+        steps=22,
+    )
+    c2 = _cubic_bezier(
+        (tx, ty),
+        (bx + dx * 0.64 - nx * bulge_r * 0.68, by + dy * 0.64 - ny * bulge_r * 0.68),
+        (bx + dx * 0.22 - nx * bulge_r * 1.05, by + dy * 0.22 - ny * bulge_r * 1.05),
+        (bx, by),
+        steps=22,
+    )
+    draw.polygon(c1 + c2, fill=alpha)
+
+
+def _draw_thick_polygon(draw: ImageDraw.ImageDraw, pts, width: int, alpha: int):
+    """Draw a closed polygon outline with clean rounded vertex joints."""
+    n = len(pts)
+    if n < 2:
+        return
+    r = max(0.5, width * 0.5)
+    for i in range(n):
+        p0 = pts[i]
+        p1 = pts[(i + 1) % n]
+        draw.line([p0, p1], fill=alpha, width=width)
+        draw.ellipse([p0[0] - r, p0[1] - r, p0[0] + r, p0[1] + r], fill=alpha)
+
+
 def _make_value_noise(h, w, gh, gw, rng):
     grid = rng.uniform(0.0, 1.0, size=(gh, gw)).astype(np.float32)
     img = Image.fromarray((grid * 255.0).astype(np.uint8), mode="L")
@@ -98,66 +137,75 @@ def _make_value_noise(h, w, gh, gw, rng):
 
 
 def generate_obsidian_bg():
-    """512x640 engraved dark obsidian stone (#0E1015) with mineral grain, micro-veins, and vignette."""
+    """512x640 engraved obsidian stone (#111318 base, #222630-#2D323E mineral grain/veins, edge-only vignette)."""
     w, h = 512, 640
     rng = np.random.default_rng(20261206)
 
-    # Multi-octave fractal stone base (fine mineral variation, zero contour loops)
+    # Multi-octave fractal stone base (mottled mineral variation, zero closed contour loops)
     fbm_low = (
-        0.48 * _make_value_noise(h, w, 6, 5, rng)
-        + 0.30 * _make_value_noise(h, w, 14, 11, rng)
-        + 0.22 * _make_value_noise(h, w, 28, 22, rng)
+        0.44 * _make_value_noise(h, w, 5, 4, rng)
+        + 0.32 * _make_value_noise(h, w, 11, 9, rng)
+        + 0.24 * _make_value_noise(h, w, 24, 19, rng)
+    )
+    fbm_mid = (
+        0.46 * _make_value_noise(h, w, 44, 36, rng)
+        + 0.34 * _make_value_noise(h, w, 88, 72, rng)
+        + 0.20 * _make_value_noise(h, w, 160, 128, rng)
     )
     fbm_hi = (
-        0.45 * _make_value_noise(h, w, 56, 44, rng)
-        + 0.35 * _make_value_noise(h, w, 112, 88, rng)
-        + 0.20 * _make_value_noise(h, w, 224, 176, rng)
+        0.55 * _make_value_noise(h, w, 240, 192, rng)
+        + 0.45 * _make_value_noise(h, w, 384, 300, rng)
     )
-    fbm = 0.55 * fbm_low + 0.45 * fbm_hi
+    fbm = 0.40 * fbm_low + 0.38 * fbm_mid + 0.22 * fbm_hi
     fbm = (fbm - fbm.min()) / max(1e-6, fbm.max() - fbm.min())
 
-    # Fine mineral micro-grain + subtle engraved stone pitting
+    # Crisp engraved stone micro-granulation
     fine_grain = rng.normal(0.0, 1.0, size=(h, w)).astype(np.float32)
-    fine_grain = np.clip(fine_grain, -2.5, 2.5) * 0.022
+    fine_grain = np.clip(fine_grain, -2.5, 2.5) * 0.065
 
-    # Organic domain-warped diagonal mineral micro-veins (non-periodic fBm ridges)
+    # Directional sheared mineral strata (non-looping diagonal stone streaks)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    wx = (_make_value_noise(h, w, 12, 10, rng) - 0.5) * 0.45
-    wy = (_make_value_noise(h, w, 12, 10, rng) - 0.5) * 0.45
+    warp_u = (_make_value_noise(h, w, 9, 7, rng) - 0.5) * 85.0
+    warp_v = (_make_value_noise(h, w, 13, 10, rng) - 0.5) * 85.0
+    u = np.clip((xx * 0.72 + yy * 0.52 + warp_u) / (w * 1.25), 0.0, 1.0)
+    v = np.clip((-xx * 0.45 + yy * 0.78 + warp_v) / (h * 1.25), 0.0, 1.0)
 
-    def ridge_layer(freq_u, freq_v, seed_gh, seed_gw, power):
-        base = _make_value_noise(h, w, seed_gh, seed_gw, rng)
-        # Mild linear ramp mod 1 avoided: blend fbm noise with directional shear
-        grad = ((xx / w) * freq_u + (yy / h) * freq_v + wx + wy)
-        # Soft localized ridge using smooth noise zero-crossings
-        v_noise = _make_value_noise(h, w, seed_gh * 2, seed_gw * 2, rng)
-        ridge = 1.0 - np.abs(2.0 * np.clip(0.65 * base + 0.35 * v_noise - 0.5 + 0.12 * np.cos(grad * 3.14159), -0.5, 0.5) + 0.0) * 2.0
-        ridge = np.clip(ridge, 0.0, 1.0) ** power
-        mask = np.clip((_make_value_noise(h, w, 7, 6, rng) - 0.28) * 1.8, 0.0, 1.0)
-        return ridge * mask
+    strata_src = _make_value_noise(128, 128, 36, 10, rng)
+    su = np.clip((u * 127.0).astype(np.int32), 0, 127)
+    sv = np.clip((v * 127.0).astype(np.int32), 0, 127)
+    strata = strata_src[sv, su]
+    strata_mask = np.clip((_make_value_noise(h, w, 8, 6, rng) - 0.25) * 1.6, 0.0, 1.0)
+    mineral_veins = np.clip((strata - 0.58) / 0.42, 0.0, 1.0) ** 1.8 * strata_mask
+    dark_fissures = np.clip((0.36 - strata) / 0.36, 0.0, 1.0) ** 2.2 * strata_mask
 
-    vein_dark = ridge_layer(0.9, 0.6, 16, 13, 10.0)
-    vein_pale = ridge_layer(-0.7, 0.85, 22, 18, 16.0)
-
-    # Sparse subtle mineral crystal flecks & micro-pits
+    # Mineral crystal flecks & engraved micro-pits
     fleck_rng = rng.uniform(0.0, 1.0, size=(h, w))
-    flecks = np.where(fleck_rng > 0.9955, (fleck_rng - 0.9955) / 0.0045, 0.0).astype(np.float32)
-    pits = np.where(fleck_rng < 0.006, (0.006 - fleck_rng) / 0.006, 0.0).astype(np.float32)
+    flecks = np.where(fleck_rng > 0.990, (fleck_rng - 0.990) / 0.010, 0.0).astype(np.float32)
+    pits = np.where(fleck_rng < 0.012, (0.012 - fleck_rng) / 0.012, 0.0).astype(np.float32)
 
-    # Smooth edge vignette (radial + box blend)
+    # Extreme-edge-only vignette (preserves full interior contrast so dark weapons pop)
     nx = (xx / (w - 1) - 0.5) * 2.0
     ny = (yy / (h - 1) - 0.5) * 2.0
-    r2 = np.clip((nx * nx * 0.82 + ny * ny * 0.92), 0.0, 1.8)
     edge_box = np.maximum(np.abs(nx), np.abs(ny))
-    vignette = 1.0 - 0.32 * np.clip(r2 * 0.55 + (edge_box ** 3) * 0.45, 0.0, 1.0)
+    t_edge = np.clip((edge_box - 0.80) / 0.20, 0.0, 1.0)
+    edge_smooth = t_edge * t_edge * (3.0 - 2.0 * t_edge)
+    vignette = 1.0 - 0.36 * edge_smooth
 
-    # Base obsidian #0E1015 = (14, 16, 21) modulated subtly
-    lum = 0.72 + 0.52 * fbm + fine_grain - 0.24 * vein_dark + 0.28 * vein_pale + 0.34 * flecks - 0.22 * pits
-    lum = np.clip(lum * vignette, 0.45, 1.55)
+    # Base #111318 (17, 19, 24) rising cleanly into mineral veins/granulation #222630-#2D323E (34..45, 38..50, 48..62)
+    stone_lift = (
+        0.78
+        + 1.38 * (fbm ** 1.28)
+        + fine_grain * 1.25
+        - 0.30 * dark_fissures
+        + 0.88 * mineral_veins
+        + 0.72 * flecks
+        - 0.28 * pits
+    )
+    lum = np.clip(stone_lift * vignette, 0.58, 2.75)
 
-    r = np.clip(14.0 * lum + 3.5 * vein_pale + 15.0 * flecks, 5, 48).astype(np.uint8)
-    g = np.clip(16.0 * lum + 4.0 * vein_pale + 16.0 * flecks, 6, 52).astype(np.uint8)
-    b = np.clip(21.0 * lum + 5.0 * vein_pale + 19.0 * flecks, 8, 64).astype(np.uint8)
+    r = np.clip(17.0 * lum + 6.0 * mineral_veins + 10.0 * flecks, 10, 52).astype(np.uint8)
+    g = np.clip(19.0 * lum + 7.0 * mineral_veins + 11.0 * flecks, 12, 58).astype(np.uint8)
+    b = np.clip(24.0 * lum + 9.0 * mineral_veins + 14.0 * flecks, 15, 72).astype(np.uint8)
     a = np.full((h, w), 255, dtype=np.uint8)
 
     rgba = np.stack([r, g, b, a], axis=-1)
@@ -168,113 +216,128 @@ def generate_obsidian_bg():
 
 def _draw_corner_filigree_tl(draw: ImageDraw.ImageDraw, s: float):
     """
-    Draw one top-left corner filigree ornament strictly inside [0, 96*s] x [0, 96*s]
-    so 9-slice cutting at 96px never clips or stretches any corner scroll.
+    Draw one top-left baroque/dark-fantasy corner ornament strictly inside [0, 156*s] x [0, 156*s]
+    so 9-slice cutting at 156px never clips or stretches any corner arabesque.
+    Outer rail: 5px centered at d1=3.5; 4px gap; Inner rail: 3px centered at d2=11.5.
     """
-    # Outer corner bezel highlight & inner miter notch
-    # Outer line is centered at 3.5, inner line at 10.5 (both stop/curve at corner)
     d1 = 3.5 * s
-    d2 = 10.5 * s
+    d2 = 11.5 * s
 
-    # Corner outer frame miter/bevel flourish
+    # Bold outer corner curve (5px)
     outer_corner = _cubic_bezier(
-        (d1, 22 * s), (d1, 8 * s), (8 * s, d1), (22 * s, d1), steps=24
+        (d1, 30.0 * s), (d1, 8.5 * s), (8.5 * s, d1), (30.0 * s, d1), steps=28
     )
-    _draw_tapered_curve(draw, outer_corner, 2.5 * s, 3.0 * s, 2.5 * s, alpha=255)
+    _draw_tapered_curve(draw, outer_corner, 5.0 * s, 5.4 * s, 5.0 * s, alpha=255)
 
-    # Corner jewel / trefoil anchor at (13, 13)
-    _draw_diamond(draw, 13.5 * s, 13.5 * s, 5.2 * s, 5.2 * s, angle_rad=0.0, alpha=245)
-    _draw_diamond(draw, 13.5 * s, 13.5 * s, 2.2 * s, 2.2 * s, angle_rad=0.0, alpha=110)
+    # Corner jewel medallion at (18, 18) with pierced dark center
+    _draw_diamond(draw, 18.5 * s, 18.5 * s, 9.5 * s, 9.5 * s, angle_rad=0.0, alpha=255)
+    _draw_diamond(draw, 18.5 * s, 18.5 * s, 3.6 * s, 3.6 * s, angle_rad=0.0, alpha=35)
 
-    # Inner diagonal arch sweeping from (d2, 48) -> (26, 26) -> (48, d2)
+    # Sweeping inner baroque bracket arch bridging (d2, 74) -> (26, 26) -> (74, d2)
     arch = _cubic_bezier(
-        (46.0 * s, d2),
-        (30.0 * s, 14.0 * s),
-        (14.0 * s, 30.0 * s),
-        (d2, 46.0 * s),
-        steps=40,
+        (74.0 * s, d2),
+        (44.0 * s, 16.0 * s),
+        (16.0 * s, 44.0 * s),
+        (d2, 74.0 * s),
+        steps=44,
     )
-    _draw_tapered_curve(draw, arch, 1.5 * s, 2.3 * s, 1.5 * s, alpha=245)
+    _draw_tapered_curve(draw, arch, 3.8 * s, 6.8 * s, 3.8 * s, alpha=255)
 
-    # Secondary delicate inner bracket echo
+    # Secondary inner bracket rib
     arch2 = _cubic_bezier(
-        (35.0 * s, 14.0 * s),
-        (24.0 * s, 19.0 * s),
-        (19.0 * s, 24.0 * s),
-        (14.0 * s, 35.0 * s),
+        (54.0 * s, 16.5 * s),
+        (36.0 * s, 26.0 * s),
+        (26.0 * s, 36.0 * s),
+        (16.5 * s, 54.0 * s),
         steps=32,
     )
-    _draw_tapered_curve(draw, arch2, 0.9 * s, 1.4 * s, 0.9 * s, alpha=205)
+    _draw_tapered_curve(draw, arch2, 3.2 * s, 4.8 * s, 3.2 * s, alpha=235)
 
-    # Diagonal corner fleur-de-lis finial pointing gently inward (kept <= (34, 34))
-    _draw_teardrop(draw, (34.0 * s, 34.0 * s), (20.5 * s, 20.5 * s), 3.4 * s, alpha=240)
-    _draw_teardrop(draw, (28.0 * s, 19.0 * s), (18.5 * s, 15.5 * s), 2.1 * s, alpha=215)
-    _draw_teardrop(draw, (19.0 * s, 28.0 * s), (15.5 * s, 18.5 * s), 2.1 * s, alpha=215)
+    # Central diagonal acanthus / fleur-de-lis fan pointing inward (<= 60, 60)
+    _draw_acanthus_leaf(draw, (24.0 * s, 24.0 * s), (58.0 * s, 58.0 * s), 9.5 * s, 9.5 * s, alpha=252)
+    _draw_acanthus_leaf(draw, (26.0 * s, 19.0 * s), (52.0 * s, 34.0 * s), 6.2 * s, 4.5 * s, alpha=242)
+    _draw_acanthus_leaf(draw, (19.0 * s, 26.0 * s), (34.0 * s, 52.0 * s), 4.5 * s, 6.2 * s, alpha=242)
+    _draw_diamond(draw, 33.0 * s, 33.0 * s, 4.2 * s, 4.2 * s, angle_rad=0.0, alpha=45)
+
+    # Flanking counter-curling volutes bracketing the diagonal fan
+    fan_curl_h = _cubic_bezier((34.0 * s, 26.0 * s), (48.0 * s, 46.0 * s), (62.0 * s, 44.0 * s), (56.0 * s, 32.0 * s), steps=28)
+    _draw_tapered_curve(draw, fan_curl_h, 4.2 * s, 5.4 * s, 3.2 * s, alpha=248)
+    fan_curl_v = _cubic_bezier((26.0 * s, 34.0 * s), (46.0 * s, 48.0 * s), (44.0 * s, 62.0 * s), (32.0 * s, 56.0 * s), steps=28)
+    _draw_tapered_curve(draw, fan_curl_v, 4.2 * s, 5.4 * s, 3.2 * s, alpha=248)
 
     def draw_arm_scrolls(swap_xy: bool):
         def P(x, y):
             return (y * s, x * s) if swap_xy else (x * s, y * s)
 
-        # Continuous inner rail segment inside the 96x96 corner connecting seamlessly at x=96
-        draw.line([P(46.0, 10.5), P(96.0, 10.5)], fill=235, width=max(1, int(round(1.5 * s))))
+        # Continuous 3px inner rail inside 156x156 corner meeting the straight rail seamlessly at 156
+        draw.line([P(70.0, 11.5), P(156.0, 11.5)], fill=245, width=max(1, int(round(3.0 * s))))
 
-        # Primary S-scroll along the edge (x: 22 -> 58, y: 10..27)
-        s1 = _cubic_bezier(P(22, 11.5), P(32, 26.0), P(46, 23.0), P(55, 11.5), steps=36)
-        _draw_tapered_curve(draw, s1, 1.6 * s, 2.5 * s, 1.3 * s, alpha=250)
+        # Primary sweeping S-scroll (x: 32 -> 86, y: 12..46), 4.5px..7.5px stroke
+        s1 = _cubic_bezier(P(32.0, 13.0), P(48.0, 44.0), P(72.0, 41.0), P(85.0, 12.5), steps=40)
+        _draw_tapered_curve(draw, s1, 4.4 * s, 7.2 * s, 4.2 * s, alpha=255)
 
-        # Curl inward from the S-scroll
-        c1 = _cubic_bezier(P(30, 21.0), P(39, 31.0), P(50, 27.5), P(45, 18.0), steps=28)
-        _draw_tapered_curve(draw, c1, 1.5 * s, 1.9 * s, 0.9 * s, alpha=235)
-        draw.ellipse([P(44.2, 17.2)[0] - 1.6 * s, P(44.2, 17.2)[1] - 1.6 * s,
-                      P(44.2, 17.2)[0] + 1.6 * s, P(44.2, 17.2)[1] + 1.6 * s], fill=240)
+        # Deep spiral volute curling inside primary S-scroll
+        c1 = _cubic_bezier(P(45.0, 29.0), P(58.0, 49.0), P(77.0, 44.0), P(68.0, 27.0), steps=32)
+        _draw_tapered_curve(draw, c1, 4.4 * s, 5.6 * s, 3.4 * s, alpha=248)
+        ex1, ey1 = P(66.5, 26.5)
+        draw.ellipse([ex1 - 4.2 * s, ey1 - 4.2 * s, ex1 + 4.2 * s, ey1 + 4.2 * s], fill=252)
 
-        # Secondary outer tendril (x: 51 -> 81, y: 10..21)
-        s2 = _cubic_bezier(P(51, 12.5), P(60, 23.5), P(71, 20.5), P(79, 11.5), steps=32)
-        _draw_tapered_curve(draw, s2, 1.4 * s, 2.0 * s, 1.1 * s, alpha=240)
+        # Filled acanthus leaves hugging primary scroll
+        _draw_acanthus_leaf(draw, P(40.0, 23.0), P(64.0, 14.5), 5.8 * s, 4.0 * s, alpha=245)
+        _draw_acanthus_leaf(draw, P(62.0, 36.0), P(86.0, 28.0), 4.2 * s, 5.5 * s, alpha=238)
+        _draw_acanthus_leaf(draw, P(46.0, 35.0), P(32.0, 47.0), 4.5 * s, 3.8 * s, alpha=232)
 
-        # Small volute inside s2
-        c2 = _cubic_bezier(P(60, 18.5), P(66, 25.0), P(73, 22.0), P(69, 15.5), steps=24)
-        _draw_tapered_curve(draw, c2, 1.2 * s, 1.4 * s, 0.8 * s, alpha=220)
+        # Secondary interlocking S-scroll (x: 80 -> 124, y: 12..34), 4.2px..6.2px stroke
+        s2 = _cubic_bezier(P(80.0, 13.0), P(93.0, 34.0), P(111.0, 31.5), P(123.0, 12.5), steps=36)
+        _draw_tapered_curve(draw, s2, 4.2 * s, 6.2 * s, 3.8 * s, alpha=250)
 
-        # Tapered lance / finial tip ending cleanly before x = 93 (stays inside 96x96!)
-        s3 = _cubic_bezier(P(76, 11.8), P(82, 15.5), P(87, 12.0), P(92.0, 10.6), steps=24)
-        _draw_tapered_curve(draw, s3, 1.2 * s, 1.5 * s, 0.5 * s, alpha=230)
+        # Inner volute curl inside s2
+        c2 = _cubic_bezier(P(92.0, 23.0), P(101.0, 35.5), P(114.0, 32.0), P(107.0, 20.5), steps=28)
+        _draw_tapered_curve(draw, c2, 3.8 * s, 4.6 * s, 3.0 * s, alpha=240)
+        ex2, ey2 = P(106.0, 20.0)
+        draw.ellipse([ex2 - 3.2 * s, ey2 - 3.2 * s, ex2 + 3.2 * s, ey2 + 3.2 * s], fill=245)
 
-        # Delicate leaf buds along the scroll crest
-        _draw_teardrop(draw, P(40, 12.5), P(29, 17.5), 2.2 * s, alpha=230)
-        _draw_teardrop(draw, P(66, 12.2), P(57, 16.2), 1.8 * s, alpha=220)
-        _draw_diamond(draw, *P(55.0, 11.5), 2.5 * s, 2.5 * s, angle_rad=0.0, alpha=245)
-        _draw_diamond(draw, *P(79.0, 11.2), 2.0 * s, 2.0 * s, angle_rad=0.0, alpha=235)
+        # Filled leaf along secondary scroll
+        _draw_acanthus_leaf(draw, P(89.0, 19.0), P(108.0, 14.0), 4.6 * s, 3.2 * s, alpha=240)
+
+        # Tertiary tapered scroll + lance finial (x: 118 -> 152, strictly inside 156x156)
+        s3 = _cubic_bezier(P(118.0, 13.0), P(128.0, 25.0), P(140.0, 20.5), P(151.5, 12.0), steps=30)
+        _draw_tapered_curve(draw, s3, 3.8 * s, 4.8 * s, 2.4 * s, alpha=245)
+        _draw_acanthus_leaf(draw, P(125.0, 16.5), P(143.0, 13.5), 3.8 * s, 2.6 * s, alpha=235)
+
+        # Bold diamond studs anchoring scroll junctions onto the inner rail
+        _draw_diamond(draw, *P(84.5, 12.0), 4.8 * s, 4.8 * s, angle_rad=0.0, alpha=252)
+        _draw_diamond(draw, *P(122.5, 12.0), 4.0 * s, 4.0 * s, angle_rad=0.0, alpha=248)
 
     draw_arm_scrolls(False)  # Top-left horizontal arm
     draw_arm_scrolls(True)   # Top-left vertical arm
 
 
 def generate_filigree_frame():
-    """512x640 transparent frame in pure white (#FFFFFF + alpha) with 96x96 9-slice corners."""
+    """512x640 transparent frame in pure white (#FFFFFF + alpha) with 156x156 9-slice corners."""
     w, h = 512, 640
     W, H = w * SS, h * SS
     mask = Image.new("L", (W, H), 0)
     draw = ImageDraw.Draw(mask)
 
-    # Straight outer & inner borders across full width/height, leaving corner 96x96 clean for corner art
-    c_px = 96 * SS
+    # 5px outer line, 4px gap, 3px inner line; 156x156 corner zones
+    c_px = 156 * SS
     d1 = 3.5 * SS
-    d2 = 10.5 * SS
-    w1 = int(round(2.5 * SS))
-    w2 = int(round(1.5 * SS))
+    d2 = 11.5 * SS
+    w1 = int(round(5.0 * SS))
+    w2 = int(round(3.0 * SS))
 
     # Top & bottom straight rails
-    draw.line([(20 * SS, d1), (W - 20 * SS, d1)], fill=255, width=w1)
-    draw.line([(20 * SS, H - d1), (W - 20 * SS, H - d1)], fill=255, width=w1)
-    draw.line([(c_px - 8 * SS, d2), (W - c_px + 8 * SS, d2)], fill=235, width=w2)
-    draw.line([(c_px - 8 * SS, H - d2), (W - c_px + 8 * SS, H - d2)], fill=235, width=w2)
+    draw.line([(28 * SS, d1), (W - 28 * SS, d1)], fill=255, width=w1)
+    draw.line([(28 * SS, H - d1), (W - 28 * SS, H - d1)], fill=255, width=w1)
+    draw.line([(c_px - 10 * SS, d2), (W - c_px + 10 * SS, d2)], fill=245, width=w2)
+    draw.line([(c_px - 10 * SS, H - d2), (W - c_px + 10 * SS, H - d2)], fill=245, width=w2)
 
     # Left & right straight rails
-    draw.line([(d1, 20 * SS), (d1, H - 20 * SS)], fill=255, width=w1)
-    draw.line([(W - d1, 20 * SS), (W - d1, H - 20 * SS)], fill=255, width=w1)
-    draw.line([(d2, c_px - 8 * SS), (d2, H - c_px + 8 * SS)], fill=235, width=w2)
-    draw.line([(W - d2, c_px - 8 * SS), (W - d2, H - c_px + 8 * SS)], fill=235, width=w2)
+    draw.line([(d1, 28 * SS), (d1, H - 28 * SS)], fill=255, width=w1)
+    draw.line([(W - d1, 28 * SS), (W - d1, H - 28 * SS)], fill=255, width=w1)
+    draw.line([(d2, c_px - 10 * SS), (d2, H - c_px + 10 * SS)], fill=245, width=w2)
+    draw.line([(W - d2, c_px - 10 * SS), (W - d2, H - c_px + 10 * SS)], fill=245, width=w2)
 
     # Draw single corner ornament at 4x in a (c_px x c_px) tile and stamp mirrored into all 4 corners
     corner_tile = Image.new("L", (c_px, c_px), 0)
@@ -309,41 +372,41 @@ def generate_filigree_frame():
 
 
 def _draw_runic_ring_base(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: float):
-    """Shared double concentric runic ring + cardinal marks + glyphs for weapon/armor sigils."""
-    r_outer = 172.0 * s
-    r_mid = 144.0 * s
-    r_band = 158.0 * s
-    r_inner = 104.0 * s
+    """Shared 86%-diameter (330px) double runic ring + cardinal marks + bold glyphs."""
+    r_outer = 165.0 * s   # 330px diameter = 86% of 384px
+    r_mid = 132.0 * s
+    r_band = 148.5 * s
+    r_inner = 96.0 * s
 
-    # Outer & middle concentric rings
-    draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=245, width=max(1, int(round(2.2 * s))))
-    draw.ellipse([cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid], outline=230, width=max(1, int(round(1.9 * s))))
-    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=135, width=max(1, int(round(1.2 * s))))
+    # Outer & middle concentric rings (4px-6px thickness)
+    draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=250, width=max(1, int(round(5.0 * s))))
+    draw.ellipse([cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid], outline=242, width=max(1, int(round(4.5 * s))))
+    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=195, width=max(1, int(round(3.5 * s))))
 
-    # Subtle outer tick halo at 24 intervals
+    # Bold outer tick halo at 24 intervals
     for i in range(24):
         ang = i * (2.0 * math.pi / 24.0)
         ca, sa = math.cos(ang), math.sin(ang)
         is_cardinal = (i % 6 == 0)
         r_a = r_outer + (1.5 * s if is_cardinal else 1.0 * s)
-        r_b = r_outer + (10.5 * s if is_cardinal else 5.0 * s)
+        r_b = r_outer + (13.0 * s if is_cardinal else 7.0 * s)
         draw.line(
             [(cx + ca * r_a, cy + sa * r_a), (cx + ca * r_b, cy + sa * r_b)],
-            fill=235 if is_cardinal else 155,
-            width=max(1, int(round((2.0 if is_cardinal else 1.1) * s))),
+            fill=245 if is_cardinal else 190,
+            width=max(1, int(round((4.0 if is_cardinal else 2.5) * s))),
         )
         if is_cardinal:
             _draw_diamond(
                 draw,
                 cx + ca * r_band,
                 cy + sa * r_band,
-                4.0 * s,
                 5.5 * s,
+                8.0 * s,
                 angle_rad=ang + math.pi * 0.5,
-                alpha=240,
+                alpha=248,
             )
 
-    # 12 delicate geometric runic glyphs placed inside the ring band
+    # 12 bold, legible geometric runic glyphs inside the ring band
     rune_patterns = [
         [(-0.35, -0.7), (-0.35, 0.7), (-0.35, -0.45), (0.35, -0.05), (-0.35, 0.35)],
         [(-0.3, -0.7), (0.3, 0.0), (-0.3, 0.7), (0.3, -0.7), (-0.3, 0.0), (0.3, 0.7)],
@@ -359,26 +422,27 @@ def _draw_runic_ring_base(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: fl
         ang = i * (2.0 * math.pi / 16.0)
         ca, sa = math.cos(ang), math.sin(ang)
         gx, gy = cx + ca * r_band, cy + sa * r_band
-        # Local tangent & radial basis so glyphs orient radially around the circle
         tx, ty = -sa, ca
         rx, ry = ca, sa
-        scale_g = 9.0 * s
+        scale_g = 11.2 * s
         pat = rune_patterns[glyph_idx % len(rune_patterns)]
         glyph_idx += 1
-        lw = max(1, int(round(1.6 * s)))
+        lw = max(1, int(round(3.8 * s)))
+        cap_r = lw * 0.46
         for k in range(len(pat) - 1):
             u0, v0 = pat[k]
             u1, v1 = pat[k + 1]
-            # Avoid connecting disjoint strokes for H-like glyph
             if abs(u0 - u1) > 0.7 and abs(v0 - v1) > 1.0:
                 continue
             p0 = (gx + tx * u0 * scale_g + rx * v0 * scale_g, gy + ty * u0 * scale_g + ry * v0 * scale_g)
             p1 = (gx + tx * u1 * scale_g + rx * v1 * scale_g, gy + ty * u1 * scale_g + ry * v1 * scale_g)
-            draw.line([p0, p1], fill=220, width=lw)
+            draw.line([p0, p1], fill=245, width=lw)
+            draw.ellipse([p0[0] - cap_r, p0[1] - cap_r, p0[0] + cap_r, p0[1] + cap_r], fill=245)
+            draw.ellipse([p1[0] - cap_r, p1[1] - cap_r, p1[0] + cap_r, p1[1] + cap_r], fill=245)
 
 
 def generate_sigil_weapon():
-    """384x384 pure white + alpha double runic circle with inscribed arcane geometric star."""
+    """384x384 pure white + alpha double runic circle with thick inscribed arcane star."""
     size = 384
     S = size * SS
     cx = cy = S * 0.5
@@ -388,42 +452,42 @@ def generate_sigil_weapon():
 
     _draw_runic_ring_base(draw, cx, cy, s)
 
-    r_star = 143.0 * s
-    r_inner = 48.0 * s
-    lw_main = max(1, int(round(2.1 * s)))
-    lw_fine = max(1, int(round(1.2 * s)))
+    r_star = 130.0 * s
+    r_inner = 46.0 * s
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(4.0 * s)))
 
-    # Inscribed hexagram (two overlapping equilateral triangles)
+    # Inscribed hexagram (two overlapping equilateral triangles, 5px thick)
     for rot_deg in (-90.0, 90.0):
         pts = []
         for k in range(3):
             a = math.radians(rot_deg + k * 120.0)
             pts.append((cx + math.cos(a) * r_star, cy + math.sin(a) * r_star))
-        draw.polygon(pts, outline=235, width=lw_main)
+        _draw_thick_polygon(draw, pts, lw_main, 248)
 
-    # Inscribed inner regular hexagon + radial arcane spokes
+    # Inscribed inner regular hexagon + radial arcane spokes (4px thick)
     r_hex = r_star / math.sqrt(3.0)
     hex_pts = []
     for k in range(6):
         a = math.radians(-60.0 + k * 60.0)
         hex_pts.append((cx + math.cos(a) * r_hex, cy + math.sin(a) * r_hex))
-    draw.polygon(hex_pts, outline=165, width=lw_fine)
+    _draw_thick_polygon(draw, hex_pts, lw_med, 205)
 
     for k in range(6):
         a = math.radians(-90.0 + k * 60.0)
         ca, sa = math.cos(a), math.sin(a)
         draw.line(
             [(cx + ca * r_inner, cy + sa * r_inner), (cx + ca * r_star, cy + sa * r_star)],
-            fill=150,
-            width=lw_fine,
+            fill=195,
+            width=lw_med,
         )
-        # Small star-tip diamond node
-        _draw_diamond(draw, cx + ca * (r_star - 10 * s), cy + sa * (r_star - 10 * s), 3.2 * s, 3.2 * s, alpha=215)
+        _draw_diamond(draw, cx + ca * (r_star - 11 * s), cy + sa * (r_star - 11 * s), 4.5 * s, 4.5 * s, alpha=235)
 
-    # Central arcane core ring & diamond
-    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=170, width=lw_fine)
-    draw.ellipse([cx - 22 * s, cy - 22 * s, cx + 22 * s, cy + 22 * s], outline=190, width=lw_fine)
-    _draw_diamond(draw, cx, cy, 10.0 * s, 10.0 * s, alpha=200)
+    # Central arcane core rings & diamond
+    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=215, width=lw_med)
+    draw.ellipse([cx - 22 * s, cy - 22 * s, cx + 22 * s, cy + 22 * s], outline=225, width=lw_med)
+    _draw_diamond(draw, cx, cy, 12.0 * s, 12.0 * s, alpha=230)
+
 
     alpha_1x = mask.resize((size, size), resample=Image.Resampling.LANCZOS)
     a_arr = np.asarray(alpha_1x, dtype=np.uint8)
@@ -438,37 +502,36 @@ def generate_sigil_weapon():
 def _shield_contour(cx, cy, s, inset=0.0):
     """Build symmetric heater-shield polygon points centered around (cx, cy)."""
     k = s * (1.0 - inset)
-    top_y = -92.0 * k
-    sh_x = 84.0 * k
-    sh_y = -68.0 * k
-    bot_y = 104.0 * k
+    top_y = -88.0 * k
+    sh_x = 80.0 * k
+    sh_y = -64.0 * k
+    bot_y = 98.0 * k
 
-    # Top curved crest (left shoulder -> center peak -> right shoulder)
     top_l = _cubic_bezier(
         (cx - sh_x, cy + sh_y),
-        (cx - 46 * k, cy + top_y + 10 * k),
-        (cx - 18 * k, cy + top_y - 2 * k),
+        (cx - 44 * k, cy + top_y + 9 * k),
+        (cx - 17 * k, cy + top_y - 2 * k),
         (cx, cy + top_y - 8 * k),
         steps=18,
     )
     top_r = _cubic_bezier(
         (cx, cy + top_y - 8 * k),
-        (cx + 18 * k, cy + top_y - 2 * k),
-        (cx + 46 * k, cy + top_y + 10 * k),
+        (cx + 17 * k, cy + top_y - 2 * k),
+        (cx + 44 * k, cy + top_y + 9 * k),
         (cx + sh_x, cy + sh_y),
         steps=18,
     )
     side_r = _cubic_bezier(
         (cx + sh_x, cy + sh_y),
-        (cx + 84 * k, cy + 6 * k),
-        (cx + 54 * k, cy + 66 * k),
+        (cx + 80 * k, cy + 6 * k),
+        (cx + 52 * k, cy + 62 * k),
         (cx, cy + bot_y),
         steps=28,
     )
     side_l = _cubic_bezier(
         (cx, cy + bot_y),
-        (cx - 54 * k, cy + 66 * k),
-        (cx - 84 * k, cy + 6 * k),
+        (cx - 52 * k, cy + 62 * k),
+        (cx - 80 * k, cy + 6 * k),
         (cx - sh_x, cy + sh_y),
         steps=28,
     )
@@ -476,7 +539,7 @@ def _shield_contour(cx, cy, s, inset=0.0):
 
 
 def generate_sigil_armor():
-    """384x384 pure white + alpha double runic circle with inscribed heraldic shield crest."""
+    """384x384 pure white + alpha double runic circle with thick inscribed heraldic shield crest."""
     size = 384
     S = size * SS
     cx = cy = S * 0.5
@@ -486,34 +549,33 @@ def generate_sigil_armor():
 
     _draw_runic_ring_base(draw, cx, cy, s)
 
-    lw_main = max(1, int(round(2.2 * s)))
-    lw_fine = max(1, int(round(1.3 * s)))
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(4.0 * s)))
 
-    # Outer & inner heraldic shield silhouette
+    # Outer & inner heraldic shield silhouette (5px & 4px thick)
     outer_shield = _shield_contour(cx, cy, s, inset=0.0)
-    inner_shield = _shield_contour(cx, cy, s, inset=0.11)
-    draw.polygon(outer_shield, outline=240, width=lw_main)
-    draw.polygon(inner_shield, outline=190, width=lw_fine)
+    inner_shield = _shield_contour(cx, cy, s, inset=0.13)
+    _draw_thick_polygon(draw, outer_shield, lw_main, 248)
+    _draw_thick_polygon(draw, inner_shield, lw_med, 215)
 
-    # Internal heraldic cross / quartering lines & chevron
-    draw.line([(cx, cy - 88 * s), (cx, cy + 92 * s)], fill=165, width=lw_fine)
-    draw.line([(cx - 72 * s, cy - 16 * s), (cx + 72 * s, cy - 16 * s)], fill=165, width=lw_fine)
+    # Internal heraldic cross / quartering lines & chevrons (4px thick)
+    draw.line([(cx, cy - 82 * s), (cx, cy + 86 * s)], fill=200, width=lw_med)
+    draw.line([(cx - 66 * s, cy - 16 * s), (cx + 66 * s, cy - 16 * s)], fill=200, width=lw_med)
 
-    # Upper chevron & lower V-chevron inside shield
-    draw.line([(cx - 64 * s, cy - 36 * s), (cx, cy - 68 * s), (cx + 64 * s, cy - 36 * s)], fill=185, width=lw_fine)
-    draw.line([(cx - 56 * s, cy + 16 * s), (cx, cy + 58 * s), (cx + 56 * s, cy + 16 * s)], fill=185, width=lw_fine)
+    draw.line([(cx - 58 * s, cy - 34 * s), (cx, cy - 64 * s), (cx + 58 * s, cy - 34 * s)], fill=215, width=lw_med)
+    draw.line([(cx - 52 * s, cy + 16 * s), (cx, cy + 54 * s), (cx + 52 * s, cy + 16 * s)], fill=215, width=lw_med)
 
     # Central boss / diamond emblem at shield heart
-    draw.ellipse([cx - 24 * s, cy - 40 * s, cx + 24 * s, cy + 8 * s], outline=210, width=lw_fine)
-    _draw_diamond(draw, cx, cy - 16 * s, 13.0 * s, 17.0 * s, alpha=215)
-    _draw_diamond(draw, cx, cy - 16 * s, 5.5 * s, 7.5 * s, alpha=95)
+    draw.ellipse([cx - 24 * s, cy - 40 * s, cx + 24 * s, cy + 8 * s], outline=230, width=lw_med)
+    _draw_diamond(draw, cx, cy - 16 * s, 14.0 * s, 18.0 * s, alpha=235)
+    _draw_diamond(draw, cx, cy - 16 * s, 6.0 * s, 8.0 * s, alpha=75)
 
     # Flanking geometric wing accents connecting shield shoulders to middle runic ring
     for sign in (-1.0, 1.0):
-        draw.line([(cx + sign * 84 * s, cy - 46 * s), (cx + sign * 126 * s, cy - 58 * s)], fill=165, width=lw_fine)
-        draw.line([(cx + sign * 84 * s, cy - 16 * s), (cx + sign * 136 * s, cy - 16 * s)], fill=175, width=lw_fine)
-        draw.line([(cx + sign * 76 * s, cy + 16 * s), (cx + sign * 124 * s, cy + 32 * s)], fill=165, width=lw_fine)
-        _draw_diamond(draw, cx + sign * 112 * s, cy - 16 * s, 4.0 * s, 4.0 * s, alpha=210)
+        draw.line([(cx + sign * 80 * s, cy - 44 * s), (cx + sign * 120 * s, cy - 54 * s)], fill=200, width=lw_med)
+        draw.line([(cx + sign * 80 * s, cy - 16 * s), (cx + sign * 128 * s, cy - 16 * s)], fill=210, width=lw_med)
+        draw.line([(cx + sign * 72 * s, cy + 16 * s), (cx + sign * 118 * s, cy + 30 * s)], fill=200, width=lw_med)
+        _draw_diamond(draw, cx + sign * 104 * s, cy - 16 * s, 5.0 * s, 5.0 * s, alpha=230)
 
     alpha_1x = mask.resize((size, size), resample=Image.Resampling.LANCZOS)
     a_arr = np.asarray(alpha_1x, dtype=np.uint8)
