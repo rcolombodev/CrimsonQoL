@@ -751,6 +751,50 @@ static void TransformSyncWorld()
     yaw = 0.0f;
     Check(game::TransformSyncWorldPosFromBytes(buf, &wp, &yaw) && std::fabs(yaw - 1.5707963f) < 1e-4f,
           "TransformSyncWorldPosFromBytes extracts Yaw alongside world position");
+
+    // Case 5: Full 0x58-byte Transform block (local quat at +0x00 + TransformSync at +0x10)
+    uint8_t buf58[0x58] = {};
+    auto putF58 = [&](size_t off, float v) { std::memcpy(buf58 + off, &v, 4); };
+    std::memcpy(buf58 + 0x10, buf, 0x48); // parent quat = +90 deg Y
+    putF58(0x00, 0.0f); putF58(0x04, s); putF58(0x08, 0.0f); putF58(0x0C, s); // local = +90 deg Y => total 180 deg
+    yaw = 0.0f;
+    Check(game::TransformSyncWorldPosAndYawFromBytes(buf58, &wp, &yaw) && std::fabs(std::fabs(yaw) - 3.1415926f) < 1e-4f,
+          "TransformSyncWorldPosAndYawFromBytes composes parent * local (+90 + +90 = +-pi)");
+    putF58(0x00, 0.0f); putF58(0x04, -s); putF58(0x08, 0.0f); putF58(0x0C, s); // local = -90 deg Y => total 0 deg
+    yaw = 99.0f;
+    Check(game::TransformSyncWorldPosAndYawFromBytes(buf58, &wp, &yaw) && std::fabs(yaw) < 1e-4f,
+          "TransformSyncWorldPosAndYawFromBytes composes parent * local (+90 + -90 = 0)");
+
+    // Case 6: CameraVecToYawRad & RelativeBearingRad (12h=0, 3h=+pi/2, 9h=-pi/2, 6h=+-pi)
+    float camYaw = 999.0f;
+    Check(game::CameraVecToYawRad(0.0f, 1.0f, &camYaw) && std::fabs(camYaw) < 1e-5f,
+          "CameraVecToYawRad: +Z forward yields 0 rad (North)");
+    Check(game::CameraVecToYawRad(1.0f, 0.0f, &camYaw) && std::fabs(camYaw - 1.5707963f) < 1e-4f,
+          "CameraVecToYawRad: +X forward yields +pi/2 rad (East)");
+    Check(game::CameraVecToYawRad(-1.0f, 0.0f, &camYaw) && std::fabs(camYaw + 1.5707963f) < 1e-4f,
+          "CameraVecToYawRad: -X forward yields -pi/2 rad (West)");
+    Check(game::CameraVecToYawRad(0.0f, -1.0f, &camYaw) && std::fabs(std::fabs(camYaw) - 3.1415926f) < 1e-4f,
+          "CameraVecToYawRad: -Z forward yields +-pi rad (South)");
+    Check(!game::CameraVecToYawRad(0.0f, 0.0f, &camYaw),
+          "CameraVecToYawRad: rejects zero direction vector");
+
+    Check(std::fabs(game::RelativeBearingRad(0.0f, 0.0f, 0.0f, 100.0f, 0.0f)) < 1e-4f,
+          "RelativeBearingRad: North target while facing North -> 0 (12h)");
+    Check(std::fabs(game::RelativeBearingRad(0.0f, 0.0f, 100.0f, 0.0f, 0.0f) - 1.5707963f) < 1e-4f,
+          "RelativeBearingRad: East target while facing North -> +pi/2 (3h)");
+    Check(std::fabs(game::RelativeBearingRad(0.0f, 0.0f, 100.0f, 0.0f, 1.5707963f)) < 1e-4f,
+          "RelativeBearingRad: East target while facing East -> 0 (12h)");
+    Check(std::fabs(game::RelativeBearingRad(0.0f, 0.0f, 0.0f, 100.0f, 1.5707963f) + 1.5707963f) < 1e-4f,
+          "RelativeBearingRad: North target while facing East -> -pi/2 (9h)");
+    Check(std::fabs(std::fabs(game::RelativeBearingRad(0.0f, 0.0f, 0.0f, 100.0f, 3.1415926f)) - 3.1415926f) < 1e-4f,
+          "RelativeBearingRad: North target while facing South -> +-pi (6h)");
+    // Wrap-around across +-pi boundary: camera at -170 deg, target at +170 deg => -20 deg left
+    const float degToRad = 0.017453292519943295f;
+    const float target170 = 170.0f * degToRad;
+    const float camMinus170 = -170.0f * degToRad;
+    const float relWrap = game::RelativeBearingRad(0.0f, 0.0f, std::sin(target170) * 50.0f, std::cos(target170) * 50.0f, camMinus170);
+    Check(std::fabs(relWrap - (-20.0f * degToRad)) < 1e-4f,
+          "RelativeBearingRad: wraps smoothly across +-pi boundary (-170 cam to +170 target = -20 deg)");
 }
 
 static void Phase2BRadarAndChests(const std::wstring& appdata)

@@ -24,10 +24,11 @@ namespace ml::game
 
     // ------------------------------------------------------------ resolve ----
     static Fns      g_f;
-    static SigResult g_sigs[20];
+    static SigResult g_sigs[24];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
+    static std::atomic<uint8_t> g_sceneIdx{ 3 };
     static std::atomic<bool> g_worldMapKnown{ false }, g_worldMapOpen{ false };
     static std::atomic<uint64_t> g_worldMapHits{ 0 };
     static std::atomic<uint8_t> g_worldMapB30{ 0 };
@@ -645,10 +646,56 @@ namespace ml::game
                     static_cast<unsigned long long>(gim ? mem::Rva(gim) : 0));
             }
         }
-        if (g_sigN < 20) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
-        if (g_sigN < 20) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 24) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 24) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
         LOG("[sig] iteminfo global %s, gimmickinfo global %s",
             g_f.itemTableGlobal ? "found" : "missing", g_f.gimmickTableGlobal ? "found" : "missing");
+
+        {
+            uintptr_t getter = 0;
+            uintptr_t vts[8] = {};
+            const int vtn = mem::FindVtablesByName(kRtti_MiniMapRoot, vts, 8);
+            for (int i = 0; i < vtn; ++i)
+            {
+                uintptr_t fn = 0;
+                if (mem::ReadPtr(vts[i] + 35 * sizeof(uintptr_t), &fn) && mem::MatchAt(fn, kSig_SceneViewGetter))
+                {
+                    getter = fn;
+                    break;
+                }
+            }
+            size_t getterHits = getter ? 1u : 0u;
+            if (!getter) getter = mem::FindUnique(kSig_SceneViewGetter, &getterHits);
+            if (getter)
+            {
+                const uintptr_t sm = mem::RipAt(getter + kOff_SceneViewGetter_MovGlobal, 7);
+                uint8_t arrDisp = 0;
+                if (mem::InImage(sm) && mem::Read8(getter + kOff_SceneViewGetter_ArrDisp, &arrDisp) && arrDisp >= 0x40)
+                {
+                    g_f.sceneMgrGlobal = sm;
+                    g_f.sceneArrOff = arrDisp;
+                }
+            }
+            size_t camHits = 0;
+            const uintptr_t camSite = mem::FindUnique(kSig_MiniMapCamYaw, &camHits);
+            if (camSite)
+            {
+                uint8_t vOff = 0, zOff = 0, xOff = 0;
+                if (mem::Read8(camSite + kOff_MiniMapCamYaw_ViewCamDisp, &vOff) &&
+                    mem::Read8(camSite + kOff_MiniMapCamYaw_ZDisp, &zOff) &&
+                    mem::Read8(camSite + kOff_MiniMapCamYaw_XDisp, &xOff) &&
+                    vOff > 0 && vOff < 0x80 && zOff >= 0x20 && xOff >= 0x20)
+                {
+                    g_f.viewCamOff = vOff;
+                    g_f.camDirZOff = zOff;
+                    g_f.camDirXOff = xOff;
+                }
+            }
+            if (g_sigN < 24) g_sigs[g_sigN++] = { "scene camera", g_f.sceneMgrGlobal, g_f.sceneMgrGlobal ? 1u : 0u, false };
+            LOG("[sig] scene camera   mgr +0x%llX (arr +0x%X), view +0x%X, dir (+0x%X, +0x%X) [getter %zu, yaw %zu]",
+                static_cast<unsigned long long>(g_f.sceneMgrGlobal ? mem::Rva(g_f.sceneMgrGlobal) : 0),
+                g_f.sceneArrOff, g_f.viewCamOff, g_f.camDirXOff, g_f.camDirZOff, getterHits, camHits);
+        }
 
         g_requiredOk = g_f.tlsInit && g_f.allocEvent && g_f.enqueue && g_f.descMask && g_f.queue &&
                        (g_f.moveUpdate || g_f.areaSweepHit);
@@ -729,6 +776,9 @@ namespace ml::game
         // and clears when the map closes, so use it for visibility.
         const bool spanValid = safeMapSpan >= 0.05f && safeMapSpan <= 10.0f;
         const bool mapOpen = spanValid && b35 != 0;
+        uint8_t b20 = 3;
+        if (mem::Read8(root + 0x20, &b20) && b20 < 3)
+            g_sceneIdx.store(b20, std::memory_order_relaxed);
         g_worldMapRoot.store(root, std::memory_order_release);
         g_worldMapB30.store(b30, std::memory_order_relaxed);
         g_worldMapB54.store(b54, std::memory_order_relaxed);
@@ -777,6 +827,7 @@ namespace ml::game
     void ClearWorldMapSnapshot()
     {
         g_worldMapRoot.store(0, std::memory_order_release);
+        g_sceneIdx.store(3, std::memory_order_relaxed);
         g_worldMapKnown.store(false, std::memory_order_release);
         g_worldMapOpen.store(false, std::memory_order_relaxed);
         g_worldMapB30.store(0, std::memory_order_relaxed);
@@ -1042,10 +1093,41 @@ namespace ml::game
         return true;
     }
 
+    bool CameraYawRad(float* yawOut)
+    {
+        if (!yawOut || !g_f.sceneMgrGlobal) return false;
+        const uintptr_t mgr = mem::Deref(g_f.sceneMgrGlobal, 0);
+        const uintptr_t arr = mgr ? mem::Deref(mgr, g_f.sceneArrOff) : 0;
+        if (!arr) return false;
+        const uint8_t idx = g_sceneIdx.load(std::memory_order_relaxed);
+        const unsigned primary = (idx < 3) ? idx : 0u;
+        for (unsigned pass = 0; pass < 2; ++pass)
+        {
+            const unsigned slot = (pass == 0) ? primary : 0u;
+            if (pass == 1 && primary == 0u) break;
+            const uintptr_t viewObj = mem::Deref(arr, slot * 8u);
+            const uintptr_t camData = viewObj ? mem::Deref(viewObj, g_f.viewCamOff) : 0;
+            if (!camData) continue;
+            float fx = 0.0f, fz = 0.0f;
+            if (!mem::ReadBytes(camData + g_f.camDirXOff, &fx, sizeof fx) ||
+                !mem::ReadBytes(camData + g_f.camDirZOff, &fz, sizeof fz))
+                continue;
+            if (CameraVecToYawRad(fx, fz, yawOut)) return true;
+        }
+        return false;
+    }
+
     bool TransformSyncWorldPos(uintptr_t e, Vec3* out, float* yawRadOut)
     {
         const uintptr_t tf = Transform(Comps(e));
-        if (!tf || !mem::Readable(tf + kOff_Tf_Pos, 0x48)) return false;
+        if (!tf) return false;
+        if (yawRadOut && mem::Readable(tf + kOff_Tf_Rot, 0x58))
+        {
+            uint8_t buf58[0x58] = {};
+            if (mem::ReadBytes(tf + kOff_Tf_Rot, buf58, sizeof buf58))
+                return TransformSyncWorldPosAndYawFromBytes(buf58, out, yawRadOut);
+        }
+        if (!mem::Readable(tf + kOff_Tf_Pos, 0x48)) return false;
         uint8_t buf[0x48] = {};
         if (!mem::ReadBytes(tf + kOff_Tf_Pos, buf, sizeof buf)) return false;
         return TransformSyncWorldPosFromBytes(buf, out, yawRadOut);

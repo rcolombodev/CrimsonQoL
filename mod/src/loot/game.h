@@ -34,6 +34,8 @@ namespace ml::game
         uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0;
         uintptr_t controlGlobal = 0;                        // see ControlledActor
         unsigned  ctlController = 0, ctlActor = 0;
+        uintptr_t sceneMgrGlobal = 0;                       // see CameraYawRad
+        unsigned  sceneArrOff = 0x78, viewCamOff = 0x10, camDirXOff = 0x50, camDirZOff = 0x70;
     };
 
     // Snapshot of the game's world-map root. The object pointer stays private
@@ -116,6 +118,55 @@ namespace ml::game
     uint8_t  Cat2(uintptr_t e);                 // status category byte; 0x11 worn item, 0 when unreadable
     uintptr_t Transform(uintptr_t comps);
     bool     WorldPos(uintptr_t e, Vec3* out);  // parent-relative position in scan frame
+    inline float WrapAnglePi(float a)
+    {
+        if (!std::isfinite(a)) return 0.0f;
+        constexpr float kPi    = 3.14159265358979323846f;
+        constexpr float kTwoPi = 6.28318530717958647692f;
+        a = std::fmod(a, kTwoPi);
+        if (a >  kPi) a -= kTwoPi;
+        if (a < -kPi) a += kTwoPi;
+        return a;
+    }
+
+    // Hamilton quaternion product matching BlackSpace's Transform composer:
+    // worldQuat = parentQuat * localQuat.
+    inline void MultiplyQuat(const float parent[4], const float local[4], float out[4])
+    {
+        const double px = parent[0], py = parent[1], pz = parent[2], pw = parent[3];
+        const double lx = local[0],  ly = local[1],  lz = local[2],  lw = local[3];
+        out[0] = static_cast<float>(pw * lx + px * lw + py * lz - pz * ly);
+        out[1] = static_cast<float>(pw * ly - px * lz + py * lw + pz * lx);
+        out[2] = static_cast<float>(pw * lz + px * ly - py * lx + pz * lw);
+        out[3] = static_cast<float>(pw * lw - px * lx - py * ly - pz * lz);
+    }
+
+    // Extracts horizontal heading (Yaw, radians clockwise from +Z / North)
+    // from an active camera/view horizontal direction vector (fx, fz).
+    inline bool CameraVecToYawRad(float fx, float fz, float* yawOut)
+    {
+        if (!yawOut || !std::isfinite(fx) || !std::isfinite(fz)) return false;
+        const double lenSq = double(fx) * fx + double(fz) * fz;
+        if (!std::isfinite(lenSq) || lenSq < 1e-8) return false;
+        *yawOut = static_cast<float>(std::atan2(double(fx), double(fz)));
+        return std::isfinite(*yawOut);
+    }
+
+    // Relative bearing from (playerX, playerZ) to (targetX, targetZ) with respect
+    // to headingYawRad, wrapped to [-pi, +pi].
+    // 0 = straight ahead (12h), +pi/2 = right (3h), -pi/2 = left (9h), +-pi = behind (6h).
+    inline float RelativeBearingRad(float playerX, float playerZ, float targetX, float targetZ, float headingYawRad)
+    {
+        const float dx = targetX - playerX;
+        const float dz = targetZ - playerZ;
+        if (!std::isfinite(dx) || !std::isfinite(dz) || (dx * dx + dz * dz) < 1e-10f) return 0.0f;
+        const float targetBearing = static_cast<float>(std::atan2(double(dx), double(dz)));
+        return WrapAnglePi(targetBearing - headingYawRad);
+    }
+
+    // Active third-person gameplay camera Yaw (radians clockwise from +Z / North).
+    bool CameraYawRad(float* yawOut);
+
     // Extracts horizontal heading (Yaw, radians clockwise from +Z / North)
     // from a transform quaternion (qx, qy, qz, qw). Returns false if
     // non-finite or norm^2 is outside [0.25, 2.25].
@@ -184,6 +235,33 @@ namespace ml::game
         out->y = static_cast<float>(wy);
         out->z = static_cast<float>(wz);
         if (yawRadOut) QuaternionToYawRad(q[0], q[1], q[2], q[3], yawRadOut);
+        return true;
+    }
+
+    // Full 0x58-byte Transform block from tf + 0xA4..0xFC:
+    //   +0x00..+0x0F: local rotation quaternion (tf + 0xA4)
+    //   +0x10..+0x57: TransformSync block (tf + 0xB4..0xFC)
+    // Computes world position and world Yaw = Yaw(parentQuat * localQuat).
+    inline bool TransformSyncWorldPosAndYawFromBytes(const uint8_t* buf58, Vec3* out, float* yawRadOut = nullptr)
+    {
+        if (!buf58 || !TransformSyncWorldPosFromBytes(buf58 + 0x10, out, nullptr)) return false;
+        if (yawRadOut)
+        {
+            float lq[4] = {}, pq[4] = {}, wq[4] = {};
+            std::memcpy(lq, buf58 + 0x00, 16);
+            std::memcpy(pq, buf58 + 0x10 + 0x28, 16);
+            float tmpYaw = 0.0f;
+            if (QuaternionToYawRad(lq[0], lq[1], lq[2], lq[3], &tmpYaw))
+            {
+                MultiplyQuat(pq, lq, wq);
+                if (!QuaternionToYawRad(wq[0], wq[1], wq[2], wq[3], yawRadOut))
+                    QuaternionToYawRad(pq[0], pq[1], pq[2], pq[3], yawRadOut);
+            }
+            else
+            {
+                QuaternionToYawRad(pq[0], pq[1], pq[2], pq[3], yawRadOut);
+            }
+        }
         return true;
     }
     bool     TransformSyncWorldPos(uintptr_t e, Vec3* out, float* yawRadOut = nullptr);

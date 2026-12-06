@@ -10964,11 +10964,24 @@ namespace ml::gui
 
     static float WrapAnglePi(float a)
     {
-        constexpr float kPi = 3.14159265358979f;
-        constexpr float kTwoPi = 6.28318530717958f;
-        while (a >  kPi) a -= kTwoPi;
-        while (a < -kPi) a += kTwoPi;
-        return a;
+        return game::WrapAnglePi(a);
+    }
+
+    static bool GetActiveHeadingYaw(const loot::Status& ls, float* yawOut)
+    {
+        if (!yawOut) return false;
+        float camYaw = 0.0f;
+        if (game::CameraYawRad(&camYaw))
+        {
+            *yawOut = camYaw;
+            return true;
+        }
+        if (ls.hasYaw && std::isfinite(ls.playerYaw))
+        {
+            *yawOut = ls.playerYaw;
+            return true;
+        }
+        return false;
     }
 
     static void RefreshCombinedRadarSnapshot(const RadarOptions& opt, const loot::Status& ls,
@@ -11072,7 +11085,8 @@ namespace ml::gui
             const float midX = p0.x + w * 0.5f;
             const float tapeHalfW = (w * 0.5f) - padX;
             const float tapeY = p0.y + h * 0.44f;
-            const float refYaw = ls.hasYaw ? ls.playerYaw : 0.0f;
+            float refYaw = 0.0f;
+            GetActiveHeadingYaw(ls, &refYaw);
             constexpr float kHalfFov = 1.57079632679f; // +/- 90 deg
 
             // Dark-fantasy obsidian gradient + champagne end hairlines
@@ -11282,7 +11296,8 @@ namespace ml::gui
             dl->AddCircle(center, radiusPx, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 48, 1.0f);
             dl->AddCircle(center, radiusPx * 0.5f, IM_COL32(196, 173, 132, 36), 36, 1.0f);
 
-            const float rotYaw = (opt.radarRotateWithPlayer && ls.hasYaw) ? ls.playerYaw : 0.0f;
+            float rotYaw = 0.0f;
+            if (opt.radarRotateWithPlayer) GetActiveHeadingYaw(ls, &rotYaw);
             const float sn = std::sin(rotYaw);
             const float cs = std::cos(rotYaw);
 
@@ -11427,9 +11442,13 @@ namespace ml::gui
         const float dx = hasDistance ? targetX - s.playerX : 0.0f;
         const float dz = hasDistance ? targetZ - s.playerZ : 0.0f;
         const float dist = hasDistance ? std::sqrt(dx * dx + dz * dz) : 0.0f;
-        // CardinalDir treats +Z as north; keep the arrow's screen-space
-        // bearing aligned with that same world direction (clockwise from Up).
-        const float ang = hasDistance ? std::atan2(dx, dz) : 0.0f;
+        // Relative bearing from active camera Yaw (with TransformSync player Yaw fallback)
+        // so 0 points straight up (12h) when looking at the target, +pi/2 right (3h), +-pi down (6h).
+        float headingYaw = 0.0f;
+        const bool hasHeading = hasDistance && GetActiveHeadingYaw(s, &headingYaw);
+        const float ang = hasDistance
+            ? game::RelativeBearingRad(s.playerX, s.playerZ, targetX, targetZ, hasHeading ? headingYaw : 0.0f)
+            : 0.0f;
 
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
         char dTxt[32];
@@ -11469,8 +11488,8 @@ namespace ml::gui
                 auto rot = [&](float lx, float ly) -> ImVec2 {
                     return ImVec2(ac.x + (lx * cs - ly * sn) * g_scale, ac.y + (lx * sn + ly * cs) * g_scale);
                 };
-                // A glassy compass arrow, rotated from the player's position
-                // toward the target. +Z is north, matching CardinalDir above.
+                // A glassy compass arrow rotated relative to the active camera/player heading
+                // (12h = straight ahead, 3h = right, 6h = behind, 9h = left).
                 const ImVec2 local[] = {
                     ImVec2(0.0f, -8.0f), ImVec2(3.8f, 1.0f), ImVec2(1.25f, 0.0f),
                     ImVec2(1.25f, 6.2f), ImVec2(-1.25f, 6.2f), ImVec2(-1.25f, 0.0f),

@@ -442,6 +442,7 @@ namespace ml::sig
     inline constexpr unsigned kComps_SlotsEnd    = 0x80; // component pointers live in [0, 0x80)
     inline constexpr unsigned kOff_Comps_Transform = 0x1A0;
     inline constexpr unsigned kOff_Comps_InvHolder = 0xB8;
+    inline constexpr unsigned kOff_Tf_Rot        = 0xA4; // 4 floats, local rotation quaternion (qx, qy, qz, qw)
     inline constexpr unsigned kOff_Tf_Pos        = 0xB4; // 3 floats, parent-relative
     inline constexpr unsigned kOff_Tf_ParentEid  = 0xC8; // u32, 0xFFFFFFFF none
     inline constexpr unsigned kOff_Tf_ParentPos  = 0xEC; // 3 floats, parent world position
@@ -582,4 +583,22 @@ namespace ml::sig
         "48 8B C4 48 89 58 10 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 "
         "48 8D 68 A1 48 81 EC C0 00 00 00 C5 F8 29 70 B8 "
         "4D 8B F8 4C 8B E2 45 33 ED 65 48 8B 04 25 58 00 00 00 4C 8B 30 B9 FB 01 00 00";
+
+    // --- Active camera / scene view orientation (MiniMap & Compass) ---------
+    // UIGamePlayControlRootMiniMap / UIGamePlayControlRootWorldMap vtable slot 35:
+    // reads scene manager global [rip+disp] and returns [mgr + 0x78][idx].
+    inline constexpr const char* kRtti_MiniMapRoot = ".?AVUIGamePlayControlRootMiniMap@uiCommonScript@pa@@";
+    inline constexpr const char* kSig_SceneViewGetter =
+        "0F B6 41 20 48 8B D1 3C 03 74 12 48 8B 0D ?? ?? ?? ?? 8B D0 48 8B 41 ?? 48 8B 04 D0 C3";
+    inline constexpr unsigned kOff_SceneViewGetter_MovGlobal = 11; // 7-byte `mov rcx, [rip+disp32]`
+    inline constexpr unsigned kOff_SceneViewGetter_ArrDisp   = 23; // u8 disp in `mov rax, [rcx+disp8]` (0x78)
+
+    // UIGamePlayControlRootMiniMap::Update: fetches viewObj via slot 35 (+0x118),
+    // reads camData = [viewObj + 0x10], then horizontal camera vector
+    // (camDirX = [camData + 0x50], camDirZ = [camData + 0x70]) for atan2f(X, Z).
+    inline constexpr const char* kSig_MiniMapCamYaw =
+        "48 8B 06 48 8B CE FF 90 18 01 00 00 48 8B 48 ?? C5 FA 10 49 ?? C5 FA 10 41 ??";
+    inline constexpr unsigned kOff_MiniMapCamYaw_ViewCamDisp = 15; // u8 disp (0x10)
+    inline constexpr unsigned kOff_MiniMapCamYaw_ZDisp       = 20; // u8 disp (0x70)
+    inline constexpr unsigned kOff_MiniMapCamYaw_XDisp       = 25; // u8 disp (0x50)
 }

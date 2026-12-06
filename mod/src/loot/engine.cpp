@@ -8846,6 +8846,17 @@ namespace ml::loot
         if (hasWorldOff)
         {
             mpWorld = toWorld(mp);
+            if (!hasPlayerYaw && g_me && !g_bodyEid)
+            {
+                float wp[3] = {};
+                float yaw = 0.0f;
+                bool hy = false;
+                if (ReadWorldPos(g_me, wp, &yaw, &hy) && hy)
+                {
+                    hasPlayerYaw = true;
+                    playerYaw = yaw;
+                }
+            }
         }
         else if (g_me && !g_bodyEid)
         {
