@@ -1307,7 +1307,7 @@ Clam	Marisco
 clam	marisco
 Classes & Item Groups	Classes e Grupos de Itens
 Clear opened chests	Limpar baús abertos
-Complete	Completo
+Complete	Completos
 Copper/hour (list price)	Cobre/hora (preço de lista)
 Could not place the map pin yet.	Não foi possível marcar o pino no mapa ainda.
 Craft Lucrativo	Craft Lucrativo
