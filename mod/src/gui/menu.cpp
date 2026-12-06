@@ -342,6 +342,33 @@ namespace ml::gui
         return font->CalcTextSizeA(size, FLT_MAX, 0.0f, ellipsis).x <= maxWidth ? ellipsis : std::string{};
     }
 
+    static ImU32 ScaleColorAlpha(ImU32 col, float alpha)
+    {
+        const float a = std::clamp(alpha, 0.0f, 1.0f);
+        const unsigned int origA = (col >> IM_COL32_A_SHIFT) & 0xFFu;
+        const unsigned int newA = static_cast<unsigned int>(std::lround(static_cast<float>(origA) * a));
+        return (col & ~(0xFFu << IM_COL32_A_SHIFT)) | (newA << IM_COL32_A_SHIFT);
+    }
+
+    static ImU32 Vec4AlphaU32(const ImVec4& col, float alpha)
+    {
+        return ImGui::ColorConvertFloat4ToU32(ImVec4(col.x, col.y, col.z, col.w * std::clamp(alpha, 0.0f, 1.0f)));
+    }
+
+    static void AddTextShadowed(ImDrawList* dl, ImFont* font, float fontSize, ImVec2 pos, ImU32 col,
+                                const char* text, const char* textEnd = nullptr, float wrapWidth = 0.0f)
+    {
+        if (!dl || !text || !text[0] || text == textEnd) return;
+        const unsigned int colAlpha = (col >> IM_COL32_A_SHIFT) & 0xFFu;
+        if (colAlpha == 0) return;
+        const unsigned int shadowAlpha = (200u * colAlpha) / 255u;
+        const float off = 1.0f * g_scale;
+        const float resolvedSize = (fontSize > 0.0f) ? fontSize : (font ? font->FontSize : 0.0f);
+        dl->AddText(font, resolvedSize, ImVec2(pos.x + off, pos.y + off),
+                    IM_COL32(0, 0, 0, shadowAlpha), text, textEnd, wrapWidth);
+        dl->AddText(font, resolvedSize, pos, col, text, textEnd, wrapWidth);
+    }
+
     // ImGui builds one atlas holding a fixed set of characters and draws
     // anything outside it as the face's fallback glyph. That fallback is the
     // question mark 1.3.0 showed for every line of the Chinese translation.
@@ -367,7 +394,7 @@ namespace ml::gui
         ImFontGlyphRangesBuilder b;
         b.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
         // Ensure UI punctuation & directional symbols never render as '?'
-        static const ImWchar kExtraChars[] = { 0x00B7, 0x2013, 0x2014, 0x2022, 0x2190, 0x2192, 0x25C6, 0x2713, 0 };
+        static const ImWchar kExtraChars[] = { 0x00B7, 0x2013, 0x2014, 0x2022, 0x2026, 0x2190, 0x2192, 0x25C6, 0x2713, 0 };
         b.AddRanges(kExtraChars);
         // The language list is drawn whatever is loaded, English included,
         // so its names belong in the atlas even when no translation is on.
@@ -2679,30 +2706,31 @@ namespace ml::gui
         dl->PathStroke(fgCol, ImDrawFlags_None, thick);
     }
 
-    static void DrawCheckBadge(ImDrawList* dl, ImVec2 center, float r, bool owned, bool pinned)
+    static void DrawCheckBadge(ImDrawList* dl, ImVec2 center, float r, bool owned, bool pinned, float alpha = 1.0f)
     {
-        dl->AddCircleFilled(ImVec2(center.x + 1, center.y + 1.5f), r + 1.2f, IM_COL32(0, 0, 0, 140), 20);
+        dl->AddCircleFilled(ImVec2(center.x + 1.0f * g_scale, center.y + 1.5f * g_scale), r + 1.2f * g_scale,
+                            ScaleColorAlpha(IM_COL32(0, 0, 0, 140), alpha), 20);
         if (owned)
         {
-            dl->AddCircleFilled(center, r, IM_COL32(46, 165, 78, 255));
-            dl->AddCircle(center, r, IM_COL32(230, 210, 145, 245), 20, 1.5f);
+            dl->AddCircleFilled(center, r, ScaleColorAlpha(IM_COL32(46, 165, 78, 255), alpha));
+            dl->AddCircle(center, r, ScaleColorAlpha(IM_COL32(230, 210, 145, 245), alpha), 20, 1.5f * g_scale);
             dl->AddLine(ImVec2(center.x - r * 0.44f, center.y + r * 0.04f),
-                        ImVec2(center.x - r * 0.10f, center.y + r * 0.36f), IM_COL32(255, 255, 255, 255), 2.1f);
+                        ImVec2(center.x - r * 0.10f, center.y + r * 0.36f), ScaleColorAlpha(IM_COL32(255, 255, 255, 255), alpha), 2.1f * g_scale);
             dl->AddLine(ImVec2(center.x - r * 0.10f, center.y + r * 0.36f),
-                        ImVec2(center.x + r * 0.46f, center.y - r * 0.32f), IM_COL32(255, 255, 255, 255), 2.1f);
+                        ImVec2(center.x + r * 0.46f, center.y - r * 0.32f), ScaleColorAlpha(IM_COL32(255, 255, 255, 255), alpha), 2.1f * g_scale);
         }
         else if (pinned)
         {
-            dl->AddCircleFilled(center, r, IM_COL32(185, 38, 42, 255));
-            dl->AddCircle(center, r, IM_COL32(245, 208, 140, 240), 20, 1.4f);
-            dl->AddCircleFilled(ImVec2(center.x, center.y - r * 0.12f), r * 0.30f, IM_COL32(255, 242, 226, 255));
+            dl->AddCircleFilled(center, r, ScaleColorAlpha(IM_COL32(185, 38, 42, 255), alpha));
+            dl->AddCircle(center, r, ScaleColorAlpha(IM_COL32(245, 208, 140, 240), alpha), 20, 1.4f * g_scale);
+            dl->AddCircleFilled(ImVec2(center.x, center.y - r * 0.12f), r * 0.30f, ScaleColorAlpha(IM_COL32(255, 242, 226, 255), alpha));
             dl->AddTriangleFilled(ImVec2(center.x - r * 0.25f, center.y), ImVec2(center.x + r * 0.25f, center.y),
-                                  ImVec2(center.x, center.y + r * 0.48f), IM_COL32(255, 242, 226, 255));
+                                  ImVec2(center.x, center.y + r * 0.48f), ScaleColorAlpha(IM_COL32(255, 242, 226, 255), alpha));
         }
         else
         {
-            dl->AddCircleFilled(center, r, IM_COL32(22, 19, 16, 225));
-            dl->AddCircle(center, r * 0.86f, ImGui::ColorConvertFloat4ToU32(kGoldDim), 20, 1.5f);
+            dl->AddCircleFilled(center, r, ScaleColorAlpha(IM_COL32(22, 19, 16, 225), alpha));
+            dl->AddCircle(center, r * 0.86f, Vec4AlphaU32(kGoldDim, alpha), 20, 1.5f * g_scale);
         }
     }
 
@@ -10264,7 +10292,7 @@ namespace ml::gui
         const ChecklistCat cat = Checklist::CategoryOf(*it);
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
         const float w = 310.0f * g_scale;
-        const float h = 68.0f * g_scale;
+        const float h = 76.0f * g_scale;
         const float pad = 22.0f * g_scale;
         const bool right  = (opt.toastCorner == 1 || opt.toastCorner == 3);
         const bool bottom = (opt.toastCorner == 2 || opt.toastCorner == 3);
@@ -10272,35 +10300,48 @@ namespace ml::gui
 
         ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
-        ImGui::SetNextWindowBgAlpha(0.88f * alpha);
+        ImGui::SetNextWindowBgAlpha(0.90f * alpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
-        ImGui::PushStyleColor(ImGuiCol_Border, kGold);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, alpha));
         const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
         if (ImGui::Begin("##ml_toast", nullptr, flags))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 wp = ImGui::GetWindowPos();
-            dl->AddRectFilled(wp, ImVec2(wp.x + 5 * g_scale, wp.y + h), ImGui::ColorConvertFloat4ToU32(kCrimsonHi));
+            dl->AddRectFilled(wp, ImVec2(wp.x + 5 * g_scale, wp.y + h), Vec4AlphaU32(kCrimsonHi, alpha));
             const ImVec2 mc(wp.x + 30 * g_scale, wp.y + h * 0.5f);
             dl->AddCircleFilled(mc, 18 * g_scale, IM_COL32(39, 33, 28, static_cast<int>(240 * alpha)));
-            dl->AddCircle(mc, 18 * g_scale, TierColor(it->tier), 24, 1.8f);
+            dl->AddCircle(mc, 18 * g_scale, ScaleColorAlpha(TierColor(it->tier), alpha), 24, 1.8f * g_scale);
             {
                 const float ir = 15.0f * g_scale;
                 DrawItemVisual(dl, ImVec2(mc.x - ir, mc.y - ir), ImVec2(mc.x + ir, mc.y + ir),
-                               cat, ImGui::ColorConvertFloat4ToU32(kGold), it, false, true, ir, alpha);
+                               cat, Vec4AlphaU32(kGold, alpha), it, false, true, ir, alpha);
             }
 
-            ImGui::SetCursorPos(ImVec2(56 * g_scale, 7 * g_scale));
-            ImGui::TextColored(kGold, "%s", TR("NEW COLLECTION PIECE!"));
-            ImGui::SetCursorPos(ImVec2(56 * g_scale, 25 * g_scale));
-            ImGui::TextColored(kText, "%s", ItemDisplayName(it));
-            ImGui::SetCursorPos(ImVec2(56 * g_scale, 43 * g_scale));
-            ImGui::TextDisabled("%s  (%d / %d)", TR(Checklist::CategoryName(cat)), cs.owned, cs.total);
+            ImFont* bodyFont = ImGui::GetFont();
+            const float bodySize = ImGui::GetFontSize();
+            ImFont* smFont = g_fontSmall ? g_fontSmall : bodyFont;
+            const float smSize = smFont->FontSize;
+            const float textX = wp.x + 56.0f * g_scale;
+            const float textMaxW = std::max(40.0f * g_scale, (wp.x + w - 10.0f * g_scale) - textX);
+
+            const std::string line1 = FitCardLabel(bodyFont, bodySize, TR("NEW COLLECTION PIECE!"), textMaxW);
+            const std::string line2 = FitCardLabel(smFont, smSize, ItemDisplayName(it), textMaxW);
+            char line3Raw[96];
+            snprintf(line3Raw, sizeof line3Raw, "%s  (%d / %d)", TR(Checklist::CategoryName(cat)), cs.owned, cs.total);
+            const std::string line3 = FitCardLabel(smFont, smSize, line3Raw, textMaxW);
+
+            dl->PushClipRect(ImVec2(textX, wp.y + 4.0f * g_scale), ImVec2(wp.x + w - 8.0f * g_scale, wp.y + h - 4.0f * g_scale), true);
+            AddTextShadowed(dl, bodyFont, bodySize, ImVec2(textX, wp.y + 8.0f * g_scale), Vec4AlphaU32(kGold, alpha), line1.c_str());
+            AddTextShadowed(dl, smFont, smSize, ImVec2(textX, wp.y + 31.0f * g_scale), Vec4AlphaU32(kText, alpha), line2.c_str());
+            AddTextShadowed(dl, smFont, smSize, ImVec2(textX, wp.y + 51.0f * g_scale), Vec4AlphaU32(kTextDim, alpha), line3.c_str());
+            dl->PopClipRect();
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar();
+        ImGui::PopStyleVar(2);
         return (bottom && right);
     }
 
@@ -10319,19 +10360,20 @@ namespace ml::gui
         const bool interactive = st.Captures();
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
         const float popW = 432.0f * g_scale;
-        const float rowH = 64.0f * g_scale;
+        const float rowH = 72.0f * g_scale;
         const float hdrH = 38.0f * g_scale;
         const float popH = hdrH + static_cast<float>(items.size()) * (rowH + 6.0f * g_scale) + 14.0f * g_scale;
         const float padX = 22.0f * g_scale;
-        const float padY = toastBottomRight ? (104.0f * g_scale) : (22.0f * g_scale);
+        const float padY = toastBottomRight ? (112.0f * g_scale) : (22.0f * g_scale);
         const ImVec2 pos(disp.x - popW - padX, disp.y - popH - padY);
 
         ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(popW, popH), ImGuiCond_Always);
-        ImGui::SetNextWindowBgAlpha(0.95f * fadeAlpha);
+        ImGui::SetNextWindowBgAlpha(0.96f * fadeAlpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, fadeAlpha);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12 * g_scale, 8 * g_scale));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 11.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, 0.80f * fadeAlpha));
         ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                                  ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
@@ -10366,27 +10408,45 @@ namespace ml::gui
             dl->AddRectFilled(wp, ImVec2(wp.x + popW, wp.y + hdrH), IM_COL32(21, 20, 25, static_cast<int>(242 * fadeAlpha)), 11.0f * g_scale, ImDrawFlags_RoundCornersTop);
             dl->AddRectFilled(wp, ImVec2(wp.x + popW, wp.y + hdrH), IM_COL32(118, 16, 20, static_cast<int>(170 * fadeAlpha)), 11.0f * g_scale, ImDrawFlags_RoundCornersTop);
             // Subtle 20s countdown bar along header bottom edge in Official Gold
-            dl->AddRectFilled(ImVec2(wp.x + 2, wp.y + hdrH - 2.5f),
-                              ImVec2(wp.x + 2 + (popW - 4.0f) * timeFrac, wp.y + hdrH),
+            dl->AddRectFilled(ImVec2(wp.x + 2.0f * g_scale, wp.y + hdrH - 2.5f * g_scale),
+                              ImVec2(wp.x + 2.0f * g_scale + (popW - 4.0f * g_scale) * timeFrac, wp.y + hdrH),
                               IM_COL32(230, 209, 171, static_cast<int>(235 * fadeAlpha)));
+
+            ImFont* bodyFont = ImGui::GetFont();
+            const float bodySize = ImGui::GetFontSize();
+            ImFont* smFont = g_fontSmall ? g_fontSmall : bodyFont;
+            const float smSize = smFont->FontSize;
 
             char hdrLbl[64];
             snprintf(hdrLbl, sizeof hdrLbl, "%s (%d)", TR("Nearby Items"), static_cast<int>(items.size()));
-            ImGui::TextColored(kGold, "%s", hdrLbl);
-            const ImVec2 hHintTs = ImGui::CalcTextSize(TR("Click to view details"));
-            ImGui::SameLine(std::max(180.0f * g_scale, popW - hHintTs.x - 16.0f * g_scale));
-            ImGui::TextColored(kTextDim, "%s", TR("Click to view details"));
+            const char* hintTxt = TR("Click to view details");
+            const ImVec2 hHintTs = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, hintTxt);
+            const float titleX = wp.x + 12.0f * g_scale;
+            const float hintX = std::max(titleX + 110.0f * g_scale, wp.x + popW - hHintTs.x - 12.0f * g_scale);
+            const float titleMaxW = std::max(40.0f * g_scale, hintX - titleX - 8.0f * g_scale);
+            const std::string hdrFit = FitCardLabel(bodyFont, bodySize, hdrLbl, titleMaxW);
 
+            AddTextShadowed(dl, bodyFont, bodySize,
+                            ImVec2(titleX, wp.y + (hdrH - bodySize) * 0.5f),
+                            Vec4AlphaU32(kGold, fadeAlpha), hdrFit.c_str());
+            AddTextShadowed(dl, smFont, smSize,
+                            ImVec2(hintX, wp.y + (hdrH - smSize) * 0.5f),
+                            IM_COL32(234, 230, 220, static_cast<int>(255 * fadeAlpha)), hintTxt);
+            ImGui::SetCursorScreenPos(ImVec2(wp.x + 12.0f * g_scale, wp.y + hdrH + 4.0f * g_scale));
+
+            size_t rowIdx = 0;
             for (size_t i = 0; i < items.size(); ++i)
             {
                 const Item* it = ItemDb::Find(items[i].key);
                 if (!it) continue;
+                ImGui::SetCursorScreenPos(ImVec2(wp.x + 12.0f * g_scale, wp.y + hdrH + 4.0f * g_scale + static_cast<float>(rowIdx) * (rowH + 6.0f * g_scale)));
+                ++rowIdx;
                 const bool owned = Checklist::IsOwned(it->key);
                 const bool spoilHide = (opt.noSpoilers && !owned);
-                const ImU32 tierCol = spoilHide ? IM_COL32(87, 77, 64, 200) : TierColor(it->tier);
+                const ImU32 tierCol = ScaleColorAlpha(spoilHide ? IM_COL32(87, 77, 64, 200) : TierColor(it->tier), fadeAlpha);
                 ImGui::PushID(static_cast<int>(it->key) + 94000);
                 const ImVec2 r0 = ImGui::GetCursorScreenPos();
-                const ImVec2 r1(r0.x + ImGui::GetContentRegionAvail().x, r0.y + rowH);
+                const ImVec2 r1(wp.x + popW - 12.0f * g_scale, r0.y + rowH);
                 bool trig = false;
                 if (interactive)
                 {
@@ -10398,15 +10458,24 @@ namespace ml::gui
                     if (hasOsPt && osPt.x >= r0.x && osPt.x <= r1.x && osPt.y >= r0.y && osPt.y <= r1.y) trig = true;
                 }
                 const bool hov = interactive && ImGui::IsItemHovered();
-                dl->AddRectFilled(r0, r1, hov ? IM_COL32(42, 36, 26, 240) : IM_COL32(14, 15, 17, 240), 7.0f);
-                dl->AddRect(r0, r1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, spoilHide ? 110 : 185), 7.0f, 0, hov ? 1.6f : 1.2f);
-                dl->AddRectFilled(r0, ImVec2(r0.x + 3.5f * g_scale, r1.y), tierCol, 2.0f);
+                dl->AddRectFilled(r0, r1,
+                                  hov ? IM_COL32(42, 36, 26, static_cast<int>(240 * fadeAlpha))
+                                      : IM_COL32(14, 15, 17, static_cast<int>(240 * fadeAlpha)),
+                                  7.0f * g_scale);
+                dl->AddRect(r0, r1,
+                            hov ? Vec4AlphaU32(kGold, fadeAlpha)
+                                : ScaleColorAlpha(TierTintAlpha(it->tier, spoilHide ? 110 : 185), fadeAlpha),
+                            7.0f * g_scale, 0, (hov ? 1.6f : 1.2f) * g_scale);
+                dl->AddRectFilled(r0, ImVec2(r0.x + 3.5f * g_scale, r1.y), tierCol, 2.0f * g_scale);
 
                 const float ir = 23.0f * g_scale;
                 const ImVec2 ic(r0.x + 31 * g_scale, r0.y + rowH * 0.5f);
-                dl->AddCircleFilled(ic, ir, spoilHide ? IM_COL32(28, 36, 40, 180) : TierTintAlpha(it->tier, 36), 28);
+                dl->AddCircleFilled(ic, ir,
+                                    spoilHide ? IM_COL32(28, 36, 40, static_cast<int>(180 * fadeAlpha))
+                                              : ScaleColorAlpha(TierTintAlpha(it->tier, 36), fadeAlpha),
+                                    28);
                 DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
-                               Checklist::CategoryOf(*it), tierCol, it, true, owned, 6.0f, fadeAlpha, spoilHide);
+                               Checklist::CategoryOf(*it), tierCol, it, true, owned, 6.0f * g_scale, fadeAlpha, spoilHide);
                 const bool isGoalItem = IsWishlisted(it->key);
                 const bool isSetItem = (FindSetForItem(it->key) != nullptr);
                 const char* popBadge = nullptr;
@@ -10414,7 +10483,7 @@ namespace ml::gui
                 if (isGoalItem && !spoilHide)
                 {
                     popBadge   = TR("GOAL");
-                    popBadgeBg = IM_COL32(168, 102, 24, static_cast<int>(240 * fadeAlpha));
+                    popBadgeBg = IM_COL32(130, 74, 14, static_cast<int>(245 * fadeAlpha));
                     popBadgeFg = IM_COL32(255, 242, 200, static_cast<int>(255 * fadeAlpha));
                 }
                 else if (!owned && !spoilHide)
@@ -10432,31 +10501,41 @@ namespace ml::gui
                         popBadgeFg = IM_COL32(118, 224, 156, static_cast<int>(255 * fadeAlpha));
                     }
                 }
-                const float badgePadW = popBadge ? (ImGui::CalcTextSize(popBadge).x + 22.0f * g_scale) : 0.0f;
+                const float badgePadW = popBadge ? (smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, popBadge).x + 22.0f * g_scale) : 0.0f;
 
-                dl->PushClipRect(ImVec2(r0.x + 60 * g_scale, r0.y), ImVec2(std::max(r0.x + 80 * g_scale, r1.x - 38 * g_scale - badgePadW), r1.y), true);
-                dl->AddText(ImVec2(r0.x + 62 * g_scale, r0.y + 6 * g_scale), ImGui::ColorConvertFloat4ToU32(kText),
-                            spoilHide ? "???" : ItemDisplayName(it));
+                const float lineX = r0.x + 62.0f * g_scale;
+                const float clipMaxX = std::max(r0.x + 80.0f * g_scale, r1.x - 38.0f * g_scale - badgePadW);
+                const float lineMaxW = std::max(24.0f * g_scale, clipMaxX - lineX - 2.0f * g_scale);
+                dl->PushClipRect(ImVec2(r0.x + 60.0f * g_scale, r0.y), ImVec2(clipMaxX, r1.y), true);
+
+                const std::string line1 = FitCardLabel(bodyFont, bodySize, spoilHide ? "???" : ItemDisplayName(it), lineMaxW);
+                AddTextShadowed(dl, bodyFont, bodySize, ImVec2(lineX, r0.y + 7.0f * g_scale),
+                                Vec4AlphaU32(kText, fadeAlpha), line1.c_str());
+
                 char tline[80];
                 snprintf(tline, sizeof tline, "Tier %d \xC2\xB7 %s", it->tier, TR(TierNameKey(it->tier)));
-                dl->AddText(ImVec2(r0.x + 62 * g_scale, r0.y + 24 * g_scale),
-                            spoilHide ? ImGui::ColorConvertFloat4ToU32(kTextDim) : tierCol,
-                            spoilHide ? "???" : tline);
+                const std::string line2 = FitCardLabel(smFont, smSize, spoilHide ? "???" : tline, lineMaxW);
+                AddTextShadowed(dl, smFont, smSize, ImVec2(lineX, r0.y + 29.0f * g_scale),
+                                spoilHide ? Vec4AlphaU32(kTextDim, fadeAlpha) : tierCol, line2.c_str());
+
                 char dsub[64];
                 snprintf(dsub, sizeof dsub, "%.0f m \xC2\xB7 %s", items[i].dist, CardinalDir(items[i].dx, items[i].dz));
-                DrawMiniPin(dl, ImVec2(r0.x + 68 * g_scale, r0.y + 44 * g_scale + ImGui::GetTextLineHeight() * 0.45f),
-                            5.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
-                dl->AddText(ImVec2(r0.x + 78 * g_scale, r0.y + 42 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), dsub);
+                const float line3Y = r0.y + 48.0f * g_scale;
+                DrawMiniPin(dl, ImVec2(r0.x + 68.0f * g_scale, line3Y + smSize * 0.50f),
+                            5.2f * g_scale, Vec4AlphaU32(kGold, fadeAlpha));
+                const std::string line3 = FitCardLabel(smFont, smSize, dsub, std::max(20.0f * g_scale, clipMaxX - (r0.x + 78.0f * g_scale) - 2.0f * g_scale));
+                AddTextShadowed(dl, smFont, smSize, ImVec2(r0.x + 78.0f * g_scale, line3Y),
+                                Vec4AlphaU32(kGold, fadeAlpha), line3.c_str());
                 dl->PopClipRect();
                 if (popBadge)
                 {
-                    const ImVec2 bsz = ImGui::CalcTextSize(popBadge);
+                    const ImVec2 bsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, popBadge);
                     const ImVec2 bp0(r1.x - 36 * g_scale - bsz.x - 14 * g_scale, r0.y + 8 * g_scale);
                     const ImVec2 bp1(r1.x - 36 * g_scale, bp0.y + bsz.y + 5 * g_scale);
                     dl->AddRectFilled(bp0, bp1, popBadgeBg, 4.0f * g_scale);
-                    dl->AddText(ImVec2(bp0.x + 7 * g_scale, bp0.y + 2.5f * g_scale), popBadgeFg, popBadge);
+                    AddTextShadowed(dl, smFont, smSize, ImVec2(bp0.x + 7 * g_scale, bp0.y + 2.5f * g_scale), popBadgeFg, popBadge);
                 }
-                DrawCheckBadge(dl, ImVec2(r1.x - 19 * g_scale, r0.y + rowH * 0.5f), 9.5f * g_scale, owned, false);
+                DrawCheckBadge(dl, ImVec2(r1.x - 19 * g_scale, r0.y + rowH * 0.5f), 9.5f * g_scale, owned, false, fadeAlpha);
 
                 if (trig) OpenItemDetails(it->key);
                 ImGui::PopID();
@@ -10464,7 +10543,7 @@ namespace ml::gui
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar(3);
+        ImGui::PopStyleVar(4);
     }
 
     static bool s_lastToastBR = false;
@@ -10632,8 +10711,9 @@ namespace ml::gui
 
             ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16.0f * g_scale);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 5.0f * g_scale));
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
             ImGui::PushStyleColor(ImGuiCol_Border, nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
-            ImGui::SetNextWindowBgAlpha(0.84f);
+            ImGui::SetNextWindowBgAlpha(0.88f);
             if (ImGui::Begin("##ml_compass", nullptr, flags))
             {
                 ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -10641,7 +10721,7 @@ namespace ml::gui
                 const ImVec2 ac(wp.x + 18.0f * g_scale, wp.y + h * 0.5f);
                 dl->AddCircleFilled(ac, 11.0f * g_scale, IM_COL32(14, 18, 22, 220), 24);
                 dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.2f * g_scale), 8.8f * g_scale, IM_COL32(128, 42, 43, 105), 24);
-                dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold), 20, 1.2f);
+                dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold), 20, 1.2f * g_scale);
                 if (hasDistance)
                 {
                     const float sn = std::sin(ang), cs = std::cos(ang);
@@ -10658,9 +10738,9 @@ namespace ml::gui
                         arrowPts[i] = rot(local[i].x, local[i].y);
                     dl->AddConvexPolyFilled(arrowPts, IM_ARRAYSIZE(arrowPts), IM_COL32(235, 224, 197, 205));
                     for (int i = 0; i < IM_ARRAYSIZE(arrowPts); ++i)
-                        dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 0.85f * g_scale);
-                    dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.0f * g_scale);
-                    dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 0.7f * g_scale);
+                        dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 1.2f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.25f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 1.2f * g_scale);
                 }
                 else
                 {
@@ -10668,9 +10748,12 @@ namespace ml::gui
                 }
                 const float textX = wp.x + 36.0f * g_scale;
                 const float textRight = wp.x + w - (interactive ? 35.0f : 8.0f) * g_scale;
+                ImFont* bodyFont = ImGui::GetFont();
+                const float bodySize = ImGui::GetFontSize();
+                const std::string fittedLine = FitCardLabel(bodyFont, bodySize, line, std::max(24.0f * g_scale, textRight - textX));
                 dl->PushClipRect(ImVec2(textX, wp.y), ImVec2(std::max(textX, textRight), wp.y + h), true);
-                dl->AddText(ImVec2(textX, wp.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
-                            ImGui::ColorConvertFloat4ToU32(kText), line);
+                AddTextShadowed(dl, bodyFont, bodySize, ImVec2(textX, wp.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(kText), fittedLine.c_str());
                 dl->PopClipRect();
                 if (interactive)
                 {
@@ -10683,9 +10766,10 @@ namespace ml::gui
                     const ImVec2 closeMin(closePos.x, closePos.y);
                     const ImVec2 closeMax(closePos.x + closeSize.x, closePos.y + closeSize.y);
                     dl->AddRectFilled(closeMin, closeMax, closeHovered ? IM_COL32(112, 31, 35, 235) : IM_COL32(28, 28, 32, 220), 6.0f * g_scale);
-                    dl->AddText(ImVec2(closePos.x + (closeSize.x - ImGui::CalcTextSize("X").x) * 0.5f,
-                                       closePos.y + (closeSize.y - ImGui::GetTextLineHeight()) * 0.5f),
-                                ImGui::ColorConvertFloat4ToU32(kText), "X");
+                    AddTextShadowed(dl, bodyFont, bodySize,
+                                    ImVec2(closePos.x + (closeSize.x - ImGui::CalcTextSize("X").x) * 0.5f,
+                                           closePos.y + (closeSize.y - ImGui::GetTextLineHeight()) * 0.5f),
+                                    ImGui::ColorConvertFloat4ToU32(kText), "X");
                     if (closeClicked)
                     {
                         if (nav.kind == NavTargetKind::CraftRoute) CraftRoute::Stop();
@@ -10698,7 +10782,7 @@ namespace ml::gui
             }
             ImGui::End();
             ImGui::PopStyleColor();
-            ImGui::PopStyleVar(2);
+            ImGui::PopStyleVar(3);
             return true;
         }
 
@@ -10718,8 +10802,9 @@ namespace ml::gui
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f * g_scale);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairlineHi);
-        ImGui::SetNextWindowBgAlpha(0.84f);
+        ImGui::SetNextWindowBgAlpha(0.88f);
         if (ImGui::Begin("##ml_top_compass", nullptr, flags))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -10734,7 +10819,7 @@ namespace ml::gui
             // Dark-fantasy obsidian gradient + champagne end hairlines
             dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kObsidianBg), 8.0f * g_scale);
             dl->AddLine(ImVec2(p0.x + padX, tapeY), ImVec2(p1.x - padX, tapeY),
-                        ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 1.0f);
+                        ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 1.2f * g_scale);
             // Center reticle diamond
             dl->AddTriangleFilled(ImVec2(midX, p0.y + 2.0f * g_scale),
                                   ImVec2(midX - 4.0f * g_scale, p0.y + 8.0f * g_scale),
@@ -10742,6 +10827,18 @@ namespace ml::gui
                                   ImGui::ColorConvertFloat4ToU32(kGold));
 
             dl->PushClipRect(ImVec2(p0.x + 6.0f * g_scale, p0.y), ImVec2(p1.x - 6.0f * g_scale, p1.y), true);
+
+            struct CardSpan { float x0, x1; };
+            CardSpan cardSpans[8]{};
+            int cardSpanCount = 0;
+            auto overlapsCardinal = [&](float lx0, float lx1) -> bool {
+                for (int ci = 0; ci < cardSpanCount; ++ci)
+                {
+                    if (lx0 < cardSpans[ci].x1 && lx1 > cardSpans[ci].x0)
+                        return true;
+                }
+                return false;
+            };
 
             // 15-degree tick marks and 8 cardinal directions (N/S/L/O)
             for (int deg = 0; deg < 360; deg += 15)
@@ -10754,19 +10851,25 @@ namespace ml::gui
                 const bool isInterCard = (deg % 45) == 0;
                 const float tickH = isMainCard ? 7.0f * g_scale : (isInterCard ? 5.0f * g_scale : 3.0f * g_scale);
                 dl->AddLine(ImVec2(sx, tapeY - tickH * 0.5f), ImVec2(sx, tapeY + tickH * 0.5f),
-                            isMainCard ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(154, 150, 142, 145), 1.1f);
+                            isMainCard ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(154, 150, 142, 165),
+                            (isMainCard ? 1.5f : 1.2f) * g_scale);
                 if (isInterCard)
                 {
                     const char* lbl = RadarCardinalLabel(deg / 45, ptLang);
                     const ImVec2 tsz = ImGui::CalcTextSize(lbl);
                     const ImU32 col = (deg == 0)
-                        ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi)
+                        ? IM_COL32(240, 100, 100, 255)
                         : (isMainCard ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kMuted));
-                    dl->AddText(ImVec2(sx - tsz.x * 0.5f, p0.y + 3.0f * g_scale), col, lbl);
+                    const float lblX = sx - tsz.x * 0.5f;
+                    AddTextShadowed(dl, nullptr, 0.0f, ImVec2(lblX, p0.y + 3.0f * g_scale), col, lbl);
+                    if (cardSpanCount < 8)
+                        cardSpans[cardSpanCount++] = { lblX - 2.0f * g_scale, lblX + tsz.x + 2.0f * g_scale };
                 }
             }
 
             // Project spatial radar markers + route target onto compass tape
+            ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+            const float smSize = smFont->FontSize;
             const RadarCache::RadarMarker* hoverM = nullptr;
             const ImVec2 mouse = ImGui::GetIO().MousePos;
             bool navPlotted = false;
@@ -10790,33 +10893,33 @@ namespace ml::gui
                 if (m.isGoalNeed)
                     dl->AddQuad(ImVec2(sx, sy - 6.5f * g_scale), ImVec2(sx + 6.5f * g_scale, sy),
                                 ImVec2(sx, sy + 6.5f * g_scale), ImVec2(sx - 6.5f * g_scale, sy),
-                                ImGui::ColorConvertFloat4ToU32(kGold), 1.4f);
+                                ImGui::ColorConvertFloat4ToU32(kGold), 1.4f * g_scale);
 
                 if (m.isRouteTarget || m.isFollowed)
                 {
                     dl->AddCircleFilled(ImVec2(sx, sy), 5.2f * g_scale, accent, 16);
-                    dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                    dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f * g_scale);
                 }
                 else if (m.isChest)
                 {
                     const float r = 4.2f * g_scale;
-                    dl->AddRectFilled(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), accent, 1.5f);
-                    dl->AddRect(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), IM_COL32(10, 12, 15, 230), 1.5f);
+                    dl->AddRectFilled(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), accent, 1.5f * g_scale);
+                    dl->AddRect(ImVec2(sx - r, sy - r), ImVec2(sx + r, sy + r), IM_COL32(10, 12, 15, 230), 1.5f * g_scale, 0, 1.2f * g_scale);
                 }
                 else
                 {
                     dl->AddCircleFilled(ImVec2(sx, sy), 3.8f * g_scale, accent, 12);
-                    dl->AddCircle(ImVec2(sx, sy), 3.8f * g_scale, IM_COL32(10, 12, 15, 220), 12, 1.0f);
+                    dl->AddCircle(ImVec2(sx, sy), 3.8f * g_scale, IM_COL32(10, 12, 15, 220), 12, 1.2f * g_scale);
                 }
 
                 if (priority || shownCount < 3)
                 {
                     char dBuf[20];
                     snprintf(dBuf, sizeof dBuf, "%.0fm", m.dist);
-                    if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                    const ImVec2 dsz = ImGui::CalcTextSize(dBuf);
-                    dl->AddText(ImVec2(sx + 7.0f * g_scale, sy - dsz.y * 0.5f), accent, dBuf);
-                    if (g_fontSmall) ImGui::PopFont();
+                    const ImVec2 dsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, dBuf);
+                    const float dx0 = sx + 7.0f * g_scale;
+                    if (!overlapsCardinal(dx0, dx0 + dsz.x))
+                        AddTextShadowed(dl, smFont, smSize, ImVec2(dx0, sy - dsz.y * 0.5f), accent, dBuf);
                 }
 
                 if (interactive && std::fabs(mouse.x - sx) <= 8.0f * g_scale && std::fabs(mouse.y - sy) <= 8.0f * g_scale)
@@ -10834,13 +10937,13 @@ namespace ml::gui
                 const float sy = p0.y + h * 0.68f;
                 const ImU32 accent = ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
                 dl->AddCircleFilled(ImVec2(sx, sy), 5.2f * g_scale, accent, 16);
-                dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f * g_scale);
                 char dBuf[20];
                 snprintf(dBuf, sizeof dBuf, "%.0fm", ndist);
-                if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                const ImVec2 dsz = ImGui::CalcTextSize(dBuf);
-                dl->AddText(ImVec2(sx + 7.0f * g_scale, sy - dsz.y * 0.5f), accent, dBuf);
-                if (g_fontSmall) ImGui::PopFont();
+                const ImVec2 dsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, dBuf);
+                const float dx0 = sx + 7.0f * g_scale;
+                if (!overlapsCardinal(dx0, dx0 + dsz.x))
+                    AddTextShadowed(dl, smFont, smSize, ImVec2(dx0, sy - dsz.y * 0.5f), accent, dBuf);
             }
             dl->PopClipRect();
 
@@ -10873,19 +10976,25 @@ namespace ml::gui
                         snprintf(sub, sizeof sub, "%s: %s", pfx, nav.label.c_str());
                 }
                 ImDrawList* fdl = ImGui::GetForegroundDrawList();
-                const ImVec2 ssz = ImGui::CalcTextSize(sub);
-                const float pw = ssz.x + 20.0f * g_scale;
+                ImFont* subFont = ImGui::GetFont();
+                const float subSize = ImGui::GetFontSize();
+                const float subPadX = 10.0f * g_scale;
+                const float maxSubW = std::max(40.0f * g_scale, w - subPadX * 2.0f);
+                const std::string subFit = FitCardLabel(subFont, subSize, sub, maxSubW);
+                const ImVec2 ssz = subFont->CalcTextSizeA(subSize, FLT_MAX, 0.0f, subFit.c_str());
+                const float pw = std::min(w, ssz.x + subPadX * 2.0f);
                 const float ph = ssz.y + 6.0f * g_scale;
                 const ImVec2 sp0(midX - pw * 0.5f, p1.y + 3.0f * g_scale);
                 const ImVec2 sp1(sp0.x + pw, sp0.y + ph);
-                fdl->AddRectFilled(sp0, sp1, IM_COL32(14, 16, 20, 215), 5.0f * g_scale);
-                fdl->AddRect(sp0, sp1, nav.kind == NavTargetKind::CraftRoute ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), 5.0f * g_scale);
-                fdl->AddText(ImVec2(sp0.x + 10.0f * g_scale, sp0.y + 3.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), sub);
+                fdl->AddRectFilled(sp0, sp1, IM_COL32(14, 16, 20, 232), 5.0f * g_scale);
+                fdl->AddRect(sp0, sp1, nav.kind == NavTargetKind::CraftRoute ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), 5.0f * g_scale, 0, 1.0f * g_scale);
+                AddTextShadowed(fdl, subFont, subSize, ImVec2(sp0.x + subPadX, sp0.y + 3.0f * g_scale),
+                                ImGui::ColorConvertFloat4ToU32(kText), subFit.c_str());
             }
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar(2);
+        ImGui::PopStyleVar(3);
         return nav.active;
     }
 
@@ -10900,9 +11009,9 @@ namespace ml::gui
 
         const bool ptLang = (lang.rfind("pt", 0) == 0);
         const bool interactive = st.Captures();
-        const float sizePx = std::clamp(opt.hudSize, 120.0f, 360.0f) * g_scale;
+        const float sizePx = std::clamp(opt.hudSize, 160.0f, 360.0f) * g_scale;
         const float hdrH = 22.0f * g_scale;
-        const float ftrH = interactive ? 26.0f * g_scale : 18.0f * g_scale;
+        const float ftrH = 28.0f * g_scale;
         const float winW = sizePx + 14.0f * g_scale;
         const float winH = sizePx + hdrH + ftrH + 8.0f * g_scale;
 
@@ -10937,8 +11046,9 @@ namespace ml::gui
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f * g_scale);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(7.0f * g_scale, 5.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairlineHi);
-        ImGui::SetNextWindowBgAlpha(0.86f);
+        ImGui::SetNextWindowBgAlpha(0.90f);
         if (ImGui::Begin("##ml_tactical_radar", nullptr, flags))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -10960,21 +11070,25 @@ namespace ml::gui
             const float radiusPx = sizePx * 0.46f;
             const ImVec2 center(wp.x + winW * 0.5f, wp.y + hdrH + sizePx * 0.5f);
 
-            // Header bar: mode + range
-            dl->AddText(ImVec2(wp.x + 8.0f * g_scale, wp.y + 4.0f * g_scale),
-                        ImGui::ColorConvertFloat4ToU32(kGold),
-                        opt.radarRotateWithPlayer ? TR("Radar (Yaw)") : TR("Radar (North)"));
+            // Header bar: mode + range using g_fontSmall + FitCardLabel
+            ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+            const float smSize = smFont->FontSize;
             char rngBuf[24];
             snprintf(rngBuf, sizeof rngBuf, "%.0fm", range);
-            const ImVec2 rsz = ImGui::CalcTextSize(rngBuf);
-            dl->AddText(ImVec2(wp.x + winW - rsz.x - 8.0f * g_scale, wp.y + 4.0f * g_scale),
-                        ImGui::ColorConvertFloat4ToU32(kTextDim), rngBuf);
+            const ImVec2 rsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, rngBuf);
+            const float hdrMaxW = std::max(24.0f * g_scale, winW - rsz.x - 20.0f * g_scale);
+            const std::string hdrTitle = FitCardLabel(smFont, smSize, opt.radarRotateWithPlayer ? TR("Radar (Yaw)") : TR("Radar (North)"), hdrMaxW);
+            const float hdrY = wp.y + (hdrH - smSize) * 0.5f;
+            AddTextShadowed(dl, smFont, smSize, ImVec2(wp.x + 8.0f * g_scale, hdrY),
+                            ImGui::ColorConvertFloat4ToU32(kGold), hdrTitle.c_str());
+            AddTextShadowed(dl, smFont, smSize, ImVec2(wp.x + winW - rsz.x - 8.0f * g_scale, hdrY),
+                            ImGui::ColorConvertFloat4ToU32(kTextDim), rngBuf);
 
             // Obsidian circular radar plate + concentric rings
-            dl->AddCircleFilled(center, radiusPx + 4.0f * g_scale, IM_COL32(10, 12, 15, 238), 48);
-            dl->AddCircle(center, radiusPx + 4.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGoldDim), 48, 1.4f);
-            dl->AddCircle(center, radiusPx, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 48, 1.0f);
-            dl->AddCircle(center, radiusPx * 0.5f, IM_COL32(196, 173, 132, 36), 36, 1.0f);
+            dl->AddCircleFilled(center, radiusPx + 4.0f * g_scale, IM_COL32(10, 12, 15, 242), 48);
+            dl->AddCircle(center, radiusPx + 4.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGoldDim), 48, 1.4f * g_scale);
+            dl->AddCircle(center, radiusPx, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 48, 1.0f * g_scale);
+            dl->AddCircle(center, radiusPx * 0.5f, IM_COL32(196, 173, 132, 40), 36, 1.0f * g_scale);
 
             float rotYaw = 0.0f;
             if (opt.radarRotateWithPlayer) GetActiveHeadingYaw(ls, &rotYaw);
@@ -10989,12 +11103,13 @@ namespace ml::gui
                 const float rx =  wx * cs - wz * sn;
                 const float rf =  wx * sn + wz * cs;
                 const ImVec2 rimPt(center.x + rx * radiusPx, center.y - rf * radiusPx);
-                dl->AddLine(center, rimPt, IM_COL32(196, 173, 132, 32), 1.0f);
+                dl->AddLine(center, rimPt, IM_COL32(196, 173, 132, 36), 1.0f * g_scale);
                 const char* lbl = RadarCardinalLabel(c * 2, ptLang);
                 const ImVec2 lsz = ImGui::CalcTextSize(lbl);
                 const ImVec2 txtPt(center.x + rx * (radiusPx - 8.0f * g_scale) - lsz.x * 0.5f,
                                    center.y - rf * (radiusPx - 8.0f * g_scale) - lsz.y * 0.5f);
-                dl->AddText(txtPt, c == 0 ? ImGui::ColorConvertFloat4ToU32(kDanger) : ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+                AddTextShadowed(dl, nullptr, 0.0f, txtPt,
+                                c == 0 ? IM_COL32(240, 100, 100, 255) : ImGui::ColorConvertFloat4ToU32(kGold), lbl);
             }
 
             // Plot combined spatial snapshot markers
@@ -11029,18 +11144,18 @@ namespace ml::gui
                     DrawDottedLine(dl, center, pt, accent, 6.0f * g_scale);
 
                 if (m.isGoalNeed)
-                    dl->AddCircle(pt, 6.4f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.4f);
+                    dl->AddCircle(pt, 6.4f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.4f * g_scale);
 
                 if (m.isRouteTarget || m.isFollowed)
                 {
                     dl->AddCircleFilled(pt, 4.8f * g_scale, accent, 16);
-                    dl->AddCircle(pt, 6.8f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                    dl->AddCircle(pt, 6.8f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f * g_scale);
                 }
                 else if (m.isChest)
                 {
                     const float r = 3.8f * g_scale;
-                    dl->AddRectFilled(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), accent, 1.5f);
-                    dl->AddRect(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), IM_COL32(10, 12, 15, 220), 1.5f);
+                    dl->AddRectFilled(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), accent, 1.5f * g_scale);
+                    dl->AddRect(ImVec2(pt.x - r, pt.y - r), ImVec2(pt.x + r, pt.y + r), IM_COL32(10, 12, 15, 220), 1.5f * g_scale, 0, 1.0f * g_scale);
                 }
                 else if (m.kind == PinKind::Creature)
                 {
@@ -11051,7 +11166,7 @@ namespace ml::gui
                 else
                 {
                     dl->AddCircleFilled(pt, 3.4f * g_scale, accent, 12);
-                    dl->AddCircle(pt, 3.4f * g_scale, IM_COL32(10, 12, 15, 210), 12, 0.9f);
+                    dl->AddCircle(pt, 3.4f * g_scale, IM_COL32(10, 12, 15, 210), 12, 0.9f * g_scale);
                 }
 
                 if (interactive)
@@ -11070,34 +11185,63 @@ namespace ml::gui
             };
             const ImVec2 pTri[3] = { rotArrow(0.0f, -6.5f), rotArrow(-4.8f, 4.8f), rotArrow(4.8f, 4.8f) };
             dl->AddTriangleFilled(pTri[0], pTri[1], pTri[2], ImGui::ColorConvertFloat4ToU32(kGold));
-            dl->AddTriangle(pTri[0], pTri[1], pTri[2], IM_COL32(14, 16, 20, 240), 1.0f);
+            dl->AddTriangle(pTri[0], pTri[1], pTri[2], IM_COL32(14, 16, 20, 240), 1.0f * g_scale);
 
             if (hoverM)
                 ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
 
-            // Footer: interactive quick buttons or marker count summary
-            ImGui::SetCursorScreenPos(ImVec2(wp.x + 8.0f * g_scale, wp.y + hdrH + sizePx + 2.0f * g_scale));
+            // Footer: interactive quick buttons or marker count summary using g_fontSmall + FitCardLabel
+            if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+            const float ftrPadY = std::max(2.0f * g_scale, (ftrH - (smSize + ImGui::GetStyle().FramePadding.y * 2.0f)) * 0.5f);
+            ImGui::SetCursorScreenPos(ImVec2(wp.x + 8.0f * g_scale, wp.y + hdrH + sizePx + ftrPadY));
             if (interactive)
             {
+                auto stripId = [](const char* s) -> std::string {
+                    const char* id = std::strstr(s, "##");
+                    return id ? std::string(s, id) : std::string(s);
+                };
+                const std::string modeVis = stripId(opt.radarRotateWithPlayer ? TR("Yaw##rad") : TR("North##rad"));
+                const std::string markVis = stripId(TR("Mark Chest##rad"));
+                const float btnPad = ImGui::GetStyle().FramePadding.x * 2.0f;
+                const float btnGap = 6.0f * g_scale;
+                const float availW = std::max(40.0f * g_scale, winW - 16.0f * g_scale);
+                const float modeNat = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, modeVis.c_str()).x + btnPad;
+                const float markNat = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, markVis.c_str()).x + btnPad;
+                float modeMaxBox = modeNat;
+                float markMaxBox = markNat;
+                if (modeNat + btnGap + markNat > availW)
+                {
+                    modeMaxBox = std::min(modeNat, (availW - btnGap) * 0.42f);
+                    markMaxBox = std::max(24.0f * g_scale, availW - btnGap - modeMaxBox);
+                }
+                const std::string modeBtn = FitCardLabel(smFont, smSize, modeVis, std::max(10.0f * g_scale, modeMaxBox - btnPad)) + "##rad_mode";
+                const std::string markBtn = FitCardLabel(smFont, smSize, markVis, std::max(10.0f * g_scale, markMaxBox - btnPad)) + "##rad_mark";
+
                 bool optChanged = false;
-                if (ImGui::SmallButton(opt.radarRotateWithPlayer ? TR("Yaw##rad") : TR("North##rad")))
+                if (ImGui::SmallButton(modeBtn.c_str()))
                 {
                     opt.radarRotateWithPlayer = !opt.radarRotateWithPlayer;
                     optChanged = true;
                 }
-                ImGui::SameLine();
-                if (ImGui::SmallButton(TR("Mark Chest##rad")))
+                ImGui::SameLine(0.0f, btnGap);
+                if (ImGui::SmallButton(markBtn.c_str()))
                     MarkNearestChestOpened();
                 if (optChanged) MapPins::SetOptions(opt);
             }
             else
             {
-                ImGui::TextDisabled("%d %s", static_cast<int>(markers.size()), TR("markers"));
+                char ftrBuf[64];
+                snprintf(ftrBuf, sizeof ftrBuf, "%d %s", static_cast<int>(markers.size()), TR("markers"));
+                const std::string ftrFit = FitCardLabel(smFont, smSize, ftrBuf, winW - 16.0f * g_scale);
+                AddTextShadowed(dl, smFont, smSize,
+                                ImVec2(wp.x + 8.0f * g_scale, wp.y + hdrH + sizePx + (ftrH - smSize) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(kMuted), ftrFit.c_str());
             }
+            if (g_fontSmall) ImGui::PopFont();
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar(2);
+        ImGui::PopStyleVar(3);
     }
 
     static void DrawGoalsHud(const RadarOptions& opt)
@@ -11184,9 +11328,9 @@ namespace ml::gui
         const size_t shown = std::min<size_t>(6, rows.size());
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
         const float w = 310.0f * g_scale;
-        const float rowH = 26.0f * g_scale;
-        const float h = 38.0f * g_scale + static_cast<float>(shown) * rowH + (rows.size() > shown ? 18.0f * g_scale : 6.0f * g_scale);
-        const float topY = (opt.toastCorner == 1) ? 104.0f * g_scale : 22.0f * g_scale;
+        const float rowH = 30.0f * g_scale;
+        const float h = 40.0f * g_scale + static_cast<float>(shown) * rowH + (rows.size() > shown ? 20.0f * g_scale : 6.0f * g_scale);
+        const float topY = (opt.toastCorner == 1) ? 112.0f * g_scale : 22.0f * g_scale;
         const bool interactive = st.Captures();
 
         ImGui::SetNextWindowPos(ImVec2(disp.x - w - 22.0f * g_scale, topY), ImGuiCond_Always);
@@ -11196,54 +11340,77 @@ namespace ml::gui
         if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         ImGui::PushStyleColor(ImGuiCol_Border, kBronze);
-        ImGui::SetNextWindowBgAlpha(0.82f);
+        ImGui::SetNextWindowBgAlpha(0.90f);
         if (ImGui::Begin("##ml_goals_hud", nullptr, flags))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 wp = ImGui::GetWindowPos();
-            dl->AddRectFilled(wp, ImVec2(wp.x + w, wp.y + 30.0f * g_scale), IM_COL32(92, 14, 18, 195), 10.0f * g_scale, ImDrawFlags_RoundCornersTop);
+            const float hdrH = 30.0f * g_scale;
+            dl->AddRectFilled(wp, ImVec2(wp.x + w, wp.y + hdrH), IM_COL32(92, 14, 18, 220), 10.0f * g_scale, ImDrawFlags_RoundCornersTop);
             char hdr[64];
             snprintf(hdr, sizeof hdr, "%s (%d)  \xC2\xB7  %d/%d", TR("Goals"),
                      static_cast<int>(s_wishlistGoals.size()), s_hudReadyCnt, static_cast<int>(s_hudMats.size()));
-            ImGui::TextColored(kGold, "%s", hdr);
+            ImFont* bodyFont = ImGui::GetFont();
+            const float bodySize = ImGui::GetFontSize();
+            const float hdrMaxW = interactive ? (w - 42.0f * g_scale) : (w - 16.0f * g_scale);
+            const std::string hdrFit = FitCardLabel(bodyFont, bodySize, hdr, hdrMaxW);
+            AddTextShadowed(dl, bodyFont, bodySize, ImVec2(wp.x + 8.0f * g_scale, wp.y + (hdrH - bodySize) * 0.5f),
+                            ImGui::ColorConvertFloat4ToU32(kGold), hdrFit.c_str());
             if (interactive)
             {
-                ImGui::SameLine(w - 28.0f * g_scale);
+                ImGui::SetCursorScreenPos(ImVec2(wp.x + w - 28.0f * g_scale, wp.y + 4.0f * g_scale));
                 if (ImGui::SmallButton("X##ghud_close")) { s_goalsHudVisible = false; SaveWishlist(); }
             }
-            ImGui::Dummy(ImVec2(0, 3 * g_scale));
+
+            ImFont* smFont = g_fontSmall ? g_fontSmall : bodyFont;
+            const float smSize = smFont->FontSize;
+            const ImU32 kReadyMint = IM_COL32(158, 230, 184, 255); // #9EE6B8
+            const float rowsTopY = wp.y + hdrH + 5.0f * g_scale;
             for (size_t ri = 0; ri < shown; ++ri)
             {
                 const HudRow& hr = rows[ri];
                 const bool isNear = (hr.nearDist >= 0.0f);
-                const ImVec2 r0 = ImGui::GetCursorScreenPos();
-                const ImVec2 r1(r0.x + w - 16.0f * g_scale, r0.y + rowH - 3 * g_scale);
-                ImGui::Dummy(ImVec2(r1.x - r0.x, rowH - 2 * g_scale));
+                const ImVec2 r0(wp.x + 8.0f * g_scale, rowsTopY + static_cast<float>(ri) * rowH);
+                const ImVec2 r1(r0.x + w - 16.0f * g_scale, r0.y + rowH - 3.0f * g_scale);
                 const float frac = hr.mat.need > 0 ? std::clamp(static_cast<float>(hr.have) / static_cast<float>(hr.mat.need), 0.0f, 1.0f) : 0.0f;
-                dl->AddRectFilled(r0, r1, IM_COL32(20, 19, 24, 215), 4.0f);
+                dl->AddRectFilled(r0, r1, IM_COL32(20, 19, 24, 225), 4.0f * g_scale);
                 if (frac > 0.0f)
                 {
                     dl->AddRectFilled(r0, ImVec2(r0.x + (r1.x - r0.x) * frac, r1.y),
-                                      hr.ready ? IM_COL32(34, 92, 54, 145) : IM_COL32(128, 28, 30, 120), 4.0f);
+                                      hr.ready ? IM_COL32(34, 92, 54, 155) : IM_COL32(128, 28, 30, 125), 4.0f * g_scale);
                 }
-                dl->AddRect(r0, r1, hr.ready ? IM_COL32(82, 206, 128, 190) : (isNear ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(198, 56, 56, 175)), 4.0f);
+                dl->AddRect(r0, r1, hr.ready ? IM_COL32(82, 206, 128, 195) : (isNear ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(198, 56, 56, 180)),
+                            4.0f * g_scale, 0, 1.0f * g_scale);
                 char cnt[48];
                 if (isNear) snprintf(cnt, sizeof cnt, "%lld/%d \xC2\xB7 %.0fm!", hr.have, hr.mat.need, hr.nearDist);
                 else        snprintf(cnt, sizeof cnt, "%lld/%d", hr.have, hr.mat.need);
-                const ImVec2 cs = ImGui::CalcTextSize(cnt);
-                dl->PushClipRect(ImVec2(r0.x + 6 * g_scale, r0.y), ImVec2(std::max(r0.x + 40 * g_scale, r1.x - cs.x - 10 * g_scale), r1.y), true);
-                dl->AddText(ImVec2(r0.x + 6 * g_scale, r0.y + 3 * g_scale), ImGui::ColorConvertFloat4ToU32(hr.ready ? kGood : kText), hr.mat.name.c_str());
+                const ImVec2 cs = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, cnt);
+                const float nameX = r0.x + 6.0f * g_scale;
+                const float nameMaxX = std::max(nameX + 24.0f * g_scale, r1.x - cs.x - 10.0f * g_scale);
+                const std::string matFit = FitCardLabel(smFont, smSize, hr.mat.name, nameMaxX - nameX);
+                const float textY = r0.y + ((r1.y - r0.y) - smSize) * 0.5f;
+
+                dl->PushClipRect(ImVec2(nameX, r0.y), ImVec2(nameMaxX, r1.y), true);
+                AddTextShadowed(dl, smFont, smSize, ImVec2(nameX, textY),
+                                hr.ready ? kReadyMint : ImGui::ColorConvertFloat4ToU32(kText), matFit.c_str());
                 dl->PopClipRect();
-                dl->AddText(ImVec2(r1.x - cs.x - 6 * g_scale, r0.y + 3 * g_scale),
-                            ImGui::ColorConvertFloat4ToU32(isNear ? kGold : (hr.ready ? kGood : ImVec4(0.95f, 0.56f, 0.56f, 1.0f))), cnt);
+                AddTextShadowed(dl, smFont, smSize, ImVec2(r1.x - cs.x - 6.0f * g_scale, textY),
+                                isNear ? ImGui::ColorConvertFloat4ToU32(kGold) : (hr.ready ? kReadyMint : IM_COL32(242, 143, 143, 255)), cnt);
             }
             if (rows.size() > shown)
-                ImGui::TextDisabled("+%d %s", static_cast<int>(rows.size() - shown), TR("more"));
+            {
+                char moreBuf[32];
+                snprintf(moreBuf, sizeof moreBuf, "+%d %s", static_cast<int>(rows.size() - shown), TR("more"));
+                const std::string moreFit = FitCardLabel(smFont, smSize, moreBuf, w - 16.0f * g_scale);
+                AddTextShadowed(dl, smFont, smSize, ImVec2(wp.x + 10.0f * g_scale, rowsTopY + static_cast<float>(shown) * rowH + 1.0f * g_scale),
+                                ImGui::ColorConvertFloat4ToU32(kTextDim), moreFit.c_str());
+            }
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar();
+        ImGui::PopStyleVar(2);
     }
 
     // Compact borderless dark pill when menu is closed: Auto-Loot ON/PAUSED + bag status
@@ -11307,13 +11474,23 @@ namespace ml::gui
             }
         }
 
-        char fullBuf[272];
-        snprintf(fullBuf, sizeof fullBuf, "%s%s%s", statusTxt, bagSuffix, targetSuffix);
+        ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+        const float smSize = smFont->FontSize;
+        const ImVec2 statusSz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, statusTxt);
+        const ImVec2 bagSz = bagSuffix[0] ? smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, bagSuffix) : ImVec2(0.0f, 0.0f);
+        const float maxW = 680.0f * g_scale;
+        const float maxTextW = maxW - 36.0f * g_scale;
+        const float maxTargetW = std::max(0.0f, maxTextW - statusSz.x - bagSz.x);
+        const std::string fittedTarget = targetSuffix[0]
+            ? FitCardLabel(smFont, smSize, targetSuffix, maxTargetW)
+            : std::string{};
+        const ImVec2 targetSz = fittedTarget.empty()
+            ? ImVec2(0.0f, 0.0f)
+            : smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, fittedTarget.c_str());
 
-        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-        const ImVec2 tsz = ImGui::CalcTextSize(fullBuf);
+        const float totalTextW = statusSz.x + bagSz.x + targetSz.x;
         const float h = 32.0f * g_scale;
-        const float w = std::clamp(tsz.x + 38.0f * g_scale, 140.0f * g_scale, 680.0f * g_scale);
+        const float w = std::clamp(totalTextW + 38.0f * g_scale, 140.0f * g_scale, maxW);
         const ImVec2 p0(18.0f * g_scale, 18.0f * g_scale);
         const ImVec2 p1(p0.x + w, p0.y + h);
 
@@ -11321,12 +11498,13 @@ namespace ml::gui
         ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f * g_scale);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         const ImVec4 borderCol = bagWarnCrit
             ? ImVec4(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, 0.85f)
             : (bagWarnAmber ? ImVec4(ml::ui::Tokens::kAmberWarn.x, ml::ui::Tokens::kAmberWarn.y, ml::ui::Tokens::kAmberWarn.z, 0.78f)
-                            : ImVec4(ml::ui::Tokens::kHairline.x, ml::ui::Tokens::kHairline.y, ml::ui::Tokens::kHairline.z, 0.24f));
+                            : ImVec4(ml::ui::Tokens::kHairline.x, ml::ui::Tokens::kHairline.y, ml::ui::Tokens::kHairline.z, 0.45f));
         ImGui::PushStyleColor(ImGuiCol_Border, borderCol);
-        ImGui::SetNextWindowBgAlpha(0.78f);
+        ImGui::SetNextWindowBgAlpha(0.90f);
         if (ImGui::Begin("##ml_compact_hud", nullptr,
                          ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                          ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav |
@@ -11334,20 +11512,32 @@ namespace ml::gui
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImU32 boltCol = bagWarnCrit
-                ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi)
+                ? IM_COL32(240, 120, 120, 255)
                 : (bagWarnAmber ? ImGui::ColorConvertFloat4ToU32(kWarn)
                                 : (activeOk ? ImGui::ColorConvertFloat4ToU32(kGood)
                                             : (ls.settling ? ImGui::ColorConvertFloat4ToU32(kWarn) : ImGui::ColorConvertFloat4ToU32(kMuted))));
             ml::ui::Widgets::DrawVectorBolt(dl, ImVec2(p0.x + 14.0f * g_scale, p0.y + h * 0.5f), 6.5f * g_scale, boltCol);
             dl->PushClipRect(ImVec2(p0.x + 25.0f * g_scale, p0.y), ImVec2(p1.x - 8.0f * g_scale, p1.y), true);
-            dl->AddText(ImVec2(p0.x + 26.0f * g_scale, p0.y + (h - tsz.y) * 0.5f),
-                        ImGui::ColorConvertFloat4ToU32(bagWarnCrit ? kDanger : (bagWarnAmber ? kWarn : kText)), fullBuf);
+            float tx = p0.x + 26.0f * g_scale;
+            const float ty = p0.y + (h - smSize) * 0.5f;
+            const ImU32 baseCol = ImGui::ColorConvertFloat4ToU32(bagWarnCrit ? kText : (bagWarnAmber ? kWarn : kText));
+            AddTextShadowed(dl, smFont, smSize, ImVec2(tx, ty), baseCol, statusTxt);
+            tx += statusSz.x;
+            if (bagSuffix[0])
+            {
+                const ImU32 bagCol = bagWarnCrit
+                    ? IM_COL32(240, 120, 120, 255)
+                    : (bagWarnAmber ? ImGui::ColorConvertFloat4ToU32(kWarn) : ImGui::ColorConvertFloat4ToU32(kText));
+                AddTextShadowed(dl, smFont, smSize, ImVec2(tx, ty), bagCol, bagSuffix);
+                tx += bagSz.x;
+            }
+            if (!fittedTarget.empty())
+                AddTextShadowed(dl, smFont, smSize, ImVec2(tx, ty), ImGui::ColorConvertFloat4ToU32(kText), fittedTarget.c_str());
             dl->PopClipRect();
         }
         ImGui::End();
         ImGui::PopStyleColor();
-        ImGui::PopStyleVar(2);
-        if (g_fontSmall) ImGui::PopFont();
+        ImGui::PopStyleVar(3);
     }
 
     static void DrawRadarHud(bool autoLootEnabled, const std::string& lang)
@@ -12382,16 +12572,18 @@ namespace ml::gui
         ImGui::SetNextWindowBgAlpha(0.92f * alpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18 * g_scale, 9 * g_scale));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.25f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.25f * g_scale);
         ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(kPanel.x, kPanel.y, kPanel.z, 0.92f));
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, 0.90f));
         if (ImGui::Begin("##mlnotice", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize |
                                                    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav))
         {
             ImGui::PushFont(g_fontHead);
-            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + wrap);
-            ImGui::TextColored(kGold, "%s", st.notice);
-            ImGui::PopTextWrapPos();
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImVec2 pos = ImGui::GetCursorScreenPos();
+            ImFont* headFont = g_fontHead ? g_fontHead : ImGui::GetFont();
+            AddTextShadowed(dl, headFont, headFont->FontSize, pos, Vec4AlphaU32(kGold, alpha), st.notice, nullptr, wrap);
+            ImGui::Dummy(size);
             ImGui::PopFont();
         }
         ImGui::End();
@@ -12518,13 +12710,23 @@ namespace ml::gui
         {
             ImGui::SetNextWindowPos(ImVec2(display.x - 286.0f * g_scale, 142.0f * g_scale), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
             ImGui::SetNextWindowSize(ImVec2(270.0f * g_scale, 0.0f));
-            ImGui::SetNextWindowBgAlpha(0.88f);
+            ImGui::SetNextWindowBgAlpha(0.90f);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
             ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                 ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
             if (ImGui::Begin("##map_item_types", nullptr, flags))
             {
                 RadarOptions mapOptions = MapPins::GetOptions();
-                ImGui::TextColored(kGold, "%s", TR("Map item types"));
+                ImDrawList* pnlDl = ImGui::GetWindowDrawList();
+                ImFont* pnlFont = ImGui::GetFont();
+                const float pnlSize = ImGui::GetFontSize();
+                {
+                    const char* lbl = TR("Map item types");
+                    const ImVec2 lp = ImGui::GetCursorScreenPos();
+                    const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
+                    AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+                    ImGui::Dummy(ls);
+                }
                 for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
                 {
                     const uint32_t bit = 1u << ci;
@@ -12538,7 +12740,13 @@ namespace ml::gui
                     }
                 }
                 ImGui::Spacing();
-                ImGui::TextColored(kGold, "%s", TR("Map item rarity"));
+                {
+                    const char* lbl = TR("Map item rarity");
+                    const ImVec2 lp = ImGui::GetCursorScreenPos();
+                    const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
+                    AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+                    ImGui::Dummy(ls);
+                }
                 for (int tier = 0; tier <= 5; ++tier)
                 {
                     char tLbl[16];
@@ -12558,6 +12766,7 @@ namespace ml::gui
                 g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
             }
             ImGui::End();
+            ImGui::PopStyleVar();
         }
         const Item* hoveredItem = nullptr;
         PinKind hoveredKind = PinKind::Custom;
@@ -12581,7 +12790,7 @@ namespace ml::gui
             const ImU32 accent = item ? TierColor(item->tier) : PinColor(kind, followed);
             const int alpha = static_cast<int>(std::clamp(options.mapIconAlpha, 0.35f, 1.0f) * 220.0f);
             markers->AddCircleFilled(p, size * 0.67f, IM_COL32(8, 9, 11, alpha), 24);
-            markers->AddCircle(p, size * 0.67f, followed ? ImGui::ColorConvertFloat4ToU32(kGold) : accent, 24, followed ? 2.2f : 1.4f);
+            markers->AddCircle(p, size * 0.67f, followed ? ImGui::ColorConvertFloat4ToU32(kGold) : accent, 24, (followed ? 2.2f : 1.4f) * g_scale);
             if (item)
             {
                 DrawItemVisual(markers, a, b, Checklist::CategoryOf(*item), accent, item,
@@ -12589,7 +12798,7 @@ namespace ml::gui
             }
             else
             {
-                markers->AddCircleFilled(p, 4.0f, accent, 16);
+                markers->AddCircleFilled(p, 4.0f * g_scale, accent, 16);
             }
             if (hasCursor)
             {
@@ -12743,20 +12952,25 @@ namespace ml::gui
             }
             const char* title = hoveredName.empty() ? TR(MapPins::KindName(hoveredKind)) : hoveredName.c_str();
             const float textX = iconMax.x + 10.0f * g_scale;
+            const float textMaxW = std::max(40.0f * g_scale, (tipEnd.x - 7.0f * g_scale) - textX);
+            ImFont* tipFont = ImGui::GetFont();
+            const float tipSize = ImGui::GetFontSize();
+            const std::string titleFit = FitCardLabel(tipFont, tipSize, title, textMaxW);
             tip->PushClipRect(ImVec2(textX, tipPos.y + 6.0f * g_scale), ImVec2(tipEnd.x - 7.0f * g_scale, tipEnd.y - 5.0f * g_scale), true);
-            tip->AddText(ImVec2(textX, tipPos.y + 12.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), title);
+            AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 12.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), titleFit.c_str());
             const char* kindLabel = hoveredItem
                 ? TR(Checklist::CategoryName(Checklist::CategoryOf(*hoveredItem)))
                 : TR(MapPins::KindName(hoveredKind));
             char kindAndTier[128];
             if (hoveredItem)
-                snprintf(kindAndTier, sizeof kindAndTier, "%s  ·  %s", kindLabel, TR(TierNameKey(hoveredItem->tier)));
+                snprintf(kindAndTier, sizeof kindAndTier, "%s  \xC2\xB7  %s", kindLabel, TR(TierNameKey(hoveredItem->tier)));
             else
                 snprintf(kindAndTier, sizeof kindAndTier, "%s", kindLabel);
-            tip->AddText(ImVec2(textX, tipPos.y + 34.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), kindAndTier);
+            const std::string kindFit = FitCardLabel(tipFont, tipSize, kindAndTier, textMaxW);
+            AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 34.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), kindFit.c_str());
             char distanceLabel[32];
             snprintf(distanceLabel, sizeof distanceLabel, "%.0f m", hoveredDistance);
-            tip->AddText(ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceLabel);
+            AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceLabel);
             if (hoveredItem)
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
@@ -12765,17 +12979,10 @@ namespace ml::gui
                 if (tipLang && _stricmp(tipLang, "pt-br") == 0 && source.compare(0, 8, "Missao: ") == 0)
                     source = "Miss\xC3\xA3o: " + Checklist::TranslateQuestListPtBr(source.substr(8));
                 if (source.empty()) source = TR("Source not listed");
-                const float sourceMaxW = std::max(20.0f, tipW - (textX - tipPos.x) - 10.0f * g_scale);
-                bool sourceClipped = (rawSources.find('|') != std::string::npos);
-                while (!source.empty() && ImGui::CalcTextSize(source.c_str()).x > sourceMaxW)
-                {
-                    source.pop_back();
-                    sourceClipped = true;
-                }
-                if (sourceClipped && source.size() > 3) source.replace(source.size() - 3, 3, "...");
-                char sourceLabel[256];
-                snprintf(sourceLabel, sizeof sourceLabel, "%s %s", TR("Source:"), source.c_str());
-                tip->AddText(ImVec2(textX, tipPos.y + 73.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sourceLabel);
+                char sourceRaw[256];
+                snprintf(sourceRaw, sizeof sourceRaw, "%s %s", TR("Source:"), source.c_str());
+                const std::string sourceFit = FitCardLabel(tipFont, tipSize, sourceRaw, textMaxW);
+                AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 73.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sourceFit.c_str());
                 tip->PopClipRect();
 
                 const ImVec2 buttonMin(textX, tipPos.y + 99.0f * g_scale);
@@ -12788,9 +12995,11 @@ namespace ml::gui
                     4.0f * g_scale);
                 tip->AddRect(buttonMin, buttonMax, tierColor, 4.0f * g_scale, 0, 1.0f * g_scale);
                 const char* buttonLabel = alreadyGoal ? TR("Already in goals") : TR("Add to goals");
-                const ImVec2 buttonText = ImGui::CalcTextSize(buttonLabel);
-                tip->AddText(ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
-                             ImGui::ColorConvertFloat4ToU32(kText), buttonLabel);
+                const std::string btnFit = FitCardLabel(tipFont, tipSize, buttonLabel, std::max(24.0f * g_scale, (buttonMax.x - buttonMin.x) - 16.0f * g_scale));
+                const ImVec2 buttonText = tipFont->CalcTextSizeA(tipSize, FLT_MAX, 0.0f, btnFit.c_str());
+                AddTextShadowed(tip, tipFont, tipSize,
+                                ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(kText), btnFit.c_str());
                 if (buttonHover && mapMouseClick && !alreadyGoal)
                 {
                     if (AddWishlistGoal(hoveredItem->key, 1))
@@ -12804,7 +13013,8 @@ namespace ml::gui
             }
             else
             {
-                tip->AddText(ImVec2(textX, tipPos.y + 58.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), TR("Click to set game destination"));
+                const std::string destHintFit = FitCardLabel(tipFont, tipSize, TR("Click to set game destination"), textMaxW);
+                AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 58.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), destHintFit.c_str());
                 tip->PopClipRect();
                 if (hoveredKind == PinKind::Chest)
                 {
@@ -12816,9 +13026,11 @@ namespace ml::gui
                         buttonHover ? IM_COL32(126, 40, 42, 250) : IM_COL32(78, 31, 34, 245), 4.0f * g_scale);
                     tip->AddRect(buttonMin, buttonMax, tierColor, 4.0f * g_scale, 0, 1.0f * g_scale);
                     const char* buttonLabel = TR("Mark chest opened");
-                    const ImVec2 buttonText = ImGui::CalcTextSize(buttonLabel);
-                    tip->AddText(ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
-                                 ImGui::ColorConvertFloat4ToU32(kText), buttonLabel);
+                    const std::string btnFit = FitCardLabel(tipFont, tipSize, buttonLabel, std::max(24.0f * g_scale, (buttonMax.x - buttonMin.x) - 16.0f * g_scale));
+                    const ImVec2 buttonText = tipFont->CalcTextSizeA(tipSize, FLT_MAX, 0.0f, btnFit.c_str());
+                    AddTextShadowed(tip, tipFont, tipSize,
+                                    ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
+                                    ImGui::ColorConvertFloat4ToU32(kText), btnFit.c_str());
                     if (buttonHover && mapMouseClick)
                     {
                         OpenedChests::MarkOpened(hoveredWorldX, hoveredWorldY, hoveredWorldZ, 0, hoveredName.c_str());
@@ -12898,15 +13110,17 @@ namespace ml::gui
         const DWORD now = GetTickCount();
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
         const float marginX = 22.0f * g_scale;
-        float bottomY = disp.y - (s_lastToastBR ? (104.0f * g_scale) : (22.0f * g_scale));
+        float bottomY = disp.y - (s_lastToastBR ? (112.0f * g_scale) : (22.0f * g_scale));
         if (avoidPopIn && s_popState.active && !s_popState.items.empty())
         {
-            const float popH = 38.0f * g_scale + static_cast<float>(s_popState.items.size()) * (70.0f * g_scale) + 14.0f * g_scale;
+            const float popH = 38.0f * g_scale + static_cast<float>(s_popState.items.size()) * (78.0f * g_scale) + 14.0f * g_scale;
             bottomY -= popH + 12.0f * g_scale;
         }
 
         ImDrawList* dl = ImGui::GetForegroundDrawList();
-        const float rowH = 30.0f * g_scale;
+        ImFont* font = ImGui::GetFont();
+        const float fontSize = ImGui::GetFontSize();
+        const float rowH = 34.0f * g_scale;
         const float gapY = 5.0f * g_scale;
         const float padX = 10.0f * g_scale;
         const float iconSz = 20.0f * g_scale;
@@ -12927,22 +13141,23 @@ namespace ml::gui
                 snprintf(goalBuf, sizeof goalBuf, " [%d/%d]", item.goalHave, item.goalNeed);
 
             const ImTextureID tex = IconsGet(item.itemKey);
-            const ImVec2 nameSz = ImGui::CalcTextSize(item.name.c_str());
-            const ImVec2 qtySz  = ImGui::CalcTextSize(qtyBuf);
-            const ImVec2 goalSz = item.hasGoal ? ImGui::CalcTextSize(goalBuf) : ImVec2(0.0f, 0.0f);
+            const ImVec2 nameSz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, item.name.c_str());
+            const ImVec2 qtySz  = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, qtyBuf);
+            const ImVec2 goalSz = item.hasGoal ? font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, goalBuf) : ImVec2(0.0f, 0.0f);
 
-            const float contentW = (tex ? (iconSz + iconGap) : 0.0f) + nameSz.x + qtySz.x + (item.hasGoal ? (4.0f * g_scale + goalSz.x) : 0.0f);
+            const float suffixW = qtySz.x + (item.hasGoal ? (4.0f * g_scale + goalSz.x) : 0.0f);
+            const float contentW = (tex ? (iconSz + iconGap) : 0.0f) + nameSz.x + suffixW;
             const float boxW = std::min(disp.x * 0.45f, contentW + padX * 2.0f + 4.0f * g_scale);
             const ImVec2 p1(disp.x - marginX, curBottom);
             const ImVec2 p0(p1.x - boxW, p1.y - rowH);
 
             const ImU32 tierCol = TierColor(item.tier);
             const ImU32 tierAlpha = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(255.0f * alpha) << 24);
-            const ImU32 bgCol = IM_COL32(14, 15, 17, static_cast<int>(185 * alpha));
-            const ImU32 rimCol = IM_COL32(134, 118, 91, static_cast<int>(110 * alpha));
+            const ImU32 bgCol = IM_COL32(14, 15, 17, static_cast<int>(232 * alpha));
+            const ImU32 rimCol = IM_COL32(134, 118, 91, static_cast<int>(135 * alpha));
 
             dl->AddRectFilled(p0, p1, bgCol, 6.0f * g_scale);
-            dl->AddRect(p0, p1, rimCol, 6.0f * g_scale, 0, 1.0f);
+            dl->AddRect(p0, p1, rimCol, 6.0f * g_scale, 0, 1.0f * g_scale);
             dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 5.0f * g_scale),
                               ImVec2(p0.x + 5.0f * g_scale, p1.y - 5.0f * g_scale),
                               tierAlpha, 1.5f * g_scale);
@@ -12956,18 +13171,25 @@ namespace ml::gui
                 x += iconSz + iconGap;
             }
 
-            const float textY = p0.y + (rowH - nameSz.y) * 0.5f;
-            dl->AddText(ImVec2(x, textY), tierAlpha, item.name.c_str());
-            x += nameSz.x;
-            dl->AddText(ImVec2(x, textY), IM_COL32(236, 232, 224, static_cast<int>(235 * alpha)), qtyBuf);
+            const float textRight = p1.x - padX;
+            const float maxNameW = std::max(24.0f * g_scale, textRight - x - suffixW);
+            const std::string fittedName = FitCardLabel(font, fontSize, item.name, maxNameW);
+            const ImVec2 fittedNameSz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fittedName.c_str());
+            const float textY = p0.y + (rowH - fittedNameSz.y) * 0.5f;
+
+            dl->PushClipRect(ImVec2(x - 2.0f * g_scale, p0.y), ImVec2(textRight + 2.0f * g_scale, p1.y), true);
+            AddTextShadowed(dl, font, fontSize, ImVec2(x, textY), tierAlpha, fittedName.c_str());
+            x += fittedNameSz.x;
+            AddTextShadowed(dl, font, fontSize, ImVec2(x, textY), IM_COL32(236, 232, 224, static_cast<int>(235 * alpha)), qtyBuf);
             x += qtySz.x;
             if (item.hasGoal)
             {
                 const ImU32 goalCol = (item.goalHave >= item.goalNeed)
-                    ? IM_COL32(106, 204, 128, static_cast<int>(245 * alpha))
+                    ? IM_COL32(158, 230, 184, static_cast<int>(245 * alpha))
                     : IM_COL32(232, 198, 122, static_cast<int>(245 * alpha));
-                dl->AddText(ImVec2(x + 4.0f * g_scale, textY), goalCol, goalBuf);
+                AddTextShadowed(dl, font, fontSize, ImVec2(x + 4.0f * g_scale, textY), goalCol, goalBuf);
             }
+            dl->PopClipRect();
 
             curBottom = p0.y - gapY;
             if (curBottom < 24.0f * g_scale) break;
