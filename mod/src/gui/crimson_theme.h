@@ -12,18 +12,22 @@ namespace ml::ui
         inline constexpr ImVec4 kElevatedBg  { 0.086f, 0.098f, 0.122f, 0.92f }; // rgba(22, 25, 31, 0.92)
         inline constexpr ImVec4 kRecessedBg  { 0.039f, 0.047f, 0.059f, 0.85f }; // rgba(10, 12, 15, 0.85)
 
-        inline constexpr ImVec4 kHairline    { 0.769f, 0.678f, 0.518f, 0.16f }; // rgba(196, 173, 132, 0.16)
-        inline constexpr ImVec4 kHairlineHi  { 0.769f, 0.678f, 0.518f, 0.38f };
+        inline constexpr ImVec4 kHairline    { 0.769f, 0.678f, 0.518f, 0.30f }; // rgba(196, 173, 132, 0.30)
+        inline constexpr ImVec4 kHairlineHi  { 0.769f, 0.678f, 0.518f, 0.58f }; // rgba(196, 173, 132, 0.58)
 
         inline constexpr ImVec4 kGoldChamp   { 0.847f, 0.725f, 0.475f, 1.00f }; // #D8B979
         inline constexpr ImVec4 kGoldDim     { 0.620f, 0.530f, 0.365f, 1.00f };
         inline constexpr ImVec4 kCrimsonBase { 0.651f, 0.196f, 0.196f, 1.00f }; // #A63232
         inline constexpr ImVec4 kCrimsonHi   { 0.769f, 0.243f, 0.243f, 1.00f }; // #C43E3E
+        inline constexpr ImVec4 kDangerText  { 0.910f, 0.408f, 0.408f, 1.00f }; // #E86868 (>= 5.8:1 textual alert/error)
 
         inline constexpr ImVec4 kSageGood    { 0.369f, 0.612f, 0.463f, 1.00f }; // #5E9C76
+        inline constexpr ImVec4 kSageText    { 0.612f, 0.878f, 0.706f, 1.00f }; // #9CE0B4 (textual over green badges)
+        inline constexpr ImVec4 kTier2Text   { 0.431f, 0.722f, 0.541f, 1.00f }; // #6EB88A (Tier 2 Uncommon textual)
         inline constexpr ImVec4 kAmberWarn   { 0.831f, 0.604f, 0.290f, 1.00f }; // #D49A4A
 
         inline constexpr ImVec4 kIvoryText   { 0.918f, 0.902f, 0.863f, 1.00f }; // #EAE6DC (never #FFFFFF)
+        inline constexpr ImVec4 kDisabledText{ 0.714f, 0.694f, 0.659f, 1.00f }; // #B6B1A8 (>= 4.5:1 inside BeginDisabled)
         inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
     }
 

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <unordered_map>
 
 namespace ml::ui
@@ -15,11 +16,11 @@ namespace ml::ui
         PaletteColors p{ Tokens::kGoldChamp, Tokens::kGoldDim, Tokens::kCrimsonBase, Tokens::kCrimsonHi };
         switch (palette)
         {
-            case 1: p.gold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); p.goldDim = ImVec4(0.33f, 0.52f, 0.71f, 1.0f); p.crimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); p.crimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
+            case 1: p.gold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); p.goldDim = ImVec4(0.38f, 0.59f, 0.79f, 1.0f); p.crimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); p.crimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
             case 2: p.gold = ImVec4(0.43f, 0.78f, 0.60f, 1.0f); p.goldDim = ImVec4(0.30f, 0.59f, 0.44f, 1.0f); p.crimson = ImVec4(0.08f, 0.32f, 0.22f, 1.0f); p.crimsonHi = ImVec4(0.12f, 0.46f, 0.31f, 1.0f); break;
-            case 3: p.gold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); p.goldDim = ImVec4(0.54f, 0.41f, 0.70f, 1.0f); p.crimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); p.crimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
-            case 4: p.gold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); p.goldDim = ImVec4(0.69f, 0.41f, 0.23f, 1.0f); p.crimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); p.crimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
-            case 5: p.gold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); p.goldDim = ImVec4(0.43f, 0.51f, 0.58f, 1.0f); p.crimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); p.crimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
+            case 3: p.gold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); p.goldDim = ImVec4(0.62f, 0.48f, 0.81f, 1.0f); p.crimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); p.crimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
+            case 4: p.gold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); p.goldDim = ImVec4(0.78f, 0.48f, 0.27f, 1.0f); p.crimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); p.crimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
+            case 5: p.gold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); p.goldDim = ImVec4(0.50f, 0.59f, 0.67f, 1.0f); p.crimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); p.crimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
             default: break;
         }
         return p;
@@ -54,10 +55,11 @@ namespace ml::ui
         s.CellPadding       = ImVec2(9.0f * scale, 7.0f * scale);
         s.ScrollbarSize     = 6.0f * scale;
         s.GrabMinSize       = 10.0f * scale;
+        s.DisabledAlpha     = 0.72f;
 
         ImVec4* c = s.Colors;
         c[ImGuiCol_Text]                 = Tokens::kIvoryText;
-        c[ImGuiCol_TextDisabled]         = Tokens::kMutedText;
+        c[ImGuiCol_TextDisabled]         = Tokens::kDisabledText;
         c[ImGuiCol_WindowBg]             = Tokens::kObsidianBg;
         c[ImGuiCol_ChildBg]              = ImVec4(Tokens::kElevatedBg.x, Tokens::kElevatedBg.y, Tokens::kElevatedBg.z, 0.44f);
         c[ImGuiCol_PopupBg]              = ImVec4(Tokens::kObsidianBg.x, Tokens::kObsidianBg.y, Tokens::kObsidianBg.z, 0.97f);
@@ -118,6 +120,24 @@ namespace ml::ui
                 a.w + (b.w - a.w) * t));
         }
 
+        static std::string FitTextToWidth(ImFont* font, float size, const std::string& text, float maxWidth)
+        {
+            if (!font || text.empty() || maxWidth <= 0.0f || font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x <= maxWidth)
+                return text;
+            constexpr const char* ellipsis = "\xE2\x80\xA6";
+            std::string fitted = text;
+            while (!fitted.empty())
+            {
+                size_t cut = fitted.size() - 1;
+                while (cut > 0 && (static_cast<unsigned char>(fitted[cut]) & 0xC0) == 0x80) --cut;
+                fitted.resize(cut);
+                const std::string candidate = fitted + ellipsis;
+                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, candidate.c_str()).x <= maxWidth)
+                    return candidate;
+            }
+            return font->CalcTextSizeA(size, FLT_MAX, 0.0f, ellipsis).x <= maxWidth ? ellipsis : std::string{};
+        }
+
         void GradientDivider(float scale, float padY)
         {
             ImGui::Dummy(ImVec2(0.0f, padY * scale));
@@ -170,7 +190,7 @@ namespace ml::ui
             if ((title && title[0]) || (subtitle && subtitle[0]))
             {
                 const ImVec2 d0 = ImGui::GetCursorScreenPos();
-                dl->AddLine(d0, ImVec2(d0.x + innerW, d0.y), IM_COL32(137, 145, 160, 44), 1.0f);
+                dl->AddLine(d0, ImVec2(d0.x + innerW, d0.y), IM_COL32(137, 145, 160, 44), 1.0f * scale);
                 ImGui::Dummy(ImVec2(0.0f, 5.0f * scale));
             }
         }
@@ -192,7 +212,7 @@ namespace ml::ui
             dl->ChannelsSetCurrent(0);
             const float round = 4.0f * scale;
             dl->AddRectFilled(st.topLeft, p1, ImGui::ColorConvertFloat4ToU32(Tokens::kElevatedBg), round);
-            dl->AddRect(st.topLeft, p1, IM_COL32(112, 122, 138, 58), round, 0, 1.0f);
+            dl->AddRect(st.topLeft, p1, IM_COL32(112, 122, 138, 58), round, 0, 1.0f * scale);
             dl->ChannelsMerge();
 
             ImGui::SetCursorScreenPos(ImVec2(st.topLeft.x, p1.y + 8.0f * scale));
@@ -214,40 +234,54 @@ namespace ml::ui
             if (pressed) *value = !(*value);
             const bool hov = ImGui::IsItemHovered();
             const float t = Animate01(ImGui::GetID("##pill_sw"), *value, 14.0f);
+            const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
 
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 row1(p0.x + availW, p0.y + rowH);
             if (hov)
-                dl->AddRectFilled(p0, row1, IM_COL32(216, 185, 121, 16), 3.0f * scale);
+                dl->AddRectFilled(p0, row1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.065f)), 3.0f * scale);
 
             // Switch pill on the right edge
             const ImVec2 s0(row1.x - swW - 4.0f * scale, p0.y + (rowH - swH) * 0.5f);
             const ImVec2 s1(s0.x + swW, s0.y + swH);
             const ImU32 trackCol = LerpU32(Tokens::kRecessedBg, ImVec4(0.16f, 0.34f, 0.24f, 0.98f), t);
-            const ImU32 rimCol   = LerpU32(hov ? Tokens::kHairlineHi : Tokens::kHairline, Tokens::kGoldChamp, t);
+            const ImU32 rimCol   = LerpU32(hov ? Tokens::kHairlineHi : Tokens::kHairline, accent, t);
             dl->AddRectFilled(s0, s1, trackCol, swH * 0.5f);
-            dl->AddRect(s0, s1, rimCol, swH * 0.5f, 0, 1.0f);
+            dl->AddRect(s0, s1, rimCol, swH * 0.5f, 0, 1.0f * scale);
 
             const float knobR = (swH - 4.0f * scale) * 0.5f;
             const float kx = s0.x + knobR + 2.0f * scale + t * (swW - knobR * 2.0f - 4.0f * scale);
             const float ky = (s0.y + s1.y) * 0.5f;
             dl->AddCircleFilled(ImVec2(kx, ky), knobR,
-                                t > 0.5f ? ImGui::ColorConvertFloat4ToU32(Tokens::kGoldChamp)
+                                t > 0.5f ? ImGui::ColorConvertFloat4ToU32(accent)
                                          : ImGui::ColorConvertFloat4ToU32(Tokens::kMutedText), 20);
 
+            const char* visibleEnd = std::strstr(label, "##");
+            const std::string visLabel = visibleEnd ? std::string(label, visibleEnd) : std::string(label);
             const float textMaxX = s0.x - 10.0f * scale;
+            const float textAvailW = std::max(24.0f * scale, textMaxX - (p0.x + 2.0f * scale));
+            const std::string fittedLabel = visLabel.empty()
+                ? std::string()
+                : FitTextToWidth(ImGui::GetFont(), ImGui::GetFontSize(), visLabel, textAvailW);
+            const bool truncated = !visLabel.empty() && fittedLabel != visLabel;
+
             dl->PushClipRect(p0, ImVec2(std::max(p0.x + 40.0f, textMaxX), row1.y), true);
             const float ty = hasDesc ? (p0.y + 1.0f * scale) : (p0.y + (rowH - lineH) * 0.5f);
-            dl->AddText(ImVec2(p0.x + 2.0f * scale, ty),
-                        (*value || hov) ? ImGui::ColorConvertFloat4ToU32(Tokens::kIvoryText)
-                                        : IM_COL32(212, 206, 194, 225),
-                        label);
+            if (!fittedLabel.empty())
+            {
+                dl->AddText(ImVec2(p0.x + 2.0f * scale, ty),
+                            (*value || hov) ? ImGui::ColorConvertFloat4ToU32(Tokens::kIvoryText)
+                                            : IM_COL32(212, 206, 194, 225),
+                            fittedLabel.c_str());
+            }
             if (hasDesc)
             {
                 dl->AddText(ImVec2(p0.x + 2.0f * scale, ty + lineH + 1.0f * scale),
-                            ImGui::ColorConvertFloat4ToU32(Tokens::kMutedText), microDesc);
+                            ImGui::ColorConvertFloat4ToU32(Tokens::kDisabledText), microDesc);
             }
             dl->PopClipRect();
+            if (hov && truncated)
+                ImGui::SetTooltip("%s", visLabel.c_str());
             ImGui::PopID();
             return pressed;
         }
@@ -261,6 +295,7 @@ namespace ml::ui
             const float availW = ImGui::GetContentRegionAvail().x;
             const float lineH = ImGui::GetTextLineHeight();
             const float rowH = lineH + 16.0f * scale;
+            const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
 
             char valBuf[48];
             if (*v == 0 && zeroText && zeroText[0])
@@ -270,9 +305,9 @@ namespace ml::ui
             else
                 snprintf(valBuf, sizeof valBuf, unitFmt, static_cast<int>(*v));
 
-            const float trackW = std::clamp(availW * 0.34f, 100.0f * scale, 220.0f * scale);
-            const float valColW = std::clamp(availW * 0.18f, 104.0f * scale, 160.0f * scale);
-            const float trackX0 = p0.x + availW - valColW - trackW - 8.0f * scale;
+            const float trackW = std::clamp(availW * 0.30f, 96.0f * scale, 200.0f * scale);
+            const float valColW = std::clamp(availW * 0.24f, 128.0f * scale, 185.0f * scale);
+            const float trackX0 = p0.x + availW - valColW - trackW - 10.0f * scale;
             const float trackX1 = trackX0 + trackW;
             const float trackH = 4.0f * scale;
             const float trackY = p0.y + (rowH - trackH) * 0.5f;
@@ -326,22 +361,27 @@ namespace ml::ui
             dl->AddRectFilled(ImVec2(trackX0, trackY), ImVec2(trackX1, trackY + trackH),
                               ImGui::ColorConvertFloat4ToU32(Tokens::kRecessedBg), 2.0f * scale);
             dl->AddRect(ImVec2(trackX0, trackY), ImVec2(trackX1, trackY + trackH),
-                        ImGui::ColorConvertFloat4ToU32(Tokens::kHairline), 2.0f * scale);
+                        ImGui::ColorConvertFloat4ToU32(Tokens::kHairline), 2.0f * scale, 0, 1.0f * scale);
             if (norm > 0.0f)
             {
                 dl->AddRectFilled(ImVec2(trackX0, trackY), ImVec2(trackX0 + trackW * norm, trackY + trackH),
-                                  ImGui::ColorConvertFloat4ToU32(Tokens::kGoldChamp), 2.0f * scale);
+                                  ImGui::ColorConvertFloat4ToU32(accent), 2.0f * scale);
             }
             const float knobX = trackX0 + trackW * norm;
             const float knobY = trackY + trackH * 0.5f;
             const float knobR = (active || hov) ? 6.5f * scale : 5.2f * scale;
-            dl->AddCircleFilled(ImVec2(knobX, knobY), knobR, ImGui::ColorConvertFloat4ToU32(Tokens::kGoldChamp), 16);
-            dl->AddCircle(ImVec2(knobX, knobY), knobR, IM_COL32(14, 16, 20, 230), 16, 1.2f);
+            dl->AddCircleFilled(ImVec2(knobX, knobY), knobR, ImGui::ColorConvertFloat4ToU32(accent), 16);
+            dl->AddCircle(ImVec2(knobX, knobY), knobR, IM_COL32(14, 16, 20, 230), 16, 1.2f * scale);
 
-            const ImVec2 vsz = ImGui::CalcTextSize(valBuf);
-            dl->AddText(ImVec2(p0.x + availW - vsz.x - 2.0f * scale, p0.y + (rowH - lineH) * 0.5f),
-                        ImGui::ColorConvertFloat4ToU32((*v == 0 && zeroText) ? Tokens::kMutedText : Tokens::kGoldChamp),
-                        valBuf);
+            const float valMaxW = std::max(24.0f * scale, valColW - 4.0f * scale);
+            const std::string fittedVal = FitTextToWidth(ImGui::GetFont(), ImGui::GetFontSize(), valBuf, valMaxW);
+            const ImVec2 vsz = ImGui::CalcTextSize(fittedVal.c_str());
+            const float valX = std::max(trackX1 + 8.0f * scale, p0.x + availW - vsz.x - 2.0f * scale);
+            dl->PushClipRect(ImVec2(trackX1 + 6.0f * scale, p0.y), ImVec2(p0.x + availW, p0.y + rowH), true);
+            dl->AddText(ImVec2(valX, p0.y + (rowH - lineH) * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32((*v == 0 && zeroText) ? Tokens::kDisabledText : accent),
+                        fittedVal.c_str());
+            dl->PopClipRect();
 
             ImGui::PopID();
             return changed;
@@ -379,10 +419,11 @@ namespace ml::ui
             ImGui::PopStyleColor(2);
             ImGui::PopStyleVar(2);
 
+            const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
             DrawVectorMagnifier(ImGui::GetWindowDrawList(),
                                 ImVec2(b0.x + 14.0f * scale, (b0.y + b1.y) * 0.5f),
                                 5.5f * scale,
-                                ImGui::ColorConvertFloat4ToU32(hasText ? Tokens::kGoldChamp : Tokens::kMutedText));
+                                ImGui::ColorConvertFloat4ToU32(hasText ? accent : Tokens::kMutedText));
 
             if (hasText)
             {
@@ -396,28 +437,31 @@ namespace ml::ui
             return edited;
         }
 
-        bool FilterChip(const char* label, bool active, ImU32 /*accentCol*/, float scale, float padX, float padY)
+        bool FilterChip(const char* label, bool active, ImU32 accentCol, float scale, float padX, float padY)
         {
-            const ImVec4 gold = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            if (accentCol != 0)
+            {
+                accent = ImGui::ColorConvertU32ToFloat4(accentCol);
+                accent.w = 1.0f;
+            }
             const ImVec4 fill = active
-                ? ImVec4(gold.x, gold.y, gold.z, 0.18f)
+                ? ImVec4(accent.x, accent.y, accent.z, 0.16f)
                 : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg);
             const ImVec4 hov = active
-                ? ImVec4(gold.x, gold.y, gold.z, 0.26f)
-                : ImVec4(gold.x, gold.y, gold.z, 0.14f);
-            const ImVec4 act = active
-                ? ImVec4(gold.x, gold.y, gold.z, 0.34f)
-                : ImVec4(gold.x, gold.y, gold.z, 0.22f);
-            const ImVec4 rim = ImVec4(gold.x, gold.y, gold.z, 0.82f);
+                ? ImVec4(accent.x, accent.y, accent.z, 0.20f)
+                : ImVec4(accent.x, accent.y, accent.z, 0.14f);
+            const ImVec4 act = ImVec4(accent.x, accent.y, accent.z, 0.20f);
+            const ImVec4 rim = ImVec4(accent.x, accent.y, accent.z, active ? 0.86f : 0.44f);
 
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX * scale, padY * scale));
             ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f * scale);
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? 1.0f : 0.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? (1.0f * scale) : 0.0f);
             ImGui::PushStyleColor(ImGuiCol_Button, fill);
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
             ImGui::PushStyleColor(ImGuiCol_Border, rim);
-            ImGui::PushStyleColor(ImGuiCol_Text, active ? gold : Tokens::kIvoryText);
+            ImGui::PushStyleColor(ImGuiCol_Text, Tokens::kIvoryText);
             const bool clicked = ImGui::Button(label);
             ImGui::PopStyleColor(5);
             ImGui::PopStyleVar(3);
@@ -427,11 +471,12 @@ namespace ml::ui
         void DrawRarityAccentBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, int tier, float scale)
         {
             ImU32 col = IM_COL32(154, 150, 142, 160);
-            if (tier >= 5)      col = IM_COL32(216, 185, 121, 240);
+            if (tier >= 6)      col = IM_COL32(232, 116, 154, 245); // Tier 6+: Luminous Magenta (#E8749A)
+            else if (tier == 5) col = IM_COL32(216, 185, 121, 240); // Tier 5: Legendary Gold
             else if (tier == 4) col = IM_COL32(182, 130, 224, 225);
-            else if (tier == 3) col = IM_COL32(94, 164, 226, 220);
-            else if (tier == 2) col = IM_COL32(94, 156, 118, 210);
-            dl->AddRectFilled(p0, ImVec2(p0.x + 2.2f * scale, p1.y), col, 1.0f);
+            else if (tier == 3) col = IM_COL32( 94, 164, 226, 220);
+            else if (tier == 2) col = IM_COL32(110, 184, 138, 215); // Tier 2: High-contrast Sage (#6EB88A)
+            dl->AddRectFilled(p0, ImVec2(p0.x + 2.2f * scale, p1.y), col, 1.0f * scale);
         }
 
         void SafetyBadge(const char* label, bool activeGood, float scale)
@@ -446,7 +491,7 @@ namespace ml::ui
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec4 accent = activeGood ? Tokens::kSageGood : Tokens::kAmberWarn;
             dl->AddRectFilled(p0, p1, IM_COL32(10, 12, 15, 225), 3.0f * scale);
-            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.55f)), 3.0f * scale);
+            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.55f)), 3.0f * scale, 0, 1.0f * scale);
             dl->AddCircleFilled(ImVec2(p0.x + 9.0f * scale, (p0.y + p1.y) * 0.5f), 3.2f * scale,
                                 ImGui::ColorConvertFloat4ToU32(accent), 12);
             dl->AddText(ImVec2(p0.x + 17.0f * scale, p0.y + 4.0f * scale),
@@ -455,6 +500,7 @@ namespace ml::ui
 
         void Keycap(const char* keyName, const char* actionText, float scale)
         {
+            const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
             const ImVec2 ks = ImGui::CalcTextSize(keyName);
             const ImVec2 as = ImGui::CalcTextSize(actionText);
             const float kh = ImGui::GetTextLineHeight() + 4.0f * scale;
@@ -465,18 +511,19 @@ namespace ml::ui
             ImGui::Dummy(ImVec2(totalW, kh));
             ImDrawList* dl = ImGui::GetWindowDrawList();
             dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(Tokens::kElevatedBg), 3.0f * scale);
-            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(Tokens::kHairlineHi), 3.0f * scale);
+            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(Tokens::kHairlineHi), 3.0f * scale, 0, 1.0f * scale);
             dl->AddText(ImVec2(p0.x + 6.0f * scale, p0.y + 2.0f * scale),
-                        ImGui::ColorConvertFloat4ToU32(Tokens::kGoldChamp), keyName);
+                        ImGui::ColorConvertFloat4ToU32(accent), keyName);
             dl->AddText(ImVec2(p1.x + 6.0f * scale, p0.y + 2.0f * scale),
-                        ImGui::ColorConvertFloat4ToU32(Tokens::kMutedText), actionText);
+                        ImGui::ColorConvertFloat4ToU32(Tokens::kDisabledText), actionText);
         }
 
         void DrawVectorMagnifier(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
         {
-            dl->AddCircle(ImVec2(c.x - r * 0.18f, c.y - r * 0.18f), r * 0.65f, col, 16, 1.5f);
+            const float s = std::max(1.0f, r / 5.5f);
+            dl->AddCircle(ImVec2(c.x - r * 0.18f, c.y - r * 0.18f), r * 0.65f, col, 16, 1.5f * s);
             dl->AddLine(ImVec2(c.x + r * 0.28f, c.y + r * 0.28f),
-                        ImVec2(c.x + r * 0.85f, c.y + r * 0.85f), col, 1.8f);
+                        ImVec2(c.x + r * 0.85f, c.y + r * 0.85f), col, 1.8f * s);
         }
 
         void DrawVectorBolt(ImDrawList* dl, ImVec2 c, float r, ImU32 col)
