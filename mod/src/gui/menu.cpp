@@ -7515,11 +7515,16 @@ namespace ml::gui
                     if (opt.listStyle == 0)
                     {
                         const float gap = 15.0f * g_scale;
-                        const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
-                        const float preferredTileW = 225.0f * g_scale;
-                        const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
-                        const float tileW = std::max(80.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
-                        const float tileH = tileW * 1.25f;
+                        const float baseX = ImGui::GetCursorPosX();
+                        const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
+                        const float outerPad = 14.0f * g_scale;
+                        const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
+                        const float minCardW = 225.0f * g_scale;
+                        const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
+                        const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
+                        const float tileH = tileW * 1.24f;
+                        const float totalGridW = static_cast<float>(cols) * tileW + static_cast<float>(cols - 1) * gap;
+                        const float startX = baseX + std::max(outerPad, (availW - totalGridW) * 0.5f);
                         const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                         ImGuiListClipper clipper;
                         clipper.Begin(totalRows, tileH + gap);
@@ -7551,7 +7556,8 @@ namespace ml::gui
                                         }
                                     }
 
-                                    if (col > 0) ImGui::SameLine(0.0f, gap);
+                                    if (col == 0) ImGui::SetCursorPosX(startX);
+                                    else          ImGui::SameLine(0.0f, gap);
                                     ImGui::PushID(static_cast<int>(it->key));
                                     const ImVec2 p0 = ImGui::GetCursorScreenPos();
                                     const ImVec2 p1(p0.x + tileW, p0.y + tileH);

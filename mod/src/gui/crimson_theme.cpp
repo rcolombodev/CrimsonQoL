@@ -592,7 +592,7 @@ namespace ml::ui
                 dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 228) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
             }
 
-            // Center the category sigil in the item artwork region
+            // Center the category sigil in the card body (between top and bottom)
             float cx = (p0.x + p1.x) * 0.5f;
             float cy = (p0.y + p1.y) * 0.5f;
             float sigilSz = 0.0f;
@@ -605,11 +605,7 @@ namespace ml::ui
             }
             else
             {
-                const float topPad  = std::min(24.0f * scale, h * 0.16f);
-                const float footerH = std::min(50.0f * scale, h * 0.28f);
-                const float artH    = std::max(16.0f, h - footerH - topPad);
-                cy = p0.y + topPad + artH * 0.5f;
-                sigilSz = std::min(w * 0.68f, artH * 0.92f);
+                sigilSz = std::min(w * 0.88f, h * 0.88f);
             }
 
             // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol, low alpha so it reads as subtle stone engraving
@@ -619,10 +615,10 @@ namespace ml::ui
             const int sr = static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
             const int sg = static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
             const int sb = static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
-            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 36 : 42);
-            ImTextureID sigilTex = 0;
-            if (sigilType == 1)      sigilTex = ml::hooks::GetSigilWeaponTex();
-            else if (sigilType == 2) sigilTex = ml::hooks::GetSigilArmorTex();
+            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 38 : 42);
+            ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
+            if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
+                sigilTex = ml::hooks::GetSigilArmorTex();
 
             if (sigilTex)
             {

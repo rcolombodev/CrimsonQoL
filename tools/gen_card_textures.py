@@ -372,41 +372,42 @@ def generate_filigree_frame():
 
 
 def _draw_runic_ring_base(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: float):
-    """Shared 86%-diameter (330px) double runic ring + cardinal marks + bold glyphs."""
-    r_outer = 165.0 * s   # 330px diameter = 86% of 384px
-    r_mid = 132.0 * s
-    r_band = 148.5 * s
-    r_inner = 96.0 * s
+    """Shared double outer concentric rings with radial ticks and inner runic glyph band."""
+    r_outer = 172.0 * s   # ~90% of 384px
+    r_mid = 160.0 * s
+    r_band = 145.0 * s
+    r_inner = 130.0 * s
 
-    # Outer & middle concentric rings (4px-6px thickness)
-    draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=250, width=max(1, int(round(5.0 * s))))
-    draw.ellipse([cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid], outline=242, width=max(1, int(round(4.5 * s))))
-    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=195, width=max(1, int(round(3.5 * s))))
+    # Two outer concentric rings + inner runic boundary ring
+    draw.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=250, width=max(1, int(round(4.5 * s))))
+    draw.ellipse([cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid], outline=240, width=max(1, int(round(4.0 * s))))
+    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=235, width=max(1, int(round(4.0 * s))))
 
-    # Bold outer tick halo at 24 intervals
-    for i in range(24):
-        ang = i * (2.0 * math.pi / 24.0)
+    # Small radial tick marks around the outer concentric rings (36 intervals)
+    for i in range(36):
+        ang = i * (2.0 * math.pi / 36.0)
         ca, sa = math.cos(ang), math.sin(ang)
-        is_cardinal = (i % 6 == 0)
-        r_a = r_outer + (1.5 * s if is_cardinal else 1.0 * s)
-        r_b = r_outer + (13.0 * s if is_cardinal else 7.0 * s)
+        is_cardinal = (i % 9 == 0)
+        is_major = (i % 3 == 0)
+        r_a = r_mid + 1.0 * s
+        r_b = r_outer + (10.0 * s if is_cardinal else (6.0 * s if is_major else 3.5 * s))
         draw.line(
             [(cx + ca * r_a, cy + sa * r_a), (cx + ca * r_b, cy + sa * r_b)],
-            fill=245 if is_cardinal else 190,
-            width=max(1, int(round((4.0 if is_cardinal else 2.5) * s))),
+            fill=245 if is_cardinal else (215 if is_major else 175),
+            width=max(1, int(round((3.8 if is_cardinal else (2.6 if is_major else 2.0)) * s))),
         )
         if is_cardinal:
             _draw_diamond(
                 draw,
                 cx + ca * r_band,
                 cy + sa * r_band,
-                5.5 * s,
-                8.0 * s,
+                5.0 * s,
+                7.2 * s,
                 angle_rad=ang + math.pi * 0.5,
                 alpha=248,
             )
 
-    # 12 bold, legible geometric runic glyphs inside the ring band
+    # 12 bold, legible geometric runic glyphs distributed around the inner runic band
     rune_patterns = [
         [(-0.35, -0.7), (-0.35, 0.7), (-0.35, -0.45), (0.35, -0.05), (-0.35, 0.35)],
         [(-0.3, -0.7), (0.3, 0.0), (-0.3, 0.7), (0.3, -0.7), (-0.3, 0.0), (0.3, 0.7)],
@@ -424,10 +425,10 @@ def _draw_runic_ring_base(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: fl
         gx, gy = cx + ca * r_band, cy + sa * r_band
         tx, ty = -sa, ca
         rx, ry = ca, sa
-        scale_g = 11.2 * s
+        scale_g = 9.8 * s
         pat = rune_patterns[glyph_idx % len(rune_patterns)]
         glyph_idx += 1
-        lw = max(1, int(round(3.8 * s)))
+        lw = max(1, int(round(3.4 * s)))
         cap_r = lw * 0.46
         for k in range(len(pat) - 1):
             u0, v0 = pat[k]
@@ -442,7 +443,7 @@ def _draw_runic_ring_base(draw: ImageDraw.ImageDraw, cx: float, cy: float, s: fl
 
 
 def generate_sigil_weapon():
-    """384x384 pure white + alpha double runic circle with thick inscribed arcane star."""
+    """384x384 pure white + alpha double runic circle with interlaced hexagram and 6 sector emblems."""
     size = 384
     S = size * SS
     cx = cy = S * 0.5
@@ -452,41 +453,39 @@ def generate_sigil_weapon():
 
     _draw_runic_ring_base(draw, cx, cy, s)
 
-    r_star = 130.0 * s
-    r_inner = 46.0 * s
-    lw_main = max(1, int(round(5.0 * s)))
-    lw_med = max(1, int(round(4.0 * s)))
+    r_star = 128.0 * s
+    r_inner = 42.0 * s
+    lw_main = max(1, int(round(5.4 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.8 * s)))
 
-    # Inscribed hexagram (two overlapping equilateral triangles, 5px thick)
+    # Two interlaced equilateral triangles forming a 6-pointed star (hexagram)
     for rot_deg in (-90.0, 90.0):
         pts = []
         for k in range(3):
             a = math.radians(rot_deg + k * 120.0)
             pts.append((cx + math.cos(a) * r_star, cy + math.sin(a) * r_star))
-        _draw_thick_polygon(draw, pts, lw_main, 248)
+        _draw_thick_polygon(draw, pts, lw_main, 250)
 
-    # Inscribed inner regular hexagon + radial arcane spokes (4px thick)
-    r_hex = r_star / math.sqrt(3.0)
-    hex_pts = []
+    # Small triangular/arcane emblems inscribed inside each of the 6 outer sectors
+    r_sector = r_star * (2.0 / 3.0)
+    r_emblem = r_star * 0.165
     for k in range(6):
-        a = math.radians(-60.0 + k * 60.0)
-        hex_pts.append((cx + math.cos(a) * r_hex, cy + math.sin(a) * r_hex))
-    _draw_thick_polygon(draw, hex_pts, lw_med, 205)
-
-    for k in range(6):
-        a = math.radians(-90.0 + k * 60.0)
-        ca, sa = math.cos(a), math.sin(a)
-        draw.line(
-            [(cx + ca * r_inner, cy + sa * r_inner), (cx + ca * r_star, cy + sa * r_star)],
-            fill=195,
-            width=lw_med,
-        )
-        _draw_diamond(draw, cx + ca * (r_star - 11 * s), cy + sa * (r_star - 11 * s), 4.5 * s, 4.5 * s, alpha=235)
+        theta_deg = -90.0 + k * 60.0
+        theta = math.radians(theta_deg)
+        sx = cx + math.cos(theta) * r_sector
+        sy = cy + math.sin(theta) * r_sector
+        tri_pts = []
+        for j in range(3):
+            a = math.radians(theta_deg + j * 120.0)
+            tri_pts.append((sx + math.cos(a) * r_emblem, sy + math.sin(a) * r_emblem))
+        _draw_thick_polygon(draw, tri_pts, lw_fine, 232)
+        draw.ellipse([sx - 3.2 * s, sy - 3.2 * s, sx + 3.2 * s, sy + 3.2 * s], fill=235)
 
     # Central arcane core rings & diamond
-    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=215, width=lw_med)
-    draw.ellipse([cx - 22 * s, cy - 22 * s, cx + 22 * s, cy + 22 * s], outline=225, width=lw_med)
-    _draw_diamond(draw, cx, cy, 12.0 * s, 12.0 * s, alpha=230)
+    draw.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=220, width=lw_med)
+    draw.ellipse([cx - 20.0 * s, cy - 20.0 * s, cx + 20.0 * s, cy + 20.0 * s], outline=228, width=lw_fine)
+    _draw_diamond(draw, cx, cy, 10.5 * s, 10.5 * s, alpha=235)
 
 
     alpha_1x = mask.resize((size, size), resample=Image.Resampling.LANCZOS)
