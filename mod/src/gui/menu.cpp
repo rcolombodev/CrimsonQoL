@@ -7871,7 +7871,6 @@ namespace ml::gui
                         {
                             if (followingThisKey) MapPins::FollowPin(0);
                             if (Checklist::TrackedKey() == entityKey) Checklist::SetTrackedKey(0);
-                            events::ClearWorldMapDestination();
                         }
                         else pinWorld(false);
                     };
