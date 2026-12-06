@@ -97,6 +97,12 @@ namespace ml::ui
         void DrawTexturedObsidianTiled(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                        ImU32 tintCol, float scale);
 
+        // 9-slice delicate double-line filigree frame tailored for low horizontal banners (70-85px tall).
+        void DrawWideBannerFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 tintCol, float scale);
+
+        // Thin horizontal ornamental divider with a small central 4-point diamond.
+        void DrawOrnateDivider(ImDrawList* dl, float x0, float x1, float y, ImU32 col, float scale);
+
         // Returns the horizontal cap inset (in pixels) used by DrawOrnateRulerBar for each pointed end.
         float OrnateRulerCapWidth(float totalW, float totalH);
 

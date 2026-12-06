@@ -6217,20 +6217,14 @@ namespace ml::gui
                                 const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
                                 const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
                                 dl->PushClipRect(p0, p1, true);
-                                dl->AddCircleFilled(ImVec2(p0.x + 24.0f * g_scale, p0.y + 24.0f * g_scale),
-                                                    rowCardH * 0.65f, IM_COL32(tr, tg, tb, hov ? 34 : 18), 20);
+                                dl->AddCircleFilled(ImVec2(p0.x + 25.0f * g_scale, p0.y + 25.0f * g_scale),
+                                                    rowCardH * 0.72f, IM_COL32(tr, tg, tb, hov ? 36 : 26), 24);
                                 dl->PopClipRect();
                             }
-                            if (const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex())
-                            {
-                                const ImU32 frameTint = (tierCol & 0x00FFFFFFu) | ((hov ? 248u : 220u) << 24);
-                                const float cardCorner = std::min({ mTileW * 0.16f, rowCardH * 0.30f, 22.0f * g_scale });
-                                ml::ui::Widgets::DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 156.0f, frameTint, cardCorner);
-                            }
-                            else
-                            {
-                                dl->AddRect(p0, p1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, 175), 4.0f * g_scale);
-                            }
+                            ml::ui::Widgets::DrawWideBannerFrame(
+                                dl, p0, p1,
+                                (tierCol & 0x00FFFFFFu) | ((hov ? 250u : 225u) << 24),
+                                g_scale);
 
                             const float ir = 15.5f * g_scale;
                             const ImVec2 ic(p0.x + 25.0f * g_scale, p0.y + 25.0f * g_scale);
@@ -6256,9 +6250,13 @@ namespace ml::gui
                             dl->AddText(smFont, smSz, ImVec2(p1.x - srcSz.x - 10.0f * g_scale, infoY),
                                         ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), fittedSrc.c_str());
 
-                            dl->AddLine(ImVec2(p0.x + 10.0f * g_scale, p0.y + 45.0f * g_scale),
-                                        ImVec2(p1.x - 10.0f * g_scale, p0.y + 45.0f * g_scale),
-                                        IM_COL32(196, 173, 132, 34), 1.0f * g_scale);
+                            ml::ui::Widgets::DrawOrnateDivider(
+                                dl,
+                                p0.x + 12.0f * g_scale,
+                                p1.x - 12.0f * g_scale,
+                                p0.y + 45.0f * g_scale,
+                                tierCol,
+                                g_scale);
 
                             const float textMaxW = std::max(24.0f * g_scale, mTileW - 20.0f * g_scale);
                             const std::string rawTitle = opt.noSpoilers ? "???" : ItemDisplayName(it);
@@ -6273,8 +6271,8 @@ namespace ml::gui
                             if (hov && fittedTitle != rawTitle)
                                 ImGui::SetTooltip("%s", rawTitle.c_str());
 
-                            const float btnW = std::max(60.0f * g_scale, mTileW - 8.0f * g_scale);
-                            const float btnH = 24.0f * g_scale;
+                            const float btnW = std::max(60.0f * g_scale, mTileW - 6.0f * g_scale);
+                            const float btnH = 25.0f * g_scale;
                             ImGui::SetCursorScreenPos(ImVec2(p0.x + (mTileW - btnW) * 0.5f, p1.y + 4.0f * g_scale));
                             if (ml::ui::Widgets::OrnateCrimsonButton(TR("Guide"), ImVec2(btnW, btnH), g_scale))
                             {
@@ -6316,16 +6314,10 @@ namespace ml::gui
                         ml::ui::Widgets::DrawTexturedObsidianTiled(dl, p0, p1, IM_COL32(236, 238, 245, 242), g_scale);
                         if (hov)
                             dl->AddRectFilled(p0, p1, (goldU32 & 0x00FFFFFFu) | (24u << 24), 3.0f * g_scale);
-                        if (const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex())
-                        {
-                            const ImU32 rowFrameTint = (goldU32 & 0x00FFFFFFu) | ((hov ? 225u : 165u) << 24);
-                            const float rowCorner = std::min({ (p1.x - p0.x) * 0.14f, rowH * 0.36f, 28.0f * g_scale });
-                            ml::ui::Widgets::DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 156.0f, rowFrameTint, rowCorner);
-                        }
-                        else
-                        {
-                            dl->AddRect(p0, p1, hov ? goldU32 : IM_COL32(134, 118, 91, 145), 4.0f * g_scale, 0, hov ? 1.5f * g_scale : 1.0f * g_scale);
-                        }
+                        ml::ui::Widgets::DrawWideBannerFrame(
+                            dl, p0, p1,
+                            hov ? IM_COL32(236, 200, 126, 242) : IM_COL32(205, 172, 106, 215),
+                            g_scale);
 
                         // Preview icon tiles (up to 3 signature items from this collection)
                         static const Item* s_catSamples[static_cast<int>(ChecklistCat::Count)][3] = {};
@@ -6352,13 +6344,42 @@ namespace ml::gui
                         }
                         const float ts = 52 * g_scale;
                         const float tgap = 7 * g_scale;
-                        const float baseTx = p0.x + 12 * g_scale;
+                        const float baseTx = p0.x + 14 * g_scale;
                         const float baseTy = p0.y + (rowH - ts) * 0.5f;
-                        const ImU32 thumbBgCol = IM_COL32(10, 11, 14, 250);
-                        const ImU32 thumbOuterGold = (goldU32 & 0x00FFFFFFu) | ((hov ? 225u : 185u) << 24);
-                        const ImU32 thumbInnerGold = (goldU32 & 0x00FFFFFFu) | ((hov ? 130u : 95u) << 24);
-                        const float innerIns = 2.2f * g_scale;
-                        const float visPad = 3.5f * g_scale;
+                        const ImU32 thumbBgCol = IM_COL32(11, 13, 17, 252);
+                        const ImTextureID thumbFrameTex = ml::hooks::GetThumbFrameGoldTex();
+                        const ImU32 firstThumbTint = hov ? IM_COL32(250, 214, 134, 255) : IM_COL32(238, 200, 120, 245);
+                        const ImU32 otherThumbTint = hov ? IM_COL32(196, 166, 108, 228) : IM_COL32(175, 148, 96, 205);
+                        const float visPad = 5.0f * g_scale;
+                        auto drawThumbSlot = [&](ImVec2 tp0, ImVec2 tp1, bool isFirst, const Item* samp) {
+                            if (isFirst)
+                            {
+                                // Subtle outer golden halo around the signature first thumbnail
+                                dl->AddRectFilled(ImVec2(tp0.x - 4.0f * g_scale, tp0.y - 4.0f * g_scale),
+                                                  ImVec2(tp1.x + 4.0f * g_scale, tp1.y + 4.0f * g_scale),
+                                                  IM_COL32(238, 200, 120, 24), 5.0f * g_scale);
+                                dl->AddRectFilled(ImVec2(tp0.x - 2.0f * g_scale, tp0.y - 2.0f * g_scale),
+                                                  ImVec2(tp1.x + 2.0f * g_scale, tp1.y + 2.0f * g_scale),
+                                                  IM_COL32(238, 200, 120, 48), 3.5f * g_scale);
+                            }
+                            dl->AddRectFilled(tp0, tp1, thumbBgCol, 2.5f * g_scale);
+                            if (samp)
+                            {
+                                DrawItemVisual(dl, ImVec2(tp0.x + visPad, tp0.y + visPad),
+                                               ImVec2(tp1.x - visPad, tp1.y - visPad),
+                                               cat, goldU32, samp, false, true, 3.0f);
+                            }
+                            else
+                            {
+                                DrawCategoryEmblem(dl, ImVec2((tp0.x + tp1.x) * 0.5f, (tp0.y + tp1.y) * 0.5f),
+                                                   ts * 0.36f, cat, goldU32);
+                            }
+                            const ImU32 frameTint = isFirst ? firstThumbTint : otherThumbTint;
+                            if (thumbFrameTex)
+                                dl->AddImage(thumbFrameTex, tp0, tp1, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), frameTint);
+                            else
+                                dl->AddRect(tp0, tp1, frameTint, 2.5f * g_scale, 0, 1.2f * g_scale);
+                        };
                         int tileCount = 0;
                         for (int s = 0; s < 3; ++s)
                         {
@@ -6366,25 +6387,14 @@ namespace ml::gui
                             if (!samp) continue;
                             const ImVec2 tp0(baseTx + s * (ts + tgap), baseTy);
                             const ImVec2 tp1(tp0.x + ts, tp0.y + ts);
-                            dl->AddRectFilled(tp0, tp1, thumbBgCol, 2.5f * g_scale);
-                            dl->AddRect(tp0, tp1, thumbOuterGold, 2.5f * g_scale, 0, 1.0f * g_scale);
-                            dl->AddRect(ImVec2(tp0.x + innerIns, tp0.y + innerIns),
-                                        ImVec2(tp1.x - innerIns, tp1.y - innerIns),
-                                        thumbInnerGold, 1.5f * g_scale, 0, 1.0f * g_scale);
-                            DrawItemVisual(dl, ImVec2(tp0.x + visPad, tp0.y + visPad), ImVec2(tp1.x - visPad, tp1.y - visPad),
-                                           cat, goldU32, samp, false, true, 3.0f);
+                            drawThumbSlot(tp0, tp1, s == 0, samp);
                             ++tileCount;
                         }
                         if (tileCount == 0)
                         {
                             const ImVec2 tp0(baseTx, baseTy);
                             const ImVec2 tp1(tp0.x + ts, tp0.y + ts);
-                            dl->AddRectFilled(tp0, tp1, thumbBgCol, 2.5f * g_scale);
-                            dl->AddRect(tp0, tp1, thumbOuterGold, 2.5f * g_scale, 0, 1.0f * g_scale);
-                            dl->AddRect(ImVec2(tp0.x + innerIns, tp0.y + innerIns),
-                                        ImVec2(tp1.x - innerIns, tp1.y - innerIns),
-                                        thumbInnerGold, 1.5f * g_scale, 0, 1.0f * g_scale);
-                            DrawCategoryEmblem(dl, ImVec2(tp0.x + ts * 0.5f, tp0.y + ts * 0.5f), ts * 0.36f, cat, goldU32);
+                            drawThumbSlot(tp0, tp1, true, nullptr);
                             tileCount = 1;
                         }
                         ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
@@ -6395,17 +6405,28 @@ namespace ml::gui
                         snprintf(rpct, sizeof rpct, "%.0f %%", cf * 100.0f);
 
                         const float badgeR = 21.0f * g_scale;
-                        const ImVec2 badgeC(p1.x - 16.0f * g_scale - badgeR, p0.y + rowH * 0.5f);
-                        dl->AddCircleFilled(badgeC, badgeR, IM_COL32(10, 11, 14, 248), 28);
-                        dl->AddCircle(badgeC, badgeR, (goldU32 & 0x00FFFFFFu) | ((hov ? 235u : 175u) << 24), 28, 1.0f * g_scale);
-                        dl->AddCircle(badgeC, badgeR - 2.3f * g_scale, (goldU32 & 0x00FFFFFFu) | (88u << 24), 28, 1.0f * g_scale);
+                        const ImVec2 badgeC(p1.x - 18.0f * g_scale - badgeR, p0.y + rowH * 0.5f);
+                        if (const ImTextureID medTex = ml::hooks::GetMedallionGoldTex())
+                        {
+                            dl->AddImage(medTex,
+                                         ImVec2(badgeC.x - badgeR, badgeC.y - badgeR),
+                                         ImVec2(badgeC.x + badgeR, badgeC.y + badgeR),
+                                         ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
+                                         hov ? IM_COL32(255, 248, 232, 255) : IM_COL32(246, 240, 228, 250));
+                        }
+                        else
+                        {
+                            dl->AddCircleFilled(badgeC, badgeR, IM_COL32(13, 15, 20, 248), 28);
+                            dl->AddCircle(badgeC, badgeR, (goldU32 & 0x00FFFFFFu) | ((hov ? 235u : 175u) << 24), 28, 1.0f * g_scale);
+                            dl->AddCircle(badgeC, badgeR - 2.3f * g_scale, (goldU32 & 0x00FFFFFFu) | (88u << 24), 28, 1.0f * g_scale);
+                        }
                         const ImVec2 ps = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, rpct);
                         dl->AddText(smFont, smSz, ImVec2(badgeC.x - ps.x * 0.5f, badgeC.y - ps.y * 0.5f),
                                     ImGui::ColorConvertFloat4ToU32(kText), rpct);
 
                         const float rulerX1 = badgeC.x - badgeR - 12.0f * g_scale;
                         const float maxRulerAvail = std::max(70.0f * g_scale, rulerX1 - textX - 140.0f * g_scale);
-                        const float rulerW = std::min(150.0f * g_scale, maxRulerAvail);
+                        const float rulerW = std::min(155.0f * g_scale, maxRulerAvail);
                         const float rulerX0 = rulerX1 - rulerW;
                         const float rulerH = 8.0f * g_scale;
                         const float fracY = p0.y + 18.0f * g_scale;

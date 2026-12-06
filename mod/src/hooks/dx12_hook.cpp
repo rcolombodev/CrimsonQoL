@@ -233,15 +233,19 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0     = ImGui font atlas
     //   1     = offscreen HDR composite target
-    //   2..6  = embedded obsidian / filigree / sigil / shattered-glass card textures
-    //   7+    = lazy per-item icon cache (IconsInit)
-    static constexpr UINT kOffscreenSrvSlot          = 1;
-    static constexpr UINT kCardBgSrvSlot             = 2;
-    static constexpr UINT kCardFrameSrvSlot          = 3;
-    static constexpr UINT kSigilWeaponSrvSlot        = 4;
-    static constexpr UINT kSigilArmorSrvSlot         = 5;
-    static constexpr UINT kCardShatteredGlassSrvSlot = 6;
-    static constexpr UINT kFirstIconSrvSlot          = 7;
+    //   2..10 = embedded obsidian / filigree / sigil / shattered-glass / banner / button / medallion / thumb textures
+    //   11+   = lazy per-item icon cache (IconsInit)
+    static constexpr UINT kOffscreenSrvSlot           = 1;
+    static constexpr UINT kCardBgSrvSlot              = 2;
+    static constexpr UINT kCardFrameSrvSlot           = 3;
+    static constexpr UINT kSigilWeaponSrvSlot         = 4;
+    static constexpr UINT kSigilArmorSrvSlot          = 5;
+    static constexpr UINT kCardShatteredGlassSrvSlot  = 6;
+    static constexpr UINT kWideBannerFiligreeSrvSlot  = 7;
+    static constexpr UINT kBtnCrimsonOrnateSrvSlot    = 8;
+    static constexpr UINT kMedallionGoldSrvSlot       = 9;
+    static constexpr UINT kThumbFrameGoldSrvSlot      = 10;
+    static constexpr UINT kFirstIconSrvSlot           = 11;
 
     struct EmbeddedCardTexture
     {
@@ -254,7 +258,7 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[5];
+    static EmbeddedCardTexture g_cardTextures[9];
     static UINT64              g_cardTexUploadFence = 0;
 
     static void ReleaseCardTextures()
@@ -326,18 +330,22 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[5] = {
+        static constexpr Spec kSpecs[9] = {
             { IDR_TEX_CARD_OBSIDIAN_BG,     kCardBgSrvSlot,             "card_obsidian_bg" },
             { IDR_TEX_CARD_FILIGREE_FRAME,  kCardFrameSrvSlot,          "card_filigree_frame" },
             { IDR_TEX_SIGIL_WEAPON,         kSigilWeaponSrvSlot,        "sigil_weapon" },
             { IDR_TEX_SIGIL_ARMOR,          kSigilArmorSrvSlot,         "sigil_armor" },
             { IDR_TEX_CARD_SHATTERED_GLASS, kCardShatteredGlassSrvSlot, "card_shattered_glass" },
+            { IDR_TEX_WIDE_BANNER_FILIGREE, kWideBannerFiligreeSrvSlot, "wide_banner_filigree" },
+            { IDR_TEX_BTN_CRIMSON_ORNATE,   kBtnCrimsonOrnateSrvSlot,   "btn_crimson_ornate" },
+            { IDR_TEX_MEDALLION_GOLD,       kMedallionGoldSrvSlot,      "medallion_gold" },
+            { IDR_TEX_THUMB_FRAME_GOLD,     kThumbFrameGoldSrvSlot,     "thumb_frame_gold" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < 9; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -2919,4 +2927,8 @@ namespace ml::hooks
     ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[2].texId : 0; }
     ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[3].texId : 0; }
     ImTextureID GetCardShatteredGlassTex()   { return g_imguiReady ? g_cardTextures[4].texId : 0; }
+    ImTextureID GetWideBannerFiligreeTex()   { return g_imguiReady ? g_cardTextures[5].texId : 0; }
+    ImTextureID GetBtnCrimsonOrnateTex()     { return g_imguiReady ? g_cardTextures[6].texId : 0; }
+    ImTextureID GetMedallionGoldTex()        { return g_imguiReady ? g_cardTextures[7].texId : 0; }
+    ImTextureID GetThumbFrameGoldTex()       { return g_imguiReady ? g_cardTextures[8].texId : 0; }
 }

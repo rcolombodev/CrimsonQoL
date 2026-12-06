@@ -727,6 +727,57 @@ namespace ml::ui
             }
         }
 
+        void DrawWideBannerFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 tintCol, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            if (const ImTextureID bannerTex = ml::hooks::GetWideBannerFiligreeTex())
+            {
+                DrawImage9Slice(dl, bannerTex, p0, p1, ImVec2(512.0f, 128.0f), 42.0f, tintCol, 22.0f * scale);
+            }
+            else
+            {
+                dl->AddRect(p0, p1, tintCol, 4.0f * scale, 0, 1.25f * scale);
+            }
+        }
+
+        void DrawOrnateDivider(ImDrawList* dl, float x0, float x1, float y, ImU32 col, float scale)
+        {
+            if (!dl || x1 - x0 <= 8.0f * scale) return;
+            const float cx = (x0 + x1) * 0.5f;
+            const float drx = 3.2f * scale;
+            const float dry = 3.2f * scale;
+            const ImU32 lineCol = (col & 0x00FFFFFFu) | (75u << 24);
+            const ImU32 fadeCol = (col & 0x00FFFFFFu) | (18u << 24);
+            const ImU32 diaCol  = (col & 0x00FFFFFFu) | (215u << 24);
+            const float thick   = std::max(0.9f, 1.0f * scale);
+
+            const float gap = drx + 2.5f * scale;
+            if (cx - gap > x0)
+            {
+                const float midL = x0 + (cx - gap - x0) * 0.25f;
+                dl->AddLine(ImVec2(x0, y), ImVec2(midL, y), fadeCol, thick);
+                dl->AddLine(ImVec2(midL, y), ImVec2(cx - gap, y), lineCol, thick);
+            }
+            if (x1 > cx + gap)
+            {
+                const float midR = x1 - (x1 - (cx + gap)) * 0.25f;
+                dl->AddLine(ImVec2(cx + gap, y), ImVec2(midR, y), lineCol, thick);
+                dl->AddLine(ImVec2(midR, y), ImVec2(x1, y), fadeCol, thick);
+            }
+
+            const ImVec2 dPts[4] = {
+                ImVec2(cx,       y - dry),
+                ImVec2(cx + drx, y),
+                ImVec2(cx,       y + dry),
+                ImVec2(cx - drx, y)
+            };
+            dl->AddQuadFilled(dPts[0], dPts[1], dPts[2], dPts[3], diaCol);
+        }
+
         float OrnateRulerCapWidth(float totalW, float totalH)
         {
             if (totalW <= 1.0f || totalH <= 1.0f) return 0.0f;
@@ -1052,11 +1103,101 @@ namespace ml::ui
 
         bool OrnateCrimsonButton(const char* label, ImVec2 size, float scale)
         {
-            return OrnateButton(label, size,
-                                IM_COL32(138, 36, 40, 250),
-                                IM_COL32(64, 15, 18, 252),
-                                IM_COL32(194, 160, 102, 232),
-                                scale);
+            const ImTextureID btnTex = ml::hooks::GetBtnCrimsonOrnateTex();
+            if (!btnTex)
+            {
+                return OrnateButton(label, size,
+                                    IM_COL32(138, 36, 40, 250),
+                                    IM_COL32(64, 15, 18, 252),
+                                    IM_COL32(194, 160, 102, 232),
+                                    scale);
+            }
+
+            const char* labelEnd = ImGui::FindRenderedTextEnd(label);
+            ImFont* font = ImGui::GetFont();
+            const float fontSize = ImGui::GetFontSize();
+            const ImVec2 labelSz = (label != labelEnd)
+                ? font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, label, labelEnd)
+                : ImVec2(0.0f, fontSize);
+            const ImGuiStyle& style = ImGui::GetStyle();
+            const ImVec2 btnSize = ImGui::CalcItemSize(
+                size,
+                labelSz.x + style.FramePadding.x * 2.0f + 24.0f * scale,
+                labelSz.y + style.FramePadding.y * 2.0f);
+
+            const bool pressed = ImGui::InvisibleButton(label, btnSize);
+            const bool hov  = ImGui::IsItemHovered();
+            const bool held = ImGui::IsItemActive();
+            const ImVec2 p0 = ImGui::GetItemRectMin();
+            const ImVec2 p1 = ImGui::GetItemRectMax();
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return pressed;
+
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+
+            // 3-part horizontal slice of btn_crimson_ornate.png (320x96, 48px fixed ends -> u=0.15 / 0.85)
+            constexpr float kU = 48.0f / 320.0f;
+            const float capW = std::min(24.0f * scale, w * 0.45f);
+            const ImU32 texTint = held ? IM_COL32(215, 205, 202, 255)
+                                       : (hov ? IM_COL32(255, 246, 224, 255) : IM_COL32(255, 255, 255, 255));
+
+            const float xs[4] = { p0.x, p0.x + capW, p1.x - capW, p1.x };
+            const float us[4] = { 0.0f, kU, 1.0f - kU, 1.0f };
+            for (int i = 0; i < 3; ++i)
+            {
+                if (xs[i + 1] <= xs[i]) continue;
+                dl->AddImage(btnTex,
+                             ImVec2(xs[i], p0.y), ImVec2(xs[i + 1], p1.y),
+                             ImVec2(us[i], 0.0f), ImVec2(us[i + 1], 1.0f),
+                             texTint);
+            }
+
+            // Subtle additional golden hover glow inside the hexagonal silhouette
+            if (hov && !held)
+            {
+                const float insetX = capW * 0.86f;
+                const float cy = (p0.y + p1.y) * 0.5f;
+                const float topY = p0.y + h * 0.14f;
+                const ImVec2 glowPts[6] = {
+                    ImVec2(p0.x + capW * 0.25f, cy),
+                    ImVec2(p0.x + insetX,       topY),
+                    ImVec2(p1.x - insetX,       topY),
+                    ImVec2(p1.x - capW * 0.25f, cy),
+                    ImVec2(p1.x - insetX,       p1.y - h * 0.14f),
+                    ImVec2(p0.x + insetX,       p1.y - h * 0.14f)
+                };
+                const ImVec2 uv = ImGui::GetFontTexUvWhitePixel();
+                const ImU32 gTop = IM_COL32(236, 202, 128, 36);
+                const ImU32 gMid = IM_COL32(220, 184, 110, 18);
+                const ImU32 gBot = IM_COL32(214, 180, 108, 4);
+                const ImU32 gCols[6] = { gMid, gTop, gTop, gMid, gBot, gBot };
+                dl->PrimReserve(12, 6);
+                const ImDrawIdx base = static_cast<ImDrawIdx>(dl->_VtxCurrentIdx);
+                static constexpr ImDrawIdx kGlowIdx[12] = { 0,1,2, 0,2,3, 0,3,4, 0,4,5 };
+                for (ImDrawIdx idx : kGlowIdx) dl->PrimWriteIdx(static_cast<ImDrawIdx>(base + idx));
+                for (int i = 0; i < 6; ++i) dl->PrimWriteVtx(glowPts[i], uv, gCols[i]);
+
+                dl->AddLine(ImVec2(p0.x + insetX, topY), ImVec2(p1.x - insetX, topY),
+                            IM_COL32(246, 218, 146, 92), std::max(0.8f, 1.0f * scale));
+            }
+
+            if (label != labelEnd)
+            {
+                const std::string visRaw(label, labelEnd);
+                const float maxTextW = std::max(8.0f, w - capW * 1.4f);
+                const std::string fitted = FitTextToWidth(font, fontSize, visRaw, maxTextW);
+                const ImVec2 tsz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fitted.c_str());
+                const ImVec2 tp(p0.x + (w - tsz.x) * 0.5f,
+                                p0.y + (h - tsz.y) * 0.5f + (held ? 0.5f * scale : 0.0f));
+                dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
+                            IM_COL32(8, 6, 8, 195), fitted.c_str());
+                dl->AddText(font, fontSize, tp, IM_COL32(244, 239, 230, 255), fitted.c_str());
+                if (hov && fitted != visRaw)
+                    ImGui::SetTooltip("%s", visRaw.c_str());
+            }
+
+            return pressed;
         }
 
         bool OrnateObsidianButton(const char* label, ImVec2 size, float scale)
