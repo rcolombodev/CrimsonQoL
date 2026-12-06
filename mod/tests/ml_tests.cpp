@@ -32,6 +32,7 @@
 #include "core/text.h"
 #include "loot/breakjudge.h"
 #include "loot/discardlayout.h"
+#include "loot/engine.h"
 #include "loot/game.h"
 #include "loot/scanretry.h"
 #include "loot/respawn.h"
@@ -797,6 +798,67 @@ static void TransformSyncWorld()
           "RelativeBearingRad: wraps smoothly across +-pi boundary (-170 cam to +170 target = -20 deg)");
 }
 
+static void SessionGatingTests()
+{
+    loot::Status ok{};
+    ok.started = true;
+    ok.resolved = true;
+    ok.actorManager = true;
+    ok.playerFound = true;
+    ok.routeKnown = true;
+    ok.inventoryReady = true;
+    ok.hasPos = true;
+    ok.playerX = 1234.5f;
+    ok.playerY = 100.0f;
+    ok.playerZ = -567.25f;
+    ok.lastWorldPosAtMs = 10000;
+
+    Check(loot::HasValidWorldCoords(ok), "HasValidWorldCoords: accepts finite non-zero X/Z");
+    Check(loot::IsPlayableSessionActive(ok, true, true, 10200),
+          "IsPlayableSessionActive: allows active gameplay session with fresh heartbeat");
+    Check(loot::IsPlayableSessionActive(ok, true, true, 10500),
+          "IsPlayableSessionActive: allows boundary 500ms heartbeat");
+    Check(!loot::IsPlayableSessionActive(ok, true, true, 10501),
+          "IsPlayableSessionActive: blocks stale >500ms heartbeat (loading/menu transition)");
+    Check(!loot::IsPlayableSessionActive(ok, false, true, 10100),
+          "IsPlayableSessionActive: blocks before dataReady");
+    Check(!loot::IsPlayableSessionActive(ok, true, false, 10100),
+          "IsPlayableSessionActive: blocks when checklist catalog not loaded");
+
+    // Wraparound across GetTickCount() 32-bit rollover
+    loot::Status wrap = ok;
+    wrap.lastWorldPosAtMs = 0xFFFFFF00u;
+    Check(loot::IsPlayableSessionActive(wrap, true, true, 100u),
+          "IsPlayableSessionActive: handles 32-bit GetTickCount wraparound cleanly");
+
+    // Portal / character select room at (0, 1000, 0)
+    loot::Status portal = ok;
+    portal.playerX = 0.0f;
+    portal.playerY = 1000.0f;
+    portal.playerZ = 0.0f;
+    Check(!loot::HasValidWorldCoords(portal),
+          "HasValidWorldCoords: rejects (0, 1000, 0) portal/char-select coordinates");
+    Check(!loot::IsPlayableSessionActive(portal, true, true, 10100),
+          "IsPlayableSessionActive: blocks (0, 1000, 0) portal/char-select coordinates");
+
+    // Main menu / unloaded world
+    loot::Status mainMenu = ok;
+    mainMenu.actorManager = false;
+    mainMenu.playerFound = false;
+    Check(!loot::IsPlayableSessionActive(mainMenu, true, true, 10100),
+          "IsPlayableSessionActive: blocks main menu when actorManager/playerFound are false");
+
+    // Missing inventory initialization or route
+    loot::Status noInv = ok;
+    noInv.inventoryReady = false;
+    Check(!loot::IsPlayableSessionActive(noInv, true, true, 10100),
+          "IsPlayableSessionActive: blocks when inventory/session is not initialized");
+    loot::Status noRoute = ok;
+    noRoute.routeKnown = false;
+    Check(!loot::IsPlayableSessionActive(noRoute, true, true, 10100),
+          "IsPlayableSessionActive: blocks when player route is not known");
+}
+
 static void Phase2BRadarAndChests(const std::wstring& appdata)
 {
     const std::wstring ccDir = appdata + L"\\CrimsonQoL";
@@ -1251,6 +1313,7 @@ int main()
     FarmRates();
     ItemStatsTests();
     TransformSyncWorld();
+    SessionGatingTests();
     Phase2BRadarAndChests(appdata);
 
     printf("%d passed, %d failed\n", g_passed, g_failed);

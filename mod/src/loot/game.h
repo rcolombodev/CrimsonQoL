@@ -269,6 +269,8 @@ namespace ml::game
 
     // --- inventory ----------------------------------------------------------
     void InventoryRefresh(uintptr_t player, bool force);
+    void InventoryReset();
+    bool InventoryReady();
     bool InventoryHas(uint32_t instanceId);
     struct InvEntry { uint32_t iid; uint16_t tid; int bucket, slot; long long count; uintptr_t addr; };
     // A fresh walk, every bucket. holderOut, when given, is the holder this

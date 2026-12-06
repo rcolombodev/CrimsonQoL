@@ -1101,10 +1101,9 @@ namespace ml::game
         if (!arr) return false;
         const uint8_t idx = g_sceneIdx.load(std::memory_order_relaxed);
         const unsigned primary = (idx < 3) ? idx : 0u;
-        for (unsigned pass = 0; pass < 2; ++pass)
+        for (unsigned pass = 0; pass < 3; ++pass)
         {
-            const unsigned slot = (pass == 0) ? primary : 0u;
-            if (pass == 1 && primary == 0u) break;
+            const unsigned slot = (pass == 0) ? primary : ((pass <= primary) ? (pass - 1) : pass);
             const uintptr_t viewObj = mem::Deref(arr, slot * 8u);
             const uintptr_t camData = viewObj ? mem::Deref(viewObj, g_f.viewCamOff) : 0;
             if (!camData) continue;
@@ -1156,6 +1155,27 @@ namespace ml::game
     // another in two steps; a read that falls between them counts it twice.
     static std::vector<std::pair<uint16_t, long long>> g_bagQty;
     static bool g_bagQtyOk = false;
+    static std::atomic<bool> g_invReady{ false };
+
+    void InventoryReset()
+    {
+        g_invN = 0;
+        g_invAt = 0;
+        g_invCap = 0;
+        g_bagUsed = 0;
+        g_bagCap = 0;
+        g_bagQtyOk = false;
+        g_invHolderRead = 0;
+        g_invEach.clear();
+        g_qty.clear();
+        g_bagQty.clear();
+        g_invReady.store(false, std::memory_order_release);
+    }
+
+    bool InventoryReady()
+    {
+        return g_invReady.load(std::memory_order_acquire);
+    }
 
     // The two references disagree on the slot stride. Count slots that look
     // valid (type id inside the item table or the empty marker) under each
@@ -1184,7 +1204,8 @@ namespace ml::game
     void InventoryRefresh(uintptr_t me, bool force)
     {
         const DWORD now = GetTickCount();
-        if (!me || (!force && g_invN && now - g_invAt < 500)) return;
+        if (!me) { InventoryReset(); return; }
+        if (!force && g_invN && now - g_invAt < 500) return;
         g_invAt = now;
         g_bagQtyOk = false;
         std::vector<std::pair<uint16_t, long long>> bagQty;
@@ -1194,10 +1215,10 @@ namespace ml::game
         std::vector<std::pair<uint16_t, long long>> qty;
         const uintptr_t holder = Holder(me);
         g_invHolderRead = holder;
-        if (!holder) { g_invN = 0; g_qty.clear(); g_bagQty.clear(); return; }
+        if (!holder) { InventoryReset(); return; }
         uintptr_t barr = 0; uint32_t bn = 0;
         if (!mem::ReadPtr(holder + kOff_Inv_Buckets, &barr) || !mem::Read32(holder + kOff_Inv_BucketN, &bn) || bn > 64)
-        { g_invN = 0; g_invHolderRead = 0; g_qty.clear(); g_bagQty.clear(); return; }
+        { InventoryReset(); return; }
         for (uint32_t b = 0; b < bn; ++b)
         {
             uintptr_t bk = 0, slots = 0; uint16_t sn = 0;
@@ -1288,6 +1309,7 @@ namespace ml::game
         }
         g_bagQty.swap(merged);
         g_bagQtyOk = bagRead;
+        g_invReady.store(holder != 0 && (bagRead || g_bagCap > 0 || n > 0), std::memory_order_release);
     }
     int BagTypes(uint16_t* types, long long* qty, int max)
     {

@@ -39,6 +39,7 @@ namespace ml::loot::hooks
 
     const char* PumpName();   // "movement tick", "scene sweep", "event queue" or "none"
     long  PumpTicks();
+    unsigned long LastPumpAtMs();
     bool  OwnerCaptured();
     long  OwnerCalls();
     int   ArmMode();          // mode byte seen on the game's own arming calls; 0 until observed

@@ -6647,7 +6647,24 @@ namespace ml::loot
         LARGE_INTEGER t0, t1, fq; QueryPerformanceCounter(&t0); QueryPerformanceFrequency(&fq);
 
         const uintptr_t mgr = game::ActorManager();
-        if (!mgr) { std::lock_guard<std::mutex> lk(g_mu); g_status.actorManager = false; g_status.playerFound = false; return; }
+        if (!mgr)
+        {
+            game::InventoryReset();
+            std::lock_guard<std::mutex> lk(g_mu);
+            g_status.actorManager = false;
+            g_status.playerFound = false;
+            g_status.hasPos = false;
+            g_status.hasYaw = false;
+            g_status.playerX = g_status.playerY = g_status.playerZ = 0.0f;
+            g_status.playerYaw = 0.0f;
+            g_status.playerEid = 0;
+            g_status.inventoryItems = 0;
+            g_status.bagUsed = 0;
+            g_status.bagSlots = 0;
+            g_status.inventoryReady = false;
+            g_status.lastWorldPosAtMs = 0;
+            return;
+        }
 
         // Player: remembered between scans and re-validated by its id tag.
         //
@@ -7087,8 +7104,19 @@ namespace ml::loot
         Vec3 mp;
         if (!g_me || !game::WorldPos(g_me, &mp))
         {
+            game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
-            g_status.actorManager = true; g_status.playerFound = false;
+            g_status.actorManager = true;
+            g_status.playerFound = false;
+            g_status.hasPos = false;
+            g_status.hasYaw = false;
+            g_status.playerX = g_status.playerY = g_status.playerZ = 0.0f;
+            g_status.playerYaw = 0.0f;
+            g_status.inventoryItems = 0;
+            g_status.bagUsed = 0;
+            g_status.bagSlots = 0;
+            g_status.inventoryReady = false;
+            g_status.lastWorldPosAtMs = 0;
             return;
         }
         // Stand where the body stands. Only once the player actor has proved
@@ -8830,6 +8858,7 @@ namespace ml::loot
         }
         Vec3 mpWorld = mp;
         bool hasTrueWorldPos = hasWorldOff;
+        bool hasTransformSyncPos = false;
         bool hasPlayerYaw = false;
         float playerYaw = 0.0f;
         {
@@ -8843,22 +8872,37 @@ namespace ml::loot
                 playerYaw = bd.yaw;
             }
         }
-        if (hasWorldOff)
+        uintptr_t posEnt = g_me;
+        if (g_bodyEid)
         {
-            mpWorld = toWorld(mp);
-            if (!hasPlayerYaw && g_me && !g_bodyEid)
+            auto it = g_seen.find(g_bodyEid);
+            uint32_t e2 = 0;
+            if (it != g_seen.end() && mem::Readable(it->second.ent, 0x100) && game::Eid(it->second.ent, &e2) && e2 == g_bodyEid)
+                posEnt = it->second.ent;
+        }
+        {
+            Vec3 syncWp{};
+            float syncYaw = 0.0f;
+            if (posEnt && game::TransformSyncWorldPos(posEnt, &syncWp, &syncYaw))
             {
-                float wp[3] = {};
-                float yaw = 0.0f;
-                bool hy = false;
-                if (ReadWorldPos(g_me, wp, &yaw, &hy) && hy)
+                hasTransformSyncPos = true;
+                if (!hasWorldOff)
+                {
+                    mpWorld = syncWp;
+                    hasTrueWorldPos = true;
+                }
+                if (!hasPlayerYaw)
                 {
                     hasPlayerYaw = true;
-                    playerYaw = yaw;
+                    playerYaw = syncYaw;
                 }
             }
         }
-        else if (g_me && !g_bodyEid)
+        if (hasWorldOff)
+        {
+            mpWorld = toWorld(mp);
+        }
+        else if (!hasTransformSyncPos && g_me && !g_bodyEid)
         {
             float wp[3] = {};
             float yaw = 0.0f;
@@ -8867,11 +8911,13 @@ namespace ml::loot
             {
                 mpWorld = { wp[0], wp[1], wp[2] };
                 hasTrueWorldPos = true;
-                if (hy) { hasPlayerYaw = true; playerYaw = yaw; }
+                if (hy && !hasPlayerYaw) { hasPlayerYaw = true; playerYaw = yaw; }
             }
         }
+        const bool nonZeroXZ = std::isfinite(mpWorld.x) && std::isfinite(mpWorld.z) &&
+                               (std::fabs(mpWorld.x) > 1e-3f || std::fabs(mpWorld.z) > 1e-3f);
         g_status.playerX = mpWorld.x; g_status.playerY = mpWorld.y; g_status.playerZ = mpWorld.z;
-        g_status.hasPos = hasTrueWorldPos && (mpWorld.x != 0.f || mpWorld.y != 0.f || mpWorld.z != 0.f);
+        g_status.hasPos = hasTrueWorldPos && nonZeroXZ;
         g_status.hasYaw = hasPlayerYaw && std::isfinite(playerYaw);
         g_status.playerYaw = g_status.hasYaw ? playerYaw : 0.0f;
         g_status.actorManager = true;
@@ -8880,10 +8926,12 @@ namespace ml::loot
         g_status.settling = settling;
         snprintf(g_status.hold, sizeof g_status.hold, "%s", (settling || userPause) ? s_holdWhy : "");
         g_status.inventoryItems = game::InventoryCount();
+        g_status.inventoryReady = game::InventoryReady();
         g_status.bagFull = g_bagFull;
         int bagUsed = 0, bagCap = 0;
         if (game::BagSlots(&bagUsed, &bagCap)) { g_status.bagUsed = bagUsed; g_status.bagSlots = bagCap; }
         else { g_status.bagUsed = g_status.bagSlots = 0; }
+        g_status.lastWorldPosAtMs = (g_status.hasPos && (hasTransformSyncPos || hasTrueWorldPos)) ? now : 0;
         g_status.learned = static_cast<int>(g_learn.size());
         g_status.lastScanMs = static_cast<float>((t1.QuadPart - t0.QuadPart) * 1000.0 / fq.QuadPart);
         ++g_status.scans;
@@ -8891,6 +8939,65 @@ namespace ml::loot
 
     // -------------------------------------------------------------- worker ----
     static bool KeyDown(int vk) { return vk > 0 && (GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+    static void RefreshPlayerHeartbeat()
+    {
+        const DWORD now = GetTickCount();
+        const uintptr_t mgr = game::ActorManager();
+        if (!mgr)
+        {
+            game::InventoryReset();
+            std::lock_guard<std::mutex> lk(g_mu);
+            g_status.actorManager = false;
+            g_status.playerFound = false;
+            g_status.hasPos = false;
+            g_status.hasYaw = false;
+            g_status.playerX = g_status.playerY = g_status.playerZ = 0.0f;
+            g_status.playerYaw = 0.0f;
+            g_status.inventoryReady = false;
+            g_status.lastWorldPosAtMs = 0;
+            return;
+        }
+        uintptr_t ent = g_me;
+        uint32_t wantEid = g_meEid;
+        if (g_bodyEid)
+        {
+            auto it = g_seen.find(g_bodyEid);
+            uint32_t e2 = 0;
+            if (it != g_seen.end() && mem::Readable(it->second.ent, 0x100) && game::Eid(it->second.ent, &e2) && e2 == g_bodyEid)
+            {
+                ent = it->second.ent;
+                wantEid = g_bodyEid;
+            }
+        }
+        uint32_t gotEid = 0;
+        if (!ent || !wantEid || !game::Eid(ent, &gotEid) || gotEid != wantEid)
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            g_status.hasPos = false;
+            g_status.hasYaw = false;
+            g_status.lastWorldPosAtMs = 0;
+            return;
+        }
+        Vec3 wp{};
+        float yaw = 0.0f;
+        if (!game::TransformSyncWorldPos(ent, &wp, &yaw))
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            g_status.hasPos = false;
+            g_status.hasYaw = false;
+            g_status.lastWorldPosAtMs = 0;
+            return;
+        }
+        const bool nonZeroXZ = std::isfinite(wp.x) && std::isfinite(wp.z) &&
+                               (std::fabs(wp.x) > 1e-3f || std::fabs(wp.z) > 1e-3f);
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_status.playerX = wp.x; g_status.playerY = wp.y; g_status.playerZ = wp.z;
+        g_status.hasPos = nonZeroXZ;
+        if (std::isfinite(yaw)) { g_status.hasYaw = true; g_status.playerYaw = yaw; }
+        g_status.inventoryReady = game::InventoryReady();
+        g_status.lastWorldPosAtMs = nonZeroXZ ? now : 0;
+    }
 
     static DWORD WINAPI Worker(LPVOID)
     {
@@ -9009,6 +9116,7 @@ namespace ml::loot
             }
             const bool want = cfg.enabled || burst || st.menuOpen;
             static DWORD s_lastBgScan = 0;
+            static DWORD s_lastHeartbeat = 0;
             const DWORD bgNow = GetTickCount();
             const bool doBgScan = (!want && (bgNow - s_lastBgScan >= 350));
             if (g_scanDisabled) ScanRecovered(bgNow);
@@ -9016,6 +9124,12 @@ namespace ml::loot
             {
                 if (doBgScan) s_lastBgScan = bgNow;
                 ScanGuarded(cfg, cfg.enabled || burst, burst);
+                s_lastHeartbeat = GetTickCount();
+            }
+            else if (!g_scanDisabled && (bgNow - s_lastHeartbeat >= 120))
+            {
+                s_lastHeartbeat = bgNow;
+                RefreshPlayerHeartbeat();
             }
             Checklist::SaveIfDirty(false);
             MapPins::SaveIfDirty(false);
@@ -9030,6 +9144,8 @@ namespace ml::loot
                 g_status.sent        = events::SentCount();
                 g_status.faults      = mem::FaultCount();
                 g_status.pumpTicks   = hooks::PumpTicks();
+                g_status.lastPumpAtMs = hooks::LastPumpAtMs();
+                g_status.inventoryReady = game::InventoryReady();
                 if (g_scanDisabled) strncpy(g_status.note, "paused after a fault", sizeof g_status.note - 1);
                 else if (g_status.playerFound) strncpy(g_status.note, cfg.enabled ? "looting" : "idle", sizeof g_status.note - 1);
             }
@@ -9040,7 +9156,13 @@ namespace ml::loot
                 const DWORD step = std::min<DWORD>(nap - slept, 100);
                 Sleep(step);
                 slept += step;
-                if (want) SampleFreePlay(GetTickCount());
+                const DWORD stepNow = GetTickCount();
+                if (want) SampleFreePlay(stepNow);
+                if (!g_scanDisabled && (stepNow - s_lastHeartbeat >= 120))
+                {
+                    s_lastHeartbeat = stepNow;
+                    RefreshPlayerHeartbeat();
+                }
             }
         }
         return 0;

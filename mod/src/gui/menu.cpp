@@ -642,13 +642,26 @@ namespace ml::gui
     // --- toggle -------------------------------------------------------------
     static bool KeyDown(int vk) { return vk > 0 && (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
+    static bool IsPlayableSessionStatus(const loot::Status& s)
+    {
+        const State& st = State::Get();
+        const bool dataReady = st.dataReady.load(std::memory_order_acquire);
+        const bool checklistReady = dataReady && !Checklist::Catalog().empty();
+        return loot::IsPlayableSessionActive(s, dataReady, checklistReady, GetTickCount());
+    }
+
+    static bool IsGameplayHudActive()
+    {
+        return IsPlayableSessionStatus(loot::GetStatus());
+    }
+
     static bool SessionReadyForMenu()
     {
         static ULONGLONG readySince = 0;
         static bool enteredWorld = false;
         const loot::Status s = loot::GetStatus();
         const ULONGLONG now = GetTickCount64();
-        const bool inSession = s.started && s.actorManager && s.playerFound && s.hasPos && s.routeKnown && s.sendAllowed;
+        const bool inSession = IsPlayableSessionStatus(s) && s.sendAllowed;
         if (!inSession)
         {
             readySince = 0;
@@ -1196,9 +1209,12 @@ namespace ml::gui
         if (st.menuOpen) return true;
         if (dataReady)
         {
-            // Keep the HUD render path alive while a destination, radar, compass, or Auto-GPS is active.
+            // Keep the HUD render path alive while a destination, radar, compass, or Auto-GPS is active
+            // during an active playable gameplay session (never on main menu / character select / loading).
             const RadarOptions ro = MapPins::GetOptions();
-            if (ro.followedPin || ro.radarHud || ro.topCompass || ro.trackerHud || CraftRoute::Active()) return true;
+            if ((ro.followedPin || ro.radarHud || ro.topCompass || ro.trackerHud || CraftRoute::Active()) &&
+                IsGameplayHudActive())
+                return true;
             if (s_popState.active && !s_popState.items.empty()) return true;
             if (!s_lootTicker.empty()) return true;
         }
@@ -11055,6 +11071,7 @@ namespace ml::gui
                                        const std::string& lang)
     {
         if (!opt.topCompass) return;
+        if (!IsPlayableSessionStatus(ls)) return;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return;
 
@@ -11215,6 +11232,7 @@ namespace ml::gui
                                         const std::string& lang)
     {
         if (!opt.radarHud) return;
+        if (!IsPlayableSessionStatus(ls)) return;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return;
 
@@ -11424,6 +11442,7 @@ namespace ml::gui
     {
         if (!opt.followedPin) return;
         const loot::Status s = loot::GetStatus();
+        if (!IsPlayableSessionStatus(s)) return;
         MapPin fp{};
         if (!MapPins::FindPin(opt.followedPin, &fp)) return;
         // A collected target is no longer a useful destination. Remove its
@@ -11541,6 +11560,7 @@ namespace ml::gui
     {
         EnsureWishlistLoaded();
         if (!s_goalsHudVisible || s_wishlistGoals.empty()) return;
+        if (!IsGameplayHudActive()) return;
         const State& st = State::Get();
         // Do not cover the full menu when Goals view itself is open
         if (st.menuOpen && !st.menuWatch && s_ccNav == CcNavMode::Wishlist) return;
@@ -11687,6 +11707,7 @@ namespace ml::gui
     static void DrawCompactTrackerHud(const RadarOptions& opt, bool autoLootEnabled)
     {
         if (!opt.trackerHud) return;
+        if (!IsGameplayHudActive()) return;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return;
 
@@ -11810,12 +11831,13 @@ namespace ml::gui
         const RadarOptions opt = MapPins::GetOptions();
         if (opt.autoLootGoals) SyncGoalNeedsIfDirty();
         s_lastToastBR = DrawDiscoveryToast(opt);
+        const loot::Status ls = loot::GetStatus();
+        if (!IsPlayableSessionStatus(ls)) return;
         DrawGoalsHud(opt);
         DrawCompactTrackerHud(opt, autoLootEnabled);
 
-        if (State::Get().dataReady.load(std::memory_order_acquire) && (opt.radarHud || opt.topCompass))
+        if (opt.radarHud || opt.topCompass)
         {
-            const loot::Status ls = loot::GetStatus();
             static std::vector<RadarCache::RadarMarker> s_radarMarkers;
             RefreshCombinedRadarSnapshot(opt, ls, s_radarMarkers);
             if (opt.topCompass) DrawTopTacticalCompass(opt, ls, s_radarMarkers, lang);

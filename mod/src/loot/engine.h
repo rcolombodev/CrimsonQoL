@@ -1,5 +1,6 @@
 #pragma once
 #include <Windows.h>
+#include <cmath>
 #include <cstdint>
 
 // The loot engine: a worker thread that reads the scene, decides what to take
@@ -26,6 +27,9 @@ namespace ml::loot
         float playerX = 0, playerY = 0, playerZ = 0;
         bool  hasYaw = false;
         float playerYaw = 0; // radians clockwise from +Z (North)
+        bool  inventoryReady = false;
+        DWORD lastWorldPosAtMs = 0; // GetTickCount() of last valid player TransformSyncWorldPos read
+        DWORD lastPumpAtMs = 0;     // GetTickCount() of last game-thread pump tick
         uint32_t playerEid = 0;
         long  scans = 0, sent = 0, faults = 0, pumpTicks = 0;
         float lastScanMs = 0;
@@ -33,6 +37,25 @@ namespace ml::loot
         char  note[96] = "";
         char  hold[96] = "";     // why actions are paused right now, empty when not
     };
+
+    inline constexpr DWORD kSessionHeartbeatMaxAgeMs = 500;
+
+    inline bool HasValidWorldCoords(const Status& s)
+    {
+        return s.hasPos &&
+               std::isfinite(s.playerX) && std::isfinite(s.playerZ) &&
+               (std::fabs(s.playerX) > 1e-3f || std::fabs(s.playerZ) > 1e-3f);
+    }
+
+    inline bool IsPlayableSessionActive(const Status& s, bool dataReady, bool checklistLoaded, DWORD nowMs)
+    {
+        if (!dataReady || !checklistLoaded) return false;
+        if (!s.started || !s.resolved || !s.actorManager || !s.playerFound) return false;
+        if (!s.routeKnown || !s.inventoryReady) return false;
+        if (!HasValidWorldCoords(s)) return false;
+        if (s.lastWorldPosAtMs == 0) return false;
+        return static_cast<DWORD>(nowMs - s.lastWorldPosAtMs) <= kSessionHeartbeatMaxAgeMs;
+    }
 
     // How many rows the Nearby list carries. The table scrolls, and a field of
     // flowers puts far more than this within range.

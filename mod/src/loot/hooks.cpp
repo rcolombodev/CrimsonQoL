@@ -1789,6 +1789,7 @@ namespace ml::loot::hooks
 
     const char* PumpName() { return g_pump; }
     long PumpTicks() { return g_pumpTicks; }
+    unsigned long LastPumpAtMs() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastPumpAt, 0, 0)); }
     bool OwnerCaptured() { return InterlockedCompareExchange(&g_ownCaptured, 0, 0) != 0; }
     long OwnerCalls() { return g_ownCalls; }
     int  ArmMode() { const LONG m = InterlockedCompareExchange(&g_armMode, 0, 0); return m < 0 ? 0 : static_cast<int>(m); }
