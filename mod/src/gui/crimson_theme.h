@@ -29,17 +29,6 @@ namespace ml::ui
         inline constexpr ImVec4 kIvoryText   { 0.918f, 0.902f, 0.863f, 1.00f }; // #EAE6DC (never #FFFFFF)
         inline constexpr ImVec4 kDisabledText{ 0.714f, 0.694f, 0.659f, 1.00f }; // #B6B1A8 (>= 4.5:1 inside BeginDisabled)
         inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
-
-        // Reference 2 antique bronze-gold / slate-obsidian header & frame palette
-        inline constexpr ImU32 kGoldSpecularU32  = IM_COL32(223, 196, 140, 255); // #DFC48C
-        inline constexpr ImU32 kGoldAntiqueU32   = IM_COL32(184, 150, 90,  255); // #B8965A
-        inline constexpr ImU32 kBronzeMidU32     = IM_COL32(138, 109, 59,  255); // #8A6D3B
-        inline constexpr ImU32 kBronzeDarkU32    = IM_COL32(74,  56,  27,  255); // #4A381B
-        inline constexpr ImU32 kBronzeBorderU32  = IM_COL32(110, 86,  46,  255); // #6E562E
-        inline constexpr ImU32 kSlateTopU32      = IM_COL32(23,  26,  33,  255); // #171A21
-        inline constexpr ImU32 kSlateBotU32      = IM_COL32(14,  16,  21,  255); // #0E1015
-        inline constexpr ImU32 kIvoryGoldTextU32 = IM_COL32(234, 227, 210, 255); // #EAE3D2
-        inline constexpr ImU32 kLightGoldTextU32 = IM_COL32(222, 196, 142, 255); // #DEC48E
     }
 
     struct PaletteColors
@@ -127,13 +116,7 @@ namespace ml::ui
         bool OrnateButton(const char* label, ImVec2 size, ImU32 fillTopCol, ImU32 fillBotCol,
                           ImU32 borderCol, float scale = 1.0f);
         bool OrnateCrimsonButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
-        bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f,
-                                  bool active = false, bool dangerHover = false);
-        bool OrnateObsidianBoxButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f,
-                                     bool active = false, bool dangerHover = false);
-
-        // Double beveled antique gold border (#B8965A outer, #090A0D channel, #6E562E inner) + 4 L-shaped corner filigree ornaments.
-        void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
+        bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
 
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);
