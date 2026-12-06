@@ -12,7 +12,8 @@ extern "C" {
 namespace ml::farhook
 {
     struct Entry { uintptr_t target; unsigned stolen; unsigned char orig[32]; };
-    static Entry g_entries[24];
+    static constexpr int kMaxEntries = 32;
+    static Entry g_entries[kMaxEntries];
     static int   g_n = 0;
     static unsigned char* g_page = nullptr;
     static unsigned g_used = 0;
@@ -161,7 +162,7 @@ namespace ml::farhook
         (void)name;
         why[0] = 0;
         if (!target) { snprintf(why, whyLen, "no target"); return false; }
-        if (g_n >= 24) { snprintf(why, whyLen, "hook table full"); return false; }
+        if (g_n >= kMaxEntries) { snprintf(why, whyLen, "hook table full"); return false; }
         const unsigned stolen = Measure(target, why, whyLen);
         if (!stolen) return false;
 
@@ -248,7 +249,7 @@ namespace ml::farhook
         (void)name;
         why[0] = 0;
         if (!target) { snprintf(why, whyLen, "no target"); return false; }
-        if (g_n >= 24 || g_caveN >= 8) { snprintf(why, whyLen, "hook table full"); return false; }
+        if (g_n >= kMaxEntries || g_caveN >= 8) { snprintf(why, whyLen, "hook table full"); return false; }
         const auto* at = reinterpret_cast<const unsigned char*>(target);
         if (at[0] != 0xE9) { snprintf(why, whyLen, "the entry is not a jmp rel32"); return false; }
         int32_t rel;
@@ -314,7 +315,7 @@ namespace ml::farhook
         (void)name;
         why[0] = 0;
         if (!target) { snprintf(why, whyLen, "no target"); return false; }
-        if (g_n >= 24) { snprintf(why, whyLen, "hook table full"); return false; }
+        if (g_n >= kMaxEntries) { snprintf(why, whyLen, "hook table full"); return false; }
         const auto* at = reinterpret_cast<const unsigned char*>(target);
         const unsigned off = AbsJumpAt(at);
         if (!off) { snprintf(why, whyLen, "the entry is not an absolute jump"); return false; }
@@ -345,7 +346,7 @@ namespace ml::farhook
         (void)name;
         why[0] = 0;
         if (!site) { snprintf(why, whyLen, "no call site"); return false; }
-        if (g_n >= 24 || g_caveN >= 8) { snprintf(why, whyLen, "hook table full"); return false; }
+        if (g_n >= kMaxEntries || g_caveN >= 8) { snprintf(why, whyLen, "hook table full"); return false; }
         const auto* at = reinterpret_cast<const unsigned char*>(site);
         if (at[0] != 0xE8) { snprintf(why, whyLen, "the site is not a call rel32"); return false; }
         int32_t rel;

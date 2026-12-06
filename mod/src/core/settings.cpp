@@ -140,6 +140,8 @@ namespace ml::Settings
         else if (k == "EnableDred")       c.enableDred = Flag(v);
         else if (k == "HookXInput")       c.hookXInput = Flag(v);
         else if (k == "OreBonus")         c.oreBonus = Clamp(v, 0, 10);
+        else if (k == "BagMaxSlots")      { const int n = atoi(v.c_str()); c.bagMaxSlots = n <= 0 ? 0 : std::clamp(n, 240, 1460); }
+        else if (k == "StorageMaxSlots")  { const int n = atoi(v.c_str()); c.storageMaxSlots = n <= 0 ? 0 : std::clamp(n, 100, 1460); }
         else if (k == "Language")         c.language = v;
         else if (k == "PadMenu")          c.padMenu   = static_cast<unsigned>(strtoul(v.c_str(), nullptr, 0));
         else if (k == "PadToggle")        c.padToggle = static_cast<unsigned>(strtoul(v.c_str(), nullptr, 0));
@@ -552,6 +554,8 @@ namespace ml::Settings
     {
         c.lootRange = std::min(c.lootRange, c.scanRange); c.gatherRange = std::min(c.gatherRange, c.scanRange);
         c.catchRange = std::min(c.catchRange, c.scanRange); c.corpseRange = std::min(c.corpseRange, c.scanRange);
+        c.bagMaxSlots = c.bagMaxSlots <= 0 ? 0 : std::clamp(c.bagMaxSlots, 240, 1460);
+        c.storageMaxSlots = c.storageMaxSlots <= 0 ? 0 : std::clamp(c.storageMaxSlots, 100, 1460);
 
         // micha31303, 31 October 2026: MenuKey set to Home, which KeyWatch
         // already was by default. Each press opened the menu and the watch key
@@ -870,11 +874,12 @@ namespace ml::Settings
             c.scanRange, c.lootRange, c.gatherRange, c.catchRange, c.corpseRange, c.armRange, c.minRange);
         LOG("Settings switches: auto %d ground %d plants %d crops %d ore %d wood %d furniture %d dyes %d containers %d unknown %d "
             "corpses %d bodies %d veins %d arm %d owned %d quest %d nosell %d questgear %d pet %d stoppet %d stoppetbodies %d "
-            "petstore %d minvalue %d minhealth %d carriedgear %d spareliving %d.",
+            "petstore %d minvalue %d minhealth %d carriedgear %d spareliving %d bagmax %d storagemax %d.",
             c.enabled, c.pickUpItems, c.gatherPlants, c.gatherCrops, c.gatherOre, c.gatherWood, c.lootFurniture,
             c.lootDyes, c.lootContainers, c.gatherUnknown, c.lootCorpses, c.searchBodies, c.gatherVeins, c.autoArm,
             c.lootOwned, c.skipQuestItems, c.skipNoSell, c.skipQuestGear, c.petFilter, c.stopPetLooting, c.stopPetBodies,
-            c.petLootToStorage, c.minValueCopper, c.minFoodHealth, c.skipCarriedGear, c.spareLiving);
+            c.petLootToStorage, c.minValueCopper, c.minFoodHealth, c.skipCarriedGear, c.spareLiving,
+            c.bagMaxSlots, c.storageMaxSlots);
         // RevOGUwU, issue #82, 20 September 2026: two logs of a menu that
         // would not take a click, and neither could be read, because the
         // startup said which ranges and switches were set and never which key
@@ -909,6 +914,7 @@ namespace ml::Settings
         snprintf(b, sizeof b, "EnableDred=%d\n", c.enableDred); s += b;
         snprintf(b, sizeof b, "HookXInput=%d\n", c.hookXInput); s += b;
         snprintf(b, sizeof b, "OreBonus=%d\n", c.oreBonus); s += b;
+        snprintf(b, sizeof b, "BagMaxSlots=%d\nStorageMaxSlots=%d\n", c.bagMaxSlots, c.storageMaxSlots); s += b;
         snprintf(b, sizeof b, "Language=%s\n", c.language.c_str()); s += b;
         snprintf(b, sizeof b, "KeyOwned=%d\nPadOwned=%u\nKeyMarkChest=%d\n", c.keyOwned, c.padOwned, c.keyMarkChest); s += b;
         snprintf(b, sizeof b, "PadMenu=%u\nPadToggle=%u\nPadBurst=%u\nPadWatch=%u\n",

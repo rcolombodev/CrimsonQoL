@@ -3,6 +3,7 @@
 #include <Windows.h>
 #include <cstring>
 
+#include "bucketcap.h"
 #include "discardlayout.h"
 #include "engine.h"
 #include "farhook.h"
@@ -28,6 +29,8 @@ namespace ml::loot::hooks
     typedef uint64_t (*FnOwn)(void* ctx, void* me, void* target, void* tag, uint64_t a5, uint64_t a6);
 
     static Fn8       oMove = nullptr,  oArea = nullptr, oArm = nullptr;
+    static Fn8       oInitBuckets = nullptr, oApplyInvExpand = nullptr, oSetInvExpand = nullptr;
+    static std::atomic<uint16_t> g_bagBucketType{ 0xFFFF };
     static FnWorldMapDtor oWorldMapDtor = nullptr;
     static FnWorldMapUpdate oWorldMapUpdate = nullptr;
     static FnEnqueue oEnq  = nullptr;
@@ -1446,6 +1449,73 @@ namespace ml::loot::hooks
                static_cast<unsigned long long>(mem::Rva(callee)), Settings::Get().hideItemLog ? "on" : "off");
     }
 
+    void ApplyConfiguredBucketCaps(void* holderOrComponent)
+    {
+        if (!holderOrComponent) return;
+        const Config& cfg = Settings::Get();
+        uint16_t bagType = 0xFFFF;
+        const int changed = ml::loot::ApplyConfiguredBucketCapsWithConfig(
+            holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots, &bagType);
+        if (bagType != 0xFFFF)
+            g_bagBucketType.store(bagType, std::memory_order_relaxed);
+        if (changed > 0 && cfg.debugLog)
+        {
+            LOG("[cap] updated %d bucket cap(s) on holder %p (bagMax=%d, storageMax=%d)",
+                changed, holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots);
+        }
+    }
+
+    static uint64_t hkInitBuckets(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                  uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        const uint64_t r = oInitBuckets(a1, a2, a3, a4, a5, a6, a7, a8);
+        ApplyConfiguredBucketCaps(reinterpret_cast<void*>(a1));
+        return r;
+    }
+
+    static uint64_t hkSetInventoryExpand(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                         uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        const uint64_t r = oSetInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
+        ApplyConfiguredBucketCaps(reinterpret_cast<void*>(a1));
+        return r;
+    }
+
+    static uint64_t hkApplyInventoryExpand(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                           uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        const uint64_t r = oApplyInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
+        // ApplyInventoryExpand takes a single Bucket* in rcx (a1).
+        uint16_t btype = 0xFFFF;
+        if (ml::loot::detail::SafeRead16(static_cast<uintptr_t>(a1) + ml::sig::kOff_Bucket_Type, &btype))
+        {
+            uint16_t bagType = g_bagBucketType.load(std::memory_order_relaxed);
+            if (bagType == 0xFFFF)
+            {
+                bagType = game::InvTypeLookup(2);
+                if (bagType != 0xFFFF) g_bagBucketType.store(bagType, std::memory_order_relaxed);
+            }
+            const bool isBag = (bagType != 0xFFFF && btype == bagType);
+            const Config& cfg = Settings::Get();
+            ml::loot::ApplyConfiguredSingleBucketCap(
+                reinterpret_cast<void*>(a1), isBag, cfg.bagMaxSlots, cfg.storageMaxSlots);
+        }
+        return r;
+    }
+
+    static void InstallCapacityHooks(const game::Fns& f)
+    {
+        const bool a = Hook("init buckets", f.initBuckets,
+                            reinterpret_cast<void*>(&hkInitBuckets), reinterpret_cast<void**>(&oInitBuckets));
+        const bool b = Hook("apply inventory expand", f.applyInvExpand,
+                            reinterpret_cast<void*>(&hkApplyInventoryExpand), reinterpret_cast<void**>(&oApplyInvExpand));
+        const bool c = Hook("set inventory expand", f.setInvExpand,
+                            reinterpret_cast<void*>(&hkSetInventoryExpand), reinterpret_cast<void**>(&oSetInvExpand));
+        LOG("[cap] capacity hooks: InitBuckets=%s, ApplyInventoryExpand=%s, SetInventoryExpand=%s (bagMax=%d, storageMax=%d)",
+            a ? "ok" : "off", b ? "ok" : "off", c ? "ok" : "off",
+            Settings::Get().bagMaxSlots, Settings::Get().storageMaxSlots);
+    }
+
     bool Install()
     {
         const game::Fns& f = game::F();
@@ -1464,6 +1534,7 @@ namespace ml::loot::hooks
         InstallOreBonus();
         InstallPetLooting();
         InstallItemLog();
+        InstallCapacityHooks(f);
         // Unhooked, the routine can still be called: the mod works the context
         // out from the player and the tag from the game's code, and only loses
         // the chance to watch the game ask first. Refusing everything instead,
@@ -1487,6 +1558,8 @@ namespace ml::loot::hooks
         ml::game::ClearWorldMapSnapshot();
         oWorldMapDtor = nullptr; oWorldMapUpdate = nullptr;
         oMove = oArea = oArm = nullptr; oEnq = nullptr; oOwn = nullptr; oStateDriver = nullptr;
+        oInitBuckets = oApplyInvExpand = oSetInvExpand = nullptr;
+        g_bagBucketType.store(0xFFFF, std::memory_order_relaxed);
         oPetLooting = oHasInteraction = nullptr; g_petLootingHooked = false;
         g_pump = "none";
     }

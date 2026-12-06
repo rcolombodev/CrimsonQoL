@@ -919,6 +919,26 @@
           "hidden": true,
           "order": 69
         },
+        "BagMaxSlots": {
+          "label": "Backpack capacity (slots)",
+          "type": "int",
+          "group": "General",
+          "default": "1460",
+          "help": "Native backpack capacity in slots (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save.",
+          "min": 0,
+          "max": 1460,
+          "order": 71
+        },
+        "StorageMaxSlots": {
+          "label": "Storage chests capacity (slots)",
+          "type": "int",
+          "group": "General",
+          "default": "1460",
+          "help": "Native capacity of storage chests in slots (100 to 1460, or 0 for vanilla). Preserves fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save.",
+          "min": 0,
+          "max": 1460,
+          "order": 72
+        },
         "ConfigVersion": {
           "label": "Config version",
           "type": "int",

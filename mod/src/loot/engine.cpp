@@ -9190,10 +9190,24 @@ namespace ml::loot
     {
         events::Drain();
         static DWORD s_holderAt = 0;
+        static int s_lastBagMax = -1, s_lastStorageMax = -1;
+        const Config& cfg = Settings::Get();
+        const bool capChanged = (cfg.bagMaxSlots != s_lastBagMax || cfg.storageMaxSlots != s_lastStorageMax);
         const DWORD now = GetTickCount();
-        if (now - s_holderAt < 250) return;
-        s_holderAt = now;
-        game::RefreshHolder(BagActor());
+        const bool holderDue = (now - s_holderAt >= 250);
+        if (!capChanged && !holderDue) return;
+        const uintptr_t actor = BagActor();
+        if (holderDue)
+        {
+            s_holderAt = now;
+            game::RefreshHolder(actor);
+        }
+        if (const uintptr_t h = game::Holder(actor))
+        {
+            hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(h));
+            s_lastBagMax = cfg.bagMaxSlots;
+            s_lastStorageMax = cfg.storageMaxSlots;
+        }
     }
 
     Status GetStatus() { std::lock_guard<std::mutex> lk(g_mu); return g_status; }

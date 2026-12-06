@@ -12,6 +12,7 @@
 #include <hde64.h>
 
 #include "farhook.h"
+#include "hooks.h"
 #include "mem.h"
 #include "signatures.h"
 #include "../core/itemdb.h"
@@ -24,7 +25,7 @@ namespace ml::game
 
     // ------------------------------------------------------------ resolve ----
     static Fns      g_f;
-    static SigResult g_sigs[24];
+    static SigResult g_sigs[32];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
@@ -115,7 +116,7 @@ namespace ml::game
         uintptr_t a = mem::FindUnique(pattern, &hits);
         char owner[MAX_PATH] = "";
         if (!a && !hits) a = FindUnderPatch(pattern, owner, sizeof owner);
-        if (g_sigN < 20) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
+        if (g_sigN < 32) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
         if (a && owner[0])
             LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
                 name, static_cast<unsigned long long>(mem::Rva(a)), owner);
@@ -607,6 +608,9 @@ namespace ml::game
                           : mem::FindUnique(kSig_InvHolder3663, &h) ? Scan("inv_holder", kSig_InvHolder3663, false)
                                                                      : Scan("inv_holder", kSig_InvHolder, false);
         }
+        g_f.initBuckets    = Scan("init_buckets", kSig_InitBuckets, false);
+        g_f.applyInvExpand = Scan("apply_inv_expand", kSig_ApplyInventoryExpand, false);
+        g_f.setInvExpand   = Scan("set_inv_expand", kSig_SetInventoryExpand, false);
         GimmickLayout();
         GatherLayout();
         if (mem::Count(kSig_TableGetter3840, 1) && !mem::Count(kSig_TableGetterPtr, 1))
@@ -646,8 +650,8 @@ namespace ml::game
                     static_cast<unsigned long long>(gim ? mem::Rva(gim) : 0));
             }
         }
-        if (g_sigN < 24) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
-        if (g_sigN < 24) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 32) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 32) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
         LOG("[sig] iteminfo global %s, gimmickinfo global %s",
             g_f.itemTableGlobal ? "found" : "missing", g_f.gimmickTableGlobal ? "found" : "missing");
 
@@ -691,7 +695,7 @@ namespace ml::game
                     g_f.camDirXOff = xOff;
                 }
             }
-            if (g_sigN < 24) g_sigs[g_sigN++] = { "scene camera", g_f.sceneMgrGlobal, g_f.sceneMgrGlobal ? 1u : 0u, false };
+            if (g_sigN < 32) g_sigs[g_sigN++] = { "scene camera", g_f.sceneMgrGlobal, g_f.sceneMgrGlobal ? 1u : 0u, false };
             LOG("[sig] scene camera   mgr +0x%llX (arr +0x%X), view +0x%X, dir (+0x%X, +0x%X) [getter %zu, yaw %zu]",
                 static_cast<unsigned long long>(g_f.sceneMgrGlobal ? mem::Rva(g_f.sceneMgrGlobal) : 0),
                 g_f.sceneArrOff, g_f.viewCamOff, g_f.camDirXOff, g_f.camDirZOff, getterHits, camHits);
@@ -1216,6 +1220,7 @@ namespace ml::game
         const uintptr_t holder = Holder(me);
         g_invHolderRead = holder;
         if (!holder) { InventoryReset(); return; }
+        ml::loot::hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(holder));
         uintptr_t barr = 0; uint32_t bn = 0;
         if (!mem::ReadPtr(holder + kOff_Inv_Buckets, &barr) || !mem::Read32(holder + kOff_Inv_BucketN, &bn) || bn > 64)
         { InventoryReset(); return; }

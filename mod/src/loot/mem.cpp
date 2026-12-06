@@ -219,8 +219,9 @@ namespace ml::mem
                                PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
         }
 
-        // Committed, readable, merged spans of the module. The exe is packed and
-        // its section flags are not trustworthy, so walk the real pages.
+        // Committed, readable, merged spans across the entire module (covering all
+        // IMAGE_SCN_MEM_EXECUTE sections including .text, .shared, and .sxdata).
+        // Walking real pages via VirtualQuery avoids trusting packed section flags.
         std::vector<std::pair<uintptr_t, uintptr_t>> Spans()
         {
             std::vector<std::pair<uintptr_t, uintptr_t>> out;

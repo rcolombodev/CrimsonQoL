@@ -2164,6 +2164,27 @@ namespace ml::gui
         }
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
+        ml::ui::Widgets::SectionCardBegin("loot_capacity", TR("Inventory & Storage Capacity"),
+                                          TR("Expand backpack and storage chest slots natively without altering saved expansion counts."),
+                                          g_fontSub, g_scale);
+        {
+            auto capacitySlider = [&](const char* label, int* val, int minVal, const char* helpText) {
+                const int prev = *val;
+                if (ml::ui::Widgets::SliderIntUnit(TR(label), val, 0, 1460, "%d", TR("vanilla"), g_scale))
+                {
+                    if (*val > 0 && *val < minVal)
+                        *val = (prev == 0) ? minVal : 0;
+                    dirty = true;
+                }
+                Help(helpText);
+            };
+            capacitySlider("Backpack capacity (slots)", &c.bagMaxSlots, 240,
+                           "Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
+            capacitySlider("Storage chests capacity (slots)", &c.storageMaxSlots, 100,
+                           "Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
         DrawPresets();
         if (dirty) Settings::MarkDirty();
 

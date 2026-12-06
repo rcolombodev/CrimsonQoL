@@ -488,10 +488,29 @@ namespace ml::sig
     // and emptied (the bag stopped at 98 every time, and 98 is what +0x14
     // holds). Both are validated before use and the behaviour check stands in
     // when they read as nonsense.
-    inline constexpr unsigned kInv_BagBucket    = 0;
-    inline constexpr unsigned kOff_Bucket_Used  = 0x12; // u16, occupied slots
-    inline constexpr unsigned kOff_Bucket_Cap   = 0x14; // u16, how many it holds
-    inline constexpr unsigned kOff_Slot_TypeId   = 0x08; // u16, 0xFFFF empty
+    inline constexpr unsigned kInv_BagBucket          = 0;
+    inline constexpr unsigned kOff_Bucket_Type        = 0x10; // u16
+    inline constexpr unsigned kOff_Bucket_Used        = 0x12; // u16, occupied slots
+    inline constexpr unsigned kOff_Bucket_Cap         = 0x14; // u16, how many it holds
+    inline constexpr unsigned kOff_Bucket_Expands     = 0x18; // u16, saved expansion count (never modify)
+    inline constexpr unsigned kOff_Slot_TypeId        = 0x08; // u16, 0xFFFF empty
+    inline constexpr uint16_t kInv_MaxNativeSlots     = 1460; // 0x5B4 physical slot array ceiling
+    inline constexpr uint16_t kInv_FixedCollectibles  = 958;  // Collectibles Chest fixed size
+    inline constexpr uint16_t kInv_FixedBirdFeed      = 50;   // Bird Feed fixed size
+
+    // --- Native backpack & storage capacity expansion -----------------------
+    // InitBuckets (sub_D15E340, RVA +0xD15E340, resides in .sxdata): initializes
+    // the holder's bucket array (+0x18) and count (+0x20) with default cap (+0x14).
+    inline constexpr const char* kSig_InitBuckets =
+        "48 89 5C 24 10 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 30 49 89 D5 49 89 CE 48 8B 41 08 4C 8B 40 68";
+    // ApplyInventoryExpand (sub_275AAD0, RVA +0x275AAD0): applies an expansion
+    // delta to a Bucket (+0x14 cap, +0x18 expands).
+    inline constexpr const char* kSig_ApplyInventoryExpand =
+        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F2 41 0F B7 D8 41 0F B7 D0 48 8B F9 E8";
+    // SetInventoryExpand (sub_2446080, RVA +0x2446080): updates a holder's bucket
+    // expansion by type and recalculates Bucket::cap (+0x14).
+    inline constexpr const char* kSig_SetInventoryExpand =
+        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 18 41 0F B7 F1 8B 49 20 48 8B FA 4C 8D 14 C8";
 
     // The game builds the ownership call's first argument the same way at six
     // of its nine call sites: mov rcx,[actor+0x68]; mov rcx,[rcx+0x120]. If

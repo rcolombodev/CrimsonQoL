@@ -1220,3 +1220,10 @@ Track Route (Auto-GPS)	Rastrear Rota (Auto-GPS)
 unit	unidade
 Vegetable	Vegetal
 Yaw##rad	Direção##rad
+Backpack capacity (slots)	Capacidade da mochila (slots)
+Expand backpack and storage chest slots natively without altering saved expansion counts.	Expande nativamente os espaços da mochila e dos baús sem alterar a contagem de expansões salva.
+Inventory & Storage Capacity	Capacidade de Inventário e Baús
+Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.	Define a capacidade nativa da mochila em slots (240 a 1460, ou 0 para o padrão do jogo). 1460 é o limite físico nativo seguro do motor para o seu save; reduzir o valor entra em vigor na próxima inicialização.
+Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.	Define a capacidade nativa dos baús de armazenamento em slots (100 a 1460, ou 0 para o padrão do jogo), preservando baús de tamanho fixo (Baú de Colecionáveis 958, Ração de Pássaros 50). 1460 é o limite físico nativo seguro do motor para o seu save; reduzir o valor entra em vigor na próxima inicialização.
+Storage chests capacity (slots)	Capacidade dos baús (slots)
+vanilla	padrão do jogo

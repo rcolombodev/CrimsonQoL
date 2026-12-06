@@ -27,6 +27,9 @@ namespace ml::game
         uintptr_t ownCheck = 0, armFn = 0;
         uintptr_t stateDriver = 0;   // gimmick transition driver, used to break veins
         uintptr_t invHolder = 0;     // GetInventoryHolder(actor), called on the game thread
+        uintptr_t initBuckets = 0;   // InitBuckets(holder, ...), in .sxdata
+        uintptr_t applyInvExpand = 0;// ApplyInventoryExpand(bucket, outErr, delta)
+        uintptr_t setInvExpand = 0;  // SetInventoryExpand(holder, outErr, type, expand)
         uintptr_t sendPin = 0;       // SendCreatePinReq(owner, 0, &key, &pos3, &shape, &icon, &isTrace)
         uintptr_t sendDest = 0;      // SendCreateOrChangeSelfDestinationReq(owner, 0, &pos3, &enable)
         uintptr_t setNavDest = 0;    // SetWorldMapNavigationTarget(nullptr, &destDesc, &pos3)

@@ -30,6 +30,7 @@
 #include "core/settings.h"
 #include "core/text.h"
 #include "loot/breakjudge.h"
+#include "loot/bucketcap.h"
 #include "loot/discardlayout.h"
 #include "loot/engine.h"
 #include "loot/game.h"
@@ -1336,6 +1337,81 @@ static void ItemStatsTests()
           "ItemStats: item 1002862 preserves endurance=100");
 }
 
+static void BucketCapacityTests()
+{
+    // Clamping and pure calculation
+    Check(loot::ClampBagMaxSlots(0) == 0 && loot::ClampBagMaxSlots(-5) == 0, "BucketCap: bag 0/negative keeps vanilla");
+    Check(loot::ClampBagMaxSlots(120) == 240 && loot::ClampBagMaxSlots(1460) == 1460 && loot::ClampBagMaxSlots(3000) == 1460,
+          "BucketCap: bag clamps to 240..1460");
+    Check(loot::ClampStorageMaxSlots(0) == 0 && loot::ClampStorageMaxSlots(-1) == 0, "BucketCap: storage 0/negative keeps vanilla");
+    Check(loot::ClampStorageMaxSlots(40) == 100 && loot::ClampStorageMaxSlots(1460) == 1460 && loot::ClampStorageMaxSlots(2000) == 1460,
+          "BucketCap: storage clamps to 100..1460");
+
+    // Vanilla (0) and std::max preservation
+    Check(loot::ComputeConfiguredBucketCap(240, true, 0, 1460) == 240, "BucketCap: bagMaxSlots=0 leaves bag cap untouched");
+    Check(loot::ComputeConfiguredBucketCap(100, false, 1460, 0) == 100, "BucketCap: storageMaxSlots=0 leaves storage cap untouched");
+    Check(loot::ComputeConfiguredBucketCap(900, true, 500, 1460) == 900, "BucketCap: std::max never shrinks higher existing bag cap");
+    Check(loot::ComputeConfiguredBucketCap(800, false, 1460, 400) == 800, "BucketCap: std::max never shrinks higher existing storage cap");
+
+    // Fixed-size game exceptions: Collectibles Chest (958) and Bird Feed (50)
+    Check(loot::ComputeConfiguredBucketCap(958, false, 1460, 1460) == 958, "BucketCap: preserves 958 Collectibles Chest");
+    Check(loot::ComputeConfiguredBucketCap(50, false, 1460, 1460) == 50, "BucketCap: preserves 50 Bird Feed");
+    // Bucket 0 (backpack) does not treat 50 as Bird Feed exception
+    Check(loot::ComputeConfiguredBucketCap(50, true, 1460, 1460) == 1460, "BucketCap: bag at 50 expands to 1460");
+
+    // In-memory Holder (+0x18 bucket array, +0x20 count) and Bucket (+0x08 slotN, +0x14 cap, +0x18 expands)
+    struct MockBucket
+    {
+        uint8_t raw[0x30]{};
+        void Set(uint16_t slotN, uint16_t type, uint16_t used, uint16_t cap, uint16_t expands)
+        {
+            std::memcpy(raw + sig::kOff_Bucket_SlotN, &slotN, sizeof slotN);
+            std::memcpy(raw + sig::kOff_Bucket_Type, &type, sizeof type);
+            std::memcpy(raw + sig::kOff_Bucket_Used, &used, sizeof used);
+            std::memcpy(raw + sig::kOff_Bucket_Cap, &cap, sizeof cap);
+            std::memcpy(raw + sig::kOff_Bucket_Expands, &expands, sizeof expands);
+        }
+        uint16_t Cap() const { uint16_t v = 0; std::memcpy(&v, raw + sig::kOff_Bucket_Cap, sizeof v); return v; }
+        uint16_t Expands() const { uint16_t v = 0; std::memcpy(&v, raw + sig::kOff_Bucket_Expands, sizeof v); return v; }
+    };
+
+    MockBucket bks[5];
+    bks[0].Set(1460, 1, 12, 240, 5);   // Bucket 0: Backpack
+    bks[1].Set(1460, 3, 20, 100, 2);   // Bucket 1: Private Storage
+    bks[2].Set(1460, 4, 15, 958, 0);   // Bucket 2: Collectibles Chest (fixed 958)
+    bks[3].Set(1460, 5, 3,  50,  0);   // Bucket 3: Bird Feed (fixed 50)
+    bks[4].Set(300,  6, 0,  100, 1);   // Bucket 4: bounded by slotN=300
+
+    void* ptrs[5] = { bks[0].raw, bks[1].raw, bks[2].raw, bks[3].raw, bks[4].raw };
+    uint8_t holder[0x30]{};
+    uintptr_t barr = reinterpret_cast<uintptr_t>(ptrs);
+    uint32_t bn = 5;
+    std::memcpy(holder + sig::kOff_Inv_Buckets, &barr, sizeof barr);
+    std::memcpy(holder + sig::kOff_Inv_BucketN, &bn, sizeof bn);
+
+    const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460);
+    Check(changed == 3, "BucketCap: updates bag, normal storage, and bounded storage (skips 958 and 50)");
+    Check(bks[0].Cap() == 1460 && bks[0].Expands() == 5, "BucketCap: bag cap=1460 and expands(+0x18)=5 preserved");
+    Check(bks[1].Cap() == 1460 && bks[1].Expands() == 2, "BucketCap: storage cap=1460 and expands(+0x18)=2 preserved");
+    Check(bks[2].Cap() == 958  && bks[2].Expands() == 0, "BucketCap: 958 Collectibles Chest preserved and expands untouched");
+    Check(bks[3].Cap() == 50   && bks[3].Expands() == 0, "BucketCap: 50 Bird Feed preserved and expands untouched");
+    Check(bks[4].Cap() == 300  && bks[4].Expands() == 1, "BucketCap: never exceeds physical slotN=300, expands preserved");
+
+    // ApplyConfiguredSingleBucketCap (ApplyInventoryExpand path)
+    MockBucket singleBag, singleChest;
+    singleBag.Set(1460, 1, 0, 260, 7);
+    singleChest.Set(1460, 7, 0, 120, 3);
+    Check(loot::ApplyConfiguredSingleBucketCap(singleBag.raw, true, 1460, 1460) &&
+          singleBag.Cap() == 1460 && singleBag.Expands() == 7,
+          "BucketCap: single bag bucket expands to 1460 and preserves +0x18");
+    Check(loot::ApplyConfiguredSingleBucketCap(singleChest.raw, false, 1460, 1200) &&
+          singleChest.Cap() == 1200 && singleChest.Expands() == 3,
+          "BucketCap: single storage bucket expands to 1200 and preserves +0x18");
+
+    // Null / invalid holder safety
+    Check(loot::ApplyConfiguredBucketCapsWithConfig(nullptr, 1460, 1460) == 0, "BucketCap: null holder returns 0");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -1366,6 +1442,7 @@ int main()
     CraftGraphTests();
     FarmRates();
     ItemStatsTests();
+    BucketCapacityTests();
     TransformSyncWorld();
     SessionGatingTests();
     Phase2BRadarAndChests(appdata);

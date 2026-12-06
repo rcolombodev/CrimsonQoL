@@ -122,4 +122,9 @@ namespace ml::loot::hooks
     // transform is the position at +0 and a rotation quaternion at +0xC.
     bool CallDrop(uintptr_t holder, uint32_t* err, uintptr_t actor, uint16_t key,
                   uint16_t slot, int64_t amount, const float* transform);
+
+    // Applies configured native capacity caps (up to 1460) to a holder's buckets
+    // (+0x18 bucket array, +0x20 count), updating only Bucket::cap (+0x14) and
+    // never modifying expands (+0x18).
+    void ApplyConfiguredBucketCaps(void* holderOrComponent);
 }

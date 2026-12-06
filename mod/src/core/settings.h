@@ -161,6 +161,12 @@ namespace ml
         // installed either way and reads this on every call, so the slider
         // takes effect without a restart.
         int   oreBonus       = 0;
+        // Native backpack (Bucket 0) and storage chests (Buckets 1..N-1) capacity
+        // overrides. 0 keeps vanilla; 240..1460 / 100..1460 raises Bucket::cap
+        // (+0x14) up to the engine's 1460-slot physical ceiling without touching
+        // expands (+0x18) so save files remain 100% compatible.
+        int   bagMaxSlots     = 1460;
+        int   storageMaxSlots = 1460;
         // safety and filters
         bool  lootOwned      = false;  // take goods the game would call stealing
         bool  skipQuestItems = true;
