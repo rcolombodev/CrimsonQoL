@@ -31,4 +31,7 @@ namespace ml::hooks
     ImTextureID GetBtnCrimsonOrnateTex();
     ImTextureID GetMedallionGoldTex();
     ImTextureID GetThumbFrameGoldTex();
+    ImTextureID GetDiamondEmblemGoldTex();
+    ImTextureID GetHeaderRunesWatermarkTex();
+    ImTextureID GetBtnObsidianOrnateTex();
 }
