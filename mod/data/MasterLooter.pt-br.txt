@@ -1373,7 +1373,7 @@ seafood clam shellfish	frutos-do-mar marisco concha
 Search craftable item...	Buscar item fabricável...
 Search set name or bonus...	Buscar nome do conjunto ou bônus...
 seaweed algae	algas-marinhas algas
-Set Tracker	Rastreador de Conjuntos
+Set Tracker	Rastreador de Sets
 Show static map items	Mostrar itens estáticos no mapa
 Sort by total profit	Ordenar por lucro total
 Source	Origem
