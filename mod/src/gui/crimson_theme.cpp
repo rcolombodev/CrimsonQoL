@@ -606,12 +606,20 @@ namespace ml::ui
             else
             {
                 const float topPad  = std::min(24.0f * scale, h * 0.16f);
-                const float footerH = std::min(48.0f * scale, h * 0.28f);
-                cy = p0.y + topPad + (h - footerH - topPad) * 0.5f;
-                sigilSz = std::min(w * 0.90f, std::max(16.0f, h - footerH - topPad) * 1.12f);
+                const float footerH = std::min(50.0f * scale, h * 0.28f);
+                const float artH    = std::max(16.0f, h - footerH - topPad);
+                cy = p0.y + topPad + artH * 0.5f;
+                sigilSz = std::min(w * 0.68f, artH * 0.92f);
             }
 
-            const ImU32 sigilTint = (tierCol & 0x00FFFFFFu) | (static_cast<ImU32>(owned ? 88 : 102) << 24);
+            // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol, low alpha so it reads as subtle stone engraving
+            const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
+            const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
+            const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
+            const int sr = static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
+            const int sg = static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
+            const int sb = static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
+            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 36 : 42);
             ImTextureID sigilTex = 0;
             if (sigilType == 1)      sigilTex = ml::hooks::GetSigilWeaponTex();
             else if (sigilType == 2) sigilTex = ml::hooks::GetSigilArmorTex();

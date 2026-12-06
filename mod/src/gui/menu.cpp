@@ -342,6 +342,55 @@ namespace ml::gui
         return font->CalcTextSizeA(size, FLT_MAX, 0.0f, ellipsis).x <= maxWidth ? ellipsis : std::string{};
     }
 
+    static void SplitCardLabelTwoLines(ImFont* font, float size, const std::string& text, float maxWidth,
+                                        std::string& outLine1, std::string& outLine2)
+    {
+        outLine1.clear();
+        outLine2.clear();
+        if (!font || text.empty() || maxWidth <= 0.0f) return;
+        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x <= maxWidth)
+        {
+            outLine1 = text;
+            return;
+        }
+        size_t bestSpace = std::string::npos;
+        for (size_t i = 0; i < text.size(); ++i)
+        {
+            if (text[i] == ' ')
+            {
+                const std::string prefix = text.substr(0, i);
+                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, prefix.c_str()).x <= maxWidth)
+                    bestSpace = i;
+                else
+                    break;
+            }
+        }
+        size_t remStart = 0;
+        if (bestSpace != std::string::npos && bestSpace > 0)
+        {
+            outLine1 = text.substr(0, bestSpace);
+            remStart = bestSpace + 1;
+            while (remStart < text.size() && text[remStart] == ' ') ++remStart;
+        }
+        else
+        {
+            size_t cut = text.size();
+            while (cut > 0)
+            {
+                size_t prev = cut - 1;
+                while (prev > 0 && (static_cast<unsigned char>(text[prev]) & 0xC0) == 0x80) --prev;
+                cut = prev;
+                const std::string prefix = text.substr(0, cut);
+                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, prefix.c_str()).x <= maxWidth)
+                    break;
+            }
+            outLine1 = text.substr(0, cut);
+            remStart = cut;
+        }
+        if (remStart < text.size())
+            outLine2 = FitCardLabel(font, size, text.substr(remStart), maxWidth);
+    }
+
     static ImU32 ScaleColorAlpha(ImU32 col, float alpha)
     {
         const float a = std::clamp(alpha, 0.0f, 1.0f);
@@ -7467,10 +7516,10 @@ namespace ml::gui
                     {
                         const float gap = 15.0f * g_scale;
                         const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
-                        const float preferredTileW = 166.0f * g_scale;
+                        const float preferredTileW = 225.0f * g_scale;
                         const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
                         const float tileW = std::max(80.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
-                        const float tileH = tileW * (196.0f / 166.0f);
+                        const float tileH = tileW * 1.25f;
                         const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                         ImGuiListClipper clipper;
                         clipper.Begin(totalRows, tileH + gap);
@@ -7539,20 +7588,20 @@ namespace ml::gui
                                     if (hov && !sel)
                                         idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
 
-                                    const float footerH = 48.0f * g_scale;
-                                    const float topPad  = 24.0f * g_scale;
+                                    const float footerH = 50.0f * g_scale;
+                                    const float topPad  = 26.0f * g_scale;
 
-                                    // Layer 2: Dark footer backdrop drawn BEFORE the filigree frame so bottom arabesques frame the corners
+                                    // Layer 2: Subtle dark footer backdrop (rgba(10, 11, 15, 0.84)) drawn BEFORE the filigree frame
                                     const ImVec2 f0(p0.x + 1.5f * g_scale, p1.y - footerH), f1(p1.x - 1.5f * g_scale, p1.y - 1.5f * g_scale);
-                                    const int fTopA = owned ? 185 : 210;
-                                    const int fBotA = owned ? 228 : 246;
+                                    const int fTopA = owned ? 168 : 186;
+                                    const int fBotA = owned ? 204 : 214;
                                     const float fadeH = std::min(12.0f * g_scale, footerH * 0.28f);
                                     idl->AddRectFilledMultiColor(ImVec2(f0.x, f0.y - fadeH * 0.4f), ImVec2(f1.x, f0.y + fadeH),
-                                                                 IM_COL32(13, 12, 14, 0), IM_COL32(13, 12, 14, 0),
-                                                                 IM_COL32(13, 12, 14, fTopA), IM_COL32(13, 12, 14, fTopA));
+                                                                 IM_COL32(10, 11, 15, 0), IM_COL32(10, 11, 15, 0),
+                                                                 IM_COL32(10, 11, 15, fTopA), IM_COL32(10, 11, 15, fTopA));
                                     idl->AddRectFilledMultiColor(ImVec2(f0.x, f0.y + fadeH), f1,
-                                                                 IM_COL32(13, 12, 14, fTopA), IM_COL32(13, 12, 14, fTopA),
-                                                                 IM_COL32(11, 10, 12, fBotA), IM_COL32(11, 10, 12, fBotA));
+                                                                 IM_COL32(10, 11, 15, fTopA), IM_COL32(10, 11, 15, fTopA),
+                                                                 IM_COL32(10, 11, 15, fBotA), IM_COL32(10, 11, 15, fBotA));
 
                                     // Layer 3: Item artwork & 9-slice filigree frame on top of obsidian/sigil/footer backdrop
                                     const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 8 * g_scale);
@@ -7569,25 +7618,27 @@ namespace ml::gui
                                     else if (hov)
                                         idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
-                                    // Layer 4: Top badges (T1..T6, distance, checkmark) & footer item name text on top of the frame
+                                    // Layer 4: Top badges (T1..T6, centered distance pill, checkmark) & centered footer item name
                                     Checklist::ItemCoord icGrid;
                                     const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
                                     const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
-                                    float topNextX = p0.x + 7 * g_scale;
+                                    const float topRowCenterY = bc.y;
+                                    float tierBadgeRight = p0.x + 7.0f * g_scale;
                                     if (!spoilHide)
                                     {
                                         char topBadge[24];
                                         snprintf(topBadge, sizeof topBadge, "T%d", it->tier);
                                         const ImVec2 tbs = ImGui::CalcTextSize(topBadge);
-                                        const ImVec2 tb0(topNextX, p0.y + 7 * g_scale);
-                                        const ImVec2 tb1(tb0.x + tbs.x + 10 * g_scale, tb0.y + tbs.y + 4 * g_scale);
+                                        const float tbH = tbs.y + 4.0f * g_scale;
+                                        const ImVec2 tb0(p0.x + 7.0f * g_scale, topRowCenterY - tbH * 0.5f);
+                                        const ImVec2 tb1(tb0.x + tbs.x + 10.0f * g_scale, tb0.y + tbH);
                                         idl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                         idl->AddRect(tb0, tb1, TierTintAlpha(it->tier, 175), 5.0f, 0, 1.0f);
-                                        idl->AddText(ImVec2(tb0.x + 5 * g_scale, tb0.y + 2.0f * g_scale), tc, topBadge);
-                                        topNextX = tb1.x + 5 * g_scale;
+                                        idl->AddText(ImVec2(tb0.x + 5.0f * g_scale, tb0.y + 2.0f * g_scale), tc, topBadge);
+                                        tierBadgeRight = tb1.x;
                                     }
 
-                                    // Clean distance pill in top header row (never covering artwork!)
+                                    const float checkCircleLeft = bc.x - 10.5f * g_scale;
                                     if (hasDistPill)
                                     {
                                         char distBuf[24];
@@ -7595,14 +7646,18 @@ namespace ml::gui
                                         else         FormatDist(hypotf(icGrid.x - ls.playerX, icGrid.z - ls.playerZ), distBuf, sizeof distBuf);
                                         const ImVec2 ds = ImGui::CalcTextSize(distBuf);
                                         const float icoSz = 9.0f * g_scale;
-                                        const float pw = icoSz + ds.x + 13.0f * g_scale;
-                                        const float ph = ds.y + 4.0f * g_scale;
-                                        if (topNextX + pw < bc.x - 14.0f * g_scale)
+                                        const float distPillW = icoSz + ds.x + 13.0f * g_scale;
+                                        const float distPillH = ds.y + 4.0f * g_scale;
+                                        const float minDistX = tierBadgeRight + 6.0f * g_scale;
+                                        const float maxDistX = checkCircleLeft - 6.0f * g_scale - distPillW;
+                                        if (minDistX <= maxDistX)
                                         {
-                                            const ImVec2 dp0(topNextX, p0.y + 7 * g_scale);
-                                            const ImVec2 dp1(dp0.x + pw, dp0.y + ph);
-                                            idl->AddRectFilled(dp0, dp1, IM_COL32(14, 15, 17, 224), ph * 0.45f);
-                                            idl->AddRect(dp0, dp1, nearHit ? IM_COL32(230, 209, 171, 175) : IM_COL32(134, 118, 91, 145), ph * 0.45f, 0, 1.0f);
+                                            const float rawDistX = p0.x + (tileW - distPillW) * 0.5f;
+                                            const float distX = std::max(minDistX, std::min(rawDistX, maxDistX));
+                                            const ImVec2 dp0(distX, topRowCenterY - distPillH * 0.5f);
+                                            const ImVec2 dp1(dp0.x + distPillW, dp0.y + distPillH);
+                                            idl->AddRectFilled(dp0, dp1, IM_COL32(14, 15, 17, 224), distPillH * 0.45f);
+                                            idl->AddRect(dp0, dp1, nearHit ? IM_COL32(230, 209, 171, 175) : IM_COL32(134, 118, 91, 145), distPillH * 0.45f, 0, 1.0f);
                                             DrawMiniPin(idl, ImVec2(dp0.x + 8.0f * g_scale, (dp0.y + dp1.y) * 0.5f), icoSz * 0.52f,
                                                         ImGui::ColorConvertFloat4ToU32(nearHit ? kGold : kGoldDim));
                                             idl->AddText(ImVec2(dp0.x + icoSz + 8.0f * g_scale, dp0.y + 2.0f * g_scale),
@@ -7614,18 +7669,23 @@ namespace ml::gui
                                         idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
                                     DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
 
-                                    const float wrapW = (f1.x - f0.x) - 14.0f * g_scale;
+                                    const float textMaxW = std::max(24.0f * g_scale, tileW - 2.0f * (26.0f * g_scale));
                                     ImFont* gf = ImGui::GetFont();
                                     const float gfSz = ImGui::GetFontSize() * 0.90f;
-                                    const ImVec2 wrappedSz = gf->CalcTextSizeA(gfSz, wrapW, wrapW, cardName.c_str());
-                                    const float txtY = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - wrappedSz.y) * 0.5f);
-                                    const float txtX = (wrappedSz.y <= gfSz * 1.35f)
-                                        ? (f0.x + std::max(7.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
-                                        : (f0.x + 7.0f * g_scale);
-                                    idl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
-                                    idl->AddText(gf, gfSz, ImVec2(txtX, txtY),
-                                                 owned ? IM_COL32(236, 246, 228, 250) : IM_COL32(238, 228, 208, 248),
-                                                 cardName.c_str(), nullptr, wrapW);
+                                    std::string line1, line2;
+                                    SplitCardLabelTwoLines(gf, gfSz, cardName, textMaxW, line1, line2);
+                                    const ImVec2 sz1 = line1.empty() ? ImVec2(0, 0) : gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line1.c_str());
+                                    const ImVec2 sz2 = line2.empty() ? ImVec2(0, 0) : gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2.c_str());
+                                    const float lineStep = gfSz * 1.15f;
+                                    const float totalTxtH = line2.empty() ? sz1.y : (lineStep + sz2.y);
+                                    const float txtY1 = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - totalTxtH) * 0.5f);
+                                    const float cardCenterX = p0.x + tileW * 0.5f;
+                                    const ImU32 nameCol = owned ? IM_COL32(236, 246, 228, 250) : IM_COL32(238, 228, 208, 248);
+                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
+                                    if (!line1.empty())
+                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1.c_str());
+                                    if (!line2.empty())
+                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz2.x * 0.5f, txtY1 + lineStep), nameCol, line2.c_str());
                                     idl->PopClipRect();
 
                                     if (hov && !spoilHide)
