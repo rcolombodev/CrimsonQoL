@@ -105,6 +105,13 @@ namespace ml::ui
         void DrawOrnateRulerBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float fraction,
                                 ImU32 accentCol, float scale, bool showMilestones);
 
+        // Sculpted dark-fantasy button with vertical gradient, double metallic border,
+        // slightly chamfered corners, and top specular sheen on hover.
+        bool OrnateButton(const char* label, ImVec2 size, ImU32 fillTopCol, ImU32 fillBotCol,
+                          ImU32 borderCol, float scale = 1.0f);
+        bool OrnateCrimsonButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
+        bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
+
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);
 
