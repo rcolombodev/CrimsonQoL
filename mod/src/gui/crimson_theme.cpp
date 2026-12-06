@@ -529,11 +529,11 @@ namespace ml::ui
             const float u = std::clamp(cornerPx / texSize.x, 0.0f, 0.49f);
             const float v = std::clamp(cornerPx / texSize.y, 0.0f, 0.49f);
             const float baseDst = (dstCornerPx > 0.0f) ? dstCornerPx : cornerPx;
-            const float cx = std::min(baseDst, w * 0.48f);
-            const float cy = std::min(baseDst, h * 0.48f);
+            const float cX = std::min(baseDst, (p1.x - p0.x) * 0.35f);
+            const float cY = std::min(baseDst, (p1.y - p0.y) * 0.35f);
 
-            const float xs[4]  = { p0.x, p0.x + cx, p1.x - cx, p1.x };
-            const float ys[4]  = { p0.y, p0.y + cy, p1.y - cy, p1.y };
+            const float xs[4]  = { p0.x, p0.x + cX, p1.x - cX, p1.x };
+            const float ys[4]  = { p0.y, p0.y + cY, p1.y - cY, p1.y };
             const float us[4]  = { 0.0f, u, 1.0f - u, 1.0f };
             const float vs[4]  = { 0.0f, v, 1.0f - v, 1.0f };
 
@@ -1207,6 +1207,189 @@ namespace ml::ui
                                 IM_COL32(14, 16, 21, 252),
                                 IM_COL32(182, 154, 104, 218),
                                 scale);
+        }
+
+        bool DrawTopBarButton(const char* label, ImVec2 size, float scale,
+                              bool isAutoLootActive, bool dangerHover)
+        {
+            const char* labelEnd = ImGui::FindRenderedTextEnd(label);
+            ImFont* font = ImGui::GetFont();
+            const float fontSize = ImGui::GetFontSize();
+            const ImVec2 labelSz = (label != labelEnd)
+                ? font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, label, labelEnd)
+                : ImVec2(0.0f, fontSize);
+
+            const float gemR = 8.0f * scale;
+            const float gemGap = 7.0f * scale;
+            const float extraGemW = isAutoLootActive ? (gemR * 2.0f + gemGap) : 0.0f;
+            const ImVec2 btnSize = ImGui::CalcItemSize(
+                size,
+                labelSz.x + extraGemW + 26.0f * scale,
+                labelSz.y + 14.0f * scale);
+
+            const bool pressed = ImGui::InvisibleButton(label, btnSize);
+            const bool hov  = ImGui::IsItemHovered();
+            const bool held = ImGui::IsItemActive();
+            const ImVec2 p0 = ImGui::GetItemRectMin();
+            const ImVec2 p1 = ImGui::GetItemRectMax();
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return pressed;
+
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const ImTextureID btnTex = ml::hooks::GetTopBtnFrameTex();
+
+            if (btnTex)
+            {
+                const ImU32 frameTint = held
+                    ? IM_COL32(215, 208, 198, 255)
+                    : (hov
+                        ? (dangerHover ? IM_COL32(255, 216, 210, 255) : IM_COL32(255, 244, 214, 255))
+                        : IM_COL32(255, 255, 255, 255));
+                DrawImage9Slice(dl, btnTex, p0, p1, ImVec2(256.0f, 80.0f), 14.0f, frameTint, 14.0f * scale);
+            }
+            else
+            {
+                dl->AddRectFilledMultiColor(p0, p1,
+                                            IM_COL32(27, 31, 40, 246), IM_COL32(27, 31, 40, 246),
+                                            IM_COL32(13, 15, 20, 246), IM_COL32(13, 15, 20, 246));
+                dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 250), 2.0f * scale, 0, 1.5f * scale);
+                dl->AddRect(ImVec2(p0.x + 3.0f * scale, p0.y + 3.0f * scale),
+                            ImVec2(p1.x - 3.0f * scale, p1.y - 3.0f * scale),
+                            IM_COL32(110, 86, 41, 220), 1.5f * scale, 0, 1.0f * scale);
+            }
+
+            // Interior surface tint (dark emerald #12261D when active, or hover highlight)
+            const ImVec2 in0(p0.x + 4.0f * scale, p0.y + 4.0f * scale);
+            const ImVec2 in1(p1.x - 4.0f * scale, p1.y - 4.0f * scale);
+            if (in1.x > in0.x && in1.y > in0.y)
+            {
+                if (isAutoLootActive)
+                {
+                    dl->AddRectFilled(in0, in1, IM_COL32(18, 38, 29, hov ? 185 : 155), 1.5f * scale);
+                    if (hov && !held)
+                        dl->AddRect(in0, in1, IM_COL32(229, 200, 134, 110), 1.5f * scale, 0, 1.0f * scale);
+                }
+                else if (dangerHover && hov)
+                {
+                    dl->AddRectFilled(in0, in1, IM_COL32(142, 28, 34, held ? 115 : 88), 1.5f * scale);
+                    dl->AddRect(in0, in1, IM_COL32(212, 72, 76, 170), 1.5f * scale, 0, 1.0f * scale);
+                }
+                else if (hov && !held)
+                {
+                    dl->AddRectFilled(in0, in1, IM_COL32(229, 200, 134, 24), 1.5f * scale);
+                    dl->AddRect(in0, in1, IM_COL32(229, 200, 134, 96), 1.5f * scale, 0, 1.0f * scale);
+                }
+            }
+
+            const float yOff = held ? 0.5f * scale : 0.0f;
+            if (label != labelEnd)
+            {
+                const std::string visRaw(label, labelEnd);
+                const float maxTextW = std::max(8.0f, w - 14.0f * scale - extraGemW);
+                const std::string fitted = FitTextToWidth(font, fontSize, visRaw, maxTextW);
+                const ImVec2 tsz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fitted.c_str());
+
+                const float groupW = tsz.x + extraGemW;
+                const float startX = p0.x + std::max(7.0f * scale, (w - groupW) * 0.5f);
+                const float cy = (p0.y + p1.y) * 0.5f + yOff;
+
+                if (isAutoLootActive)
+                {
+                    const ImVec2 gc(startX + gemR, cy);
+                    // Subtle emerald aura behind gem
+                    dl->AddCircleFilled(gc, gemR * 1.45f, IM_COL32(38, 185, 96, 36), 24);
+                    // Soft dark drop shadow
+                    dl->AddCircleFilled(ImVec2(gc.x, gc.y + 1.0f * scale), gemR + 1.3f * scale, IM_COL32(4, 6, 8, 195), 24);
+                    // Outer dark bronze contour (#5E4823) + metallic gold ring (#C8A86B / #E5C886)
+                    dl->AddCircleFilled(gc, gemR + 0.6f * scale, IM_COL32(94, 72, 35, 255), 24);
+                    dl->AddCircleFilled(gc, gemR, IM_COL32(200, 168, 107, 255), 24);
+                    dl->AddCircle(gc, gemR - 0.65f * scale, IM_COL32(229, 200, 134, 215), 24, std::max(0.8f, 1.0f * scale));
+                    // Recessed dark rim + 3D emerald core (#126E38 edge -> #34D675 center)
+                    dl->AddCircleFilled(gc, gemR * 0.78f, IM_COL32(12, 30, 20, 255), 24);
+                    dl->AddCircleFilled(gc, gemR * 0.72f, IM_COL32(18, 110, 56, 255), 24);
+                    dl->AddCircleFilled(ImVec2(gc.x - gemR * 0.08f, gc.y - gemR * 0.08f),
+                                        gemR * 0.54f, IM_COL32(36, 166, 90, 255), 20);
+                    dl->AddCircleFilled(ImVec2(gc.x - gemR * 0.14f, gc.y - gemR * 0.14f),
+                                        gemR * 0.35f, IM_COL32(52, 214, 117, 255), 16);
+                    dl->AddCircleFilled(ImVec2(gc.x - gemR * 0.28f, gc.y - gemR * 0.28f),
+                                        std::max(1.1f, gemR * 0.16f), IM_COL32(220, 255, 235, 235), 12);
+                }
+
+                const ImVec2 tp(startX + extraGemW, p0.y + (h - tsz.y) * 0.5f + yOff);
+                const ImU32 textCol = isAutoLootActive
+                    ? IM_COL32(229, 200, 134, 255) // #E5C886
+                    : ((dangerHover && hov) ? IM_COL32(248, 216, 212, 255)
+                                            : ImGui::ColorConvertFloat4ToU32(Tokens::kIvoryText));
+                dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
+                            IM_COL32(6, 7, 10, 195), fitted.c_str());
+                dl->AddText(font, fontSize, tp, textCol, fitted.c_str());
+
+                if (hov && fitted != visRaw)
+                    ImGui::SetTooltip("%s", visRaw.c_str());
+            }
+
+            return pressed;
+        }
+
+        void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale)
+        {
+            if (!dl) return;
+            const float w = winMax.x - winMin.x;
+            const float h = winMax.y - winMin.y;
+            if (w <= 8.0f || h <= 8.0f) return;
+
+            const float alpha = std::clamp(ImGui::GetStyle().Alpha, 0.0f, 1.0f);
+            if (alpha <= 0.005f) return;
+            auto colA = [alpha](int r, int g, int b, int a) -> ImU32 {
+                return IM_COL32(r, g, b, static_cast<int>(static_cast<float>(a) * alpha + 0.5f));
+            };
+
+            // Double antique gold perimeter border: 2px #B8965A + 1.5px #090A0D channel + 1px #6E5629 inner
+            const float tOut = std::max(1.0f, 2.0f * scale);
+            const float tGrv = std::max(1.0f, 1.5f * scale);
+            const float tIn  = std::max(0.8f, 1.0f * scale);
+
+            const float offOut = tOut * 0.5f;
+            const float offGrv = tOut + tGrv * 0.5f;
+            const float offIn  = tOut + tGrv + tIn * 0.5f;
+
+            dl->AddRect(ImVec2(winMin.x + offOut, winMin.y + offOut),
+                        ImVec2(winMax.x - offOut, winMax.y - offOut),
+                        colA(184, 150, 90, 245), 0.0f, 0, tOut);
+            dl->AddRect(ImVec2(winMin.x + offGrv, winMin.y + offGrv),
+                        ImVec2(winMax.x - offGrv, winMax.y - offGrv),
+                        colA(9, 10, 13, 245), 0.0f, 0, tGrv);
+            dl->AddRect(ImVec2(winMin.x + offIn, winMin.y + offIn),
+                        ImVec2(winMax.x - offIn, winMax.y - offIn),
+                        colA(110, 86, 41, 230), 0.0f, 0, tIn);
+
+            if (const ImTextureID cornerTex = ml::hooks::GetTopCornerFiligreeTex())
+            {
+                const float cs = std::min(118.0f * scale, std::min(w, h) * 0.45f);
+                const ImU32 tint = colA(255, 255, 255, 255);
+
+                // Top-left: uv0=(0,0), uv1=(1,1)
+                dl->AddImage(cornerTex,
+                             winMin,
+                             ImVec2(winMin.x + cs, winMin.y + cs),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
+                // Top-right: uv0=(1,0), uv1=(0,1)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMax.x - cs, winMin.y),
+                             ImVec2(winMax.x, winMin.y + cs),
+                             ImVec2(1.0f, 0.0f), ImVec2(0.0f, 1.0f), tint);
+                // Bottom-left: uv0=(0,1), uv1=(1,0)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMin.x, winMax.y - cs),
+                             ImVec2(winMin.x + cs, winMax.y),
+                             ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f), tint);
+                // Bottom-right: uv0=(1,1), uv1=(0,0)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMax.x - cs, winMax.y - cs),
+                             winMax,
+                             ImVec2(1.0f, 1.0f), ImVec2(0.0f, 0.0f), tint);
+            }
         }
 
         void SafetyBadge(const char* label, bool activeGood, float scale)

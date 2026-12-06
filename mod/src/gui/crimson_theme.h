@@ -118,6 +118,13 @@ namespace ml::ui
         bool OrnateCrimsonButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
         bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
 
+        // Top header bar obsidian-gold button (with optional active emerald gem or crimson danger hover).
+        bool DrawTopBarButton(const char* label, ImVec2 size, float scale,
+                              bool isAutoLootActive = false, bool dangerHover = false);
+
+        // Window outer perimeter double antique gold border + 4 mirrored filigree corners.
+        void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
+
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);
 

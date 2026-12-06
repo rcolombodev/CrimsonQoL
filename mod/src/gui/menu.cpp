@@ -13800,8 +13800,14 @@ namespace ml::gui
             : 0;
         if (st.menuWatch) ImGui::SetNextWindowBgAlpha(0.76f * s_menuAlpha);
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, s_menuAlpha);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
         if (ImGui::Begin("CrimsonQoL", &open, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | watchFlags))
         {
+            const ImVec2 winMin = ImGui::GetWindowPos();
+            const ImVec2 winSize = ImGui::GetWindowSize();
+            const ImVec2 winMax(winMin.x + winSize.x, winMin.y + winSize.y);
+
             if (!dataReady)
             {
                 ImGui::PushTextWrapPos(0.0f);
@@ -13822,17 +13828,17 @@ namespace ml::gui
 
             // --- CRIMSONQOL TOP HEADER BAR ---
             {
-                const ImVec2 h0 = ImGui::GetCursorScreenPos();
-                const float availW = ImGui::GetContentRegionAvail().x;
-                const float barH = 58.0f * g_scale;
-                const float barInnerH = barH - 6.0f;
+                const float headerH = 58.0f * g_scale;
+                const ImVec2 bar0 = winMin;
+                const ImVec2 bar1(winMax.x, winMin.y + headerH);
+                const float sideMargin = 36.0f * g_scale;
 
-                dl->AddRectFilledMultiColor(h0, ImVec2(h0.x + availW, h0.y + barInnerH),
-                                            IM_COL32(71, 35, 40, 210), IM_COL32(21, 20, 25, 235),   // #472328 -> #151419
-                                            IM_COL32(14, 15, 17, 235), IM_COL32(52, 20, 24, 210));
-                dl->AddRectFilled(h0, ImVec2(h0.x + 3.5f * g_scale, h0.y + barInnerH), IM_COL32(147, 19, 19, 255), 2.0f); // #931313 flush left accent
+                // Full-width tiled obsidian stone header background
+                ml::ui::Widgets::DrawTexturedObsidianTiled(dl, bar0, bar1, IM_COL32(255, 255, 255, 255), g_scale);
+                dl->AddRectFilledMultiColor(bar0, bar1,
+                                            IM_COL32(10, 12, 16, 40), IM_COL32(10, 12, 16, 40),
+                                            IM_COL32(6, 7, 10, 110), IM_COL32(6, 7, 10, 110));
 
-                // Title + % + count cleanly vertically centered on aligned baselines
                 char pctBuf[24], cntBuf[48];
                 snprintf(pctBuf, sizeof pctBuf, "%.0f %%", pct * 100.0f);
                 snprintf(cntBuf, sizeof cntBuf, TR("%d of %d"), cs.owned, cs.total);
@@ -13840,91 +13846,111 @@ namespace ml::gui
                 ImFont* hFont = g_fontHead ? g_fontHead : ImGui::GetFont();
                 const float hFontSz = hFont->FontSize;
                 const ImVec2 titSz = hFont->CalcTextSizeA(hFontSz, FLT_MAX, 0.0f, TR("Collection"));
-                const ImVec2 pctSz = hFont->CalcTextSizeA(hFontSz, FLT_MAX, 0.0f, pctBuf);
+                const float pctFontSz = std::min(hFontSz, 21.0f * g_scale);
+                const ImVec2 pctSz = hFont->CalcTextSizeA(pctFontSz, FLT_MAX, 0.0f, pctBuf);
                 const ImVec2 cntSz = ImGui::CalcTextSize(cntBuf);
 
-                const float titleX = h0.x + 14.0f * g_scale;
-                const float pctX   = titleX + titSz.x + 12.0f * g_scale;
-                const float cntX   = pctX + pctSz.x + 12.0f * g_scale;
-                const float headY  = h0.y + (barInnerH - titSz.y) * 0.5f;
-                const float cntY   = headY + (titSz.y - cntSz.y) * 0.68f; // align optical baseline cleanly
+                const float titleX = winMin.x + sideMargin;
+                const float embW = 116.0f * g_scale;
+                const float embH = 62.0f * g_scale;
+                const float embX = titleX + titSz.x + 10.0f * g_scale;
+                const float embY = bar0.y + (headerH - embH) * 0.5f;
+                const float cntX = embX + embW + 10.0f * g_scale;
+                const float cntEndX = cntX + cntSz.x;
+                const float headY = bar0.y + (headerH - titSz.y) * 0.5f;
+                const float cntY = bar0.y + (headerH - cntSz.y) * 0.5f + 1.0f * g_scale;
 
-                // Right top controls: vertically centered state switch & compact buttons (navigation stays in sidebar)
-                const float padX = 28.0f * g_scale;
-                const float gapX = ImGui::GetStyle().ItemSpacing.x;
-                const float btnHReal = ImGui::GetTextLineHeight() + 12.0f * g_scale;
-                const float barBtnY = h0.y + (barH - 6.0f - btnHReal) * 0.5f;
-                auto btnW = [&](const char* lbl) { return ImGui::CalcTextSize(lbl).x + padX; };
+                // Right top controls anchored with 36*g_scale right margin
+                const float gapX = 8.0f * g_scale;
+                const float btnH = std::max(28.0f * g_scale, ImGui::GetTextLineHeight() + 14.0f * g_scale);
+                const float barBtnY = bar0.y + (headerH - btnH) * 0.5f;
 
                 char alSwitchBuf[64];
                 snprintf(alSwitchBuf, sizeof alSwitchBuf, "%s \xC2\xB7 %s", TR("Auto-Loot"), c.enabled ? TR("ACTIVE") : TR("INACTIVE"));
-                const float trackW = 24.0f * g_scale;
-                const float trackH = 12.0f * g_scale;
-                const float alPadX = 11.0f * g_scale;
-                const float alTextGap = 7.0f * g_scale;
-                const float alSwitchW = alPadX * 2.0f + trackW + alTextGap + ImGui::CalcTextSize(alSwitchBuf).x;
-                const float tipsBtnW = ImGui::CalcTextSize("?").x + 20.0f * g_scale;
-                const float xBtnW = ImGui::CalcTextSize("X").x + 22.0f * g_scale;
-                const float fixedRightW = btnW(TR("Spoilers")) + alSwitchW + btnW(TR("Watch")) + tipsBtnW + xBtnW + 4.0f * gapX;
-                const float fixedStartX = h0.x + availW - fixedRightW;
+                const float revW = ImGui::CalcTextSize(TR("Spoilers")).x + 26.0f * g_scale;
+                const float alW  = ImGui::CalcTextSize(alSwitchBuf).x + 26.0f * g_scale + (c.enabled ? (16.0f * g_scale + 7.0f * g_scale) : 0.0f);
+                const float obsW = ImGui::CalcTextSize(TR("Watch")).x + 26.0f * g_scale;
+                const float tipW = btnH;
+                const float clsW = btnH;
+                const float fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
+                const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - sideMargin - fixedRightW);
+
+                // Warm radial golden glow behind "Colecao" (#E5C886)
+                {
+                    const ImVec2 glowC(titleX + titSz.x * 0.5f, bar0.y + headerH * 0.5f);
+                    dl->AddCircleFilled(glowC, titSz.x * 0.92f, IM_COL32(214, 180, 108, 16), 32);
+                    dl->AddCircleFilled(glowC, titSz.x * 0.62f, IM_COL32(214, 180, 108, 28), 28);
+                    dl->AddCircleFilled(glowC, titSz.x * 0.36f, IM_COL32(214, 180, 108, 38), 24);
+                }
+
+                // Chiseled stone runes centered in the empty middle span between "788 de 8365" and "Revelacoes"
+                if (const ImTextureID runesTex = ml::hooks::GetTopRunesChiseledTex())
+                {
+                    const float gapW = fixedStartX - cntEndX - 24.0f * g_scale;
+                    if (gapW >= 90.0f * g_scale)
+                    {
+                        const float targetRuneW = 380.0f * g_scale;
+                        const float runeH = 44.0f * g_scale;
+                        const float drawW = std::min(targetRuneW, gapW);
+                        const float uHalf = 0.5f * (drawW / targetRuneW);
+                        const float runeCx = (cntEndX + fixedStartX) * 0.5f;
+                        const float runeCy = bar0.y + headerH * 0.5f;
+                        dl->AddImage(runesTex,
+                                     ImVec2(runeCx - drawW * 0.5f, runeCy - runeH * 0.5f),
+                                     ImVec2(runeCx + drawW * 0.5f, runeCy + runeH * 0.5f),
+                                     ImVec2(0.5f - uHalf, 0.0f), ImVec2(0.5f + uHalf, 1.0f),
+                                     IM_COL32(255, 255, 255, 220));
+                    }
+                }
 
                 const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, fixedStartX - 10.0f * g_scale);
-                dl->PushClipRect(ImVec2(h0.x, h0.y), ImVec2(headerLeftClipMaxX, h0.y + barInnerH), true);
-                dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), ImGui::ColorConvertFloat4ToU32(kGold), TR("Collection"));
-                dl->AddText(hFont, hFontSz, ImVec2(pctX, headY), ImGui::ColorConvertFloat4ToU32(kText), pctBuf);
-                dl->AddText(ImVec2(cntX, cntY), ImGui::ColorConvertFloat4ToU32(kTextDim), cntBuf);
+                dl->PushClipRect(bar0, ImVec2(headerLeftClipMaxX, bar1.y + 4.0f * g_scale), true);
+                dl->AddText(hFont, hFontSz, ImVec2(titleX + 1.0f * g_scale, headY + 1.0f * g_scale),
+                            IM_COL32(6, 7, 10, 200), TR("Collection"));
+                dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), IM_COL32(229, 200, 134, 255), TR("Collection"));
+                dl->AddText(ImVec2(cntX + 1.0f * g_scale, cntY + 1.0f * g_scale),
+                            IM_COL32(6, 7, 10, 190), cntBuf);
+                dl->AddText(ImVec2(cntX, cntY), IM_COL32(184, 178, 166, 255), cntBuf);
                 dl->PopClipRect();
 
+                // Top-right action buttons via DrawTopBarButton
                 ImGui::SetCursorScreenPos(ImVec2(fixedStartX, barBtnY));
-                if (PrettyButton(TR("Spoilers"), opt.noSpoilers, nullptr, 13.0f, 6.0f, 11.0f)) { opt.noSpoilers = !opt.noSpoilers; optDirty = true; }
-                ImGui::SameLine();
+                if (ml::ui::Widgets::DrawTopBarButton(TR("Spoilers"), ImVec2(revW, btnH), g_scale))
                 {
-                    const ImVec2 sp0 = ImGui::GetCursorScreenPos();
-                    const ImVec2 sp1(sp0.x + alSwitchW, sp0.y + btnHReal);
-                    const bool alClicked = ImGui::InvisibleButton("##ml_autoloot_switch", ImVec2(alSwitchW, btnHReal));
-                    const bool alHov = ImGui::IsItemHovered();
-                    const ImU32 fillCol = c.enabled
-                        ? (alHov ? IM_COL32(46, 74, 52, 235) : IM_COL32(31, 52, 37, 225))
-                        : (alHov ? IM_COL32(44, 46, 54, 235) : IM_COL32(22, 25, 31, 235));
-                    const ImU32 rimCol = c.enabled
-                        ? ImGui::ColorConvertFloat4ToU32(kGold)
-                        : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi);
-                    dl->AddRectFilled(sp0, sp1, fillCol, 5.0f * g_scale);
-                    dl->AddRect(sp0, sp1, rimCol, 5.0f * g_scale, 0, 1.0f);
+                    opt.noSpoilers = !opt.noSpoilers;
+                    optDirty = true;
+                }
+                if (ImGui::IsItemHovered() && opt.noSpoilers)
+                    ImGui::SetTooltip("%s", TR("Spoilers hidden"));
 
-                    const float tx0 = sp0.x + alPadX;
-                    const float ty0 = sp0.y + (btnHReal - trackH) * 0.5f;
-                    const ImU32 trackCol = c.enabled ? IM_COL32(74, 152, 92, 255) : IM_COL32(58, 62, 72, 230);
-                    dl->AddRectFilled(ImVec2(tx0, ty0), ImVec2(tx0 + trackW, ty0 + trackH), trackCol, trackH * 0.5f);
-                    const float knobR = (trackH - 4.0f * g_scale) * 0.5f;
-                    const float knobX = c.enabled ? (tx0 + trackW - 2.0f * g_scale - knobR) : (tx0 + 2.0f * g_scale + knobR);
-                    dl->AddCircleFilled(ImVec2(knobX, ty0 + trackH * 0.5f), knobR,
-                                        c.enabled ? IM_COL32(247, 238, 212, 255) : IM_COL32(175, 178, 185, 235));
-
-                    const ImVec2 lblSz = ImGui::CalcTextSize(alSwitchBuf);
-                    dl->AddText(ImVec2(tx0 + trackW + alTextGap, sp0.y + (btnHReal - lblSz.y) * 0.5f),
-                                c.enabled ? IM_COL32(247, 228, 184, 255) : ImGui::ColorConvertFloat4ToU32(kTextDim),
-                                alSwitchBuf);
-
-                    if (alHov) ImGui::SetTooltip("%s", TR("Auto-loot on / off"));
-                    if (alClicked)
+                ImGui::SameLine(0.0f, gapX);
+                {
+                    char alLabel[96];
+                    snprintf(alLabel, sizeof alLabel, "%s##ml_autoloot_switch", alSwitchBuf);
+                    if (ml::ui::Widgets::DrawTopBarButton(alLabel, ImVec2(alW, btnH), g_scale, c.enabled, false))
                     {
                         c.enabled = !c.enabled;
                         Settings::MarkDirty();
                         LOG("[loot] auto-loot switched %s in the title bar", c.enabled ? "on" : "off");
                         State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
                     }
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("%s", TR("Auto-loot on / off"));
                 }
-                ImGui::SameLine();
-                if (PrettyButton(TR("Watch"), st.menuWatch, nullptr, 13.0f, 6.0f, 11.0f)) st.menuWatch = true;
-                ImGui::SameLine();
-                if (PrettyButton("?##ml_tips", false, nullptr, 10.0f, 6.0f, 11.0f))
+
+                ImGui::SameLine(0.0f, gapX);
+                if (ml::ui::Widgets::DrawTopBarButton(TR("Watch"), ImVec2(obsW, btnH), g_scale))
+                    st.menuWatch = true;
+
+                ImGui::SameLine(0.0f, gapX);
+                if (ml::ui::Widgets::DrawTopBarButton("?##ml_tips", ImVec2(tipW, btnH), g_scale))
                     ImGui::OpenPopup("##ml_shortcut_tips_popup");
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("%s", TR("Shortcut Tips"));
-                ImGui::SameLine();
-                const ImVec4 closeFill(0.086f, 0.098f, 0.122f, 0.92f);
-                if (PrettyButton("X", false, &closeFill, 11.0f, 6.0f, 5.0f, nullptr, &kCrimson)) open = false;
+
+                ImGui::SameLine(0.0f, gapX);
+                if (ml::ui::Widgets::DrawTopBarButton("X##ml_close", ImVec2(clsW, btnH), g_scale, false, true))
+                    open = false;
 
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f * g_scale, 12.0f * g_scale));
                 if (ImGui::BeginPopup("##ml_shortcut_tips_popup"))
@@ -13949,14 +13975,68 @@ namespace ml::gui
 
                 if (optDirty) MapPins::SetOptions(opt);
 
-                // Reset cursor cleanly below header bar + official crimson-to-gold progress bar
-                ImGui::SetCursorScreenPos(ImVec2(h0.x, h0.y + barH));
-                dl->AddLine(ImVec2(h0.x, h0.y + barH - 5), ImVec2(h0.x + availW, h0.y + barH - 5), ImGui::GetColorU32(kBronzeDim), 1.5f);
-                if (pct > 0.0f)
-                    dl->AddRectFilledMultiColor(ImVec2(h0.x, h0.y + barH - 6), ImVec2(h0.x + availW * pct, h0.y + barH - 3),
-                                                IM_COL32(147, 19, 19, 255), ImGui::ColorConvertFloat4ToU32(kGold),
-                                                ImGui::ColorConvertFloat4ToU32(kGold), IM_COL32(147, 19, 19, 255));
-                ImGui::Dummy(ImVec2(0, 2 * g_scale));
+                // Double horizontal antique gold divider (2px #C8A86B + 1.5px #090A0D + 1px #6E5629) + central diamond
+                {
+                    const float tTop = std::max(1.0f, 2.0f * g_scale);
+                    const float tMid = std::max(1.0f, 1.5f * g_scale);
+                    const float tBot = std::max(0.8f, 1.0f * g_scale);
+                    const float divY = bar1.y;
+                    dl->AddLine(ImVec2(winMin.x, divY - tMid - tTop * 0.5f),
+                                ImVec2(winMax.x, divY - tMid - tTop * 0.5f),
+                                IM_COL32(200, 168, 107, 245), tTop);
+                    dl->AddLine(ImVec2(winMin.x, divY - tMid * 0.5f),
+                                ImVec2(winMax.x, divY - tMid * 0.5f),
+                                IM_COL32(9, 10, 13, 245), tMid);
+                    dl->AddLine(ImVec2(winMin.x, divY + tBot * 0.5f),
+                                ImVec2(winMax.x, divY + tBot * 0.5f),
+                                IM_COL32(110, 86, 41, 225), tBot);
+
+                    const float midX = (winMin.x + winMax.x) * 0.5f;
+                    const float midY = divY - tMid * 0.5f;
+                    const float drx = 5.2f * g_scale;
+                    const float dry = 4.2f * g_scale;
+                    dl->AddQuadFilled(ImVec2(midX, midY - dry - 1.2f * g_scale),
+                                      ImVec2(midX + drx + 1.4f * g_scale, midY),
+                                      ImVec2(midX, midY + dry + 1.2f * g_scale),
+                                      ImVec2(midX - drx - 1.4f * g_scale, midY),
+                                      IM_COL32(9, 10, 13, 245));
+                    dl->AddQuadFilled(ImVec2(midX, midY - dry),
+                                      ImVec2(midX + drx, midY),
+                                      ImVec2(midX, midY + dry),
+                                      ImVec2(midX - drx, midY),
+                                      IM_COL32(200, 168, 107, 255));
+                }
+
+                // Winged diamond emblem (116x62) + "9 %" in #F2EDE2 drawn on top of the divider edge
+                if (embX + embW <= headerLeftClipMaxX + 12.0f * g_scale)
+                {
+                    dl->PushClipRect(ImVec2(winMin.x, winMin.y), ImVec2(headerLeftClipMaxX, bar1.y + 8.0f * g_scale), true);
+                    if (const ImTextureID embTex = ml::hooks::GetTopDiamondEmblemTex())
+                    {
+                        dl->AddImage(embTex, ImVec2(embX, embY), ImVec2(embX + embW, embY + embH),
+                                     ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), IM_COL32(255, 255, 255, 255));
+                    }
+                    else
+                    {
+                        const float ecx = embX + embW * 0.5f;
+                        const float ecy = embY + embH * 0.5f;
+                        dl->AddQuadFilled(ImVec2(ecx, embY + 4.0f * g_scale),
+                                          ImVec2(embX + embW * 0.76f, ecy),
+                                          ImVec2(ecx, embY + embH - 4.0f * g_scale),
+                                          ImVec2(embX + embW * 0.24f, ecy),
+                                          IM_COL32(18, 17, 16, 255));
+                    }
+                    const ImVec2 pctPos(embX + (embW - pctSz.x) * 0.5f,
+                                        embY + (embH - pctSz.y) * 0.5f);
+                    dl->AddText(hFont, pctFontSz, ImVec2(pctPos.x + 1.0f * g_scale, pctPos.y + 1.0f * g_scale),
+                                IM_COL32(6, 7, 10, 210), pctBuf);
+                    dl->AddText(hFont, pctFontSz, pctPos, IM_COL32(242, 237, 226, 255), pctBuf);
+                    dl->PopClipRect();
+                }
+
+                // Reset cursor cleanly below header bar + divider
+                ImGui::SetCursorScreenPos(ImVec2(winMin.x + ImGui::GetStyle().WindowPadding.x, bar1.y + 8.0f * g_scale));
+                ImGui::Dummy(ImVec2(0.0f, 0.0f));
             }
 
             if (st.menuWatch)
@@ -13973,9 +14053,12 @@ namespace ml::gui
             ImGui::EndChild();
             ImGui::PopTextWrapPos();
             }
+
+            // Final layer order: outer perimeter double gold border + 4 mirrored corner filigrees above panels
+            ml::ui::Widgets::DrawWindowOuterFrame(ImGui::GetForegroundDrawList(), winMin, winMax, g_scale);
         }
         ImGui::End();
-        ImGui::PopStyleVar();
+        ImGui::PopStyleVar(3);
         if (dataReady)
         {
             const RadarOptions hudOpt = MapPins::GetOptions();
