@@ -720,7 +720,6 @@ Import one-file backup	Importovat zálohu ze souboru
 In bag	V batohu
 In chest	V truhle
 In chest / container	V truhle / nádobě
-In progress	Probíhá
 In your collection	Ve vaší kolekci
 INACTIVE	NEAKTIVNÍ
 Increase interface size	Zvětšit rozhraní
@@ -809,9 +808,7 @@ No missing items with coordinates found near you yet.	Poblíž vás zatím nebyl
 No missing pieces with known coordinates in this set.	V této sadě nejsou žádné chybějící kusy se známými souřadnicemi.
 No pins saved yet. Pin your position or enable Auto-Pin.	Žádné uložené špendlíky. Připněte svou polohu nebo zapněte Auto-Pin.
 No recipe	Žádný recept
-No set bonus data	Žádná data bonusů sady
 No Set or Tier 3+ equipment nearby.	Poblíž není žádná sada ani výbava Úrovně 3+.
-No sets match the current filters.	Aktuálním filtrům neodpovídá žádná sada.
 No Shop coordinates indexed.	Žádné indexované souřadnice Obchodu.
 No source listed	Zdroj neuveden
 No spoilers	Bez spoilerů
@@ -922,7 +919,6 @@ Search boss, enemy or drop item...	Hledat bosse, nepřítele nebo kořist...
 Search by name, class or tag...	Hledat podle názvu, třídy nebo štítku...
 Search craftable item...	Hledat vyrobitelný předmět...
 Search owned items in bag or chests...	Hledat vlastněné předměty v batohu nebo truhlách...
-Search set name or bonus...	Hledat název sady nebo bonus...
 seaweed algae	morske-rasy rasy
 Secondary stats	Vedlejší statistiky
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	K prodeji v batohu: %d ks  |  Odhad. cena: %lld mědi
@@ -931,7 +927,6 @@ Set bonuses & effects	Bonusy a efekty sady
 SET PIECE	KUS SADY
 Set piece: %s (%d/%d)	Kus sady: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Sada naplánována: %d chybějících kusů přidáno k Cílům!
-Set Tracker	Sledování sad
 Sets	Sady
 Settings	Nastavení
 settings and collection	nastavení a kolekce

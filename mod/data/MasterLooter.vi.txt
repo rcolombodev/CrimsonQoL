@@ -721,7 +721,6 @@ Import one-file backup	Nhập bản sao lưu một tệp
 In bag	Trong túi
 In chest	Trong rương
 In chest / container	Trong rương / vật chứa
-In progress	Đang tiến hành
 In your collection	Trong bộ sưu tập của bạn
 INACTIVE	TẮT
 Increase interface size	Phóng to giao diện
@@ -810,9 +809,7 @@ No missing items with coordinates found near you yet.	Chưa tìm thấy vật ph
 No missing pieces with known coordinates in this set.	Không có mảnh thiếu có tọa độ đã biết trong bộ này.
 No pins saved yet. Pin your position or enable Auto-Pin.	Chưa lưu ghim nào. Hãy ghim vị trí của bạn hoặc bật Tự động ghim.
 No recipe	Không có công thức
-No set bonus data	Không có dữ liệu hiệu ứng bộ
 No Set or Tier 3+ equipment nearby.	Không có trang bị Bộ hoặc Bậc 3+ gần đây.
-No sets match the current filters.	Không có bộ nào khớp bộ lọc hiện tại.
 No Shop coordinates indexed.	Chưa có tọa độ Cửa hàng nào.
 No source listed	Không ghi nguồn
 No spoilers	Không tiết lộ trước
@@ -923,7 +920,6 @@ Search boss, enemy or drop item...	Tìm trùm, kẻ địch hoặc đồ rơi...
 Search by name, class or tag...	Tìm theo tên, lớp hoặc thẻ...
 Search craftable item...	Tìm vật phẩm chế tạo được...
 Search owned items in bag or chests...	Tìm vật phẩm đang có trong túi hoặc rương...
-Search set name or bonus...	Tìm tên bộ hoặc hiệu ứng...
 seaweed algae	rong-bien tao
 Secondary stats	Chỉ số phụ
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Đồ bán trong túi: %d món  |  Giá ước tính: %lld đồng
@@ -932,7 +928,6 @@ Set bonuses & effects	Hiệu ứng & chỉ số bộ
 SET PIECE	MẢNH BỘ
 Set piece: %s (%d/%d)	Mảnh bộ: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Đã lên kế hoạch bộ: thêm %d mảnh thiếu vào Mục tiêu!
-Set Tracker	Theo dõi bộ
 Sets	Bộ trang bị
 Settings	Cài đặt
 settings and collection	cài đặt và bộ sưu tập

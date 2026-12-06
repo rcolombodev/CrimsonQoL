@@ -725,7 +725,6 @@ Import one-file backup	Importer én-fils sikkerhetskopi
 In bag	I veske
 In chest	I kiste
 In chest / container	I kiste / beholder
-In progress	Pågår
 In your collection	I samlingen din
 INACTIVE	INAKTIV
 Increase interface size	Øk grensesnittstørrelse
@@ -814,9 +813,7 @@ No missing items with coordinates found near you yet.	Ingen manglende gjenstande
 No missing pieces with known coordinates in this set.	Ingen manglende deler med kjente koordinater i dette settet.
 No pins saved yet. Pin your position or enable Auto-Pin.	Ingen nåler lagret ennå. Fest posisjonen din eller aktiver Auto-Pin.
 No recipe	Ingen oppskrift
-No set bonus data	Ingen settbonusdata
 No Set or Tier 3+ equipment nearby.	Intet Sett- eller Nivå 3+-utstyr i nærheten.
-No sets match the current filters.	Ingen sett samsvarer med gjeldende filtre.
 No Shop coordinates indexed.	Ingen Butikk-koordinater indeksert.
 No source listed	Ingen kilde oppført
 No spoilers	Ingen spoilere
@@ -927,7 +924,6 @@ Search boss, enemy or drop item...	Søk boss, fiende eller bytte...
 Search by name, class or tag...	Søk etter navn, klasse eller merkelapp...
 Search craftable item...	Søk lagetbar gjenstand...
 Search owned items in bag or chests...	Søk eide gjenstander i veske eller kister...
-Search set name or bonus...	Søk settnavn eller bonus...
 seaweed algae	tang alger
 Secondary stats	Sekundære statistikker
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Til salgs i vesken: %d gjenstand(er)  |  Est. verdi: %lld kobber
@@ -936,7 +932,6 @@ Set bonuses & effects	Settbonuser & effekter
 SET PIECE	SETTDEL
 Set piece: %s (%d/%d)	Settdel: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Sett planlagt: %d manglende del(er) lagt til i Mål!
-Set Tracker	Settsporing
 Sets	Sett
 Settings	Innstillinger
 settings and collection	innstillinger og samling

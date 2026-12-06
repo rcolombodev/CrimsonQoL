@@ -722,7 +722,6 @@ Import one-file backup	Importar backup de um arquivo
 In bag	Na mochila
 In chest	No baú
 In chest / container	Em baú / objeto
-In progress	Em progresso
 In your collection	Na sua coleção
 INACTIVE	INATIVO
 Increase interface size	Aumentar o tamanho da interface
@@ -811,9 +810,7 @@ No missing items with coordinates found near you yet.	Nenhum item faltante com c
 No missing pieces with known coordinates in this set.	Sem peças faltantes com coordenada conhecida neste Set.
 No pins saved yet. Pin your position or enable Auto-Pin.	Nenhum pino salvo ainda. Marque sua posição ou ative Pinos Auto.
 No recipe	Sem receita
-No set bonus data	Sem dados de bônus de conjunto
 No Set or Tier 3+ equipment nearby.	Nenhum equipamento de Set ou Tier 3+ por perto.
-No sets match the current filters.	Nenhum conjunto corresponde aos filtros atuais.
 No Shop coordinates indexed.	Nenhuma coordenada de Loja indexada.
 No source listed	Sem fonte cadastrada
 No spoilers	Sem spoilers
@@ -924,7 +921,6 @@ Search boss, enemy or drop item...	Buscar chefe, inimigo ou item dropado...
 Search by name, class or tag...	Busque por nome, classe ou tag...
 Search craftable item...	Buscar item fabricável...
 Search owned items in bag or chests...	Buscar itens na mochila ou nos baús...
-Search set name or bonus...	Buscar nome do conjunto ou bônus...
 seaweed algae	algas-marinhas algas
 Secondary stats	Atributos secundários
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Candidatos à venda na mochila: %d ite(ns)  |  Valor est.: %lld cobre
@@ -933,7 +929,6 @@ Set bonuses & effects	Efeitos e bônus do conjunto
 SET PIECE	PEÇA DE SET
 Set piece: %s (%d/%d)	Conjunto: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set planejado: %d peça(s) faltante(s) adicionada(s) aos Objetivos!
-Set Tracker	Rastreador de Conjuntos
 Sets	Conjuntos
 Settings	Configurações
 settings and collection	configurações e coleção

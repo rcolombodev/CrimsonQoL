@@ -964,7 +964,6 @@ Enhancement	강화
 Estimated at list price	정가 기준 추정
 Everything needed is in the bag	필요한 모든 재료가 가방에 있습니다
 Heading to	이동 중
-In progress	진행 중
 it could not find where the game reads its item table	게임이 아이템 테이블을 읽는 위치를 찾지 못했습니다
 it is the one changing stack limits	스택 제한을 변경하는 주체입니다
 Items/hour	아이템/시간
@@ -985,8 +984,6 @@ Missing raw materials	부족한 원자재
 New found	신규 발견
 No known location for the missing materials	부족한 재료의 알려진 위치가 없습니다
 No recipe	제작법 없음
-No set bonus data	세트 효과 데이터 없음
-No sets match the current filters.	현재 필터와 일치하는 세트가 없습니다.
 North##rad	북##rad
 Nothing looted yet this session.	이번 세션에서 아직 획득한 아이템이 없습니다.
 Nothing profitable matches the current filters.	현재 필터와 일치하는 수익성 제작이 없습니다.
@@ -1005,9 +1002,7 @@ Rates appear after the first few seconds of the session.	세션 시작 후 몇 �
 Req. Level	요구 레벨
 Rotate with character	캐릭터와 함께 회전
 Search craftable item...	제작 가능 아이템 검색...
-Search set name or bonus...	세트 이름 또는 효과 검색...
 Secondary stats	보조 능력치
-Set Tracker	세트 추적기
 Show static map items	정적 지도 아이템 표시
 Skills / Passives / Effects	스킬 / 패시브 / 효과
 Sockets	소켓

@@ -386,7 +386,6 @@ Import one-file backup
 In bag	
 In chest	
 In chest / container	
-In progress	
 In your collection	
 INACTIVE	
 incomplete	
@@ -541,9 +540,7 @@ No missing items with coordinates found near you yet.
 No missing pieces with known coordinates in this set.	
 No pins saved yet. Pin your position or enable Auto-Pin.	
 No recipe	
-No set bonus data	
 No Set or Tier 3+ equipment nearby.	
-No sets match the current filters.	
 No Shop coordinates indexed.	
 No source listed	
 No spoilers	
@@ -755,7 +752,6 @@ Search by name, class or tag...
 Search craftable item...	
 search item name or key (3+ letters)	
 Search owned items in bag or chests...	
-Search set name or bonus...	
 Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	
 seaweed algae	
 Secondary stats	
@@ -769,7 +765,6 @@ SET PIECE
 Set piece: %s (%d/%d)	
 Set planned: %d missing piece(s) added to Goals!	
 set this launch	
-Set Tracker	
 Sets	
 Settings	
 settings and collection	

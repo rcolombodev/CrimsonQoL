@@ -721,7 +721,6 @@ Import one-file backup	Importă copie dintr-un fișier
 In bag	În geantă
 In chest	În cufăr
 In chest / container	În cufăr / recipient
-In progress	În curs
 In your collection	În colecția ta
 INACTIVE	INACTIV
 Increase interface size	Mărește interfața
@@ -810,9 +809,7 @@ No missing items with coordinates found near you yet.	Nu s-au găsit obiecte lip
 No missing pieces with known coordinates in this set.	Nicio piesă lipsă cu coordonate cunoscute în acest set.
 No pins saved yet. Pin your position or enable Auto-Pin.	Niciun pin salvat încă. Fixează poziția sau activează Auto-Pin.
 No recipe	Fără rețetă
-No set bonus data	Fără date de bonus set
 No Set or Tier 3+ equipment nearby.	Niciun set sau echipament Nivel 3+ în apropiere.
-No sets match the current filters.	Niciun set nu corespunde filtrelor curente.
 No Shop coordinates indexed.	Nicio coordonată de Magazin indexată.
 No source listed	Nicio sursă listată
 No spoilers	Fără spoilere
@@ -923,7 +920,6 @@ Search boss, enemy or drop item...	Caută boss, inamic sau pradă...
 Search by name, class or tag...	Caută după nume, clasă sau etichetă...
 Search craftable item...	Caută obiect fabricabil...
 Search owned items in bag or chests...	Caută obiecte deținute în geantă sau cufere...
-Search set name or bonus...	Caută nume set sau bonus...
 seaweed algae	alge-marine alge
 Secondary stats	Statistici secundare
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	De vândut în geantă: %d obiect(e)  |  Val. listă est.: %lld cupru
@@ -932,7 +928,6 @@ Set bonuses & effects	Bonusuri și efecte set
 SET PIECE	PIESĂ DE SET
 Set piece: %s (%d/%d)	Piesă de set: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set planificat: %d piese lipsă adăugate la Obiective!
-Set Tracker	Urmărire seturi
 Sets	Seturi
 Settings	Setări
 settings and collection	setări și colecție

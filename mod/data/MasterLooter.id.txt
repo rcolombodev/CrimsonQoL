@@ -720,7 +720,6 @@ Import one-file backup	Impor cadangan satu file
 In bag	Di tas
 In chest	Di peti
 In chest / container	Di peti / wadah
-In progress	Sedang berlangsung
 In your collection	Dalam koleksi Anda
 INACTIVE	NONAKTIF
 Increase interface size	Perbesar ukuran antarmuka
@@ -809,9 +808,7 @@ No missing items with coordinates found near you yet.	Belum ada item hilang berk
 No missing pieces with known coordinates in this set.	Tidak ada bagian hilang dengan koordinat diketahui di set ini.
 No pins saved yet. Pin your position or enable Auto-Pin.	Belum ada pin tersimpan. Sematkan posisi Anda atau aktifkan Auto-Pin.
 No recipe	Tidak ada resep
-No set bonus data	Tidak ada data bonus set
 No Set or Tier 3+ equipment nearby.	Tidak ada Set atau perlengkapan Tingkat 3+ di dekat sini.
-No sets match the current filters.	Tidak ada set yang cocok dengan filter saat ini.
 No Shop coordinates indexed.	Tidak ada koordinat Toko terindeks.
 No source listed	Sumber tidak tercantum
 No spoilers	Tanpa spoiler
@@ -922,7 +919,6 @@ Search boss, enemy or drop item...	Cari bos, musuh, atau item jarahan...
 Search by name, class or tag...	Cari berdasarkan nama, kelas, atau tag...
 Search craftable item...	Cari item yang bisa dibuat...
 Search owned items in bag or chests...	Cari item yang dimiliki di tas atau peti...
-Search set name or bonus...	Cari nama set atau bonus...
 seaweed algae	rumput-laut alga
 Secondary stats	Statistik sekunder
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Kandidat jual di tas: %d item  |  Est. nilai: %lld tembaga
@@ -931,7 +927,6 @@ Set bonuses & effects	Bonus & efek set
 SET PIECE	BAGIAN SET
 Set piece: %s (%d/%d)	Bagian set: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set direncanakan: %d bagian hilang ditambahkan ke Target!
-Set Tracker	Pelacak Set
 Sets	Set
 Settings	Pengaturan
 settings and collection	pengaturan dan koleksi

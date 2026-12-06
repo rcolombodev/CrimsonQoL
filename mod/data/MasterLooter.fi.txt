@@ -723,7 +723,6 @@ Import one-file backup	Tuo yhden tiedoston varmuuskopio
 In bag	Laukussa
 In chest	Arkussa
 In chest / container	Arkussa / säiliössä
-In progress	Käynnissä
 In your collection	Kokoelmassasi
 INACTIVE	EI AKTIIVINEN
 Increase interface size	Suurenna käyttöliittymää
@@ -812,9 +811,7 @@ No missing items with coordinates found near you yet.	Läheltäsi ei löytynyt v
 No missing pieces with known coordinates in this set.	Tässä setissä ei ole puuttuvia osia tunnetuilla koordinaateilla.
 No pins saved yet. Pin your position or enable Auto-Pin.	Ei tallennettuja merkkejä vielä. Kiinnitä sijaintisi tai ota Auto-Pin käyttöön.
 No recipe	Ei reseptiä
-No set bonus data	Ei settibonustietoja
 No Set or Tier 3+ equipment nearby.	Lähellä ei ole Setti- tai Taso 3+ -varusteita.
-No sets match the current filters.	Mikään setti ei vastaa nykyisiä suodattimia.
 No Shop coordinates indexed.	Kaupan koordinaatteja ei ole indeksoitu.
 No source listed	Lähdettä ei ilmoitettu
 No spoilers	Ei spoilereita
@@ -925,7 +922,6 @@ Search boss, enemy or drop item...	Hae pomoa, vihollista tai saalista...
 Search by name, class or tag...	Hae nimellä, luokalla tai tunnisteella...
 Search craftable item...	Hae valmistettavaa esinettä...
 Search owned items in bag or chests...	Hae omistettuja esineitä laukusta tai arkuista...
-Search set name or bonus...	Hae setin nimeä tai bonusta...
 seaweed algae	merileva leva
 Secondary stats	Toissijaiset tilastot
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Myytävät laukussa: %d esine(ttä)  |  Arv. arvo: %lld kuparia
@@ -934,7 +930,6 @@ Set bonuses & effects	Settibonukset & vaikutukset
 SET PIECE	SETTIOSA
 Set piece: %s (%d/%d)	Settiosa: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Setti suunniteltu: %d puuttuvaa osaa lisätty Tavoitteisiin!
-Set Tracker	Settiseuranta
 Sets	Setit
 Settings	Asetukset
 settings and collection	asetukset ja kokoelma

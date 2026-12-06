@@ -963,7 +963,6 @@ Enhancement	強化
 Estimated at list price	定価での推定
 Everything needed is in the bag	必要なものはすべてバッグにあります
 Heading to	目的地
-In progress	進行中
 it could not find where the game reads its item table	ゲームがアイテムテーブルを読み込む場所が見つかりませんでした
 it is the one changing stack limits	スタック上限を変更しているのはこれです
 Items/hour	アイテム/時
@@ -984,8 +983,6 @@ Missing raw materials	不足している原材料
 New found	新規発見
 No known location for the missing materials	不足素材の既知の場所がありません
 No recipe	レシピなし
-No set bonus data	セットボーナスデータなし
-No sets match the current filters.	現在のフィルターに一致するセットがありません。
 North##rad	北##rad
 Nothing looted yet this session.	このセッションではまだ何も取得していません。
 Nothing profitable matches the current filters.	現在のフィルターに一致する利益の出るクラフトがありません。
@@ -1004,9 +1001,7 @@ Rates appear after the first few seconds of the session.	セッション開始�
 Req. Level	必要レベル
 Rotate with character	キャラクターに合わせて回転
 Search craftable item...	クラフト可能アイテムを検索...
-Search set name or bonus...	セット名またはボーナスを検索...
 Secondary stats	サブステータス
-Set Tracker	セットトラッカー
 Show static map items	静的マップアイテムを表示
 Skills / Passives / Effects	スキル / パッシブ / 効果
 Sockets	ソケット

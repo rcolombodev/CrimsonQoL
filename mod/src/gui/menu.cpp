@@ -31,7 +31,6 @@
 #include "../core/paths.h"
 #include "../core/radarcache.h"
 #include "../core/recipes.h"
-#include "../core/settracker.h"
 #include "../core/rules.h"
 #include "../core/settings.h"
 #include "../core/state.h"
@@ -2935,7 +2934,7 @@ namespace ml::gui
     }
 
     // Unified CrimsonQoL UI state
-    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit, SetTracker };
+    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit };
     static CcNavMode   s_ccNav = CcNavMode::Overview;
     static int         s_ccCat = 0;        // 0..9
     static int         s_ccSub = -1;       // -1 = all in category, -2 = Gear Sets view
@@ -4341,7 +4340,7 @@ namespace ml::gui
         const int catCount = static_cast<int>(ChecklistCat::Count);
         // Flat index: 0=Overview, 1=MyCollection, 2..(2+catCount-1)=Category(ci),
         // then History, BagStorage, Bestiary, Wishlist, MapView, SettingsView.
-        const int totalSlots = 2 + catCount + 8;
+        const int totalSlots = 2 + catCount + 7;
         int cur = 0;
         switch (s_ccNav)
         {
@@ -4355,7 +4354,6 @@ namespace ml::gui
         case CcNavMode::MapView:      cur = 2 + catCount + 4; break;
         case CcNavMode::SettingsView: cur = 2 + catCount + 5; break;
         case CcNavMode::CraftProfit:  cur = 2 + catCount + 6; break;
-        case CcNavMode::SetTracker:   cur = 2 + catCount + 7; break;
         }
         cur = (cur + delta % totalSlots + totalSlots) % totalSlots;
         if (cur == 0) { s_ccNav = CcNavMode::Overview; }
@@ -4367,15 +4365,13 @@ namespace ml::gui
             static constexpr CcNavMode kTail[] = {
                 CcNavMode::History, CcNavMode::BagStorage, CcNavMode::Bestiary,
                 CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::SettingsView,
-                CcNavMode::CraftProfit, CcNavMode::SetTracker
+                CcNavMode::CraftProfit
             };
             s_ccNav = kTail[tail];
         }
     }
 
     // ---- Sprint 1B views --------------------------------------------------------------------------
-
-    static std::string FoldLower(const std::string& s) { return Lower(s); }
 
     static void SelectItemForDetails(uint32_t key)
     {
@@ -4509,247 +4505,6 @@ namespace ml::gui
                     }
                     ImGui::PopID();
                 }
-            }
-        }
-        ImGui::EndChild();
-    }
-
-    // Set Tracker: one neutral card per armor set with progress, per-piece chips and quick map pins.
-    struct SetTrackerPiece { uint32_t key; bool owned; bool hasCoord; float x, y, z; };
-    struct SetTrackerRow
-    {
-        const Checklist::ItemSetEntry* set = nullptr;
-        SetTracker::Progress           progress;
-        std::string                    effect; // cleaned, single line
-        std::vector<SetTrackerPiece>   pieces;
-    };
-
-    static void DrawSetTrackerView()
-    {
-        Section(TR("Set Tracker"));
-        if (!State::Get().dataReady.load(std::memory_order_acquire))
-        {
-            ImGui::TextDisabled("%s", TR("Loading item data..."));
-            return;
-        }
-
-        static char s_stQuery[64] = "";
-        static int  s_stFilter = 0; // SetTracker::Filter
-        const char* fl[] = { TR("All"), TR("In progress"), TR("Complete") };
-        const float itemSpX = ImGui::GetStyle().ItemSpacing.x;
-        float chipsW = 0.0f;
-        for (int i = 0; i < 3; ++i)
-            chipsW += ImGui::CalcTextSize(fl[i]).x + 20.0f * g_scale + (i > 0 ? itemSpX : 0.0f);
-        const float availHdrW = ImGui::GetContentRegionAvail().x;
-        const float searchW = std::max(160.0f * g_scale, availHdrW - chipsW - itemSpX);
-        ml::ui::Widgets::SearchInput("##st_search", TR("Search set name or bonus..."), s_stQuery, sizeof s_stQuery,
-                                     searchW, g_scale, false);
-        for (int i = 0; i < 3; ++i)
-        {
-            ImGui::SameLine();
-            if (AuditFilterChip(fl[i], s_stFilter == i, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 5.0f))
-                s_stFilter = i;
-        }
-        ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
-
-        static std::vector<SetTrackerRow> s_stRows;
-        static uint64_t    s_stVer = UINT64_MAX;
-        static std::string s_stLastQ;
-        static int         s_stLastFilter = -1;
-        static size_t      s_stSetCount = SIZE_MAX;
-        const auto& sets = Checklist::ItemSets();
-        const std::string q = Lower(s_stQuery);
-        const uint64_t ver = Checklist::Version();
-        if (s_stVer != ver || q != s_stLastQ || s_stLastFilter != s_stFilter || s_stSetCount != sets.size())
-        {
-            s_stVer = ver; s_stLastQ = q; s_stLastFilter = s_stFilter; s_stSetCount = sets.size();
-            s_stRows.clear();
-            const auto owned = [](uint32_t k) { return Checklist::IsOwned(k); };
-            for (const auto& s : sets)
-            {
-                SetTrackerRow row;
-                row.set = &s;
-                row.progress = SetTracker::Compute(s, owned);
-                if (!SetTracker::PassesFilter(row.progress, static_cast<SetTracker::Filter>(s_stFilter))) continue;
-                if (!SetTracker::MatchesQuery(s, q, FoldLower))
-                {
-                    // also match by piece name
-                    bool pieceHit = false;
-                    for (uint32_t pk : s.itemKeys)
-                        if (const Item* pi = ItemDb::Find(pk))
-                            if (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q)) { pieceHit = true; break; }
-                    if (!pieceHit) continue;
-                }
-                row.effect = CleanGameKeyHints(s.effectPtBr);
-                for (char& ch : row.effect) if (ch == '\n' || ch == '\r') ch = ' ';
-                for (uint32_t pk : s.itemKeys)
-                {
-                    SetTrackerPiece p{ pk, Checklist::IsOwned(pk), false, 0, 0, 0 };
-                    Checklist::ItemCoord ic;
-                    if (!p.owned && Checklist::CoordsOf(pk, &ic)) { p.hasCoord = true; p.x = ic.x; p.y = ic.y; p.z = ic.z; }
-                    row.pieces.push_back(p);
-                }
-                s_stRows.push_back(std::move(row));
-            }
-            std::stable_sort(s_stRows.begin(), s_stRows.end(), [](const SetTrackerRow& a, const SetTrackerRow& b) {
-                if (a.progress.Complete() != b.progress.Complete()) return !a.progress.Complete(); // unfinished first
-                if (a.progress.Fraction() != b.progress.Fraction()) return a.progress.Fraction() > b.progress.Fraction();
-                return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
-            });
-        }
-
-        int doneCnt = 0;
-        for (const auto& r : s_stRows) if (r.progress.Complete()) ++doneCnt;
-        ImGui::TextDisabled("%s: %d  \xC2\xB7  %s: %d", TR("Sets"), static_cast<int>(s_stRows.size()), TR("Complete"), doneCnt);
-        if (s_stRows.empty())
-        {
-            ImGui::TextDisabled("%s", TR("No sets match the current filters."));
-            return;
-        }
-
-        if (ImGui::BeginChild("##st_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
-        {
-            const float padX    = 12.0f * g_scale;
-            const float padY    = 10.0f * g_scale;
-            const float chipH   = 28.0f * g_scale;
-            const float chipGap = 6.0f * g_scale;
-            const float pinW    = 24.0f * g_scale;
-            const float lh      = ImGui::GetTextLineHeight();
-            const float cardGap = 8.0f * g_scale;
-            const float round   = 5.0f * g_scale;
-            ImDrawList* dl      = ImGui::GetWindowDrawList();
-
-            for (int i = 0; i < static_cast<int>(s_stRows.size()); ++i)
-            {
-                const SetTrackerRow& r = s_stRows[i];
-                const bool done = r.progress.Complete();
-                const float cardW = std::max(200.0f, ImGui::GetContentRegionAvail().x);
-                const float innerW = std::max(100.0f, cardW - 2.0f * padX);
-                const ImVec2 cardTopLeft = ImGui::GetCursorScreenPos();
-
-                ImGui::PushID(i + 71000);
-                dl->ChannelsSplit(2);
-                dl->ChannelsSetCurrent(1);
-
-                ImGui::SetCursorScreenPos(ImVec2(cardTopLeft.x + padX, cardTopLeft.y + padY));
-                ImGui::BeginGroup();
-
-                char prog[24];
-                snprintf(prog, sizeof prog, "%d/%d", r.progress.owned, r.progress.total);
-                const float progW = ImGui::CalcTextSize(prog).x;
-                ImGui::PushTextWrapPos(cardTopLeft.x + padX + innerW - progW - 8.0f * g_scale);
-                ImGui::TextColored(done ? kGood : kGold, "%s", r.set->namePtBr.c_str());
-                ImGui::PopTextWrapPos();
-                ImGui::SameLine();
-                if (ImGui::GetContentRegionAvail().x > progW)
-                    ImGui::SetCursorScreenPos(ImVec2(cardTopLeft.x + padX + innerW - progW, ImGui::GetCursorScreenPos().y));
-                ImGui::TextColored(done ? kGood : kText, "%s", prog);
-
-                const ImVec2 b0 = ImGui::GetCursorScreenPos();
-                const float  bh = 4.0f * g_scale;
-                dl->AddRectFilled(b0, ImVec2(b0.x + innerW, b0.y + bh), IM_COL32(55, 45, 34, 170), bh * 0.5f);
-                if (r.progress.owned > 0)
-                    dl->AddRectFilled(b0, ImVec2(b0.x + innerW * r.progress.Fraction(), b0.y + bh),
-                                      done ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold), bh * 0.5f);
-                ImGui::Dummy(ImVec2(innerW, bh));
-
-                // Tight spacing between progress bar and wrapped set bonus text
-                ImGui::SetCursorPosY(ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y + 4.0f * g_scale);
-                ImGui::PushTextWrapPos(cardTopLeft.x + padX + innerW);
-                ImGui::TextColored(kTextDim, "%s", r.effect.empty() ? TR("No set bonus data") : r.effect.c_str());
-                ImGui::PopTextWrapPos();
-
-                ImGui::Dummy(ImVec2(0.0f, 2.0f * g_scale));
-
-                const float lineEndX = cardTopLeft.x + padX + innerW;
-                for (size_t pi = 0; pi < r.pieces.size(); ++pi)
-                {
-                    const SetTrackerPiece& pc = r.pieces[pi];
-                    const Item* pit = ItemDb::Find(pc.key);
-                    const long long bagN = pc.owned ? Checklist::BagCount(pc.key) : 0;
-                    char nm[120];
-                    const char* disp = pit ? ItemDisplayName(pit) : "?";
-                    if (bagN > 0) snprintf(nm, sizeof nm, "%s  x%lld", disp, bagN);
-                    else snprintf(nm, sizeof nm, "%s", disp);
-
-                    const float extraPinW = pc.hasCoord ? pinW : 0.0f;
-                    const float maxMainW = std::max(80.0f * g_scale, innerW - extraPinW);
-                    const float desiredMainW = chipH + 26.0f * g_scale + ImGui::CalcTextSize(nm).x;
-                    const float mainW = std::min(maxMainW, std::max(140.0f * g_scale, desiredMainW));
-                    const float totalChipW = mainW + extraPinW;
-
-                    if (pi > 0)
-                    {
-                        const float nextEndX = ImGui::GetItemRectMax().x + chipGap + totalChipW;
-                        if (nextEndX <= lineEndX + 0.5f)
-                            ImGui::SameLine(0.0f, chipGap);
-                    }
-
-                    ImGui::PushID(static_cast<int>(pi));
-                    ImGui::BeginGroup();
-                    const ImVec2 c0 = ImGui::GetCursorScreenPos();
-                    const ImVec2 c1(c0.x + totalChipW, c0.y + chipH);
-                    if (ImGui::InvisibleButton("##piece", ImVec2(mainW, chipH)))
-                        SelectItemForDetails(pc.key);
-                    const bool hov = ImGui::IsItemHovered();
-                    const ImU32 border = pc.owned ? IM_COL32(72, 200, 115, 210)
-                                                  : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(88, 76, 58, 140));
-                    dl->AddRectFilled(c0, c1, pc.owned ? IM_COL32(26, 38, 30, 235) : IM_COL32(14, 12, 11, 230), 5.0f * g_scale);
-                    if (hov) dl->AddRectFilled(c0, c1, IM_COL32(230, 209, 171, 12), 5.0f * g_scale);
-                    dl->AddRect(c0, c1, border, 5.0f * g_scale, 0, 1.0f);
-                    DrawKeyVisual(dl, ImVec2(c0.x + 3.0f * g_scale, c0.y + 3.0f * g_scale),
-                                  ImVec2(c0.x + chipH - 3.0f * g_scale, c1.y - 3.0f * g_scale), pc.key, ChecklistCat::Gear,
-                                  TierColor(pit ? pit->tier : 0), pit, true, pc.owned, 3.0f, 1.0f, false);
-                    const float tx = c0.x + chipH + 3.0f * g_scale;
-                    dl->PushClipRect(ImVec2(tx, c0.y), ImVec2(c0.x + mainW - 18.0f * g_scale, c1.y), true);
-                    dl->AddText(ImVec2(tx, c0.y + (chipH - lh) * 0.5f),
-                                ImGui::ColorConvertFloat4ToU32(pc.owned ? kText : kTextDim), nm);
-                    dl->PopClipRect();
-                    DrawCheckBadge(dl, ImVec2(c0.x + mainW - 10.0f * g_scale, c0.y + chipH * 0.5f), 5.5f * g_scale, pc.owned, false);
-                    if (hov && ImGui::BeginTooltip())
-                    {
-                        ImGui::TextColored(pc.owned ? kGood : kGold, "%s", disp);
-                        ImGui::TextDisabled("%s", pc.owned ? TR("Obtained") : TR("Missing"));
-                        ImGui::EndTooltip();
-                    }
-                    if (pc.hasCoord)
-                    {
-                        ImGui::SameLine(0.0f, 0.0f);
-                        if (ImGui::InvisibleButton("##pin", ImVec2(pinW, chipH)))
-                        {
-                            if (events::SetWorldMapPin(pc.x, pc.y, pc.z, 0))
-                            {
-                                char msg[160];
-                                snprintf(msg, sizeof msg, TR("Map pin set: %s"), disp);
-                                State::Get().Notify(msg, 3000);
-                            }
-                            else
-                                State::Get().Notify(TR("Could not place the map pin yet."), 3000);
-                        }
-                        const bool pHov = ImGui::IsItemHovered();
-                        ml::ui::Widgets::DrawVectorPin(dl, ImVec2(c0.x + mainW + pinW * 0.5f, c0.y + chipH * 0.5f), 6.0f * g_scale,
-                                                       pHov ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kGoldDim));
-                        if (pHov) ImGui::SetTooltip("%s", TR("Mark on map"));
-                    }
-                    ImGui::EndGroup();
-                    ImGui::PopID();
-                }
-
-                ImGui::EndGroup();
-                const ImVec2 contentMax = ImGui::GetItemRectMax();
-                const ImVec2 cardBotRight(cardTopLeft.x + cardW, contentMax.y + padY);
-
-                dl->ChannelsSetCurrent(0);
-                dl->AddRectFilled(cardTopLeft, cardBotRight, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kElevatedBg), round);
-                dl->AddRect(cardTopLeft, cardBotRight,
-                            done ? ImGui::ColorConvertFloat4ToU32(ImVec4(kGood.x, kGood.y, kGood.z, 0.55f))
-                                 : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi),
-                            round, 0, 1.0f);
-                dl->ChannelsMerge();
-                ImGui::PopID();
-
-                ImGui::SetCursorScreenPos(ImVec2(cardTopLeft.x, cardBotRight.y));
-                ImGui::Dummy(ImVec2(cardW, cardGap - ImGui::GetStyle().ItemSpacing.y > 0 ? cardGap - ImGui::GetStyle().ItemSpacing.y : 0.0f));
             }
         }
         ImGui::EndChild();
@@ -5283,8 +5038,6 @@ namespace ml::gui
                 s_ccNav = CcNavMode::MapView;
             if (sideNavRow("cprof", TR("Craft Lucrativo"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
-            if (sideNavRow("settr", TR("Set Tracker"), "", s_ccNav == CcNavMode::SetTracker, 1.0f, ChecklistCat::Gear, false))
-                s_ccNav = CcNavMode::SetTracker;
 
             ImGui::Separator();
             if (sideNavRow("cfgv", TR("Settings"), "", s_ccNav == CcNavMode::SettingsView, 1.0f, ChecklistCat::AbyssGear, false))
@@ -5330,10 +5083,6 @@ namespace ml::gui
             else if (s_ccNav == CcNavMode::CraftProfit)
             {
                 DrawCraftProfitView();
-            }
-            else if (s_ccNav == CcNavMode::SetTracker)
-            {
-                DrawSetTrackerView();
             }
             else if (s_ccNav == CcNavMode::Bestiary)
             {

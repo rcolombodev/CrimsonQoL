@@ -721,7 +721,6 @@ Import one-file backup	Importera enfilsbackup
 In bag	I väskan
 In chest	I kista
 In chest / container	I kista / behållare
-In progress	Pågår
 In your collection	I din samling
 INACTIVE	INAKTIV
 Increase interface size	Öka gränssnittsstorlek
@@ -810,9 +809,7 @@ No missing items with coordinates found near you yet.	Inga saknade föremål med
 No missing pieces with known coordinates in this set.	Inga saknade delar med kända koordinater i detta set.
 No pins saved yet. Pin your position or enable Auto-Pin.	Inga nålar sparade än. Fäst din position eller aktivera Auto-Pin.
 No recipe	Inget recept
-No set bonus data	Ingen setbonusdata
 No Set or Tier 3+ equipment nearby.	Ingen Set- eller Nivå 3+-utrustning i närheten.
-No sets match the current filters.	Inga set matchar nuvarande filter.
 No Shop coordinates indexed.	Inga Butik-koordinater indexerade.
 No source listed	Ingen källa listad
 No spoilers	Inga spoilers
@@ -923,7 +920,6 @@ Search boss, enemy or drop item...	Sök boss, fiende eller byte...
 Search by name, class or tag...	Sök efter namn, klass eller tagg...
 Search craftable item...	Sök tillverkningsbart föremål...
 Search owned items in bag or chests...	Sök ägda föremål i väska eller kistor...
-Search set name or bonus...	Sök setnamn eller bonus...
 seaweed algae	sjögräs alger
 Secondary stats	Sekundära attribut
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Att sälja i väskan: %d föremål  |  Uppsk. värde: %lld koppar
@@ -932,7 +928,6 @@ Set bonuses & effects	Setbonusar & effekter
 SET PIECE	SETDEL
 Set piece: %s (%d/%d)	Setdel: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set planerat: %d saknade delar tillagda i Mål!
-Set Tracker	Setspårare
 Sets	Set
 Settings	Inställningar
 settings and collection	inställningar och samling

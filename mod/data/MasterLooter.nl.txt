@@ -720,7 +720,6 @@ Import one-file backup	Back-up uit één bestand importeren
 In bag	In tas
 In chest	In kist
 In chest / container	In kist / container
-In progress	Bezig
 In your collection	In jouw collectie
 INACTIVE	INACTIEF
 Increase interface size	Interfacegrootte vergroten
@@ -809,9 +808,7 @@ No missing items with coordinates found near you yet.	Nog geen ontbrekende voorw
 No missing pieces with known coordinates in this set.	Geen ontbrekende stukken met bekende coördinaten in deze set.
 No pins saved yet. Pin your position or enable Auto-Pin.	Nog geen pinnen opgeslagen. Pin je positie of schakel Auto-Pin in.
 No recipe	Geen recept
-No set bonus data	Geen setbonusgegevens
 No Set or Tier 3+ equipment nearby.	Geen Set- of Rang 3+-uitrusting in de buurt.
-No sets match the current filters.	Geen sets komen overeen met de huidige filters.
 No Shop coordinates indexed.	Geen Winkel-coördinaten geïndexeerd.
 No source listed	Geen bron vermeld
 No spoilers	Geen spoilers
@@ -922,7 +919,6 @@ Search boss, enemy or drop item...	Zoek baas, vijand of buit...
 Search by name, class or tag...	Zoek op naam, klasse of label...
 Search craftable item...	Zoek maakbaar voorwerp...
 Search owned items in bag or chests...	Zoek eigen voorwerpen in tas of kisten...
-Search set name or bonus...	Zoek setnaam of bonus...
 seaweed algae	zeewier algen
 Secondary stats	Secundaire statistieken
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Verkoopkandidaten in tas: %d voorwerp(en)  |  Gesch. waarde: %lld koper
@@ -931,7 +927,6 @@ Set bonuses & effects	Setbonussen & effecten
 SET PIECE	SETSTUK
 Set piece: %s (%d/%d)	Setstuk: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set gepland: %d ontbrekend(e) stuk(ken) toegevoegd aan Doelen!
-Set Tracker	Settracker
 Sets	Sets
 Settings	Instellingen
 settings and collection	instellingen en collectie

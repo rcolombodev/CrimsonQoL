@@ -720,7 +720,6 @@ Import one-file backup	นำเข้าไฟล์สำรองเดี่
 In bag	ในกระเป๋า
 In chest	ในหีบ
 In chest / container	ในหีบ / ภาชนะ
-In progress	กำลังดำเนินการ
 In your collection	ในคอลเลกชันของคุณ
 INACTIVE	ไม่ทำงาน
 Increase interface size	เพิ่มขนาดอินเทอร์เฟซ
@@ -809,9 +808,7 @@ No missing items with coordinates found near you yet.	ยังไม่พบ�
 No missing pieces with known coordinates in this set.	ไม่มีชิ้นที่ขาดที่มีพิกัดทราบในเซตนี้
 No pins saved yet. Pin your position or enable Auto-Pin.	ยังไม่มีหมุดที่บันทึก ปักหมุดตำแหน่งของคุณหรือเปิด Auto-Pin
 No recipe	ไม่มีสูตร
-No set bonus data	ไม่มีข้อมูลโบนัสเซต
 No Set or Tier 3+ equipment nearby.	ไม่มีเซตหรืออุปกรณ์ระดับ 3+ ใกล้เคียง
-No sets match the current filters.	ไม่มีเซตที่ตรงกับตัวกรองปัจจุบัน
 No Shop coordinates indexed.	ไม่มีพิกัดร้านค้าในดัชนี
 No source listed	ไม่ระบุแหล่งที่มา
 No spoilers	ไม่มีสปอยล์
@@ -922,7 +919,6 @@ Search boss, enemy or drop item...	ค้นหาบอส ศัตรู ห�
 Search by name, class or tag...	ค้นหาด้วยชื่อ คลาส หรือแท็ก...
 Search craftable item...	ค้นหาไอเทมที่คราฟต์ได้...
 Search owned items in bag or chests...	ค้นหาไอเทมที่มีในกระเป๋าหรือหีบ...
-Search set name or bonus...	ค้นหาชื่อเซตหรือโบนัส...
 seaweed algae	sarai-thale
 Secondary stats	ค่าสถานะรอง
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	ไอเทมสำหรับขายในกระเป๋า: %d ชิ้น  |  มูลค่าประเมิน: %lld ทองแดง
@@ -931,7 +927,6 @@ Set bonuses & effects	โบนัสและผลของเซต
 SET PIECE	ชิ้นส่วนเซต
 Set piece: %s (%d/%d)	ชิ้นส่วนเซต: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	วางแผนเซตแล้ว: เพิ่ม %d ชิ้นที่ขาดไปยังเป้าหมาย!
-Set Tracker	ตัวติดตามเซต
 Sets	เซต
 Settings	การตั้งค่า
 settings and collection	การตั้งค่าและคอลเลกชัน

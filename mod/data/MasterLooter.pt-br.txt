@@ -1323,7 +1323,6 @@ Flower Pot	Vaso de Flor
 flower-pot	vaso-de-flor
 Heading to	Indo para
 Health Reagent	Reagente de Vida
-In progress	Em progresso
 Items/hour	Itens/hora
 Jewel	Joia
 Kuku Pot Sealed Item	Item Selado do Pote Kuku
@@ -1349,8 +1348,6 @@ mushroom	cogumelo
 New found	Novos encontrados
 No known location for the missing materials	Nenhuma localização conhecida para os materiais faltando
 No recipe	Sem receita
-No set bonus data	Sem dados de bônus de conjunto
-No sets match the current filters.	Nenhum conjunto corresponde aos filtros atuais.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Os pontos recebem o nome do prefab usado para posicioná-los; o que faltar na tabela é identificado na primeira vez que produzir algo. O número de tipo muda entre sessões, então nada é lembrado ao sair.
 North##rad	Norte##rad
 Nothing looted yet this session.	Nada saqueado ainda nesta sessão.
@@ -1371,9 +1368,7 @@ Rotate with character	Girar com o personagem
 Routes & Navigation	Rotas e Navegação
 seafood clam shellfish	frutos-do-mar marisco concha
 Search craftable item...	Buscar item fabricável...
-Search set name or bonus...	Buscar nome do conjunto ou bônus...
 seaweed algae	algas-marinhas algas
-Set Tracker	Rastreador de Sets
 Show static map items	Mostrar itens estáticos no mapa
 Sort by total profit	Ordenar por lucro total
 Source	Origem

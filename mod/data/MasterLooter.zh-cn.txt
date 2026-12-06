@@ -980,7 +980,6 @@ Enhancement	强化
 Estimated at list price	按目录价估算
 Everything needed is in the bag	所需材料均已在背包中
 Heading to	前往
-In progress	进行中
 it could not find where the game reads its item table	未能找到游戏读取物品表的位置
 it is the one changing stack limits	由它负责修改堆叠上限
 Items/hour	物品/小时
@@ -1001,8 +1000,6 @@ Missing raw materials	缺少原材料
 New found	新发现
 No known location for the missing materials	未知缺失材料的地点
 No recipe	无配方
-No set bonus data	无套装加成数据
-No sets match the current filters.	没有符合当前筛选条件的套装。
 North##rad	北##rad
 Nothing looted yet this session.	本次会话尚未拾取任何物品。
 Nothing profitable matches the current filters.	没有符合当前筛选条件的盈利制作。
@@ -1021,9 +1018,7 @@ Rates appear after the first few seconds of the session.	会话开始几秒后�
 Req. Level	需求等级
 Rotate with character	随角色旋转
 Search craftable item...	搜索可制作物品...
-Search set name or bonus...	搜索套装名称或加成...
 Secondary stats	次要属性
-Set Tracker	套装追踪器
 Show static map items	显示静态地图物品
 Skills / Passives / Effects	技能 / 被动 / 效果
 Sockets	插槽

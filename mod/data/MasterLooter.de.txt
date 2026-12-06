@@ -966,7 +966,6 @@ Enhancement	Verstärkung
 Estimated at list price	Geschätzt zum Listenpreis
 Everything needed is in the bag	Alles Benötigte ist in der Tasche
 Heading to	Unterwegs nach
-In progress	In Arbeit
 it could not find where the game reads its item table	es konnte nicht gefunden werden, wo das Spiel seine Gegenstandstabelle liest
 it is the one changing stack limits	es ändert die Stapellimits
 Items/hour	Gegenstände/Stunde
@@ -987,8 +986,6 @@ Missing raw materials	Fehlende Rohstoffe
 New found	Neu gefunden
 No known location for the missing materials	Kein bekannter Fundort für die fehlenden Materialien
 No recipe	Kein Rezept
-No set bonus data	Keine Set-Bonus-Daten
-No sets match the current filters.	Keine Sets entsprechen den aktuellen Filtern.
 North##rad	Norden##rad
 Nothing looted yet this session.	In dieser Sitzung noch nichts geplündert.
 Nothing profitable matches the current filters.	Nichts Rentables entspricht den aktuellen Filtern.
@@ -1007,9 +1004,7 @@ Rates appear after the first few seconds of the session.	Raten erscheinen nach d
 Req. Level	Erf. Stufe
 Rotate with character	Mit Charakter drehen
 Search craftable item...	Herstellbaren Gegenstand suchen...
-Search set name or bonus...	Set-Name oder Bonus suchen...
 Secondary stats	Sekundärwerte
-Set Tracker	Set-Tracker
 Show static map items	Statische Kartengegenstände anzeigen
 Skills / Passives / Effects	Fertigkeiten / Passiva / Effekte
 Sockets	Sockel

@@ -721,7 +721,6 @@ Import one-file backup	Імпортувати резервну копію з о�
 In bag	У сумці
 In chest	У скрині
 In chest / container	У скрині / контейнері
-In progress	У процесі
 In your collection	У вашій колекції
 INACTIVE	НЕАКТИВНИЙ
 Increase interface size	Збільшити інтерфейс
@@ -810,9 +809,7 @@ No missing items with coordinates found near you yet.	Поблизу вас ще
 No missing pieces with known coordinates in this set.	У цьому комплекті немає відсутніх частин із відомими координатами.
 No pins saved yet. Pin your position or enable Auto-Pin.	Ще немає збережених міток. Закріпіть позицію або увімкніть Авто-мітки.
 No recipe	Немає рецепта
-No set bonus data	Немає даних про бонуси комплекту
 No Set or Tier 3+ equipment nearby.	Поблизу немає комплектів або спорядження Рівня 3+.
-No sets match the current filters.	Жоден комплект не відповідає поточним фільтрам.
 No Shop coordinates indexed.	Координати Крамниці не індексовано.
 No source listed	Джерело не вказано
 No spoilers	Без спойлерів
@@ -923,7 +920,6 @@ Search boss, enemy or drop item...	Пошук боса, ворога або зд
 Search by name, class or tag...	Пошук за назвою, класом або тегом...
 Search craftable item...	Пошук предмета для крафту...
 Search owned items in bag or chests...	Пошук наявних предметів у сумці чи скринях...
-Search set name or bonus...	Пошук назви комплекту або бонусу...
 seaweed algae	водорості морські-водорості
 Secondary stats	Додаткові характеристики
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	На продаж у сумці: %d шт.  |  Оцін. вартість: %lld міді
@@ -932,7 +928,6 @@ Set bonuses & effects	Бонуси та ефекти комплекту
 SET PIECE	ЧАСТИНА КОМПЛЕКТУ
 Set piece: %s (%d/%d)	Частина комплекту: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Комплект сплановано: %d відсутніх частин додано до Цілей!
-Set Tracker	Трекер комплектів
 Sets	Комплекти
 Settings	Налаштування
 settings and collection	налаштування та колекція

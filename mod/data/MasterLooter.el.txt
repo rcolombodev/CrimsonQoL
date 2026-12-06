@@ -723,7 +723,6 @@ Import one-file backup	Εισαγωγή αντιγράφου από ένα αρ�
 In bag	Στην τσάντα
 In chest	Στο σεντούκι
 In chest / container	Στο σεντούκι / δοχείο
-In progress	Σε εξέλιξη
 In your collection	Στη συλλογή σας
 INACTIVE	ΑΝΕΝΕΡΓΟ
 Increase interface size	Μεγέθυνση διεπαφής
@@ -812,9 +811,7 @@ No missing items with coordinates found near you yet.	Δεν βρέθηκαν ε
 No missing pieces with known coordinates in this set.	Δεν υπάρχουν ελλείποντα κομμάτια με γνωστές συντεταγμένες σε αυτό το σετ.
 No pins saved yet. Pin your position or enable Auto-Pin.	Δεν αποθηκεύτηκαν καρφίτσες ακόμα. Καρφιτσώστε τη θέση σας ή ενεργοποιήστε το Auto-Pin.
 No recipe	Χωρίς συνταγή
-No set bonus data	Χωρίς δεδομένα μπόνους σετ
 No Set or Tier 3+ equipment nearby.	Κανένα σετ ή εξοπλισμός Βαθμίδας 3+ κοντά.
-No sets match the current filters.	Κανένα σετ δεν ταιριάζει με τα τρέχοντα φίλτρα.
 No Shop coordinates indexed.	Δεν υπάρχουν καταχωρημένες συντεταγμένες Καταστήματος.
 No source listed	Δεν αναφέρεται πηγή
 No spoilers	Χωρίς spoilers
@@ -925,7 +922,6 @@ Search boss, enemy or drop item...	Αναζήτηση boss, εχθρού ή λα
 Search by name, class or tag...	Αναζήτηση κατά όνομα, κλάση ή ετικέτα...
 Search craftable item...	Αναζήτηση κατασκευάσιμου αντικειμένου...
 Search owned items in bag or chests...	Αναζήτηση αποκτημένων αντικειμένων σε τσάντα ή σεντούκια...
-Search set name or bonus...	Αναζήτηση ονόματος σετ ή μπόνους...
 seaweed algae	fykia alges
 Secondary stats	Δευτερεύοντα στατιστικά
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Προς πώληση στην τσάντα: %d αντικ.  |  Εκτ. αξία: %lld χαλκός
@@ -934,7 +930,6 @@ Set bonuses & effects	Μπόνους & εφέ σετ
 SET PIECE	ΚΟΜΜΑΤΙ ΣΕΤ
 Set piece: %s (%d/%d)	Κομμάτι σετ: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Το σετ σχεδιάστηκε: %d ελλείποντα κομμάτια προστέθηκαν στους Στόχους!
-Set Tracker	Παρακολούθηση σετ
 Sets	Σετ
 Settings	Ρυθμίσεις
 settings and collection	ρυθμίσεις και συλλογή

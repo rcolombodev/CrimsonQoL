@@ -967,7 +967,6 @@ Enhancement	Усиление
 Estimated at list price	Оценка по базовой цене
 Everything needed is in the bag	Всё необходимое уже в сумке
 Heading to	Направляемся к
-In progress	В процессе
 it could not find where the game reads its item table	не удалось найти место чтения таблицы предметов игрой
 it is the one changing stack limits	именно он изменяет лимиты стаков
 Items/hour	Предметов/час
@@ -988,8 +987,6 @@ Missing raw materials	Недостающие ресурсы
 New found	Найдено новых
 No known location for the missing materials	Нет известных мест для недостающих материалов
 No recipe	Нет рецепта
-No set bonus data	Нет данных о бонусах комплекта
-No sets match the current filters.	Нет комплектов, соответствующих фильтрам.
 North##rad	Север##rad
 Nothing looted yet this session.	В этом сеансе ещё ничего не собрано.
 Nothing profitable matches the current filters.	Нет выгодных рецептов по текущим фильтрам.
@@ -1008,9 +1005,7 @@ Rates appear after the first few seconds of the session.	Показатели п
 Req. Level	Треб. ур.
 Rotate with character	Вращать с персонажем
 Search craftable item...	Поиск предмета для крафта...
-Search set name or bonus...	Поиск названия комплекта или бонуса...
 Secondary stats	Доп. характеристики
-Set Tracker	Трекер комплектов
 Show static map items	Показывать статичные предметы на карте
 Skills / Passives / Effects	Навыки / Пассивы / Эффекты
 Sockets	Слоты

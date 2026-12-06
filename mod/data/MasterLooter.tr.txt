@@ -721,7 +721,6 @@ Import one-file backup	Tek dosya yedeği içe aktar
 In bag	Çantada
 In chest	Sandıkta
 In chest / container	Sandıkta / kapta
-In progress	Devam ediyor
 In your collection	Koleksiyonunuzda
 INACTIVE	PASİF
 Increase interface size	Arayüz boyutunu büyüt
@@ -810,9 +809,7 @@ No missing items with coordinates found near you yet.	Yakınınızda koordinatl�
 No missing pieces with known coordinates in this set.	Bu sette bilinen koordinatlı eksik parça yok.
 No pins saved yet. Pin your position or enable Auto-Pin.	Henüz pin kaydedilmedi. Konumunuzu sabitleyin veya Oto-Pin'i açın.
 No recipe	Tarif yok
-No set bonus data	Set bonusu verisi yok
 No Set or Tier 3+ equipment nearby.	Yakında Set veya Kademe 3+ ekipman yok.
-No sets match the current filters.	Mevcut filtrelerle eşleşen set yok.
 No Shop coordinates indexed.	İndekslenmiş Dükkan koordinatı yok.
 No source listed	Kaynak listelenmedi
 No spoilers	Spoiler yok
@@ -923,7 +920,6 @@ Search boss, enemy or drop item...	Boss, düşman veya ganimet ara...
 Search by name, class or tag...	Ad, sınıf veya etikete göre ara...
 Search craftable item...	Üretilebilir eşya ara...
 Search owned items in bag or chests...	Çanta veya sandıklardaki sahip olunan eşyaları ara...
-Search set name or bonus...	Set adı veya bonusu ara...
 seaweed algae	deniz-yosunu alg
 Secondary stats	İkincil istatistikler
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Çantadaki satılık adaylar: %d eşya  |  Tahm. liste değeri: %lld bakır
@@ -932,7 +928,6 @@ Set bonuses & effects	Set bonusları ve etkileri
 SET PIECE	SET PARÇASI
 Set piece: %s (%d/%d)	Set parçası: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set planlandı: %d eksik parça Hedeflere eklendi!
-Set Tracker	Set Takipçisi
 Sets	Setler
 Settings	Ayarlar
 settings and collection	ayarlar ve koleksiyon

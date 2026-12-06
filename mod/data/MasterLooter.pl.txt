@@ -723,7 +723,6 @@ Import one-file backup	Importuj kopię z jednego pliku
 In bag	W torbie
 In chest	W skrzyni
 In chest / container	W skrzyni / pojemniku
-In progress	W trakcie
 In your collection	W twojej kolekcji
 INACTIVE	NIEAKTYWNY
 Increase interface size	Zwiększ rozmiar interfejsu
@@ -812,9 +811,7 @@ No missing items with coordinates found near you yet.	Nie znaleziono jeszcze bra
 No missing pieces with known coordinates in this set.	Brak brakujących elementów ze znanymi współrzędnymi w tym zestawie.
 No pins saved yet. Pin your position or enable Auto-Pin.	Brak zapisanych pinezek. Przypnij swoją pozycję lub włącz Auto-Pin.
 No recipe	Brak przepisu
-No set bonus data	Brak danych o bonusach zestawu
 No Set or Tier 3+ equipment nearby.	Brak zestawów ani sprzętu Poziom 3+ w pobliżu.
-No sets match the current filters.	Żaden zestaw nie pasuje do bieżących filtrów.
 No Shop coordinates indexed.	Brak zindeksowanych współrzędnych Sklepu.
 No source listed	Brak podanego źródła
 No spoilers	Bez spoilerów
@@ -925,7 +922,6 @@ Search boss, enemy or drop item...	Szukaj bossa, wroga lub łupu...
 Search by name, class or tag...	Szukaj po nazwie, klasie lub tagu...
 Search craftable item...	Szukaj przedmiotu do wytworzenia...
 Search owned items in bag or chests...	Szukaj posiadanych przedmiotów w torbie lub skrzyniach...
-Search set name or bonus...	Szukaj nazwy zestawu lub bonusu...
 seaweed algae	wodorosty algi
 Secondary stats	Statystyki dodatkowe
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Do sprzedaży w torbie: %d szt.  |  Szac. wartość: %lld miedzi
@@ -934,7 +930,6 @@ Set bonuses & effects	Bonusy i efekty zestawu
 SET PIECE	ELEMENT ZESTAWU
 Set piece: %s (%d/%d)	Element zestawu: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Zaplanowano zestaw: dodano %d brakujących elementów do Celów!
-Set Tracker	Śledzenie zestawów
 Sets	Zestawy
 Settings	Ustawienia
 settings and collection	ustawienia i kolekcja

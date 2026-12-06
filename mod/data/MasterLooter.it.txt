@@ -727,7 +727,6 @@ Import one-file backup	Importa backup da file singolo
 In bag	In borsa
 In chest	Nel baule
 In chest / container	Nel baule / contenitore
-In progress	In corso
 In your collection	Nella tua collezione
 INACTIVE	INATTIVO
 Increase interface size	Aumenta dimensione interfaccia
@@ -816,9 +815,7 @@ No missing items with coordinates found near you yet.	Nessun oggetto mancante co
 No missing pieces with known coordinates in this set.	Nessun pezzo mancante con coordinate note in questo set.
 No pins saved yet. Pin your position or enable Auto-Pin.	Nessun indicatore salvato. Fissa la tua posizione o attiva Auto-Pin.
 No recipe	Nessuna ricetta
-No set bonus data	Nessun dato bonus set
 No Set or Tier 3+ equipment nearby.	Nessun equipaggiamento Set o Grado 3+ vicino.
-No sets match the current filters.	Nessun set corrisponde ai filtri attuali.
 No Shop coordinates indexed.	Nessuna coordinata Negozio indicizzata.
 No source listed	Nessuna fonte elencata
 No spoilers	Niente spoiler
@@ -929,7 +926,6 @@ Search boss, enemy or drop item...	Cerca boss, nemico o bottino...
 Search by name, class or tag...	Cerca per nome, classe o tag...
 Search craftable item...	Cerca oggetto creabile...
 Search owned items in bag or chests...	Cerca oggetti posseduti in borsa o bauli...
-Search set name or bonus...	Cerca nome set o bonus...
 seaweed algae	alghe-marine alghe
 Secondary stats	Statistiche secondarie
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Da vendere in borsa: %d oggetto/i  |  Valore listino stim.: %lld rame
@@ -938,7 +934,6 @@ Set bonuses & effects	Bonus ed effetti set
 SET PIECE	PEZZO DI SET
 Set piece: %s (%d/%d)	Pezzo di set: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set pianificato: %d pezzo/i mancante/i aggiunti agli Obiettivi!
-Set Tracker	Tracciatore Set
 Sets	Set
 Settings	Impostazioni
 settings and collection	impostazioni e collezione

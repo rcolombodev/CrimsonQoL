@@ -966,7 +966,6 @@ Enhancement	Mejora
 Estimated at list price	Estimado al precio de lista
 Everything needed is in the bag	Todo lo necesario está en la bolsa
 Heading to	Yendo hacia
-In progress	En progreso
 it could not find where the game reads its item table	no pudo encontrar dónde lee el juego su tabla de objetos
 it is the one changing stack limits	es el que está cambiando los límites de acumulación
 Items/hour	Objetos/hora
@@ -987,8 +986,6 @@ Missing raw materials	Faltan materias primas
 New found	Nuevos hallados
 No known location for the missing materials	No hay ubicación conocida para los materiales faltantes
 No recipe	Sin receta
-No set bonus data	Sin datos de bonificación de conjunto
-No sets match the current filters.	Ningún conjunto coincide con los filtros actuales.
 North##rad	Norte##rad
 Nothing looted yet this session.	Aún no se ha saqueado nada en esta sesión.
 Nothing profitable matches the current filters.	Nada rentable coincide con los filtros actuales.
@@ -1007,9 +1004,7 @@ Rates appear after the first few seconds of the session.	Las tasas aparecen tras
 Req. Level	Niv. req.
 Rotate with character	Girar con el personaje
 Search craftable item...	Buscar objeto fabricable...
-Search set name or bonus...	Buscar nombre de conjunto o bonificación...
 Secondary stats	Estadísticas secundarias
-Set Tracker	Rastreador de conjuntos
 Show static map items	Mostrar objetos estáticos del mapa
 Skills / Passives / Effects	Habilidades / Pasivas / Efectos
 Sockets	Engarces

@@ -965,7 +965,6 @@ Enhancement	Amélioration
 Estimated at list price	Estimé au prix catalogue
 Everything needed is in the bag	Tout le nécessaire est dans le sac
 Heading to	En route vers
-In progress	En cours
 it could not find where the game reads its item table	il n'a pas trouvé où le jeu lit sa table d'objets
 it is the one changing stack limits	c'est lui qui modifie les limites de pile
 Items/hour	Objets/heure
@@ -986,8 +985,6 @@ Missing raw materials	Matières premières manquantes
 New found	Nouveaux trouvés
 No known location for the missing materials	Aucun lieu connu pour les matériaux manquants
 No recipe	Aucune recette
-No set bonus data	Aucune donnée de bonus d'ensemble
-No sets match the current filters.	Aucun ensemble ne correspond aux filtres actuels.
 North##rad	Nord##rad
 Nothing looted yet this session.	Rien de ramassé pour l'instant dans cette session.
 Nothing profitable matches the current filters.	Rien de rentable ne correspond aux filtres actuels.
@@ -1006,9 +1003,7 @@ Rates appear after the first few seconds of the session.	Les taux apparaissent a
 Req. Level	Niv. req.
 Rotate with character	Pivoter avec le personnage
 Search craftable item...	Rechercher un objet fabricable...
-Search set name or bonus...	Rechercher un nom d'ensemble ou bonus...
 Secondary stats	Stats secondaires
-Set Tracker	Suivi des ensembles
 Show static map items	Afficher les objets statiques sur la carte
 Skills / Passives / Effects	Compétences / Passifs / Effets
 Sockets	Châsses

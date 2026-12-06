@@ -724,7 +724,6 @@ Import one-file backup	Egyfájlos mentés importálása
 In bag	Táskában
 In chest	Ládában
 In chest / container	Ládában / tárolóban
-In progress	Folyamatban
 In your collection	A gyűjteményedben
 INACTIVE	INAKTÍV
 Increase interface size	Felület méretének növelése
@@ -813,9 +812,7 @@ No missing items with coordinates found near you yet.	Még nem található koord
 No missing pieces with known coordinates in this set.	Nincs ismert koordinátájú hiányzó darab ebben a szettben.
 No pins saved yet. Pin your position or enable Auto-Pin.	Nincs még mentett tű. Jelöld meg a helyed vagy kapcsold be az Auto-tűt.
 No recipe	Nincs recept
-No set bonus data	Nincs szettbónusz adat
 No Set or Tier 3+ equipment nearby.	Nincs Szett vagy Szint 3+ felszerelés a közelben.
-No sets match the current filters.	Egyetlen szett sem felel meg a szűrőknek.
 No Shop coordinates indexed.	Nincs indexelt Bolt koordináta.
 No source listed	Nincs megadott forrás
 No spoilers	Nincs spoiler
@@ -926,7 +923,6 @@ Search boss, enemy or drop item...	Főellenség, ellenség vagy zsákmány keres
 Search by name, class or tag...	Keresés név, osztály vagy címke alapján...
 Search craftable item...	Készíthető tárgy keresése...
 Search owned items in bag or chests...	Birtokolt tárgyak keresése táskában vagy ládákban...
-Search set name or bonus...	Szett név vagy bónusz keresése...
 seaweed algae	hinar alga
 Secondary stats	Másodlagos statok
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Eladható a táskában: %d tárgy  |  Becsült érték: %lld réz
@@ -935,7 +931,6 @@ Set bonuses & effects	Szett bónuszok és hatások
 SET PIECE	SZETT DARAB
 Set piece: %s (%d/%d)	Szett darab: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Szett megtervezve: %d hiányzó darab hozzáadva a Célokhoz!
-Set Tracker	Szettkövető
 Sets	Szettek
 Settings	Beállítások
 settings and collection	beállítások és gyűjtemény

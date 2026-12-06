@@ -976,7 +976,6 @@ Enhancement	強化
 Estimated at list price	按目錄價估算
 Everything needed is in the bag	所需材料均已在背包中
 Heading to	前往
-In progress	進行中
 it could not find where the game reads its item table	未能找到遊戲讀取物品表的位置
 it is the one changing stack limits	由它負責修改堆疊上限
 Items/hour	物品/小時
@@ -997,8 +996,6 @@ Missing raw materials	缺少原材料
 New found	新發現
 No known location for the missing materials	未知缺失材料的地點
 No recipe	無配方
-No set bonus data	無套裝加成資料
-No sets match the current filters.	沒有符合目前篩選條件的套裝。
 North##rad	北##rad
 Nothing looted yet this session.	本次工作階段尚未拾取任何物品。
 Nothing profitable matches the current filters.	沒有符合目前篩選條件的獲利製作。
@@ -1017,9 +1014,7 @@ Rates appear after the first few seconds of the session.	工作階段開始幾�
 Req. Level	需求等級
 Rotate with character	隨角色旋轉
 Search craftable item...	搜尋可製作物品...
-Search set name or bonus...	搜尋套裝名稱或加成...
 Secondary stats	次要屬性
-Set Tracker	套裝追蹤器
 Show static map items	顯示靜態地圖物品
 Skills / Passives / Effects	技能 / 被動 / 效果
 Sockets	插槽

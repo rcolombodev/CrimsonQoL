@@ -724,7 +724,6 @@ Import one-file backup	Импорт на копие от един файл
 In bag	В чантата
 In chest	В сандъка
 In chest / container	В сандък / контейнер
-In progress	В процес
 In your collection	Във вашата колекция
 INACTIVE	НЕАКТИВЕН
 Increase interface size	Увеличи интерфейса
@@ -813,9 +812,7 @@ No missing items with coordinates found near you yet.	Наблизо все ощ
 No missing pieces with known coordinates in this set.	В този комплект няма липсващи части с известни координати.
 No pins saved yet. Pin your position or enable Auto-Pin.	Няма запазени пинове. Закачете позицията си или включете Авто-пин.
 No recipe	Няма рецепта
-No set bonus data	Няма данни за бонуси на комплекта
 No Set or Tier 3+ equipment nearby.	Наблизо няма комплект или екипировка Ниво 3+.
-No sets match the current filters.	Няма комплекти, отговарящи на текущите филтри.
 No Shop coordinates indexed.	Няма индексирани координати на Магазин.
 No source listed	Не е посочен източник
 No spoilers	Без спойлери
@@ -926,7 +923,6 @@ Search boss, enemy or drop item...	Търсене на бос, враг или �
 Search by name, class or tag...	Търсене по име, клас или етикет...
 Search craftable item...	Търсене на предмет за изработка...
 Search owned items in bag or chests...	Търсене на притежавани предмети в чанта или сандъци...
-Search set name or bonus...	Търсене на име на комплект или бонус...
 seaweed algae	vodorasli morski-vodorasli
 Secondary stats	Вторични показатели
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	За продан в чантата: %d бр.  |  Оцен. стойност: %lld мед
@@ -935,7 +931,6 @@ Set bonuses & effects	Бонуси и ефекти на комплекта
 SET PIECE	ЧАСТ ОТ КОМПЛЕКТ
 Set piece: %s (%d/%d)	Част от комплект: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Комплектът е планиран: %d липсващи части са добавени към Целите!
-Set Tracker	Следене на комплекти
 Sets	Комплекти
 Settings	Настройки
 settings and collection	настройки и колекция
