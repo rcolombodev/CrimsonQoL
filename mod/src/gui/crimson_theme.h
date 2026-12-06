@@ -79,7 +79,10 @@ namespace ml::ui
 
         // 9-slice filigree frame overlay (tier-tinted border + corner arabesques).
         void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
-                                         ImU32 tierCol, float scale);
+                                         ImU32 tierCol, float scale, bool owned = false);
+
+        // Translucent frosted veil + tempered-glass shatter web overlay for owned cards.
+        void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
 
         // Engraved obsidian background + category sigil (0=runic, 1=weapon, 2=armor) + optional 9-slice filigree frame.
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,

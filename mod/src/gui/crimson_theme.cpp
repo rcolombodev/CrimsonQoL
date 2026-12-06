@@ -554,7 +554,7 @@ namespace ml::ui
         }
 
         void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
-                                         ImU32 tierCol, float scale)
+                                         ImU32 tierCol, float scale, bool owned)
         {
             if (!dl) return;
             const float w = p1.x - p0.x;
@@ -562,12 +562,39 @@ namespace ml::ui
             if (w <= 1.0f || h <= 1.0f) return;
 
             const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
-            const ImU32 frameTint = (tierCol & 0x00FFFFFFu) | (232u << 24);
+            ImU32 frameTint = (tierCol & 0x00FFFFFFu) | (232u << 24);
+            if (owned)
+            {
+                // Mix tierCol with cool gray #7A808A (122, 128, 138) and reduce alpha to ~125
+                const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
+                const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
+                const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
+                const int mr = static_cast<int>(122.0f * 0.62f + static_cast<float>(tr) * 0.38f + 0.5f);
+                const int mg = static_cast<int>(128.0f * 0.62f + static_cast<float>(tg) * 0.38f + 0.5f);
+                const int mb = static_cast<int>(138.0f * 0.62f + static_cast<float>(tb) * 0.38f + 0.5f);
+                frameTint = IM_COL32(mr, mg, mb, 125);
+            }
             const float dstCorner = std::min({ w * 0.27f, 54.0f * scale, h * 0.40f });
             if (frameTex)
                 DrawImage9Slice(dl, frameTex, p0, p1, ImVec2(512.0f, 640.0f), 156.0f, frameTint, dstCorner);
             else
                 dl->AddRect(p0, p1, frameTint, 4.0f * scale, 0, 1.5f * scale);
+        }
+
+        void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+
+            dl->AddRectFilled(p0, p1, IM_COL32(22, 26, 34, 72), 3.5f * scale);
+            if (const ImTextureID glassTex = ml::hooks::GetCardShatteredGlassTex())
+            {
+                ImVec2 uv0, uv1;
+                ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);
+                dl->AddImage(glassTex, p0, p1, uv0, uv1, IM_COL32(235, 242, 250, 155));
+            }
         }
 
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
@@ -580,7 +607,7 @@ namespace ml::ui
             if (w <= 1.0f || h <= 1.0f) return;
 
             const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex();
-            const ImU32 bgTint = owned ? IM_COL32(182, 186, 194, 232) : IM_COL32(255, 255, 255, 250);
+            const ImU32 bgTint = owned ? IM_COL32(138, 144, 154, 205) : IM_COL32(255, 255, 255, 250);
             if (bgTex)
             {
                 ImVec2 uv0, uv1;
@@ -589,7 +616,7 @@ namespace ml::ui
             }
             else
             {
-                dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 228) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
+                dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 210) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
             }
 
             // Center the category sigil in the card body (between top and bottom)
@@ -608,14 +635,20 @@ namespace ml::ui
                 sigilSz = std::min(w * 0.88f, h * 0.88f);
             }
 
-            // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol, low alpha so it reads as subtle stone engraving
+            // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol (or cool gray #7A808A when owned)
             const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
             const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
             const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
-            const int sr = static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
-            const int sg = static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
-            const int sb = static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
-            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 38 : 42);
+            const int sr = owned
+                ? static_cast<int>(122.0f * 0.72f + static_cast<float>(tr) * 0.28f + 0.5f)
+                : static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
+            const int sg = owned
+                ? static_cast<int>(128.0f * 0.72f + static_cast<float>(tg) * 0.28f + 0.5f)
+                : static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
+            const int sb = owned
+                ? static_cast<int>(138.0f * 0.72f + static_cast<float>(tb) * 0.28f + 0.5f)
+                : static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
+            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 26 : 42);
             ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
             if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
                 sigilTex = ml::hooks::GetSigilArmorTex();
@@ -634,7 +667,7 @@ namespace ml::ui
             }
 
             if (drawFrame)
-                DrawTexturedRarityCardFrame(dl, p0, p1, tierCol, scale);
+                DrawTexturedRarityCardFrame(dl, p0, p1, tierCol, scale, owned);
         }
 
         void DrawTexturedSectionCard(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 accentCol, float scale)

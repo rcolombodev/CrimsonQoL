@@ -3580,7 +3580,8 @@ namespace ml::gui
 
     static void DrawKeyVisual(ImDrawList* dl, ImVec2 p0, ImVec2 p1, uint32_t texKey, ChecklistCat cat,
                               ImU32 fallbackCol, const Item* it, bool dimUnowned = false, bool owned = true,
-                              float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false)
+                              float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false,
+                              bool dimOwned = false)
     {
         const ImTextureID tex = texKey ? IconsGet(texKey) : 0;
         const ImVec2 c((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);
@@ -3599,6 +3600,11 @@ namespace ml::gui
                 // Extinguished pitch-black silhouette of the real game icon ("item apagado") before discovery
                 const int a = std::clamp(static_cast<int>(246 * alphaScale), 0, 255);
                 tint = IM_COL32(5, 4, 4, a);
+            }
+            else if (dimOwned && owned)
+            {
+                const int a = std::clamp(static_cast<int>(155.0f * alphaScale), 0, 255);
+                tint = IM_COL32(182, 188, 198, a);
             }
             else
             {
@@ -3629,9 +3635,10 @@ namespace ml::gui
 
     static void DrawItemVisual(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ChecklistCat cat, ImU32 fallbackCol,
                                const Item* it, bool dimUnowned = false, bool owned = true,
-                               float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false)
+                               float rounding = 4.0f, float alphaScale = 1.0f, bool spoilerHidden = false,
+                               bool dimOwned = false)
     {
-        DrawKeyVisual(dl, p0, p1, it ? it->key : 0, cat, fallbackCol, it, dimUnowned, owned, rounding, alphaScale, spoilerHidden);
+        DrawKeyVisual(dl, p0, p1, it ? it->key : 0, cat, fallbackCol, it, dimUnowned, owned, rounding, alphaScale, spoilerHidden, dimOwned);
     }
 
     static const char* ItemDisplayName(const Item* it)
@@ -7616,15 +7623,15 @@ namespace ml::gui
                                     DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
                                                    ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
                                                    Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
-                                                   it, true, owned, 7.0f, owned ? 0.86f : 1.0f, spoilHide);
+                                                   it, true, owned, 7.0f, 1.0f, spoilHide, true);
 
-                                    ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale);
+                                    ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale, owned);
                                     if (sel)
                                         idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
                                     else if (hov)
                                         idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
-                                    // Layer 4: Top badges (T1..T6, centered distance pill, checkmark) & centered footer item name
+                                    // Layer 4a: Top-left/center badges (T1..T6, distance pill) rendered under the shattered glass when owned
                                     Checklist::ItemCoord icGrid;
                                     const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
                                     const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
@@ -7671,6 +7678,11 @@ namespace ml::gui
                                         }
                                     }
 
+                                    // Layer 4b: Frosted veil + tempered shattered-glass overlay when owned
+                                    if (owned)
+                                        ml::ui::Widgets::DrawTexturedRarityCardShatteredGlass(idl, p0, p1, g_scale);
+
+                                    // Layer 4c: Checkmark badge & centered footer item name ON TOP of the shattered glass for crisp readability
                                     if (hov && inBadge)
                                         idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
                                     DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
@@ -7686,7 +7698,7 @@ namespace ml::gui
                                     const float totalTxtH = line2.empty() ? sz1.y : (lineStep + sz2.y);
                                     const float txtY1 = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - totalTxtH) * 0.5f);
                                     const float cardCenterX = p0.x + tileW * 0.5f;
-                                    const ImU32 nameCol = owned ? IM_COL32(236, 246, 228, 250) : IM_COL32(238, 228, 208, 248);
+                                    const ImU32 nameCol = owned ? IM_COL32(203, 210, 220, 255) : IM_COL32(238, 228, 208, 248);
                                     idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
                                     if (!line1.empty())
                                         idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1.c_str());

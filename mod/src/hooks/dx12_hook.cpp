@@ -233,14 +233,15 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0     = ImGui font atlas
     //   1     = offscreen HDR composite target
-    //   2..5  = embedded obsidian / filigree / sigil card textures
-    //   6+    = lazy per-item icon cache (IconsInit)
-    static constexpr UINT kOffscreenSrvSlot     = 1;
-    static constexpr UINT kCardBgSrvSlot        = 2;
-    static constexpr UINT kCardFrameSrvSlot     = 3;
-    static constexpr UINT kSigilWeaponSrvSlot   = 4;
-    static constexpr UINT kSigilArmorSrvSlot    = 5;
-    static constexpr UINT kFirstIconSrvSlot     = 6;
+    //   2..6  = embedded obsidian / filigree / sigil / shattered-glass card textures
+    //   7+    = lazy per-item icon cache (IconsInit)
+    static constexpr UINT kOffscreenSrvSlot          = 1;
+    static constexpr UINT kCardBgSrvSlot             = 2;
+    static constexpr UINT kCardFrameSrvSlot          = 3;
+    static constexpr UINT kSigilWeaponSrvSlot        = 4;
+    static constexpr UINT kSigilArmorSrvSlot         = 5;
+    static constexpr UINT kCardShatteredGlassSrvSlot = 6;
+    static constexpr UINT kFirstIconSrvSlot          = 7;
 
     struct EmbeddedCardTexture
     {
@@ -253,7 +254,7 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[4];
+    static EmbeddedCardTexture g_cardTextures[5];
     static UINT64              g_cardTexUploadFence = 0;
 
     static void ReleaseCardTextures()
@@ -325,17 +326,18 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[4] = {
-            { IDR_TEX_CARD_OBSIDIAN_BG,    kCardBgSrvSlot,      "card_obsidian_bg" },
-            { IDR_TEX_CARD_FILIGREE_FRAME, kCardFrameSrvSlot,   "card_filigree_frame" },
-            { IDR_TEX_SIGIL_WEAPON,        kSigilWeaponSrvSlot, "sigil_weapon" },
-            { IDR_TEX_SIGIL_ARMOR,         kSigilArmorSrvSlot,  "sigil_armor" },
+        static constexpr Spec kSpecs[5] = {
+            { IDR_TEX_CARD_OBSIDIAN_BG,     kCardBgSrvSlot,             "card_obsidian_bg" },
+            { IDR_TEX_CARD_FILIGREE_FRAME,  kCardFrameSrvSlot,          "card_filigree_frame" },
+            { IDR_TEX_SIGIL_WEAPON,         kSigilWeaponSrvSlot,        "sigil_weapon" },
+            { IDR_TEX_SIGIL_ARMOR,          kSigilArmorSrvSlot,         "sigil_armor" },
+            { IDR_TEX_CARD_SHATTERED_GLASS, kCardShatteredGlassSrvSlot, "card_shattered_glass" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 5; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -2912,8 +2914,9 @@ namespace ml::hooks
         if (g_device)      { g_device->Release();      g_device = nullptr; }
     }
 
-    ImTextureID GetCardObsidianBgTex()    { return g_imguiReady ? g_cardTextures[0].texId : 0; }
-    ImTextureID GetCardFiligreeFrameTex() { return g_imguiReady ? g_cardTextures[1].texId : 0; }
-    ImTextureID GetSigilWeaponTex()       { return g_imguiReady ? g_cardTextures[2].texId : 0; }
-    ImTextureID GetSigilArmorTex()        { return g_imguiReady ? g_cardTextures[3].texId : 0; }
+    ImTextureID GetCardObsidianBgTex()       { return g_imguiReady ? g_cardTextures[0].texId : 0; }
+    ImTextureID GetCardFiligreeFrameTex()    { return g_imguiReady ? g_cardTextures[1].texId : 0; }
+    ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[2].texId : 0; }
+    ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[3].texId : 0; }
+    ImTextureID GetCardShatteredGlassTex()   { return g_imguiReady ? g_cardTextures[4].texId : 0; }
 }

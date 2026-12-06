@@ -5,10 +5,11 @@ Uses 4x supersampling (LANCZOS downsample) for crisp anti-aliased edges and pure
 white (#FFFFFF + alpha) overlays for dynamic D3D12 / ImGui tier color tinting.
 
 Outputs in mod/assets/:
-  - card_obsidian_bg.png    (512x640)
-  - card_filigree_frame.png (512x640, 156x156 corner zones for 9-slice)
-  - sigil_weapon.png        (384x384)
-  - sigil_armor.png         (384x384)
+  - card_obsidian_bg.png     (512x640)
+  - card_filigree_frame.png  (512x640, 156x156 corner zones for 9-slice)
+  - card_shattered_glass.png (512x640, tempered glass web + frosted edge veil)
+  - sigil_weapon.png         (384x384)
+  - sigil_armor.png          (384x384)
 """
 
 import math
@@ -586,10 +587,180 @@ def generate_sigil_armor():
     print(f"Generated {out_path} ({size}x{size})")
 
 
+def generate_shattered_glass():
+    """
+    512x640 transparent tempered-glass shatter overlay at 4x supersampling:
+      - Radial impact point slightly off-center (~46% X, ~48% Y)
+      - 12 irregular main cracks radiating to card edges
+      - Concentric rings of secondary fissures forming a tempered-glass web
+      - Double-pass cracks (1px dark micro-shadow + white #FFFFFF refraction stroke)
+      - Soft translucent frosted gradient near the outer edges
+    """
+    w, h = 512, 640
+    W, H = w * SS, h * SS
+    s = float(SS)
+    rng = np.random.default_rng(20261207)
+
+    # Impact center (~46% X, ~48% Y)
+    ix = W * 0.46
+    iy = H * 0.48
+    max_r = math.hypot(max(ix, W - ix), max(iy, H - iy)) * 1.04
+
+    # 12 irregular main radial cracks (between 10 and 14)
+    num_rays = 12
+    base_angles = np.linspace(0.0, 2.0 * math.pi, num_rays, endpoint=False)
+    ray_angles = sorted(
+        (ang + rng.uniform(-0.14, 0.14)) % (2.0 * math.pi) for ang in base_angles
+    )
+
+    # Build jagged radial polylines from impact center to card boundary
+    rays = []
+    for ray_idx, base_ang in enumerate(ray_angles):
+        pts = [(ix, iy)]
+        r = 0.0
+        ang = base_ang
+        step_base = 22.0 * s
+        while r < max_r:
+            step = step_base * rng.uniform(0.75, 1.35)
+            r += step
+            # Slight angular jitter for natural glass fracture
+            ang += rng.uniform(-0.075, 0.075)
+            px = ix + math.cos(ang) * r
+            py = iy + math.sin(ang) * r
+            pts.append((px, py))
+            if px < -20 * s or px > W + 20 * s or py < -20 * s or py > H + 20 * s:
+                break
+        rays.append(pts)
+
+    def _point_along_ray(pts, target_r):
+        for k in range(len(pts) - 1):
+            x0, y0 = pts[k]
+            x1, y1 = pts[k + 1]
+            d0 = math.hypot(x0 - ix, y0 - iy)
+            d1 = math.hypot(x1 - ix, y1 - iy)
+            if d1 >= target_r:
+                span = max(1e-5, d1 - d0)
+                t = np.clip((target_r - d0) / span, 0.0, 1.0)
+                return (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
+        return pts[-1]
+
+    # Separate shadow & highlight layers for crisp double-pass refraction
+    shadow_layer = Image.new("L", (W, H), 0)
+    light_layer = Image.new("L", (W, H), 0)
+    sdraw = ImageDraw.Draw(shadow_layer)
+    ldraw = ImageDraw.Draw(light_layer)
+
+    def _draw_double_pass_polyline(pts, width_px, light_alpha, shadow_alpha):
+        if len(pts) < 2:
+            return
+        w_l = max(1, int(round(width_px * s)))
+        w_s = max(1, int(round((width_px + 0.35) * s)))
+        sh_off_x = 1.0 * s
+        sh_off_y = 1.0 * s
+        s_pts = [(x + sh_off_x, y + sh_off_y) for (x, y) in pts]
+        for k in range(len(pts) - 1):
+            sdraw.line([s_pts[k], s_pts[k + 1]], fill=shadow_alpha, width=w_s)
+            ldraw.line([pts[k], pts[k + 1]], fill=light_alpha, width=w_l)
+
+    # 1) Primary radial cracks (varied opacity & slight width taper)
+    for ray_idx, pts in enumerate(rays):
+        base_alpha = int(rng.integers(185, 245))
+        for k in range(len(pts) - 1):
+            dist_frac = min(1.0, math.hypot(pts[k][0] - ix, pts[k][1] - iy) / max_r)
+            seg_w = max(0.85, 1.55 - 0.55 * dist_frac)
+            seg_a = int(np.clip(base_alpha * (1.0 - 0.22 * dist_frac) + rng.integers(-18, 18), 115, 250))
+            sh_a = int(np.clip(seg_a * 0.62, 70, 165))
+            _draw_double_pass_polyline([pts[k], pts[k + 1]], seg_w, seg_a, sh_a)
+
+    # 2) Concentric rings of secondary fissures interconnecting adjacent rays
+    ring_radii = [44.0 * s, 92.0 * s, 148.0 * s, 212.0 * s, 286.0 * s]
+    for ring_idx, r_nom in enumerate(ring_radii):
+        for i in range(num_rays):
+            # Leave occasional gaps in outer rings for organic tempered-glass look
+            if ring_idx >= 2 and rng.random() < 0.16:
+                continue
+            r_a = r_nom * rng.uniform(0.88, 1.12)
+            r_b = r_nom * rng.uniform(0.88, 1.12)
+            p_start = _point_along_ray(rays[i], r_a)
+            p_end = _point_along_ray(rays[(i + 1) % num_rays], r_b)
+
+            # Subdivide into 3 slightly jagged segments bowing gently toward/away from center
+            mid1 = (
+                p_start[0] * 0.66 + p_end[0] * 0.34 + rng.uniform(-6.0, 6.0) * s,
+                p_start[1] * 0.66 + p_end[1] * 0.34 + rng.uniform(-6.0, 6.0) * s,
+            )
+            mid2 = (
+                p_start[0] * 0.34 + p_end[0] * 0.66 + rng.uniform(-6.0, 6.0) * s,
+                p_start[1] * 0.34 + p_end[1] * 0.66 + rng.uniform(-6.0, 6.0) * s,
+            )
+            ring_pts = [p_start, mid1, mid2, p_end]
+            ring_w = max(0.70, 1.10 - 0.08 * ring_idx)
+            ring_a = int(rng.integers(120, 200) * (1.0 - 0.08 * ring_idx))
+            _draw_double_pass_polyline(ring_pts, ring_w, ring_a, int(ring_a * 0.58))
+
+            # Occasional short diagonal micro-splinter inside the cell
+            if rng.random() < 0.45:
+                sp_start = mid1 if rng.random() < 0.5 else mid2
+                sp_ang = math.atan2(sp_start[1] - iy, sp_start[0] - ix) + rng.uniform(-0.85, 0.85)
+                sp_len = rng.uniform(16.0, 38.0) * s
+                sp_end = (sp_start[0] + math.cos(sp_ang) * sp_len, sp_start[1] + math.sin(sp_ang) * sp_len)
+                _draw_double_pass_polyline([sp_start, sp_end], 0.70, int(rng.integers(90, 155)), 75)
+
+    # Impact micro-starburst cluster at (ix, iy)
+    for _ in range(7):
+        ang = rng.uniform(0.0, 2.0 * math.pi)
+        ln = rng.uniform(10.0, 24.0) * s
+        _draw_double_pass_polyline(
+            [(ix, iy), (ix + math.cos(ang) * ln, iy + math.sin(ang) * ln)],
+            0.90,
+            int(rng.integers(165, 230)),
+            120,
+        )
+
+    # Downsample shadow and highlight masks to 512x640
+    sh_1x = np.asarray(shadow_layer.resize((w, h), resample=Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+    lt_1x = np.asarray(light_layer.resize((w, h), resample=Image.Resampling.LANCZOS), dtype=np.float32) / 255.0
+
+    # Soft translucent frosted gradient at the outer edges of the card
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nx = (xx / (w - 1) - 0.5) * 2.0
+    ny = (yy / (h - 1) - 0.5) * 2.0
+    edge_box = np.maximum(np.abs(nx), np.abs(ny))
+    t_frost = np.clip((edge_box - 0.52) / 0.48, 0.0, 1.0)
+    frost_smooth = t_frost * t_frost * (3.0 - 2.0 * t_frost)
+    frost_alpha = 0.22 * frost_smooth
+
+    # Composite: dark micro-shadow behind, crisp white refraction cracks + soft frosted edge veil in front
+    # Using premultiplied-like straight RGBA blending:
+    # Dark shadow color (12, 16, 22), Light/frost color (255, 255, 255)
+    a_sh = np.clip(sh_1x, 0.0, 1.0)
+    a_lt = np.clip(np.maximum(lt_1x, frost_alpha), 0.0, 1.0)
+
+    # Porter-Duff "light over shadow"
+    out_a = a_lt + a_sh * (1.0 - a_lt)
+    safe_a = np.maximum(out_a, 1e-5)
+
+    r = (255.0 * a_lt + 12.0 * a_sh * (1.0 - a_lt)) / safe_a
+    g = (255.0 * a_lt + 16.0 * a_sh * (1.0 - a_lt)) / safe_a
+    b = (255.0 * a_lt + 22.0 * a_sh * (1.0 - a_lt)) / safe_a
+
+    rgba = np.stack([
+        np.where(out_a > 1e-4, np.clip(r, 0, 255), 0).astype(np.uint8),
+        np.where(out_a > 1e-4, np.clip(g, 0, 255), 0).astype(np.uint8),
+        np.where(out_a > 1e-4, np.clip(b, 0, 255), 0).astype(np.uint8),
+        np.clip(out_a * 255.0, 0, 255).astype(np.uint8),
+    ], axis=-1)
+
+    out_path = os.path.join(ASSETS_DIR, "card_shattered_glass.png")
+    Image.fromarray(rgba, mode="RGBA").save(out_path, optimize=True)
+    print(f"Generated {out_path} ({w}x{h})")
+
+
 def main():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     generate_obsidian_bg()
     generate_filigree_frame()
+    generate_shattered_glass()
     generate_sigil_weapon()
     generate_sigil_armor()
 
