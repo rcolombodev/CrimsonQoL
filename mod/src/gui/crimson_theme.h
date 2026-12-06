@@ -118,8 +118,10 @@ namespace ml::ui
         bool OrnateCrimsonButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
         bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f,
                                   bool active = false, bool dangerHover = false);
+        bool OrnateObsidianBoxButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f,
+                                     bool active = false, bool dangerHover = false);
 
-        // Double beveled gold border (#C8A86B outer, #090A0D channel, #7D612D inner) + 4 corner filigree ornaments around the main window.
+        // Double beveled gold border (#D6B46C outer, #090A0D channel, #7D612D inner) + 4 corner filigree ornaments around the main window.
         void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
 
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
