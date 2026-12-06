@@ -1210,22 +1210,18 @@ namespace ml::ui
             return HexOrnateButtonImpl(label, size, scale, btnTex, false, false, IM_COL32(244, 239, 230, 255));
         }
 
-        bool OrnateObsidianButton(const char* label, ImVec2 size, float scale, bool active, bool dangerHover)
+        static bool ObsidianPlateButtonImpl(const char* label, ImVec2 size, float scale,
+                                            bool active, bool dangerHover, float extraPadX)
         {
             const ImTextureID btnTex = ml::hooks::GetBtnObsidianOrnateTex();
             if (!btnTex)
             {
                 const ImU32 topCol = active ? IM_COL32(46, 38, 24, 250) : IM_COL32(26, 30, 38, 248);
                 const ImU32 botCol = active ? IM_COL32(24, 19, 12, 252) : IM_COL32(13, 15, 19, 252);
-                const ImU32 rimCol = active ? IM_COL32(214, 180, 108, 240) : IM_COL32(200, 168, 107, 220);
+                const ImU32 rimCol = active ? IM_COL32(214, 180, 108, 240) : IM_COL32(180, 150, 88, 225);
                 return OrnateButton(label, size, topCol, botCol, rimCol, scale);
             }
-            const ImU32 txtCol = active ? IM_COL32(223, 194, 130, 255) : IM_COL32(242, 237, 226, 255);
-            return HexOrnateButtonImpl(label, size, scale, btnTex, active, dangerHover, txtCol);
-        }
 
-        bool OrnateObsidianBoxButton(const char* label, ImVec2 size, float scale, bool active, bool dangerHover)
-        {
             const char* labelEnd = ImGui::FindRenderedTextEnd(label);
             ImFont* font = ImGui::GetFont();
             const float fontSize = ImGui::GetFontSize();
@@ -1235,7 +1231,7 @@ namespace ml::ui
             const ImGuiStyle& style = ImGui::GetStyle();
             const ImVec2 btnSize = ImGui::CalcItemSize(
                 size,
-                labelSz.x + style.FramePadding.x * 2.0f,
+                labelSz.x + style.FramePadding.x * 2.0f + extraPadX,
                 labelSz.y + style.FramePadding.y * 2.0f);
 
             const bool pressed = ImGui::InvisibleButton(label, btnSize);
@@ -1248,57 +1244,74 @@ namespace ml::ui
             if (w <= 1.0f || h <= 1.0f) return pressed;
 
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            const int dTop = held ? -8 : (hov ? 14 : 0);
-            const int dBot = held ? -6 : (hov ? 8 : 0);
-            const ImU32 topCol = active ? LiftCol32(IM_COL32(44, 37, 24, 250), dTop) : LiftCol32(IM_COL32(26, 30, 38, 250), dTop);
-            const ImU32 botCol = active ? LiftCol32(IM_COL32(22, 18, 11, 252), dBot) : LiftCol32(IM_COL32(13, 15, 19, 252), dBot);
-            dl->AddRectFilledMultiColor(p0, p1, topCol, topCol, botCol, botCol);
+            const ImU32 texTint = held
+                ? IM_COL32(210, 206, 198, 255)
+                : (hov
+                    ? (dangerHover ? IM_COL32(255, 224, 224, 255) : IM_COL32(255, 246, 224, 255))
+                    : (active ? IM_COL32(255, 242, 212, 255) : IM_COL32(255, 255, 255, 255)));
 
-            const float ins = std::min(3.0f * scale, std::min(w, h) * 0.22f);
+            DrawImage9Slice(dl, btnTex, p0, p1, ImVec2(256.0f, 80.0f), 18.0f, texTint, 10.0f * scale);
+
+            const float ins = std::min(3.0f * scale, std::min(w, h) * 0.20f);
             const ImVec2 g0(p0.x + ins, p0.y + ins);
             const ImVec2 g1(p1.x - ins, p1.y - ins);
+            if (active && !dangerHover && !held)
+            {
+                dl->AddRectFilledMultiColor(g0, g1,
+                                            IM_COL32(216, 185, 121, hov ? 36 : 22),
+                                            IM_COL32(216, 185, 121, hov ? 36 : 22),
+                                            IM_COL32(140, 108, 52, hov ? 16 : 8),
+                                            IM_COL32(140, 108, 52, hov ? 16 : 8));
+                dl->AddRect(g0, g1, IM_COL32(218, 186, 118, 128), 2.0f * scale, 0, std::max(0.8f, 1.0f * scale));
+            }
             if (hov && !held)
             {
                 if (dangerHover)
                 {
                     dl->AddRectFilledMultiColor(g0, g1,
-                                                IM_COL32(178, 38, 44, 62), IM_COL32(178, 38, 44, 62),
-                                                IM_COL32(118, 20, 26, 30), IM_COL32(118, 20, 26, 30));
+                                                IM_COL32(178, 38, 44, 58), IM_COL32(178, 38, 44, 58),
+                                                IM_COL32(118, 20, 26, 28), IM_COL32(118, 20, 26, 28));
+                    dl->AddRect(g0, g1, IM_COL32(218, 86, 86, 145), 2.0f * scale, 0, std::max(0.9f, 1.0f * scale));
                 }
                 else
                 {
                     dl->AddRectFilledMultiColor(g0, g1,
-                                                IM_COL32(236, 202, 128, 30), IM_COL32(236, 202, 128, 30),
+                                                IM_COL32(236, 202, 128, 32), IM_COL32(236, 202, 128, 32),
                                                 IM_COL32(214, 180, 108, 8),  IM_COL32(214, 180, 108, 8));
+                    dl->AddLine(ImVec2(g0.x + 3.0f * scale, g0.y + 0.5f * scale),
+                                ImVec2(g1.x - 3.0f * scale, g0.y + 0.5f * scale),
+                                IM_COL32(246, 218, 146, 92), std::max(0.8f, 1.0f * scale));
                 }
             }
-
-            // Clean double metallic gold border (#D6B46C outer + #7D612D inner)
-            const ImU32 outerCol = (hov && dangerHover)
-                ? IM_COL32(218, 96, 96, 245)
-                : (hov ? IM_COL32(232, 200, 128, 250) : IM_COL32(214, 180, 108, 238));
-            const ImU32 innerCol = (hov && dangerHover)
-                ? IM_COL32(148, 56, 56, 220)
-                : IM_COL32(125, 97, 45, 220);
-            dl->AddRect(p0, p1, outerCol, 1.5f * scale, 0, std::max(1.0f, 1.3f * scale));
-            dl->AddRect(g0, g1, innerCol, 1.0f * scale, 0, std::max(0.8f, 0.95f * scale));
 
             if (label != labelEnd)
             {
                 const std::string visRaw(label, labelEnd);
-                const float maxTextW = std::max(8.0f, w - 6.0f * scale);
+                const float maxTextW = std::max(8.0f, w - 8.0f * scale);
                 const std::string fitted = FitTextToWidth(font, fontSize, visRaw, maxTextW);
                 const ImVec2 tsz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fitted.c_str());
                 const ImVec2 tp(p0.x + (w - tsz.x) * 0.5f,
                                 p0.y + (h - tsz.y) * 0.5f + (held ? 0.5f * scale : 0.0f));
                 dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
                             IM_COL32(6, 7, 10, 195), fitted.c_str());
-                dl->AddText(font, fontSize, tp, IM_COL32(223, 194, 130, 255), fitted.c_str());
+                dl->AddText(font, fontSize, tp,
+                            active ? IM_COL32(223, 194, 130, 255) : IM_COL32(236, 232, 224, 255),
+                            fitted.c_str());
                 if (hov && fitted != visRaw)
                     ImGui::SetTooltip("%s", visRaw.c_str());
             }
 
             return pressed;
+        }
+
+        bool OrnateObsidianButton(const char* label, ImVec2 size, float scale, bool active, bool dangerHover)
+        {
+            return ObsidianPlateButtonImpl(label, size, scale, active, dangerHover, 6.0f * scale);
+        }
+
+        bool OrnateObsidianBoxButton(const char* label, ImVec2 size, float scale, bool active, bool dangerHover)
+        {
+            return ObsidianPlateButtonImpl(label, size, scale, active, dangerHover, 0.0f);
         }
 
         void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale)

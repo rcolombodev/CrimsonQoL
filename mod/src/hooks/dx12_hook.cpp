@@ -233,8 +233,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0     = ImGui font atlas
     //   1     = offscreen HDR composite target
-    //   2..14 = embedded obsidian / filigree / sigil / shattered-glass / banner / button / medallion / thumb / diamond / runes / obsidian-btn / window-corner textures
-    //   15+   = lazy per-item icon cache (IconsInit)
+    //   2..15 = embedded obsidian / filigree / sigil / shattered-glass / banner / button / medallion / thumb / diamond / runes / obsidian-btn / window-corner / emerald-capsule textures
+    //   16+   = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot             = 1;
     static constexpr UINT kCardBgSrvSlot                = 2;
     static constexpr UINT kCardFrameSrvSlot             = 3;
@@ -249,7 +249,8 @@ namespace ml::hooks
     static constexpr UINT kHeaderRunesWatermarkSrvSlot  = 12;
     static constexpr UINT kBtnObsidianOrnateSrvSlot     = 13;
     static constexpr UINT kWindowCornerFiligreeSrvSlot  = 14;
-    static constexpr UINT kFirstIconSrvSlot             = 15;
+    static constexpr UINT kBtnEmeraldCapsuleSrvSlot     = 15;
+    static constexpr UINT kFirstIconSrvSlot             = 16;
 
     struct EmbeddedCardTexture
     {
@@ -262,7 +263,7 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[13];
+    static EmbeddedCardTexture g_cardTextures[14];
     static UINT64              g_cardTexUploadFence = 0;
 
     static void ReleaseCardTextures()
@@ -334,7 +335,7 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[13] = {
+        static constexpr Spec kSpecs[14] = {
             { IDR_TEX_CARD_OBSIDIAN_BG,       kCardBgSrvSlot,                "card_obsidian_bg" },
             { IDR_TEX_CARD_FILIGREE_FRAME,    kCardFrameSrvSlot,             "card_filigree_frame" },
             { IDR_TEX_SIGIL_WEAPON,           kSigilWeaponSrvSlot,           "sigil_weapon" },
@@ -348,12 +349,13 @@ namespace ml::hooks
             { IDR_TEX_HEADER_RUNES_WATERMARK, kHeaderRunesWatermarkSrvSlot,  "header_runes_watermark" },
             { IDR_TEX_BTN_OBSIDIAN_ORNATE,    kBtnObsidianOrnateSrvSlot,     "btn_obsidian_ornate" },
             { IDR_TEX_WINDOW_CORNER_FILIGREE, kWindowCornerFiligreeSrvSlot,  "window_corner_filigree" },
+            { IDR_TEX_BTN_EMERALD_CAPSULE,    kBtnEmeraldCapsuleSrvSlot,     "btn_emerald_capsule" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 13; ++i)
+        for (int i = 0; i < 14; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -2943,4 +2945,5 @@ namespace ml::hooks
     ImTextureID GetHeaderRunesWatermarkTex() { return g_imguiReady ? g_cardTextures[10].texId : 0; }
     ImTextureID GetBtnObsidianOrnateTex()    { return g_imguiReady ? g_cardTextures[11].texId : 0; }
     ImTextureID GetWindowCornerFiligreeTex() { return g_imguiReady ? g_cardTextures[12].texId : 0; }
+    ImTextureID GetBtnEmeraldCapsuleTex()    { return g_imguiReady ? g_cardTextures[13].texId : 0; }
 }
