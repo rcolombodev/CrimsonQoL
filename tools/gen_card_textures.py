@@ -14,9 +14,10 @@ Outputs in mod/assets/:
   - btn_crimson_ornate.png    (320x96, full RGBA crimson hexagonal button with gold diamonds)
   - medallion_gold.png        (128x128, full RGBA obsidian + notched double gold ring)
   - thumb_frame_gold.png      (128x128, pure white + alpha square ornate thumbnail frame)
-  - diamond_emblem_gold.png   (192x144, full RGBA elongated obsidian diamond + double gold border + filigree wings)
-  - header_runes_watermark.png (640x96, pure white + alpha carved Nordic/arcane rune frieze)
+  - diamond_emblem_gold.png   (240x180, full RGBA imposing obsidian diamond + beveled double gold border + filigree wings)
+  - header_runes_watermark.png (640x96, full RGBA chiseled low-relief carved Nordic/arcane rune frieze)
   - btn_obsidian_ornate.png   (256x80, full RGBA dark obsidian plate + double gold border + corner rivets, 9-slice cornerPx=18)
+  - window_corner_filigree.png (256x256, full RGBA dense baroque metallic gold top-left window corner ornament)
 """
 
 import math
@@ -1265,52 +1266,53 @@ def generate_thumb_frame_gold():
 
 def generate_diamond_emblem_gold():
     """
-    192x144 full RGBA elongated diamond/lozenge emblem (<>):
-      - Dark obsidian core (#0D0F14) with soft inner shadow
-      - Double metallic gold border (#D6B46C outer + #7D612D inner)
-      - Small diamonds at top & bottom tips
-      - Subtle lateral gold filigree wings/volutes on left & right sides
+    240x180 full RGBA imposing diamond/lozenge emblem (<>):
+      - 100% clean dark obsidian core (#0D0F14) with zero interior crossing lines
+      - Double beveled metallic gold border (#E8C980 bright metallic & #7D612D aged bronze)
+      - Elongated top & bottom sculpted diamond tips
+      - Ornate lateral golden filigree wings on left & right sides
     """
-    w, h = 192, 144
+    w, h = 240, 180
     W, H = w * SS, h * SS
     s = float(SS)
     cx, cy = W * 0.5, H * 0.5
 
-    # Elongated diamond outer/inner radii (generous obsidian interior for "9 %" / "100 %")
-    rx_out = 68.0 * s
-    ry_out = 45.0 * s
-    rx_ch  = 62.8 * s
-    ry_ch  = 40.8 * s
-    rx_in  = 59.8 * s
-    ry_in  = 38.2 * s
-    rx_core = 57.8 * s
-    ry_core = 36.4 * s
+    # Imposing diamond with elongated top/bottom points & spacious clean interior for "9 %" / "100 %"
+    rx_out = 84.0 * s
+    ry_out = 68.0 * s
+    rx_ch  = 77.5 * s
+    ry_ch  = 62.5 * s
+    rx_in  = 74.0 * s
+    ry_in  = 59.5 * s
+    rx_core = 70.5 * s
+    ry_core = 56.5 * s
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     dx = xx - cx
     dy = yy - cy
 
-    # Normalized diamond L1 distance for smooth analytical shading
-    d_core = np.abs(dx) / rx_core + np.abs(dy) / ry_core
     d_out  = np.abs(dx) / rx_out + np.abs(dy) / ry_out
+    d_ch   = np.abs(dx) / rx_ch + np.abs(dy) / ry_ch
+    d_in   = np.abs(dx) / rx_in + np.abs(dy) / ry_in
+    d_core = np.abs(dx) / rx_core + np.abs(dy) / ry_core
 
     # Soft outer drop shadow behind diamond
     shadow_mask = Image.new("L", (W, H), 0)
-    sh_pts = [(cx, cy - ry_out + 2.5 * s), (cx + rx_out, cy + 2.5 * s),
-              (cx, cy + ry_out + 2.5 * s), (cx - rx_out, cy + 2.5 * s)]
-    ImageDraw.Draw(shadow_mask).polygon(sh_pts, fill=215)
-    shadow_mask = shadow_mask.filter(ImageFilter.GaussianBlur(radius=3.8 * s))
-    sh_arr = np.asarray(shadow_mask, dtype=np.float32) / 255.0 * 0.62
+    sh_pts = [(cx, cy - ry_out + 2.8 * s), (cx + rx_out, cy + 2.8 * s),
+              (cx, cy + ry_out + 2.8 * s), (cx - rx_out, cy + 2.8 * s)]
+    ImageDraw.Draw(shadow_mask).polygon(sh_pts, fill=220)
+    shadow_mask = shadow_mask.filter(ImageFilter.GaussianBlur(radius=4.2 * s))
+    sh_arr = np.asarray(shadow_mask, dtype=np.float32) / 255.0 * 0.68
 
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sh_rgba = np.zeros((H, W, 4), dtype=np.uint8)
-    sh_rgba[..., 0] = 5
-    sh_rgba[..., 1] = 6
-    sh_rgba[..., 2] = 9
+    sh_rgba[..., 0] = 4
+    sh_rgba[..., 1] = 5
+    sh_rgba[..., 2] = 8
     sh_rgba[..., 3] = np.clip(sh_arr * 255.0, 0, 255).astype(np.uint8)
     canvas = Image.alpha_composite(canvas, Image.fromarray(sh_rgba, mode="RGBA"))
 
-    # Subtle lateral filigree wings / volutes (drawn behind main diamond rim so they emerge cleanly from the tips)
+    # Lateral golden filigree wings emerging from the left & right diamond shoulders
     wings_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     wdraw = ImageDraw.Draw(wings_layer)
 
@@ -1336,131 +1338,139 @@ def generate_diamond_emblem_gold():
         draw_ctx.ellipse([xf - rf, yf - rf, xf + rf, yf + rf], fill=col)
 
     for sign_x in (-1.0, 1.0):
-        # Delicate filigree scroll base emerging from left/right tip
-        stem_x0 = cx + sign_x * (rx_out - 1.0 * s)
-        stem_x1 = cx + sign_x * (rx_out + 10.0 * s)
-        wdraw.line([(stem_x0, cy), (stem_x1, cy)], fill=(44, 32, 14, 200), width=max(1, int(round(2.8 * s))))
-        wdraw.line([(stem_x0, cy), (stem_x1, cy)], fill=(208, 174, 104, 225), width=max(1, int(round(1.5 * s))))
+        # Central horizontal lance stem extending from side tip
+        stem_x0 = cx + sign_x * (rx_out - 2.0 * s)
+        stem_x1 = cx + sign_x * (rx_out + 18.0 * s)
+        wdraw.line([(stem_x0, cy), (stem_x1, cy)], fill=(38, 27, 11, 220), width=max(1, int(round(4.2 * s))))
+        wdraw.line([(stem_x0, cy), (stem_x1, cy)], fill=(232, 201, 128, 245), width=max(1, int(round(2.2 * s))))
 
         for sign_y in (-1.0, 1.0):
-            # Upper & lower sweeping wing scroll flaring from diamond shoulder
+            col_gold = (232, 201, 128, 250) if sign_y < 0 else (186, 150, 78, 242)
+            col_aged = (125, 97, 45, 235)
+
+            # Primary sweeping baroque wing scroll flaring outward from diamond edge
             wing_pts = _cubic_bezier(
-                (cx + sign_x * 46.0 * s, cy + sign_y * 16.0 * s),
-                (cx + sign_x * 66.0 * s, cy + sign_y * 23.0 * s),
-                (cx + sign_x * 84.0 * s, cy + sign_y * 16.0 * s),
-                (cx + sign_x * 91.0 * s, cy + sign_y * 6.0 * s),
-                steps=28,
+                (cx + sign_x * 56.0 * s, cy + sign_y * 23.0 * s),
+                (cx + sign_x * 82.0 * s, cy + sign_y * 34.0 * s),
+                (cx + sign_x * 105.0 * s, cy + sign_y * 23.0 * s),
+                (cx + sign_x * 114.0 * s, cy + sign_y * 7.5 * s),
+                steps=30,
             )
-            draw_tapered_rgba(wdraw, wing_pts, 2.6 * s, 3.4 * s, 1.5 * s, (42, 30, 13, 215))
-            draw_tapered_rgba(wdraw, wing_pts, 1.7 * s, 2.3 * s, 1.0 * s,
-                              (220, 186, 114, 245) if sign_y < 0 else (168, 136, 70, 235))
+            draw_tapered_rgba(wdraw, wing_pts, 4.0 * s, 5.2 * s, 2.0 * s, (38, 27, 11, 225))
+            draw_tapered_rgba(wdraw, wing_pts, 2.4 * s, 3.3 * s, 1.2 * s, col_gold)
 
-            # Secondary inner curl tucking back toward the tip
+            # Tight inner spiral volute tucking back toward the lateral point
             curl_pts = _cubic_bezier(
-                (cx + sign_x * 68.0 * s, cy + sign_y * 14.0 * s),
-                (cx + sign_x * 76.0 * s, cy + sign_y * 24.0 * s),
-                (cx + sign_x * 85.0 * s, cy + sign_y * 20.0 * s),
-                (cx + sign_x * 80.0 * s, cy + sign_y * 12.0 * s),
-                steps=20,
-            )
-            draw_tapered_rgba(wdraw, curl_pts, 1.5 * s, 2.0 * s, 1.0 * s, (186, 152, 86, 225))
-
-            # Subtle inner wing accent closer to top/bottom shoulders
-            shoulder_pts = _cubic_bezier(
-                (cx + sign_x * 32.0 * s, cy + sign_y * 25.0 * s),
-                (cx + sign_x * 52.0 * s, cy + sign_y * 32.0 * s),
-                (cx + sign_x * 68.0 * s, cy + sign_y * 27.0 * s),
-                (cx + sign_x * 74.0 * s, cy + sign_y * 19.0 * s),
+                (cx + sign_x * 82.0 * s, cy + sign_y * 19.0 * s),
+                (cx + sign_x * 94.0 * s, cy + sign_y * 32.0 * s),
+                (cx + sign_x * 106.0 * s, cy + sign_y * 26.0 * s),
+                (cx + sign_x * 98.0 * s, cy + sign_y * 14.0 * s),
                 steps=22,
             )
-            draw_tapered_rgba(wdraw, shoulder_pts, 1.3 * s, 1.9 * s, 0.9 * s, (152, 122, 62, 200))
+            draw_tapered_rgba(wdraw, curl_pts, 2.2 * s, 3.0 * s, 1.4 * s, (38, 27, 11, 205))
+            draw_tapered_rgba(wdraw, curl_pts, 1.4 * s, 2.0 * s, 0.9 * s, col_gold)
+
+            # Upper/lower shoulder accent flare closer to vertical tips
+            shoulder_pts = _cubic_bezier(
+                (cx + sign_x * 38.0 * s, cy + sign_y * 37.0 * s),
+                (cx + sign_x * 62.0 * s, cy + sign_y * 46.0 * s),
+                (cx + sign_x * 84.0 * s, cy + sign_y * 38.0 * s),
+                (cx + sign_x * 92.0 * s, cy + sign_y * 26.0 * s),
+                steps=24,
+            )
+            draw_tapered_rgba(wdraw, shoulder_pts, 2.2 * s, 3.0 * s, 1.2 * s, (38, 27, 11, 200))
+            draw_tapered_rgba(wdraw, shoulder_pts, 1.4 * s, 2.0 * s, 0.8 * s, col_aged)
 
     canvas = Image.alpha_composite(canvas, wings_layer)
 
-    # Obsidian core + double metallic gold diamond frame
+    # Obsidian core + double beveled metallic gold diamond frame
     body = np.zeros((H, W, 4), dtype=np.float32)
 
-    # Dark bronze outer bezel mask (d_out <= 1.0)
     in_outer = d_out <= 1.0
-    in_ch    = (np.abs(dx) / rx_ch + np.abs(dy) / ry_ch) <= 1.0
-    in_inner = (np.abs(dx) / rx_in + np.abs(dy) / ry_in) <= 1.0
+    in_ch    = d_ch <= 1.0
+    in_inner = d_in <= 1.0
     in_core  = d_core <= 1.0
 
-    # Directional bevel lighting for the metallic diamond facets
-    # Top-left facet brightest, bottom-right facet deepest
-    top_lit = np.clip(0.5 + 0.38 * (-dy / ry_out) + 0.24 * (-dx / rx_out), 0.15, 1.15)
+    # Directional 4-facet metallic bevel shading (#E8C980 bright metallic -> #7D612D aged gold)
+    # Top-left faces brightest, bottom-right faces deepest aged bronze
+    facet_lit = np.clip(0.54 + 0.34 * (-dy / ry_out) + 0.24 * (-dx / rx_out), 0.12, 1.05)
 
-    # Outer gold border (#D6B46C = 214, 180, 108)
+    # 1) Outer beveled gold border (#E8C980 = 232,201,128 -> #7D612D = 125,97,45)
     outer_ring = in_outer & (~in_ch)
-    body[outer_ring, 0] = np.clip(214.0 * (0.76 + 0.34 * top_lit), 0, 255)[outer_ring]
-    body[outer_ring, 1] = np.clip(180.0 * (0.76 + 0.34 * top_lit), 0, 255)[outer_ring]
-    body[outer_ring, 2] = np.clip(108.0 * (0.74 + 0.34 * top_lit), 0, 255)[outer_ring]
+    u_out = np.clip((d_out - d_ch) / np.maximum(1e-4, d_out - d_ch + (1.0 - d_out)), 0.0, 1.0)
+    # Ridge peak across ring width using normalized radial position inside outer ring
+    t_ring = np.clip((d_out - 0.922) / (1.0 - 0.922), 0.0, 1.0)
+    bevel_crest = 0.72 + 0.36 * np.sin(t_ring * math.pi)
+    mix_hi = np.clip(facet_lit * bevel_crest, 0.0, 1.0)
+    body[outer_ring, 0] = np.clip(125.0 + (232.0 - 125.0) * mix_hi, 0, 255)[outer_ring]
+    body[outer_ring, 1] = np.clip(97.0  + (201.0 - 97.0)  * mix_hi, 0, 255)[outer_ring]
+    body[outer_ring, 2] = np.clip(45.0  + (128.0 - 45.0)  * mix_hi, 0, 255)[outer_ring]
     body[outer_ring, 3] = 255.0
 
-    # Dark recessed bronze channel between borders
+    # 2) Deep recessed dark bronze groove between the two gold borders
     channel_ring = in_ch & (~in_inner)
-    body[channel_ring, 0] = 44.0 + 18.0 * top_lit[channel_ring]
-    body[channel_ring, 1] = 34.0 + 14.0 * top_lit[channel_ring]
-    body[channel_ring, 2] = 18.0 + 8.0 * top_lit[channel_ring]
+    body[channel_ring, 0] = 28.0 + 16.0 * facet_lit[channel_ring]
+    body[channel_ring, 1] = 22.0 + 12.0 * facet_lit[channel_ring]
+    body[channel_ring, 2] = 12.0 + 7.0 * facet_lit[channel_ring]
     body[channel_ring, 3] = 255.0
 
-    # Inner antique gold border (#7D612D = 125, 97, 45 lifted softly on top)
+    # 3) Inner aged-gold border (#7D612D base lifted softly toward #C8A86B on upper bevel)
     inner_ring = in_inner & (~in_core)
-    body[inner_ring, 0] = np.clip(154.0 * (0.72 + 0.35 * top_lit), 0, 255)[inner_ring]
-    body[inner_ring, 1] = np.clip(120.0 * (0.72 + 0.35 * top_lit), 0, 255)[inner_ring]
-    body[inner_ring, 2] = np.clip(58.0 * (0.72 + 0.35 * top_lit), 0, 255)[inner_ring]
+    mix_in = np.clip(facet_lit * 0.78, 0.0, 1.0)
+    body[inner_ring, 0] = np.clip(98.0 + (208.0 - 98.0) * mix_in, 0, 255)[inner_ring]
+    body[inner_ring, 1] = np.clip(76.0 + (174.0 - 76.0) * mix_in, 0, 255)[inner_ring]
+    body[inner_ring, 2] = np.clip(35.0 + (104.0 - 35.0) * mix_in, 0, 255)[inner_ring]
     body[inner_ring, 3] = 255.0
 
-    # Obsidian core (#0D0F14 = 13, 15, 20) with soft inner shadow near edge
+    # 4) 100% clean dark obsidian core (#0D0F14 = 13, 15, 20) — zero interior crossing lines
     t_c = np.clip(d_core, 0.0, 1.0)
-    inner_sh = 1.0 - 0.56 * (t_c ** 2.6)
-    body[in_core, 0] = (14.5 * inner_sh + 3.0 * (1.0 - t_c))[in_core]
-    body[in_core, 1] = (16.5 * inner_sh + 3.5 * (1.0 - t_c))[in_core]
-    body[in_core, 2] = (21.5 * inner_sh + 4.5 * (1.0 - t_c))[in_core]
-    body[in_core, 3] = 252.0
+    rim_ao = 1.0 - 0.48 * (t_c ** 3.2)
+    body[in_core, 0] = 13.0 * rim_ao[in_core]
+    body[in_core, 1] = 15.0 * rim_ao[in_core]
+    body[in_core, 2] = 20.0 * rim_ao[in_core]
+    body[in_core, 3] = 255.0
 
     body_img = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8), mode="RGBA")
     bdraw = ImageDraw.Draw(body_img)
 
-    # Crisp dark bronze outer hairline + subtle top specular edge highlight
+    # Crisp dark bronze outer & inner hairlines + upper beveled specular edge
     pts_out = [(cx, cy - ry_out), (cx + rx_out, cy), (cx, cy + ry_out), (cx - rx_out, cy)]
+    pts_in  = [(cx, cy - ry_core), (cx + rx_core, cy), (cx, cy + ry_core), (cx - rx_core, cy)]
     for i in range(4):
-        bdraw.line([pts_out[i], pts_out[(i + 1) % 4]], fill=(44, 32, 14, 235), width=max(1, int(round(1.3 * s))))
-    bdraw.line([pts_out[3], pts_out[0]], fill=(242, 218, 156, 210), width=max(1, int(round(1.4 * s))))
-    bdraw.line([pts_out[0], pts_out[1]], fill=(230, 200, 134, 185), width=max(1, int(round(1.2 * s))))
+        bdraw.line([pts_out[i], pts_out[(i + 1) % 4]], fill=(36, 26, 11, 240), width=max(1, int(round(1.5 * s))))
+        bdraw.line([pts_in[i], pts_in[(i + 1) % 4]], fill=(54, 40, 18, 220), width=max(1, int(round(1.1 * s))))
+    bdraw.line([pts_out[3], pts_out[0]], fill=(244, 222, 162, 225), width=max(1, int(round(1.6 * s))))
+    bdraw.line([pts_out[0], pts_out[1]], fill=(232, 201, 128, 195), width=max(1, int(round(1.4 * s))))
 
-    # Small sculpted diamonds at top & bottom tips
+    # Elongated sculpted gold finials at top & bottom tips (kept cleanly inside [2, H-2])
     for sign_y in (-1.0, 1.0):
-        ty = cy + sign_y * (ry_out + 8.5 * s)
-        drx = 6.8 * s
-        dry = 10.5 * s
-        # Connecting stem
+        ty = cy + sign_y * (ry_out + 9.0 * s)
+        drx = 7.0 * s
+        dry = 11.2 * s
         bdraw.line([(cx, cy + sign_y * (ry_out - 2.0 * s)), (cx, ty)],
-                   fill=(214, 180, 108, 250), width=max(1, int(round(2.4 * s))))
-        # Dark bronze bezel
-        b_rx, b_ry = drx + 2.0 * s, dry + 2.2 * s
+                   fill=(232, 201, 128, 255), width=max(1, int(round(2.8 * s))))
+        b_rx, b_ry = drx + 2.2 * s, dry + 2.6 * s
         bdraw.polygon([(cx, ty - b_ry), (cx + b_rx, ty), (cx, ty + b_ry), (cx - b_rx, ty)],
-                      fill=(38, 26, 11, 245))
-        # 4 metallic facets
+                      fill=(34, 24, 10, 245))
         t_pt = (cx, ty - dry)
         r_pt = (cx + drx, ty)
         b_pt = (cx, ty + dry)
         l_pt = (cx - drx, ty)
         c_pt = (cx, ty)
-        bdraw.polygon([t_pt, c_pt, l_pt], fill=(246, 224, 168, 255))
-        bdraw.polygon([t_pt, r_pt, c_pt], fill=(214, 180, 108, 255))
-        bdraw.polygon([l_pt, c_pt, b_pt], fill=(166, 132, 66, 255))
+        bdraw.polygon([t_pt, c_pt, l_pt], fill=(248, 228, 174, 255))
+        bdraw.polygon([t_pt, r_pt, c_pt], fill=(232, 201, 128, 255))
+        bdraw.polygon([l_pt, c_pt, b_pt], fill=(176, 140, 72, 255))
         bdraw.polygon([c_pt, r_pt, b_pt], fill=(125, 97, 45, 255))
 
-    # Small side tip jewel diamonds anchoring the wings to the left & right points
+    # Small side-tip jewel diamonds anchoring the wings to the left & right points
     for sign_x in (-1.0, 1.0):
-        lx = cx + sign_x * (rx_out + 1.5 * s)
-        srx, sry = 5.0 * s, 4.2 * s
-        bdraw.polygon([(lx, cy - sry - 1.5 * s), (lx + srx + 1.5 * s, cy),
-                       (lx, cy + sry + 1.5 * s), (lx - srx - 1.5 * s, cy)],
-                      fill=(38, 26, 11, 240))
+        lx = cx + sign_x * (rx_out + 2.0 * s)
+        srx, sry = 6.0 * s, 5.2 * s
+        bdraw.polygon([(lx, cy - sry - 1.6 * s), (lx + srx + 1.6 * s, cy),
+                       (lx, cy + sry + 1.6 * s), (lx - srx - 1.6 * s, cy)],
+                      fill=(34, 24, 10, 245))
         bdraw.polygon([(lx, cy - sry), (lx + srx, cy), (lx, cy + sry), (lx - srx, cy)],
-                      fill=(228, 198, 130, 255))
+                      fill=(232, 201, 128, 255))
 
     canvas = Image.alpha_composite(canvas, body_img)
     out_1x = canvas.resize((w, h), resample=Image.Resampling.LANCZOS)
@@ -1471,17 +1481,16 @@ def generate_diamond_emblem_gold():
 
 def generate_header_runes_watermark():
     """
-    640x96 transparent carved Nordic/arcane rune frieze:
-      - Pure white (#FFFFFF) + alpha for dynamic stone/gold tinting
-      - Centered ~34px tall runes, ~3px stroke with subtle chiseled bevel & flared terminals
+    640x96 full RGBA carved Nordic/arcane rune frieze with realistic stone low-relief:
+      - Deep inner shadow rgba(4, 5, 8, 210) shifted 1.5px up
+      - Subtle golden stone edge light rgba(195, 168, 118, 95) shifted 1.5px down
+      - 4px chiseled stroke at 4x supersampling
     """
     w, h = 640, 96
     W, H = w * SS, h * SS
     s = float(SS)
     cy = H * 0.5
 
-    # Two balanced runic clusters matching the carved stone frieze in the reference header
-    # Coordinates in normalized glyph box: x in [-0.5, 0.5], y in [-0.5, 0.5]
     runes_left = [
         # Raido (R)
         [((-0.34, -0.50), (-0.34, 0.50)), ((-0.34, -0.50), (0.34, -0.16)), ((0.34, -0.16), (-0.34, 0.06)), ((-0.34, 0.06), (0.38, 0.50))],
@@ -1511,80 +1520,256 @@ def generate_header_runes_watermark():
         [((-0.30, -0.50), (-0.30, 0.50)), ((-0.30, -0.50), (0.34, -0.06)), ((0.0, 0.14), (0.34, 0.50))],
     ]
 
-    # Separate bevel layers so the carved stroke has a crisp core + soft chiseled chamfer
-    core_mask = Image.new("L", (W, H), 0)
-    chamfer_mask = Image.new("L", (W, H), 0)
-    hi_mask = Image.new("L", (W, H), 0)
-    cdraw = ImageDraw.Draw(core_mask)
-    fdraw = ImageDraw.Draw(chamfer_mask)
-    hdraw = ImageDraw.Draw(hi_mask)
+    glyph_mask = Image.new("L", (W, H), 0)
+    gdraw = ImageDraw.Draw(glyph_mask)
 
-    rune_h = 34.0 * s
-    rune_w = 22.0 * s
-    lw_core = max(1, int(round(2.7 * s)))
-    lw_chamfer = max(1, int(round(4.6 * s)))
-    lw_hi = max(1, int(round(1.4 * s)))
+    rune_h = 38.0 * s
+    rune_w = 24.0 * s
+    lw = max(1, int(round(4.0 * s)))
+    r0 = lw * 0.45
 
     def draw_rune(segs, gx, gy):
         for (u0, v0), (u1, v1) in segs:
             p0 = (gx + u0 * rune_w, gy + v0 * rune_h)
             p1 = (gx + u1 * rune_w, gy + v1 * rune_h)
+            gdraw.line([p0, p1], fill=255, width=lw)
+            gdraw.ellipse([p0[0] - r0, p0[1] - r0, p0[0] + r0, p0[1] + r0], fill=255)
+            gdraw.ellipse([p1[0] - r0, p1[1] - r0, p1[0] + r0, p1[1] + r0], fill=255)
 
-            # Soft outer chamfer groove
-            fdraw.line([p0, p1], fill=135, width=lw_chamfer)
-            rc = lw_chamfer * 0.48
-            fdraw.ellipse([p0[0] - rc, p0[1] - rc, p0[0] + rc, p0[1] + rc], fill=135)
-            fdraw.ellipse([p1[0] - rc, p1[1] - rc, p1[0] + rc, p1[1] + rc], fill=135)
-
-            # Crisp 3px carved stroke
-            cdraw.line([p0, p1], fill=230, width=lw_core)
-            r0 = lw_core * 0.45
-            cdraw.ellipse([p0[0] - r0, p0[1] - r0, p0[0] + r0, p0[1] + r0], fill=230)
-            cdraw.ellipse([p1[0] - r0, p1[1] - r0, p1[0] + r0, p1[1] + r0], fill=230)
-
-            # Subtle chisel bevel ridge offset toward top-left
-            off = -0.8 * s
-            hdraw.line([(p0[0] + off, p0[1] + off), (p1[0] + off, p1[1] + off)], fill=255, width=lw_hi)
-
-            # Chiseled serif flare at endpoints (small perpendicular wedge)
+            # Chiseled serif wedge flares at stroke endpoints
             dx, dy = p1[0] - p0[0], p1[1] - p0[1]
             ln = math.hypot(dx, dy)
             if ln > 1e-3:
                 nx, ny = -dy / ln, dx / ln
-                flare = 2.4 * s
+                flare = 2.8 * s
                 for pt in (p0, p1):
-                    cdraw.line([(pt[0] - nx * flare, pt[1] - ny * flare),
-                                (pt[0] + nx * flare, pt[1] + ny * flare)], fill=215, width=max(1, int(round(1.5 * s))))
+                    gdraw.line([(pt[0] - nx * flare, pt[1] - ny * flare),
+                                (pt[0] + nx * flare, pt[1] + ny * flare)],
+                               fill=235, width=max(1, int(round(1.8 * s))))
 
-    # Layout left word (x: 82..282) and right word (x: 358..558) with central diamond separator at x=320
-    step_x = 39.0 * s
-    left_start = (w * 0.5 - 38.0 - 5.0 * 39.0) * s
-    right_start = (w * 0.5 + 38.0) * s
+    step_x = 40.0 * s
+    left_start = (w * 0.5 - 40.0 - 5.0 * 40.0) * s
+    right_start = (w * 0.5 + 40.0) * s
 
     for i, segs in enumerate(runes_left):
         draw_rune(segs, left_start + i * step_x, cy)
 
-    # Central small carved diamond separator between the two runic words
-    _draw_diamond(cdraw, w * 0.5 * s, cy, 4.2 * s, 5.5 * s, alpha=210)
-    _draw_diamond(fdraw, w * 0.5 * s, cy, 6.2 * s, 7.6 * s, alpha=110)
+    _draw_diamond(gdraw, w * 0.5 * s, cy, 4.8 * s, 6.2 * s, alpha=235)
 
     for i, segs in enumerate(runes_right):
         draw_rune(segs, right_start + i * step_x, cy)
 
-    chamfer_blur = chamfer_mask.filter(ImageFilter.GaussianBlur(radius=1.1 * s))
-    arr_ch = np.asarray(chamfer_blur, dtype=np.float32)
-    arr_co = np.asarray(core_mask, dtype=np.float32)
-    arr_hi = np.asarray(hi_mask, dtype=np.float32)
+    def shift_mask(img: Image.Image, dx_px: float, dy_px: float) -> np.ndarray:
+        shifted = img.transform(
+            img.size,
+            Image.Transform.AFFINE,
+            (1.0, 0.0, -dx_px, 0.0, 1.0, -dy_px),
+            resample=Image.Resampling.BILINEAR,
+        )
+        return np.asarray(shifted, dtype=np.float32) / 255.0
 
-    combined = np.clip(np.maximum(arr_ch, np.maximum(arr_co, arr_hi)), 0, 255).astype(np.uint8)
-    alpha_1x = Image.fromarray(combined, mode="L").resize((w, h), resample=Image.Resampling.LANCZOS)
-    a_arr = np.asarray(alpha_1x, dtype=np.uint8)
-    white = np.full((h, w), 255, dtype=np.uint8)
-    rgba = np.stack([white, white, white, a_arr], axis=-1)
+    # Low-relief carved stone lighting:
+    #   1) Golden stone rim light rgba(195, 168, 118, 95) shifted 1.5px down (with slight +0.4px X for vertical strokes)
+    #   2) Deep inner stone shadow rgba(4, 5, 8, 210) shifted 1.5px up + carved groove core
+    hi_mask_arr = shift_mask(glyph_mask, 0.45 * s, 1.5 * s)
+    sh_mask_arr = shift_mask(glyph_mask, 0.0, -1.5 * s)
+    core_arr = np.asarray(glyph_mask, dtype=np.float32) / 255.0
+    dark_mask_arr = np.maximum(sh_mask_arr, core_arr * 0.92)
 
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+    hi_rgba = np.zeros((H, W, 4), dtype=np.uint8)
+    hi_rgba[..., 0] = 195
+    hi_rgba[..., 1] = 168
+    hi_rgba[..., 2] = 118
+    hi_rgba[..., 3] = np.clip(hi_mask_arr * 95.0, 0, 255).astype(np.uint8)
+    canvas = Image.alpha_composite(canvas, Image.fromarray(hi_rgba, mode="RGBA"))
+
+    sh_rgba = np.zeros((H, W, 4), dtype=np.uint8)
+    sh_rgba[..., 0] = 4
+    sh_rgba[..., 1] = 5
+    sh_rgba[..., 2] = 8
+    sh_rgba[..., 3] = np.clip(dark_mask_arr * 210.0, 0, 255).astype(np.uint8)
+    canvas = Image.alpha_composite(canvas, Image.fromarray(sh_rgba, mode="RGBA"))
+
+    out_1x = canvas.resize((w, h), resample=Image.Resampling.LANCZOS)
     out_path = os.path.join(ASSETS_DIR, "header_runes_watermark.png")
-    Image.fromarray(rgba, mode="RGBA").save(out_path, optimize=True)
+    out_1x.save(out_path, optimize=True)
     print(f"Generated {out_path} ({w}x{h})")
+
+
+def generate_window_corner_filigree():
+    """
+    256x256 full RGBA dense & thick baroque/dark-fantasy metallic gold corner ornament (#D6B46C with #7A5E2A shading).
+    Designed for the top-left outer corner of the main window and UV-mirrored for the other 3 corners.
+    """
+    size = 256
+    S = size * SS
+    s = float(SS)
+
+    # Height/relief mask (for 3D metallic bevel normals) and solid alpha silhouette at 4x
+    sil_mask = Image.new("L", (S, S), 0)
+    ridge_mask = Image.new("L", (S, S), 0)
+    sdraw = ImageDraw.Draw(sil_mask)
+    rdraw = ImageDraw.Draw(ridge_mask)
+
+    # Thick outer L-rail hugging the window corner edge
+    d_rail = 6.5 * s
+    sdraw.line([(d_rail, 250.0 * s), (d_rail, d_rail), (250.0 * s, d_rail)], fill=255, width=max(1, int(round(11.0 * s))))
+    rdraw.line([(d_rail, 246.0 * s), (d_rail, d_rail), (246.0 * s, d_rail)], fill=235, width=max(1, int(round(4.0 * s))))
+
+    # Thin inner stepped frame rail (kept clear of the corner shield so piercings remain crisp)
+    d_in = 17.5 * s
+    sdraw.line([(d_in, 44.0 * s), (d_in, 108.0 * s)], fill=245, width=max(1, int(round(5.0 * s))))
+    sdraw.line([(44.0 * s, d_in), (108.0 * s, d_in)], fill=245, width=max(1, int(round(5.0 * s))))
+    rdraw.line([(d_in, 44.0 * s), (d_in, 106.0 * s)], fill=185, width=max(1, int(round(2.0 * s))))
+    rdraw.line([(44.0 * s, d_in), (106.0 * s, d_in)], fill=185, width=max(1, int(round(2.0 * s))))
+
+    # Chunky sculpted corner diamond shield at (22, 22)
+    _draw_diamond(sdraw, 22.0 * s, 22.0 * s, 16.5 * s, 16.5 * s, alpha=255)
+    _draw_diamond(rdraw, 22.0 * s, 22.0 * s, 9.5 * s, 9.5 * s, alpha=255)
+
+    # Sweeping baroque corner bracket arch bridging (108, 17.5) -> (38, 38) -> (17.5, 108)
+    arch = _cubic_bezier((108.0 * s, 17.5 * s), (62.0 * s, 25.0 * s), (25.0 * s, 62.0 * s), (17.5 * s, 108.0 * s), steps=44)
+    _draw_tapered_curve(sdraw, arch, 6.5 * s, 12.0 * s, 6.5 * s, alpha=255)
+    _draw_tapered_curve(rdraw, arch, 2.5 * s, 5.0 * s, 2.5 * s, alpha=230)
+
+    # Diagonal dark-fantasy fleur-de-lis / acanthus crest pointing inward toward (74, 74)
+    _draw_acanthus_leaf(sdraw, (34.0 * s, 34.0 * s), (76.0 * s, 76.0 * s), 12.5 * s, 12.5 * s, alpha=255)
+    _draw_acanthus_leaf(rdraw, (36.0 * s, 36.0 * s), (70.0 * s, 70.0 * s), 5.0 * s, 5.0 * s, alpha=245)
+    _draw_acanthus_leaf(sdraw, (36.0 * s, 26.0 * s), (66.0 * s, 43.0 * s), 7.8 * s, 5.8 * s, alpha=252)
+    _draw_acanthus_leaf(sdraw, (26.0 * s, 36.0 * s), (43.0 * s, 66.0 * s), 5.8 * s, 7.8 * s, alpha=252)
+
+    # Flanking baroque corner curls framing the diagonal crest
+    curl_h = _cubic_bezier((45.0 * s, 36.0 * s), (60.0 * s, 56.0 * s), (76.0 * s, 51.0 * s), (68.0 * s, 38.0 * s), steps=28)
+    _draw_tapered_curve(sdraw, curl_h, 5.5 * s, 7.5 * s, 4.2 * s, alpha=252)
+    _draw_tapered_curve(rdraw, curl_h, 2.0 * s, 3.0 * s, 1.6 * s, alpha=195)
+
+    curl_v = _cubic_bezier((36.0 * s, 45.0 * s), (56.0 * s, 60.0 * s), (51.0 * s, 76.0 * s), (38.0 * s, 68.0 * s), steps=28)
+    _draw_tapered_curve(sdraw, curl_v, 5.5 * s, 7.5 * s, 4.2 * s, alpha=252)
+    _draw_tapered_curve(rdraw, curl_v, 2.0 * s, 3.0 * s, 1.6 * s, alpha=195)
+
+    def draw_arm(swap_xy: bool):
+        def P(x, y):
+            return (y * s, x * s) if swap_xy else (x * s, y * s)
+
+        # Bold primary baroque S-scroll along edge (x: 48 -> 132, y: 16..56)
+        s1 = _cubic_bezier(P(48.0, 17.5), P(72.0, 56.0), P(108.0, 52.0), P(130.0, 16.5), steps=40)
+        _draw_tapered_curve(sdraw, s1, 6.8 * s, 11.8 * s, 6.5 * s, alpha=255)
+        _draw_tapered_curve(rdraw, s1, 2.6 * s, 4.8 * s, 2.4 * s, alpha=225)
+
+        # Deep spiral volute curling inside primary S-scroll
+        c1 = _cubic_bezier(P(68.0, 38.0), P(86.0, 60.0), P(114.0, 54.0), P(101.0, 32.0), steps=32)
+        _draw_tapered_curve(sdraw, c1, 6.5 * s, 8.2 * s, 4.8 * s, alpha=252)
+        _draw_tapered_curve(rdraw, c1, 2.4 * s, 3.2 * s, 1.8 * s, alpha=190)
+        ex1, ey1 = P(99.0, 31.0)
+        sdraw.ellipse([ex1 - 6.5 * s, ey1 - 6.5 * s, ex1 + 6.5 * s, ey1 + 6.5 * s], fill=255)
+        rdraw.ellipse([ex1 - 3.0 * s, ey1 - 3.0 * s, ex1 + 3.0 * s, ey1 + 3.0 * s], fill=235)
+
+        # Thick sculpted acanthus leaves hugging primary scroll
+        _draw_acanthus_leaf(sdraw, P(58.0, 28.0), P(96.0, 18.0), 9.0 * s, 6.0 * s, alpha=252)
+        _draw_acanthus_leaf(sdraw, P(92.0, 44.0), P(132.0, 34.0), 6.5 * s, 8.2 * s, alpha=248)
+        _draw_acanthus_leaf(sdraw, P(66.0, 42.0), P(46.0, 58.0), 7.0 * s, 5.8 * s, alpha=244)
+
+        # Secondary interlocking S-scroll (x: 124 -> 196, y: 15..44)
+        s2 = _cubic_bezier(P(124.0, 17.0), P(144.0, 46.0), P(174.0, 42.0), P(194.0, 16.0), steps=36)
+        _draw_tapered_curve(sdraw, s2, 6.2 * s, 9.8 * s, 5.5 * s, alpha=255)
+        _draw_tapered_curve(rdraw, s2, 2.2 * s, 3.8 * s, 2.0 * s, alpha=210)
+
+        # Inner volute curl inside secondary scroll
+        c2 = _cubic_bezier(P(142.0, 30.0), P(158.0, 46.0), P(178.0, 40.0), P(167.0, 26.0), steps=28)
+        _draw_tapered_curve(sdraw, c2, 5.4 * s, 6.8 * s, 4.0 * s, alpha=248)
+        ex2, ey2 = P(166.0, 25.0)
+        sdraw.ellipse([ex2 - 5.0 * s, ey2 - 5.0 * s, ex2 + 5.0 * s, ey2 + 5.0 * s], fill=252)
+
+        _draw_acanthus_leaf(sdraw, P(136.0, 24.0), P(170.0, 17.0), 7.2 * s, 4.8 * s, alpha=248)
+
+        # Tertiary tapered scroll + lance finial (x: 188 -> 248, strictly inside 256x256)
+        s3 = _cubic_bezier(P(188.0, 16.0), P(206.0, 33.0), P(226.0, 26.0), P(248.0, 11.0), steps=32)
+        _draw_tapered_curve(sdraw, s3, 5.5 * s, 7.5 * s, 2.8 * s, alpha=252)
+        _draw_tapered_curve(rdraw, s3, 2.0 * s, 3.0 * s, 1.0 * s, alpha=195)
+        _draw_acanthus_leaf(sdraw, P(198.0, 20.0), P(234.0, 13.0), 5.8 * s, 4.0 * s, alpha=246)
+
+        # Sculpted diamond studs anchoring scroll junctions on the rail
+        _draw_diamond(sdraw, *P(130.0, 14.0), 7.8 * s, 7.8 * s, alpha=255)
+        _draw_diamond(rdraw, *P(130.0, 14.0), 4.0 * s, 4.0 * s, alpha=248)
+        _draw_diamond(sdraw, *P(192.0, 14.0), 6.4 * s, 6.4 * s, alpha=255)
+        _draw_diamond(rdraw, *P(192.0, 14.0), 3.2 * s, 3.2 * s, alpha=240)
+
+    draw_arm(False)
+    draw_arm(True)
+
+    # Pierced dark jewel eye in the corner shield
+    _draw_diamond(sdraw, 22.0 * s, 22.0 * s, 5.2 * s, 5.2 * s, alpha=0)
+
+    # 3D beveled metallic shading using high-contrast surface normals + raised crest ridges
+    sil_arr = np.asarray(sil_mask, dtype=np.float32) / 255.0
+    ridge_arr = np.asarray(ridge_mask.filter(ImageFilter.GaussianBlur(radius=1.4 * s)), dtype=np.float32) / 255.0
+    dome = np.asarray(sil_mask.filter(ImageFilter.GaussianBlur(radius=2.6 * s)), dtype=np.float32) / 255.0
+    height = (0.68 * dome + 0.48 * ridge_arr) * sil_arr
+
+    gy, gx = np.gradient(height)
+    # Strong directional metallic bevel (lit from top-left, deep aged bronze on bottom-right/edges)
+    light_dot = (-gx * 0.68 - gy * 0.72) * 11.5
+    crest_lift = (ridge_arr * 0.42 + dome * 0.22 - 0.18)
+    lit = np.clip(0.38 + light_dot + crest_lift, 0.0, 1.0)
+
+    # Rich metallic gold gradient: #58431D -> #7A5E2A -> #D6B46C -> #F2DA9A
+    r_gold = np.where(lit < 0.35,
+                      88.0 + (122.0 - 88.0) * (lit / 0.35),
+                      np.where(lit < 0.72,
+                               122.0 + (214.0 - 122.0) * ((lit - 0.35) / 0.37),
+                               214.0 + (242.0 - 214.0) * ((lit - 0.72) / 0.28)))
+    g_gold = np.where(lit < 0.35,
+                      67.0 + (94.0 - 67.0) * (lit / 0.35),
+                      np.where(lit < 0.72,
+                               94.0 + (180.0 - 94.0) * ((lit - 0.35) / 0.37),
+                               180.0 + (218.0 - 180.0) * ((lit - 0.72) / 0.28)))
+    b_gold = np.where(lit < 0.35,
+                      29.0 + (42.0 - 29.0) * (lit / 0.35),
+                      np.where(lit < 0.72,
+                               42.0 + (108.0 - 42.0) * ((lit - 0.35) / 0.37),
+                               108.0 + (154.0 - 108.0) * ((lit - 0.72) / 0.28)))
+
+    gold_rgba = np.stack([
+        np.clip(r_gold, 0, 255).astype(np.uint8),
+        np.clip(g_gold, 0, 255).astype(np.uint8),
+        np.clip(b_gold, 0, 255).astype(np.uint8),
+        np.clip(sil_arr * 255.0, 0, 255).astype(np.uint8),
+    ], axis=-1)
+
+    # Crisp dark-bronze outline + soft drop shadow underneath
+    rim_mask = sil_mask.filter(ImageFilter.MaxFilter(5))
+    sh_mask = rim_mask.transform(
+        rim_mask.size,
+        Image.Transform.AFFINE,
+        (1.0, 0.0, -1.5 * s, 0.0, 1.0, -1.8 * s),
+        resample=Image.Resampling.BILINEAR,
+    ).filter(ImageFilter.GaussianBlur(radius=2.0 * s))
+    rim_arr = np.asarray(rim_mask, dtype=np.float32) / 255.0
+    sh_arr = np.asarray(sh_mask, dtype=np.float32) / 255.0
+
+    canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sh_rgba = np.zeros((S, S, 4), dtype=np.uint8)
+    sh_rgba[..., 0] = 5
+    sh_rgba[..., 1] = 5
+    sh_rgba[..., 2] = 7
+    sh_rgba[..., 3] = np.clip(sh_arr * 190.0, 0, 255).astype(np.uint8)
+    canvas = Image.alpha_composite(canvas, Image.fromarray(sh_rgba, mode="RGBA"))
+
+    rim_rgba = np.zeros((S, S, 4), dtype=np.uint8)
+    rim_rgba[..., 0] = 32
+    rim_rgba[..., 1] = 24
+    rim_rgba[..., 2] = 10
+    rim_rgba[..., 3] = np.clip(rim_arr * 240.0, 0, 255).astype(np.uint8)
+    canvas = Image.alpha_composite(canvas, Image.fromarray(rim_rgba, mode="RGBA"))
+
+    canvas = Image.alpha_composite(canvas, Image.fromarray(gold_rgba, mode="RGBA"))
+
+    out_1x = canvas.resize((size, size), resample=Image.Resampling.LANCZOS)
+    out_path = os.path.join(ASSETS_DIR, "window_corner_filigree.png")
+    out_1x.save(out_path, optimize=True)
+    print(f"Generated {out_path} ({size}x{size})")
 
 
 def generate_btn_obsidian_ornate():
@@ -1708,6 +1893,7 @@ def main():
     generate_diamond_emblem_gold()
     generate_header_runes_watermark()
     generate_btn_obsidian_ornate()
+    generate_window_corner_filigree()
 
 
 if __name__ == "__main__":

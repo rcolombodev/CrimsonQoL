@@ -13806,6 +13806,18 @@ namespace ml::gui
         {
             const ImVec2 winPos = ImGui::GetWindowPos();
             const ImVec2 winSize = ImGui::GetWindowSize();
+            struct HeaderEmblemOverlay
+            {
+                ImVec2      embMin{};
+                ImVec2      embMax{};
+                ImVec2      pctPos{};
+                ImFont*     font = nullptr;
+                float       fontSize = 0.0f;
+                float       hdrBot = 0.0f;
+                float       clipMaxX = 0.0f;
+                char        pctBuf[24]{};
+                bool        valid = false;
+            } hdrEmb;
             if (!dataReady)
             {
                 ImGui::PushTextWrapPos(0.0f);
@@ -13838,7 +13850,7 @@ namespace ml::gui
                 ml::ui::Widgets::DrawTexturedObsidianTiled(dl, hdrMin, hdrMax, IM_COL32(255, 255, 255, 248), g_scale);
 
                 // Subtle warm golden radial glow behind title & completion emblem
-                const ImVec2 glowC(winPos.x + 112.0f * g_scale, hdrMidY);
+                const ImVec2 glowC(winPos.x + 122.0f * g_scale, hdrMidY);
                 dl->AddCircleFilled(glowC, 128.0f * g_scale, IM_COL32(214, 172, 92, 14), 32);
                 dl->AddCircleFilled(glowC,  78.0f * g_scale, IM_COL32(226, 184, 104, 18), 28);
                 dl->AddCircleFilled(glowC,  42.0f * g_scale, IM_COL32(238, 198, 122, 16), 24);
@@ -13856,15 +13868,15 @@ namespace ml::gui
                 const ImVec2 cntSz = ImGui::CalcTextSize(cntBuf);
 
                 const float titleX = winPos.x + 22.0f * g_scale;
-                const float embW   = 78.0f * g_scale;
-                const float embH   = 52.0f * g_scale;
-                const float embX   = titleX + titSz.x + 10.0f * g_scale;
+                const float embW   = 106.0f * g_scale;
+                const float embH   = 68.0f * g_scale;
+                const float embX   = titleX + titSz.x + 8.0f * g_scale;
                 const float embY   = hdrMidY - embH * 0.5f;
-                const float cntX   = embX + embW + 10.0f * g_scale;
+                const float cntX   = embX + embW + 8.0f * g_scale;
                 const float headY  = hdrMidY - titSz.y * 0.5f;
                 const float cntY   = hdrMidY - cntSz.y * 0.5f;
 
-                // Right top controls: vertically centered ornate obsidian controls
+                // Right top controls: vertically centered ornate obsidian controls (with extra 14px clearance for top-right corner filigree)
                 const float padX = 28.0f * g_scale;
                 const float gapX = ImGui::GetStyle().ItemSpacing.x;
                 const float btnHReal = std::max(ImGui::GetTextLineHeight() + 12.0f * g_scale, 28.0f * g_scale);
@@ -13881,16 +13893,16 @@ namespace ml::gui
                 const float tipsBtnW = ImGui::CalcTextSize("?").x + 20.0f * g_scale;
                 const float xBtnW = ImGui::CalcTextSize("X").x + 22.0f * g_scale;
                 const float fixedRightW = btnW(TR("Spoilers")) + alSwitchW + btnW(TR("Watch")) + tipsBtnW + xBtnW + 4.0f * gapX;
-                const float fixedStartX = winPos.x + winSize.x - 16.0f * g_scale - fixedRightW;
+                const float fixedStartX = winPos.x + winSize.x - (16.0f + 14.0f) * g_scale - fixedRightW;
 
-                // Subtle carved Nordic runes watermark centered in the free central header space
+                // Carved low-relief Nordic runes centered in the free central header space
                 const float freeL = cntX + cntSz.x + 16.0f * g_scale;
                 const float freeR = fixedStartX - 16.0f * g_scale;
                 if (freeR - freeL > 80.0f * g_scale)
                 {
                     if (const ImTextureID runeTex = ml::hooks::GetHeaderRunesWatermarkTex())
                     {
-                        const float runeW = std::min(360.0f * g_scale, freeR - freeL);
+                        const float runeW = std::min(390.0f * g_scale, freeR - freeL);
                         const float runeH = runeW * (96.0f / 640.0f);
                         const float runeCx = std::clamp(winPos.x + winSize.x * 0.5f,
                                                         freeL + runeW * 0.5f,
@@ -13899,7 +13911,7 @@ namespace ml::gui
                                      ImVec2(runeCx - runeW * 0.5f, hdrMidY - runeH * 0.5f),
                                      ImVec2(runeCx + runeW * 0.5f, hdrMidY + runeH * 0.5f),
                                      ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
-                                     IM_COL32(214, 188, 134, 34));
+                                     IM_COL32(255, 255, 255, 220));
                     }
                 }
 
@@ -13909,35 +13921,21 @@ namespace ml::gui
                             IM_COL32(6, 7, 10, 195), TR("Collection"));
                 dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), IM_COL32(226, 196, 134, 255), TR("Collection"));
 
-                if (const ImTextureID embTex = ml::hooks::GetDiamondEmblemGoldTex())
-                {
-                    dl->AddImage(embTex,
-                                 ImVec2(embX, embY),
-                                 ImVec2(embX + embW, embY + embH),
-                                 ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
-                                 IM_COL32(255, 255, 255, 255));
-                }
-                else
-                {
-                    const ImVec2 ec(embX + embW * 0.5f, hdrMidY);
-                    const ImVec2 dPts[4] = {
-                        ImVec2(ec.x, ec.y - embH * 0.42f),
-                        ImVec2(ec.x + embW * 0.42f, ec.y),
-                        ImVec2(ec.x, ec.y + embH * 0.42f),
-                        ImVec2(ec.x - embW * 0.42f, ec.y)
-                    };
-                    dl->AddQuadFilled(dPts[0], dPts[1], dPts[2], dPts[3], IM_COL32(13, 15, 20, 248));
-                    dl->AddQuad(dPts[0], dPts[1], dPts[2], dPts[3], IM_COL32(214, 180, 108, 245), 1.5f * g_scale);
-                }
-                const ImVec2 pctPos(embX + (embW - pctSz.x) * 0.5f, embY + (embH - pctSz.y) * 0.5f);
-                dl->AddText(hFont, pctFontSz, ImVec2(pctPos.x + 1.0f * g_scale, pctPos.y + 1.0f * g_scale),
-                            IM_COL32(6, 7, 10, 210), pctBuf);
-                dl->AddText(hFont, pctFontSz, pctPos, IM_COL32(242, 237, 226, 255), pctBuf);
-
                 dl->AddText(ImVec2(cntX + 1.0f * g_scale, cntY + 1.0f * g_scale), IM_COL32(6, 7, 10, 165), cntBuf);
                 dl->AddText(ImVec2(cntX, cntY), IM_COL32(182, 178, 170, 240), cntBuf);
                 dl->PopClipRect();
                 dl->PopClipRect();
+
+                // Save oversized 9 % diamond emblem metrics so it draws after the header divider & outer window frame
+                hdrEmb.embMin   = ImVec2(embX, embY);
+                hdrEmb.embMax   = ImVec2(embX + embW, embY + embH);
+                hdrEmb.pctPos   = ImVec2(embX + (embW - pctSz.x) * 0.5f, embY + (embH - pctSz.y) * 0.5f);
+                hdrEmb.font     = hFont;
+                hdrEmb.fontSize = pctFontSz;
+                hdrEmb.hdrBot   = hdrBot;
+                hdrEmb.clipMaxX = headerLeftClipMaxX;
+                snprintf(hdrEmb.pctBuf, sizeof hdrEmb.pctBuf, "%s", pctBuf);
+                hdrEmb.valid    = true;
 
                 // Double horizontal gold line separating top bar from workspace (#C8A86B + #6E5629)
                 dl->AddLine(ImVec2(winPos.x, hdrBot - 3.0f * g_scale),
@@ -14084,6 +14082,48 @@ namespace ml::gui
                 fg->PushClipRect(winPos, winMax, false);
                 ml::ui::Widgets::DrawWindowOuterFrame(fg, winPos, winMax, g_scale);
                 fg->PopClipRect();
+
+                if (hdrEmb.valid)
+                {
+                    const float alphaMul = std::clamp(ImGui::GetStyle().Alpha, 0.0f, 1.0f);
+                    auto scaleAlpha = [alphaMul](int a) -> int {
+                        return std::clamp(static_cast<int>(static_cast<float>(a) * alphaMul + 0.5f), 0, 255);
+                    };
+
+                    fg->PushClipRect(ImVec2(winPos.x, winPos.y - 10.0f * g_scale),
+                                     ImVec2(hdrEmb.clipMaxX, hdrEmb.hdrBot + 10.0f * g_scale),
+                                     false);
+                    if (const ImTextureID embTex = ml::hooks::GetDiamondEmblemGoldTex())
+                    {
+                        fg->AddImage(embTex,
+                                     hdrEmb.embMin,
+                                     hdrEmb.embMax,
+                                     ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
+                                     IM_COL32(255, 255, 255, scaleAlpha(255)));
+                    }
+                    else
+                    {
+                        const ImVec2 ec((hdrEmb.embMin.x + hdrEmb.embMax.x) * 0.5f,
+                                        (hdrEmb.embMin.y + hdrEmb.embMax.y) * 0.5f);
+                        const float rx = (hdrEmb.embMax.x - hdrEmb.embMin.x) * 0.42f;
+                        const float ry = (hdrEmb.embMax.y - hdrEmb.embMin.y) * 0.42f;
+                        const ImVec2 dPts[4] = {
+                            ImVec2(ec.x, ec.y - ry),
+                            ImVec2(ec.x + rx, ec.y),
+                            ImVec2(ec.x, ec.y + ry),
+                            ImVec2(ec.x - rx, ec.y)
+                        };
+                        fg->AddQuadFilled(dPts[0], dPts[1], dPts[2], dPts[3], IM_COL32(13, 15, 20, scaleAlpha(248)));
+                        fg->AddQuad(dPts[0], dPts[1], dPts[2], dPts[3], IM_COL32(214, 180, 108, scaleAlpha(245)), 1.5f * g_scale);
+                    }
+                    fg->AddText(hdrEmb.font, hdrEmb.fontSize,
+                                ImVec2(hdrEmb.pctPos.x + 1.0f * g_scale, hdrEmb.pctPos.y + 1.0f * g_scale),
+                                IM_COL32(6, 7, 10, scaleAlpha(210)), hdrEmb.pctBuf);
+                    fg->AddText(hdrEmb.font, hdrEmb.fontSize,
+                                hdrEmb.pctPos,
+                                IM_COL32(242, 237, 226, scaleAlpha(255)), hdrEmb.pctBuf);
+                    fg->PopClipRect();
+                }
             }
         }
         ImGui::End();

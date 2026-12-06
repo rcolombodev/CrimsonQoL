@@ -17,6 +17,7 @@ IDR_TEX_THUMB_FRAME_GOLD       RCDATA "../assets/thumb_frame_gold.png"
 IDR_TEX_DIAMOND_EMBLEM_GOLD    RCDATA "../assets/diamond_emblem_gold.png"
 IDR_TEX_HEADER_RUNES_WATERMARK RCDATA "../assets/header_runes_watermark.png"
 IDR_TEX_BTN_OBSIDIAN_ORNATE    RCDATA "../assets/btn_obsidian_ornate.png"
+IDR_TEX_WINDOW_CORNER_FILIGREE RCDATA "../assets/window_corner_filigree.png"
 
 ML_ITEMS_TSV       RCDATA "../data/MasterLooter.items.tsv"
 ML_CREATURES_TSV   RCDATA "../data/MasterLooter.creatures.tsv"

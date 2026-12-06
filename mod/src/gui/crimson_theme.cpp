@@ -529,11 +529,11 @@ namespace ml::ui
             const float u = std::clamp(cornerPx / texSize.x, 0.0f, 0.49f);
             const float v = std::clamp(cornerPx / texSize.y, 0.0f, 0.49f);
             const float baseDst = (dstCornerPx > 0.0f) ? dstCornerPx : cornerPx;
-            const float cx = std::min(baseDst, w * 0.48f);
-            const float cy = std::min(baseDst, h * 0.48f);
+            const float cX = std::min(baseDst, (p1.x - p0.x) * 0.35f);
+            const float cY = std::min(baseDst, (p1.y - p0.y) * 0.35f);
 
-            const float xs[4]  = { p0.x, p0.x + cx, p1.x - cx, p1.x };
-            const float ys[4]  = { p0.y, p0.y + cy, p1.y - cy, p1.y };
+            const float xs[4]  = { p0.x, p0.x + cX, p1.x - cX, p1.x };
+            const float ys[4]  = { p0.y, p0.y + cY, p1.y - cY, p1.y };
             const float us[4]  = { 0.0f, u, 1.0f - u, 1.0f };
             const float vs[4]  = { 0.0f, v, 1.0f - v, 1.0f };
 
@@ -1303,17 +1303,54 @@ namespace ml::ui
                 return std::clamp(static_cast<int>(static_cast<float>(a) * alphaMul + 0.5f), 0, 255);
             };
 
-            // Double thin gold border: outer #C8A86B + inner #6E5629
-            const ImVec2 outMin(winMin.x + 0.5f * scale, winMin.y + 0.5f * scale);
-            const ImVec2 outMax(winMax.x - 0.5f * scale, winMax.y - 0.5f * scale);
-            const float ins = 3.2f * scale;
-            const ImVec2 inMin(winMin.x + ins, winMin.y + ins);
-            const ImVec2 inMax(winMax.x - ins, winMax.y - ins);
+            // Beveled double-line metallic border:
+            //   - 2.0f * scale outer gold (#C8A86B)
+            //   - 2.0f * scale dark channel (#090A0D)
+            //   - 1.0f * scale inner aged gold (#7D612D)
+            const float tOuter  = std::max(1.0f, 2.0f * scale);
+            const float tGroove = std::max(1.0f, 2.0f * scale);
+            const float tInner  = std::max(0.8f, 1.0f * scale);
 
-            dl->AddRect(outMin, outMax, IM_COL32(200, 168, 107, scaleAlpha(232)), 0.0f, 0, std::max(1.0f, 1.25f * scale));
-            dl->AddRect(inMin,  inMax,  IM_COL32(110,  86,  41, scaleAlpha(205)), 0.0f, 0, std::max(0.85f, 1.0f * scale));
+            const float offOuter  = tOuter * 0.5f;
+            const float offGroove = tOuter + tGroove * 0.5f;
+            const float offInner  = tOuter + tGroove + tInner * 0.5f;
 
-            if (const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex())
+            dl->AddRect(ImVec2(winMin.x + offOuter, winMin.y + offOuter),
+                        ImVec2(winMax.x - offOuter, winMax.y - offOuter),
+                        IM_COL32(200, 168, 107, scaleAlpha(245)), 0.0f, 0, tOuter);
+            dl->AddRect(ImVec2(winMin.x + offGroove, winMin.y + offGroove),
+                        ImVec2(winMax.x - offGroove, winMax.y - offGroove),
+                        IM_COL32(9, 10, 13, scaleAlpha(245)), 0.0f, 0, tGroove);
+            dl->AddRect(ImVec2(winMin.x + offInner, winMin.y + offInner),
+                        ImVec2(winMax.x - offInner, winMax.y - offInner),
+                        IM_COL32(125, 97, 45, scaleAlpha(235)), 0.0f, 0, tInner);
+
+            if (const ImTextureID cornerTex = ml::hooks::GetWindowCornerFiligreeTex())
+            {
+                const float cSz = std::min({ 74.0f * scale, w * 0.45f, h * 0.45f });
+                const ImU32 cornerCol = IM_COL32(255, 255, 255, scaleAlpha(255));
+                // Top-Left
+                dl->AddImage(cornerTex,
+                             winMin,
+                             ImVec2(winMin.x + cSz, winMin.y + cSz),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), cornerCol);
+                // Top-Right (mirrored horizontally)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMax.x - cSz, winMin.y),
+                             ImVec2(winMax.x, winMin.y + cSz),
+                             ImVec2(1.0f, 0.0f), ImVec2(0.0f, 1.0f), cornerCol);
+                // Bottom-Left (mirrored vertically)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMin.x, winMax.y - cSz),
+                             ImVec2(winMin.x + cSz, winMax.y),
+                             ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f), cornerCol);
+                // Bottom-Right (mirrored horizontally + vertically)
+                dl->AddImage(cornerTex,
+                             ImVec2(winMax.x - cSz, winMax.y - cSz),
+                             winMax,
+                             ImVec2(1.0f, 1.0f), ImVec2(0.0f, 0.0f), cornerCol);
+            }
+            else if (const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex())
             {
                 DrawImage9Slice(dl, frameTex, winMin, winMax, ImVec2(512.0f, 640.0f), 156.0f,
                                 IM_COL32(214, 180, 108, scaleAlpha(215)), 36.0f * scale);

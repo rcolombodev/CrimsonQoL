@@ -119,7 +119,7 @@ namespace ml::ui
         bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f,
                                   bool active = false, bool dangerHover = false);
 
-        // Double thin gold border (#C8A86B outer + #6E5629 inner) + 9-slice filigree corner brackets around the main window.
+        // Double beveled gold border (#C8A86B outer, #090A0D channel, #7D612D inner) + 4 corner filigree ornaments around the main window.
         void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
 
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
