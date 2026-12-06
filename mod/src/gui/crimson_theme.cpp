@@ -1216,9 +1216,9 @@ namespace ml::ui
             const ImTextureID btnTex = ml::hooks::GetBtnObsidianOrnateTex();
             if (!btnTex)
             {
-                const ImU32 topCol = active ? IM_COL32(46, 38, 24, 250) : IM_COL32(26, 30, 38, 248);
-                const ImU32 botCol = active ? IM_COL32(24, 19, 12, 252) : IM_COL32(13, 15, 19, 252);
-                const ImU32 rimCol = active ? IM_COL32(214, 180, 108, 240) : IM_COL32(180, 150, 88, 225);
+                const ImU32 topCol = active ? IM_COL32(42, 34, 22, 250) : IM_COL32(27, 31, 39, 250);
+                const ImU32 botCol = active ? IM_COL32(22, 18, 12, 252) : IM_COL32(14, 16, 21, 252);
+                const ImU32 rimCol = active ? IM_COL32(200, 166, 104, 240) : IM_COL32(184, 150, 90, 235);
                 return OrnateButton(label, size, topCol, botCol, rimCol, scale);
             }
 
@@ -1247,10 +1247,10 @@ namespace ml::ui
             const ImU32 texTint = held
                 ? IM_COL32(210, 206, 198, 255)
                 : (hov
-                    ? (dangerHover ? IM_COL32(255, 224, 224, 255) : IM_COL32(255, 246, 224, 255))
-                    : (active ? IM_COL32(255, 242, 212, 255) : IM_COL32(255, 255, 255, 255)));
+                    ? (dangerHover ? IM_COL32(255, 224, 224, 255) : IM_COL32(255, 248, 236, 255))
+                    : (active ? IM_COL32(255, 244, 226, 255) : IM_COL32(255, 255, 255, 255)));
 
-            DrawImage9Slice(dl, btnTex, p0, p1, ImVec2(256.0f, 80.0f), 18.0f, texTint, 10.0f * scale);
+            DrawImage9Slice(dl, btnTex, p0, p1, ImVec2(256.0f, 80.0f), 16.0f, texTint, 10.0f * scale);
 
             const float ins = std::min(3.0f * scale, std::min(w, h) * 0.20f);
             const ImVec2 g0(p0.x + ins, p0.y + ins);
@@ -1258,11 +1258,11 @@ namespace ml::ui
             if (active && !dangerHover && !held)
             {
                 dl->AddRectFilledMultiColor(g0, g1,
-                                            IM_COL32(216, 185, 121, hov ? 36 : 22),
-                                            IM_COL32(216, 185, 121, hov ? 36 : 22),
-                                            IM_COL32(140, 108, 52, hov ? 16 : 8),
-                                            IM_COL32(140, 108, 52, hov ? 16 : 8));
-                dl->AddRect(g0, g1, IM_COL32(218, 186, 118, 128), 2.0f * scale, 0, std::max(0.8f, 1.0f * scale));
+                                            IM_COL32(184, 150, 90, hov ? 34 : 22),
+                                            IM_COL32(184, 150, 90, hov ? 34 : 22),
+                                            IM_COL32(138, 109, 59, hov ? 16 : 8),
+                                            IM_COL32(138, 109, 59, hov ? 16 : 8));
+                dl->AddRect(g0, g1, IM_COL32(184, 150, 90, 132), 1.5f * scale, 0, std::max(0.8f, 1.0f * scale));
             }
             if (hov && !held)
             {
@@ -1271,16 +1271,16 @@ namespace ml::ui
                     dl->AddRectFilledMultiColor(g0, g1,
                                                 IM_COL32(178, 38, 44, 58), IM_COL32(178, 38, 44, 58),
                                                 IM_COL32(118, 20, 26, 28), IM_COL32(118, 20, 26, 28));
-                    dl->AddRect(g0, g1, IM_COL32(218, 86, 86, 145), 2.0f * scale, 0, std::max(0.9f, 1.0f * scale));
+                    dl->AddRect(g0, g1, IM_COL32(218, 86, 86, 145), 1.5f * scale, 0, std::max(0.9f, 1.0f * scale));
                 }
                 else
                 {
                     dl->AddRectFilledMultiColor(g0, g1,
-                                                IM_COL32(236, 202, 128, 32), IM_COL32(236, 202, 128, 32),
-                                                IM_COL32(214, 180, 108, 8),  IM_COL32(214, 180, 108, 8));
+                                                IM_COL32(223, 196, 140, 28), IM_COL32(223, 196, 140, 28),
+                                                IM_COL32(184, 150, 90, 8),   IM_COL32(184, 150, 90, 8));
                     dl->AddLine(ImVec2(g0.x + 3.0f * scale, g0.y + 0.5f * scale),
                                 ImVec2(g1.x - 3.0f * scale, g0.y + 0.5f * scale),
-                                IM_COL32(246, 218, 146, 92), std::max(0.8f, 1.0f * scale));
+                                IM_COL32(223, 196, 140, 84), std::max(0.8f, 1.0f * scale));
                 }
             }
 
@@ -1295,7 +1295,7 @@ namespace ml::ui
                 dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
                             IM_COL32(6, 7, 10, 195), fitted.c_str());
                 dl->AddText(font, fontSize, tp,
-                            active ? IM_COL32(223, 194, 130, 255) : IM_COL32(236, 232, 224, 255),
+                            active ? IM_COL32(222, 196, 142, 255) : IM_COL32(234, 227, 210, 255),
                             fitted.c_str());
                 if (hov && fitted != visRaw)
                     ImGui::SetTooltip("%s", visRaw.c_str());
@@ -1326,10 +1326,10 @@ namespace ml::ui
                 return std::clamp(static_cast<int>(static_cast<float>(a) * alphaMul + 0.5f), 0, 255);
             };
 
-            // Beveled double-line metallic border:
-            //   - 2.5f * scale outer gold (#D6B46C)
+            // Beveled double-line antique-gold metallic border:
+            //   - 2.5f * scale outer gold (#B8965A)
             //   - 2.0f * scale dark channel (#090A0D)
-            //   - 1.2f * scale inner aged gold (#7D612D)
+            //   - 1.2f * scale inner aged bronze (#6E562E)
             const float tOuter  = std::max(1.0f, 2.5f * scale);
             const float tGroove = std::max(1.0f, 2.0f * scale);
             const float tInner  = std::max(0.8f, 1.2f * scale);
@@ -1340,17 +1340,17 @@ namespace ml::ui
 
             dl->AddRect(ImVec2(winMin.x + offOuter, winMin.y + offOuter),
                         ImVec2(winMax.x - offOuter, winMax.y - offOuter),
-                        IM_COL32(214, 180, 108, scaleAlpha(248)), 0.0f, 0, tOuter);
+                        IM_COL32(184, 150, 90, scaleAlpha(248)), 0.0f, 0, tOuter);
             dl->AddRect(ImVec2(winMin.x + offGroove, winMin.y + offGroove),
                         ImVec2(winMax.x - offGroove, winMax.y - offGroove),
                         IM_COL32(9, 10, 13, scaleAlpha(248)), 0.0f, 0, tGroove);
             dl->AddRect(ImVec2(winMin.x + offInner, winMin.y + offInner),
                         ImVec2(winMax.x - offInner, winMax.y - offInner),
-                        IM_COL32(125, 97, 45, scaleAlpha(240)), 0.0f, 0, tInner);
+                        IM_COL32(110, 86, 46, scaleAlpha(240)), 0.0f, 0, tInner);
 
             if (const ImTextureID cornerTex = ml::hooks::GetWindowCornerFiligreeTex())
             {
-                const float cSz = std::min({ 84.0f * scale, w * 0.45f, h * 0.45f });
+                const float cSz = std::min({ 136.0f * scale, w * 0.45f, h * 0.45f });
                 const ImU32 cornerCol = IM_COL32(255, 255, 255, scaleAlpha(255));
                 // Top-Left
                 dl->AddImage(cornerTex,
@@ -1376,7 +1376,7 @@ namespace ml::ui
             else if (const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex())
             {
                 DrawImage9Slice(dl, frameTex, winMin, winMax, ImVec2(512.0f, 640.0f), 156.0f,
-                                IM_COL32(214, 180, 108, scaleAlpha(215)), 36.0f * scale);
+                                IM_COL32(184, 150, 90, scaleAlpha(215)), 36.0f * scale);
             }
         }
 
