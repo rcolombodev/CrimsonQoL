@@ -493,3 +493,528 @@ Multiplier	ตัวคูณ
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	แร่ อัญมณี หิน ไม้ หนัง สมุนไพร สีย้อม สินค้าการค้า และวัตถุดิบคราฟต์อื่น ๆ
 part of the Reed Field quest, take it by hand	ส่วนหนึ่งของเควสต์ Reed Field ให้เก็บด้วยมือ
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	จุดเก็บของหรือเส้นแร่ที่ม็อดนี้จัดการจะดรอปของคลาสนี้ตามจำนวนเท่าที่ตั้ง ผ่านตัวนับดรอปของเกมเอง ไอเทมที่วางบนพื้น ศพ และซากสัตว์จะไม่ถูกคูณ และของที่คุณเก็บด้วยมือก็เช่นกัน
+%d / %d collected (%.0f%%)	เก็บแล้ว %d / %d (%.0f%%)
+%d enemies / bosses	%d ศัตรู / บอส
+%d items	%d ไอเทม
+%d items shown	แสดง %d ไอเทม
+%d missing piece(s) pinned on map!	ปักหมุดชิ้นที่ขาด %d ชิ้นบนแผนที่แล้ว!
+%d node kinds learned this session.	เรียนรู้ชนิดจุดเก็บเกี่ยว %d ชนิดในเซสชันนี้
+%d of %d	%d จาก %d
+%d personal milestones completed; first: %s	สำเร็จเป้าหมายส่วนตัว %d รายการ; แรกสุด: %s
+%d recipes	%d สูตร
+%lld copper	%lld ทองแดง
+%s (Respawn ~%um %02us)	%s (เกิดใหม่ ~%uน %02uว)
+%s straight-line from you (%s)	%s เส้นตรงจากคุณ (%s)
+%s, %d rules, %s	%s, %d กฎ, %s
+1x (off)	1x (ปิด)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	จะสร้างไฟล์สำรองเมื่อการตั้งค่าหรือข้อมูลคอลเลกชันต่างจากล่าสุด โดยรวมการตั้งค่า เครื่องหมายคอลเลกชัน หมุดแผนที่ เป้าหมาย และเส้นทางที่บันทึกไว้; เก็บ 12 รายการล่าสุดไว้ใน MasterLooter.backups ข้างปลั๊กอิน
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	จะสร้างไฟล์สำรองเมื่อการตั้งค่าหรือคอลเลกชันต่างจากล่าสุด โดยรวมการตั้งค่า เครื่องหมาย หมุด เป้าหมาย และเส้นทาง; เก็บ 12 รายการล่าสุดไว้ ไฟล์สำรอง พรีเซ็ต และสำเนา MasterLooter.ini ถูกเก็บใน %s และจะกู้คืน MasterLooter.ini ที่หายไปเมื่อเปิดเกมครั้งถัดไป
+A floor set for a class on the Classes tab takes the place of this one for that class.	ค่าขั้นต่ำที่ตั้งไว้สำหรับคลาสในแท็บคลาสจะแทนที่ค่านี้สำหรับคลาสนั้น
+a reason this build of Master Looter does not know	สาเหตุที่ Master Looter เวอร์ชันนี้ไม่รู้จัก
+a sea creature you can ride, never caught	สัตว์ทะเลที่ขี่ได้ ไม่เคยถูกจับ
+a trap, not loot	กับดัก ไม่ใช่ของดรอป
+Abyss Gear	อุปกรณ์อเวจี
+abyss-gear	upakon-aweji
+Accent colors	สีเน้น
+Accepts any matching item of this category	รับไอเทมที่ตรงกันทั้งหมดในหมวดหมู่นี้
+ACTIVE	ทำงาน
+Active time	เวลาที่ใช้งาน
+Add Stop Here	เพิ่มจุดแวะที่นี่
+Add to goals	เพิ่มไปยังเป้าหมาย
+Add to my collection	เพิ่มไปยังคอลเลกชันของฉัน
+Added stop to active route.	เพิ่มจุดแวะไปยังเส้นทางที่ใช้งานอยู่แล้ว
+Added to goals: %s	เพิ่มไปยังเป้าหมาย: %s
+Alchemy Material	วัสดุเล่นแร่แปรธาตุ
+alchemy-material reagent	watsadu-lenrae-praethat namya
+All	ทั้งหมด
+All categories	ทุกหมวดหมู่
+All missing pieces are already in Goals.	ชิ้นที่ขาดทั้งหมดอยู่ในเป้าหมายแล้ว
+All rarities	ทุกระดับความหายาก
+All sources	ทุกแหล่งที่มา
+Already in goals	อยู่ในเป้าหมายแล้ว
+Always	เสมอ
+Always loot Tier+	เก็บระดับ+ เสมอ
+Amethyst	อเมทิสต์
+another mod is changing stack limits instead	ม็อดอื่นกำลังเปลี่ยนขีดจำกัดการซ้อนแทน
+ATK	โจมตี
+Attack Reagent	น้ำยาโจมตี
+Attributes	คุณสมบัติ
+Auto-GPS	GPS อัตโนมัติ
+Auto-Loot	เก็บอัตโนมัติ
+Auto-loot goal items	เก็บไอเทมเป้าหมายอัตโนมัติ
+Auto-loot missing goal ingredients	เก็บวัตถุดิบเป้าหมายที่ขาดอัตโนมัติ
+Auto-Loot: OFF	เก็บอัตโนมัติ: ปิด
+Auto-Loot: ON	เก็บอัตโนมัติ: เปิด
+Auto-Loot: PAUSED	เก็บอัตโนมัติ: พักชั่วคราว
+Auto-Pin Chests & Missing	ปักหมุดหีบและของที่ขาดอัตโนมัติ
+Automatically marks when picked up or present in your inventory.	ทำเครื่องหมายอัตโนมัติเมื่อเก็บหรือมีอยู่ในกระเป๋า
+Automation	ระบบอัตโนมัติ
+Azure steel	เหล็กสีคราม
+Back to item	กลับไปที่ไอเทม
+backpack packaged	กระเป๋าแพ็กแล้ว
+Bag	กระเป๋า
+Bag FULL	กระเป๋าเต็ม
+Bag: %lld  |  Chest: %lld  |  Total: %lld	กระเป๋า: %lld  |  หีบ: %lld  |  รวม: %lld
+Balanced	สมดุล
+Birds	นก
+Blacksmith	ช่างตีเหล็ก
+Blacksmith / crafting location	ช่างตีเหล็ก / จุดคราฟต์
+Bottom Left	ล่างซ้าย
+Bottom Right	ล่างขวา
+Brass	ทองเหลือง
+By name	ตามชื่อ
+By tier	ตามระดับ
+Can craft now:	คราฟต์ได้ตอนนี้:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	กระเป๋า: %d / %d ช่อง (%.0f%%)  |  ไม่ซ้ำ: %zu  |  จำนวน: %lld  |  มูลค่าประเมิน: %lld ทองแดง
+Catalog location	ตำแหน่งจากแคตตาล็อก
+Catalyst	ตัวเร่งปฏิกิริยา
+catalyst	ตัวเร่งปฏิกิริยา
+Category	หมวดหมู่
+Cats	แมว
+Center	กึ่งกลาง
+Changes the collection window, text and controls immediately. The game resolution is not changed.	เปลี่ยนหน้าต่างคอลเลกชัน ข้อความ และปุ่มควบคุมทันที ความละเอียดเกมไม่เปลี่ยนแปลง
+Changes the highlight colors while keeping the dark background and item tier colors.	เปลี่ยนสีเน้นโดยยังคงพื้นหลังสีเข้มและสีระดับไอเทมไว้
+Chest	หีบ
+Chest / Object	หีบ / วัตถุ
+Chest already marked as opened nearby.	หีบใกล้เคียงถูกทำเครื่องหมายว่าเปิดแล้ว
+Chest location from catalog	ตำแหน่งหีบจากแคตตาล็อก
+Chests & World	หีบและโลก
+Choose a piece or a collection	เลือกชิ้นส่วนหรือคอลเลกชัน
+Choose how collection items are arranged.	เลือกวิธีจัดเรียงไอเทมในคอลเลกชัน
+Circuit name...	ชื่อเส้นทาง...
+Circuit saved!	บันทึกเส้นทางแล้ว!
+Clam	หอย
+clam	หอย
+Classes & Item Groups	คลาสและกลุ่มไอเทม
+Clear all goals	ล้างเป้าหมายทั้งหมด
+Clear Auto Pins	ล้างหมุดอัตโนมัติ
+Clear comparison	ล้างการเปรียบเทียบ
+Clear Filters	ล้างตัวกรอง
+Clear opened chests	ล้างหีบที่เปิดแล้ว
+Click to set game destination	คลิกเพื่อตั้งจุดหมายในเกม
+Click to view details	คลิกเพื่อดูรายละเอียด
+closed	ปิด
+Closer to you	ใกล้คุณมากขึ้น
+Closest first	ใกล้ที่สุดก่อน
+Collectible	ของสะสม
+Collection	คอลเลกชัน
+Collection & Overlay	คอลเลกชันและโอเวอร์เลย์
+Collection layout	การจัดวางคอลเลกชัน
+Collection route completed!	เส้นทางคอลเลกชันเสร็จสมบูรณ์!
+Collections progress	ความคืบหน้าคอลเลกชัน
+Collector & Tier Rules	กฎนักสะสมและระดับ
+Collector Mode	โหมดนักสะสม
+Collector Mode: auto-loot missing items	โหมดนักสะสม: เก็บของที่ขาดอัตโนมัติ
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	เก็บวัตถุดิบที่ต้องใช้สำหรับเป้าหมายที่ปักหมุดไว้แม้หมวดหมู่นั้นจะปิดอยู่ (เควสและการขโมยยังคงได้รับการปกป้อง)
+Color palette	จานสี
+Compare	เปรียบเทียบ
+Compare equipment	เปรียบเทียบอุปกรณ์
+Comparing (Base)	กำลังเปรียบเทียบ (หลัก)
+Complete	เสร็จสมบูรณ์
+Complete Armor Sets	ชุดเกราะครบเซต
+Completed Sets	เซตที่ครบแล้ว
+Context Pauses	การหยุดชั่วคราวตามบริบท
+Copper/hour (list price)	ทองแดง/ชั่วโมง (ราคาป้าย)
+Copy missing list	คัดลอกรายการที่ขาด
+Could not place the map pin yet.	ยังไม่สามารถวางหมุดบนแผนที่ได้
+Craft	คราฟต์
+Craft Lucrativo	คราฟต์ทำกำไร
+Craftable Gear	อุปกรณ์ที่คราฟต์ได้
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	คราฟต์ที่ขาด: %d/%d  |  วัตถุดิบพร้อม: %d/%zu  |  มูลค่าวัตถุดิบ: %lld ทองแดง
+Crafting	การคราฟต์
+Crafting / Blueprints	การคราฟต์ / แบบแปลน
+Crafting station	โต๊ะคราฟต์
+Crafting Tree	ผังการคราฟต์
+Creature	สิ่งมีชีวิต
+Crimson and gold	แดงเลือดหมูและทอง
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: ย้าย %s มาที่นี่จาก "%s" ซึ่งตอนนี้ไม่มีปุ่มแล้ว
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s เปิดเมนูนี้ จึงทำสิ่งนั้นด้วยไม่ได้
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: พบปลั๊กอินซ้ำซ้อนและไม่ได้เริ่มทำงาน บันทึกได้ระบุชื่อทั้งสองไฟล์ไว้ กรุณาลบออกหนึ่งไฟล์
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: มีม็อดเก็บของอื่น (%s) ติดตั้งอยู่ การปิดตัวนี้ไม่ได้หยุดตัวนั้น กรุณาลบออกหนึ่งตัว
+CrimsonQoL: auto-loot off	CrimsonQoL: ปิดเก็บอัตโนมัติ
+CrimsonQoL: auto-loot on	CrimsonQoL: เปิดเก็บอัตโนมัติ
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: กระเป๋าเต็ม %d จาก %d ช่อง
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: กระเป๋าเต็ม ไม่สามารถเก็บเพิ่มได้
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: ไม่พบ CrimsonQoL.ini จึงกู้คืนการตั้งค่าจากสำเนาใน AppData
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: ลบ %s แล้ว คู่หูเก็บขึ้นมาแต่กฎของคุณปฏิเสธ
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: ไม่แตะต้องของที่มีเจ้าของ
+CrimsonQoL: looting everything in range	CrimsonQoL: เก็บทุกอย่างในระยะ
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: เมนูอยู่ในโหมดดู เกมจะคุมเมาส์ไว้ กด %s เพื่อใช้งาน กด %s เพื่อปิด
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: เมนูอยู่ในโหมดดู เกมจะคุมเมาส์ไว้ กด %s เพื่อใช้งาน
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: ปิดการขุดแร่สำหรับเซสชันนี้ รีสตาร์ทเพื่อกู้คืน
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: กำลังหยิบของที่มีเจ้าของ เกมถือว่าเป็นการขโมย
+Custom	กำหนดเอง
+Custom Circuit	เส้นทางกำหนดเอง
+cycle	รอบ
+Decrease interface size	ลดขนาดอินเทอร์เฟซ
+DEF	ป้องกัน
+Defense Reagent	น้ำยาป้องกัน
+Delete	ลบ
+Detected nearby in the world	ตรวจพบใกล้เคียงในโลก
+Distance (m)	ระยะทาง (ม.)
+Dogs	สุนัข
+Drag to pan, wheel to zoom	ลากเพื่อเลื่อน หมุนลูกกลิ้งเพื่อซูม
+Drop Bestiary	สารานุกรมของดรอป
+Drop source	แหล่งดรอป
+Dropped in world	ตกอยู่ในโลก
+Drops	ของดรอป
+Durability	ความทนทาน
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	เวลา: %s  |  เก็บได้: %ld (%ld/ชม.)  |  มูลค่า: %lld ทองแดง (%lld/ชม.)  |  พบใหม่: %d
+Effect	ผลลัพธ์
+Enable or restrict categories collected automatically in the world.	เปิดใช้งานหรือจำกัดหมวดหมู่ที่เก็บอัตโนมัติในโลก
+Enhancement	การเสริมพลัง
+Enter through the portal to open CrimsonQoL.	เข้าผ่านพอร์ทัลเพื่อเปิด CrimsonQoL
+Esfolar	แล่หนัง
+Estimated at list price	ประเมินจากราคาป้าย
+everything in range	ทุกอย่างในระยะ
+Everything needed is in the bag	ของที่ต้องการทั้งหมดอยู่ในกระเป๋าแล้ว
+Expand sub-recipes (raw materials)	ขยายสูตรย่อย (วัตถุดิบดิบ)
+Expedition location from catalog	ตำแหน่งสำรวจจากแคตตาล็อก
+Export one-file backup	ส่งออกไฟล์สำรองเดี่ยว
+Fast Farm	ฟาร์มเร็ว
+Favorite food	อาหารโปรด
+Filters & Safety	ตัวกรองและความปลอดภัย
+First found	พบครั้งแรก
+fish legendary-fish	pla pla-tamnan
+Flower Pot	กระถางดอกไม้
+flower-pot	krathang-dokmai
+Follow	ติดตาม
+Follow on the mini-map	ติดตามบนมินิแมป
+Following on the mini-map	กำลังติดตามบนมินิแมป
+Frame pins	กรอบหมุด
+Fruit	ผลไม้
+fruit	ผลไม้
+Full Set Crafting Economy	เศรษฐกิจการคราฟต์ครบเซต
+Furtar	ขโมย
+Game map detected; native scale unavailable	ตรวจพบแผนที่เกม; ไม่สามารถใช้สเกลต้นฉบับได้
+Game map zoom: %.2fx	ซูมแผนที่เกม: %.2fx
+Gather Multipliers	ตัวคูณการเก็บเกี่ยว
+Gather node	จุดเก็บเกี่ยว
+Go there	ไปที่นั่น
+GO THERE -> %.0fm	ไปที่นั่น -> %.0fm
+GOAL	เป้าหมาย
+Goals	เป้าหมาย
+Goals HUD	HUD เป้าหมาย
+GPS Route	เส้นทาง GPS
+GPS set to nearest Blacksmith.	ตั้ง GPS ไปยังช่างตีเหล็กที่ใกล้ที่สุดแล้ว
+GPS set to nearest Shop.	ตั้ง GPS ไปยังร้านค้าที่ใกล้ที่สุดแล้ว
+Grain	ธัญพืช
+grain	ธัญพืช
+Grid	ตาราง
+Guide	คู่มือ
+Guide missing material	นำทางวัตถุดิบที่ขาด
+Guide on map	นำทางบนแผนที่
+Heading there	กำลังเดินทางไป
+Heading to	มุ่งหน้าไปยัง
+Health Reagent	น้ำยาฟื้นฟูเลือด
+herb	สมุนไพร
+Hide already collected	ซ่อนที่เก็บแล้ว
+Hide tags	ซ่อนแท็ก
+History	ประวัติ
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	วิธีได้รับ
+How to obtain (Direct)	วิธีได้รับ (โดยตรง)
+Icon size	ขนาดไอคอน
+Icon transparency	ความโปร่งใสไอคอน
+Import one-file backup	นำเข้าไฟล์สำรองเดี่ยว
+In bag	ในกระเป๋า
+In chest	ในหีบ
+In chest / container	ในหีบ / ภาชนะ
+In progress	กำลังดำเนินการ
+In your collection	ในคอลเลกชันของคุณ
+INACTIVE	ไม่ทำงาน
+Increase interface size	เพิ่มขนาดอินเทอร์เฟซ
+Inspect item	ตรวจสอบไอเทม
+Inventory Overview	ภาพรวมกระเป๋า
+it could not find where the game reads its item table	ไม่พบตำแหน่งที่เกมอ่านตารางไอเทม
+it is the one changing stack limits	ตัวนี้เป็นผู้เปลี่ยนขีดจำกัดการซ้อน
+Items detected in the world around you right now.	ไอเทมที่ตรวจพบรอบตัวคุณในขณะนี้
+Items/hour	ไอเทม/ชั่วโมง
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	การ์ดรายละเอียดจะแสดงที่นี่: แหล่งที่พบ ค่าสถานะ และปุ่มปักหมุดหรือนำทาง
+its hook could not be installed	ไม่สามารถติดตั้ง hook ได้
+Jade	หยก
+Jewel	อัญมณี
+jewel	อัญมณี
+Keyboard & Mouse Shortcuts	คีย์ลัดคีย์บอร์ดและเมาส์
+Kuku Pot Sealed Item	ไอเทมผนึกไห Kuku
+kuku-pot-item	item-hai-kuku
+Legendary mounts	พาหนะในตำนาน
+List	รายการ
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	ประเมินราคาป้าย: ราคาป้ายสินค้าหักด้วยราคาวัตถุดิบ ร้านค้ารับซื้อต่ำกว่าราคาป้าย
+Load Circuit	โหลดเส้นทาง
+Loading databases...	กำลังโหลดฐานข้อมูล...
+Loading item data...	กำลังโหลดข้อมูลไอเทม...
+Location report copied to clipboard.	คัดลอกรายงานตำแหน่งไปยังคลิปบอร์ดแล้ว
+Loot sources from %s (%d):	แหล่งดรอปจาก %s (%d):
+looted	เก็บแล้ว
+Map	แผนที่
+Map & Pins Behavior	พฤติกรรมแผนที่และหมุด
+Map coordinates	พิกัดแผนที่
+Map icon appearance	รูปแบบไอคอนแผนที่
+Map item filters	ตัวกรองไอเทมแผนที่
+Map item radius	รัศมีไอเทมแผนที่
+Map item rarity	ความหายากไอเทมแผนที่
+Map item types	ชนิดไอเทมแผนที่
+Map pin set: %s	ตั้งหมุดแผนที่แล้ว: %s
+Map target	เป้าหมายแผนที่
+Marine Plants	พืชทะเล
+Mark as owned	ทำเครื่องหมายว่ามีแล้ว
+Mark chest opened	ทำเครื่องหมายว่าเปิดหีบแล้ว
+Mark Chest##rad	มาร์กหีบ##rad
+Mark nearby chest opened	ทำเครื่องหมายหีบใกล้เคียงว่าเปิดแล้ว
+Mark on map	ทำเครื่องหมายบนแผนที่
+Marked chest as opened: %s	ทำเครื่องหมายหีบว่าเปิดแล้ว: %s
+markers	เครื่องหมาย
+Maximum map icons	จำนวนไอคอนแผนที่สูงสุด
+Meat	เนื้อ
+meat	เนื้อ
+Medicinal Herb	สมุนไพรรักษาโรค
+Missing	ขาด
+Missing gear list price: %lld copper (Craft delta: %+lld)	ราคาป้ายอุปกรณ์ที่ขาด: %lld ทองแดง (ส่วนต่างคราฟต์: %+lld)
+Missing materials list copied to clipboard!	คัดลอกรายการวัตถุดิบที่ขาดไปยังคลิปบอร์ดแล้ว!
+Missing raw materials	วัตถุดิบดิบที่ขาด
+more	เพิ่มเติม
+Most profitable	กำไรสูงสุด
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	ตัวคูณถูกบันทึกทันที; รีสตาร์ทเกมหนึ่งครั้งเพื่อให้ hook การเก็บเกี่ยวใหม่ทำงาน
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	คูณของดรอปจากจุดเก็บเกี่ยวและสายแร่ผ่านระบบเก็บอัตโนมัติ (ไม่รวมการเก็บด้วยมือหรือศพ)
+Mushroom	เห็ด
+mushroom	เห็ด
+My Bag & Storages	กระเป๋าและคลังของฉัน
+My collection	คอลเลกชันของฉัน
+Nearby Items	ไอเทมใกล้เคียง
+Nearby only	เฉพาะใกล้เคียง
+Nearby: %d  |  Missing nearby: %d	ใกล้เคียง: %d  |  ขาดใกล้เคียง: %d
+Nearest Blacksmith	ช่างตีเหล็กที่ใกล้ที่สุด
+Nearest Blacksmith pinned on map!	ปักหมุดช่างตีเหล็กที่ใกล้ที่สุดบนแผนที่แล้ว!
+Nearest Shop	ร้านค้าที่ใกล้ที่สุด
+Never	ไม่เลย
+NEW	ใหม่
+New collection discoveries	การค้นพบคอลเลกชันใหม่
+NEW COLLECTION PIECE!	ชิ้นส่วนคอลเลกชันใหม่!
+New found	พบใหม่
+Next missing nearby	ชิ้นที่ขาดถัดไปใกล้เคียง
+Next Stop	จุดแวะถัดไป
+No Blacksmith coordinates indexed.	ไม่มีพิกัดช่างตีเหล็กในดัชนี
+No exact map location	ไม่มีตำแหน่งแผนที่ที่แน่นอน
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	ยังไม่มีเป้าหมายที่ปักหมุด คลิก \"ปักหมุดเป้าหมาย\" บนไอเทมเพื่อติดตามและรวมวัตถุดิบ
+No item overrides yet. Search by Portuguese or English name to set one.	ยังไม่มีการกำหนดกฎพิเศษ ค้นหาด้วยชื่อโปรตุเกสหรืออังกฤษเพื่อตั้งค่า
+No items skipped by filters yet this session.	ยังไม่มีไอเทมที่ถูกข้ามโดยตัวกรองในเซสชันนี้
+No known location for the missing materials	ไม่พบตำแหน่งที่ทราบสำหรับวัตถุดิบที่ขาด
+no limit	ไม่จำกัด
+No matching enemies or bosses found.	ไม่พบศัตรูหรือบอสที่ตรงกัน
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	ยังไม่พบไอเทมที่ตรงกันในกระเป๋าหรือคลัง เปิดกระเป๋าหรือหีบหนึ่งครั้งเพื่อโหลดข้อมูล
+No matching items. Try a Portuguese or English name, item key, or class.	ไม่พบไอเทมที่ตรงกัน ลองชื่อโปรตุเกส อังกฤษ รหัสไอเทม หรือคลาส
+No missing collectible coordinates nearby.	ไม่มีพิกัดของสะสมที่ขาดในบริเวณใกล้เคียง
+No missing items with coordinates found near you yet.	ยังไม่พบไอเทมที่ขาดที่มีพิกัดใกล้คุณ
+No missing pieces with known coordinates in this set.	ไม่มีชิ้นที่ขาดที่มีพิกัดทราบในเซตนี้
+No pins saved yet. Pin your position or enable Auto-Pin.	ยังไม่มีหมุดที่บันทึก ปักหมุดตำแหน่งของคุณหรือเปิด Auto-Pin
+No recipe	ไม่มีสูตร
+No set bonus data	ไม่มีข้อมูลโบนัสเซต
+No Set or Tier 3+ equipment nearby.	ไม่มีเซตหรืออุปกรณ์ระดับ 3+ ใกล้เคียง
+No sets match the current filters.	ไม่มีเซตที่ตรงกับตัวกรองปัจจุบัน
+No Shop coordinates indexed.	ไม่มีพิกัดร้านค้าในดัชนี
+No source listed	ไม่ระบุแหล่งที่มา
+No spoilers	ไม่มีสปอยล์
+No uncollected stops with coordinates found for route.	ไม่พบจุดแวะที่ยังไม่เก็บซึ่งมีพิกัดสำหรับเส้นทาง
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	จุดเก็บเกี่ยวตั้งชื่อตาม prefab; ส่วนที่ขาดในตารางจะถูกระบุเมื่อเก็บเกี่ยวครั้งแรก หมายเลขชนิดเปลี่ยนไปในแต่ละเซสชัน จึงไม่มีการจำหลังออกเกม
+none saved yet	ยังไม่ได้บันทึก
+Normal mounts	พาหนะทั่วไป
+North##rad	เหนือ##rad
+Not found yet	ยังไม่พบ
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	ยังไม่ได้รับในคอลเลกชันนี้ ระยะทางเป็นเส้นตรง แผนที่เกมจะคำนวณเส้นทางให้
+Note (optional)	บันทึก (ไม่บังคับ)
+Nothing looted yet this session.	ยังไม่ได้เก็บอะไรเลยในเซสชันนี้
+Nothing profitable matches the current filters.	ไม่มีรายการที่ทำกำไรตรงกับตัวกรองปัจจุบัน
+Notify when a collection category or set is completed	แจ้งเตือนเมื่อหมวดหมู่คอลเลกชันหรือเซตครบ
+NPCs & Rewards	NPC และรางวัล
+Obtained	ได้รับแล้ว
+On-screen notices	การแจ้งเตือนบนหน้าจอ
+Only missing	เฉพาะที่ขาด
+Only missing drops	เฉพาะของดรอปที่ขาด
+open	เปิด
+Open an enemy in the Drop Bestiary:	เปิดศัตรูในสารานุกรมของดรอป:
+Opened chests tracked: %d	หีบที่เปิดแล้วที่ติดตาม: %d
+Other sources	แหล่งอื่น
+Others	อื่นๆ
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	ข้ามตัวกรองคลาส/มูลค่าสำหรับไอเทมระดับนี้ขึ้นไป (เควส การขโมย และกฎห้ามเก็บยังคงได้รับการปกป้อง)
+Overview	ภาพรวม
+Pack	แพ็ก
+Pause at camp or house	พักเมื่ออยู่ในค่ายหรือบ้าน
+Pause while mounted	พักขณะขี่พาหนะ
+Personal milestone completed: %s	เป้าหมายส่วนตัวสำเร็จ: %s
+pick one	เลือกหนึ่งอย่าง
+Pieces in this set	ชิ้นส่วนในเซตนี้
+Pin at Player	ปักหมุดที่ผู้เล่น
+Pin closest missing	ปักหมุดของขาดที่ใกล้ที่สุด
+Pin goal	ปักหมุดเป้าหมาย
+Pin in goals	ปักหมุดในเป้าหมาย
+Pin missing on map	ปักหมุดของขาดบนแผนที่
+Pin name	ชื่อหมุด
+Pin on the game's map	ปักหมุดบนแผนที่เกม
+Pin on the game's map (%d)	ปักหมุดบนแผนที่เกม (%d)
+Pin Position	ปักหมุดตำแหน่ง
+Pin to compare	ปักหมุดเพื่อเปรียบเทียบ
+Pinned Goals	เป้าหมายที่ปักหมุด
+Pinned in goals	ปักหมุดในเป้าหมายแล้ว
+Pinned in overlay (in-game map offline or no coordinates)	ปักหมุดในโอเวอร์เลย์แล้ว (แผนที่เกมออฟไลน์หรือไม่มีพิกัด)
+Pinned on World Map (known location)!	ปักหมุดบนแผนที่โลกแล้ว (ตำแหน่งที่ทราบ)!
+Plan Full Set	วางแผนครบเซต
+Player: %.1f, %.1f, %.1f	ผู้เล่น: %.1f, %.1f, %.1f
+Popup Corner	มุมการแจ้งเตือน
+Portable backup imported and restored.	นำเข้าและกู้คืนไฟล์สำรองแบบพกพาแล้ว
+Preset applied: Balanced	ใช้พรีเซ็ต: สมดุล
+Preset applied: Fast Farm	ใช้พรีเซ็ต: ฟาร์มเร็ว
+Preset applied: Safe	ใช้พรีเซ็ต: ปลอดภัย
+Profitable crafts	สูตรทำกำไร
+Profitable only	เฉพาะที่ทำกำไร
+Progress by collection. Select a row to browse its items.	ความคืบหน้าตามคอลเลกชัน เลือกแถวเพื่อดูไอเทม
+Quests	เควส
+Quick Actions	การดำเนินการด่วน
+Quick Presets	พรีเซ็ตด่วน
+Radar (North)	เรดาร์ (เหนือ)
+Radar (Yaw)	เรดาร์ (ทิศทาง)
+Radar corner	มุมเรดาร์
+Radar HUD	HUD เรดาร์
+Radar offset X	ระยะเยื้อง X เรดาร์
+Radar offset Y	ระยะเยื้อง Y เรดาร์
+Radar range	ระยะเรดาร์
+Radar size	ขนาดเรดาร์
+Rates appear after the first few seconds of the session.	อัตราจะแสดงหลังจากเริ่มเซสชันไม่กี่วินาที
+Raw object path: %s	เส้นทางวัตถุดิบ: %s
+READY	พร้อม
+Ready to craft	พร้อมคราฟต์
+reagent	น้ำยา
+Recenter	จัดกึ่งกลาง
+Recover lost item	กู้คืนไอเทมที่หาย
+Recovery NPC (after obtaining/losing)	NPC กู้คืน (หลังได้รับ/สูญหาย)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	แยกส่วนวัตถุดิบขั้นกลางซ้ำๆ จนถึงวัตถุดิบดิบที่เก็บเกี่ยวได้
+Region not included in catalog	ภูมิภาคไม่รวมอยู่ในแคตตาล็อก
+Remove / Toggle	ลบ / สลับ
+Remove from goals	ลบออกจากเป้าหมาย
+Remove goal	ลบเป้าหมาย
+Replace current settings and collection?	แทนที่การตั้งค่าและคอลเลกชันปัจจุบันหรือไม่?
+Report wrong location	รายงานตำแหน่งผิด
+Req. Level	เลเวลต้องการ
+Research location from catalog	ค้นหาตำแหน่งจากแคตตาล็อก
+Reset stats	รีเซ็ตสถิติ
+Resource	ทรัพยากร
+Right-click to set GPS	คลิกขวาเพื่อตั้ง GPS
+RMB	คลิกขวา
+Rotate with character	หมุนตามตัวละคร
+Route	เส้นทาง
+Route %zu/%zu: %s	เส้นทาง %zu/%zu: %s
+Route stop %zu/%zu: %s	จุดแวะเส้นทาง %zu/%zu: %s
+Route: Active Category	เส้นทาง: หมวดหมู่ที่ใช้งาน
+Route: Pinned Goals	เส้นทาง: เป้าหมายที่ปักหมุด
+Routes & Navigation	เส้นทางและการนำทาง
+Rule Audit: Recently Skipped	ตรวจสอบกฎ: ที่ข้ามล่าสุด
+Safe	ปลอดภัย
+same as gathering	เหมือนการเก็บเกี่ยว
+Saque de inimigos	ของดรอปจากศัตรู
+Save Circuit	บันทึกเส้นทาง
+Save filter	บันทึกตัวกรอง
+Saved map filters	ตัวกรองแผนที่ที่บันทึก
+Saved Pins (%d)	หมุดที่บันทึก (%d)
+Seafood	อาหารทะเล
+seafood clam shellfish	ahan-thale hoi
+Search	ค้นหา
+Search boss, enemy or drop item...	ค้นหาบอส ศัตรู หรือของดรอป...
+Search by name, class or tag...	ค้นหาด้วยชื่อ คลาส หรือแท็ก...
+Search craftable item...	ค้นหาไอเทมที่คราฟต์ได้...
+Search owned items in bag or chests...	ค้นหาไอเทมที่มีในกระเป๋าหรือหีบ...
+Search set name or bonus...	ค้นหาชื่อเซตหรือโบนัส...
+seaweed algae	sarai-thale
+Secondary stats	ค่าสถานะรอง
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	ไอเทมสำหรับขายในกระเป๋า: %d ชิ้น  |  มูลค่าประเมิน: %lld ทองแดง
+Session Farm & Yield	การฟาร์มและผลผลิตเซสชัน
+Set bonuses & effects	โบนัสและผลของเซต
+SET PIECE	ชิ้นส่วนเซต
+Set piece: %s (%d/%d)	ชิ้นส่วนเซต: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	วางแผนเซตแล้ว: เพิ่ม %d ชิ้นที่ขาดไปยังเป้าหมาย!
+Set Tracker	ตัวติดตามเซต
+Sets	เซต
+Settings	การตั้งค่า
+settings and collection	การตั้งค่าและคอลเลกชัน
+settings only	เฉพาะการตั้งค่า
+Shift+Click any item to update comparison.	Shift+คลิกที่ไอเทมใดก็ได้เพื่ออัปเดตการเปรียบเทียบ
+Shop / Object	ร้านค้า / วัตถุ
+Shop / Vendor	ร้านค้า / พ่อค้า
+Shop location from catalog	ตำแหน่งร้านค้าจากแคตตาล็อก
+Shops	ร้านค้า
+Shortcut Tips	เคล็ดลับคีย์ลัด
+Show a popup when a new collection item is found	แสดงป๊อปอัปเมื่อพบไอเทมคอลเลกชันใหม่
+Show Blacksmiths	แสดงช่างตีเหล็ก
+Show Shops	แสดงร้านค้า
+Show static map items	แสดงไอเทมแผนที่แบบคงที่
+Show tags	แสดงแท็ก
+Side-by-Side Comparison	เปรียบเทียบเคียงข้างกัน
+Silence all categories	ปิดเสียงทุกหมวดหมู่
+Skills / Passives / Effects	สกิล / พาสซีฟ / เอฟเฟกต์
+Skip loose Tier 1 gear	ข้ามอุปกรณ์ระดับ 1 ทั่วไป
+Sockets	ช่องใส่
+Sort by total profit	เรียงตามกำไรรวม
+Source	แหล่งที่มา
+Source lists may be summarized; +N means more entries were omitted.	รายการแหล่งที่มาอาจถูกย่อ; +N หมายถึงมีรายการเพิ่มเติมที่ถูกซ่อนไว้
+Source not listed	ไม่ระบุแหล่งที่มา
+Source report copied to clipboard.	คัดลอกรายงานแหล่งที่มาไปยังคลิปบอร์ดแล้ว
+Source:	แหล่งที่มา:
+Species rules can be set on the Advanced -> Items tab.	สามารถตั้งกฎสายพันธุ์ได้ที่แท็บ ขั้นสูง -> ไอเทม
+Spirit Reagent	น้ำยาจิตวิญญาณ
+Spoilers	สปอยล์
+Stamina Reagent	น้ำยาความอึด
+Start GPS Route	เริ่มเส้นทาง GPS
+Steel	เหล็กกล้า
+Stop	หยุด
+Stop Route	หยุดเส้นทาง
+Subcategory	หมวดหมู่ย่อย
+Swap items	สลับไอเทม
+Tactical Compass	เข็มทิศยุทธวิธี
+Tactical Radar & Compass	เรดาร์และเข็มทิศยุทธวิธี
+Target	เป้าหมาย
+The catalog does not include a confirmed way to obtain this item.	แคตตาล็อกไม่มีวิธีที่ยืนยันแล้วในการรับไอเทมนี้
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	แคตตาล็อกระบุวิธีรับไอเทมนี้ แต่ไม่มีพิกัดที่แน่นอนสำหรับจุดนำทาง
+The collection could not be saved before export.	ไม่สามารถบันทึกคอลเลกชันก่อนส่งออกได้
+the game had already read its item table	เกมได้อ่านตารางไอเทมไปแล้ว
+The in-game map calculates the route distance after you mark the destination.	แผนที่ในเกมจะคำนวณระยะทางหลังจากคุณทำเครื่องหมายจุดหมาย
+the multiplier is 1, so nothing is changed	ตัวคูณเป็น 1 จึงไม่มีการเปลี่ยนแปลง
+This file is not a valid CrimsonQoL backup, or it could not be restored.	ไฟล์นี้ไม่ใช่ไฟล์สำรอง CrimsonQoL ที่ถูกต้อง หรือไม่สามารถกู้คืนได้
+Tier	ระดับ
+tier 1 gear skipped	ข้ามอุปกรณ์ระดับ 1 แล้ว
+Tier 2+ (Green)	ระดับ 2+ (เขียว)
+Tier 3 (Rare)	ระดับ 3 (หายาก)
+Tier 3+ (Blue)	ระดับ 3+ (ฟ้า)
+Tier 4 (Epic)	ระดับ 4 (อีปิค)
+Tier 4+ (Purple)	ระดับ 4+ (ม่วง)
+Tier 5 (Gold)	ระดับ 5 (ทอง)
+Tier 5 (Legendary)	ระดับ 5 (ตำนาน)
+Tip	เคล็ดลับ
+Top Left	บนซ้าย
+Top Right	บนขวา
+Total	รวม
+Total materials needed	วัตถุดิบที่ต้องใช้ทั้งหมด
+Track on top bar	ติดตามบนแถบด้านบน
+Track Route (Auto-GPS)	ติดตามเส้นทาง (GPS อัตโนมัติ)
+Tracker HUD	HUD ตัวติดตาม
+Trust items	เชื่อถือไอเทม
+Unfollow	เลิกติดตาม
+Unidentified object	วัตถุไม่ทราบชนิด
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	ไม่ซ้ำ: %zu  |  จำนวน: %lld  |  มูลค่าประเมิน: %lld ทองแดง
+unit	ชิ้น
+Unknown	ไม่ทราบ
+Unmark owned	ยกเลิกเครื่องหมายว่ามีแล้ว
+Untrack	เลิกติดตาม
+Use filter	ใช้ตัวกรอง
+Used in Recipes	ใช้ในสูตรคราฟต์
+Vegetable	ผัก
+vegetable	ผัก
+View Set	ดูเซต
+waiting for map update hook (hits %llu)	กำลังรอ hook อัปเดตแผนที่ (hits %llu)
+Waiting for player coordinates in world...	กำลังรอพิกัดผู้เล่นในโลก...
+Where to get it	แหล่งที่หาได้
+Window size	ขนาดหน้าต่าง
+World & Collectibles	โลกและของสะสม
+World activities	กิจกรรมในโลก
+World map state	สถานะแผนที่โลก
+Worn / Drop	ชำรุด / ดรอป
+Yaw##rad	ทิศทาง##rad
+Zoom	ซูม

@@ -494,3 +494,528 @@ Multiplier	Hệ số nhân
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Quặng, ngọc, đá, gỗ, da thú, thảo dược, thuốc nhuộm, hàng hóa buôn bán và các nguyên liệu chế tác khác.
 part of the Reed Field quest, take it by hand	một phần của nhiệm vụ Reed Field, hãy nhặt bằng tay
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Số lần nhân bản vật phẩm của lớp này mà một điểm thu thập hoặc mạch quặng do mod xử lý sẽ rơi ra, thông qua bộ đếm vật rơi của chính game. Vật phẩm trên mặt đất, thi thể và xác thú không bao giờ được nhân, vật phẩm bạn thu thập bằng tay cũng vậy.
+%d / %d collected (%.0f%%)	%d / %d đã thu thập (%.0f%%)
+%d enemies / bosses	%d kẻ địch / trùm
+%d items	%d vật phẩm
+%d items shown	hiển thị %d vật phẩm
+%d missing piece(s) pinned on map!	Đã ghim %d mảnh còn thiếu trên bản đồ!
+%d node kinds learned this session.	Đã nhận diện %d loại điểm thu thập trong phiên này.
+%d of %d	%d trên %d
+%d personal milestones completed; first: %s	Đã hoàn thành %d cột mốc cá nhân; đầu tiên: %s
+%d recipes	%d công thức
+%lld copper	%lld đồng
+%s (Respawn ~%um %02us)	%s (Hồi sinh ~%up %02ug)
+%s straight-line from you (%s)	%s đường thẳng từ bạn (%s)
+%s, %d rules, %s	%s, %d quy tắc, %s
+1x (off)	1x (tắt)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Bản sao lưu được ghi khi cài đặt hoặc dữ liệu bộ sưu tập khác với bản mới nhất. Bao gồm cài đặt, đánh dấu bộ sưu tập, ghim bản đồ, mục tiêu và tuyến đường đã lưu; mười hai bản gần nhất được giữ trong MasterLooter.backups cạnh plugin.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Bản sao lưu được ghi khi cài đặt hoặc bộ sưu tập khác bản mới nhất. Bao gồm cài đặt, đánh dấu, ghim, mục tiêu và tuyến đường; giữ mười hai bản gần nhất. Bản sao lưu, cấu hình mẫu và MasterLooter.ini nằm tại %s ngoài tầm trình quản lý mod, và MasterLooter.ini bị thiếu sẽ được khôi phục ở lần chạy sau.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Mức tối thiểu đặt cho một lớp ở thẻ Lớp vật phẩm sẽ thay thế mức này cho lớp đó.
+a reason this build of Master Looter does not know	lý do mà bản dựng Master Looter này không rõ
+a sea creature you can ride, never caught	sinh vật biển có thể cưỡi, chưa từng bắt được
+a trap, not loot	bẫy, không phải chiến lợi phẩm
+Abyss Gear	Trang bị Vực Sâu
+abyss-gear	trang-bi-vuc-sau
+Accent colors	Màu nhấn
+Accepts any matching item of this category	Chấp nhận mọi vật phẩm phù hợp thuộc danh mục này
+ACTIVE	ĐANG BẬT
+Active time	Thời gian hoạt động
+Add Stop Here	Thêm điểm dừng tại đây
+Add to goals	Thêm vào mục tiêu
+Add to my collection	Thêm vào bộ sưu tập
+Added stop to active route.	Đã thêm điểm dừng vào tuyến đường hiện tại.
+Added to goals: %s	Đã thêm vào mục tiêu: %s
+Alchemy Material	Nguyên liệu Giả kim
+alchemy-material reagent	nguyen-lieu-gia-kim thuoc-thu
+All	Tất cả
+All categories	Tất cả danh mục
+All missing pieces are already in Goals.	Tất cả mảnh còn thiếu đã nằm trong Mục tiêu.
+All rarities	Tất cả độ hiếm
+All sources	Tất cả nguồn
+Already in goals	Đã có trong mục tiêu
+Always	Luôn luôn
+Always loot Tier+	Luôn nhặt Bậc+
+Amethyst	Thạch anh tím
+another mod is changing stack limits instead	một mod khác đang thay đổi giới hạn chồng
+ATK	CÔNG
+Attack Reagent	Thuốc thử Tấn công
+Attributes	Thuộc tính
+Auto-GPS	Tự động GPS
+Auto-Loot	Tự động nhặt
+Auto-loot goal items	Tự động nhặt vật phẩm mục tiêu
+Auto-loot missing goal ingredients	Tự động nhặt nguyên liệu mục tiêu còn thiếu
+Auto-Loot: OFF	Tự động nhặt: TẮT
+Auto-Loot: ON	Tự động nhặt: BẬT
+Auto-Loot: PAUSED	Tự động nhặt: TẠM DỪNG
+Auto-Pin Chests & Missing	Tự động ghim rương & đồ thiếu
+Automatically marks when picked up or present in your inventory.	Tự động đánh dấu khi nhặt được hoặc có trong túi đồ.
+Automation	Tự động hóa
+Azure steel	Thép thiên thanh
+Back to item	Quay lại vật phẩm
+backpack packaged	ba lô đóng gói
+Bag	Túi đồ
+Bag FULL	Túi ĐẦY
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Túi: %lld  |  Rương: %lld  |  Tổng: %lld
+Balanced	Cân bằng
+Birds	Chim
+Blacksmith	Thợ rèn
+Blacksmith / crafting location	Thợ rèn / nơi chế tạo
+Bottom Left	Dưới trái
+Bottom Right	Dưới phải
+Brass	Đồng thau
+By name	Theo tên
+By tier	Theo bậc
+Can craft now:	Có thể chế tạo ngay:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Túi: %d / %d ô (%.0f%%)  |  Loại: %zu  |  Số lượng: %lld  |  Giá ước tính: %lld đồng
+Catalog location	Vị trí theo danh mục
+Catalyst	Chất xúc tác
+catalyst	chất xúc tác
+Category	Danh mục
+Cats	Mèo
+Center	Giữa
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Thay đổi ngay cửa sổ bộ sưu tập, chữ và nút bấm. Độ phân giải game không đổi.
+Changes the highlight colors while keeping the dark background and item tier colors.	Đổi màu nổi bật nhưng giữ nguyên nền tối và màu bậc vật phẩm.
+Chest	Rương
+Chest / Object	Rương / Vật thể
+Chest already marked as opened nearby.	Rương gần đây đã được đánh dấu là đã mở.
+Chest location from catalog	Vị trí rương từ danh mục
+Chests & World	Rương & Thế giới
+Choose a piece or a collection	Chọn một mảnh hoặc bộ sưu tập
+Choose how collection items are arranged.	Chọn cách sắp xếp vật phẩm trong bộ sưu tập.
+Circuit name...	Tên hành trình...
+Circuit saved!	Đã lưu hành trình!
+Clam	Nghêu
+clam	nghêu
+Classes & Item Groups	Lớp & Nhóm Vật phẩm
+Clear all goals	Xóa tất cả mục tiêu
+Clear Auto Pins	Xóa ghim tự động
+Clear comparison	Xóa so sánh
+Clear Filters	Xóa bộ lọc
+Clear opened chests	Xóa rương đã mở
+Click to set game destination	Nhấp để đặt điểm đến trong game
+Click to view details	Nhấp để xem chi tiết
+closed	đóng
+Closer to you	Gần bạn hơn
+Closest first	Gần nhất trước
+Collectible	Đồ sưu tầm
+Collection	Bộ sưu tập
+Collection & Overlay	Bộ sưu tập & Lớp phủ
+Collection layout	Bố cục bộ sưu tập
+Collection route completed!	Đã hoàn thành tuyến đường bộ sưu tập!
+Collections progress	Tiến độ bộ sưu tập
+Collector & Tier Rules	Quy tắc Sưu tầm & Bậc
+Collector Mode	Chế độ Sưu tầm
+Collector Mode: auto-loot missing items	Chế độ Sưu tầm: tự nhặt đồ thiếu
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Thu thập nguyên liệu cho Mục tiêu đã ghim dù danh mục đang tắt (nhiệm vụ & trộm cắp vẫn được bảo vệ).
+Color palette	Bảng màu
+Compare	So sánh
+Compare equipment	So sánh trang bị
+Comparing (Base)	Đang so sánh (Gốc)
+Complete	Hoàn thành
+Complete Armor Sets	Bộ giáp hoàn chỉnh
+Completed Sets	Bộ đã hoàn thành
+Context Pauses	Tạm dừng theo ngữ cảnh
+Copper/hour (list price)	Đồng/giờ (giá niêm yết)
+Copy missing list	Sao chép danh sách thiếu
+Could not place the map pin yet.	Chưa thể đặt ghim trên bản đồ.
+Craft	Chế tạo
+Craft Lucrativo	Chế tạo sinh lời
+Craftable Gear	Trang bị chế tạo được
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Chế tạo còn thiếu: %d/%d  |  NL sẵn sàng: %d/%zu  |  Giá NL ước tính: %lld đồng
+Crafting	Chế tạo
+Crafting / Blueprints	Chế tạo / Bản vẽ
+Crafting station	Trạm chế tạo
+Crafting Tree	Cây chế tạo
+Creature	Sinh vật
+Crimson and gold	Đỏ thẫm và vàng
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s đã chuyển sang đây từ "%s", hiện không còn phím.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s mở menu này nên không thể làm việc đó.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: có bản sao thứ hai của plugin và chưa khởi chạy. Nhật ký ghi tên cả hai tệp; hãy xóa một.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: đã cài mod nhặt đồ khác (%s). Tắt mod này không dừng mod kia; hãy gỡ một trong hai.
+CrimsonQoL: auto-loot off	CrimsonQoL: đã tắt tự động nhặt
+CrimsonQoL: auto-loot on	CrimsonQoL: đã bật tự động nhặt
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: túi đầy, %d trên %d ô
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: túi đầy, không nhặt thêm gì
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: thiếu CrimsonQoL.ini, cài đặt đã được khôi phục từ bản sao trong AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: đã xóa %s. Đồng hành đã nhặt nhưng quy tắc của bạn từ chối.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: bỏ qua đồ có chủ
+CrimsonQoL: looting everything in range	CrimsonQoL: nhặt mọi thứ trong phạm vi
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu ở chế độ xem, game giữ chuột. %s để dùng, %s để đóng.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu ở chế độ xem, game giữ chuột. %s để dùng.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: đập quặng đã tắt trong phiên này, khởi động lại để khôi phục
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: lấy đồ có chủ, game tính là trộm cắp
+Custom	Tùy chỉnh
+Custom Circuit	Hành trình tùy chỉnh
+cycle	chu kỳ
+Decrease interface size	Thu nhỏ giao diện
+DEF	THỦ
+Defense Reagent	Thuốc thử Phòng thủ
+Delete	Xóa
+Detected nearby in the world	Phát hiện gần đây trong thế giới
+Distance (m)	Khoảng cách (m)
+Dogs	Chó
+Drag to pan, wheel to zoom	Kéo để di chuyển, cuộn để thu phóng
+Drop Bestiary	Sách quái & rơi đồ
+Drop source	Nguồn rơi đồ
+Dropped in world	Rơi trong thế giới
+Drops	Vật phẩm rơi
+Durability	Độ bền
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Thời gian: %s  |  Đã nhặt: %ld (%ld/g)  |  Giá trị: %lld đồng (%lld/g)  |  Mới: %d
+Effect	Hiệu ứng
+Enable or restrict categories collected automatically in the world.	Bật hoặc giới hạn các danh mục tự động thu thập trong thế giới.
+Enhancement	Cường hóa
+Enter through the portal to open CrimsonQoL.	Đi qua cổng để mở CrimsonQoL.
+Esfolar	Lột da
+Estimated at list price	Ước tính theo giá niêm yết
+everything in range	mọi thứ trong phạm vi
+Everything needed is in the bag	Mọi thứ cần thiết đã có trong túi
+Expand sub-recipes (raw materials)	Mở rộng công thức con (nguyên liệu thô)
+Expedition location from catalog	Vị trí thám hiểm từ danh mục
+Export one-file backup	Xuất bản sao lưu một tệp
+Fast Farm	Farm nhanh
+Favorite food	Món ăn yêu thích
+Filters & Safety	Bộ lọc & An toàn
+First found	Tìm thấy lần đầu
+fish legendary-fish	ca ca-huyen-thoai
+Flower Pot	Chậu hoa
+flower-pot	chau-hoa
+Follow	Theo dõi
+Follow on the mini-map	Theo dõi trên bản đồ nhỏ
+Following on the mini-map	Đang theo dõi trên bản đồ nhỏ
+Frame pins	Khung ghim
+Fruit	Trái cây
+fruit	trái cây
+Full Set Crafting Economy	Kinh tế chế tạo trọn bộ
+Furtar	Ăn trộm
+Game map detected; native scale unavailable	Đã phát hiện bản đồ game; không có tỉ lệ gốc
+Game map zoom: %.2fx	Thu phóng bản đồ game: %.2fx
+Gather Multipliers	Hệ số thu thập
+Gather node	Điểm thu thập
+Go there	Đến đó
+GO THERE -> %.0fm	ĐẾN ĐÓ -> %.0fm
+GOAL	MỤC TIÊU
+Goals	Mục tiêu
+Goals HUD	HUD Mục tiêu
+GPS Route	Tuyến đường GPS
+GPS set to nearest Blacksmith.	Đã đặt GPS tới Thợ rèn gần nhất.
+GPS set to nearest Shop.	Đã đặt GPS tới Cửa hàng gần nhất.
+Grain	Ngũ cốc
+grain	ngũ cốc
+Grid	Lưới
+Guide	Hướng dẫn
+Guide missing material	Dẫn đường nguyên liệu thiếu
+Guide on map	Dẫn đường trên bản đồ
+Heading there	Đang đi tới đó
+Heading to	Đang hướng tới
+Health Reagent	Thuốc thử Sinh lực
+herb	thảo mộc
+Hide already collected	Ẩn đồ đã thu thập
+Hide tags	Ẩn thẻ
+History	Lịch sử
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Cách nhận
+How to obtain (Direct)	Cách nhận (Trực tiếp)
+Icon size	Kích thước biểu tượng
+Icon transparency	Độ trong suốt biểu tượng
+Import one-file backup	Nhập bản sao lưu một tệp
+In bag	Trong túi
+In chest	Trong rương
+In chest / container	Trong rương / vật chứa
+In progress	Đang tiến hành
+In your collection	Trong bộ sưu tập của bạn
+INACTIVE	TẮT
+Increase interface size	Phóng to giao diện
+Inspect item	Kiểm tra vật phẩm
+Inventory Overview	Tổng quan túi đồ
+it could not find where the game reads its item table	không tìm thấy nơi game đọc bảng vật phẩm
+it is the one changing stack limits	đây là mod thay đổi giới hạn chồng
+Items detected in the world around you right now.	Vật phẩm phát hiện xung quanh bạn ngay lúc này.
+Items/hour	Vật phẩm/giờ
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Thẻ chi tiết hiện ở đây: nơi tìm, chỉ số và nút ghim hoặc dẫn đường thẳng tới đó.
+its hook could not be installed	không thể cài hook của nó
+Jade	Ngọc bích
+Jewel	Đá quý
+jewel	đá quý
+Keyboard & Mouse Shortcuts	Phím tắt Bàn phím & Chuột
+Kuku Pot Sealed Item	Vật phẩm phong ấn Bình Kuku
+kuku-pot-item	vat-pham-binh-kuku
+Legendary mounts	Thú cưỡi huyền thoại
+List	Danh sách
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Ước tính giá niêm yết: giá niêm yết sản phẩm trừ giá nguyên liệu. Cửa hàng mua lại thấp hơn giá niêm yết.
+Load Circuit	Tải hành trình
+Loading databases...	Đang tải cơ sở dữ liệu...
+Loading item data...	Đang tải dữ liệu vật phẩm...
+Location report copied to clipboard.	Đã sao chép báo cáo vị trí vào khay nhớ tạm.
+Loot sources from %s (%d):	Nguồn rơi từ %s (%d):
+looted	đã nhặt
+Map	Bản đồ
+Map & Pins Behavior	Hành vi Bản đồ & Ghim
+Map coordinates	Tọa độ bản đồ
+Map icon appearance	Giao diện biểu tượng bản đồ
+Map item filters	Bộ lọc vật phẩm bản đồ
+Map item radius	Bán kính vật phẩm bản đồ
+Map item rarity	Độ hiếm vật phẩm bản đồ
+Map item types	Loại vật phẩm bản đồ
+Map pin set: %s	Đã đặt ghim bản đồ: %s
+Map target	Mục tiêu bản đồ
+Marine Plants	Thực vật biển
+Mark as owned	Đánh dấu đã sở hữu
+Mark chest opened	Đánh dấu rương đã mở
+Mark Chest##rad	Đánh dấu rương##rad
+Mark nearby chest opened	Đánh dấu rương gần đây đã mở
+Mark on map	Đánh dấu trên bản đồ
+Marked chest as opened: %s	Đã đánh dấu rương đã mở: %s
+markers	điểm đánh dấu
+Maximum map icons	Số biểu tượng bản đồ tối đa
+Meat	Thịt
+meat	thịt
+Medicinal Herb	Thảo dược
+Missing	Còn thiếu
+Missing gear list price: %lld copper (Craft delta: %+lld)	Giá niêm yết trang bị thiếu: %lld đồng (Chênh lệch chế tạo: %+lld)
+Missing materials list copied to clipboard!	Đã sao chép danh sách nguyên liệu thiếu vào khay nhớ tạm!
+Missing raw materials	Thiếu nguyên liệu thô
+more	thêm
+Most profitable	Sinh lời nhất
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Hệ số được lưu ngay; khởi động lại game một lần để kích hoạt hook thu thập mới.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Nhân lượng rơi từ điểm thu thập và mạch quặng qua Tự động nhặt (không áp dụng nhặt tay hoặc xác).
+Mushroom	Nấm
+mushroom	nấm
+My Bag & Storages	Túi & Kho của tôi
+My collection	Bộ sưu tập của tôi
+Nearby Items	Vật phẩm gần đây
+Nearby only	Chỉ gần đây
+Nearby: %d  |  Missing nearby: %d	Gần đây: %d  |  Thiếu gần đây: %d
+Nearest Blacksmith	Thợ rèn gần nhất
+Nearest Blacksmith pinned on map!	Đã ghim Thợ rèn gần nhất lên bản đồ!
+Nearest Shop	Cửa hàng gần nhất
+Never	Không bao giờ
+NEW	MỚI
+New collection discoveries	Khám phá bộ sưu tập mới
+NEW COLLECTION PIECE!	MẢNH BỘ SƯU TẬP MỚI!
+New found	Mới tìm thấy
+Next missing nearby	Đồ thiếu tiếp theo gần đây
+Next Stop	Điểm dừng tiếp theo
+No Blacksmith coordinates indexed.	Chưa có tọa độ Thợ rèn nào.
+No exact map location	Không có vị trí bản đồ chính xác
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Chưa ghim mục tiêu nào. Nhấp \"Ghim mục tiêu\" trên vật phẩm để theo dõi và cộng dồn nguyên liệu.
+No item overrides yet. Search by Portuguese or English name to set one.	Chưa có ngoại lệ vật phẩm. Tìm bằng tên tiếng Bồ Đào Nha hoặc tiếng Anh để đặt.
+No items skipped by filters yet this session.	Chưa có vật phẩm nào bị bộ lọc bỏ qua trong phiên này.
+No known location for the missing materials	Không có vị trí đã biết cho nguyên liệu thiếu
+no limit	không giới hạn
+No matching enemies or bosses found.	Không tìm thấy kẻ địch hoặc trùm phù hợp.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Chưa thấy vật phẩm phù hợp trong túi hoặc kho. Hãy mở túi đồ hoặc rương một lần để tải.
+No matching items. Try a Portuguese or English name, item key, or class.	Không có vật phẩm phù hợp. Thử tên tiếng Bồ Đào Nha/Anh, mã hoặc lớp.
+No missing collectible coordinates nearby.	Không có tọa độ đồ sưu tầm thiếu gần đây.
+No missing items with coordinates found near you yet.	Chưa tìm thấy vật phẩm thiếu có tọa độ gần bạn.
+No missing pieces with known coordinates in this set.	Không có mảnh thiếu có tọa độ đã biết trong bộ này.
+No pins saved yet. Pin your position or enable Auto-Pin.	Chưa lưu ghim nào. Hãy ghim vị trí của bạn hoặc bật Tự động ghim.
+No recipe	Không có công thức
+No set bonus data	Không có dữ liệu hiệu ứng bộ
+No Set or Tier 3+ equipment nearby.	Không có trang bị Bộ hoặc Bậc 3+ gần đây.
+No sets match the current filters.	Không có bộ nào khớp bộ lọc hiện tại.
+No Shop coordinates indexed.	Chưa có tọa độ Cửa hàng nào.
+No source listed	Không ghi nguồn
+No spoilers	Không tiết lộ trước
+No uncollected stops with coordinates found for route.	Không tìm thấy điểm dừng chưa thu thập có tọa độ cho tuyến đường.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Điểm thu thập được đặt tên theo prefab; mục thiếu trong bảng được nhận diện ở lần thu hoạch đầu. Số loại thay đổi giữa các phiên nên không lưu sau khi thoát.
+none saved yet	chưa lưu gì
+Normal mounts	Thú cưỡi thường
+North##rad	Bắc##rad
+Not found yet	Chưa tìm thấy
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Chưa sở hữu trong bộ sưu tập này. Khoảng cách là đường thẳng; bản đồ game sẽ tính lộ trình.
+Note (optional)	Ghi chú (tùy chọn)
+Nothing looted yet this session.	Chưa nhặt được gì trong phiên này.
+Nothing profitable matches the current filters.	Không có mục sinh lời nào khớp bộ lọc hiện tại.
+Notify when a collection category or set is completed	Thông báo khi hoàn thành danh mục hoặc bộ
+NPCs & Rewards	NPC & Phần thưởng
+Obtained	Đã sở hữu
+On-screen notices	Thông báo trên màn hình
+Only missing	Chỉ đồ thiếu
+Only missing drops	Chỉ đồ rơi thiếu
+open	mở
+Open an enemy in the Drop Bestiary:	Mở một kẻ địch trong Sách quái & rơi đồ:
+Opened chests tracked: %d	Rương đã mở được theo dõi: %d
+Other sources	Nguồn khác
+Others	Khác
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Ghi đè bộ lọc lớp/giá trị cho vật phẩm từ bậc này trở lên (nhiệm vụ, trộm cắp và quy tắc Không bao giờ vẫn được bảo vệ).
+Overview	Tổng quan
+Pack	Gói
+Pause at camp or house	Tạm dừng ở trại hoặc nhà
+Pause while mounted	Tạm dừng khi đang cưỡi
+Personal milestone completed: %s	Hoàn thành cột mốc cá nhân: %s
+pick one	chọn một
+Pieces in this set	Các mảnh trong bộ này
+Pin at Player	Ghim tại người chơi
+Pin closest missing	Ghim đồ thiếu gần nhất
+Pin goal	Ghim mục tiêu
+Pin in goals	Ghim vào mục tiêu
+Pin missing on map	Ghim đồ thiếu lên bản đồ
+Pin name	Tên ghim
+Pin on the game's map	Ghim lên bản đồ game
+Pin on the game's map (%d)	Ghim lên bản đồ game (%d)
+Pin Position	Ghim vị trí
+Pin to compare	Ghim để so sánh
+Pinned Goals	Mục tiêu đã ghim
+Pinned in goals	Đã ghim trong mục tiêu
+Pinned in overlay (in-game map offline or no coordinates)	Đã ghim trên lớp phủ (bản đồ game ngoại tuyến hoặc thiếu tọa độ)
+Pinned on World Map (known location)!	Đã ghim trên Bản đồ Thế giới (vị trí đã biết)!
+Plan Full Set	Lên kế hoạch trọn bộ
+Player: %.1f, %.1f, %.1f	Người chơi: %.1f, %.1f, %.1f
+Popup Corner	Góc thông báo
+Portable backup imported and restored.	Đã nhập và khôi phục bản sao lưu di động.
+Preset applied: Balanced	Đã áp dụng mẫu: Cân bằng
+Preset applied: Fast Farm	Đã áp dụng mẫu: Farm nhanh
+Preset applied: Safe	Đã áp dụng mẫu: An toàn
+Profitable crafts	Công thức sinh lời
+Profitable only	Chỉ mục sinh lời
+Progress by collection. Select a row to browse its items.	Tiến độ theo bộ sưu tập. Chọn một dòng để xem vật phẩm.
+Quests	Nhiệm vụ
+Quick Actions	Thao tác nhanh
+Quick Presets	Mẫu nhanh
+Radar (North)	Radar (Bắc)
+Radar (Yaw)	Radar (Hướng nhìn)
+Radar corner	Góc radar
+Radar HUD	HUD Radar
+Radar offset X	Độ lệch X radar
+Radar offset Y	Độ lệch Y radar
+Radar range	Phạm vi radar
+Radar size	Kích thước radar
+Rates appear after the first few seconds of the session.	Tốc độ hiển thị sau vài giây đầu của phiên.
+Raw object path: %s	Đường dẫn đối tượng thô: %s
+READY	SẴN SÀNG
+Ready to craft	Sẵn sàng chế tạo
+reagent	thuốc thử
+Recenter	Về giữa
+Recover lost item	Khôi phục vật phẩm mất
+Recovery NPC (after obtaining/losing)	NPC khôi phục (sau khi nhận/mất)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Phân tách đệ quy nguyên liệu trung gian xuống nguyên liệu thô có thể thu thập.
+Region not included in catalog	Khu vực không có trong danh mục
+Remove / Toggle	Gỡ / Chuyển đổi
+Remove from goals	Xóa khỏi mục tiêu
+Remove goal	Xóa mục tiêu
+Replace current settings and collection?	Thay thế cài đặt và bộ sưu tập hiện tại?
+Report wrong location	Báo cáo sai vị trí
+Req. Level	Cấp y/c
+Research location from catalog	Tra cứu vị trí từ danh mục
+Reset stats	Đặt lại thống kê
+Resource	Tài nguyên
+Right-click to set GPS	Nhấp phải để đặt GPS
+RMB	Chuột phải
+Rotate with character	Xoay theo nhân vật
+Route	Tuyến đường
+Route %zu/%zu: %s	Tuyến %zu/%zu: %s
+Route stop %zu/%zu: %s	Điểm dừng %zu/%zu: %s
+Route: Active Category	Tuyến: Danh mục hiện tại
+Route: Pinned Goals	Tuyến: Mục tiêu đã ghim
+Routes & Navigation	Tuyến đường & Dẫn đường
+Rule Audit: Recently Skipped	Kiểm tra quy tắc: Vừa bỏ qua
+Safe	An toàn
+same as gathering	giống thu thập
+Saque de inimigos	Chiến lợi phẩm kẻ địch
+Save Circuit	Lưu hành trình
+Save filter	Lưu bộ lọc
+Saved map filters	Bộ lọc bản đồ đã lưu
+Saved Pins (%d)	Ghim đã lưu (%d)
+Seafood	Hải sản
+seafood clam shellfish	hai-san ngheu so
+Search	Tìm kiếm
+Search boss, enemy or drop item...	Tìm trùm, kẻ địch hoặc đồ rơi...
+Search by name, class or tag...	Tìm theo tên, lớp hoặc thẻ...
+Search craftable item...	Tìm vật phẩm chế tạo được...
+Search owned items in bag or chests...	Tìm vật phẩm đang có trong túi hoặc rương...
+Search set name or bonus...	Tìm tên bộ hoặc hiệu ứng...
+seaweed algae	rong-bien tao
+Secondary stats	Chỉ số phụ
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Đồ bán trong túi: %d món  |  Giá ước tính: %lld đồng
+Session Farm & Yield	Phiên Farm & Sản lượng
+Set bonuses & effects	Hiệu ứng & chỉ số bộ
+SET PIECE	MẢNH BỘ
+Set piece: %s (%d/%d)	Mảnh bộ: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Đã lên kế hoạch bộ: thêm %d mảnh thiếu vào Mục tiêu!
+Set Tracker	Theo dõi bộ
+Sets	Bộ trang bị
+Settings	Cài đặt
+settings and collection	cài đặt và bộ sưu tập
+settings only	chỉ cài đặt
+Shift+Click any item to update comparison.	Shift+Nhấp vào vật phẩm bất kỳ để cập nhật so sánh.
+Shop / Object	Cửa hàng / Vật thể
+Shop / Vendor	Cửa hàng / Thương nhân
+Shop location from catalog	Vị trí cửa hàng từ danh mục
+Shops	Cửa hàng
+Shortcut Tips	Mẹo phím tắt
+Show a popup when a new collection item is found	Hiện thông báo khi tìm thấy vật phẩm sưu tầm mới
+Show Blacksmiths	Hiện Thợ rèn
+Show Shops	Hiện Cửa hàng
+Show static map items	Hiện vật phẩm tĩnh trên bản đồ
+Show tags	Hiện thẻ
+Side-by-Side Comparison	So sánh song song
+Silence all categories	Tắt tiếng mọi danh mục
+Skills / Passives / Effects	Kỹ năng / Nội tại / Hiệu ứng
+Skip loose Tier 1 gear	Bỏ qua trang bị Bậc 1 rời
+Sockets	Lỗ khảm
+Sort by total profit	Sắp xếp theo tổng lợi nhuận
+Source	Nguồn
+Source lists may be summarized; +N means more entries were omitted.	Danh sách nguồn có thể được tóm tắt; +N nghĩa là còn mục bị ẩn.
+Source not listed	Không rõ nguồn
+Source report copied to clipboard.	Đã sao chép báo cáo nguồn vào khay nhớ tạm.
+Source:	Nguồn:
+Species rules can be set on the Advanced -> Items tab.	Quy tắc loài có thể đặt ở thẻ Nâng cao -> Vật phẩm.
+Spirit Reagent	Thuốc thử Tinh thần
+Spoilers	Tiết lộ
+Stamina Reagent	Thuốc thử Thể lực
+Start GPS Route	Bắt đầu tuyến GPS
+Steel	Thép
+Stop	Dừng
+Stop Route	Dừng tuyến
+Subcategory	Danh mục con
+Swap items	Đổi vật phẩm
+Tactical Compass	La bàn chiến thuật
+Tactical Radar & Compass	Radar & La bàn chiến thuật
+Target	Mục tiêu
+The catalog does not include a confirmed way to obtain this item.	Danh mục không có cách chắc chắn để nhận vật phẩm này.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Danh mục có liệt kê cách nhận nhưng không có tọa độ chính xác để đặt điểm đánh dấu.
+The collection could not be saved before export.	Không thể lưu bộ sưu tập trước khi xuất.
+the game had already read its item table	game đã đọc bảng vật phẩm rồi
+The in-game map calculates the route distance after you mark the destination.	Bản đồ trong game sẽ tính khoảng cách sau khi bạn đánh dấu điểm đến.
+the multiplier is 1, so nothing is changed	hệ số là 1 nên không có gì thay đổi
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Tệp này không phải bản sao lưu CrimsonQoL hợp lệ hoặc không thể khôi phục.
+Tier	Bậc
+tier 1 gear skipped	đã bỏ qua trang bị bậc 1
+Tier 2+ (Green)	Bậc 2+ (Xanh lá)
+Tier 3 (Rare)	Bậc 3 (Hiếm)
+Tier 3+ (Blue)	Bậc 3+ (Xanh dương)
+Tier 4 (Epic)	Bậc 4 (Sử thi)
+Tier 4+ (Purple)	Bậc 4+ (Tím)
+Tier 5 (Gold)	Bậc 5 (Vàng)
+Tier 5 (Legendary)	Bậc 5 (Huyền thoại)
+Tip	Mẹo
+Top Left	Trên trái
+Top Right	Trên phải
+Total	Tổng
+Total materials needed	Tổng nguyên liệu cần
+Track on top bar	Theo dõi trên thanh trên
+Track Route (Auto-GPS)	Theo dõi tuyến (Tự động GPS)
+Tracker HUD	HUD Theo dõi
+Trust items	Tin tưởng vật phẩm
+Unfollow	Bỏ theo dõi
+Unidentified object	Vật thể chưa xác định
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Loại: %zu  |  Số lượng: %lld  |  Giá ước tính: %lld đồng
+unit	cái
+Unknown	Không rõ
+Unmark owned	Bỏ đánh dấu đã có
+Untrack	Bỏ theo dõi
+Use filter	Dùng bộ lọc
+Used in Recipes	Dùng trong công thức
+Vegetable	Rau củ
+vegetable	rau củ
+View Set	Xem bộ
+waiting for map update hook (hits %llu)	đang chờ hook cập nhật bản đồ (hits %llu)
+Waiting for player coordinates in world...	Đang chờ tọa độ người chơi trong thế giới...
+Where to get it	Nơi kiếm
+Window size	Kích thước cửa sổ
+World & Collectibles	Thế giới & Đồ sưu tầm
+World activities	Hoạt động thế giới
+World map state	Trạng thái bản đồ thế giới
+Worn / Drop	Hỏng / Rơi
+Yaw##rad	Hướng nhìn##rad
+Zoom	Thu phóng

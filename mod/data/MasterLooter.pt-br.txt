@@ -1288,3 +1288,104 @@ Req. Level	Nível Req.
 Secondary stats	Atributos secundários
 Enhancement	Encantamento
 Skills / Passives / Effects	Habilidades / Passivas / Efeitos
+%d node kinds learned this session.	%d tipos de ponto aprendidos nesta sessão.
+a sea creature you can ride, never caught	uma criatura marinha que você pode montar, nunca capturada
+a trap, not loot	uma armadilha, não saque
+abyss-gear	equipamento-abissal
+Active time	Tempo ativo
+Alchemy Material	Material de Alquimia
+alchemy-material reagent	material-de-alquimia reagente
+Attack Reagent	Reagente de Ataque
+Auto-GPS	Auto-GPS
+Automation	Automação
+backpack packaged	mochila embalada
+Can craft now:	Pode fabricar agora:
+Catalyst	Catalisador
+catalyst	catalisador
+Chest already marked as opened nearby.	Baú já marcado como aberto por perto.
+Clam	Marisco
+clam	marisco
+Classes & Item Groups	Classes e Grupos de Itens
+Clear opened chests	Limpar baús abertos
+Complete	Completo
+Copper/hour (list price)	Cobre/hora (preço de lista)
+Could not place the map pin yet.	Não foi possível marcar o pino no mapa ainda.
+Craft Lucrativo	Craft Lucrativo
+Crafting station	Estação de fabricação
+Crafting Tree	Árvore de Crafting
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini não foi encontrado, então suas configurações foram restauradas da cópia salva em AppData.
+cycle	ciclo
+Defense Reagent	Reagente de Defesa
+Estimated at list price	Estimado pelo preço de lista
+Everything needed is in the bag	Tudo o que é necessário está na bolsa
+fish legendary-fish	peixe peixe-lendário
+Flower Pot	Vaso de Flor
+flower-pot	vaso-de-flor
+Heading to	Indo para
+Health Reagent	Reagente de Vida
+In progress	Em progresso
+Items/hour	Itens/hora
+Jewel	Joia
+Kuku Pot Sealed Item	Item Selado do Pote Kuku
+kuku-pot-item	item-pote-kuku
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Estimativa pelo preço de lista: preço de lista do produto menos o preço de lista dos ingredientes. Lojas pagam menos que o preço de lista.
+Loading databases...	Carregando bancos de dados...
+Loading item data...	Carregando dados dos itens...
+looted	saqueados
+Map & Pins Behavior	Comportamento do Mapa e Pinos
+Map item filters	Filtros de itens no mapa
+Map pin set: %s	Pino no mapa definido: %s
+Marine Plants	Plantas Marinhas
+Mark chest opened	Marcar baú aberto
+Mark Chest##rad	Marcar Baú##rad
+Mark nearby chest opened	Marcar baú próximo aberto
+Mark on map	Marcar no mapa
+Marked chest as opened: %s	Baú marcado como aberto: %s
+markers	marcadores
+Medicinal Herb	Erva Medicinal
+Missing raw materials	Matérias-primas faltando
+Mushroom	Cogumelo
+mushroom	cogumelo
+New found	Novos encontrados
+No known location for the missing materials	Nenhuma localização conhecida para os materiais faltando
+No recipe	Sem receita
+No set bonus data	Sem dados de bônus de conjunto
+No sets match the current filters.	Nenhum conjunto corresponde aos filtros atuais.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Os pontos recebem o nome do prefab usado para posicioná-los; o que faltar na tabela é identificado na primeira vez que produzir algo. O número de tipo muda entre sessões, então nada é lembrado ao sair.
+North##rad	Norte##rad
+Nothing looted yet this session.	Nada saqueado ainda nesta sessão.
+Nothing profitable matches the current filters.	Nada lucrativo corresponde aos filtros atuais.
+Obtained	Obtido
+On-screen notices	Avisos na tela
+Opened chests tracked: %d	Baús abertos rastreados: %d
+Pack	Pacote
+Pin Position	Posição do Pino
+Profitable crafts	Crafts lucrativos
+Radar (North)	Radar (Norte)
+Radar (Yaw)	Radar (Direção)
+Radar range	Alcance do radar
+Radar size	Tamanho do radar
+Rates appear after the first few seconds of the session.	As taxas aparecem após os primeiros segundos da sessão.
+reagent	reagente
+Rotate with character	Girar com o personagem
+Routes & Navigation	Rotas e Navegação
+seafood clam shellfish	frutos-do-mar marisco concha
+Search craftable item...	Buscar item fabricável...
+Search set name or bonus...	Buscar nome do conjunto ou bônus...
+seaweed algae	algas-marinhas algas
+Set Tracker	Rastreador de Conjuntos
+Show static map items	Mostrar itens estáticos no mapa
+Sort by total profit	Ordenar por lucro total
+Source	Origem
+Species rules can be set on the Advanced -> Items tab.	Regras de espécies podem ser definidas na aba Avançado -> Itens.
+Spirit Reagent	Reagente de Espírito
+Stamina Reagent	Reagente de Vigor
+Tactical Compass	Bússola Tática
+Tactical Radar & Compass	Radar e Bússola Tática
+Target	Alvo
+tier 1 gear skipped	equipamento tier 1 ignorado
+Total	Total
+Track Route (Auto-GPS)	Rastrear Rota (Auto-GPS)
+unit	unidade
+Vegetable	Vegetal
+Yaw##rad	Direção##rad

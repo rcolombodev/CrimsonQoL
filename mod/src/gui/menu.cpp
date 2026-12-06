@@ -692,9 +692,9 @@ namespace ml::gui
         float bestD2 = 25.0f * 25.0f;
         float bx = s.playerX, by = s.playerY, bz = s.playerZ;
         uint32_t bKey = 0;
-        const char* bLabel = "Chest";
+        const char* bLabel = TR("Chest");
         bool foundChest = false;
-        char labelBuf[64] = "Chest";
+        char labelBuf[64] = "";
 
         // 1) Check live nearby containers first.
         static loot::Nearby rows[loot::kNearbyRows];
@@ -709,7 +709,7 @@ namespace ml::gui
             {
                 bestD2 = d2; bx = rows[i].x; by = rows[i].y; bz = rows[i].z;
                 bKey = rows[i].itemKey;
-                snprintf(labelBuf, sizeof labelBuf, "%s", rows[i].name[0] ? rows[i].name : "Chest");
+                snprintf(labelBuf, sizeof labelBuf, "%s", rows[i].name[0] ? rows[i].name : TR("Chest"));
                 bLabel = labelBuf;
                 foundChest = true;
             }
@@ -734,7 +734,7 @@ namespace ml::gui
                 {
                     bestD2 = d2; bx = sn.x; by = sn.y; bz = sn.z;
                     bKey = sn.key;
-                    snprintf(labelBuf, sizeof labelBuf, "%s", sn.name.empty() ? "Chest" : sn.name.c_str());
+                    snprintf(labelBuf, sizeof labelBuf, "%s", sn.name.empty() ? TR("Chest") : sn.name.c_str());
                     bLabel = labelBuf;
                     foundChest = true;
                 }
@@ -13596,7 +13596,7 @@ namespace ml::gui
                 ImGui::TextColored(kGold, "CrimsonQoL");
                 ImGui::Separator();
                 ImGui::Dummy(ImVec2(0, 16.0f * g_scale));
-                ImGui::TextDisabled("Loading databases...");
+                ImGui::TextDisabled("%s", TR("Loading databases..."));
                 ImGui::PopTextWrapPos();
             }
             else

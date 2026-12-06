@@ -933,3 +933,90 @@ World activities	ワールドアクティビティ
 World map state	ワールドマップの状態
 Worn / Drop	装備中 / ドロップ
 Zoom	ズーム
+a reason this build of Master Looter does not know	このバージョンの Master Looter が認識できない理由
+Active time	稼働時間
+All	すべて
+another mod is changing stack limits instead	別のMODがスタック上限を変更しています
+ATK	攻撃力
+Auto-GPS	オートGPS
+Chest already marked as opened nearby.	近くの宝箱はすでに開封済みとしてマークされています。
+Clear opened chests	開封済み宝箱をリセット
+Complete	完了
+Copper/hour (list price)	銅貨/時（定価基準）
+Could not place the map pin yet.	まだマップピンを設置できませんでした。
+Craft Lucrativo	高利益クラフト
+Crafting Tree	クラフトツリー
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: プラグインの2つ目のコピーがインストールされているため起動しませんでした。ログに両方のファイル名があります。1つ削除してください。
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: 別のルートMOD %s がインストールされています。こちらをオフにしても停止しません。どちらか一方を削除してください。
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: バッグが満杯です（%d / %d スロット）
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: バッグが満杯のため、何も拾えません
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini が見つからなかったため、AppData のバックアップから設定を復元しました。
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s を削除しました。仲間が拾いましたがルールで拒否されました。
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: 所有物には触れません
+CrimsonQoL: looting everything in range	CrimsonQoL: 範囲内のすべてを自動取得中
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: このセッションでは鉱石破壊が無効です。復元するには再起動してください
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: 所有物を取得します（ゲーム内では窃盗扱い）
+cycle	周期
+DEF	防御力
+Durability	耐久度
+Enhancement	強化
+Estimated at list price	定価での推定
+Everything needed is in the bag	必要なものはすべてバッグにあります
+Heading to	目的地
+In progress	進行中
+it could not find where the game reads its item table	ゲームがアイテムテーブルを読み込む場所が見つかりませんでした
+it is the one changing stack limits	スタック上限を変更しているのはこれです
+Items/hour	アイテム/時
+its hook could not be installed	フックをインストールできませんでした
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	定価推定：製品の定価から材料の定価を引いた値です。商店の買取価格は定価より低くなります。
+Loading databases...	データベースを読み込み中...
+Loading item data...	アイテムデータを読み込み中...
+looted	取得済み
+Map pin set: %s	マップピンを設定: %s
+Mark chest opened	宝箱を開封済みにする
+Mark Chest##rad	宝箱マーク##rad
+Mark nearby chest opened	近くの宝箱を開封済みにする
+Mark on map	マップにマーク
+Marked chest as opened: %s	宝箱を開封済みとしてマーク: %s
+markers	マーカー
+Missing	未所持
+Missing raw materials	不足している原材料
+New found	新規発見
+No known location for the missing materials	不足素材の既知の場所がありません
+No recipe	レシピなし
+No set bonus data	セットボーナスデータなし
+No sets match the current filters.	現在のフィルターに一致するセットがありません。
+North##rad	北##rad
+Nothing looted yet this session.	このセッションではまだ何も取得していません。
+Nothing profitable matches the current filters.	現在のフィルターに一致する利益の出るクラフトがありません。
+Obtained	所持済み
+Opened chests tracked: %d	追跡中の開封済み宝箱: %d
+Profitable crafts	高利益クラフト
+Radar (North)	レーダー（北固定）
+Radar (Yaw)	レーダー（向き追従）
+Radar corner	レーダーの配置角
+Radar HUD	レーダーHUD
+Radar offset X	レーダーXオフセット
+Radar offset Y	レーダーYオフセット
+Radar range	レーダー範囲
+Radar size	レーダーサイズ
+Rates appear after the first few seconds of the session.	セッション開始数秒後にレートが表示されます。
+Req. Level	必要レベル
+Rotate with character	キャラクターに合わせて回転
+Search craftable item...	クラフト可能アイテムを検索...
+Search set name or bonus...	セット名またはボーナスを検索...
+Secondary stats	サブステータス
+Set Tracker	セットトラッカー
+Show static map items	静的マップアイテムを表示
+Skills / Passives / Effects	スキル / パッシブ / 効果
+Sockets	ソケット
+Sort by total profit	総利益順に並べ替え
+Tactical Compass	タクティカルコンパス
+Tactical Radar & Compass	タクティカルレーダー＆コンパス
+Target	目標
+the game had already read its item table	ゲームはすでにアイテムテーブルを読み込んでいました
+the multiplier is 1, so nothing is changed	倍率が1のため、何も変更されません
+Total	合計
+Track Route (Auto-GPS)	ルート追跡（オートGPS）
+unit	個
+Yaw##rad	向き##rad

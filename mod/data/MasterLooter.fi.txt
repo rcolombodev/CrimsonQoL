@@ -496,3 +496,528 @@ Multiplier	Kerroin
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malmi, jalokivet, kivi, puutavara, nahat, yrtit, väriaineet, kauppatavarat ja muut valmistusmateriaalit.
 part of the Reed Field quest, take it by hand	osa Reed Field -tehtävää, ota se käsin
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Kuinka monta kertaa tämän luokan saalis tulee ulos keräyspisteestä tai malmisuonesta, jota tämä moddi työstää, pelin oman pudotusmäärän kautta. Maassa makaavia esineitä, ruumiita ja raatoja ei koskaan kerrota, eikä mitään, minkä keräät käsin.
+%d / %d collected (%.0f%%)	%d / %d kerätty (%.0f%%)
+%d enemies / bosses	%d vihollista / pomoa
+%d items	%d esinettä
+%d items shown	%d esinettä näytetään
+%d missing piece(s) pinned on map!	%d puuttuva(a) osa(a) merkitty kartalle!
+%d node kinds learned this session.	%d esiintymätyyppiä opittu tässä istunnossa.
+%d of %d	%d / %d
+%d personal milestones completed; first: %s	%d henkilökohtaista virstanpylvästä suoritettu; ensimmäinen: %s
+%d recipes	%d reseptiä
+%lld copper	%lld kuparia
+%s (Respawn ~%um %02us)	%s (Uudelleensynty ~%um %02us)
+%s straight-line from you (%s)	%s linnuntietä sinusta (%s)
+%s, %d rules, %s	%s, %d sääntöä, %s
+1x (off)	1x (pois)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Varmuuskopio tallennetaan, kun asetukset tai kokoelmatiedot poikkeavat uusimmasta. Se sisältää asetukset, kokoelma-merkinnät, karttamerkit, tavoitteet ja tallennetut reitit; viimeiset kaksitoista säilytetään MasterLooter.backups-kansiossa liitännäisen vieressä.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Varmuuskopio tallennetaan, kun asetukset tai kokoelma poikkeavat uusimmasta. Sisältää asetukset, merkinnät, merkit, tavoitteet ja reitit; viimeiset kaksitoista säilytetään. Kopiot, esiasetukset ja MasterLooter.ini ovat kansiossa %s modinhallinnan ulottumattomissa, ja puuttuva MasterLooter.ini palautetaan seuraavassa käynnistyksessä.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Luokat-välilehdellä luokalle asetettu vähimmäisarvo korvaa tämän kyseiselle luokalle.
+a reason this build of Master Looter does not know	syy, jota tämä Master Looter -versio ei tunne
+a sea creature you can ride, never caught	ratsastettava meriolento, ei koskaan pyydystetty
+a trap, not loot	ansa, ei saalis
+Abyss Gear	Syvyyden varusteet
+abyss-gear	syvyyden-varusteet
+Accent colors	Korostusvärit
+Accepts any matching item of this category	Hyväksyy kaikki tämän luokan vastaavat esineet
+ACTIVE	AKTIIVINEN
+Active time	Aktiivinen aika
+Add Stop Here	Lisää pysähdys tähän
+Add to goals	Lisää tavoitteisiin
+Add to my collection	Lisää kokoelmaani
+Added stop to active route.	Pysähdys lisätty aktiiviseen reittiin.
+Added to goals: %s	Lisätty tavoitteisiin: %s
+Alchemy Material	Alkemiamateriaali
+alchemy-material reagent	alkemiamateriaali reagenssi
+All	Kaikki
+All categories	Kaikki luokat
+All missing pieces are already in Goals.	Kaikki puuttuvat osat ovat jo Tavoitteissa.
+All rarities	Kaikki harvinaisuudet
+All sources	Kaikki lähteet
+Already in goals	Jo tavoitteissa
+Always	Aina
+Always loot Tier+	Kerää aina Taso+
+Amethyst	Ametisti
+another mod is changing stack limits instead	toinen modi muuttaa pinorajoja sen sijaan
+ATK	HYÖ
+Attack Reagent	Hyökkäysreagenssi
+Attributes	Ominaisuudet
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Keruu
+Auto-loot goal items	Kerää tavoite-esineet automaattisesti
+Auto-loot missing goal ingredients	Kerää puuttuvat tavoiteraaka-aineet automaattisesti
+Auto-Loot: OFF	Auto-Keruu: POIS
+Auto-Loot: ON	Auto-Keruu: PÄÄLLÄ
+Auto-Loot: PAUSED	Auto-Keruu: TAUKO
+Auto-Pin Chests & Missing	Merkitse arkut & puuttuvat autom.
+Automatically marks when picked up or present in your inventory.	Merkitsee automaattisesti poimittaessa tai kun se on inventaariossa.
+Automation	Automaatio
+Azure steel	Taivaansininen teräs
+Back to item	Takaisin esineeseen
+backpack packaged	reppu pakattu
+Bag	Laukku
+Bag FULL	Laukku TÄYNNÄ
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Laukku: %lld  |  Arkku: %lld  |  Yhteensä: %lld
+Balanced	Tasapainotettu
+Birds	Linnut
+Blacksmith	Seppä
+Blacksmith / crafting location	Seppä / valmistuspaikka
+Bottom Left	Vasen ala
+Bottom Right	Oikea ala
+Brass	Messinki
+By name	Nimen mukaan
+By tier	Tason mukaan
+Can craft now:	Valmistettavissa nyt:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Laukku: %d / %d paikkaa (%.0f%%)  |  Yksilöllisiä: %zu  |  Kpl: %lld  |  Arvioitu arvo: %lld kuparia
+Catalog location	Luettelosijainti
+Catalyst	Katalyytti
+catalyst	katalyytti
+Category	Luokka
+Cats	Kissat
+Center	Keskellä
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Muuttaa kokoelmaikkunaa, tekstiä ja säätimiä välittömästi. Pelin resoluutio ei muutu.
+Changes the highlight colors while keeping the dark background and item tier colors.	Muuttaa korostusvärejä säilyttäen tumman taustan ja esinetasojen värit.
+Chest	Arkku
+Chest / Object	Arkku / Esine
+Chest already marked as opened nearby.	Lähistön arkku on jo merkitty avatuksi.
+Chest location from catalog	Arkun sijainti luettelosta
+Chests & World	Arkut & Maailma
+Choose a piece or a collection	Valitse osa tai kokoelma
+Choose how collection items are arranged.	Valitse, miten kokoelman esineet järjestetään.
+Circuit name...	Reitin nimi...
+Circuit saved!	Reitti tallennettu!
+Clam	Simpukka
+clam	simpukka
+Classes & Item Groups	Luokat & Esineryhmät
+Clear all goals	Tyhjennä kaikki tavoitteet
+Clear Auto Pins	Tyhjennä automerkit
+Clear comparison	Tyhjennä vertailu
+Clear Filters	Tyhjennä suodattimet
+Clear opened chests	Tyhjennä avatut arkut
+Click to set game destination	Aseta pelin määränpää klikkaamalla
+Click to view details	Klikkaa nähdäksesi tiedot
+closed	suljettu
+Closer to you	Lähempänä sinua
+Closest first	Lähin ensin
+Collectible	Keräilyesine
+Collection	Kokoelma
+Collection & Overlay	Kokoelma & Peittokuva
+Collection layout	Kokoelman asettelu
+Collection route completed!	Kokoelmareitti suoritettu!
+Collections progress	Kokoelmien edistyminen
+Collector & Tier Rules	Keräilijän & Tason säännöt
+Collector Mode	Keräilijätila
+Collector Mode: auto-loot missing items	Keräilijätila: kerää puuttuvat esineet
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Kerää kiinnitettyjen tavoitteiden materiaalit, vaikka niiden luokka olisi pois päältä (tehtävät ja varkaus pysyvät suojattuina).
+Color palette	Väripaletti
+Compare	Vertaa
+Compare equipment	Vertaa varusteita
+Comparing (Base)	Vertaillaan (Perus)
+Complete	Valmis
+Complete Armor Sets	Täydet panssarisetit
+Completed Sets	Valmiit setit
+Context Pauses	Tilannetauot
+Copper/hour (list price)	Kuparia/tunti (listahinta)
+Copy missing list	Kopioi puuttuvien lista
+Could not place the map pin yet.	Karttamerkkiä ei voitu vielä asettaa.
+Craft	Valmista
+Craft Lucrativo	Tuottoisa valmistus
+Craftable Gear	Valmistettavat varusteet
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Puuttuvat valmistettavat: %d/%d  |  Mat. valmiina: %d/%zu  |  Arv. mat.arvo: %lld kuparia
+Crafting	Valmistus
+Crafting / Blueprints	Valmistus / Piirustukset
+Crafting station	Valmistuspiste
+Crafting Tree	Valmistuspuu
+Creature	Olento
+Crimson and gold	Karmiininpunainen ja kulta
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s siirretty kohteesta "%s", jolla ei nyt ole näppäintä.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s avaa tämän valikon, joten se ei voi tehdä myös sitä.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: liitännäisen toinen kopio on asennettu eikä sitä käynnistetty. Loki nimeää molemmat tiedostot; poista toinen.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: toinen saalismodi (%s) on asennettu. Tämän sammuttaminen ei pysäytä sitä; poista toinen.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-keruu pois
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-keruu päällä
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: laukku täynnä, %d / %d paikkaa
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: laukku täynnä, mitään ei poimita
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini puuttui, joten asetuksesi palautettiin AppData-kopiosta.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: poistettiin %s. Kumppani poimi sen ja sääntösi hylkäävät sen.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: jätetään muiden tavarat rauhaan
+CrimsonQoL: looting everything in range	CrimsonQoL: kerätään kaikki kantaman sisällä
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: valikko katselutilassa, peli pitää hiiren. %s käyttää, %s sulkee.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: valikko katselutilassa, peli pitää hiiren. %s käyttää.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: malmin louhinta on pois päältä tässä istunnossa, käynnistä uudelleen palauttaaksesi
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: otetaan muiden tavaroita, peli kutsuu tätä varkaudeksi
+Custom	Mukautettu
+Custom Circuit	Mukautettu reitti
+cycle	sykli
+Decrease interface size	Pienennä käyttöliittymää
+DEF	PUO
+Defense Reagent	Puolustusreagenssi
+Delete	Poista
+Detected nearby in the world	Havaittu lähistöllä maailmassa
+Distance (m)	Etäisyys (m)
+Dogs	Koirat
+Drag to pan, wheel to zoom	Vedä panoroidaksesi, rulla zoomaa
+Drop Bestiary	Saalisbestiaari
+Drop source	Saalislähde
+Dropped in world	Pudotettu maailmaan
+Drops	Saaliit
+Durability	Kestävyys
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Aika: %s  |  Kerätty: %ld (%ld/t)  |  Arvo: %lld kuparia (%lld/t)  |  Uusia: %d
+Effect	Vaikutus
+Enable or restrict categories collected automatically in the world.	Ota käyttöön tai rajoita maailmassa automaattisesti kerättäviä luokkia.
+Enhancement	Parannus
+Enter through the portal to open CrimsonQoL.	Astu portaalin läpi avataksesi CrimsonQoL:n.
+Esfolar	Nyle
+Estimated at list price	Arvioitu listahinnalla
+everything in range	kaikki kantaman sisällä
+Everything needed is in the bag	Kaikki tarvittava on laukussa
+Expand sub-recipes (raw materials)	Laajenna alireseptit (raaka-aineet)
+Expedition location from catalog	Tutkimusmatkan sijainti luettelosta
+Export one-file backup	Vie yhden tiedoston varmuuskopio
+Fast Farm	Nopea farmi
+Favorite food	Lempitoive-ruoka
+Filters & Safety	Suodattimet & Turvallisuus
+First found	Ensimmäisenä löydetty
+fish legendary-fish	kala legendaarinen-kala
+Flower Pot	Kukkaruukku
+flower-pot	kukkaruukku
+Follow	Seuraa
+Follow on the mini-map	Seuraa minikartalla
+Following on the mini-map	Seurataan minikartalla
+Frame pins	Kehystä merkit
+Fruit	Hedelmä
+fruit	hedelmä
+Full Set Crafting Economy	Täyden setin valmistustalous
+Furtar	Varasta
+Game map detected; native scale unavailable	Pelikartta havaittu; natiivi mittakaava ei käytettävissä
+Game map zoom: %.2fx	Pelikartan zoom: %.2fx
+Gather Multipliers	Keruukertoimet
+Gather node	Keruupiste
+Go there	Mene sinne
+GO THERE -> %.0fm	MENE SINNE -> %.0fm
+GOAL	TAVOITE
+Goals	Tavoitteet
+Goals HUD	Tavoitteet HUD
+GPS Route	GPS-reitti
+GPS set to nearest Blacksmith.	GPS asetettu lähimmälle Sepälle.
+GPS set to nearest Shop.	GPS asetettu lähimpään Kauppaan.
+Grain	Vilja
+grain	vilja
+Grid	Ruudukko
+Guide	Opas
+Guide missing material	Opasta puuttuva materiaali
+Guide on map	Opasta kartalla
+Heading there	Matkalla sinne
+Heading to	Suunta:
+Health Reagent	Terveysreagenssi
+herb	yrtti
+Hide already collected	Piilota jo kerätyt
+Hide tags	Piilota tunnisteet
+History	Historia
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Miten hankitaan
+How to obtain (Direct)	Miten hankitaan (Suora)
+Icon size	Kuvakekoko
+Icon transparency	Kuvakkeen läpinäkyvyys
+Import one-file backup	Tuo yhden tiedoston varmuuskopio
+In bag	Laukussa
+In chest	Arkussa
+In chest / container	Arkussa / säiliössä
+In progress	Käynnissä
+In your collection	Kokoelmassasi
+INACTIVE	EI AKTIIVINEN
+Increase interface size	Suurenna käyttöliittymää
+Inspect item	Tarkastele esinettä
+Inventory Overview	Inventaarion yleiskatsaus
+it could not find where the game reads its item table	ei löytänyt kohtaa, josta peli lukee esinetaulukkonsa
+it is the one changing stack limits	tämä muuttaa pinorajoja
+Items detected in the world around you right now.	Ympärilläsi maailmassa juuri nyt havaitut esineet.
+Items/hour	Esinettä/tunti
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Tietokortti ilmestyy tähän: mistä sen löytää, tilastot sekä painike kiinnitykseen tai navigointiin.
+its hook could not be installed	sen koukkua ei voitu asentaa
+Jade	Jade
+Jewel	Jalokivi
+jewel	jalokivi
+Keyboard & Mouse Shortcuts	Näppäimistö- & Hiirioikotiet
+Kuku Pot Sealed Item	Sinetöity Kuku-ruukkuesine
+kuku-pot-item	kuku-ruukkuesine
+Legendary mounts	Legendaariset ratsut
+List	Lista
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listahinta-arvio: tuotteen listahinta miinus raaka-aineiden listahinta. Kaupat maksavat alle listahinnan.
+Load Circuit	Lataa reitti
+Loading databases...	Ladataan tietokantoja...
+Loading item data...	Ladataan esinetietoja...
+Location report copied to clipboard.	Sijaintiraportti kopioitu leikepöydälle.
+Loot sources from %s (%d):	Saalislähteet kohteesta %s (%d):
+looted	kerätty
+Map	Kartta
+Map & Pins Behavior	Kartan & Merkkien toiminta
+Map coordinates	Karttakoordinaatit
+Map icon appearance	Karttakuvakkeiden ulkoasu
+Map item filters	Karttaesineiden suodattimet
+Map item radius	Karttaesineiden säde
+Map item rarity	Karttaesineiden harvinaisuus
+Map item types	Karttaesineiden tyypit
+Map pin set: %s	Karttamerkki asetettu: %s
+Map target	Karttakohde
+Marine Plants	Merikasvit
+Mark as owned	Merkitse omistetuksi
+Mark chest opened	Merkitse arkku avatuksi
+Mark Chest##rad	Merkitse arkku##rad
+Mark nearby chest opened	Merkitse lähellä oleva arkku avatuksi
+Mark on map	Merkitse kartalle
+Marked chest as opened: %s	Arkku merkitty avatuksi: %s
+markers	merkit
+Maximum map icons	Karttakuvakkeiden enimmäismäärä
+Meat	Liha
+meat	liha
+Medicinal Herb	Lääkeyrtti
+Missing	Puuttuu
+Missing gear list price: %lld copper (Craft delta: %+lld)	Puuttuvien varusteiden listahinta: %lld kuparia (Valmistusero: %+lld)
+Missing materials list copied to clipboard!	Puuttuvien materiaalien lista kopioitu leikepöydälle!
+Missing raw materials	Puuttuvat raaka-aineet
+more	lisää
+Most profitable	Tuottoisimmat
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Kertoimet tallennetaan heti; käynnistä peli kerran uudelleen uusien keruukoukkujen aktivoimiseksi.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Kertoo Auto-Keruun keräämien esiintymien ja suonien saaliin pelin oman määrän kautta (ei käsin keruuta tai ruumiita).
+Mushroom	Sieni
+mushroom	sieni
+My Bag & Storages	Laukkuni & Varastot
+My collection	Kokoelmani
+Nearby Items	Lähellä olevat esineet
+Nearby only	Vain lähellä olevat
+Nearby: %d  |  Missing nearby: %d	Lähellä: %d  |  Puuttuu lähellä: %d
+Nearest Blacksmith	Lähin Seppä
+Nearest Blacksmith pinned on map!	Lähin Seppä merkitty kartalle!
+Nearest Shop	Lähin Kauppa
+Never	Ei koskaan
+NEW	UUSI
+New collection discoveries	Uudet kokoelmalöydöt
+NEW COLLECTION PIECE!	UUSI KOKOELMAOSA!
+New found	Uusia löydetty
+Next missing nearby	Seuraava puuttuva lähellä
+Next Stop	Seuraava pysähdys
+No Blacksmith coordinates indexed.	Sepän koordinaatteja ei ole indeksoitu.
+No exact map location	Ei tarkkaa karttasijaintia
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Ei kiinnitettyjä tavoitteita vielä. Klikkaa \"Kiinnitä tavoite\" missä tahansa esineessä seurataksesi sitä.
+No item overrides yet. Search by Portuguese or English name to set one.	Ei esinepoikkeuksia vielä. Hae portugalilaisella tai englanninkielisellä nimellä.
+No items skipped by filters yet this session.	Suodattimet eivät ole ohittaneet esineitä tässä istunnossa.
+No known location for the missing materials	Ei tunnettua sijaintia puuttuville materiaaleille
+no limit	ei rajaa
+No matching enemies or bosses found.	Vastaavia vihollisia tai pomoja ei löytynyt.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Vastaavia esineitä ei ole vielä nähty laukussa tai varastoissa. Avaa inventaario tai arkku kerran.
+No matching items. Try a Portuguese or English name, item key, or class.	Ei vastaavia esineitä. Kokeile portugalilaista tai englanninkielistä nimeä, avainta tai luokkaa.
+No missing collectible coordinates nearby.	Lähellä ei ole puuttuvien keräilyesineiden koordinaatteja.
+No missing items with coordinates found near you yet.	Läheltäsi ei löytynyt vielä koordinaatillisia puuttuvia esineitä.
+No missing pieces with known coordinates in this set.	Tässä setissä ei ole puuttuvia osia tunnetuilla koordinaateilla.
+No pins saved yet. Pin your position or enable Auto-Pin.	Ei tallennettuja merkkejä vielä. Kiinnitä sijaintisi tai ota Auto-Pin käyttöön.
+No recipe	Ei reseptiä
+No set bonus data	Ei settibonustietoja
+No Set or Tier 3+ equipment nearby.	Lähellä ei ole Setti- tai Taso 3+ -varusteita.
+No sets match the current filters.	Mikään setti ei vastaa nykyisiä suodattimia.
+No Shop coordinates indexed.	Kaupan koordinaatteja ei ole indeksoitu.
+No source listed	Lähdettä ei ilmoitettu
+No spoilers	Ei spoilereita
+No uncollected stops with coordinates found for route.	Reitille ei löytynyt keräämättömiä pysähdyksiä koordinaateilla.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Esiintymät nimetään prefabin mukaan; taulukosta puuttuvat tunnistetaan ensimmäisellä keruulla. Tyyppinumero vaihtuu istuntojen välillä, joten mitään ei muisteta lopetuksen jälkeen.
+none saved yet	ei vielä tallennettu
+Normal mounts	Tavalliset ratsut
+North##rad	Pohjoinen##rad
+Not found yet	Ei vielä löydetty
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Ei vielä hankittu tässä kokoelmassa. Etäisyydet ovat linnuntietä; pelikartta laskee reitin.
+Note (optional)	Huomautus (valinnainen)
+Nothing looted yet this session.	Tässä istunnossa ei ole vielä kerätty mitään.
+Nothing profitable matches the current filters.	Mikään tuottoisa ei vastaa nykyisiä suodattimia.
+Notify when a collection category or set is completed	Ilmoita, kun kokoelmaluokka tai setti on valmis
+NPCs & Rewards	NPC:t & Palkkiot
+Obtained	Hankittu
+On-screen notices	Näyttöilmoitukset
+Only missing	Vain puuttuvat
+Only missing drops	Vain puuttuvat saaliit
+open	avoin
+Open an enemy in the Drop Bestiary:	Avaa vihollinen Saalisbestiaarissa:
+Opened chests tracked: %d	Seuratut avatut arkut: %d
+Other sources	Muut lähteet
+Others	Muut
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Ohittaa luokka-/arvosuodattimet tämän tason tai ylemmille esineille (tehtävät, varkaus ja Ei koskaan -säännöt pysyvät suojattuina).
+Overview	Yleiskatsaus
+Pack	Pakkaus
+Pause at camp or house	Tauko leirissä tai talossa
+Pause while mounted	Tauko ratsastaessa
+Personal milestone completed: %s	Henkilökohtainen virstanpylväs suoritettu: %s
+pick one	valitse yksi
+Pieces in this set	Tämän setin osat
+Pin at Player	Merkitse pelaajaan
+Pin closest missing	Merkitse lähin puuttuva
+Pin goal	Kiinnitä tavoite
+Pin in goals	Kiinnitä tavoitteisiin
+Pin missing on map	Merkitse puuttuvat kartalle
+Pin name	Merkin nimi
+Pin on the game's map	Merkitse pelikartalle
+Pin on the game's map (%d)	Merkitse pelikartalle (%d)
+Pin Position	Merkitse sijainti
+Pin to compare	Kiinnitä vertailuun
+Pinned Goals	Kiinnitetyt tavoitteet
+Pinned in goals	Kiinnitetty tavoitteisiin
+Pinned in overlay (in-game map offline or no coordinates)	Kiinnitetty peittokuvaan (pelikartta offline tai ei koordinaatteja)
+Pinned on World Map (known location)!	Merkitty maailmankartalle (tunnettu sijainti)!
+Plan Full Set	Suunnittele täysi setti
+Player: %.1f, %.1f, %.1f	Pelaaja: %.1f, %.1f, %.1f
+Popup Corner	Ilmoituskulma
+Portable backup imported and restored.	Siirrettävä varmuuskopio tuotu ja palautettu.
+Preset applied: Balanced	Esiasetus käytössä: Tasapainotettu
+Preset applied: Fast Farm	Esiasetus käytössä: Nopea farmi
+Preset applied: Safe	Esiasetus käytössä: Turvallinen
+Profitable crafts	Tuottoisat reseptit
+Profitable only	Vain tuottoisat
+Progress by collection. Select a row to browse its items.	Edistyminen kokoelmittain. Valitse rivi selataksesi esineitä.
+Quests	Tehtävät
+Quick Actions	Pikatoiminnot
+Quick Presets	Pika-esiasetukset
+Radar (North)	Tutka (Pohjoinen)
+Radar (Yaw)	Tutka (Suunta)
+Radar corner	Tutkan kulma
+Radar HUD	Tutka-HUD
+Radar offset X	Tutkan X-siirtymä
+Radar offset Y	Tutkan Y-siirtymä
+Radar range	Tutkan kantama
+Radar size	Tutkan koko
+Rates appear after the first few seconds of the session.	Nopeudet näkyvät istunnon ensimmäisten sekuntien jälkeen.
+Raw object path: %s	Raaka objektipolku: %s
+READY	VALMIS
+Ready to craft	Valmis valmistettavaksi
+reagent	reagenssi
+Recenter	Keskitä
+Recover lost item	Palauta kadonnut esine
+Recovery NPC (after obtaining/losing)	Palautus-NPC (saamisen/menettämisen jälkeen)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Purkaa välituotteet rekursiivisesti kerättäviksi raaka-aineiksi.
+Region not included in catalog	Alue ei kuulu luetteloon
+Remove / Toggle	Poista / Vaihda
+Remove from goals	Poista tavoitteista
+Remove goal	Poista tavoite
+Replace current settings and collection?	Korvataanko nykyiset asetukset ja kokoelma?
+Report wrong location	Ilmoita väärä sijainti
+Req. Level	Vaat. taso
+Research location from catalog	Etsi sijainti luettelosta
+Reset stats	Nollaa tilastot
+Resource	Resurssi
+Right-click to set GPS	Oikea klikkaus asettaa GPS:n
+RMB	Oikea klikkaus
+Rotate with character	Käänny hahmon mukana
+Route	Reitti
+Route %zu/%zu: %s	Reitti %zu/%zu: %s
+Route stop %zu/%zu: %s	Reitin pysähdys %zu/%zu: %s
+Route: Active Category	Reitti: Aktiivinen luokka
+Route: Pinned Goals	Reitti: Kiinnitetyt tavoitteet
+Routes & Navigation	Reitit & Navigointi
+Rule Audit: Recently Skipped	Sääntötarkistus: Äskettäin ohitetut
+Safe	Turvallinen
+same as gathering	sama kuin keruu
+Saque de inimigos	Vihollisten saalis
+Save Circuit	Tallenna reitti
+Save filter	Tallenna suodatin
+Saved map filters	Tallennetut karttasuodattimet
+Saved Pins (%d)	Tallennetut merkit (%d)
+Seafood	Merenelävät
+seafood clam shellfish	merenelavat simpukka ayriainen
+Search	Haku
+Search boss, enemy or drop item...	Hae pomoa, vihollista tai saalista...
+Search by name, class or tag...	Hae nimellä, luokalla tai tunnisteella...
+Search craftable item...	Hae valmistettavaa esinettä...
+Search owned items in bag or chests...	Hae omistettuja esineitä laukusta tai arkuista...
+Search set name or bonus...	Hae setin nimeä tai bonusta...
+seaweed algae	merileva leva
+Secondary stats	Toissijaiset tilastot
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Myytävät laukussa: %d esine(ttä)  |  Arv. arvo: %lld kuparia
+Session Farm & Yield	Istunto Farmi & Tuotto
+Set bonuses & effects	Settibonukset & vaikutukset
+SET PIECE	SETTIOSA
+Set piece: %s (%d/%d)	Settiosa: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Setti suunniteltu: %d puuttuvaa osaa lisätty Tavoitteisiin!
+Set Tracker	Settiseuranta
+Sets	Setit
+Settings	Asetukset
+settings and collection	asetukset ja kokoelma
+settings only	vain asetukset
+Shift+Click any item to update comparison.	Shift+Klikkaa mitä tahansa esinettä päivittääksesi vertailun.
+Shop / Object	Kauppa / Esine
+Shop / Vendor	Kauppa / Kauppias
+Shop location from catalog	Kaupan sijainti luettelosta
+Shops	Kaupat
+Shortcut Tips	Pikanäppäinvinkit
+Show a popup when a new collection item is found	Näytä ilmoitus, kun uusi kokoelmaesine löytyy
+Show Blacksmiths	Näytä Sepät
+Show Shops	Näytä Kaupat
+Show static map items	Näytä staattiset karttaesineet
+Show tags	Näytä tunnisteet
+Side-by-Side Comparison	Rinnakkainen vertailu
+Silence all categories	Mykistä kaikki luokat
+Skills / Passives / Effects	Taidot / Passiivit / Vaikutukset
+Skip loose Tier 1 gear	Ohita irrallinen Taso 1 -varuste
+Sockets	Paikat
+Sort by total profit	Järjestä kokonaisvoiton mukaan
+Source	Lähde
+Source lists may be summarized; +N means more entries were omitted.	Lähdelistat voivat olla tiivistettyjä; +N tarkoittaa pois jätettyjä merkintöjä.
+Source not listed	Lähdettä ei ilmoitettu
+Source report copied to clipboard.	Lähderaportti kopioitu leikepöydälle.
+Source:	Lähde:
+Species rules can be set on the Advanced -> Items tab.	Lajisäännöt voi asettaa Lisäasetukset -> Esineet -välilehdellä.
+Spirit Reagent	Henkireagenssi
+Spoilers	Spoilerit
+Stamina Reagent	Kestävyysreagenssi
+Start GPS Route	Aloita GPS-reitti
+Steel	Teräs
+Stop	Pysäytä
+Stop Route	Pysäytä reitti
+Subcategory	Alaluokka
+Swap items	Vaihda esineet
+Tactical Compass	Taktinen kompassi
+Tactical Radar & Compass	Taktinen tutka & kompassi
+Target	Kohde
+The catalog does not include a confirmed way to obtain this item.	Luettelo ei sisällä vahvistettua tapaa hankkia tätä esinettä.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Luettelossa on tapa hankkia tämä esine, mutta ei tarkkoja koordinaatteja reittimerkille.
+The collection could not be saved before export.	Kokoelmaa ei voitu tallentaa ennen vientiä.
+the game had already read its item table	peli oli jo lukenut esinetaulukkonsa
+The in-game map calculates the route distance after you mark the destination.	Pelikartta laskee reitin pituuden, kun merkitset määränpään.
+the multiplier is 1, so nothing is changed	kerroin on 1, joten mitään ei muuteta
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Tämä tiedosto ei ole kelvollinen CrimsonQoL-varmuuskopio, tai sitä ei voitu palauttaa.
+Tier	Taso
+tier 1 gear skipped	tason 1 varuste ohitettu
+Tier 2+ (Green)	Taso 2+ (Vihreä)
+Tier 3 (Rare)	Taso 3 (Harvinainen)
+Tier 3+ (Blue)	Taso 3+ (Sininen)
+Tier 4 (Epic)	Taso 4 (Eeppinen)
+Tier 4+ (Purple)	Taso 4+ (Violetti)
+Tier 5 (Gold)	Taso 5 (Kulta)
+Tier 5 (Legendary)	Taso 5 (Legendaarinen)
+Tip	Vinkki
+Top Left	Vasen ylä
+Top Right	Oikea ylä
+Total	Yhteensä
+Total materials needed	Tarvittavat materiaalit yhteensä
+Track on top bar	Seuraa yläpalkissa
+Track Route (Auto-GPS)	Seuraa reittiä (Auto-GPS)
+Tracker HUD	Seuranta-HUD
+Trust items	Luota esineisiin
+Unfollow	Lopeta seuranta
+Unidentified object	Tunnistamaton kohde
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Yksilöllisiä: %zu  |  Kpl: %lld  |  Arvioitu arvo: %lld kuparia
+unit	kpl
+Unknown	Tuntematon
+Unmark owned	Poista omistusmerkintä
+Untrack	Lopeta seuranta
+Use filter	Käytä suodatinta
+Used in Recipes	Käytetään resepteissä
+Vegetable	Vihannes
+vegetable	vihannes
+View Set	Näytä setti
+waiting for map update hook (hits %llu)	odotetaan karttapäivityskoukkua (hits %llu)
+Waiting for player coordinates in world...	Odotetaan pelaajan koordinaatteja maailmassa...
+Where to get it	Mistä saa
+Window size	Ikkunan koko
+World & Collectibles	Maailma & Keräily
+World activities	Maailman aktiviteetit
+World map state	Maailmankartan tila
+Worn / Drop	Kulunut / Saalis
+Yaw##rad	Suunta##rad
+Zoom	Zoom

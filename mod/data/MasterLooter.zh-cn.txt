@@ -950,3 +950,90 @@ World activities	世界活动
 World map state	世界地图状态
 Worn / Drop	穿戴 / 掉落
 Zoom	缩放
+a reason this build of Master Looter does not know	此版本 Master Looter 未知的原因
+Active time	活跃时间
+All	全部
+another mod is changing stack limits instead	另一个模组正在修改堆叠上限
+ATK	攻击力
+Auto-GPS	自动导航
+Chest already marked as opened nearby.	附近的宝箱已标记为已开启。
+Clear opened chests	清除已开启宝箱
+Complete	已完成
+Copper/hour (list price)	铜币/小时（目录价）
+Could not place the map pin yet.	暂时无法放置地图标记。
+Craft Lucrativo	高收益制作
+Crafting Tree	制作树
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL：检测到插件的第二个副本且未启动。日志中列出了这两个文件，请删除其中一个。
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL：已安装另一个战利品模组 %s。关闭本插件不会停止它，请移除其中之一。
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL：背包已满，%d / %d 格
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL：背包已满，未拾取任何物品
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL：未找到 CrimsonQoL.ini，已从 AppData 备份恢复您的设置。
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL：已删除 %s。同伴拾取了它，但您的规则拒绝该物品。
+CrimsonQoL: leaving owned goods alone	CrimsonQoL：不拾取归属他人的物品
+CrimsonQoL: looting everything in range	CrimsonQoL：拾取范围内所有物品
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL：本次会话已关闭采矿，重启游戏可恢复
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL：正在拿取归属他人的物品（游戏判定为偷窃）
+cycle	周期
+DEF	防御力
+Durability	耐久度
+Enhancement	强化
+Estimated at list price	按目录价估算
+Everything needed is in the bag	所需材料均已在背包中
+Heading to	前往
+In progress	进行中
+it could not find where the game reads its item table	未能找到游戏读取物品表的位置
+it is the one changing stack limits	由它负责修改堆叠上限
+Items/hour	物品/小时
+its hook could not be installed	无法安装其钩子
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	目录价估算：成品目录价减去材料目录价。商店收购价低于目录价。
+Loading databases...	正在加载数据库...
+Loading item data...	正在加载物品数据...
+looted	已拾取
+Map pin set: %s	已设置地图标记：%s
+Mark chest opened	标记宝箱已开启
+Mark Chest##rad	标记宝箱##rad
+Mark nearby chest opened	标记附近宝箱已开启
+Mark on map	在地图上标记
+Marked chest as opened: %s	已将宝箱标记为已开启：%s
+markers	标记
+Missing	缺失
+Missing raw materials	缺少原材料
+New found	新发现
+No known location for the missing materials	未知缺失材料的地点
+No recipe	无配方
+No set bonus data	无套装加成数据
+No sets match the current filters.	没有符合当前筛选条件的套装。
+North##rad	北##rad
+Nothing looted yet this session.	本次会话尚未拾取任何物品。
+Nothing profitable matches the current filters.	没有符合当前筛选条件的盈利制作。
+Obtained	已拥有
+Opened chests tracked: %d	已记录开启宝箱：%d
+Profitable crafts	高收益制作
+Radar (North)	雷达（正北）
+Radar (Yaw)	雷达（朝向）
+Radar corner	雷达角落
+Radar HUD	雷达 HUD
+Radar offset X	雷达 X 偏移
+Radar offset Y	雷达 Y 偏移
+Radar range	雷达范围
+Radar size	雷达大小
+Rates appear after the first few seconds of the session.	会话开始几秒后将显示速率。
+Req. Level	需求等级
+Rotate with character	随角色旋转
+Search craftable item...	搜索可制作物品...
+Search set name or bonus...	搜索套装名称或加成...
+Secondary stats	次要属性
+Set Tracker	套装追踪器
+Show static map items	显示静态地图物品
+Skills / Passives / Effects	技能 / 被动 / 效果
+Sockets	插槽
+Sort by total profit	按总收益排序
+Tactical Compass	战术罗盘
+Tactical Radar & Compass	战术雷达与罗盘
+Target	目标
+the game had already read its item table	游戏已经读取了物品表
+the multiplier is 1, so nothing is changed	倍率为 1，未作更改
+Total	总计
+Track Route (Auto-GPS)	追踪路线（自动导航）
+unit	个
+Yaw##rad	朝向##rad

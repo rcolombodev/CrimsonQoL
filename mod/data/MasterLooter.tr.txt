@@ -494,3 +494,528 @@ Multiplier	Katsayı
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Cevher, mücevher, taş, kereste, post, ot, boya, ticaret malı ve diğer üretim malzemeleri.
 part of the Reed Field quest, take it by hand	Reed Field görevinin parçası, elle alın
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Bu modun işlediği bir toplama noktası veya cevher damarı bu sınıftan o kadar kat fazla düşürür, oyunun kendi düşürme sayısı üzerinden. Yerdeki eşyalar, cesetler ve leşler hiçbir zaman çarpılmaz, elle topladığınız şeyler de öyle.
+%d / %d collected (%.0f%%)	%d / %d toplandı (%.0f%%)
+%d enemies / bosses	%d düşman / boss
+%d items	%d eşya
+%d items shown	%d eşya gösteriliyor
+%d missing piece(s) pinned on map!	%d eksik parça haritaya işaretlendi!
+%d node kinds learned this session.	Bu oturumda %d kaynak türü öğrenildi.
+%d of %d	%d / %d
+%d personal milestones completed; first: %s	%d kişisel dönüm noktası tamamlandı; ilk: %s
+%d recipes	%d tarif
+%lld copper	%lld bakır
+%s (Respawn ~%um %02us)	%s (Yeniden doğma ~%udk %02usn)
+%s straight-line from you (%s)	Sizden kuş uçuşu %s (%s)
+%s, %d rules, %s	%s, %d kural, %s
+1x (off)	1x (kapalı)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Ayarlar veya koleksiyon verileri en son yedekten farklı olduğunda bir yedek yazılır. Ayarları, koleksiyon işaretlerini, harita pinlerini, hedefleri ve kayıtlı rotaları içerir; son on ikisi eklentinin yanındaki MasterLooter.backups klasöründe tutulur.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Ayarlar veya koleksiyon verileri en son yedekten farklı olduğunda bir yedek yazılır. Ayarları, işaretleri, pinleri, hedefleri ve rotaları içerir; son on ikisi saklanır. Yedekler, ön ayarlar ve MasterLooter.ini kopyası %s konumunda tutulur; eksik MasterLooter.ini bir sonraki başlatmada geri yüklenir.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Sınıflar sekmesinde bir sınıf için belirlenen alt sınır, o sınıf için bunun yerini alır.
+a reason this build of Master Looter does not know	Master Looter'ın bu sürümünün bilmediği bir neden
+a sea creature you can ride, never caught	binebileceğiniz bir deniz yaratığı, hiç yakalanmadı
+a trap, not loot	tuzak, ganimet değil
+Abyss Gear	Hiçlik Ekipmanı
+abyss-gear	hiclik-ekipmani
+Accent colors	Vurgu renkleri
+Accepts any matching item of this category	Bu kategorideki eşleşen her eşyayı kabul eder
+ACTIVE	AKTİF
+Active time	Aktif süre
+Add Stop Here	Buraya Durak Ekle
+Add to goals	Hedeflere ekle
+Add to my collection	Koleksiyonuma ekle
+Added stop to active route.	Aktif rotaya durak eklendi.
+Added to goals: %s	Hedeflere eklendi: %s
+Alchemy Material	Simya Malzemesi
+alchemy-material reagent	simya-malzemesi reaktif
+All	Tümü
+All categories	Tüm kategoriler
+All missing pieces are already in Goals.	Tüm eksik parçalar zaten Hedeflerde.
+All rarities	Tüm nadirlikler
+All sources	Tüm kaynaklar
+Already in goals	Zaten hedeflerde
+Always	Her zaman
+Always loot Tier+	Her zaman Kademe+ topla
+Amethyst	Ametist
+another mod is changing stack limits instead	yığın sınırlarını başka bir mod değiştiriyor
+ATK	SLD
+Attack Reagent	Saldırı Reaktifi
+Attributes	Özellikler
+Auto-GPS	Otomatik GPS
+Auto-Loot	Otomatik Ganimet
+Auto-loot goal items	Hedef eşyaları otomatik topla
+Auto-loot missing goal ingredients	Eksik hedef malzemelerini otomatik topla
+Auto-Loot: OFF	Otomatik Ganimet: KAPALI
+Auto-Loot: ON	Otomatik Ganimet: AÇIK
+Auto-Loot: PAUSED	Otomatik Ganimet: DURAKLATILDI
+Auto-Pin Chests & Missing	Sandıkları ve eksikleri oto-işaretle
+Automatically marks when picked up or present in your inventory.	Alındığında veya envanterinizde bulunduğunda otomatik işaretler.
+Automation	Otomasyon
+Azure steel	Gök çeliği
+Back to item	Eşyaya dön
+backpack packaged	sırt çantası paketli
+Bag	Çanta
+Bag FULL	Çanta DOLU
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Çanta: %lld  |  Sandık: %lld  |  Toplam: %lld
+Balanced	Dengeli
+Birds	Kuşlar
+Blacksmith	Demirci
+Blacksmith / crafting location	Demirci / üretim konumu
+Bottom Left	Sol Alt
+Bottom Right	Sağ Alt
+Brass	Pirinç
+By name	Ada göre
+By tier	Kademeye göre
+Can craft now:	Şimdi üretilebilir:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Çanta: %d / %d yuva (%.0f%%)  |  Benzersiz: %zu  |  Birim: %lld  |  Tahm. Değer: %lld bakır
+Catalog location	Katalog konumu
+Catalyst	Katalizör
+catalyst	katalizör
+Category	Kategori
+Cats	Kediler
+Center	Orta
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Koleksiyon penceresini, metni ve kontrolleri anında değiştirir. Oyun çözünürlüğü değişmez.
+Changes the highlight colors while keeping the dark background and item tier colors.	Koyu arka planı ve eşya kademe renklerini koruyarak vurgu renklerini değiştirir.
+Chest	Sandık
+Chest / Object	Sandık / Nesne
+Chest already marked as opened nearby.	Yakındaki sandık zaten açılmış olarak işaretlendi.
+Chest location from catalog	Katalogdan sandık konumu
+Chests & World	Sandıklar ve Dünya
+Choose a piece or a collection	Bir parça veya koleksiyon seçin
+Choose how collection items are arranged.	Koleksiyon eşyalarının nasıl sıralanacağını seçin.
+Circuit name...	Devre adı...
+Circuit saved!	Devre kaydedildi!
+Clam	İstiridye
+clam	istiridye
+Classes & Item Groups	Sınıflar ve Eşya Grupları
+Clear all goals	Tüm hedefleri temizle
+Clear Auto Pins	Oto-pinleri temizle
+Clear comparison	Karşılaştırmayı temizle
+Clear Filters	Filtreleri temizle
+Clear opened chests	Açılan sandıkları temizle
+Click to set game destination	Oyun hedefini ayarlamak için tıklayın
+Click to view details	Detayları görmek için tıklayın
+closed	kapalı
+Closer to you	Size daha yakın
+Closest first	En yakın önce
+Collectible	Koleksiyonluk
+Collection	Koleksiyon
+Collection & Overlay	Koleksiyon ve Arayüz
+Collection layout	Koleksiyon düzeni
+Collection route completed!	Koleksiyon rotası tamamlandı!
+Collections progress	Koleksiyon ilerlemesi
+Collector & Tier Rules	Koleksiyoncu ve Kademe Kuralları
+Collector Mode	Koleksiyoncu Modu
+Collector Mode: auto-loot missing items	Koleksiyoncu Modu: eksikleri oto-topla
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Kategorisi kapalı olsa bile Sabitlenen Hedefler için gereken malzemeleri toplar (görev ve hırsızlık korunur).
+Color palette	Renk paleti
+Compare	Karşılaştır
+Compare equipment	Ekipmanı karşılaştır
+Comparing (Base)	Karşılaştırılıyor (Temel)
+Complete	Tamamlandı
+Complete Armor Sets	Tam Zırh Setleri
+Completed Sets	Tamamlanan Setler
+Context Pauses	Bağlamsal Duraklatmalar
+Copper/hour (list price)	Bakır/saat (liste fiyatı)
+Copy missing list	Eksik listesini kopyala
+Could not place the map pin yet.	Harita pini henüz yerleştirilemedi.
+Craft	Üret
+Craft Lucrativo	Karlı Üretim
+Craftable Gear	Üretilebilir Ekipman
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Eksik üretilebilir: %d/%d  |  Hazır malz.: %d/%zu  |  Tahm. malz. değeri: %lld bakır
+Crafting	Üretim
+Crafting / Blueprints	Üretim / Taslaklar
+Crafting station	Üretim tezgahı
+Crafting Tree	Üretim Ağacı
+Creature	Yaratık
+Crimson and gold	Kızıl ve altın
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s buraya "%s" üzerinden taşındı, artık tuşu yok.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s bu menüyü açar, bu yüzden onu da yapamaz.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: eklentinin ikinci bir kopyası yüklü ve başlatılmadı. Günlük her iki dosyayı da adlandırır; birini silin.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: başka bir ganimet modu (%s) yüklü. Bunu kapatmak onu durdurmaz; ikisinden birini kaldırın.
+CrimsonQoL: auto-loot off	CrimsonQoL: otomatik ganimet kapalı
+CrimsonQoL: auto-loot on	CrimsonQoL: otomatik ganimet açık
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: çanta dolu, %d / %d yuva
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: çanta dolu, hiçbir şey alınmıyor
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini eksikti, ayarlarınız AppData'daki kopyadan geri yüklendi.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s silindi. Bir yoldaş aldı ve kurallarınız reddediyor.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: sahipli eşyalara dokunulmuyor
+CrimsonQoL: looting everything in range	CrimsonQoL: menzildeki her şey toplanıyor
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menü izleme modunda, fare oyunda kalır. Kullanmak için %s, kapatmak için %s.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menü izleme modunda, fare oyunda kalır. Kullanmak için %s.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: bu oturumda cevher kırma kapalı, geri yüklemek için yeniden başlatın
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: sahipli eşyalar alınıyor, oyun bunu hırsızlık sayar
+Custom	Özel
+Custom Circuit	Özel Devre
+cycle	döngü
+Decrease interface size	Arayüz boyutunu küçült
+DEF	SAV
+Defense Reagent	Savunma Reaktifi
+Delete	Sil
+Detected nearby in the world	Dünyada yakında tespit edildi
+Distance (m)	Mesafe (m)
+Dogs	Köpekler
+Drag to pan, wheel to zoom	Kaydırmak için sürükle, yakınlaştırmak için tekerlek
+Drop Bestiary	Ganimet Bestiyerisi
+Drop source	Ganimet kaynağı
+Dropped in world	Dünyaya düştü
+Drops	Ganimetler
+Durability	Dayanıklılık
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Süre: %s  |  Toplanan: %ld (%ld/sa)  |  Değer: %lld bakır (%lld/sa)  |  Yeni: %d
+Effect	Etki
+Enable or restrict categories collected automatically in the world.	Dünyada otomatik toplanan kategorileri etkinleştirin veya kısıtlayın.
+Enhancement	Geliştirme
+Enter through the portal to open CrimsonQoL.	CrimsonQoL'u açmak için portaldan girin.
+Esfolar	Derisini yüz
+Estimated at list price	Liste fiyatından tahmin
+everything in range	menzildeki her şey
+Everything needed is in the bag	Gereken her şey çantada
+Expand sub-recipes (raw materials)	Alt tarifleri genişlet (ham maddeler)
+Expedition location from catalog	Katalogdan keşif konumu
+Export one-file backup	Tek dosya yedeği dışa aktar
+Fast Farm	Hızlı Farm
+Favorite food	Favori yiyecek
+Filters & Safety	Filtreler ve Güvenlik
+First found	İlk bulunan
+fish legendary-fish	balık efsanevi-balık
+Flower Pot	Saksı
+flower-pot	saksi
+Follow	Takip et
+Follow on the mini-map	Mini haritada takip et
+Following on the mini-map	Mini haritada takip ediliyor
+Frame pins	Pinleri çerçevele
+Fruit	Meyve
+fruit	meyve
+Full Set Crafting Economy	Tam Set Üretim Ekonomisi
+Furtar	Çal
+Game map detected; native scale unavailable	Oyun haritası algılandı; yerel ölçek kullanılamıyor
+Game map zoom: %.2fx	Oyun haritası yakınlaştırma: %.2fx
+Gather Multipliers	Toplama Çarpanları
+Gather node	Toplama noktası
+Go there	Oraya git
+GO THERE -> %.0fm	ORAYA GİT -> %.0fm
+GOAL	HEDEF
+Goals	Hedefler
+Goals HUD	Hedefler HUD
+GPS Route	GPS Rotası
+GPS set to nearest Blacksmith.	GPS en yakın Demirciye ayarlandı.
+GPS set to nearest Shop.	GPS en yakın Dükkana ayarlandı.
+Grain	Tahıl
+grain	tahıl
+Grid	Izgara
+Guide	Rehber
+Guide missing material	Eksik malzeme rehberi
+Guide on map	Haritada rehber
+Heading there	Yola çıkıldı
+Heading to	Hedef yönü:
+Health Reagent	Sağlık Reaktifi
+herb	bitki
+Hide already collected	Zaten toplananları gizle
+Hide tags	Etiketleri gizle
+History	Geçmiş
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Nasıl elde edilir
+How to obtain (Direct)	Nasıl elde edilir (Doğrudan)
+Icon size	Simge boyutu
+Icon transparency	Simge saydamlığı
+Import one-file backup	Tek dosya yedeği içe aktar
+In bag	Çantada
+In chest	Sandıkta
+In chest / container	Sandıkta / kapta
+In progress	Devam ediyor
+In your collection	Koleksiyonunuzda
+INACTIVE	PASİF
+Increase interface size	Arayüz boyutunu büyüt
+Inspect item	Eşyayı incele
+Inventory Overview	Envanter Özeti
+it could not find where the game reads its item table	oyunun eşya tablosunu okuduğu yer bulunamadı
+it is the one changing stack limits	yığın sınırlarını değiştiren bu
+Items detected in the world around you right now.	Şu anda çevrenizde tespit edilen eşyalar.
+Items/hour	Eşya/saat
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Detay kartı burada görünür: nerede bulunacağı, istatistikler ve sabitleme veya yönlendirme düğmesi.
+its hook could not be installed	kancası kurulamadı
+Jade	Yeşim
+Jewel	Mücevher
+jewel	mücevher
+Keyboard & Mouse Shortcuts	Klavye ve Fare Kısayolları
+Kuku Pot Sealed Item	Mühürlü Kuku Kabı Eşyası
+kuku-pot-item	kuku-kabi-esyasi
+Legendary mounts	Efsanevi binekler
+List	Liste
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Liste fiyatı tahmini: ürün liste fiyatından malzemelerin liste fiyatı çıkarılır. Dükkanlar liste fiyatından az öder.
+Load Circuit	Devre Yükle
+Loading databases...	Veritabanları yükleniyor...
+Loading item data...	Eşya verileri yükleniyor...
+Location report copied to clipboard.	Konum raporu panoya kopyalandı.
+Loot sources from %s (%d):	%s ganimet kaynakları (%d):
+looted	toplandı
+Map	Harita
+Map & Pins Behavior	Harita ve Pin Davranışı
+Map coordinates	Harita koordinatları
+Map icon appearance	Harita simge görünümü
+Map item filters	Harita eşya filtreleri
+Map item radius	Harita eşya yarıçapı
+Map item rarity	Harita eşya nadirliği
+Map item types	Harita eşya türleri
+Map pin set: %s	Harita pini ayarlandı: %s
+Map target	Harita hedefi
+Marine Plants	Deniz Bitkileri
+Mark as owned	Sahip olundu olarak işaretle
+Mark chest opened	Sandığı açıldı olarak işaretle
+Mark Chest##rad	Sandığı İşaretle##rad
+Mark nearby chest opened	Yakındaki sandığı açıldı işaretle
+Mark on map	Haritada işaretle
+Marked chest as opened: %s	Sandık açıldı olarak işaretlendi: %s
+markers	işaretçi
+Maximum map icons	Maksimum harita simgesi
+Meat	Et
+meat	et
+Medicinal Herb	Şifalı Bitki
+Missing	Eksik
+Missing gear list price: %lld copper (Craft delta: %+lld)	Eksik ekipman liste fiyatı: %lld bakır (Üretim farkı: %+lld)
+Missing materials list copied to clipboard!	Eksik malzeme listesi panoya kopyalandı!
+Missing raw materials	Eksik ham maddeler
+more	daha fazla
+Most profitable	En karlı
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Çarpanlar hemen kaydedilir; yeni toplama kancalarının etkinleşmesi için oyunu bir kez yeniden başlatın.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Otomatik Ganimet ile toplanan kaynak ve damarların ganimetini oyunun kendi sayısı üzerinden çarpar (elle toplama veya cesetler hariç).
+Mushroom	Mantar
+mushroom	mantar
+My Bag & Storages	Çantam ve Depolar
+My collection	Koleksiyonum
+Nearby Items	Yakındaki Eşyalar
+Nearby only	Sadece yakındakiler
+Nearby: %d  |  Missing nearby: %d	Yakında: %d  |  Yakında eksik: %d
+Nearest Blacksmith	En Yakın Demirci
+Nearest Blacksmith pinned on map!	En yakın Demirci haritaya işaretlendi!
+Nearest Shop	En Yakın Dükkan
+Never	Asla
+NEW	YENİ
+New collection discoveries	Yeni koleksiyon keşifleri
+NEW COLLECTION PIECE!	YENİ KOLEKSİYON PARÇASI!
+New found	Yeni bulunan
+Next missing nearby	Yakındaki sonraki eksik
+Next Stop	Sonraki Durak
+No Blacksmith coordinates indexed.	İndekslenmiş Demirci koordinatı yok.
+No exact map location	Kesin harita konumu yok
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Henüz hedef sabitlenmedi. Takip etmek ve malzemeleri toplamak için herhangi bir eşyada \"Hedef sabitle\"ye tıklayın.
+No item overrides yet. Search by Portuguese or English name to set one.	Henüz eşya istisnası yok. Ayarlamak için Portekizce veya İngilizce adıyla arayın.
+No items skipped by filters yet this session.	Bu oturumda filtreler tarafından atlanan eşya yok.
+No known location for the missing materials	Eksik malzemeler için bilinen konum yok
+no limit	sınır yok
+No matching enemies or bosses found.	Eşleşen düşman veya boss bulunamadı.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Çantanızda veya depolarınızda eşleşen eşya görülmedi. Doldurmak için envanterinizi veya bir sandığı bir kez açın.
+No matching items. Try a Portuguese or English name, item key, or class.	Eşleşen eşya yok. Portekizce veya İngilizce ad, anahtar ya da sınıf deneyin.
+No missing collectible coordinates nearby.	Yakında eksik koleksiyonluk koordinatı yok.
+No missing items with coordinates found near you yet.	Yakınınızda koordinatlı eksik eşya henüz bulunamadı.
+No missing pieces with known coordinates in this set.	Bu sette bilinen koordinatlı eksik parça yok.
+No pins saved yet. Pin your position or enable Auto-Pin.	Henüz pin kaydedilmedi. Konumunuzu sabitleyin veya Oto-Pin'i açın.
+No recipe	Tarif yok
+No set bonus data	Set bonusu verisi yok
+No Set or Tier 3+ equipment nearby.	Yakında Set veya Kademe 3+ ekipman yok.
+No sets match the current filters.	Mevcut filtrelerle eşleşen set yok.
+No Shop coordinates indexed.	İndekslenmiş Dükkan koordinatı yok.
+No source listed	Kaynak listelenmedi
+No spoilers	Spoiler yok
+No uncollected stops with coordinates found for route.	Rota için koordinatlı toplanmamış durak bulunamadı.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Kaynaklar yerleştirildikleri prefab ile adlandırılır; tabloda olmayanlar ilk ürün verdiğinde tanımlanır. Tür numarası oturumlar arasında değişir, bu yüzden çıktıktan sonra hatırlanmaz.
+none saved yet	henüz kayıt yok
+Normal mounts	Normal binekler
+North##rad	Kuzey##rad
+Not found yet	Henüz bulunmadı
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Bu koleksiyonda henüz elde edilmedi. Mesafeler kuş uçuşudur; oyun haritası rotayı hesaplar.
+Note (optional)	Not (isteğe bağlı)
+Nothing looted yet this session.	Bu oturumda henüz hiçbir şey toplanmadı.
+Nothing profitable matches the current filters.	Mevcut filtrelerle eşleşen karlı bir şey yok.
+Notify when a collection category or set is completed	Bir koleksiyon kategorisi veya set tamamlandığında bildir
+NPCs & Rewards	NPC'ler ve Ödüller
+Obtained	Elde edildi
+On-screen notices	Ekran bildirimleri
+Only missing	Sadece eksikler
+Only missing drops	Sadece eksik ganimetler
+open	açık
+Open an enemy in the Drop Bestiary:	Ganimet Bestiyerisinde bir düşman açın:
+Opened chests tracked: %d	Takip edilen açılmış sandıklar: %d
+Other sources	Diğer kaynaklar
+Others	Diğerleri
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Bu kademe veya üzeri eşyalar için sınıf/değer filtrelerini geçersiz kılar (görev, hırsızlık ve açık Asla kuralları korunur).
+Overview	Genel Bakış
+Pack	Paket
+Pause at camp or house	Kamp veya evde duraklat
+Pause while mounted	Binekteyken duraklat
+Personal milestone completed: %s	Kişisel dönüm noktası tamamlandı: %s
+pick one	birini seçin
+Pieces in this set	Bu setteki parçalar
+Pin at Player	Oyuncuda Pinle
+Pin closest missing	En yakın eksiği pinle
+Pin goal	Hedef sabitle
+Pin in goals	Hedeflere sabitle
+Pin missing on map	Eksikleri haritaya pinle
+Pin name	Pin adı
+Pin on the game's map	Oyun haritasına pinle
+Pin on the game's map (%d)	Oyun haritasına pinle (%d)
+Pin Position	Konumu Pinle
+Pin to compare	Karşılaştırmak için sabitle
+Pinned Goals	Sabitlenen Hedefler
+Pinned in goals	Hedeflere sabitlendi
+Pinned in overlay (in-game map offline or no coordinates)	Arayüzde sabitlendi (oyun haritası çevrimdışı veya koordinat yok)
+Pinned on World Map (known location)!	Dünya Haritasına sabitlendi (bilinen konum)!
+Plan Full Set	Tam Seti Planla
+Player: %.1f, %.1f, %.1f	Oyuncu: %.1f, %.1f, %.1f
+Popup Corner	Bildirim Köşesi
+Portable backup imported and restored.	Taşınabilir yedek içe aktarıldı ve geri yüklendi.
+Preset applied: Balanced	Ön ayar uygulandı: Dengeli
+Preset applied: Fast Farm	Ön ayar uygulandı: Hızlı Farm
+Preset applied: Safe	Ön ayar uygulandı: Güvenli
+Profitable crafts	Karlı üretimler
+Profitable only	Sadece karlılar
+Progress by collection. Select a row to browse its items.	Koleksiyona göre ilerleme. Eşyalarına göz atmak için bir satır seçin.
+Quests	Görevler
+Quick Actions	Hızlı Eylemler
+Quick Presets	Hızlı Ön Ayarlar
+Radar (North)	Radar (Kuzey)
+Radar (Yaw)	Radar (Yön)
+Radar corner	Radar köşesi
+Radar HUD	Radar HUD
+Radar offset X	Radar X kaydırma
+Radar offset Y	Radar Y kaydırma
+Radar range	Radar menzili
+Radar size	Radar boyutu
+Rates appear after the first few seconds of the session.	Oranlar oturumun ilk birkaç saniyesinden sonra görünür.
+Raw object path: %s	Ham nesne yolu: %s
+READY	HAZIR
+Ready to craft	Üretime hazır
+reagent	reaktif
+Recenter	Ortala
+Recover lost item	Kayıp eşyayı kurtar
+Recovery NPC (after obtaining/losing)	Kurtarma NPC'si (elde ettikten/kaybettikten sonra)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Ara üretim malzemelerini özyinelemeli olarak toplanabilir ham maddelere ayırır.
+Region not included in catalog	Bölge kataloğa dahil değil
+Remove / Toggle	Kaldır / Değiştir
+Remove from goals	Hedeflerden kaldır
+Remove goal	Hedefi kaldır
+Replace current settings and collection?	Mevcut ayarlar ve koleksiyon değiştirilsin mi?
+Report wrong location	Yanlış konumu bildir
+Req. Level	Gerekli Sv.
+Research location from catalog	Katalogdan konum araştır
+Reset stats	İstatistikleri sıfırla
+Resource	Kaynak
+Right-click to set GPS	GPS ayarlamak için sağ tık
+RMB	Sağ Tık
+Rotate with character	Karakterle birlikte döndür
+Route	Rota
+Route %zu/%zu: %s	Rota %zu/%zu: %s
+Route stop %zu/%zu: %s	Rota durağı %zu/%zu: %s
+Route: Active Category	Rota: Aktif Kategori
+Route: Pinned Goals	Rota: Sabitlenen Hedefler
+Routes & Navigation	Rotalar ve Navigasyon
+Rule Audit: Recently Skipped	Kural Denetimi: Son Atlananlar
+Safe	Güvenli
+same as gathering	toplamayla aynı
+Saque de inimigos	Düşman Ganimeti
+Save Circuit	Devreyi Kaydet
+Save filter	Filtreyi kaydet
+Saved map filters	Kayıtlı harita filtreleri
+Saved Pins (%d)	Kayıtlı Pinler (%d)
+Seafood	Deniz Ürünleri
+seafood clam shellfish	deniz-urunleri istiridye kabuklu
+Search	Ara
+Search boss, enemy or drop item...	Boss, düşman veya ganimet ara...
+Search by name, class or tag...	Ad, sınıf veya etikete göre ara...
+Search craftable item...	Üretilebilir eşya ara...
+Search owned items in bag or chests...	Çanta veya sandıklardaki sahip olunan eşyaları ara...
+Search set name or bonus...	Set adı veya bonusu ara...
+seaweed algae	deniz-yosunu alg
+Secondary stats	İkincil istatistikler
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Çantadaki satılık adaylar: %d eşya  |  Tahm. liste değeri: %lld bakır
+Session Farm & Yield	Oturum Farmı ve Verim
+Set bonuses & effects	Set bonusları ve etkileri
+SET PIECE	SET PARÇASI
+Set piece: %s (%d/%d)	Set parçası: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set planlandı: %d eksik parça Hedeflere eklendi!
+Set Tracker	Set Takipçisi
+Sets	Setler
+Settings	Ayarlar
+settings and collection	ayarlar ve koleksiyon
+settings only	sadece ayarlar
+Shift+Click any item to update comparison.	Karşılaştırmayı güncellemek için herhangi bir eşyaya Shift+Tıklayın.
+Shop / Object	Dükkan / Nesne
+Shop / Vendor	Dükkan / Satıcı
+Shop location from catalog	Katalogdan dükkan konumu
+Shops	Dükkanlar
+Shortcut Tips	Kısayol İpuçları
+Show a popup when a new collection item is found	Yeni bir koleksiyon eşyası bulunduğunda bildirim göster
+Show Blacksmiths	Demircileri Göster
+Show Shops	Dükkanları Göster
+Show static map items	Statik harita eşyalarını göster
+Show tags	Etiketleri göster
+Side-by-Side Comparison	Yan Yana Karşılaştırma
+Silence all categories	Tüm kategorileri sustur
+Skills / Passives / Effects	Beceriler / Pasifler / Etkiler
+Skip loose Tier 1 gear	Gevşek Kademe 1 ekipmanı atla
+Sockets	Yuvalar
+Sort by total profit	Toplam kara göre sırala
+Source	Kaynak
+Source lists may be summarized; +N means more entries were omitted.	Kaynak listeleri özetlenebilir; +N daha fazla girdinin atlandığı anlamına gelir.
+Source not listed	Kaynak listelenmedi
+Source report copied to clipboard.	Kaynak raporu panoya kopyalandı.
+Source:	Kaynak:
+Species rules can be set on the Advanced -> Items tab.	Tür kuralları Gelişmiş -> Eşyalar sekmesinden ayarlanabilir.
+Spirit Reagent	Ruh Reaktifi
+Spoilers	Spoilerlar
+Stamina Reagent	Dayanıklılık Reaktifi
+Start GPS Route	GPS Rotasını Başlat
+Steel	Çelik
+Stop	Dur
+Stop Route	Rotayı Durdur
+Subcategory	Alt kategori
+Swap items	Eşyaları değiştir
+Tactical Compass	Taktik Pusula
+Tactical Radar & Compass	Taktik Radar ve Pusula
+Target	Hedef
+The catalog does not include a confirmed way to obtain this item.	Katalog bu eşyayı elde etmenin onaylanmış bir yolunu içermiyor.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog bu eşyayı elde etmenin bir yolunu listeliyor ancak rota işaretçisi için kesin koordinatlara sahip değil.
+The collection could not be saved before export.	Koleksiyon dışa aktarmadan önce kaydedilemedi.
+the game had already read its item table	oyun eşya tablosunu zaten okumuştu
+The in-game map calculates the route distance after you mark the destination.	Oyun içi harita, hedefi işaretledikten sonra rota mesafesini hesaplar.
+the multiplier is 1, so nothing is changed	çarpan 1, bu nedenle hiçbir şey değiştirilmedi
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Bu dosya geçerli bir CrimsonQoL yedeği değil veya geri yüklenemedi.
+Tier	Kademe
+tier 1 gear skipped	kademe 1 ekipman atlandı
+Tier 2+ (Green)	Kademe 2+ (Yeşil)
+Tier 3 (Rare)	Kademe 3 (Nadir)
+Tier 3+ (Blue)	Kademe 3+ (Mavi)
+Tier 4 (Epic)	Kademe 4 (Destansı)
+Tier 4+ (Purple)	Kademe 4+ (Mor)
+Tier 5 (Gold)	Kademe 5 (Altın)
+Tier 5 (Legendary)	Kademe 5 (Efsanevi)
+Tip	İpucu
+Top Left	Sol Üst
+Top Right	Sağ Üst
+Total	Toplam
+Total materials needed	Toplam gereken malzeme
+Track on top bar	Üst çubukta takip et
+Track Route (Auto-GPS)	Rotayı Takip Et (Otomatik GPS)
+Tracker HUD	Takipçi HUD
+Trust items	Eşyalara güven
+Unfollow	Takibi bırak
+Unidentified object	Tanımlanamayan nesne
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Benzersiz eşya: %zu  |  Birim: %lld  |  Tahm. Değer: %lld bakır
+unit	adet
+Unknown	Bilinmiyor
+Unmark owned	Sahip olundu işaretini kaldır
+Untrack	Takibi bırak
+Use filter	Filtre kullan
+Used in Recipes	Tariflerde Kullanılır
+Vegetable	Sebze
+vegetable	sebze
+View Set	Seti Gör
+waiting for map update hook (hits %llu)	harita güncelleme kancası bekleniyor (hits %llu)
+Waiting for player coordinates in world...	Dünyada oyuncu koordinatları bekleniyor...
+Where to get it	Nereden bulunur
+Window size	Pencere boyutu
+World & Collectibles	Dünya ve Koleksiyonluklar
+World activities	Dünya aktiviteleri
+World map state	Dünya haritası durumu
+Worn / Drop	Yıpranmış / Ganimet
+Yaw##rad	Yön##rad
+Zoom	Yakınlaştır

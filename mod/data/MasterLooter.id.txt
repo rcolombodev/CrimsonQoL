@@ -493,3 +493,528 @@ Multiplier	Pengali
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Bijih, permata, batu, kayu, kulit, herba, pewarna, barang dagangan, dan bahan kerajinan lainnya.
 part of the Reed Field quest, take it by hand	bagian dari misi Reed Field, ambil dengan tangan
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Berapa kali lipat item kelas ini yang dijatuhkan simpul pengumpulan atau urat bijih yang dikerjakan mod ini, lewat hitungan jatuhan milik game sendiri. Item di tanah, mayat, dan bangkai tidak pernah dikalikan, begitu pula apa pun yang kamu ambil dengan tangan.
+%d / %d collected (%.0f%%)	%d / %d terkumpul (%.0f%%)
+%d enemies / bosses	%d musuh / bos
+%d items	%d item
+%d items shown	%d item ditampilkan
+%d missing piece(s) pinned on map!	%d bagian yang hilang ditandai di peta!
+%d node kinds learned this session.	%d jenis sumber daya dipelajari di sesi ini.
+%d of %d	%d dari %d
+%d personal milestones completed; first: %s	%d pencapaian pribadi selesai; pertama: %s
+%d recipes	%d resep
+%lld copper	%lld tembaga
+%s (Respawn ~%um %02us)	%s (Muncul lagi ~%um %02ud)
+%s straight-line from you (%s)	%s garis lurus dari Anda (%s)
+%s, %d rules, %s	%s, %d aturan, %s
+1x (off)	1x (mati)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Cadangan ditulis saat pengaturan atau data koleksi berbeda dari yang terbaru. Mencakup pengaturan, tanda koleksi, pin peta, target, dan rute tersimpan; dua belas terakhir disimpan di MasterLooter.backups di samping plugin.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Cadangan ditulis saat pengaturan atau koleksi berbeda dari yang terbaru. Mencakup pengaturan, tanda, pin, target, dan rute; dua belas terakhir disimpan. Cadangan, preset, dan salinan MasterLooter.ini disimpan di %s di luar jangkauan pengelola mod, dan MasterLooter.ini yang hilang akan dipulihkan saat peluncuran berikutnya.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Batas bawah yang diatur untuk kelas di tab Kelas menggantikan batas ini untuk kelas tersebut.
+a reason this build of Master Looter does not know	alasan yang tidak diketahui versi Master Looter ini
+a sea creature you can ride, never caught	makhluk laut yang bisa ditunggangi, tidak pernah tertangkap
+a trap, not loot	jebakan, bukan jarahan
+Abyss Gear	Perlengkapan Jurang
+abyss-gear	perlengkapan-jurang
+Accent colors	Warna aksen
+Accepts any matching item of this category	Menerima item apa pun yang cocok dari kategori ini
+ACTIVE	AKTIF
+Active time	Waktu aktif
+Add Stop Here	Tambah Perhentian di Sini
+Add to goals	Tambahkan ke target
+Add to my collection	Tambahkan ke koleksi saya
+Added stop to active route.	Perhentian ditambahkan ke rute aktif.
+Added to goals: %s	Ditambahkan ke target: %s
+Alchemy Material	Bahan Alkimia
+alchemy-material reagent	bahan-alkimia reagen
+All	Semua
+All categories	Semua kategori
+All missing pieces are already in Goals.	Semua bagian yang hilang sudah ada di Target.
+All rarities	Semua kelangkaan
+All sources	Semua sumber
+Already in goals	Sudah ada di target
+Always	Selalu
+Always loot Tier+	Selalu ambil Tingkat+
+Amethyst	Kecubung
+another mod is changing stack limits instead	mod lain sedang mengubah batas tumpukan
+ATK	SRG
+Attack Reagent	Reagen Serangan
+Attributes	Atribut
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Jarah
+Auto-loot goal items	Auto-jarah item target
+Auto-loot missing goal ingredients	Auto-jarah bahan target yang kurang
+Auto-Loot: OFF	Auto-Jarah: MATI
+Auto-Loot: ON	Auto-Jarah: NYALA
+Auto-Loot: PAUSED	Auto-Jarah: JEDA
+Auto-Pin Chests & Missing	Auto-Pin Peti & Yang Hilang
+Automatically marks when picked up or present in your inventory.	Otomatis menandai saat diambil atau ada di inventaris Anda.
+Automation	Otomatisasi
+Azure steel	Baja biru
+Back to item	Kembali ke item
+backpack packaged	ransel terkemas
+Bag	Tas
+Bag FULL	Tas PENUH
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Tas: %lld  |  Peti: %lld  |  Total: %lld
+Balanced	Seimbang
+Birds	Burung
+Blacksmith	Pandai Besi
+Blacksmith / crafting location	Pandai Besi / lokasi kerajinan
+Bottom Left	Kiri Bawah
+Bottom Right	Kanan Bawah
+Brass	Kuningan
+By name	Berdasarkan nama
+By tier	Berdasarkan tingkat
+Can craft now:	Bisa dibuat sekarang:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Tas: %d / %d slot (%.0f%%)  |  Unik: %zu  |  Unit: %lld  |  Est. Nilai: %lld tembaga
+Catalog location	Lokasi katalog
+Catalyst	Katalis
+catalyst	katalis
+Category	Kategori
+Cats	Kucing
+Center	Tengah
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Mengubah jendela koleksi, teks, dan kontrol secara langsung. Resolusi game tidak berubah.
+Changes the highlight colors while keeping the dark background and item tier colors.	Mengubah warna sorotan sambil mempertahankan latar gelap dan warna tingkat item.
+Chest	Peti
+Chest / Object	Peti / Objek
+Chest already marked as opened nearby.	Peti di dekat sini sudah ditandai terbuka.
+Chest location from catalog	Lokasi peti dari katalog
+Chests & World	Peti & Dunia
+Choose a piece or a collection	Pilih bagian atau koleksi
+Choose how collection items are arranged.	Pilih cara menyusun item koleksi.
+Circuit name...	Nama sirkuit...
+Circuit saved!	Sirkuit tersimpan!
+Clam	Kerang
+clam	kerang
+Classes & Item Groups	Kelas & Grup Item
+Clear all goals	Hapus semua target
+Clear Auto Pins	Hapus Pin Otomatis
+Clear comparison	Hapus perbandingan
+Clear Filters	Hapus Filter
+Clear opened chests	Hapus peti terbuka
+Click to set game destination	Klik untuk atur tujuan game
+Click to view details	Klik untuk lihat detail
+closed	tertutup
+Closer to you	Lebih dekat ke Anda
+Closest first	Terdekat dahulu
+Collectible	Koleksi
+Collection	Koleksi
+Collection & Overlay	Koleksi & Hamparan
+Collection layout	Tata letak koleksi
+Collection route completed!	Rute koleksi selesai!
+Collections progress	Progres koleksi
+Collector & Tier Rules	Aturan Kolektor & Tingkat
+Collector Mode	Mode Kolektor
+Collector Mode: auto-loot missing items	Mode Kolektor: ambil item yang hilang
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Mengumpulkan bahan untuk Target Tersemat meski kategorinya mati (misi & pencurian tetap dilindungi).
+Color palette	Palet warna
+Compare	Bandingkan
+Compare equipment	Bandingkan perlengkapan
+Comparing (Base)	Membandingkan (Dasar)
+Complete	Selesai
+Complete Armor Sets	Set Zirah Lengkap
+Completed Sets	Set Selesai
+Context Pauses	Jeda Kontekstual
+Copper/hour (list price)	Tembaga/jam (harga daftar)
+Copy missing list	Salin daftar hilang
+Could not place the map pin yet.	Belum bisa menempatkan pin peta.
+Craft	Buat
+Craft Lucrativo	Kerajinan Menguntungkan
+Craftable Gear	Perlengkapan Bisa Dibuat
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Bisa dibuat hilang: %d/%d  |  Bahan siap: %d/%zu  |  Est. nilai bahan: %lld tembaga
+Crafting	Kerajinan
+Crafting / Blueprints	Kerajinan / Cetak Biru
+Crafting station	Stasiun kerajinan
+Crafting Tree	Pohon Kerajinan
+Creature	Makhluk
+Crimson and gold	Merah tua dan emas
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s dipindahkan ke sini dari "%s", yang kini tidak punya tombol.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s membuka menu ini, jadi tidak bisa melakukan hal itu juga.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: salinan kedua plugin terpasang dan tidak dijalankan. Log mencatat kedua file; hapus salah satu.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: mod jarahan lain (%s) terpasang. Mematikan ini tidak menghentikannya; hapus salah satu.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-jarah mati
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-jarah nyala
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: tas penuh, %d dari %d slot
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: tas penuh, tidak ada yang diambil
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini hilang, pengaturan dipulihkan dari salinan di AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s dihapus. Rekan mengambilnya dan aturan Anda menolaknya.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: membiarkan barang milik orang lain
+CrimsonQoL: looting everything in range	CrimsonQoL: menjarah semua dalam jangkauan
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu dalam mode pantau, game menahan mouse. %s untuk pakai, %s untuk tutup.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu dalam mode pantau, game menahan mouse. %s untuk pakai.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: penambangan bijih mati untuk sesi ini, mulai ulang untuk memulihkan
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: mengambil barang milik orang, game menganggap ini mencuri
+Custom	Kustom
+Custom Circuit	Sirkuit Kustom
+cycle	siklus
+Decrease interface size	Perkecil ukuran antarmuka
+DEF	PRT
+Defense Reagent	Reagen Pertahanan
+Delete	Hapus
+Detected nearby in the world	Terdeteksi di dekat Anda di dunia
+Distance (m)	Jarak (m)
+Dogs	Anjing
+Drag to pan, wheel to zoom	Seret untuk geser, roda untuk zoom
+Drop Bestiary	Bestiari Jarahan
+Drop source	Sumber jarahan
+Dropped in world	Jatuh di dunia
+Drops	Jarahan
+Durability	Ketahanan
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Durasi: %s  |  Dijarah: %ld (%ld/j)  |  Nilai: %lld tembaga (%lld/j)  |  Baru: %d
+Effect	Efek
+Enable or restrict categories collected automatically in the world.	Aktifkan atau batasi kategori yang dikumpulkan otomatis di dunia.
+Enhancement	Peningkatan
+Enter through the portal to open CrimsonQoL.	Masuk melalui portal untuk membuka CrimsonQoL.
+Esfolar	Kuliti
+Estimated at list price	Diperkirakan dengan harga daftar
+everything in range	semua dalam jangkauan
+Everything needed is in the bag	Semua yang dibutuhkan sudah ada di tas
+Expand sub-recipes (raw materials)	Perluas sub-resep (bahan mentah)
+Expedition location from catalog	Lokasi ekspedisi dari katalog
+Export one-file backup	Ekspor cadangan satu file
+Fast Farm	Farm Cepat
+Favorite food	Makanan favorit
+Filters & Safety	Filter & Keamanan
+First found	Pertama ditemukan
+fish legendary-fish	ikan ikan-legendaris
+Flower Pot	Pot Bunga
+flower-pot	pot-bunga
+Follow	Ikuti
+Follow on the mini-map	Ikuti di peta mini
+Following on the mini-map	Mengikuti di peta mini
+Frame pins	Bingkai pin
+Fruit	Buah
+fruit	buah
+Full Set Crafting Economy	Ekonomi Pembuatan Set Lengkap
+Furtar	Curi
+Game map detected; native scale unavailable	Peta game terdeteksi; skala asli tidak tersedia
+Game map zoom: %.2fx	Zoom peta game: %.2fx
+Gather Multipliers	Pengali Pengumpulan
+Gather node	Titik kumpul
+Go there	Pergi ke sana
+GO THERE -> %.0fm	PERGI KE SANA -> %.0fm
+GOAL	TARGET
+Goals	Target
+Goals HUD	HUD Target
+GPS Route	Rute GPS
+GPS set to nearest Blacksmith.	GPS diatur ke Pandai Besi terdekat.
+GPS set to nearest Shop.	GPS diatur ke Toko terdekat.
+Grain	Biji-bijian
+grain	biji-bijian
+Grid	Kisi
+Guide	Panduan
+Guide missing material	Pandu bahan kurang
+Guide on map	Pandu di peta
+Heading there	Menuju ke sana
+Heading to	Menuju ke
+Health Reagent	Reagen Kesehatan
+herb	herbal
+Hide already collected	Sembunyikan yang sudah terkumpul
+Hide tags	Sembunyikan tag
+History	Riwayat
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Cara mendapatkan
+How to obtain (Direct)	Cara mendapatkan (Langsung)
+Icon size	Ukuran ikon
+Icon transparency	Transparansi ikon
+Import one-file backup	Impor cadangan satu file
+In bag	Di tas
+In chest	Di peti
+In chest / container	Di peti / wadah
+In progress	Sedang berlangsung
+In your collection	Dalam koleksi Anda
+INACTIVE	NONAKTIF
+Increase interface size	Perbesar ukuran antarmuka
+Inspect item	Periksa item
+Inventory Overview	Ringkasan Inventaris
+it could not find where the game reads its item table	tidak dapat menemukan tempat game membaca tabel item
+it is the one changing stack limits	ini yang mengubah batas tumpukan
+Items detected in the world around you right now.	Item terdeteksi di dunia sekitar Anda saat ini.
+Items/hour	Item/jam
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Kartu detail muncul di sini: lokasi, statistik, dan tombol untuk menyematkan atau bernavigasi.
+its hook could not be installed	hook-nya tidak dapat dipasang
+Jade	Giok
+Jewel	Permata
+jewel	permata
+Keyboard & Mouse Shortcuts	Pintasan Keyboard & Mouse
+Kuku Pot Sealed Item	Item Segel Guci Kuku
+kuku-pot-item	item-guci-kuku
+Legendary mounts	Tunggang legendaris
+List	Daftar
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Estimasi harga daftar: harga daftar produk dikurangi harga bahan. Toko membayar lebih rendah dari harga daftar.
+Load Circuit	Muat Sirkuit
+Loading databases...	Memuat basis data...
+Loading item data...	Memuat data item...
+Location report copied to clipboard.	Laporan lokasi disalin ke papan klip.
+Loot sources from %s (%d):	Sumber jarahan dari %s (%d):
+looted	dijarah
+Map	Peta
+Map & Pins Behavior	Perilaku Peta & Pin
+Map coordinates	Koordinat peta
+Map icon appearance	Tampilan ikon peta
+Map item filters	Filter item peta
+Map item radius	Radius item peta
+Map item rarity	Kelangkaan item peta
+Map item types	Jenis item peta
+Map pin set: %s	Pin peta diatur: %s
+Map target	Target peta
+Marine Plants	Tanaman Laut
+Mark as owned	Tandai dimiliki
+Mark chest opened	Tandai peti terbuka
+Mark Chest##rad	Tandai Peti##rad
+Mark nearby chest opened	Tandai peti terdekat terbuka
+Mark on map	Tandai di peta
+Marked chest as opened: %s	Peti ditandai terbuka: %s
+markers	penanda
+Maximum map icons	Ikon peta maksimal
+Meat	Daging
+meat	daging
+Medicinal Herb	Herbal Obat
+Missing	Hilang
+Missing gear list price: %lld copper (Craft delta: %+lld)	Harga daftar perlengkapan hilang: %lld tembaga (Selisih buat: %+lld)
+Missing materials list copied to clipboard!	Daftar bahan kurang disalin ke papan klip!
+Missing raw materials	Bahan mentah kurang
+more	lainnya
+Most profitable	Paling menguntungkan
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Pengali langsung disimpan; mulai ulang game sekali untuk mengaktifkan hook baru.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Mengalikan jarahan dari titik kumpul dan urat bijih lewat Auto-Jarah (tidak pernah petik manual atau mayat).
+Mushroom	Jamur
+mushroom	jamur
+My Bag & Storages	Tas & Penyimpanan Saya
+My collection	Koleksi saya
+Nearby Items	Item Terdekat
+Nearby only	Hanya terdekat
+Nearby: %d  |  Missing nearby: %d	Terdekat: %d  |  Hilang terdekat: %d
+Nearest Blacksmith	Pandai Besi Terdekat
+Nearest Blacksmith pinned on map!	Pandai Besi terdekat ditandai di peta!
+Nearest Shop	Toko Terdekat
+Never	Tidak pernah
+NEW	BARU
+New collection discoveries	Penemuan koleksi baru
+NEW COLLECTION PIECE!	BAGIAN KOLEKSI BARU!
+New found	Baru ditemukan
+Next missing nearby	Hilang berikutnya terdekat
+Next Stop	Perhentian Berikutnya
+No Blacksmith coordinates indexed.	Tidak ada koordinat Pandai Besi terindeks.
+No exact map location	Tidak ada lokasi peta pasti
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Belum ada target disematkan. Klik \"Sematkan target\" pada item untuk melacak dan menjumlahkan bahannya.
+No item overrides yet. Search by Portuguese or English name to set one.	Belum ada pengecualian item. Cari dengan nama Portugis atau Inggris untuk mengaturnya.
+No items skipped by filters yet this session.	Belum ada item yang dilewati filter di sesi ini.
+No known location for the missing materials	Tidak ada lokasi diketahui untuk bahan yang kurang
+no limit	tanpa batas
+No matching enemies or bosses found.	Tidak ada musuh atau bos yang cocok ditemukan.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Belum ada item cocok terlihat di tas atau penyimpanan. Buka inventaris atau peti sekali untuk memuat.
+No matching items. Try a Portuguese or English name, item key, or class.	Tidak ada item cocok. Coba nama Portugis atau Inggris, kunci item, atau kelas.
+No missing collectible coordinates nearby.	Tidak ada koordinat koleksi hilang di dekat sini.
+No missing items with coordinates found near you yet.	Belum ada item hilang berkoordinat ditemukan di dekat Anda.
+No missing pieces with known coordinates in this set.	Tidak ada bagian hilang dengan koordinat diketahui di set ini.
+No pins saved yet. Pin your position or enable Auto-Pin.	Belum ada pin tersimpan. Sematkan posisi Anda atau aktifkan Auto-Pin.
+No recipe	Tidak ada resep
+No set bonus data	Tidak ada data bonus set
+No Set or Tier 3+ equipment nearby.	Tidak ada Set atau perlengkapan Tingkat 3+ di dekat sini.
+No sets match the current filters.	Tidak ada set yang cocok dengan filter saat ini.
+No Shop coordinates indexed.	Tidak ada koordinat Toko terindeks.
+No source listed	Sumber tidak tercantum
+No spoilers	Tanpa spoiler
+No uncollected stops with coordinates found for route.	Tidak ada perhentian belum terkumpul berkoordinat untuk rute.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Titik dinamai menurut prefab; yang tidak ada di tabel dikenali saat hasil pertama. Nomor tipe berubah antar sesi, jadi tidak ada yang diingat setelah keluar.
+none saved yet	belum ada yang disimpan
+Normal mounts	Tunggang biasa
+North##rad	Utara##rad
+Not found yet	Belum ditemukan
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Belum didapat di koleksi ini. Jarak adalah garis lurus; peta game menghitung rutenya.
+Note (optional)	Catatan (opsional)
+Nothing looted yet this session.	Belum ada yang dijarah di sesi ini.
+Nothing profitable matches the current filters.	Tidak ada yang menguntungkan sesuai filter saat ini.
+Notify when a collection category or set is completed	Beri tahu saat kategori koleksi atau set selesai
+NPCs & Rewards	NPC & Hadiah
+Obtained	Diperoleh
+On-screen notices	Pemberitahuan di layar
+Only missing	Hanya yang hilang
+Only missing drops	Hanya jarahan yang hilang
+open	terbuka
+Open an enemy in the Drop Bestiary:	Buka musuh di Bestiari Jarahan:
+Opened chests tracked: %d	Peti terbuka terlacak: %d
+Other sources	Sumber lain
+Others	Lainnya
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Mengesampingkan filter kelas/nilai untuk item tingkat ini atau lebih tinggi (misi, pencurian, dan aturan Tidak Pernah tetap dilindungi).
+Overview	Ikhtisar
+Pack	Paket
+Pause at camp or house	Jeda di perkemahan atau rumah
+Pause while mounted	Jeda saat berkuda
+Personal milestone completed: %s	Pencapaian pribadi selesai: %s
+pick one	pilih satu
+Pieces in this set	Bagian dalam set ini
+Pin at Player	Pin di Pemain
+Pin closest missing	Pin hilang terdekat
+Pin goal	Sematkan target
+Pin in goals	Sematkan di target
+Pin missing on map	Pin yang hilang di peta
+Pin name	Nama pin
+Pin on the game's map	Pin di peta game
+Pin on the game's map (%d)	Pin di peta game (%d)
+Pin Position	Sematkan Posisi
+Pin to compare	Sematkan untuk bandingkan
+Pinned Goals	Target Tersemat
+Pinned in goals	Disematkan di target
+Pinned in overlay (in-game map offline or no coordinates)	Disematkan di hamparan (peta game offline atau tanpa koordinat)
+Pinned on World Map (known location)!	Ditandai di Peta Dunia (lokasi diketahui)!
+Plan Full Set	Rencanakan Set Lengkap
+Player: %.1f, %.1f, %.1f	Pemain: %.1f, %.1f, %.1f
+Popup Corner	Sudut Popup
+Portable backup imported and restored.	Cadangan portabel diimpor dan dipulihkan.
+Preset applied: Balanced	Preset diterapkan: Seimbang
+Preset applied: Fast Farm	Preset diterapkan: Farm Cepat
+Preset applied: Safe	Preset diterapkan: Aman
+Profitable crafts	Kerajinan menguntungkan
+Profitable only	Hanya menguntungkan
+Progress by collection. Select a row to browse its items.	Progres per koleksi. Pilih baris untuk menelusuri itemnya.
+Quests	Misi
+Quick Actions	Tindakan Cepat
+Quick Presets	Preset Cepat
+Radar (North)	Radar (Utara)
+Radar (Yaw)	Radar (Arah)
+Radar corner	Sudut radar
+Radar HUD	HUD Radar
+Radar offset X	Geser X radar
+Radar offset Y	Geser Y radar
+Radar range	Jangkauan radar
+Radar size	Ukuran radar
+Rates appear after the first few seconds of the session.	Laju muncul setelah beberapa detik pertama sesi.
+Raw object path: %s	Jalur objek mentah: %s
+READY	SIAP
+Ready to craft	Siap dibuat
+reagent	reagen
+Recenter	Pusatkan
+Recover lost item	Pulihkan item hilang
+Recovery NPC (after obtaining/losing)	NPC Pemulihan (setelah mendapat/kehilangan)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Menguraikan bahan kerajinan perantara secara rekursif hingga bahan mentah yang dapat dikumpulkan.
+Region not included in catalog	Wilayah tidak termasuk dalam katalog
+Remove / Toggle	Hapus / Alihkan
+Remove from goals	Hapus dari target
+Remove goal	Hapus target
+Replace current settings and collection?	Ganti pengaturan dan koleksi saat ini?
+Report wrong location	Laporkan lokasi salah
+Req. Level	Lv. Dibutuhkan
+Research location from catalog	Cari lokasi dari katalog
+Reset stats	Atur ulang statistik
+Resource	Sumber daya
+Right-click to set GPS	Klik kanan untuk atur GPS
+RMB	Klik Kanan
+Rotate with character	Putar bersama karakter
+Route	Rute
+Route %zu/%zu: %s	Rute %zu/%zu: %s
+Route stop %zu/%zu: %s	Perhentian rute %zu/%zu: %s
+Route: Active Category	Rute: Kategori Aktif
+Route: Pinned Goals	Rute: Target Tersemat
+Routes & Navigation	Rute & Navigasi
+Rule Audit: Recently Skipped	Audit Aturan: Baru Dilewati
+Safe	Aman
+same as gathering	sama seperti mengumpulkan
+Saque de inimigos	Jarahan Musuh
+Save Circuit	Simpan Sirkuit
+Save filter	Simpan filter
+Saved map filters	Filter peta tersimpan
+Saved Pins (%d)	Pin Tersimpan (%d)
+Seafood	Makanan Laut
+seafood clam shellfish	makanan-laut kerang
+Search	Cari
+Search boss, enemy or drop item...	Cari bos, musuh, atau item jarahan...
+Search by name, class or tag...	Cari berdasarkan nama, kelas, atau tag...
+Search craftable item...	Cari item yang bisa dibuat...
+Search owned items in bag or chests...	Cari item yang dimiliki di tas atau peti...
+Search set name or bonus...	Cari nama set atau bonus...
+seaweed algae	rumput-laut alga
+Secondary stats	Statistik sekunder
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Kandidat jual di tas: %d item  |  Est. nilai: %lld tembaga
+Session Farm & Yield	Sesi Farm & Hasil
+Set bonuses & effects	Bonus & efek set
+SET PIECE	BAGIAN SET
+Set piece: %s (%d/%d)	Bagian set: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set direncanakan: %d bagian hilang ditambahkan ke Target!
+Set Tracker	Pelacak Set
+Sets	Set
+Settings	Pengaturan
+settings and collection	pengaturan dan koleksi
+settings only	hanya pengaturan
+Shift+Click any item to update comparison.	Shift+Klik item apa saja untuk memperbarui perbandingan.
+Shop / Object	Toko / Objek
+Shop / Vendor	Toko / Pedagang
+Shop location from catalog	Lokasi toko dari katalog
+Shops	Toko
+Shortcut Tips	Tips Pintasan
+Show a popup when a new collection item is found	Tampilkan popup saat item koleksi baru ditemukan
+Show Blacksmiths	Tampilkan Pandai Besi
+Show Shops	Tampilkan Toko
+Show static map items	Tampilkan item peta statis
+Show tags	Tampilkan tag
+Side-by-Side Comparison	Perbandingan Berdampingan
+Silence all categories	Bisukan semua kategori
+Skills / Passives / Effects	Keahlian / Pasif / Efek
+Skip loose Tier 1 gear	Lewati perlengkapan Tingkat 1
+Sockets	Soket
+Sort by total profit	Urutkan berdasarkan total laba
+Source	Sumber
+Source lists may be summarized; +N means more entries were omitted.	Daftar sumber mungkin diringkas; +N berarti entri lain dihilangkan.
+Source not listed	Sumber tidak tercantum
+Source report copied to clipboard.	Laporan sumber disalin ke papan klip.
+Source:	Sumber:
+Species rules can be set on the Advanced -> Items tab.	Aturan spesies dapat diatur di tab Lanjutan -> Item.
+Spirit Reagent	Reagen Roh
+Spoilers	Spoiler
+Stamina Reagent	Reagen Stamina
+Start GPS Route	Mulai Rute GPS
+Steel	Baja
+Stop	Berhenti
+Stop Route	Hentikan Rute
+Subcategory	Subkategori
+Swap items	Tukar item
+Tactical Compass	Kompas Taktis
+Tactical Radar & Compass	Radar & Kompas Taktis
+Target	Target
+The catalog does not include a confirmed way to obtain this item.	Katalog tidak mencantumkan cara pasti untuk mendapatkan item ini.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog mencantumkan cara memperoleh item ini, namun tanpa koordinat pasti untuk penanda rute.
+The collection could not be saved before export.	Koleksi tidak dapat disimpan sebelum ekspor.
+the game had already read its item table	game sudah membaca tabel itemnya
+The in-game map calculates the route distance after you mark the destination.	Peta dalam game menghitung jarak rute setelah Anda menandai tujuan.
+the multiplier is 1, so nothing is changed	pengali adalah 1, jadi tidak ada yang diubah
+This file is not a valid CrimsonQoL backup, or it could not be restored.	File ini bukan cadangan CrimsonQoL yang valid, atau tidak dapat dipulihkan.
+Tier	Tingkat
+tier 1 gear skipped	perlengkapan tingkat 1 dilewati
+Tier 2+ (Green)	Tingkat 2+ (Hijau)
+Tier 3 (Rare)	Tingkat 3 (Langka)
+Tier 3+ (Blue)	Tingkat 3+ (Biru)
+Tier 4 (Epic)	Tingkat 4 (Epik)
+Tier 4+ (Purple)	Tingkat 4+ (Ungu)
+Tier 5 (Gold)	Tingkat 5 (Emas)
+Tier 5 (Legendary)	Tingkat 5 (Legendaris)
+Tip	Tips
+Top Left	Kiri Atas
+Top Right	Kanan Atas
+Total	Total
+Total materials needed	Total bahan dibutuhkan
+Track on top bar	Lacak di bilah atas
+Track Route (Auto-GPS)	Lacak Rute (Auto-GPS)
+Tracker HUD	HUD Pelacak
+Trust items	Percayai item
+Unfollow	Berhenti ikuti
+Unidentified object	Objek tak dikenal
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unik: %zu  |  Unit: %lld  |  Est. Nilai: %lld tembaga
+unit	buah
+Unknown	Tidak diketahui
+Unmark owned	Hapus tanda dimiliki
+Untrack	Berhenti lacak
+Use filter	Gunakan filter
+Used in Recipes	Digunakan dalam Resep
+Vegetable	Sayuran
+vegetable	sayuran
+View Set	Lihat Set
+waiting for map update hook (hits %llu)	menunggu hook pembaruan peta (hits %llu)
+Waiting for player coordinates in world...	Menunggu koordinat pemain di dunia...
+Where to get it	Tempat mendapatkan
+Window size	Ukuran jendela
+World & Collectibles	Dunia & Koleksi
+World activities	Aktivitas dunia
+World map state	Status peta dunia
+Worn / Drop	Usang / Jarahan
+Yaw##rad	Arah##rad
+Zoom	Zoom

@@ -937,3 +937,90 @@ World activities	Мировые активности
 World map state	Состояние карты мира
 Worn / Drop	Надето / Дроп
 Zoom	Масштаб
+a reason this build of Master Looter does not know	причина, неизвестная этой сборке Master Looter
+Active time	Активное время
+All	Все
+another mod is changing stack limits instead	вместо него лимиты стаков меняет другой мод
+ATK	АТК
+Auto-GPS	Авто-GPS
+Chest already marked as opened nearby.	Сундук поблизости уже отмечен как открытый.
+Clear opened chests	Очистить открытые сундуки
+Complete	Завершено
+Copper/hour (list price)	Медь/час (базовая цена)
+Could not place the map pin yet.	Пока не удалось поставить метку на карте.
+Craft Lucrativo	Выгодный крафт
+Crafting Tree	Дерево крафта
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: установлена вторая копия плагина, она не была запущена. Оба файла указаны в журнале; удалите один.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: установлен другой мод на лут, %s. Отключение этого не остановит его; удалите один из двух.
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: сумка полна, %d из %d ячеек
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: сумка полна, ничего не подбирается
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: файл CrimsonQoL.ini отсутствовал, настройки восстановлены из копии в AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: удалено %s. Спутник подобрал предмет, но ваши правила его отклоняют.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: чужое имущество не трогается
+CrimsonQoL: looting everything in range	CrimsonQoL: сбор всего в радиусе
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: добыча руды отключена на этот сеанс, перезапустите игру для восстановления
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: взятие чужих вещей, игра считает это кражей
+cycle	цикл
+DEF	ЗАЩ
+Durability	Прочность
+Enhancement	Усиление
+Estimated at list price	Оценка по базовой цене
+Everything needed is in the bag	Всё необходимое уже в сумке
+Heading to	Направляемся к
+In progress	В процессе
+it could not find where the game reads its item table	не удалось найти место чтения таблицы предметов игрой
+it is the one changing stack limits	именно он изменяет лимиты стаков
+Items/hour	Предметов/час
+its hook could not be installed	не удалось установить перехватчик
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Оценка по базовой цене: базовая цена продукта минус базовая цена ингредиентов. Торговцы платят меньше базовой цены.
+Loading databases...	Загрузка баз данных...
+Loading item data...	Загрузка данных предметов...
+looted	собрано
+Map pin set: %s	Метка на карте установлена: %s
+Mark chest opened	Отметить сундук открытым
+Mark Chest##rad	Отметить сундук##rad
+Mark nearby chest opened	Отметить ближайший сундук открытым
+Mark on map	Отметить на карте
+Marked chest as opened: %s	Сундук отмечен как открытый: %s
+markers	метки
+Missing	Отсутствует
+Missing raw materials	Недостающие ресурсы
+New found	Найдено новых
+No known location for the missing materials	Нет известных мест для недостающих материалов
+No recipe	Нет рецепта
+No set bonus data	Нет данных о бонусах комплекта
+No sets match the current filters.	Нет комплектов, соответствующих фильтрам.
+North##rad	Север##rad
+Nothing looted yet this session.	В этом сеансе ещё ничего не собрано.
+Nothing profitable matches the current filters.	Нет выгодных рецептов по текущим фильтрам.
+Obtained	Получено
+Opened chests tracked: %d	Отслежено открытых сундуков: %d
+Profitable crafts	Выгодные рецепты
+Radar (North)	Радар (Север)
+Radar (Yaw)	Радар (Поворот)
+Radar corner	Угол радара
+Radar HUD	HUD радара
+Radar offset X	Смещение радара X
+Radar offset Y	Смещение радара Y
+Radar range	Дальность радара
+Radar size	Размер радара
+Rates appear after the first few seconds of the session.	Показатели появятся через несколько секунд после начала сеанса.
+Req. Level	Треб. ур.
+Rotate with character	Вращать с персонажем
+Search craftable item...	Поиск предмета для крафта...
+Search set name or bonus...	Поиск названия комплекта или бонуса...
+Secondary stats	Доп. характеристики
+Set Tracker	Трекер комплектов
+Show static map items	Показывать статичные предметы на карте
+Skills / Passives / Effects	Навыки / Пассивы / Эффекты
+Sockets	Слоты
+Sort by total profit	Сортировать по общей прибыли
+Tactical Compass	Тактический компас
+Tactical Radar & Compass	Тактический радар и компас
+Target	Цель
+the game had already read its item table	игра уже прочитала таблицу предметов
+the multiplier is 1, so nothing is changed	множитель равен 1, ничего не изменено
+Total	Итого
+Track Route (Auto-GPS)	Отслеживать маршрут (Авто-GPS)
+unit	ед.
+Yaw##rad	Поворот##rad

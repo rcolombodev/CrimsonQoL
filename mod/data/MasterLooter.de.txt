@@ -936,3 +936,90 @@ World activities	Weltaktivitäten
 World map state	Weltkarten-Status
 Worn / Drop	Ausgerüstet / Drop
 Zoom	Zoom
+a reason this build of Master Looter does not know	ein Grund, den diese Version von Master Looter nicht kennt
+Active time	Aktive Zeit
+All	Alle
+another mod is changing stack limits instead	ein anderer Mod ändert stattdessen die Stapellimits
+ATK	ANG
+Auto-GPS	Auto-GPS
+Chest already marked as opened nearby.	Truhe in der Nähe bereits als geöffnet markiert.
+Clear opened chests	Geöffnete Truhen zurücksetzen
+Complete	Vollständig
+Copper/hour (list price)	Kupfer/Stunde (Listenpreis)
+Could not place the map pin yet.	Kartenmarkierung konnte noch nicht gesetzt werden.
+Craft Lucrativo	Rentables Handwerk
+Crafting Tree	Herstellungsbaum
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: Eine zweite Kopie des Plugins ist installiert und wurde nicht gestartet. Das Log nennt beide Dateien; lösche eine.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: Ein anderer Loot-Mod, %s, ist installiert. Diesen auszuschalten stoppt ihn nicht; entferne einen der beiden.
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: Tasche voll, %d von %d Plätzen
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: Tasche voll, es wird nichts aufgesammelt
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini fehlte, daher wurden deine Einstellungen aus der Kopie in AppData wiederhergestellt.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s gelöscht. Ein Begleiter hat es aufgehoben und deine Regeln lehnen es ab.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: fremdes Eigentum wird ignoriert
+CrimsonQoL: looting everything in range	CrimsonQoL: alles in Reichweite wird geplündert
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: Erzabbau ist für diese Sitzung deaktiviert, zum Wiederherstellen neu starten
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: fremdes Eigentum wird genommen, das Spiel wertet dies als Diebstahl
+cycle	Zyklus
+DEF	VERT
+Durability	Haltbarkeit
+Enhancement	Verstärkung
+Estimated at list price	Geschätzt zum Listenpreis
+Everything needed is in the bag	Alles Benötigte ist in der Tasche
+Heading to	Unterwegs nach
+In progress	In Arbeit
+it could not find where the game reads its item table	es konnte nicht gefunden werden, wo das Spiel seine Gegenstandstabelle liest
+it is the one changing stack limits	es ändert die Stapellimits
+Items/hour	Gegenstände/Stunde
+its hook could not be installed	sein Hook konnte nicht installiert werden
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listenpreisschätzung: Listenpreis des Produkts minus Listenpreis der Zutaten. Händler zahlen weniger als den Listenpreis.
+Loading databases...	Datenbanken werden geladen...
+Loading item data...	Gegenstandsdaten werden geladen...
+looted	geplündert
+Map pin set: %s	Kartenmarkierung gesetzt: %s
+Mark chest opened	Truhe als geöffnet markieren
+Mark Chest##rad	Truhe markieren##rad
+Mark nearby chest opened	Nahe Truhe als geöffnet markieren
+Mark on map	Auf Karte markieren
+Marked chest as opened: %s	Truhe als geöffnet markiert: %s
+markers	Markierungen
+Missing	Fehlt
+Missing raw materials	Fehlende Rohstoffe
+New found	Neu gefunden
+No known location for the missing materials	Kein bekannter Fundort für die fehlenden Materialien
+No recipe	Kein Rezept
+No set bonus data	Keine Set-Bonus-Daten
+No sets match the current filters.	Keine Sets entsprechen den aktuellen Filtern.
+North##rad	Norden##rad
+Nothing looted yet this session.	In dieser Sitzung noch nichts geplündert.
+Nothing profitable matches the current filters.	Nichts Rentables entspricht den aktuellen Filtern.
+Obtained	Erhalten
+Opened chests tracked: %d	Erfasste geöffnete Truhen: %d
+Profitable crafts	Rentable Herstellungen
+Radar (North)	Radar (Norden)
+Radar (Yaw)	Radar (Blickrichtung)
+Radar corner	Radar-Ecke
+Radar HUD	Radar-HUD
+Radar offset X	Radar-Versatz X
+Radar offset Y	Radar-Versatz Y
+Radar range	Radar-Reichweite
+Radar size	Radar-Größe
+Rates appear after the first few seconds of the session.	Raten erscheinen nach den ersten Sekunden der Sitzung.
+Req. Level	Erf. Stufe
+Rotate with character	Mit Charakter drehen
+Search craftable item...	Herstellbaren Gegenstand suchen...
+Search set name or bonus...	Set-Name oder Bonus suchen...
+Secondary stats	Sekundärwerte
+Set Tracker	Set-Tracker
+Show static map items	Statische Kartengegenstände anzeigen
+Skills / Passives / Effects	Fertigkeiten / Passiva / Effekte
+Sockets	Sockel
+Sort by total profit	Nach Gesamtgewinn sortieren
+Tactical Compass	Taktischer Kompass
+Tactical Radar & Compass	Taktisches Radar & Kompass
+Target	Ziel
+the game had already read its item table	das Spiel hatte seine Gegenstandstabelle bereits gelesen
+the multiplier is 1, so nothing is changed	der Multiplikator ist 1, daher wird nichts geändert
+Total	Gesamt
+Track Route (Auto-GPS)	Route verfolgen (Auto-GPS)
+unit	Einheit
+Yaw##rad	Blickrichtung##rad

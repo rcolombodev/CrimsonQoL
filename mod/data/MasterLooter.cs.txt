@@ -493,3 +493,528 @@ Multiplier	Násobitel
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Ruda, drahokamy, kámen, dřevo, kůže, byliny, barviva, obchodní zboží a další materiál na výrobu.
 part of the Reed Field quest, take it by hand	součást úkolu Reed Field, vezměte to ručně
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Kolikrát víc z této třídy vypadne z uzlu sběru nebo rudné žíly, které mod zpracovává, podle vlastního počtu kapek hry. Předměty na zemi, těla a mršiny se nikdy nenásobí, stejně jako cokoli, co sesbíráte ručně.
+%d / %d collected (%.0f%%)	%d / %d sebráno (%.0f%%)
+%d enemies / bosses	%d nepřátel / bossů
+%d items	%d předmětů
+%d items shown	zobrazeno %d předmětů
+%d missing piece(s) pinned on map!	%d chybějící(ch) kus(ů) označeno na mapě!
+%d node kinds learned this session.	V této relaci zjištěno %d druhů zdrojů.
+%d of %d	%d z %d
+%d personal milestones completed; first: %s	Dokončeno %d osobních milníků; první: %s
+%d recipes	%d receptů
+%lld copper	%lld mědi
+%s (Respawn ~%um %02us)	%s (Obnovení ~%um %02us)
+%s straight-line from you (%s)	%s vzdušnou čarou od vás (%s)
+%s, %d rules, %s	%s, %d pravidel, %s
+1x (off)	1x (vyp.)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Záloha se zapíše, když se nastavení nebo data kolekce liší od nejnovější. Obsahuje nastavení, značky kolekce, špendlíky mapy, cíle a uložené trasy; posledních dvanáct je uloženo v MasterLooter.backups vedle pluginu.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Záloha se zapíše, když se nastavení nebo kolekce liší od nejnovější. Obsahuje nastavení, značky, špendlíky, cíle a trasy; posledních dvanáct se uchovává. Zálohy, předvolby a kopie MasterLooter.ini jsou v %s mimo dosah správce modů a chybějící MasterLooter.ini se při příštím spuštění obnoví.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Minimum nastavené pro třídu na kartě Třídy nahrazuje toto minimum pro danou třídu.
+a reason this build of Master Looter does not know	důvod, který tato verze Master Looter nezná
+a sea creature you can ride, never caught	mořský tvor, na kterém lze jezdit, nikdy nechycen
+a trap, not loot	past, ne kořist
+Abyss Gear	Výbava Propasti
+abyss-gear	vybava-propasti
+Accent colors	Barvy zvýraznění
+Accepts any matching item of this category	Přijímá jakýkoli odpovídající předmět této kategorie
+ACTIVE	AKTIVNÍ
+Active time	Aktivní čas
+Add Stop Here	Přidat zastávku zde
+Add to goals	Přidat k cílům
+Add to my collection	Přidat do mé kolekce
+Added stop to active route.	Zastávka přidána do aktivní trasy.
+Added to goals: %s	Přidáno k cílům: %s
+Alchemy Material	Alchymistický materiál
+alchemy-material reagent	alchymisticky-material reagencie
+All	Vše
+All categories	Všechny kategorie
+All missing pieces are already in Goals.	Všechny chybějící kusy už jsou v Cílích.
+All rarities	Všechny vzácnosti
+All sources	Všechny zdroje
+Already in goals	Již v cílích
+Always	Vždy
+Always loot Tier+	Vždy sbírat Úroveň+
+Amethyst	Ametyst
+another mod is changing stack limits instead	jiný mod mění limity štosů
+ATK	ÚTK
+Attack Reagent	Útočná reagencie
+Attributes	Atributy
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Sběr
+Auto-loot goal items	Automaticky sbírat předměty cílů
+Auto-loot missing goal ingredients	Automaticky sbírat chybějící suroviny cílů
+Auto-Loot: OFF	Auto-Sběr: VYP.
+Auto-Loot: ON	Auto-Sběr: ZAP.
+Auto-Loot: PAUSED	Auto-Sběr: POZASTAVENO
+Auto-Pin Chests & Missing	Auto-špendlíky truhel a chybějících
+Automatically marks when picked up or present in your inventory.	Automaticky označí při sebrání nebo přítomnosti v inventáři.
+Automation	Automatizace
+Azure steel	Azurová ocel
+Back to item	Zpět k předmětu
+backpack packaged	batoh zabalený
+Bag	Batoh
+Bag FULL	Batoh PLNÝ
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Batoh: %lld  |  Truhla: %lld  |  Celkem: %lld
+Balanced	Vyvážený
+Birds	Ptáci
+Blacksmith	Kovář
+Blacksmith / crafting location	Kovář / místo výroby
+Bottom Left	Vlevo dole
+Bottom Right	Vpravo dole
+Brass	Mosaz
+By name	Podle názvu
+By tier	Podle úrovně
+Can craft now:	Lze vyrobit:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Batoh: %d / %d míst (%.0f%%)  |  Unikátní: %zu  |  Kusů: %lld  |  Odhad. hodnota: %lld mědi
+Catalog location	Poloha z katalogu
+Catalyst	Katalyzátor
+catalyst	katalyzátor
+Category	Kategorie
+Cats	Kočky
+Center	Střed
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Okamžitě změní velikost okna kolekce, textu a ovládacích prvků. Rozlišení hry zůstane stejné.
+Changes the highlight colors while keeping the dark background and item tier colors.	Změní barvy zvýraznění při zachování tmavého pozadí a barev úrovní.
+Chest	Truhla
+Chest / Object	Truhla / Objekt
+Chest already marked as opened nearby.	Truhla poblíž je již označena jako otevřená.
+Chest location from catalog	Poloha truhly z katalogu
+Chests & World	Truhly a Svět
+Choose a piece or a collection	Vyberte kus nebo kolekci
+Choose how collection items are arranged.	Zvolte způsob uspořádání předmětů kolekce.
+Circuit name...	Název okruhu...
+Circuit saved!	Okruh uložen!
+Clam	Škeble
+clam	škeble
+Classes & Item Groups	Třídy a Skupiny předmětů
+Clear all goals	Vymazat všechny cíle
+Clear Auto Pins	Vymazat auto-špendlíky
+Clear comparison	Vymazat srovnání
+Clear Filters	Vymazat filtry
+Clear opened chests	Vymazat otevřené truhly
+Click to set game destination	Kliknutím nastavíte cíl ve hře
+Click to view details	Klikněte pro detaily
+closed	zavřeno
+Closer to you	Blíže k vám
+Closest first	Nejbližší první
+Collectible	Sběratelský
+Collection	Kolekce
+Collection & Overlay	Kolekce a Překrytí
+Collection layout	Rozvržení kolekce
+Collection route completed!	Trasa kolekce dokončena!
+Collections progress	Postup kolekcí
+Collector & Tier Rules	Pravidla Sběratele a Úrovně
+Collector Mode	Režim Sběratele
+Collector Mode: auto-loot missing items	Režim Sběratele: sbírat chybějící
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Sbírá materiály potřebné pro připnuté cíle i při vypnuté kategorii (úkoly a krádeže zůstávají chráněny).
+Color palette	Paleta barev
+Compare	Porovnat
+Compare equipment	Porovnat výbavu
+Comparing (Base)	Porovnávání (Základ)
+Complete	Dokončeno
+Complete Armor Sets	Kompletní sady zbroje
+Completed Sets	Dokončené sady
+Context Pauses	Kontextové pauzy
+Copper/hour (list price)	Měď/hod (ceníková cena)
+Copy missing list	Kopírovat seznam chybějících
+Could not place the map pin yet.	Špendlík na mapu zatím nelze umístit.
+Craft	Vyrobit
+Craft Lucrativo	Výnosná výroba
+Craftable Gear	Vyrobitelná výbava
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Chybí vyrobit: %d/%d  |  Mat. připraven: %d/%zu  |  Odhad. cena mat.: %lld mědi
+Crafting	Výroba
+Crafting / Blueprints	Výroba / Návody
+Crafting station	Výrobní stanice
+Crafting Tree	Strom výroby
+Creature	Tvor
+Crimson and gold	Karmínová a zlatá
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s přesunuto z "%s", které nyní nemá klávesu.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s otevírá toto menu, takže nemůže dělat i tamto.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: je nainstalována druhá kopie pluginu a nebyla spuštěna. Záznam uvádí oba soubory; jeden smažte.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: je nainstalován jiný mod pro kořist, %s. Vypnutí tohoto jej nezastaví; odstraňte jeden z nich.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-sběr vypnut
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-sběr zapnut
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: batoh plný, %d z %d míst
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: batoh plný, nic se nesbírá
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini chyběl, nastavení bylo obnoveno z kopie v AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: smazáno %s. Společník to sebral a vaše pravidla to odmítají.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: cizí majetek ponechán
+CrimsonQoL: looting everything in range	CrimsonQoL: sbírání všeho v dosahu
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu v režimu náhledu, hra drží myš. %s pro použití, %s pro zavření.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu v režimu náhledu, hra drží myš. %s pro použití.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: těžba rudy je v této relaci vypnuta, pro obnovení restartujte
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: braní cizích věcí, hra to bere jako krádež
+Custom	Vlastní
+Custom Circuit	Vlastní okruh
+cycle	cyklus
+Decrease interface size	Zmenšit rozhraní
+DEF	OBR
+Defense Reagent	Obranná reagencie
+Delete	Smazat
+Detected nearby in the world	Zjištěno poblíž ve světě
+Distance (m)	Vzdálenost (m)
+Dogs	Psi
+Drag to pan, wheel to zoom	Tažením posunete, kolečkem přiblížíte
+Drop Bestiary	Bestiář kořisti
+Drop source	Zdroj kořisti
+Dropped in world	Upuštěno ve světě
+Drops	Kořist
+Durability	Odolnost
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Čas: %s  |  Sebráno: %ld (%ld/h)  |  Hodnota: %lld mědi (%lld/h)  |  Nové: %d
+Effect	Efekt
+Enable or restrict categories collected automatically in the world.	Povolte nebo omezte kategorie sbírané automaticky ve světě.
+Enhancement	Vylepšení
+Enter through the portal to open CrimsonQoL.	Vstupte portálem pro otevření CrimsonQoL.
+Esfolar	Stáhnout z kůže
+Estimated at list price	Odhad podle ceníku
+everything in range	vše v dosahu
+Everything needed is in the bag	Vše potřebné je v batohu
+Expand sub-recipes (raw materials)	Rozbalit podrecepty (suroviny)
+Expedition location from catalog	Poloha výpravy z katalogu
+Export one-file backup	Exportovat zálohu do souboru
+Fast Farm	Rychlá farma
+Favorite food	Oblíbené jídlo
+Filters & Safety	Filtry a Bezpečnost
+First found	Poprvé nalezeno
+fish legendary-fish	ryba legendarni-ryba
+Flower Pot	Květináč
+flower-pot	kvetinac
+Follow	Sledovat
+Follow on the mini-map	Sledovat na minimapě
+Following on the mini-map	Sledováno na minimapě
+Frame pins	Rámeček špendlíků
+Fruit	Ovoce
+fruit	ovoce
+Full Set Crafting Economy	Ekonomika výroby celé sady
+Furtar	Krást
+Game map detected; native scale unavailable	Detekována mapa hry; nativní měřítko nedostupné
+Game map zoom: %.2fx	Přiblížení mapy hry: %.2fx
+Gather Multipliers	Násobiče sběru
+Gather node	Zdroj sběru
+Go there	Jít tam
+GO THERE -> %.0fm	JÍT TAM -> %.0fm
+GOAL	CÍL
+Goals	Cíle
+Goals HUD	HUD Cílů
+GPS Route	GPS trasa
+GPS set to nearest Blacksmith.	GPS nastaveno na nejbližšího Kováře.
+GPS set to nearest Shop.	GPS nastaveno na nejbližší Obchod.
+Grain	Obilí
+grain	obilí
+Grid	Mřížka
+Guide	Průvodce
+Guide missing material	Najít chybějící materiál
+Guide on map	Navést na mapě
+Heading there	Na cestě
+Heading to	Směřuji k
+Health Reagent	Reagencie zdraví
+herb	bylina
+Hide already collected	Skrýt již sebrané
+Hide tags	Skrýt štítky
+History	Historie
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Jak získat
+How to obtain (Direct)	Jak získat (Přímo)
+Icon size	Velikost ikon
+Icon transparency	Průhlednost ikon
+Import one-file backup	Importovat zálohu ze souboru
+In bag	V batohu
+In chest	V truhle
+In chest / container	V truhle / nádobě
+In progress	Probíhá
+In your collection	Ve vaší kolekci
+INACTIVE	NEAKTIVNÍ
+Increase interface size	Zvětšit rozhraní
+Inspect item	Prohlédnout předmět
+Inventory Overview	Přehled inventáře
+it could not find where the game reads its item table	nepodařilo se najít, kde hra čte tabulku předmětů
+it is the one changing stack limits	toto mění limity štosů
+Items detected in the world around you right now.	Předměty zjištěné právě teď kolem vás.
+Items/hour	Předmětů/hod
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Zde se zobrazí karta detailů: kde najít, statistiky a tlačítko pro připnutí nebo navigaci.
+its hook could not be installed	jeho hook se nepodařilo nainstalovat
+Jade	Nefrit
+Jewel	Klenot
+jewel	klenot
+Keyboard & Mouse Shortcuts	Klávesové a myšové zkratky
+Kuku Pot Sealed Item	Zapečetěný předmět nádoby Kuku
+kuku-pot-item	predmet-nadoby-kuku
+Legendary mounts	Legendární oři
+List	Seznam
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Odhad ceníkové ceny: ceníková cena výrobku minus cena surovin. Obchody platí méně než ceníkovou cenu.
+Load Circuit	Načíst okruh
+Loading databases...	Načítání databází...
+Loading item data...	Načítání dat předmětů...
+Location report copied to clipboard.	Zpráva o poloze zkopírována do schránky.
+Loot sources from %s (%d):	Zdroje kořisti z %s (%d):
+looted	sebráno
+Map	Mapa
+Map & Pins Behavior	Chování mapy a špendlíků
+Map coordinates	Souřadnice mapy
+Map icon appearance	Vzhled ikon mapy
+Map item filters	Filtry předmětů na mapě
+Map item radius	Dosah předmětů na mapě
+Map item rarity	Vzácnost předmětů na mapě
+Map item types	Typy předmětů na mapě
+Map pin set: %s	Špendlík na mapě nastaven: %s
+Map target	Cíl na mapě
+Marine Plants	Mořské rostliny
+Mark as owned	Označit jako vlastněné
+Mark chest opened	Označit truhlu jako otevřenou
+Mark Chest##rad	Označit truhlu##rad
+Mark nearby chest opened	Označit blízkou truhlu otevřenou
+Mark on map	Označit na mapě
+Marked chest as opened: %s	Truhla označena jako otevřená: %s
+markers	značky
+Maximum map icons	Maximum ikon mapy
+Meat	Maso
+meat	maso
+Medicinal Herb	Léčivá bylina
+Missing	Chybí
+Missing gear list price: %lld copper (Craft delta: %+lld)	Ceníková cena chybějící výbavy: %lld mědi (Rozdíl výroby: %+lld)
+Missing materials list copied to clipboard!	Seznam chybějících materiálů zkopírován do schránky!
+Missing raw materials	Chybějící suroviny
+more	další
+Most profitable	Nejvýnosnější
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Násobiče se ukládají ihned; pro aktivaci nových hooků sběru hru jednou restartujte.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Násobí kořist ze zdrojů a žil zpracovaných Auto-Sběrem (nikdy ruční sběr ani těla).
+Mushroom	Houba
+mushroom	houba
+My Bag & Storages	Můj batoh a sklady
+My collection	Moje kolekce
+Nearby Items	Předměty poblíž
+Nearby only	Pouze poblíž
+Nearby: %d  |  Missing nearby: %d	Poblíž: %d  |  Chybí poblíž: %d
+Nearest Blacksmith	Nejbližší Kovář
+Nearest Blacksmith pinned on map!	Nejbližší Kovář označen na mapě!
+Nearest Shop	Nejbližší Obchod
+Never	Nikdy
+NEW	NOVÉ
+New collection discoveries	Nové objevy kolekce
+NEW COLLECTION PIECE!	NOVÝ KUS KOLEKCE!
+New found	Nově nalezeno
+Next missing nearby	Další chybějící poblíž
+Next Stop	Další zastávka
+No Blacksmith coordinates indexed.	Žádné indexované souřadnice Kováře.
+No exact map location	Žádná přesná poloha na mapě
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Žádné připnuté cíle. Klikněte na \"Připnout cíl\" u předmětu pro sledování a součet surovin.
+No item overrides yet. Search by Portuguese or English name to set one.	Zatím žádné výjimky předmětů. Hledejte podle portugalského nebo anglického názvu.
+No items skipped by filters yet this session.	V této relaci filtry zatím nic nepřeskočily.
+No known location for the missing materials	Žádné známé místo pro chybějící materiály
+no limit	bez omezení
+No matching enemies or bosses found.	Nenalezeni žádní odpovídající nepřátelé ani bossové.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	V batohu ani skladech zatím nebyly viděny odpovídající předměty. Otevřete jednou inventář nebo truhlu.
+No matching items. Try a Portuguese or English name, item key, or class.	Žádné odpovídající předměty. Zkuste portugalský nebo anglický název, klíč či třídu.
+No missing collectible coordinates nearby.	Poblíž nejsou souřadnice chybějících sběratelských předmětů.
+No missing items with coordinates found near you yet.	Poblíž vás zatím nebyly nalezeny chybějící předměty se souřadnicemi.
+No missing pieces with known coordinates in this set.	V této sadě nejsou žádné chybějící kusy se známými souřadnicemi.
+No pins saved yet. Pin your position or enable Auto-Pin.	Žádné uložené špendlíky. Připněte svou polohu nebo zapněte Auto-Pin.
+No recipe	Žádný recept
+No set bonus data	Žádná data bonusů sady
+No Set or Tier 3+ equipment nearby.	Poblíž není žádná sada ani výbava Úrovně 3+.
+No sets match the current filters.	Aktuálním filtrům neodpovídá žádná sada.
+No Shop coordinates indexed.	Žádné indexované souřadnice Obchodu.
+No source listed	Zdroj neuveden
+No spoilers	Bez spoilerů
+No uncollected stops with coordinates found for route.	Pro trasu nebyly nalezeny žádné nesebrané zastávky se souřadnicemi.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Zdroje se jmenují podle prefabu; co chybí v tabulce, určí se při prvním sběru. Číslo typu se mezi relacemi mění, takže se po ukončení nic nepamatuje.
+none saved yet	zatím nic uloženo
+Normal mounts	Běžní oři
+North##rad	Sever##rad
+Not found yet	Zatím nenalezeno
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	V této kolekci zatím nezískáno. Vzdálenosti jsou vzdušnou čarou; trasu počítá mapa hry.
+Note (optional)	Poznámka (volitelné)
+Nothing looted yet this session.	V této relaci zatím nebylo nic sebráno.
+Nothing profitable matches the current filters.	Aktuálním filtrům neodpovídá nic výnosného.
+Notify when a collection category or set is completed	Upozornit po dokončení kategorie kolekce nebo sady
+NPCs & Rewards	NPC a Odměny
+Obtained	Získáno
+On-screen notices	Oznámení na obrazovce
+Only missing	Pouze chybějící
+Only missing drops	Pouze chybějící kořist
+open	otevřeno
+Open an enemy in the Drop Bestiary:	Otevřete nepřítele v Bestiáři kořisti:
+Opened chests tracked: %d	Sledované otevřené truhly: %d
+Other sources	Jiné zdroje
+Others	Ostatní
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Přepíše filtry třídy/hodnoty pro předměty této úrovně nebo vyšší (úkoly, krádeže a explicitní pravidla Nikdy zůstávají chráněny).
+Overview	Přehled
+Pack	Balíček
+Pause at camp or house	Pozastavit v táboře nebo domě
+Pause while mounted	Pozastavit v sedle
+Personal milestone completed: %s	Osobní milník dokončen: %s
+pick one	vyberte jeden
+Pieces in this set	Kusy v této sadě
+Pin at Player	Špendlík u hráče
+Pin closest missing	Špendlík na nejbližší chybějící
+Pin goal	Připnout cíl
+Pin in goals	Připnout v cílích
+Pin missing on map	Připnout chybějící na mapu
+Pin name	Název špendlíku
+Pin on the game's map	Připnout na mapu hry
+Pin on the game's map (%d)	Připnout na mapu hry (%d)
+Pin Position	Připnout polohu
+Pin to compare	Připnout k porovnání
+Pinned Goals	Připnuté cíle
+Pinned in goals	Připnuto v cílích
+Pinned in overlay (in-game map offline or no coordinates)	Připnuto v překrytí (mapa hry offline nebo bez souřadnic)
+Pinned on World Map (known location)!	Připnuto na Mapu světa (známá poloha)!
+Plan Full Set	Naplánovat celou sadu
+Player: %.1f, %.1f, %.1f	Hráč: %.1f, %.1f, %.1f
+Popup Corner	Roh oznámení
+Portable backup imported and restored.	Přenosná záloha importována a obnovena.
+Preset applied: Balanced	Použita předvolba: Vyvážený
+Preset applied: Fast Farm	Použita předvolba: Rychlá farma
+Preset applied: Safe	Použita předvolba: Bezpečný
+Profitable crafts	Výnosné recepty
+Profitable only	Pouze výnosné
+Progress by collection. Select a row to browse its items.	Postup podle kolekce. Vyberte řádek pro prohlížení předmětů.
+Quests	Úkoly
+Quick Actions	Rychlé akce
+Quick Presets	Rychlé předvolby
+Radar (North)	Radar (Sever)
+Radar (Yaw)	Radar (Směr)
+Radar corner	Roh radaru
+Radar HUD	HUD Radaru
+Radar offset X	Posun X radaru
+Radar offset Y	Posun Y radaru
+Radar range	Dosah radaru
+Radar size	Velikost radaru
+Rates appear after the first few seconds of the session.	Sazby se zobrazí po prvních několika sekundách relace.
+Raw object path: %s	Hrubá cesta objektu: %s
+READY	PŘIPRAVENO
+Ready to craft	Připraveno k výrobě
+reagent	reagencie
+Recenter	Vycentrovat
+Recover lost item	Obnovit ztracený předmět
+Recovery NPC (after obtaining/losing)	NPC obnovení (po získání/ztrátě)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Rekurzivně rozkládá meziprodukty až na surové sbíratelné přísady.
+Region not included in catalog	Region není zahrnut v katalogu
+Remove / Toggle	Odebrat / Přepnout
+Remove from goals	Odebrat z cílů
+Remove goal	Odebrat cíl
+Replace current settings and collection?	Nahradit aktuální nastavení a kolekci?
+Report wrong location	Nahlásit chybnou polohu
+Req. Level	Pož. úroveň
+Research location from catalog	Vyhledat polohu v katalogu
+Reset stats	Resetovat statistiky
+Resource	Surovina
+Right-click to set GPS	Pravým kliknutím nastavíte GPS
+RMB	PKM
+Rotate with character	Otáčet s postavou
+Route	Trasa
+Route %zu/%zu: %s	Trasa %zu/%zu: %s
+Route stop %zu/%zu: %s	Zastávka trasy %zu/%zu: %s
+Route: Active Category	Trasa: Aktivní kategorie
+Route: Pinned Goals	Trasa: Připnuté cíle
+Routes & Navigation	Trasy a Navigace
+Rule Audit: Recently Skipped	Audit pravidel: Nedávno přeskočené
+Safe	Bezpečný
+same as gathering	stejně jako sběr
+Saque de inimigos	Kořist nepřátel
+Save Circuit	Uložit okruh
+Save filter	Uložit filtr
+Saved map filters	Uložené filtry mapy
+Saved Pins (%d)	Uložené špendlíky (%d)
+Seafood	Mořské plody
+seafood clam shellfish	morske-plody skeble mkkys
+Search	Hledat
+Search boss, enemy or drop item...	Hledat bosse, nepřítele nebo kořist...
+Search by name, class or tag...	Hledat podle názvu, třídy nebo štítku...
+Search craftable item...	Hledat vyrobitelný předmět...
+Search owned items in bag or chests...	Hledat vlastněné předměty v batohu nebo truhlách...
+Search set name or bonus...	Hledat název sady nebo bonus...
+seaweed algae	morske-rasy rasy
+Secondary stats	Vedlejší statistiky
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	K prodeji v batohu: %d ks  |  Odhad. cena: %lld mědi
+Session Farm & Yield	Relace Farmy a Výnos
+Set bonuses & effects	Bonusy a efekty sady
+SET PIECE	KUS SADY
+Set piece: %s (%d/%d)	Kus sady: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Sada naplánována: %d chybějících kusů přidáno k Cílům!
+Set Tracker	Sledování sad
+Sets	Sady
+Settings	Nastavení
+settings and collection	nastavení a kolekce
+settings only	pouze nastavení
+Shift+Click any item to update comparison.	Shift+Klik na předmět pro aktualizaci porovnání.
+Shop / Object	Obchod / Objekt
+Shop / Vendor	Obchod / Prodejce
+Shop location from catalog	Poloha obchodu z katalogu
+Shops	Obchody
+Shortcut Tips	Tipy na zkratky
+Show a popup when a new collection item is found	Zobrazit okno při nalezení nového předmětu kolekce
+Show Blacksmiths	Zobrazit Kováře
+Show Shops	Zobrazit Obchody
+Show static map items	Zobrazit statické předměty na mapě
+Show tags	Zobrazit štítky
+Side-by-Side Comparison	Porovnání vedle sebe
+Silence all categories	Ztišit všechny kategorie
+Skills / Passives / Effects	Dovednosti / Pasivy / Efekty
+Skip loose Tier 1 gear	Přeskočit volnou výbavu Úrovně 1
+Sockets	Sloty
+Sort by total profit	Seřadit podle celkového zisku
+Source	Zdroj
+Source lists may be summarized; +N means more entries were omitted.	Seznamy zdrojů mohou být zkráceny; +N znamená vynechané položky.
+Source not listed	Zdroj neuveden
+Source report copied to clipboard.	Zpráva o zdrojích zkopírována do schránky.
+Source:	Zdroj:
+Species rules can be set on the Advanced -> Items tab.	Pravidla druhů lze nastavit na kartě Pokročilé -> Předměty.
+Spirit Reagent	Reagencie ducha
+Spoilers	Spoilery
+Stamina Reagent	Reagencie výdrže
+Start GPS Route	Spustit trasu GPS
+Steel	Ocel
+Stop	Stop
+Stop Route	Zastavit trasu
+Subcategory	Podkategorie
+Swap items	Vyměnit předměty
+Tactical Compass	Taktický kompas
+Tactical Radar & Compass	Taktický radar a kompas
+Target	Cíl
+The catalog does not include a confirmed way to obtain this item.	Katalog neobsahuje potvrzený způsob získání tohoto předmětu.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog uvádí způsob získání tohoto předmětu, ale bez přesných souřadnic pro značku trasy.
+The collection could not be saved before export.	Kolekci se nepodařilo před exportem uložit.
+the game had already read its item table	hra již načetla svou tabulku předmětů
+The in-game map calculates the route distance after you mark the destination.	Herní mapa vypočítá vzdálenost trasy po označení cíle.
+the multiplier is 1, so nothing is changed	násobič je 1, takže se nic nemění
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Tento soubor není platná záloha CrimsonQoL nebo jej nelze obnovit.
+Tier	Úroveň
+tier 1 gear skipped	výbava úrovně 1 přeskočena
+Tier 2+ (Green)	Úroveň 2+ (Zelená)
+Tier 3 (Rare)	Úroveň 3 (Vzácná)
+Tier 3+ (Blue)	Úroveň 3+ (Modrá)
+Tier 4 (Epic)	Úroveň 4 (Epická)
+Tier 4+ (Purple)	Úroveň 4+ (Fialová)
+Tier 5 (Gold)	Úroveň 5 (Zlatá)
+Tier 5 (Legendary)	Úroveň 5 (Legendární)
+Tip	Tip
+Top Left	Vlevo nahoře
+Top Right	Vpravo nahoře
+Total	Celkem
+Total materials needed	Celkem potřeba materiálů
+Track on top bar	Sledovat na horní liště
+Track Route (Auto-GPS)	Sledovat trasu (Auto-GPS)
+Tracker HUD	HUD Sledování
+Trust items	Důvěřovat předmětům
+Unfollow	Přestat sledovat
+Unidentified object	Neidentifikovaný objekt
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unikátní: %zu  |  Kusů: %lld  |  Odhad. hodnota: %lld mědi
+unit	ks
+Unknown	Neznámé
+Unmark owned	Zrušit vlastnictví
+Untrack	Přestat sledovat
+Use filter	Použít filtr
+Used in Recipes	Použito v receptech
+Vegetable	Zelenina
+vegetable	zelenina
+View Set	Zobrazit sadu
+waiting for map update hook (hits %llu)	čekání na hook aktualizace mapy (hits %llu)
+Waiting for player coordinates in world...	Čekání na souřadnice hráče ve světě...
+Where to get it	Kde získat
+Window size	Velikost okna
+World & Collectibles	Svět a Sběratelství
+World activities	Aktivity ve světě
+World map state	Stav mapy světa
+Worn / Drop	Opotřebené / Kořist
+Yaw##rad	Směr##rad
+Zoom	Přiblížení

@@ -496,3 +496,528 @@ Multiplier	Πολλαπλασιαστής
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Μετάλλευμα, πολύτιμοι λίθοι, πέτρα, ξυλεία, δέρματα, βότανα, βαφές, εμπορεύματα και άλλα υλικά κατασκευής.
 part of the Reed Field quest, take it by hand	μέρος της αποστολής Reed Field, πάρτε το με το χέρι
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Πόσες φορές περισσότερα από αυτή την κατηγορία αφήνει ένας κόμβος συλλογής ή μια φλέβα μεταλλεύματος που επεξεργάζεται το mod, μέσω του ίδιου του μετρητή drop του παιχνιδιού. Τα αντικείμενα στο έδαφος, τα πτώματα και τα κουφάρια δεν πολλαπλασιάζονται ποτέ, ούτε ό,τι μαζεύετε με το χέρι.
+%d / %d collected (%.0f%%)	%d / %d συλλέχθηκαν (%.0f%%)
+%d enemies / bosses	%d εχθροί / bosses
+%d items	%d αντικείμενα
+%d items shown	εμφανίζονται %d αντικείμενα
+%d missing piece(s) pinned on map!	%d ελλείποντα κομμάτια καρφιτσώθηκαν στον χάρτη!
+%d node kinds learned this session.	Αναγνωρίστηκαν %d τύποι κόμβων σε αυτή τη συνεδρία.
+%d of %d	%d από %d
+%d personal milestones completed; first: %s	Ολοκληρώθηκαν %d προσωπικά ορόσημα· πρώτο: %s
+%d recipes	%d συνταγές
+%lld copper	%lld χαλκός
+%s (Respawn ~%um %02us)	%s (Επανεμφάνιση ~%uλ %02uδ)
+%s straight-line from you (%s)	%s σε ευθεία γραμμή από εσάς (%s)
+%s, %d rules, %s	%s, %d κανόνες, %s
+1x (off)	1x (ανενεργό)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Δημιουργείται αντίγραφο ασφαλείας όταν οι ρυθμίσεις ή τα δεδομένα συλλογής διαφέρουν από το νεότερο. Περιλαμβάνει ρυθμίσεις, σημάνσεις συλλογής, καρφίτσες χάρτη, στόχους και αποθηκευμένες διαδρομές· τα τελευταία δώδεκα διατηρούνται στο MasterLooter.backups.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Δημιουργείται αντίγραφο ασφαλείας όταν οι ρυθμίσεις ή η συλλογή διαφέρουν από το νεότερο. Περιλαμβάνει ρυθμίσεις, σημάνσεις, καρφίτσες, στόχους και διαδρομές· διατηρούνται τα τελευταία δώδεκα. Τα αντίγραφα, οι προεπιλογές και το MasterLooter.ini φυλάσσονται στο %s και τυχόν ελλείπον MasterLooter.ini επαναφέρεται στην επόμενη εκκίνηση.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Ένα όριο που ορίζεται για μια κλάση στην καρτέλα Κλάσεις αντικαθιστά αυτό για τη συγκεκριμένη κλάση.
+a reason this build of Master Looter does not know	ένας λόγος που δεν γνωρίζει αυτή η έκδοση του Master Looter
+a sea creature you can ride, never caught	ένα θαλάσσιο πλάσμα που μπορείτε να ιππεύσετε, δεν πιάστηκε ποτέ
+a trap, not loot	παγίδα, όχι λάφυρο
+Abyss Gear	Εξοπλισμός Αβύσσου
+abyss-gear	eksoplismos-avyssou
+Accent colors	Χρώματα έμφασης
+Accepts any matching item of this category	Δέχεται οποιοδήποτε αντίστοιχο αντικείμενο αυτής της κατηγορίας
+ACTIVE	ΕΝΕΡΓΟ
+Active time	Ενεργός χρόνος
+Add Stop Here	Προσθήκη στάσης εδώ
+Add to goals	Προσθήκη στους στόχους
+Add to my collection	Προσθήκη στη συλλογή μου
+Added stop to active route.	Η στάση προστέθηκε στην ενεργή διαδρομή.
+Added to goals: %s	Προστέθηκε στους στόχους: %s
+Alchemy Material	Υλικό αλχημείας
+alchemy-material reagent	yliko-alhimeias antidrastirio
+All	Όλα
+All categories	Όλες οι κατηγορίες
+All missing pieces are already in Goals.	Όλα τα ελλείποντα κομμάτια είναι ήδη στους Στόχους.
+All rarities	Όλες οι σπανιότητες
+All sources	Όλες οι πηγές
+Already in goals	Ήδη στους στόχους
+Always	Πάντα
+Always loot Tier+	Πάντα συλλογή Βαθμίδας+
+Amethyst	Αμέθυστος
+another mod is changing stack limits instead	άλλο mod αλλάζει τα όρια στοίβας
+ATK	ΕΠΙ
+Attack Reagent	Αντιδραστήριο επίθεσης
+Attributes	Χαρακτηριστικά
+Auto-GPS	Αυτόματο GPS
+Auto-Loot	Αυτόματη συλλογή
+Auto-loot goal items	Αυτόματη συλλογή αντικειμένων στόχου
+Auto-loot missing goal ingredients	Αυτόματη συλλογή ελλειπόντων υλικών
+Auto-Loot: OFF	Αυτόματη συλλογή: ΑΝΕΝΕΡΓΗ
+Auto-Loot: ON	Αυτόματη συλλογή: ΕΝΕΡΓΗ
+Auto-Loot: PAUSED	Αυτόματη συλλογή: ΠΑΥΣΗ
+Auto-Pin Chests & Missing	Αυτόματη καρφίτσα σεντουκιών & ελλειπόντων
+Automatically marks when picked up or present in your inventory.	Σημειώνει αυτόματα όταν συλλέγεται ή υπάρχει στο απόθεμά σας.
+Automation	Αυτοματισμός
+Azure steel	Γαλάζιος χάλυβας
+Back to item	Πίσω στο αντικείμενο
+backpack packaged	σακίδιο συσκευασμένο
+Bag	Τσάντα
+Bag FULL	Τσάντα ΓΕΜΑΤΗ
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Τσάντα: %lld  |  Σεντούκι: %lld  |  Σύνολο: %lld
+Balanced	Ισορροπημένο
+Birds	Πουλιά
+Blacksmith	Σιδηρουργός
+Blacksmith / crafting location	Σιδηρουργός / τοποθεσία κατασκευής
+Bottom Left	Κάτω αριστερά
+Bottom Right	Κάτω δεξιά
+Brass	Ορείχαλκος
+By name	Κατά όνομα
+By tier	Κατά βαθμίδα
+Can craft now:	Κατασκευάζεται τώρα:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Τσάντα: %d / %d θέσεις (%.0f%%)  |  Μοναδικά: %zu  |  Μονάδες: %lld  |  Εκτ. αξία: %lld χαλκός
+Catalog location	Τοποθεσία καταλόγου
+Catalyst	Καταλύτης
+catalyst	καταλύτης
+Category	Κατηγορία
+Cats	Γάτες
+Center	Κέντρο
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Αλλάζει άμεσα το παράθυρο συλλογής, το κείμενο και τα χειριστήρια. Η ανάλυση του παιχνιδιού δεν αλλάζει.
+Changes the highlight colors while keeping the dark background and item tier colors.	Αλλάζει τα χρώματα επισήμανσης διατηρώντας το σκούρο φόντο και τα χρώματα βαθμίδας.
+Chest	Σεντούκι
+Chest / Object	Σεντούκι / Αντικείμενο
+Chest already marked as opened nearby.	Το κοντινό σεντούκι έχει ήδη σημειωθεί ως ανοιχτό.
+Chest location from catalog	Τοποθεσία σεντουκιού από κατάλογο
+Chests & World	Σεντούκια & Κόσμος
+Choose a piece or a collection	Επιλέξτε ένα κομμάτι ή μια συλλογή
+Choose how collection items are arranged.	Επιλέξτε πώς τακτοποιούνται τα αντικείμενα της συλλογής.
+Circuit name...	Όνομα διαδρομής...
+Circuit saved!	Η διαδρομή αποθηκεύτηκε!
+Clam	Αχιβάδα
+clam	αχιβάδα
+Classes & Item Groups	Κλάσεις & Ομάδες Αντικειμένων
+Clear all goals	Εκκαθάριση όλων των στόχων
+Clear Auto Pins	Εκκαθάριση αυτόματων καρφιτσών
+Clear comparison	Εκκαθάριση σύγκρισης
+Clear Filters	Εκκαθάριση φίλτρων
+Clear opened chests	Εκκαθάριση ανοιχτών σεντουκιών
+Click to set game destination	Κλικ για ορισμό προορισμού στο παιχνίδι
+Click to view details	Κλικ για λεπτομέρειες
+closed	κλειστό
+Closer to you	Πιο κοντά σας
+Closest first	Πλησιέστερα πρώτα
+Collectible	Συλλεκτικό
+Collection	Συλλογή
+Collection & Overlay	Συλλογή & Επικάλυψη
+Collection layout	Διάταξη συλλογής
+Collection route completed!	Η διαδρομή συλλογής ολοκληρώθηκε!
+Collections progress	Πρόοδος συλλογών
+Collector & Tier Rules	Κανόνες Συλλέκτη & Βαθμίδας
+Collector Mode	Λειτουργία Συλλέκτη
+Collector Mode: auto-loot missing items	Λειτουργία Συλλέκτη: αυτόματη συλλογή ελλειπόντων
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Συλλέγει υλικά για καρφιτσωμένους στόχους ακόμα κι αν η κατηγορία τους είναι κλειστή (αποστολές & κλοπές προστατεύονται).
+Color palette	Παλέτα χρωμάτων
+Compare	Σύγκριση
+Compare equipment	Σύγκριση εξοπλισμού
+Comparing (Base)	Σύγκριση (Βάση)
+Complete	Ολοκληρωμένο
+Complete Armor Sets	Πλήρη σετ πανοπλίας
+Completed Sets	Ολοκληρωμένα σετ
+Context Pauses	Παύσεις περιβάλλοντος
+Copper/hour (list price)	Χαλκός/ώρα (τιμή καταλόγου)
+Copy missing list	Αντιγραφή λίστας ελλειπόντων
+Could not place the map pin yet.	Δεν ήταν δυνατή η τοποθέτηση καρφίτσας στον χάρτη ακόμα.
+Craft	Κατασκευή
+Craft Lucrativo	Κερδοφόρα κατασκευή
+Craftable Gear	Κατασκευάσιμος εξοπλισμός
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Ελλείποντα κατασκευής: %d/%d  |  Έτοιμα υλικά: %d/%zu  |  Εκτ. αξία υλικών: %lld χαλκός
+Crafting	Κατασκευή
+Crafting / Blueprints	Κατασκευή / Σχέδια
+Crafting station	Σταθμός κατασκευής
+Crafting Tree	Δέντρο κατασκευής
+Creature	Πλάσμα
+Crimson and gold	Πορφυρό και χρυσό
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: Το %s μεταφέρθηκε εδώ από "%s", που τώρα δεν έχει πλήκτρο.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: Το %s ανοίγει αυτό το μενού, οπότε δεν μπορεί να κάνει και αυτό.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: έχει εγκατασταθεί δεύτερο αντίγραφο του πρόσθετου και δεν ξεκίνησε. Το αρχείο καταγραφής αναφέρει και τα δύο· διαγράψτε ένα.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: είναι εγκατεστημένο άλλο mod λαφύρων (%s). Η απενεργοποίηση αυτού δεν το σταματά· αφαιρέστε ένα από τα δύο.
+CrimsonQoL: auto-loot off	CrimsonQoL: αυτόματη συλλογή ανενεργή
+CrimsonQoL: auto-loot on	CrimsonQoL: αυτόματη συλλογή ενεργή
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: τσάντα γεμάτη, %d από %d θέσεις
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: τσάντα γεμάτη, δεν συλλέγεται τίποτα
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: το CrimsonQoL.ini έλειπε, οι ρυθμίσεις επαναφέρθηκαν από το αντίγραφο στο AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: διαγράφηκε %s. Ένας σύντροφος το πήρε και οι κανόνες σας το απορρίπτουν.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: αγνοεί ξένα αντικείμενα
+CrimsonQoL: looting everything in range	CrimsonQoL: συλλογή όλων εντός εμβέλειας
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: μενού σε λειτουργία παρακολούθησης, το παιχνίδι κρατά το ποντίκι. %s για χρήση, %s για κλείσιμο.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: μενού σε λειτουργία παρακολούθησης, το παιχνίδι κρατά το ποντίκι. %s για χρήση.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: η εξόρυξη μεταλλεύματος είναι κλειστή για αυτή τη συνεδρία, επανεκκινήστε για επαναφορά
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: λήψη ξένων αντικειμένων, το παιχνίδι το θεωρεί κλοπή
+Custom	Προσαρμοσμένο
+Custom Circuit	Προσαρμοσμένη διαδρομή
+cycle	κύκλος
+Decrease interface size	Σμίκρυνση διεπαφής
+DEF	ΑΜΥ
+Defense Reagent	Αντιδραστήριο άμυνας
+Delete	Διαγραφή
+Detected nearby in the world	Εντοπίστηκε κοντά στον κόσμο
+Distance (m)	Απόσταση (μ)
+Dogs	Σκύλοι
+Drag to pan, wheel to zoom	Σύρετε για μετακίνηση, ροδέλα για ζουμ
+Drop Bestiary	Κτηνολόγιο λαφύρων
+Drop source	Πηγή λαφύρου
+Dropped in world	Έπεσε στον κόσμο
+Drops	Λάφυρα
+Durability	Αντοχή
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Χρόνος: %s  |  Συλλέχθηκαν: %ld (%ld/ώ)  |  Αξία: %lld χαλκός (%lld/ώ)  |  Νέα: %d
+Effect	Επίδραση
+Enable or restrict categories collected automatically in the world.	Ενεργοποιήστε ή περιορίστε τις κατηγορίες που συλλέγονται αυτόματα στον κόσμο.
+Enhancement	Ενίσχυση
+Enter through the portal to open CrimsonQoL.	Μπείτε από την πύλη για να ανοίξετε το CrimsonQoL.
+Esfolar	Γδάρσιμο
+Estimated at list price	Εκτίμηση στην τιμή καταλόγου
+everything in range	όλα εντός εμβέλειας
+Everything needed is in the bag	Όλα όσα χρειάζονται είναι στην τσάντα
+Expand sub-recipes (raw materials)	Ανάπτυξη υποσυνταγών (πρώτες ύλες)
+Expedition location from catalog	Τοποθεσία αποστολής από κατάλογο
+Export one-file backup	Εξαγωγή αντιγράφου σε ένα αρχείο
+Fast Farm	Γρήγορο Farm
+Favorite food	Αγαπημένο φαγητό
+Filters & Safety	Φίλτρα & Ασφάλεια
+First found	Πρώτη εύρεση
+fish legendary-fish	psari thryliko-psari
+Flower Pot	Γλάστρα
+flower-pot	glastra
+Follow	Ακολούθησε
+Follow on the mini-map	Ακολούθηση στον μίνι-χάρτη
+Following on the mini-map	Ακολουθείται στον μίνι-χάρτη
+Frame pins	Πλαίσιο καρφιτσών
+Fruit	Φρούτο
+fruit	φρούτο
+Full Set Crafting Economy	Οικονομία κατασκευής πλήρους σετ
+Furtar	Κλοπή
+Game map detected; native scale unavailable	Εντοπίστηκε χάρτης παιχνιδιού· η αρχική κλίμακα δεν είναι διαθέσιμη
+Game map zoom: %.2fx	Ζουμ χάρτη παιχνιδιού: %.2fx
+Gather Multipliers	Πολλαπλασιαστές συλλογής
+Gather node	Κόμβος συλλογής
+Go there	Πήγαινε εκεί
+GO THERE -> %.0fm	ΠΗΓΑΙΝΕ ΕΚΕΙ -> %.0fm
+GOAL	ΣΤΟΧΟΣ
+Goals	Στόχοι
+Goals HUD	HUD Στόχων
+GPS Route	Διαδρομή GPS
+GPS set to nearest Blacksmith.	Το GPS ορίστηκε στον πλησιέστερο Σιδηρουργό.
+GPS set to nearest Shop.	Το GPS ορίστηκε στο πλησιέστερο Κατάστημα.
+Grain	Σιτηρά
+grain	σιτηρά
+Grid	Πλέγμα
+Guide	Οδηγός
+Guide missing material	Οδηγός ελλείποντος υλικού
+Guide on map	Οδήγηση στον χάρτη
+Heading there	Καθ' οδόν
+Heading to	Κατεύθυνση προς
+Health Reagent	Αντιδραστήριο υγείας
+herb	βότανο
+Hide already collected	Απόκρυψη ήδη συλλεγμένων
+Hide tags	Απόκρυψη ετικετών
+History	Ιστορικό
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Πώς αποκτάται
+How to obtain (Direct)	Πώς αποκτάται (Άμεσα)
+Icon size	Μέγεθος εικονιδίων
+Icon transparency	Διαφάνεια εικονιδίων
+Import one-file backup	Εισαγωγή αντιγράφου από ένα αρχείο
+In bag	Στην τσάντα
+In chest	Στο σεντούκι
+In chest / container	Στο σεντούκι / δοχείο
+In progress	Σε εξέλιξη
+In your collection	Στη συλλογή σας
+INACTIVE	ΑΝΕΝΕΡΓΟ
+Increase interface size	Μεγέθυνση διεπαφής
+Inspect item	Επιθεώρηση αντικειμένου
+Inventory Overview	Επισκόπηση αποθέματος
+it could not find where the game reads its item table	δεν μπόρεσε να βρει πού διαβάζει το παιχνίδι τον πίνακα αντικειμένων
+it is the one changing stack limits	αυτό αλλάζει τα όρια στοίβας
+Items detected in the world around you right now.	Αντικείμενα που εντοπίζονται γύρω σας αυτή τη στιγμή.
+Items/hour	Αντικείμενα/ώρα
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Η κάρτα λεπτομερειών εμφανίζεται εδώ: πού θα το βρείτε, στατιστικά και κουμπί καρφιτσώματος ή πλοήγησης.
+its hook could not be installed	δεν ήταν δυνατή η εγκατάσταση του hook
+Jade	Νεφρίτης
+Jewel	Κόσμημα
+jewel	κόσμημα
+Keyboard & Mouse Shortcuts	Συντομεύσεις πληκτρολογίου & ποντικιού
+Kuku Pot Sealed Item	Σφραγισμένο αντικείμενο δοχείου Kuku
+kuku-pot-item	antikeimeno-doheiou-kuku
+Legendary mounts	Θρυλικά υποζύγια
+List	Λίστα
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Εκτίμηση τιμής καταλόγου: τιμή καταλόγου προϊόντος μείον τιμή υλικών. Τα καταστήματα πληρώνουν λιγότερο.
+Load Circuit	Φόρτωση διαδρομής
+Loading databases...	Φόρτωση βάσεων δεδομένων...
+Loading item data...	Φόρτωση δεδομένων αντικειμένων...
+Location report copied to clipboard.	Η αναφορά τοποθεσίας αντιγράφηκε στο πρόχειρο.
+Loot sources from %s (%d):	Πηγές λαφύρων από %s (%d):
+looted	συλλέχθηκαν
+Map	Χάρτης
+Map & Pins Behavior	Συμπεριφορά Χάρτη & Καρφιτσών
+Map coordinates	Συντεταγμένες χάρτη
+Map icon appearance	Εμφάνιση εικονιδίων χάρτη
+Map item filters	Φίλτρα αντικειμένων χάρτη
+Map item radius	Ακτίνα αντικειμένων χάρτη
+Map item rarity	Σπανιότητα αντικειμένων χάρτη
+Map item types	Τύποι αντικειμένων χάρτη
+Map pin set: %s	Ορίστηκε καρφίτσα χάρτη: %s
+Map target	Στόχος χάρτη
+Marine Plants	Θαλάσσια φυτά
+Mark as owned	Σήμανση ως αποκτημένο
+Mark chest opened	Σήμανση σεντουκιού ως ανοιχτό
+Mark Chest##rad	Σήμανση σεντουκιού##rad
+Mark nearby chest opened	Σήμανση κοντινού σεντουκιού ανοιχτού
+Mark on map	Σήμανση στον χάρτη
+Marked chest as opened: %s	Το σεντούκι σημειώθηκε ως ανοιχτό: %s
+markers	δείκτες
+Maximum map icons	Μέγιστα εικονίδια χάρτη
+Meat	Κρέας
+meat	κρέας
+Medicinal Herb	Φαρμακευτικό βότανο
+Missing	Λείπει
+Missing gear list price: %lld copper (Craft delta: %+lld)	Τιμή καταλόγου ελλείποντος εξοπλισμού: %lld χαλκός (Διαφορά κατασκευής: %+lld)
+Missing materials list copied to clipboard!	Η λίστα ελλειπόντων υλικών αντιγράφηκε στο πρόχειρο!
+Missing raw materials	Ελλείπουσες πρώτες ύλες
+more	περισσότερα
+Most profitable	Πιο κερδοφόρα
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Οι πολλαπλασιαστές αποθηκεύονται αμέσως· επανεκκινήστε το παιχνίδι μία φορά για να ενεργοποιηθούν τα νέα hooks.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Πολλαπλασιάζει τα λάφυρα από κόμβους και φλέβες μέσω Αυτόματης Συλλογής (ποτέ χειροκίνητη συλλογή ή σώματα).
+Mushroom	Μανιτάρι
+mushroom	μανιτάρι
+My Bag & Storages	Η τσάντα & αποθήκες μου
+My collection	Η συλλογή μου
+Nearby Items	Κοντινά αντικείμενα
+Nearby only	Μόνο κοντινά
+Nearby: %d  |  Missing nearby: %d	Κοντά: %d  |  Ελλείποντα κοντά: %d
+Nearest Blacksmith	Πλησιέστερος Σιδηρουργός
+Nearest Blacksmith pinned on map!	Ο πλησιέστερος Σιδηρουργός καρφιτσώθηκε στον χάρτη!
+Nearest Shop	Πλησιέστερο Κατάστημα
+Never	Ποτέ
+NEW	ΝΕΟ
+New collection discoveries	Νέες ανακαλύψεις συλλογής
+NEW COLLECTION PIECE!	ΝΕΟ ΚΟΜΜΑΤΙ ΣΥΛΛΟΓΗΣ!
+New found	Νέα ευρήματα
+Next missing nearby	Επόμενο ελλείπον κοντά
+Next Stop	Επόμενη στάση
+No Blacksmith coordinates indexed.	Δεν υπάρχουν καταχωρημένες συντεταγμένες Σιδηρουργού.
+No exact map location	Χωρίς ακριβή τοποθεσία στον χάρτη
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Κανένας καρφιτσωμένος στόχος. Κάντε κλικ στο \"Καρφίτσωμα στόχου\" σε οποιοδήποτε αντικείμενο.
+No item overrides yet. Search by Portuguese or English name to set one.	Καμία εξαίρεση ακόμα. Αναζητήστε με πορτογαλικό ή αγγλικό όνομα.
+No items skipped by filters yet this session.	Κανένα αντικείμενο δεν παραλείφθηκε από φίλτρα σε αυτή τη συνεδρία.
+No known location for the missing materials	Καμία γνωστή τοποθεσία για τα ελλείποντα υλικά
+no limit	χωρίς όριο
+No matching enemies or bosses found.	Δεν βρέθηκαν αντίστοιχοι εχθροί ή bosses.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Δεν βρέθηκαν αντίστοιχα αντικείμενα στην τσάντα ή αποθήκες. Ανοίξτε το απόθεμα ή ένα σεντούκι μία φορά.
+No matching items. Try a Portuguese or English name, item key, or class.	Δεν βρέθηκαν αντίστοιχα αντικείμενα. Δοκιμάστε πορτογαλικό ή αγγλικό όνομα, κλειδί ή κλάση.
+No missing collectible coordinates nearby.	Δεν υπάρχουν συντεταγμένες ελλειπόντων συλλεκτικών κοντά.
+No missing items with coordinates found near you yet.	Δεν βρέθηκαν ελλείποντα αντικείμενα με συντεταγμένες κοντά σας.
+No missing pieces with known coordinates in this set.	Δεν υπάρχουν ελλείποντα κομμάτια με γνωστές συντεταγμένες σε αυτό το σετ.
+No pins saved yet. Pin your position or enable Auto-Pin.	Δεν αποθηκεύτηκαν καρφίτσες ακόμα. Καρφιτσώστε τη θέση σας ή ενεργοποιήστε το Auto-Pin.
+No recipe	Χωρίς συνταγή
+No set bonus data	Χωρίς δεδομένα μπόνους σετ
+No Set or Tier 3+ equipment nearby.	Κανένα σετ ή εξοπλισμός Βαθμίδας 3+ κοντά.
+No sets match the current filters.	Κανένα σετ δεν ταιριάζει με τα τρέχοντα φίλτρα.
+No Shop coordinates indexed.	Δεν υπάρχουν καταχωρημένες συντεταγμένες Καταστήματος.
+No source listed	Δεν αναφέρεται πηγή
+No spoilers	Χωρίς spoilers
+No uncollected stops with coordinates found for route.	Δεν βρέθηκαν μη συλλεγμένες στάσεις με συντεταγμένες για τη διαδρομή.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Οι κόμβοι ονομάζονται από το prefab τους· όσα λείπουν από τον πίνακα αναγνωρίζονται στην πρώτη συλλογή. Ο αριθμός τύπου αλλάζει μεταξύ συνεδριών, οπότε τίποτα δεν απομνημονεύεται μετά την έξοδο.
+none saved yet	τίποτα αποθηκευμένο
+Normal mounts	Κανονικά υποζύγια
+North##rad	Βορράς##rad
+Not found yet	Δεν βρέθηκε ακόμα
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Δεν έχει αποκτηθεί ακόμα σε αυτή τη συλλογή. Οι αποστάσεις είναι σε ευθεία γραμμή· ο χάρτης υπολογίζει τη διαδρομή.
+Note (optional)	Σημείωση (προαιρετική)
+Nothing looted yet this session.	Τίποτα δεν συλλέχθηκε ακόμα σε αυτή τη συνεδρία.
+Nothing profitable matches the current filters.	Τίποτα κερδοφόρο δεν ταιριάζει με τα τρέχοντα φίλτρα.
+Notify when a collection category or set is completed	Ειδοποίηση όταν ολοκληρωθεί μια κατηγορία συλλογής ή ένα σετ
+NPCs & Rewards	NPC & Ανταμοιβές
+Obtained	Αποκτήθηκε
+On-screen notices	Ειδοποιήσεις οθόνης
+Only missing	Μόνο ελλείποντα
+Only missing drops	Μόνο ελλείποντα λάφυρα
+open	ανοιχτό
+Open an enemy in the Drop Bestiary:	Ανοίξτε έναν εχθρό στο Κτηνολόγιο λαφύρων:
+Opened chests tracked: %d	Καταγεγραμμένα ανοιχτά σεντούκια: %d
+Other sources	Άλλες πηγές
+Others	Άλλα
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Παρακάμπτει φίλτρα κλάσης/αξίας για αντικείμενα αυτής της βαθμίδας ή υψηλότερης (αποστολές, κλοπές και κανόνες Ποτέ προστατεύονται).
+Overview	Επισκόπηση
+Pack	Πακέτο
+Pause at camp or house	Παύση σε καταυλισμό ή σπίτι
+Pause while mounted	Παύση κατά την ιππασία
+Personal milestone completed: %s	Προσωπικό ορόσημο ολοκληρώθηκε: %s
+pick one	επιλέξτε ένα
+Pieces in this set	Κομμάτια σε αυτό το σετ
+Pin at Player	Καρφίτσα στον παίκτη
+Pin closest missing	Καρφίτσα στο πλησιέστερο ελλείπον
+Pin goal	Καρφίτσωμα στόχου
+Pin in goals	Καρφίτσωμα στους στόχους
+Pin missing on map	Καρφίτσωμα ελλειπόντων στον χάρτη
+Pin name	Όνομα καρφίτσας
+Pin on the game's map	Καρφίτσωμα στον χάρτη παιχνιδιού
+Pin on the game's map (%d)	Καρφίτσωμα στον χάρτη παιχνιδιού (%d)
+Pin Position	Καρφίτσωμα θέσης
+Pin to compare	Καρφίτσωμα για σύγκριση
+Pinned Goals	Καρφιτσωμένοι στόχοι
+Pinned in goals	Καρφιτσωμένο στους στόχους
+Pinned in overlay (in-game map offline or no coordinates)	Καρφιτσωμένο στην επικάλυψη (χάρτης εκτός σύνδεσης ή χωρίς συντεταγμένες)
+Pinned on World Map (known location)!	Καρφιτσωμένο στον Παγκόσμιο Χάρτη (γνωστή τοποθεσία)!
+Plan Full Set	Σχεδιασμός πλήρους σετ
+Player: %.1f, %.1f, %.1f	Παίκτης: %.1f, %.1f, %.1f
+Popup Corner	Γωνία ειδοποιήσεων
+Portable backup imported and restored.	Το φορητό αντίγραφο εισήχθη και αποκαταστάθηκε.
+Preset applied: Balanced	Εφαρμόστηκε προεπιλογή: Ισορροπημένο
+Preset applied: Fast Farm	Εφαρμόστηκε προεπιλογή: Γρήγορο Farm
+Preset applied: Safe	Εφαρμόστηκε προεπιλογή: Ασφαλές
+Profitable crafts	Κερδοφόρες συνταγές
+Profitable only	Μόνο κερδοφόρα
+Progress by collection. Select a row to browse its items.	Πρόοδος ανά συλλογή. Επιλέξτε μια γραμμή για περιήγηση.
+Quests	Αποστολές
+Quick Actions	Γρήγορες ενέργειες
+Quick Presets	Γρήγορες προεπιλογές
+Radar (North)	Ραντάρ (Βορράς)
+Radar (Yaw)	Ραντάρ (Κατεύθυνση)
+Radar corner	Γωνία ραντάρ
+Radar HUD	HUD Ραντάρ
+Radar offset X	Μετατόπιση X ραντάρ
+Radar offset Y	Μετατόπιση Y ραντάρ
+Radar range	Εμβέλεια ραντάρ
+Radar size	Μέγεθος ραντάρ
+Rates appear after the first few seconds of the session.	Οι ρυθμοί εμφανίζονται μετά τα πρώτα δευτερόλεπτα της συνεδρίας.
+Raw object path: %s	Ακατέργαστη διαδρομή αντικειμένου: %s
+READY	ΕΤΟΙΜΟ
+Ready to craft	Έτοιμο για κατασκευή
+reagent	αντιδραστήριο
+Recenter	Επανακέντρωση
+Recover lost item	Ανάκτηση χαμένου αντικειμένου
+Recovery NPC (after obtaining/losing)	NPC ανάκτησης (μετά από απόκτηση/απώλεια)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Αποσυνθέτει αναδρομικά τα ενδιάμεσα υλικά σε συλλέξιμες πρώτες ύλες.
+Region not included in catalog	Η περιοχή δεν περιλαμβάνεται στον κατάλογο
+Remove / Toggle	Αφαίρεση / Εναλλαγή
+Remove from goals	Αφαίρεση από στόχους
+Remove goal	Αφαίρεση στόχου
+Replace current settings and collection?	Αντικατάσταση τρεχουσών ρυθμίσεων και συλλογής;
+Report wrong location	Αναφορά λάθος τοποθεσίας
+Req. Level	Απαιτ. επίπ.
+Research location from catalog	Αναζήτηση τοποθεσίας από κατάλογο
+Reset stats	Επαναφορά στατιστικών
+Resource	Πόρος
+Right-click to set GPS	Δεξί κλικ για ορισμό GPS
+RMB	Δεξί κλικ
+Rotate with character	Περιστροφή με τον χαρακτήρα
+Route	Διαδρομή
+Route %zu/%zu: %s	Διαδρομή %zu/%zu: %s
+Route stop %zu/%zu: %s	Στάση διαδρομής %zu/%zu: %s
+Route: Active Category	Διαδρομή: Ενεργή κατηγορία
+Route: Pinned Goals	Διαδρομή: Καρφιτσωμένοι στόχοι
+Routes & Navigation	Διαδρομές & Πλοήγηση
+Rule Audit: Recently Skipped	Έλεγχος κανόνων: Πρόσφατα παραλειφθέντα
+Safe	Ασφαλές
+same as gathering	ίδιο με τη συλλογή
+Saque de inimigos	Λάφυρα εχθρών
+Save Circuit	Αποθήκευση διαδρομής
+Save filter	Αποθήκευση φίλτρου
+Saved map filters	Αποθηκευμένα φίλτρα χάρτη
+Saved Pins (%d)	Αποθηκευμένες καρφίτσες (%d)
+Seafood	Θαλασσινά
+seafood clam shellfish	thalassina ahivada ostrakoeidi
+Search	Αναζήτηση
+Search boss, enemy or drop item...	Αναζήτηση boss, εχθρού ή λαφύρου...
+Search by name, class or tag...	Αναζήτηση κατά όνομα, κλάση ή ετικέτα...
+Search craftable item...	Αναζήτηση κατασκευάσιμου αντικειμένου...
+Search owned items in bag or chests...	Αναζήτηση αποκτημένων αντικειμένων σε τσάντα ή σεντούκια...
+Search set name or bonus...	Αναζήτηση ονόματος σετ ή μπόνους...
+seaweed algae	fykia alges
+Secondary stats	Δευτερεύοντα στατιστικά
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Προς πώληση στην τσάντα: %d αντικ.  |  Εκτ. αξία: %lld χαλκός
+Session Farm & Yield	Συνεδρία Farm & Απόδοση
+Set bonuses & effects	Μπόνους & εφέ σετ
+SET PIECE	ΚΟΜΜΑΤΙ ΣΕΤ
+Set piece: %s (%d/%d)	Κομμάτι σετ: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Το σετ σχεδιάστηκε: %d ελλείποντα κομμάτια προστέθηκαν στους Στόχους!
+Set Tracker	Παρακολούθηση σετ
+Sets	Σετ
+Settings	Ρυθμίσεις
+settings and collection	ρυθμίσεις και συλλογή
+settings only	μόνο ρυθμίσεις
+Shift+Click any item to update comparison.	Shift+Κλικ σε οποιοδήποτε αντικείμενο για ενημέρωση σύγκρισης.
+Shop / Object	Κατάστημα / Αντικείμενο
+Shop / Vendor	Κατάστημα / Έμπορος
+Shop location from catalog	Τοποθεσία καταστήματος από κατάλογο
+Shops	Καταστήματα
+Shortcut Tips	Συμβουλές συντομεύσεων
+Show a popup when a new collection item is found	Εμφάνιση αναδυόμενου παραθύρου όταν βρίσκεται νέο συλλεκτικό
+Show Blacksmiths	Εμφάνιση Σιδηρουργών
+Show Shops	Εμφάνιση Καταστημάτων
+Show static map items	Εμφάνιση στατικών αντικειμένων χάρτη
+Show tags	Εμφάνιση ετικετών
+Side-by-Side Comparison	Σύγκριση δίπλα-δίπλα
+Silence all categories	Σίγαση όλων των κατηγοριών
+Skills / Passives / Effects	Δεξιότητες / Παθητικές / Επιδράσεις
+Skip loose Tier 1 gear	Παράλειψη εξοπλισμού Βαθμίδας 1
+Sockets	Υποδοχές
+Sort by total profit	Ταξινόμηση κατά συνολικό κέρδος
+Source	Πηγή
+Source lists may be summarized; +N means more entries were omitted.	Οι λίστες πηγών μπορεί να είναι συνοπτικές· +N σημαίνει παραλειφθείσες καταχωρήσεις.
+Source not listed	Δεν αναφέρεται πηγή
+Source report copied to clipboard.	Η αναφορά πηγών αντιγράφηκε στο πρόχειρο.
+Source:	Πηγή:
+Species rules can be set on the Advanced -> Items tab.	Οι κανόνες ειδών ορίζονται στην καρτέλα Προχωρημένα -> Αντικείμενα.
+Spirit Reagent	Αντιδραστήριο πνεύματος
+Spoilers	Spoilers
+Stamina Reagent	Αντιδραστήριο αντοχής
+Start GPS Route	Έναρξη διαδρομής GPS
+Steel	Ατσάλι
+Stop	Διακοπή
+Stop Route	Διακοπή διαδρομής
+Subcategory	Υποκατηγορία
+Swap items	Εναλλαγή αντικειμένων
+Tactical Compass	Τακτική πυξίδα
+Tactical Radar & Compass	Τακτικό ραντάρ & πυξίδα
+Target	Στόχος
+The catalog does not include a confirmed way to obtain this item.	Ο κατάλογος δεν περιλαμβάνει επιβεβαιωμένο τρόπο απόκτησης αυτού του αντικειμένου.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Ο κατάλογος αναφέρει έναν τρόπο απόκτησης, αλλά χωρίς ακριβείς συντεταγμένες για δείκτη διαδρομής.
+The collection could not be saved before export.	Δεν ήταν δυνατή η αποθήκευση της συλλογής πριν την εξαγωγή.
+the game had already read its item table	το παιχνίδι είχε ήδη διαβάσει τον πίνακα αντικειμένων του
+The in-game map calculates the route distance after you mark the destination.	Ο χάρτης του παιχνιδιού υπολογίζει την απόσταση αφού σημειώσετε τον προορισμό.
+the multiplier is 1, so nothing is changed	ο πολλαπλασιαστής είναι 1, οπότε δεν αλλάζει τίποτα
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Αυτό το αρχείο δεν είναι έγκυρο αντίγραφο CrimsonQoL ή δεν μπόρεσε να επαναφερθεί.
+Tier	Βαθμίδα
+tier 1 gear skipped	εξοπλισμός βαθμίδας 1 παραλείφθηκε
+Tier 2+ (Green)	Βαθμίδα 2+ (Πράσινο)
+Tier 3 (Rare)	Βαθμίδα 3 (Σπάνιο)
+Tier 3+ (Blue)	Βαθμίδα 3+ (Μπλε)
+Tier 4 (Epic)	Βαθμίδα 4 (Επικό)
+Tier 4+ (Purple)	Βαθμίδα 4+ (Μωβ)
+Tier 5 (Gold)	Βαθμίδα 5 (Χρυσό)
+Tier 5 (Legendary)	Βαθμίδα 5 (Θρυλικό)
+Tip	Συμβουλή
+Top Left	Πάνω αριστερά
+Top Right	Πάνω δεξιά
+Total	Σύνολο
+Total materials needed	Συνολικά απαιτούμενα υλικά
+Track on top bar	Παρακολούθηση στην πάνω μπάρα
+Track Route (Auto-GPS)	Παρακολούθηση διαδρομής (Αυτόματο GPS)
+Tracker HUD	HUD Παρακολούθησης
+Trust items	Εμπιστοσύνη αντικειμένων
+Unfollow	Διακοπή παρακολούθησης
+Unidentified object	Μη αναγνωρισμένο αντικείμενο
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Μοναδικά: %zu  |  Μονάδες: %lld  |  Εκτ. αξία: %lld χαλκός
+unit	τεμ.
+Unknown	Άγνωστο
+Unmark owned	Αφαίρεση σήμανσης
+Untrack	Διακοπή παρακολούθησης
+Use filter	Χρήση φίλτρου
+Used in Recipes	Χρησιμοποιείται σε συνταγές
+Vegetable	Λαχανικό
+vegetable	λαχανικό
+View Set	Προβολή σετ
+waiting for map update hook (hits %llu)	αναμονή για hook ενημέρωσης χάρτη (hits %llu)
+Waiting for player coordinates in world...	Αναμονή για συντεταγμένες παίκτη στον κόσμο...
+Where to get it	Πού θα το βρείτε
+Window size	Μέγεθος παραθύρου
+World & Collectibles	Κόσμος & Συλλεκτικά
+World activities	Δραστηριότητες κόσμου
+World map state	Κατάσταση παγκόσμιου χάρτη
+Worn / Drop	Φθαρμένο / Λάφυρο
+Yaw##rad	Κατεύθυνση##rad
+Zoom	Ζουμ

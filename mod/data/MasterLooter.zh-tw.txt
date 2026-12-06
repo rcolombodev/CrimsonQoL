@@ -946,3 +946,90 @@ World activities	世界活動
 World map state	世界地圖狀態
 Worn / Drop	穿戴 / 掉落
 Zoom	縮放
+a reason this build of Master Looter does not know	此版本 Master Looter 未知的原因
+Active time	活躍時間
+All	全部
+another mod is changing stack limits instead	另一個模組正在修改堆疊上限
+ATK	攻擊力
+Auto-GPS	自動導航
+Chest already marked as opened nearby.	附近的寶箱已標記為已開啟。
+Clear opened chests	清除已開啟寶箱
+Complete	已完成
+Copper/hour (list price)	銅幣/小時（目錄價）
+Could not place the map pin yet.	暫時無法放置地圖標記。
+Craft Lucrativo	高收益製作
+Crafting Tree	製作樹
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL：偵測到外掛程式的第二個複本且未啟動。日誌中列出了這兩個檔案，請刪除其中一個。
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL：已安裝另一個戰利品模組 %s。關閉本外掛程式不會停止它，請移除其中之一。
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL：背包已滿，%d / %d 格
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL：背包已滿，未拾取任何物品
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL：找不到 CrimsonQoL.ini，已從 AppData 備份還原您的設定。
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL：已刪除 %s。同伴拾取了它，但您的規則拒絕該物品。
+CrimsonQoL: leaving owned goods alone	CrimsonQoL：不拾取歸屬他人的物品
+CrimsonQoL: looting everything in range	CrimsonQoL：拾取範圍內所有物品
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL：本次工作階段已關閉採礦，重新啟動遊戲可恢復
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL：正在拿取歸屬他人的物品（遊戲判定為偷竊）
+cycle	週期
+DEF	防禦力
+Durability	耐久度
+Enhancement	強化
+Estimated at list price	按目錄價估算
+Everything needed is in the bag	所需材料均已在背包中
+Heading to	前往
+In progress	進行中
+it could not find where the game reads its item table	未能找到遊戲讀取物品表的位置
+it is the one changing stack limits	由它負責修改堆疊上限
+Items/hour	物品/小時
+its hook could not be installed	無法安裝其掛鉤
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	目錄價估算：成品目錄價減去材料目錄價。商店收購價低於目錄價。
+Loading databases...	正在載入資料庫...
+Loading item data...	正在載入物品資料...
+looted	已拾取
+Map pin set: %s	已設定地圖標記：%s
+Mark chest opened	標記寶箱已開啟
+Mark Chest##rad	標記寶箱##rad
+Mark nearby chest opened	標記附近寶箱已開啟
+Mark on map	在地圖上標記
+Marked chest as opened: %s	已將寶箱標記為已開啟：%s
+markers	標記
+Missing	缺失
+Missing raw materials	缺少原材料
+New found	新發現
+No known location for the missing materials	未知缺失材料的地點
+No recipe	無配方
+No set bonus data	無套裝加成資料
+No sets match the current filters.	沒有符合目前篩選條件的套裝。
+North##rad	北##rad
+Nothing looted yet this session.	本次工作階段尚未拾取任何物品。
+Nothing profitable matches the current filters.	沒有符合目前篩選條件的獲利製作。
+Obtained	已擁有
+Opened chests tracked: %d	已記錄開啟寶箱：%d
+Profitable crafts	高收益製作
+Radar (North)	雷達（正北）
+Radar (Yaw)	雷達（朝向）
+Radar corner	雷達角落
+Radar HUD	雷達 HUD
+Radar offset X	雷達 X 偏移
+Radar offset Y	雷達 Y 偏移
+Radar range	雷達範圍
+Radar size	雷達大小
+Rates appear after the first few seconds of the session.	工作階段開始幾秒後將顯示速率。
+Req. Level	需求等級
+Rotate with character	隨角色旋轉
+Search craftable item...	搜尋可製作物品...
+Search set name or bonus...	搜尋套裝名稱或加成...
+Secondary stats	次要屬性
+Set Tracker	套裝追蹤器
+Show static map items	顯示靜態地圖物品
+Skills / Passives / Effects	技能 / 被動 / 效果
+Sockets	插槽
+Sort by total profit	按總收益排序
+Tactical Compass	戰術羅盤
+Tactical Radar & Compass	戰術雷達與羅盤
+Target	目標
+the game had already read its item table	遊戲已經讀取了物品表
+the multiplier is 1, so nothing is changed	倍率為 1，未作更改
+Total	總計
+Track Route (Auto-GPS)	追蹤路線（自動導航）
+unit	個
+Yaw##rad	朝向##rad

@@ -497,3 +497,528 @@ Multiplier	Множител
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Руда, скъпоценни камъни, камък, дървесина, кожи, билки, бои, търговски стоки и други материали за занаяти.
 part of the Reed Field quest, take it by hand	част от куеста Reed Field, вземете го на ръка
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Колко пъти повече от този клас пада от възел за събиране или рудна жила, които обработва модът, чрез собствения брой падания на играта. Предметите на земята, телата и труповете никога не се умножават, както и всичко, което събирате на ръка.
+%d / %d collected (%.0f%%)	%d / %d събрани (%.0f%%)
+%d enemies / bosses	%d врагове / босове
+%d items	%d предмета
+%d items shown	показани %d предмета
+%d missing piece(s) pinned on map!	%d липсваща(и) част(и) отбелязани на картата!
+%d node kinds learned this session.	Научени %d вида находища в тази сесия.
+%d of %d	%d от %d
+%d personal milestones completed; first: %s	Завършени %d лични постижения; първо: %s
+%d recipes	%d рецепти
+%lld copper	%lld мед
+%s (Respawn ~%um %02us)	%s (Възраждане ~%uм %02uс)
+%s straight-line from you (%s)	%s по права линия от вас (%s)
+%s, %d rules, %s	%s, %d правила, %s
+1x (off)	1x (изкл.)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Създава се резервно копие, когато настройките или колекцията се различават от най-новото. Включва настройки, отметки, пинове, цели и маршрути; последните дванадесет се пазят в MasterLooter.backups до плъгина.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Създава се резервно копие, когато настройките или колекцията се различават от най-новото. Включва настройки, отметки, пинове, цели и маршрути; последните дванадесет се пазят. Копията, пресетите и MasterLooter.ini са в %s, извън обсега на мод мениджъра, а липсващ MasterLooter.ini се възстановява при следващо стартиране.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Минимумът, зададен за клас в раздел Класове, замества този за съответния клас.
+a reason this build of Master Looter does not know	причина, неизвестна за тази версия на Master Looter
+a sea creature you can ride, never caught	морско създание за яздене, никога не е улавяно
+a trap, not loot	капан, не плячка
+Abyss Gear	Екипировка на Бездната
+abyss-gear	ekipirovka-bezdna
+Accent colors	Цветове на акцента
+Accepts any matching item of this category	Приема всеки съвпадащ предмет от тази категория
+ACTIVE	АКТИВЕН
+Active time	Активно време
+Add Stop Here	Добави спирка тук
+Add to goals	Добави към целите
+Add to my collection	Добави в колекцията ми
+Added stop to active route.	Спирката е добавена към активния маршрут.
+Added to goals: %s	Добавено към целите: %s
+Alchemy Material	Алхимичен материал
+alchemy-material reagent	alhimichen-material reagent
+All	Всички
+All categories	Всички категории
+All missing pieces are already in Goals.	Всички липсващи части вече са в Целите.
+All rarities	Всички редкости
+All sources	Всички източници
+Already in goals	Вече е в целите
+Always	Винаги
+Always loot Tier+	Винаги събирай Ниво+
+Amethyst	Аметист
+another mod is changing stack limits instead	друг мод променя лимитите на стаковете
+ATK	АТК
+Attack Reagent	Реагент за атака
+Attributes	Атрибути
+Auto-GPS	Авто-GPS
+Auto-Loot	Авто-Събиране
+Auto-loot goal items	Авто-събиране на предмети от целите
+Auto-loot missing goal ingredients	Авто-събиране на липсващи съставки
+Auto-Loot: OFF	Авто-Събиране: ИЗКЛ.
+Auto-Loot: ON	Авто-Събиране: ВКЛ.
+Auto-Loot: PAUSED	Авто-Събиране: ПАУЗА
+Auto-Pin Chests & Missing	Авто-маркиране на сандъци и липсващи
+Automatically marks when picked up or present in your inventory.	Автоматично отбелязва при взимане или наличие в инвентара.
+Automation	Автоматизация
+Azure steel	Лазурна стомана
+Back to item	Обратно към предмета
+backpack packaged	раница опакована
+Bag	Чанта
+Bag FULL	Чантата е ПЪЛНА
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Чанта: %lld  |  Сандък: %lld  |  Общо: %lld
+Balanced	Балансиран
+Birds	Птици
+Blacksmith	Ковач
+Blacksmith / crafting location	Ковач / място за изработка
+Bottom Left	Долу вляво
+Bottom Right	Долу вдясно
+Brass	Месинг
+By name	По име
+By tier	По ниво
+Can craft now:	Може да се изработи сега:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Чанта: %d / %d слота (%.0f%%)  |  Уникални: %zu  |  Бройки: %lld  |  Оцен. стойност: %lld мед
+Catalog location	Място от каталога
+Catalyst	Катализатор
+catalyst	катализатор
+Category	Категория
+Cats	Котки
+Center	Център
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Променя прозореца на колекцията, текста и контролите незабавно. Резолюцията на играта не се променя.
+Changes the highlight colors while keeping the dark background and item tier colors.	Променя цветовете за подчертаване, запазвайки тъмния фон и цветовете на нивата.
+Chest	Сандък
+Chest / Object	Сандък / Обект
+Chest already marked as opened nearby.	Сандъкът наблизо вече е отбелязан като отворен.
+Chest location from catalog	Място на сандък от каталога
+Chests & World	Сандъци и Свят
+Choose a piece or a collection	Изберете част или колекция
+Choose how collection items are arranged.	Изберете как да се подреждат предметите в колекцията.
+Circuit name...	Име на маршрута...
+Circuit saved!	Маршрутът е запазен!
+Clam	Мида
+clam	мида
+Classes & Item Groups	Класове и Групи предмети
+Clear all goals	Изчисти всички цели
+Clear Auto Pins	Изчисти авто-пиновете
+Clear comparison	Изчисти сравнението
+Clear Filters	Изчисти филтрите
+Clear opened chests	Изчисти отворените сандъци
+Click to set game destination	Кликнете за задаване на цел в играта
+Click to view details	Кликнете за подробности
+closed	затворено
+Closer to you	По-близо до вас
+Closest first	Най-близките първо
+Collectible	Колекционерски
+Collection	Колекция
+Collection & Overlay	Колекция и Наслагване
+Collection layout	Оформление на колекцията
+Collection route completed!	Маршрутът за колекцията е завършен!
+Collections progress	Напредък на колекциите
+Collector & Tier Rules	Правила за Колекционер и Ниво
+Collector Mode	Режим Колекционер
+Collector Mode: auto-loot missing items	Режим Колекционер: събирай липсващите
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Събира материали за закачените цели, дори категорията им да е изключена (куестовете и кражбите остават защитени).
+Color palette	Цветова палитра
+Compare	Сравни
+Compare equipment	Сравни екипировка
+Comparing (Base)	Сравняване (База)
+Complete	Завършено
+Complete Armor Sets	Пълни комплекти броня
+Completed Sets	Завършени комплекти
+Context Pauses	Контекстни паузи
+Copper/hour (list price)	Мед/час (базова цена)
+Copy missing list	Копирай списъка с липсващи
+Could not place the map pin yet.	Пинът на картата все още не може да бъде поставен.
+Craft	Изработи
+Craft Lucrativo	Печеливша изработка
+Craftable Gear	Изработваема екипировка
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Липсващи за изработка: %d/%d  |  Готови мат.: %d/%zu  |  Оцен. стойност: %lld мед
+Crafting	Изработка
+Crafting / Blueprints	Изработка / Чертежи
+Crafting station	Работилница
+Crafting Tree	Дърво на изработката
+Creature	Създание
+Crimson and gold	Пурпур и злато
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s преместено тук от "%s", което вече няма клавиш.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s отваря това меню, така че не може да прави и това.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: инсталирано е второ копие на плъгина и не е стартирано. Логът посочва двата файла; изтрийте единия.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: инсталиран е друг мод за плячка, %s. Изключването на този не го спира; премахнете единия.
+CrimsonQoL: auto-loot off	CrimsonQoL: авто-събиране изключено
+CrimsonQoL: auto-loot on	CrimsonQoL: авто-събиране включено
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: чантата е пълна, %d от %d слота
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: чантата е пълна, нищо не се събира
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini липсваше, настройките бяха възстановени от копието в AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: изтрито %s. Спътник го вдигна, но правилата ви го отказват.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: чуждите вещи не се пипат
+CrimsonQoL: looting everything in range	CrimsonQoL: събиране на всичко в обсег
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: меню в режим на наблюдение, играта запазва мишката. %s за ползване, %s за затваряне.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: меню в режим на наблюдение, играта запазва мишката. %s за ползване.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: копаенето на руда е изключено за тази сесия, рестартирайте за възстановяване
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: взимане на чужди вещи, играта го счита за кражба
+Custom	Потребителски
+Custom Circuit	Потребителски маршрут
+cycle	цикъл
+Decrease interface size	Намали интерфейса
+DEF	ЗАЩ
+Defense Reagent	Реагент за защита
+Delete	Изтрий
+Detected nearby in the world	Открито наблизо в света
+Distance (m)	Разстояние (м)
+Dogs	Кучета
+Drag to pan, wheel to zoom	Плъзнете за местене, колелце за мащаб
+Drop Bestiary	Бестиарий на плячката
+Drop source	Източник на плячка
+Dropped in world	Пуснато в света
+Drops	Плячка
+Durability	Издръжливост
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Време: %s  |  Събрани: %ld (%ld/ч)  |  Стойност: %lld мед (%lld/ч)  |  Нови: %d
+Effect	Ефект
+Enable or restrict categories collected automatically in the world.	Активирайте или ограничете категориите, събирани автоматично в света.
+Enhancement	Подобрение
+Enter through the portal to open CrimsonQoL.	Влезте през портала, за да отворите CrimsonQoL.
+Esfolar	Одиране
+Estimated at list price	Оценка по базова цена
+everything in range	всичко в обсег
+Everything needed is in the bag	Всичко необходимо е в чантата
+Expand sub-recipes (raw materials)	Разгъни подрецепти (суровини)
+Expedition location from catalog	Място на експедиция от каталога
+Export one-file backup	Експорт на копие в един файл
+Fast Farm	Бърз фарм
+Favorite food	Любима храна
+Filters & Safety	Филтри и Сигурност
+First found	Първо намерено
+fish legendary-fish	riba legendarna-riba
+Flower Pot	Саксия
+flower-pot	saksiya
+Follow	Следвай
+Follow on the mini-map	Следвай на миникартата
+Following on the mini-map	Следва се на миникартата
+Frame pins	Рамкирай пиновете
+Fruit	Плод
+fruit	плод
+Full Set Crafting Economy	Икономика на целия комплект
+Furtar	Кражба
+Game map detected; native scale unavailable	Засечена карта на играта; оригиналният мащаб е недостъпен
+Game map zoom: %.2fx	Мащаб на картата: %.2fx
+Gather Multipliers	Множители за събиране
+Gather node	Находище
+Go there	Отиди там
+GO THERE -> %.0fm	ОТИДИ ТАМ -> %.0fm
+GOAL	ЦЕЛ
+Goals	Цели
+Goals HUD	HUD Цели
+GPS Route	GPS маршрут
+GPS set to nearest Blacksmith.	GPS е насочен към най-близкия Ковач.
+GPS set to nearest Shop.	GPS е насочен към най-близкия Магазин.
+Grain	Зърно
+grain	зърно
+Grid	Мрежа
+Guide	Ръководство
+Guide missing material	Намери липсващия материал
+Guide on map	Води на картата
+Heading there	На път към целта
+Heading to	Посока:
+Health Reagent	Реагент за здраве
+herb	билка
+Hide already collected	Скрий вече събраните
+Hide tags	Скрий етикетите
+History	История
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Как да се добие
+How to obtain (Direct)	Как да се добие (Директно)
+Icon size	Размер на иконите
+Icon transparency	Прозрачност на иконите
+Import one-file backup	Импорт на копие от един файл
+In bag	В чантата
+In chest	В сандъка
+In chest / container	В сандък / контейнер
+In progress	В процес
+In your collection	Във вашата колекция
+INACTIVE	НЕАКТИВЕН
+Increase interface size	Увеличи интерфейса
+Inspect item	Огледай предмет
+Inventory Overview	Преглед на инвентара
+it could not find where the game reads its item table	не успя да намери къде играта чете таблицата с предмети
+it is the one changing stack limits	това променя лимитите на стаковете
+Items detected in the world around you right now.	Предмети, засечени около вас в света точно сега.
+Items/hour	Предмети/час
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Тук се появява картата с детайли: къде да го намерите, статистики и бутон за закачане или навигация.
+its hook could not be installed	хукът му не можа да се инсталира
+Jade	Нефрит
+Jewel	Бижу
+jewel	бижу
+Keyboard & Mouse Shortcuts	Клавишни и миши комбинации
+Kuku Pot Sealed Item	Запечатан предмет от гърне Куку
+kuku-pot-item	predmet-garne-kuku
+Legendary mounts	Легендарни ездитни животни
+List	Списък
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Оценка по базова цена: базова цена на продукта минус цената на съставките. Магазините плащат по-малко от базовата цена.
+Load Circuit	Зареди маршрут
+Loading databases...	Зареждане на бази данни...
+Loading item data...	Зареждане на данни за предмети...
+Location report copied to clipboard.	Отчетът за местоположението е копиран в клипборда.
+Loot sources from %s (%d):	Източници на плячка от %s (%d):
+looted	събрани
+Map	Карта
+Map & Pins Behavior	Поведение на картата и пиновете
+Map coordinates	Координати на картата
+Map icon appearance	Външен вид на иконите
+Map item filters	Филтри за предмети на картата
+Map item radius	Радиус на предмети на картата
+Map item rarity	Редкост на предмети на картата
+Map item types	Видове предмети на картата
+Map pin set: %s	Зададен пин на картата: %s
+Map target	Цел на картата
+Marine Plants	Морски растения
+Mark as owned	Отбележи като притежаван
+Mark chest opened	Отбележи сандъка отворен
+Mark Chest##rad	Отбележи сандък##rad
+Mark nearby chest opened	Отбележи близкия сандък отворен
+Mark on map	Отбележи на картата
+Marked chest as opened: %s	Сандъкът е отбелязан като отворен: %s
+markers	маркери
+Maximum map icons	Макс. икони на картата
+Meat	Месо
+meat	месо
+Medicinal Herb	Лечебна билка
+Missing	Липсва
+Missing gear list price: %lld copper (Craft delta: %+lld)	Базова цена на липсваща екипировка: %lld мед (Разлика при изработка: %+lld)
+Missing materials list copied to clipboard!	Списъкът с липсващи материали е копиран в клипборда!
+Missing raw materials	Липсващи суровини
+more	още
+Most profitable	Най-печеливши
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Множителите се записват веднага; рестартирайте играта веднъж за активиране на новите хукове.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Умножава плячката от находища и жили чрез Авто-Събиране (никога ръчно събиране или тела).
+Mushroom	Гъба
+mushroom	гъба
+My Bag & Storages	Моята чанта и складове
+My collection	Моята колекция
+Nearby Items	Предмети наблизо
+Nearby only	Само наблизо
+Nearby: %d  |  Missing nearby: %d	Наблизо: %d  |  Липсващи наблизо: %d
+Nearest Blacksmith	Най-близкият Ковач
+Nearest Blacksmith pinned on map!	Най-близкият Ковач е отбелязан на картата!
+Nearest Shop	Най-близкият Магазин
+Never	Никога
+NEW	НОВО
+New collection discoveries	Нови открития в колекцията
+NEW COLLECTION PIECE!	НОВА ЧАСТ ОТ КОЛЕКЦИЯТА!
+New found	Новооткрити
+Next missing nearby	Следващ липсващ наблизо
+Next Stop	Следваща спирка
+No Blacksmith coordinates indexed.	Няма индексирани координати на Ковач.
+No exact map location	Няма точно място на картата
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Няма закачени цели. Кликнете \"Закачи цел\" на предмет, за да го следите и сумирате материалите.
+No item overrides yet. Search by Portuguese or English name to set one.	Все още няма изключения. Търсете по португалско или английско име.
+No items skipped by filters yet this session.	Няма пропуснати предмети от филтрите в тази сесия.
+No known location for the missing materials	Няма известно място за липсващите материали
+no limit	без лимит
+No matching enemies or bosses found.	Не са намерени съвпадащи врагове или босове.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	В чантата или складовете все още няма съвпадащи предмети. Отворете инвентара или сандък веднъж.
+No matching items. Try a Portuguese or English name, item key, or class.	Няма съвпадащи предмети. Опитайте португалско или английско име, ключ или клас.
+No missing collectible coordinates nearby.	Наблизо няма координати на липсващи колекционерски предмети.
+No missing items with coordinates found near you yet.	Наблизо все още не са намерени липсващи предмети с координати.
+No missing pieces with known coordinates in this set.	В този комплект няма липсващи части с известни координати.
+No pins saved yet. Pin your position or enable Auto-Pin.	Няма запазени пинове. Закачете позицията си или включете Авто-пин.
+No recipe	Няма рецепта
+No set bonus data	Няма данни за бонуси на комплекта
+No Set or Tier 3+ equipment nearby.	Наблизо няма комплект или екипировка Ниво 3+.
+No sets match the current filters.	Няма комплекти, отговарящи на текущите филтри.
+No Shop coordinates indexed.	Няма индексирани координати на Магазин.
+No source listed	Не е посочен източник
+No spoilers	Без спойлери
+No uncollected stops with coordinates found for route.	Не са намерени несъбрани спирки с координати за маршрута.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Находищата се именуват по префаб; липсващите в таблицата се разпознават при първо събиране. Номерът на типа се променя между сесиите, така че нищо не се помни след изход.
+none saved yet	нищо не е запазено
+Normal mounts	Обикновени ездитни животни
+North##rad	Север##rad
+Not found yet	Все още не е намерено
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Още не е придобито в тази колекция. Разстоянията са по права линия; картата на играта изчислява маршрута.
+Note (optional)	Бележка (по избор)
+Nothing looted yet this session.	Нищо не е събрано все още в тази сесия.
+Nothing profitable matches the current filters.	Нищо печелившо не отговаря на текущите филтри.
+Notify when a collection category or set is completed	Известявай при завършване на категория или комплект
+NPCs & Rewards	NPC и Награди
+Obtained	Придобито
+On-screen notices	Известия на екрана
+Only missing	Само липсващи
+Only missing drops	Само липсваща плячка
+open	отворено
+Open an enemy in the Drop Bestiary:	Отворете враг в Бестиария на плячката:
+Opened chests tracked: %d	Проследени отворени сандъци: %d
+Other sources	Други източници
+Others	Други
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Замества филтрите за клас/стойност за предмети от това ниво или по-високо (куестове, кражби и правила Никога остават защитени).
+Overview	Общ преглед
+Pack	Пакет
+Pause at camp or house	Пауза в лагер или къща
+Pause while mounted	Пауза при яздене
+Personal milestone completed: %s	Лично постижение завършено: %s
+pick one	изберете един
+Pieces in this set	Части в този комплект
+Pin at Player	Пин при играча
+Pin closest missing	Пин на най-близкия липсващ
+Pin goal	Закачи цел
+Pin in goals	Закачи в целите
+Pin missing on map	Отбележи липсващите на картата
+Pin name	Име на пина
+Pin on the game's map	Отбележи на картата на играта
+Pin on the game's map (%d)	Отбележи на картата на играта (%d)
+Pin Position	Закачи позиция
+Pin to compare	Закачи за сравнение
+Pinned Goals	Закачени цели
+Pinned in goals	Закачено в целите
+Pinned in overlay (in-game map offline or no coordinates)	Закачено в наслагването (картата е офлайн или няма координати)
+Pinned on World Map (known location)!	Отбелязано на Картата на света (известно място)!
+Plan Full Set	Планирай целия комплект
+Player: %.1f, %.1f, %.1f	Играч: %.1f, %.1f, %.1f
+Popup Corner	Ъгъл на известията
+Portable backup imported and restored.	Преносимото копие е импортирано и възстановено.
+Preset applied: Balanced	Приложен пресет: Балансиран
+Preset applied: Fast Farm	Приложен пресет: Бърз фарм
+Preset applied: Safe	Приложен пресет: Безопасен
+Profitable crafts	Печеливши рецепти
+Profitable only	Само печеливши
+Progress by collection. Select a row to browse its items.	Напредък по колекции. Изберете ред за разглеждане на предметите.
+Quests	Куестове
+Quick Actions	Бързи действия
+Quick Presets	Бързи пресети
+Radar (North)	Радар (Север)
+Radar (Yaw)	Радар (Посока)
+Radar corner	Ъгъл на радара
+Radar HUD	HUD Радар
+Radar offset X	Отместване X на радара
+Radar offset Y	Отместване Y на радара
+Radar range	Обхват на радара
+Radar size	Размер на радара
+Rates appear after the first few seconds of the session.	Темповете се появяват след първите няколко секунди от сесията.
+Raw object path: %s	Суров път на обекта: %s
+READY	ГОТОВО
+Ready to craft	Готово за изработка
+reagent	реагент
+Recenter	Центрирай
+Recover lost item	Възстанови изгубен предмет
+Recovery NPC (after obtaining/losing)	NPC за възстановяване (след получаване/загуба)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Рекурсивно разлага междинните материали до суровини, които могат да се събират.
+Region not included in catalog	Регионът не е включен в каталога
+Remove / Toggle	Премахни / Превключи
+Remove from goals	Премахни от целите
+Remove goal	Премахни цел
+Replace current settings and collection?	Да се заменят ли текущите настройки и колекция?
+Report wrong location	Докладвай грешно място
+Req. Level	Изиск. ниво
+Research location from catalog	Търси място в каталога
+Reset stats	Нулирай статистиката
+Resource	Ресурс
+Right-click to set GPS	Десен клик за задаване на GPS
+RMB	Десен клик
+Rotate with character	Завъртай с героя
+Route	Маршрут
+Route %zu/%zu: %s	Маршрут %zu/%zu: %s
+Route stop %zu/%zu: %s	Спирка %zu/%zu: %s
+Route: Active Category	Маршрут: Активна категория
+Route: Pinned Goals	Маршрут: Закачени цели
+Routes & Navigation	Маршрути и Навигация
+Rule Audit: Recently Skipped	Одит на правила: Наскоро пропуснати
+Safe	Безопасен
+same as gathering	същото като събирането
+Saque de inimigos	Плячка от врагове
+Save Circuit	Запази маршрут
+Save filter	Запази филтър
+Saved map filters	Запазени филтри на картата
+Saved Pins (%d)	Запазени пинове (%d)
+Seafood	Морски дарове
+seafood clam shellfish	morski-darove mida rakovina
+Search	Търсене
+Search boss, enemy or drop item...	Търсене на бос, враг или плячка...
+Search by name, class or tag...	Търсене по име, клас или етикет...
+Search craftable item...	Търсене на предмет за изработка...
+Search owned items in bag or chests...	Търсене на притежавани предмети в чанта или сандъци...
+Search set name or bonus...	Търсене на име на комплект или бонус...
+seaweed algae	vodorasli morski-vodorasli
+Secondary stats	Вторични показатели
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	За продан в чантата: %d бр.  |  Оцен. стойност: %lld мед
+Session Farm & Yield	Сесия Фарм и Добив
+Set bonuses & effects	Бонуси и ефекти на комплекта
+SET PIECE	ЧАСТ ОТ КОМПЛЕКТ
+Set piece: %s (%d/%d)	Част от комплект: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Комплектът е планиран: %d липсващи части са добавени към Целите!
+Set Tracker	Следене на комплекти
+Sets	Комплекти
+Settings	Настройки
+settings and collection	настройки и колекция
+settings only	само настройки
+Shift+Click any item to update comparison.	Shift+Клик върху предмет за обновяване на сравнението.
+Shop / Object	Магазин / Обект
+Shop / Vendor	Магазин / Търговец
+Shop location from catalog	Място на магазин от каталога
+Shops	Магазини
+Shortcut Tips	Съвети за клавишни комбинации
+Show a popup when a new collection item is found	Показвай известие при намиране на нов предмет от колекцията
+Show Blacksmiths	Показвай Ковачи
+Show Shops	Показвай Магазини
+Show static map items	Показвай статични предмети на картата
+Show tags	Показвай етикети
+Side-by-Side Comparison	Сравнение един до друг
+Silence all categories	Заглуши всички категории
+Skills / Passives / Effects	Умения / Пасиви / Ефекти
+Skip loose Tier 1 gear	Пропускай обикновена екипировка Ниво 1
+Sockets	Слотове
+Sort by total profit	Сортирай по обща печалба
+Source	Източник
+Source lists may be summarized; +N means more entries were omitted.	Списъците с източници може да са съкратени; +N означава пропуснати записи.
+Source not listed	Източникът не е посочен
+Source report copied to clipboard.	Отчетът за източниците е копиран в клипборда.
+Source:	Източник:
+Species rules can be set on the Advanced -> Items tab.	Правилата за видовете се задават в раздел Разширени -> Предмети.
+Spirit Reagent	Реагент на духа
+Spoilers	Спойлери
+Stamina Reagent	Реагент за издръжливост
+Start GPS Route	Стартирай GPS маршрут
+Steel	Стомана
+Stop	Стоп
+Stop Route	Спри маршрута
+Subcategory	Подкатегория
+Swap items	Размени предмети
+Tactical Compass	Тактически компас
+Tactical Radar & Compass	Тактически радар и компас
+Target	Цел
+The catalog does not include a confirmed way to obtain this item.	Каталогът не включва потвърден начин за придобиване на този предмет.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Каталогът посочва начин за придобиване, но без точни координати за маркер.
+The collection could not be saved before export.	Колекцията не можа да бъде запазена преди експорт.
+the game had already read its item table	играта вече беше прочела таблицата с предмети
+The in-game map calculates the route distance after you mark the destination.	Картата в играта изчислява разстоянието след като отбележите целта.
+the multiplier is 1, so nothing is changed	множителят е 1, така че нищо не е променено
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Този файл не е валидно резервно копие на CrimsonQoL или не може да бъде възстановен.
+Tier	Ниво
+tier 1 gear skipped	екипировка ниво 1 пропусната
+Tier 2+ (Green)	Ниво 2+ (Зелено)
+Tier 3 (Rare)	Ниво 3 (Рядко)
+Tier 3+ (Blue)	Ниво 3+ (Синьо)
+Tier 4 (Epic)	Ниво 4 (Епично)
+Tier 4+ (Purple)	Ниво 4+ (Лилаво)
+Tier 5 (Gold)	Ниво 5 (Златно)
+Tier 5 (Legendary)	Ниво 5 (Легендарно)
+Tip	Съвет
+Top Left	Горе вляво
+Top Right	Горе вдясно
+Total	Общо
+Total materials needed	Общо необходими материали
+Track on top bar	Следи в горната лента
+Track Route (Auto-GPS)	Следи маршрута (Авто-GPS)
+Tracker HUD	HUD Проследяване
+Trust items	Доверие на предмети
+Unfollow	Спри да следиш
+Unidentified object	Неидентифициран обект
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Уникални: %zu  |  Бройки: %lld  |  Оцен. стойност: %lld мед
+unit	бр.
+Unknown	Неизвестно
+Unmark owned	Премахни отметката
+Untrack	Спри проследяването
+Use filter	Използвай филтър
+Used in Recipes	Използва се в рецепти
+Vegetable	Зеленчук
+vegetable	зеленчук
+View Set	Виж комплекта
+waiting for map update hook (hits %llu)	изчакване на хук за картата (hits %llu)
+Waiting for player coordinates in world...	Изчакване на координатите на играча в света...
+Where to get it	Откъде да се намери
+Window size	Размер на прозореца
+World & Collectibles	Свят и Колекционерски
+World activities	Световни дейности
+World map state	Състояние на картата на света
+Worn / Drop	Износено / Плячка
+Yaw##rad	Посока##rad
+Zoom	Мащаб

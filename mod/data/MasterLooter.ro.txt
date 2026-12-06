@@ -494,3 +494,528 @@ Multiplier	Multiplicator
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Minereu, pietre prețioase, piatră, lemn, piei, plante, coloranți, mărfuri și alte materiale de meșteșug.
 part of the Reed Field quest, take it by hand	parte din misiunea Reed Field, ia-l cu mâna
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	De câte ori mai mult din această clasă dă un punct de strângere sau un filon de minereu pe care îl lucrează acest mod, prin numărătoarea de drop a jocului însuși. Obiectele de pe jos, cadavrele și hoiturile nu sunt multiplicate niciodată, nici ce strângi cu mâna.
+%d / %d collected (%.0f%%)	%d / %d colectate (%.0f%%)
+%d enemies / bosses	%d inamici / boși
+%d items	%d obiecte
+%d items shown	%d obiecte afișate
+%d missing piece(s) pinned on map!	%d piesă/piese lipsă marcate pe hartă!
+%d node kinds learned this session.	%d tipuri de noduri învățate în această sesiune.
+%d of %d	%d din %d
+%d personal milestones completed; first: %s	%d etape personale finalizate; prima: %s
+%d recipes	%d rețete
+%lld copper	%lld cupru
+%s (Respawn ~%um %02us)	%s (Reapariție ~%um %02us)
+%s straight-line from you (%s)	%s în linie dreaptă de la tine (%s)
+%s, %d rules, %s	%s, %d reguli, %s
+1x (off)	1x (oprit)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	O copie de rezervă este creată când setările sau datele colecției diferă de ultima. Include setările, marcajele colecției, pinii de pe hartă, obiectivele și rutele salvate; ultimele douăsprezece sunt păstrate în MasterLooter.backups lângă plugin.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	O copie de rezervă este creată când setările sau colecția diferă de ultima. Include setările, marcajele, pinii, obiectivele și rutele; ultimele douăsprezece sunt păstrate. Copiile, presetările și MasterLooter.ini sunt în %s, unde un mod manager nu le poate atinge, iar un MasterLooter.ini lipsă este restaurat la următoarea pornire.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Un prag setat pentru o clasă în fila Clase îl înlocuiește pe acesta pentru acea clasă.
+a reason this build of Master Looter does not know	un motiv necunoscut acestei versiuni de Master Looter
+a sea creature you can ride, never caught	o creatură marină pe care o poți călări, niciodată prinsă
+a trap, not loot	o capcană, nu pradă
+Abyss Gear	Echipament al Abisului
+abyss-gear	echipament-abis
+Accent colors	Culori de accent
+Accepts any matching item of this category	Acceptă orice obiect potrivit din această categorie
+ACTIVE	ACTIV
+Active time	Timp activ
+Add Stop Here	Adaugă oprire aici
+Add to goals	Adaugă la obiective
+Add to my collection	Adaugă în colecția mea
+Added stop to active route.	Oprire adăugată la ruta activă.
+Added to goals: %s	Adăugat la obiective: %s
+Alchemy Material	Material de alchimie
+alchemy-material reagent	material-alchimie reactiv
+All	Toate
+All categories	Toate categoriile
+All missing pieces are already in Goals.	Toate piesele lipsă sunt deja în Obiective.
+All rarities	Toate raritățile
+All sources	Toate sursele
+Already in goals	Deja în obiective
+Always	Întotdeauna
+Always loot Tier+	Colectează mereu Nivel+
+Amethyst	Ametist
+another mod is changing stack limits instead	alt mod modifică limitele de stivă
+ATK	ATC
+Attack Reagent	Reactiv de atac
+Attributes	Atribute
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Pradă
+Auto-loot goal items	Colectează automat obiectele obiectiv
+Auto-loot missing goal ingredients	Colectează automat ingredientele lipsă
+Auto-Loot: OFF	Auto-Pradă: OPRIT
+Auto-Loot: ON	Auto-Pradă: PORNIT
+Auto-Loot: PAUSED	Auto-Pradă: ÎN PAUZĂ
+Auto-Pin Chests & Missing	Auto-marcare cufere și lipsă
+Automatically marks when picked up or present in your inventory.	Marchează automat la ridicare sau când este prezent în inventar.
+Automation	Automatizare
+Azure steel	Oțel azuriu
+Back to item	Înapoi la obiect
+backpack packaged	rucsac împachetat
+Bag	Geantă
+Bag FULL	Geantă PLINĂ
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Geantă: %lld  |  Cufăr: %lld  |  Total: %lld
+Balanced	Echilibrat
+Birds	Păsări
+Blacksmith	Fierar
+Blacksmith / crafting location	Fierar / locație de meșteșug
+Bottom Left	Stânga jos
+Bottom Right	Dreapta jos
+Brass	Alamă
+By name	După nume
+By tier	După nivel
+Can craft now:	Se poate crea acum:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Geantă: %d / %d locuri (%.0f%%)  |  Unice: %zu  |  Unități: %lld  |  Val. est.: %lld cupru
+Catalog location	Locație din catalog
+Catalyst	Catalizator
+catalyst	catalizator
+Category	Categorie
+Cats	Pisici
+Center	Centru
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Modifică imediat fereastra colecției, textul și controalele. Rezoluția jocului nu se schimbă.
+Changes the highlight colors while keeping the dark background and item tier colors.	Schimbă culorile de evidențiere păstrând fundalul întunecat și culorile nivelurilor.
+Chest	Cufăr
+Chest / Object	Cufăr / Obiect
+Chest already marked as opened nearby.	Cufărul din apropiere este deja marcat ca deschis.
+Chest location from catalog	Locație cufăr din catalog
+Chests & World	Cufere și Lume
+Choose a piece or a collection	Alege o piesă sau o colecție
+Choose how collection items are arranged.	Alege cum sunt aranjate obiectele colecției.
+Circuit name...	Nume circuit...
+Circuit saved!	Circuit salvat!
+Clam	Scoică
+clam	scoică
+Classes & Item Groups	Clase și Grupuri de Obiecte
+Clear all goals	Șterge toate obiectivele
+Clear Auto Pins	Șterge pinii automați
+Clear comparison	Șterge comparația
+Clear Filters	Șterge filtrele
+Clear opened chests	Șterge cuferele deschise
+Click to set game destination	Click pentru a seta destinația în joc
+Click to view details	Click pentru detalii
+closed	închis
+Closer to you	Mai aproape de tine
+Closest first	Cele mai apropiate primele
+Collectible	De colecție
+Collection	Colecție
+Collection & Overlay	Colecție și Suprapunere
+Collection layout	Aspect colecție
+Collection route completed!	Ruta colecției finalizată!
+Collections progress	Progres colecții
+Collector & Tier Rules	Reguli Colecționar și Nivel
+Collector Mode	Mod Colecționar
+Collector Mode: auto-loot missing items	Mod Colecționar: colectează lipsurile
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Colectează materialele necesare pentru Obiectivele fixate chiar dacă categoria este oprită (misiunile și furtul rămân protejate).
+Color palette	Paletă de culori
+Compare	Compară
+Compare equipment	Compară echipamentul
+Comparing (Base)	Comparare (Bază)
+Complete	Complet
+Complete Armor Sets	Seturi complete de armură
+Completed Sets	Seturi completate
+Context Pauses	Pauze contextuale
+Copper/hour (list price)	Cupru/oră (preț de listă)
+Copy missing list	Copiază lista lipsă
+Could not place the map pin yet.	Nu s-a putut plasa pinul pe hartă încă.
+Craft	Creează
+Craft Lucrativo	Meșteșug profitabil
+Craftable Gear	Echipament fabricabil
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Fabricabile lipsă: %d/%d  |  Mat. gata: %d/%zu  |  Val. mat. est.: %lld cupru
+Crafting	Meșteșug
+Crafting / Blueprints	Meșteșug / Schițe
+Crafting station	Stație de meșteșug
+Crafting Tree	Arbore de meșteșug
+Creature	Creatură
+Crimson and gold	Stacojiu și auriu
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s mutat aici de la "%s", care nu mai are tastă.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s deschide acest meniu, deci nu poate face și asta.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: o a doua copie a pluginului este instalată și nu a fost pornită. Jurnalul indică ambele fișiere; ștergeți una.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: alt mod de pradă, %s, este instalat. Oprirea acestuia nu îl oprește; eliminați unul dintre ele.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-pradă oprită
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-pradă pornită
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: geantă plină, %d din %d locuri
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: geantă plină, nu se ridică nimic
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini lipsea, setările au fost restaurate din copia din AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s șters. Un însoțitor l-a ridicat și regulile tale îl refuză.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: bunurile altora sunt lăsate în pace
+CrimsonQoL: looting everything in range	CrimsonQoL: se colectează tot din rază
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: meniu în mod de vizualizare, jocul păstrează mouse-ul. %s pentru utilizare, %s pentru închidere.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: meniu în mod de vizualizare, jocul păstrează mouse-ul. %s pentru utilizare.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: spargerea minereului este oprită în această sesiune, reporniți pentru a o restaura
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: luarea bunurilor altora, jocul consideră asta furt
+Custom	Personalizat
+Custom Circuit	Circuit personalizat
+cycle	ciclu
+Decrease interface size	Micșorează interfața
+DEF	APĂ
+Defense Reagent	Reactiv de apărare
+Delete	Șterge
+Detected nearby in the world	Detectat în apropiere în lume
+Distance (m)	Distanță (m)
+Dogs	Câini
+Drag to pan, wheel to zoom	Trage pentru a muta, rotița pentru zoom
+Drop Bestiary	Bestiarul prăzii
+Drop source	Sursa prăzii
+Dropped in world	Aruncat în lume
+Drops	Pradă
+Durability	Durabilitate
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Durată: %s  |  Colectat: %ld (%ld/h)  |  Valoare: %lld cupru (%lld/h)  |  Noi: %d
+Effect	Efect
+Enable or restrict categories collected automatically in the world.	Activează sau restricționează categoriile colectate automat în lume.
+Enhancement	Îmbunătățire
+Enter through the portal to open CrimsonQoL.	Intră prin portal pentru a deschide CrimsonQoL.
+Esfolar	Jupuiește
+Estimated at list price	Estimat la preț de listă
+everything in range	tot din rază
+Everything needed is in the bag	Tot ce trebuie este în geantă
+Expand sub-recipes (raw materials)	Extinde sub-rețetele (materii prime)
+Expedition location from catalog	Locație expediție din catalog
+Export one-file backup	Exportă copie într-un fișier
+Fast Farm	Farm rapid
+Favorite food	Mâncare preferată
+Filters & Safety	Filtre și Siguranță
+First found	Găsit prima dată
+fish legendary-fish	peste peste-legendar
+Flower Pot	Ghiveci cu flori
+flower-pot	ghiveci-flori
+Follow	Urmărește
+Follow on the mini-map	Urmărește pe mini-hartă
+Following on the mini-map	Se urmărește pe mini-hartă
+Frame pins	Încadrează pinii
+Fruit	Fruct
+fruit	fruct
+Full Set Crafting Economy	Economia creării setului complet
+Furtar	Fură
+Game map detected; native scale unavailable	Hartă de joc detectată; scara nativă indisponibilă
+Game map zoom: %.2fx	Zoom hartă joc: %.2fx
+Gather Multipliers	Multiplicatori de colectare
+Gather node	Nod de colectare
+Go there	Mergi acolo
+GO THERE -> %.0fm	MERGI ACOLO -> %.0fm
+GOAL	OBIECTIV
+Goals	Obiective
+Goals HUD	HUD Obiective
+GPS Route	Rută GPS
+GPS set to nearest Blacksmith.	GPS setat la cel mai apropiat Fierar.
+GPS set to nearest Shop.	GPS setat la cel mai apropiat Magazin.
+Grain	Cereale
+grain	cereale
+Grid	Grilă
+Guide	Ghid
+Guide missing material	Ghidează materialul lipsă
+Guide on map	Ghidează pe hartă
+Heading there	În drum
+Heading to	Spre
+Health Reagent	Reactiv de sănătate
+herb	plantă
+Hide already collected	Ascunde deja colectate
+Hide tags	Ascunde etichete
+History	Istoric
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Cum se obține
+How to obtain (Direct)	Cum se obține (Direct)
+Icon size	Dimensiune iconițe
+Icon transparency	Transparență iconițe
+Import one-file backup	Importă copie dintr-un fișier
+In bag	În geantă
+In chest	În cufăr
+In chest / container	În cufăr / recipient
+In progress	În curs
+In your collection	În colecția ta
+INACTIVE	INACTIV
+Increase interface size	Mărește interfața
+Inspect item	Inspectează obiectul
+Inventory Overview	Prezentare inventar
+it could not find where the game reads its item table	nu a putut găsi unde citește jocul tabelul de obiecte
+it is the one changing stack limits	acesta modifică limitele de stivă
+Items detected in the world around you right now.	Obiecte detectate în lume în jurul tău acum.
+Items/hour	Obiecte/oră
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Cardul de detalii apare aici: unde îl găsești, statistici și un buton pentru a-l fixa sau naviga direct.
+its hook could not be installed	hook-ul său nu a putut fi instalat
+Jade	Jad
+Jewel	Bijuterie
+jewel	bijuterie
+Keyboard & Mouse Shortcuts	Scurtături tastatură și mouse
+Kuku Pot Sealed Item	Obiect sigilat din oala Kuku
+kuku-pot-item	obiect-oala-kuku
+Legendary mounts	Monturi legendare
+List	Listă
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Estimare la preț de listă: prețul de listă al produsului minus prețul ingredientelor. Magazinele plătesc mai puțin decât prețul de listă.
+Load Circuit	Încarcă circuit
+Loading databases...	Se încarcă bazele de date...
+Loading item data...	Se încarcă datele obiectelor...
+Location report copied to clipboard.	Raportul locației copiat în clipboard.
+Loot sources from %s (%d):	Surse de pradă de la %s (%d):
+looted	colectate
+Map	Hartă
+Map & Pins Behavior	Comportament Hartă și Pini
+Map coordinates	Coordonate hartă
+Map icon appearance	Aspect iconițe hartă
+Map item filters	Filtre obiecte pe hartă
+Map item radius	Rază obiecte pe hartă
+Map item rarity	Raritate obiecte pe hartă
+Map item types	Tipuri obiecte pe hartă
+Map pin set: %s	Pin pe hartă setat: %s
+Map target	Țintă pe hartă
+Marine Plants	Plante marine
+Mark as owned	Marchează ca deținut
+Mark chest opened	Marchează cufărul deschis
+Mark Chest##rad	Marchează cufăr##rad
+Mark nearby chest opened	Marchează cufărul apropiat deschis
+Mark on map	Marchează pe hartă
+Marked chest as opened: %s	Cufăr marcat ca deschis: %s
+markers	marcaje
+Maximum map icons	Număr maxim iconițe hartă
+Meat	Carne
+meat	carne
+Medicinal Herb	Plantă medicinală
+Missing	Lipsă
+Missing gear list price: %lld copper (Craft delta: %+lld)	Preț listă echipament lipsă: %lld cupru (Delta creare: %+lld)
+Missing materials list copied to clipboard!	Lista materialelor lipsă copiată în clipboard!
+Missing raw materials	Materii prime lipsă
+more	mai mult
+Most profitable	Cele mai profitabile
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplicatorii sunt salvați imediat; reporniți jocul o dată pentru activarea noilor hook-uri.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multiplică prada din noduri și vene prelucrate de Auto-Pradă prin contorul jocului (niciodată cules manual sau corpuri).
+Mushroom	Ciupercă
+mushroom	ciupercă
+My Bag & Storages	Geanta și Depozitele mele
+My collection	Colecția mea
+Nearby Items	Obiecte în apropiere
+Nearby only	Doar în apropiere
+Nearby: %d  |  Missing nearby: %d	În apropiere: %d  |  Lipsă în apropiere: %d
+Nearest Blacksmith	Cel mai apropiat Fierar
+Nearest Blacksmith pinned on map!	Cel mai apropiat Fierar marcat pe hartă!
+Nearest Shop	Cel mai apropiat Magazin
+Never	Niciodată
+NEW	NOU
+New collection discoveries	Descoperiri noi în colecție
+NEW COLLECTION PIECE!	PIESĂ NOUĂ DE COLECȚIE!
+New found	Noi găsite
+Next missing nearby	Următorul lipsă aproape
+Next Stop	Următoarea oprire
+No Blacksmith coordinates indexed.	Nicio coordonată de Fierar indexată.
+No exact map location	Fără locație exactă pe hartă
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Niciun obiectiv fixat încă. Click pe \"Fixează obiectiv\" pe orice obiect pentru a-l urmări și a însuma materialele.
+No item overrides yet. Search by Portuguese or English name to set one.	Nicio excepție încă. Caută după nume portughez sau englez pentru a seta una.
+No items skipped by filters yet this session.	Niciun obiect omis de filtre în această sesiune.
+No known location for the missing materials	Nicio locație cunoscută pentru materialele lipsă
+no limit	fără limită
+No matching enemies or bosses found.	Nu s-au găsit inamici sau boși potriviți.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Niciun obiect potrivit văzut în geantă sau depozite. Deschide inventarul sau un cufăr o dată pentru a popula.
+No matching items. Try a Portuguese or English name, item key, or class.	Niciun obiect potrivit. Încearcă un nume portughez sau englez, cheie sau clasă.
+No missing collectible coordinates nearby.	Nicio coordonată pentru obiecte de colecție lipsă în apropiere.
+No missing items with coordinates found near you yet.	Nu s-au găsit obiecte lipsă cu coordonate în apropierea ta.
+No missing pieces with known coordinates in this set.	Nicio piesă lipsă cu coordonate cunoscute în acest set.
+No pins saved yet. Pin your position or enable Auto-Pin.	Niciun pin salvat încă. Fixează poziția sau activează Auto-Pin.
+No recipe	Fără rețetă
+No set bonus data	Fără date de bonus set
+No Set or Tier 3+ equipment nearby.	Niciun set sau echipament Nivel 3+ în apropiere.
+No sets match the current filters.	Niciun set nu corespunde filtrelor curente.
+No Shop coordinates indexed.	Nicio coordonată de Magazin indexată.
+No source listed	Nicio sursă listată
+No spoilers	Fără spoilere
+No uncollected stops with coordinates found for route.	Nu s-au găsit opriri necolectate cu coordonate pentru rută.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Nodurile sunt numite după prefab; ce lipsește din tabel este identificat la prima recoltare. Numărul de tip se schimbă între sesiuni, deci nimic nu se reține la ieșire.
+none saved yet	nimic salvat încă
+Normal mounts	Monturi normale
+North##rad	Nord##rad
+Not found yet	Negăsit încă
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Neobținut încă în această colecție. Distanțele sunt în linie dreaptă; harta jocului calculează ruta.
+Note (optional)	Notă (opțional)
+Nothing looted yet this session.	Nimic colectat în această sesiune.
+Nothing profitable matches the current filters.	Nimic profitabil nu corespunde filtrelor curente.
+Notify when a collection category or set is completed	Notifică la completarea unei categorii sau a unui set
+NPCs & Rewards	NPC-uri și Recompense
+Obtained	Obținut
+On-screen notices	Notificări pe ecran
+Only missing	Doar lipsă
+Only missing drops	Doar prăzi lipsă
+open	deschis
+Open an enemy in the Drop Bestiary:	Deschide un inamic în Bestiarul prăzii:
+Opened chests tracked: %d	Cufere deschise urmărite: %d
+Other sources	Alte surse
+Others	Altele
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Suprascrie filtrele de clasă/valoare pentru obiecte de acest nivel sau mai mare (misiunile, furtul și regulile Niciodată rămân protejate).
+Overview	Prezentare generală
+Pack	Pachet
+Pause at camp or house	Pauză în tabără sau casă
+Pause while mounted	Pauză călare
+Personal milestone completed: %s	Etapă personală finalizată: %s
+pick one	alege una
+Pieces in this set	Piese în acest set
+Pin at Player	Pin la jucător
+Pin closest missing	Pin la cel mai apropiat lipsă
+Pin goal	Fixează obiectiv
+Pin in goals	Fixează în obiective
+Pin missing on map	Marchează lipsurile pe hartă
+Pin name	Nume pin
+Pin on the game's map	Marchează pe harta jocului
+Pin on the game's map (%d)	Marchează pe harta jocului (%d)
+Pin Position	Fixează poziția
+Pin to compare	Fixează pentru comparație
+Pinned Goals	Obiective fixate
+Pinned in goals	Fixat în obiective
+Pinned in overlay (in-game map offline or no coordinates)	Fixat în suprapunere (harta jocului offline sau fără coordonate)
+Pinned on World Map (known location)!	Marcat pe Harta Lumii (locație cunoscută)!
+Plan Full Set	Planifică setul complet
+Player: %.1f, %.1f, %.1f	Jucător: %.1f, %.1f, %.1f
+Popup Corner	Colț notificări
+Portable backup imported and restored.	Copia portabilă a fost importată și restaurată.
+Preset applied: Balanced	Preset aplicat: Echilibrat
+Preset applied: Fast Farm	Preset aplicat: Farm rapid
+Preset applied: Safe	Preset aplicat: Sigur
+Profitable crafts	Meșteșuguri profitabile
+Profitable only	Doar profitabile
+Progress by collection. Select a row to browse its items.	Progres pe colecție. Selectează un rând pentru a răsfoi obiectele.
+Quests	Misiuni
+Quick Actions	Acțiuni rapide
+Quick Presets	Presetări rapide
+Radar (North)	Radar (Nord)
+Radar (Yaw)	Radar (Direcție)
+Radar corner	Colț radar
+Radar HUD	HUD Radar
+Radar offset X	Decalaj X radar
+Radar offset Y	Decalaj Y radar
+Radar range	Rază radar
+Radar size	Dimensiune radar
+Rates appear after the first few seconds of the session.	Ratele apar după primele secunde ale sesiunii.
+Raw object path: %s	Cale brută obiect: %s
+READY	GATA
+Ready to craft	Gata de creat
+reagent	reactiv
+Recenter	Recentrează
+Recover lost item	Recuperează obiectul pierdut
+Recovery NPC (after obtaining/losing)	NPC recuperare (după obținere/pierdere)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Descompune recursiv materialele intermediare până la ingredientele brute colectabile.
+Region not included in catalog	Regiune neinclusă în catalog
+Remove / Toggle	Elimină / Comută
+Remove from goals	Elimină din obiective
+Remove goal	Elimină obiectiv
+Replace current settings and collection?	Înlocuiești setările și colecția curente?
+Report wrong location	Raportează locație greșită
+Req. Level	Niv. req.
+Research location from catalog	Caută locația în catalog
+Reset stats	Resetează statisticile
+Resource	Resursă
+Right-click to set GPS	Click dreapta pentru GPS
+RMB	Click dreapta
+Rotate with character	Rotește cu personajul
+Route	Rută
+Route %zu/%zu: %s	Rută %zu/%zu: %s
+Route stop %zu/%zu: %s	Oprire rută %zu/%zu: %s
+Route: Active Category	Rută: Categorie activă
+Route: Pinned Goals	Rută: Obiective fixate
+Routes & Navigation	Rute și Navigație
+Rule Audit: Recently Skipped	Audit reguli: Omise recent
+Safe	Sigur
+same as gathering	la fel ca colectarea
+Saque de inimigos	Pradă de la inamici
+Save Circuit	Salvează circuit
+Save filter	Salvează filtrul
+Saved map filters	Filtre hartă salvate
+Saved Pins (%d)	Pini salvați (%d)
+Seafood	Fructe de mare
+seafood clam shellfish	fructe-de-mare scoica crustaceu
+Search	Caută
+Search boss, enemy or drop item...	Caută boss, inamic sau pradă...
+Search by name, class or tag...	Caută după nume, clasă sau etichetă...
+Search craftable item...	Caută obiect fabricabil...
+Search owned items in bag or chests...	Caută obiecte deținute în geantă sau cufere...
+Search set name or bonus...	Caută nume set sau bonus...
+seaweed algae	alge-marine alge
+Secondary stats	Statistici secundare
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	De vândut în geantă: %d obiect(e)  |  Val. listă est.: %lld cupru
+Session Farm & Yield	Sesiune Farm și Randament
+Set bonuses & effects	Bonusuri și efecte set
+SET PIECE	PIESĂ DE SET
+Set piece: %s (%d/%d)	Piesă de set: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set planificat: %d piese lipsă adăugate la Obiective!
+Set Tracker	Urmărire seturi
+Sets	Seturi
+Settings	Setări
+settings and collection	setări și colecție
+settings only	doar setări
+Shift+Click any item to update comparison.	Shift+Click pe orice obiect pentru a actualiza comparația.
+Shop / Object	Magazin / Obiect
+Shop / Vendor	Magazin / Negustor
+Shop location from catalog	Locație magazin din catalog
+Shops	Magazine
+Shortcut Tips	Sfaturi scurtături
+Show a popup when a new collection item is found	Arată un popup când este găsit un nou obiect de colecție
+Show Blacksmiths	Arată Fierarii
+Show Shops	Arată Magazinele
+Show static map items	Arată obiectele statice pe hartă
+Show tags	Arată etichete
+Side-by-Side Comparison	Comparație alăturată
+Silence all categories	Oprește sunetul tuturor categoriilor
+Skills / Passives / Effects	Abilități / Pasive / Efecte
+Skip loose Tier 1 gear	Sari echipamentul Nivel 1
+Sockets	Sloturi
+Sort by total profit	Sortează după profit total
+Source	Sursă
+Source lists may be summarized; +N means more entries were omitted.	Listele de surse pot fi rezumate; +N înseamnă mai multe intrări omise.
+Source not listed	Sursă nelistată
+Source report copied to clipboard.	Raportul surselor copiat în clipboard.
+Source:	Sursă:
+Species rules can be set on the Advanced -> Items tab.	Regulile speciilor pot fi setate în fila Avansat -> Obiecte.
+Spirit Reagent	Reactiv de spirit
+Spoilers	Spoilere
+Stamina Reagent	Reactiv de vigoare
+Start GPS Route	Pornește ruta GPS
+Steel	Oțel
+Stop	Stop
+Stop Route	Oprește ruta
+Subcategory	Subcategorie
+Swap items	Schimbă obiectele
+Tactical Compass	Busolă tactică
+Tactical Radar & Compass	Radar și Busolă tactică
+Target	Țintă
+The catalog does not include a confirmed way to obtain this item.	Catalogul nu include o metodă confirmată de a obține acest obiect.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Catalogul indică o metodă de obținere, dar fără coordonate exacte pentru un marcaj.
+The collection could not be saved before export.	Colecția nu a putut fi salvată înainte de export.
+the game had already read its item table	jocul citise deja tabelul de obiecte
+The in-game map calculates the route distance after you mark the destination.	Harta jocului calculează distanța rutei după ce marchezi destinația.
+the multiplier is 1, so nothing is changed	multiplicatorul este 1, deci nimic nu s-a schimbat
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Acest fișier nu este o copie CrimsonQoL validă sau nu a putut fi restaurat.
+Tier	Nivel
+tier 1 gear skipped	echipament nivel 1 omis
+Tier 2+ (Green)	Nivel 2+ (Verde)
+Tier 3 (Rare)	Nivel 3 (Rar)
+Tier 3+ (Blue)	Nivel 3+ (Albastru)
+Tier 4 (Epic)	Nivel 4 (Epic)
+Tier 4+ (Purple)	Nivel 4+ (Violet)
+Tier 5 (Gold)	Nivel 5 (Auriu)
+Tier 5 (Legendary)	Nivel 5 (Legendar)
+Tip	Sfat
+Top Left	Stânga sus
+Top Right	Dreapta sus
+Total	Total
+Total materials needed	Total materiale necesare
+Track on top bar	Urmărește pe bara de sus
+Track Route (Auto-GPS)	Urmărește ruta (Auto-GPS)
+Tracker HUD	HUD Urmărire
+Trust items	Încredere obiecte
+Unfollow	Nu mai urmări
+Unidentified object	Obiect neidentificat
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unice: %zu  |  Unități: %lld  |  Val. est.: %lld cupru
+unit	buc.
+Unknown	Necunoscut
+Unmark owned	Demarchează deținut
+Untrack	Nu mai urmări
+Use filter	Folosește filtrul
+Used in Recipes	Folosit în rețete
+Vegetable	Legumă
+vegetable	legumă
+View Set	Vezi setul
+waiting for map update hook (hits %llu)	se așteaptă hook-ul hărții (hits %llu)
+Waiting for player coordinates in world...	Se așteaptă coordonatele jucătorului în lume...
+Where to get it	De unde se obține
+Window size	Dimensiune fereastră
+World & Collectibles	Lume și Colecționabile
+World activities	Activități în lume
+World map state	Stare hartă lume
+Worn / Drop	Uzat / Pradă
+Yaw##rad	Direcție##rad
+Zoom	Zoom

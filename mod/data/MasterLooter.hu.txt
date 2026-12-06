@@ -497,3 +497,528 @@ Multiplier	Szorzó
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Érc, drágakövek, kő, fa, bőrök, gyógynövények, festékek, kereskedelmi áruk és egyéb barkácsanyagok.
 part of the Reed Field quest, take it by hand	a Reed Field küldetés része, vedd fel kézzel
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hányszor annyi esik ebből az osztályból egy gyűjtőpontból vagy érctelérből, amelyet ez a mod megmunkál, a játék saját ejtési számlálóján keresztül. A földön heverő tárgyakat, a holttesteket és a tetemeket sosem szorozza meg, és azt sem, amit kézzel gyűjtesz.
+%d / %d collected (%.0f%%)	%d / %d összegyűjtve (%.0f%%)
+%d enemies / bosses	%d ellenség / főellenség
+%d items	%d tárgy
+%d items shown	%d tárgy megjelenítve
+%d missing piece(s) pinned on map!	%d hiányzó darab megjelölve a térképen!
+%d node kinds learned this session.	%d nyersanyagtípus felismerve ebben a munkamenetben.
+%d of %d	%d / %d
+%d personal milestones completed; first: %s	%d személyes mérföldkő teljesítve; első: %s
+%d recipes	%d recept
+%lld copper	%lld réz
+%s (Respawn ~%um %02us)	%s (Újraéledés ~%up %02ump)
+%s straight-line from you (%s)	%s légvonalban tőled (%s)
+%s, %d rules, %s	%s, %d szabály, %s
+1x (off)	1x (ki)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Biztonsági mentés készül, ha a beállítások vagy a gyűjtemény adatai eltérnek a legújabbtól. Tartalmazza a beállításokat, gyűjteményjelöléseket, térképtűket, célokat és mentett útvonalakat; az utolsó tizenkettő a bővítmény melletti MasterLooter.backups mappában marad.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Biztonsági mentés készül, ha a beállítások vagy a gyűjtemény eltér a legújabbtól. Tartalmazza a beállításokat, jelöléseket, tűket, célokat és útvonalakat; az utolsó tizenkettő megmarad. A mentések, előbeállítások és a MasterLooter.ini másolata itt van: %s, és a hiányzó MasterLooter.ini a következő indításkor visszaáll.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Az Osztályok lapon beállított minimum felülírja ezt az adott osztályra.
+a reason this build of Master Looter does not know	egy ok, amelyet a Master Looter ezen verziója nem ismer
+a sea creature you can ride, never caught	meglovagolható tengeri lény, soha nem fogható ki
+a trap, not loot	csapda, nem zsákmány
+Abyss Gear	Mélység felszerelés
+abyss-gear	melyseg-felszereles
+Accent colors	Kiemelőszínek
+Accepts any matching item of this category	Elfogad minden megfelelő tárgyat ebből a kategóriából
+ACTIVE	AKTÍV
+Active time	Aktív idő
+Add Stop Here	Megálló hozzáadása itt
+Add to goals	Hozzáadás a célokhoz
+Add to my collection	Hozzáadás a gyűjteményemhez
+Added stop to active route.	Megálló hozzáadva az aktív útvonalhoz.
+Added to goals: %s	Célokhoz adva: %s
+Alchemy Material	Alkímiai alapanyag
+alchemy-material reagent	alkimiai-alapanyag reagens
+All	Összes
+All categories	Minden kategória
+All missing pieces are already in Goals.	Minden hiányzó darab már a Célokban van.
+All rarities	Minden ritkaság
+All sources	Minden forrás
+Already in goals	Már a célokban van
+Always	Mindig
+Always loot Tier+	Mindig gyűjtse: Szint+
+Amethyst	Ametiszt
+another mod is changing stack limits instead	egy másik mod módosítja a halomkorlátokat
+ATK	TÁM
+Attack Reagent	Támadó reagens
+Attributes	Tulajdonságok
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Zsákmány
+Auto-loot goal items	Céltárgyak automatikus gyűjtése
+Auto-loot missing goal ingredients	Hiányzó célalapanyagok automatikus gyűjtése
+Auto-Loot: OFF	Auto-Zsákmány: KI
+Auto-Loot: ON	Auto-Zsákmány: BE
+Auto-Loot: PAUSED	Auto-Zsákmány: SZÜNETEL
+Auto-Pin Chests & Missing	Ládák és hiányzók auto-jelölése
+Automatically marks when picked up or present in your inventory.	Automatikusan megjelöli felvételkor vagy ha a leltárban van.
+Automation	Automatizálás
+Azure steel	Azúracél
+Back to item	Vissza a tárgyhoz
+backpack packaged	hátizsák csomagolva
+Bag	Táska
+Bag FULL	Táska TELE
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Táska: %lld  |  Láda: %lld  |  Összesen: %lld
+Balanced	Kiegyensúlyozott
+Birds	Madarak
+Blacksmith	Kovács
+Blacksmith / crafting location	Kovács / készítési hely
+Bottom Left	Balra lent
+Bottom Right	Jobbra lent
+Brass	Sárgaréz
+By name	Név szerint
+By tier	Szint szerint
+Can craft now:	Most elkészíthető:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Táska: %d / %d hely (%.0f%%)  |  Egyedi: %zu  |  Egység: %lld  |  Becsült érték: %lld réz
+Catalog location	Katalógusbeli hely
+Catalyst	Katalizátor
+catalyst	katalizátor
+Category	Kategória
+Cats	Macskák
+Center	Középen
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Azonnal módosítja a gyűjteményablakot, a szöveget és a vezérlőket. A játék felbontása nem változik.
+Changes the highlight colors while keeping the dark background and item tier colors.	Módosítja a kiemelőszíneket a sötét háttér és a tárgyszintszínek megtartásával.
+Chest	Láda
+Chest / Object	Láda / Tárgy
+Chest already marked as opened nearby.	A közeli láda már nyitottként van megjelölve.
+Chest location from catalog	Láda helye a katalógusból
+Chests & World	Ládák és Világ
+Choose a piece or a collection	Válassz egy darabot vagy gyűjteményt
+Choose how collection items are arranged.	Válaszd ki a gyűjtemény tárgyainak elrendezését.
+Circuit name...	Kör neve...
+Circuit saved!	Kör elmentve!
+Clam	Kagyló
+clam	kagyló
+Classes & Item Groups	Osztályok és Tárgycsoportok
+Clear all goals	Összes cél törlése
+Clear Auto Pins	Auto-tűk törlése
+Clear comparison	Összehasonlítás törlése
+Clear Filters	Szűrők törlése
+Clear opened chests	Nyitott ládák törlése
+Click to set game destination	Kattints a játékcél beállításához
+Click to view details	Kattints a részletekért
+closed	zárva
+Closer to you	Közelebb hozzád
+Closest first	Legközelebbi elöl
+Collectible	Gyűjthető
+Collection	Gyűjtemény
+Collection & Overlay	Gyűjtemény és Átfedés
+Collection layout	Gyűjtemény elrendezése
+Collection route completed!	Gyűjtési útvonal teljesítve!
+Collections progress	Gyűjtemények állapota
+Collector & Tier Rules	Gyűjtő és Szintszabályok
+Collector Mode	Gyűjtő mód
+Collector Mode: auto-loot missing items	Gyűjtő mód: hiányzók auto-gyűjtése
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Összegyűjti a kitűzött célokhoz szükséges anyagokat akkor is, ha a kategóriájuk ki van kapcsolva (a küldetések és lopás védve maradnak).
+Color palette	Színpaletta
+Compare	Összehasonlítás
+Compare equipment	Felszerelés összehasonlítása
+Comparing (Base)	Összehasonlítás (Alap)
+Complete	Kész
+Complete Armor Sets	Teljes páncélszettek
+Completed Sets	Teljesített szettek
+Context Pauses	Kontextuális szünetek
+Copper/hour (list price)	Réz/óra (listaár)
+Copy missing list	Hiányzó lista másolása
+Could not place the map pin yet.	Még nem sikerült elhelyezni a térképtűt.
+Craft	Készítés
+Craft Lucrativo	Nyereséges készítés
+Craftable Gear	Készíthető felszerelés
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Hiányzó készíthető: %d/%d  |  Kész anyag: %d/%zu  |  Becsült anyagérték: %lld réz
+Crafting	Készítés
+Crafting / Blueprints	Készítés / Tervrajzok
+Crafting station	Készítő állomás
+Crafting Tree	Készítési fa
+Creature	Lény
+Crimson and gold	Bíbor és arany
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s áthelyezve ide innen: "%s", amelynek most nincs billentyűje.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s nyitja ezt a menüt, így azt nem teheti meg.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: a bővítmény második példánya telepítve van és nem indult el. A napló mindkét fájlt megnevezi; töröld az egyiket.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: egy másik zsákmány mod (%s) telepítve van. Ennek kikapcsolása nem állítja le; távolítsd el az egyiket.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-zsákmány ki
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-zsákmány be
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: táska tele, %d / %d hely
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: táska tele, semmi nem kerül felvételre
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: a CrimsonQoL.ini hiányzott, a beállítások visszaálltak az AppData másolatból.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s törölve. Egy társ felvette, és a szabályaid elutasítják.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: más tulajdonát békén hagyja
+CrimsonQoL: looting everything in range	CrimsonQoL: minden gyűjtése hatótávon belül
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menü figyelő módban, a játék megtartja az egeret. %s használat, %s bezárás.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menü figyelő módban, a játék megtartja az egeret. %s használat.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: az érctörés ki van kapcsolva ebben a munkamenetben, indítsd újra a visszaállításhoz
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: más tulajdonának elvétele, a játék lopásnak tekinti
+Custom	Egyéni
+Custom Circuit	Egyéni kör
+cycle	ciklus
+Decrease interface size	Felület méretének csökkentése
+DEF	VÉD
+Defense Reagent	Védelmi reagens
+Delete	Törlés
+Detected nearby in the world	A közelben észlelve a világban
+Distance (m)	Távolság (m)
+Dogs	Kutyák
+Drag to pan, wheel to zoom	Húzd a mozgatáshoz, görgővel nagyíts
+Drop Bestiary	Zsákmány-bestiárium
+Drop source	Zsákmány forrása
+Dropped in world	Világban eldobva
+Drops	Zsákmány
+Durability	Tartósság
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Idő: %s  |  Gyűjtve: %ld (%ld/ó)  |  Érték: %lld réz (%lld/ó)  |  Új: %d
+Effect	Hatás
+Enable or restrict categories collected automatically in the world.	Engedélyezd vagy korlátozd a világban automatikusan gyűjtött kategóriákat.
+Enhancement	Fejlesztés
+Enter through the portal to open CrimsonQoL.	Lépj be a portálon a CrimsonQoL megnyitásához.
+Esfolar	Megnyúzás
+Estimated at list price	Listaáron becsülve
+everything in range	minden hatótávon belül
+Everything needed is in the bag	Minden szükséges dolog a táskában van
+Expand sub-recipes (raw materials)	Alreceptek kibontása (nyersanyagok)
+Expedition location from catalog	Expedíció helye a katalógusból
+Export one-file backup	Egyfájlos mentés exportálása
+Fast Farm	Gyors farm
+Favorite food	Kedvenc étel
+Filters & Safety	Szűrők és Biztonság
+First found	Először találva
+fish legendary-fish	hal legendas-hal
+Flower Pot	Virágcserép
+flower-pot	viragcserep
+Follow	Követés
+Follow on the mini-map	Követés a minitérképen
+Following on the mini-map	Követve a minitérképen
+Frame pins	Tűk keretezése
+Fruit	Gyümölcs
+fruit	gyümölcs
+Full Set Crafting Economy	Teljes szett készítési gazdaság
+Furtar	Lopás
+Game map detected; native scale unavailable	Játéktérkép észlelve; natív lépték nem elérhető
+Game map zoom: %.2fx	Játéktérkép nagyítás: %.2fx
+Gather Multipliers	Gyűjtési szorzók
+Gather node	Gyűjtőpont
+Go there	Oda megy
+GO THERE -> %.0fm	ODA MEGY -> %.0fm
+GOAL	CÉL
+Goals	Célok
+Goals HUD	Célok HUD
+GPS Route	GPS útvonal
+GPS set to nearest Blacksmith.	GPS a legközelebbi Kovácshoz állítva.
+GPS set to nearest Shop.	GPS a legközelebbi Bolthoz állítva.
+Grain	Gabona
+grain	gabona
+Grid	Rács
+Guide	Útmutató
+Guide missing material	Hiányzó anyag útmutató
+Guide on map	Mutatás térképen
+Heading there	Úton oda
+Heading to	Irány:
+Health Reagent	Életerő reagens
+herb	gyógynövény
+Hide already collected	Már összegyűjtöttek elrejtése
+Hide tags	Címkék elrejtése
+History	Előzmények
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Hogyan szerezhető meg
+How to obtain (Direct)	Hogyan szerezhető meg (Közvetlen)
+Icon size	Ikonméret
+Icon transparency	Ikon átlátszóság
+Import one-file backup	Egyfájlos mentés importálása
+In bag	Táskában
+In chest	Ládában
+In chest / container	Ládában / tárolóban
+In progress	Folyamatban
+In your collection	A gyűjteményedben
+INACTIVE	INAKTÍV
+Increase interface size	Felület méretének növelése
+Inspect item	Tárgy vizsgálata
+Inventory Overview	Leltár áttekintés
+it could not find where the game reads its item table	nem találta meg, hol olvassa a játék a tárgytáblát
+it is the one changing stack limits	ez módosítja a halomkorlátokat
+Items detected in the world around you right now.	Jelenleg körülötted észlelt tárgyak a világban.
+Items/hour	Tárgy/óra
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Itt jelenik meg a részletek kártya: lelőhely, statisztikák és gomb a kitűzéshez vagy navigáláshoz.
+its hook could not be installed	a hookját nem sikerült telepíteni
+Jade	Jáde
+Jewel	Ékszer
+jewel	ékszer
+Keyboard & Mouse Shortcuts	Billentyűzet és egér parancsikonok
+Kuku Pot Sealed Item	Lezárt Kuku-edény tárgy
+kuku-pot-item	kuku-edeny-targy
+Legendary mounts	Legendás hátasok
+List	Lista
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listaáras becslés: a termék listaára mínusz az alapanyagok listaára. A boltok kevesebbet fizetnek a listaárnál.
+Load Circuit	Kör betöltése
+Loading databases...	Adatbázisok betöltése...
+Loading item data...	Tárgyadatok betöltése...
+Location report copied to clipboard.	Helyjelentés vágólapra másolva.
+Loot sources from %s (%d):	Zsákmányforrások innen: %s (%d):
+looted	gyűjtve
+Map	Térkép
+Map & Pins Behavior	Térkép és Tűk viselkedése
+Map coordinates	Térkép koordináták
+Map icon appearance	Térképikonok megjelenése
+Map item filters	Térképtárgy-szűrők
+Map item radius	Térképtárgy-hatótáv
+Map item rarity	Térképtárgy-ritkaság
+Map item types	Térképtárgy-típusok
+Map pin set: %s	Térképtű beállítva: %s
+Map target	Térképcél
+Marine Plants	Tengeri növények
+Mark as owned	Megjelölés birtokoltként
+Mark chest opened	Láda nyitottnak jelölése
+Mark Chest##rad	Láda jelölése##rad
+Mark nearby chest opened	Közeli láda nyitottnak jelölése
+Mark on map	Megjelölés térképen
+Marked chest as opened: %s	Láda nyitottnak jelölve: %s
+markers	jelölők
+Maximum map icons	Max. térképikon
+Meat	Hús
+meat	hús
+Medicinal Herb	Gyógynövény
+Missing	Hiányzik
+Missing gear list price: %lld copper (Craft delta: %+lld)	Hiányzó felszerelés listaára: %lld réz (Készítési eltérés: %+lld)
+Missing materials list copied to clipboard!	Hiányzó anyagok listája vágólapra másolva!
+Missing raw materials	Hiányzó nyersanyagok
+more	további
+Most profitable	Legnyereségesebb
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	A szorzók azonnal mentődnek; indítsd újra a játékot egyszer az új gyűjtési hookok aktiválásához.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Megszorozza az Auto-Zsákmány által gyűjtött lelőhelyek és erek hozamát a játék saját számlálóján keresztül (kézi gyűjtés és testek nélkül).
+Mushroom	Gomba
+mushroom	gomba
+My Bag & Storages	Táskám és Tárolóim
+My collection	Gyűjteményem
+Nearby Items	Közeli tárgyak
+Nearby only	Csak közeli
+Nearby: %d  |  Missing nearby: %d	Közelben: %d  |  Hiányzó közelben: %d
+Nearest Blacksmith	Legközelebbi Kovács
+Nearest Blacksmith pinned on map!	Legközelebbi Kovács megjelölve a térképen!
+Nearest Shop	Legközelebbi Bolt
+Never	Soha
+NEW	ÚJ
+New collection discoveries	Új gyűjteményi felfedezések
+NEW COLLECTION PIECE!	ÚJ GYŰJTEMÉNYDARAB!
+New found	Újonnan talált
+Next missing nearby	Következő hiányzó közelben
+Next Stop	Következő megálló
+No Blacksmith coordinates indexed.	Nincs indexelt Kovács koordináta.
+No exact map location	Nincs pontos térképes hely
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Nincs még kitűzött cél. Kattints a \"Cél kitűzése\" gombra bármely tárgynál a követéshez és anyagösszegzéshez.
+No item overrides yet. Search by Portuguese or English name to set one.	Még nincs tárgyfelülbírálás. Keress portugál vagy angol névvel.
+No items skipped by filters yet this session.	Ebben a munkamenetben még nem hagytak ki tárgyat a szűrők.
+No known location for the missing materials	Nincs ismert hely a hiányzó anyagokhoz
+no limit	nincs határ
+No matching enemies or bosses found.	Nem található megfelelő ellenség vagy főellenség.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Még nem látható megfelelő tárgy a táskában vagy tárolókban. Nyisd meg egyszer a leltárt vagy egy ládát.
+No matching items. Try a Portuguese or English name, item key, or class.	Nincs megfelelő tárgy. Próbálj portugál vagy angol nevet, kulcsot vagy osztályt.
+No missing collectible coordinates nearby.	Nincs hiányzó gyűjthető tárgy koordinátája a közelben.
+No missing items with coordinates found near you yet.	Még nem található koordinátával rendelkező hiányzó tárgy a közeledben.
+No missing pieces with known coordinates in this set.	Nincs ismert koordinátájú hiányzó darab ebben a szettben.
+No pins saved yet. Pin your position or enable Auto-Pin.	Nincs még mentett tű. Jelöld meg a helyed vagy kapcsold be az Auto-tűt.
+No recipe	Nincs recept
+No set bonus data	Nincs szettbónusz adat
+No Set or Tier 3+ equipment nearby.	Nincs Szett vagy Szint 3+ felszerelés a közelben.
+No sets match the current filters.	Egyetlen szett sem felel meg a szűrőknek.
+No Shop coordinates indexed.	Nincs indexelt Bolt koordináta.
+No source listed	Nincs megadott forrás
+No spoilers	Nincs spoiler
+No uncollected stops with coordinates found for route.	Nem található koordinátás, még össze nem gyűjtött megálló az útvonalhoz.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	A csomópontok a prefabjukról kapják a nevüket; ami hiányzik a táblából, az az első hozamkor azonosítódik. A típusszám munkamenetenként változik, így kilépés után nem marad meg.
+none saved yet	még nincs mentve
+Normal mounts	Normál hátasok
+North##rad	Észak##rad
+Not found yet	Még nincs megtalálva
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Még nincs megszerezve ebben a gyűjteményben. A távolságok légvonalban értendők; a játéktérkép számolja az útvonalat.
+Note (optional)	Megjegyzés (opcionális)
+Nothing looted yet this session.	Még semmi nem lett összegyűjtve ebben a munkamenetben.
+Nothing profitable matches the current filters.	Semmi nyereséges nem felel meg a szűrőknek.
+Notify when a collection category or set is completed	Értesítés gyűjteménykategória vagy szett teljesítésekor
+NPCs & Rewards	NPC-k és Jutalmak
+Obtained	Megszerezve
+On-screen notices	Képernyő-értesítések
+Only missing	Csak hiányzó
+Only missing drops	Csak hiányzó zsákmány
+open	nyitva
+Open an enemy in the Drop Bestiary:	Nyiss meg egy ellenséget a Zsákmány-bestiáriumban:
+Opened chests tracked: %d	Követett nyitott ládák: %d
+Other sources	Egyéb források
+Others	Egyebek
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Felülbírálja az osztály/érték szűrőket ezen vagy magasabb szintű tárgyaknál (küldetések, lopás és Soha szabályok védve maradnak).
+Overview	Áttekintés
+Pack	Csomag
+Pause at camp or house	Szünet táborban vagy házban
+Pause while mounted	Szünet lovaglás közben
+Personal milestone completed: %s	Személyes mérföldkő teljesítve: %s
+pick one	válassz egyet
+Pieces in this set	Darabok ebben a szettben
+Pin at Player	Tű a játékosnál
+Pin closest missing	Legközelebbi hiányzó tűzése
+Pin goal	Cél kitűzése
+Pin in goals	Kitűzés a célokba
+Pin missing on map	Hiányzók jelölése térképen
+Pin name	Tű neve
+Pin on the game's map	Jelölés a játéktérképen
+Pin on the game's map (%d)	Jelölés a játéktérképen (%d)
+Pin Position	Hely kitűzése
+Pin to compare	Kitűzés összehasonlításra
+Pinned Goals	Kitűzött célok
+Pinned in goals	Kitűzve a célokban
+Pinned in overlay (in-game map offline or no coordinates)	Kitűzve az átfedésben (játéktérkép offline vagy nincs koordináta)
+Pinned on World Map (known location)!	Kitűzve a Világtérképen (ismert hely)!
+Plan Full Set	Teljes szett tervezése
+Player: %.1f, %.1f, %.1f	Játékos: %.1f, %.1f, %.1f
+Popup Corner	Értesítési sarok
+Portable backup imported and restored.	Hordozható mentés importálva és visszaállítva.
+Preset applied: Balanced	Előbeállítás alkalmazva: Kiegyensúlyozott
+Preset applied: Fast Farm	Előbeállítás alkalmazva: Gyors farm
+Preset applied: Safe	Előbeállítás alkalmazva: Biztonságos
+Profitable crafts	Nyereséges receptek
+Profitable only	Csak nyereséges
+Progress by collection. Select a row to browse its items.	Haladás gyűjteményenként. Válassz sort a tárgyak böngészéséhez.
+Quests	Küldetések
+Quick Actions	Gyorsműveletek
+Quick Presets	Gyors előbeállítások
+Radar (North)	Radar (Észak)
+Radar (Yaw)	Radar (Irány)
+Radar corner	Radar sarka
+Radar HUD	Radar HUD
+Radar offset X	Radar X eltolás
+Radar offset Y	Radar Y eltolás
+Radar range	Radar hatótáv
+Radar size	Radar méret
+Rates appear after the first few seconds of the session.	Az arányok a munkamenet első néhány másodperce után jelennek meg.
+Raw object path: %s	Nyers objektumútvonal: %s
+READY	KÉSZ
+Ready to craft	Készítésre kész
+reagent	reagens
+Recenter	Középre
+Recover lost item	Elveszett tárgy visszaállítása
+Recovery NPC (after obtaining/losing)	Visszaállító NPC (megszerzés/elvesztés után)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Rekurzívan lebontja a köztes anyagokat gyűjthető nyersanyagokra.
+Region not included in catalog	A régió nincs a katalógusban
+Remove / Toggle	Eltávolítás / Váltás
+Remove from goals	Eltávolítás a célokból
+Remove goal	Cél eltávolítása
+Replace current settings and collection?	Lecseréled a jelenlegi beállításokat és gyűjteményt?
+Report wrong location	Hibás hely jelentése
+Req. Level	Szüks. szint
+Research location from catalog	Hely keresése katalógusból
+Reset stats	Statisztikák nullázása
+Resource	Nyersanyag
+Right-click to set GPS	Jobb klikk a GPS beállításához
+RMB	Jobb klikk
+Rotate with character	Forgatás a karakterrel
+Route	Útvonal
+Route %zu/%zu: %s	Útvonal %zu/%zu: %s
+Route stop %zu/%zu: %s	Útvonal megálló %zu/%zu: %s
+Route: Active Category	Útvonal: Aktív kategória
+Route: Pinned Goals	Útvonal: Kitűzött célok
+Routes & Navigation	Útvonalak és Navigáció
+Rule Audit: Recently Skipped	Szabályellenőrzés: Nemrég kihagyva
+Safe	Biztonságos
+same as gathering	ugyanaz, mint a gyűjtés
+Saque de inimigos	Ellenség zsákmánya
+Save Circuit	Kör mentése
+Save filter	Szűrő mentése
+Saved map filters	Mentett térképszűrők
+Saved Pins (%d)	Mentett tűk (%d)
+Seafood	Tenger gyümölcsei
+seafood clam shellfish	tenger-gyumolcsei kagylo puhatestu
+Search	Keresés
+Search boss, enemy or drop item...	Főellenség, ellenség vagy zsákmány keresése...
+Search by name, class or tag...	Keresés név, osztály vagy címke alapján...
+Search craftable item...	Készíthető tárgy keresése...
+Search owned items in bag or chests...	Birtokolt tárgyak keresése táskában vagy ládákban...
+Search set name or bonus...	Szett név vagy bónusz keresése...
+seaweed algae	hinar alga
+Secondary stats	Másodlagos statok
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Eladható a táskában: %d tárgy  |  Becsült érték: %lld réz
+Session Farm & Yield	Munkamenet Farm és Hozam
+Set bonuses & effects	Szett bónuszok és hatások
+SET PIECE	SZETT DARAB
+Set piece: %s (%d/%d)	Szett darab: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Szett megtervezve: %d hiányzó darab hozzáadva a Célokhoz!
+Set Tracker	Szettkövető
+Sets	Szettek
+Settings	Beállítások
+settings and collection	beállítások és gyűjtemény
+settings only	csak beállítások
+Shift+Click any item to update comparison.	Shift+Kattintás bármely tárgyra az összehasonlítás frissítéséhez.
+Shop / Object	Bolt / Tárgy
+Shop / Vendor	Bolt / Árus
+Shop location from catalog	Bolt helye a katalógusból
+Shops	Boltok
+Shortcut Tips	Gyorsbillentyű tippek
+Show a popup when a new collection item is found	Felugró ablak új gyűjteménytárgy találásakor
+Show Blacksmiths	Kovácsok mutatása
+Show Shops	Boltok mutatása
+Show static map items	Statikus térképtárgyak mutatása
+Show tags	Címkék mutatása
+Side-by-Side Comparison	Egymás melletti összehasonlítás
+Silence all categories	Minden kategória némítása
+Skills / Passives / Effects	Képességek / Passzívak / Hatások
+Skip loose Tier 1 gear	Szint 1 felszerelés kihagyása
+Sockets	Foglalatok
+Sort by total profit	Rendezés össznyereség szerint
+Source	Forrás
+Source lists may be summarized; +N means more entries were omitted.	A forráslisták rövidítve lehetnek; a +N több kihagyott bejegyzést jelent.
+Source not listed	Forrás nincs megadva
+Source report copied to clipboard.	Forrásjelentés vágólapra másolva.
+Source:	Forrás:
+Species rules can be set on the Advanced -> Items tab.	Faji szabályok a Haladó -> Tárgyak lapon állíthatók be.
+Spirit Reagent	Szellem reagens
+Spoilers	Spoilerek
+Stamina Reagent	Állóképesség reagens
+Start GPS Route	GPS útvonal indítása
+Steel	Acél
+Stop	Leállítás
+Stop Route	Útvonal leállítása
+Subcategory	Alkategória
+Swap items	Tárgyak cseréje
+Tactical Compass	Taktikai iránytű
+Tactical Radar & Compass	Taktikai radar és iránytű
+Target	Célpont
+The catalog does not include a confirmed way to obtain this item.	A katalógus nem tartalmaz megerősített megszerzési módot ehhez a tárgyhoz.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	A katalógus felsorol egy megszerzési módot, de nincs pontos koordináta az útvonaljelölőhöz.
+The collection could not be saved before export.	A gyűjteményt nem sikerült menteni exportálás előtt.
+the game had already read its item table	a játék már beolvasta a tárgytábláját
+The in-game map calculates the route distance after you mark the destination.	A játéktérkép kiszámítja az útvonal távolságát, miután megjelölted a célt.
+the multiplier is 1, so nothing is changed	a szorzó 1, így semmi nem változott
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Ez a fájl nem érvényes CrimsonQoL mentés, vagy nem állítható vissza.
+Tier	Szint
+tier 1 gear skipped	1. szintű felszerelés kihagyva
+Tier 2+ (Green)	Szint 2+ (Zöld)
+Tier 3 (Rare)	Szint 3 (Ritka)
+Tier 3+ (Blue)	Szint 3+ (Kék)
+Tier 4 (Epic)	Szint 4 (Epikus)
+Tier 4+ (Purple)	Szint 4+ (Lila)
+Tier 5 (Gold)	Szint 5 (Arany)
+Tier 5 (Legendary)	Szint 5 (Legendás)
+Tip	Tipp
+Top Left	Balra fent
+Top Right	Jobbra fent
+Total	Összesen
+Total materials needed	Összes szükséges anyag
+Track on top bar	Követés a felső sávon
+Track Route (Auto-GPS)	Útvonal követése (Auto-GPS)
+Tracker HUD	Követő HUD
+Trust items	Megbízás tárgyakban
+Unfollow	Követés leállítása
+Unidentified object	Azonosítatlan tárgy
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Egyedi: %zu  |  Egység: %lld  |  Becsült érték: %lld réz
+unit	db
+Unknown	Ismeretlen
+Unmark owned	Birtoklás törlése
+Untrack	Követés törlése
+Use filter	Szűrő használata
+Used in Recipes	Receptekben használatos
+Vegetable	Zöldség
+vegetable	zöldség
+View Set	Szett megtekintése
+waiting for map update hook (hits %llu)	várakozás a térképfrissítő hookra (hits %llu)
+Waiting for player coordinates in world...	Várakozás a játékos világkoordinátáira...
+Where to get it	Hol szerezhető be
+Window size	Ablakméret
+World & Collectibles	Világ és Gyűjthetők
+World activities	Világtevékenységek
+World map state	Világtérkép állapota
+Worn / Drop	Használt / Zsákmány
+Yaw##rad	Irány##rad
+Zoom	Nagyítás

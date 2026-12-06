@@ -498,3 +498,528 @@ Multiplier	Multiplikator
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malm, edelstener, stein, tømmer, skinn, urter, fargestoffer, handelsvarer og annet håndverksmateriale.
 part of the Reed Field quest, take it by hand	del av Reed Field-oppdraget, ta den for hånd
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hvor mange ganger mer av denne klassen et innsamlingspunkt eller en malmåre som denne modden jobber med gir fra seg, via spillets eget dropptall. Gjenstander på bakken, lik og kadaver ganges aldri, og det samme gjelder alt du samler for hånd.
+%d / %d collected (%.0f%%)	%d / %d samlet (%.0f%%)
+%d enemies / bosses	%d fiender / bosser
+%d items	%d gjenstander
+%d items shown	%d gjenstander vist
+%d missing piece(s) pinned on map!	%d manglende del(er) festet på kartet!
+%d node kinds learned this session.	%d nodetyper lært i denne økten.
+%d of %d	%d av %d
+%d personal milestones completed; first: %s	%d personlige milepæler fullført; første: %s
+%d recipes	%d oppskrifter
+%lld copper	%lld kobber
+%s (Respawn ~%um %02us)	%s (Gjenoppstår ~%um %02us)
+%s straight-line from you (%s)	%s i luftlinje fra deg (%s)
+%s, %d rules, %s	%s, %d regler, %s
+1x (off)	1x (av)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	En sikkerhetskopi lagres når innstillinger eller samlingsdata avviker fra den nyeste. Den inneholder innstillinger, samlingsmerker, kartnåler, mål og lagrede ruter; de siste tolv lagres i MasterLooter.backups ved siden av programtillegget.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	En sikkerhetskopi lagres når innstillinger eller samling avviker fra den nyeste. Inneholder innstillinger, merker, nåler, mål og ruter; de siste tolv beholdes. Kopier, forhåndsinnstillinger og MasterLooter.ini ligger i %s utenfor mod-behandlerens rekkevidde, og en manglende MasterLooter.ini gjenopprettes ved neste oppstart.
+A floor set for a class on the Classes tab takes the place of this one for that class.	En grense satt for en klasse på fanen Klasser erstatter denne for den klassen.
+a reason this build of Master Looter does not know	en årsak denne versjonen av Master Looter ikke kjenner
+a sea creature you can ride, never caught	et sjødyr du kan ri på, aldri fanget
+a trap, not loot	en felle, ikke bytte
+Abyss Gear	Avgrunnsutstyr
+abyss-gear	avgrunnsutstyr
+Accent colors	Aksentfarger
+Accepts any matching item of this category	Godtar enhver matchende gjenstand i denne kategorien
+ACTIVE	AKTIV
+Active time	Aktiv tid
+Add Stop Here	Legg til stopp her
+Add to goals	Legg til i mål
+Add to my collection	Legg til i samlingen min
+Added stop to active route.	Stopp lagt til i aktiv rute.
+Added to goals: %s	Lagt til i mål: %s
+Alchemy Material	Alkymimateriale
+alchemy-material reagent	alkymimateriale reagens
+All	Alle
+All categories	Alle kategorier
+All missing pieces are already in Goals.	Alle manglende deler er allerede i Mål.
+All rarities	Alle sjeldenheter
+All sources	Alle kilder
+Already in goals	Allerede i mål
+Always	Alltid
+Always loot Tier+	Samle alltid Nivå+
+Amethyst	Ametyst
+another mod is changing stack limits instead	en annen mod endrer stabelgrenser i stedet
+ATK	ANG
+Attack Reagent	Angrepsreagens
+Attributes	Egenskaper
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Bytte
+Auto-loot goal items	Samle målgjenstander automatisk
+Auto-loot missing goal ingredients	Samle manglende målingredienser automatisk
+Auto-Loot: OFF	Auto-Bytte: AV
+Auto-Loot: ON	Auto-Bytte: PÅ
+Auto-Loot: PAUSED	Auto-Bytte: PAUSE
+Auto-Pin Chests & Missing	Auto-fest kister & manglende
+Automatically marks when picked up or present in your inventory.	Merker automatisk når den plukkes opp eller finnes i inventaret.
+Automation	Automatisering
+Azure steel	Asurblått stål
+Back to item	Tilbake til gjenstand
+backpack packaged	ryggsekk pakket
+Bag	Veske
+Bag FULL	Veske FULL
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Veske: %lld  |  Kiste: %lld  |  Totalt: %lld
+Balanced	Balansert
+Birds	Fugler
+Blacksmith	Smed
+Blacksmith / crafting location	Smed / håndverkssted
+Bottom Left	Nederst til venstre
+Bottom Right	Nederst til høyre
+Brass	Messing
+By name	Etter navn
+By tier	Etter nivå
+Can craft now:	Kan lages nå:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Veske: %d / %d plasser (%.0f%%)  |  Unike: %zu  |  Enheter: %lld  |  Est. verdi: %lld kobber
+Catalog location	Katalogplassering
+Catalyst	Katalysator
+catalyst	katalysator
+Category	Kategori
+Cats	Katter
+Center	Senter
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Endrer samlingsvinduet, tekst og kontroller umiddelbart. Spilloppløsningen endres ikke.
+Changes the highlight colors while keeping the dark background and item tier colors.	Endrer uthevingsfarger mens den mørke bakgrunnen og nivåfargene beholdes.
+Chest	Kiste
+Chest / Object	Kiste / Objekt
+Chest already marked as opened nearby.	Kiste i nærheten er allerede merket som åpnet.
+Chest location from catalog	Kisteplassering fra katalog
+Chests & World	Kister & Verden
+Choose a piece or a collection	Velg en del eller en samling
+Choose how collection items are arranged.	Velg hvordan samlingsgjenstander ordnes.
+Circuit name...	Rutenavn...
+Circuit saved!	Rute lagret!
+Clam	Musling
+clam	musling
+Classes & Item Groups	Klasser & Gjenstandsgrupper
+Clear all goals	Tøm alle mål
+Clear Auto Pins	Tøm auto-nåler
+Clear comparison	Tøm sammenligning
+Clear Filters	Tøm filtre
+Clear opened chests	Tøm åpnede kister
+Click to set game destination	Klikk for å sette spilldestinasjon
+Click to view details	Klikk for detaljer
+closed	lukket
+Closer to you	Nærmere deg
+Closest first	Nærmeste først
+Collectible	Samleobjekt
+Collection	Samling
+Collection & Overlay	Samling & Overlegg
+Collection layout	Samlingsoppsett
+Collection route completed!	Samlingsrute fullført!
+Collections progress	Samlingsfremdrift
+Collector & Tier Rules	Samler- & Nivåregler
+Collector Mode	Samlermodus
+Collector Mode: auto-loot missing items	Samlermodus: samle manglende gjenstander
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Samler materialer til festede mål selv om kategorien er av (oppdrag & tyveri forblir beskyttet).
+Color palette	Fargepalett
+Compare	Sammenlign
+Compare equipment	Sammenlign utstyr
+Comparing (Base)	Sammenligner (Basis)
+Complete	Fullført
+Complete Armor Sets	Komplette rustningssett
+Completed Sets	Fullførte sett
+Context Pauses	Kontekstpauser
+Copper/hour (list price)	Kobber/time (listepris)
+Copy missing list	Kopier manglende liste
+Could not place the map pin yet.	Kunne ikke plassere kartnålen ennå.
+Craft	Lag
+Craft Lucrativo	Lønnsomt håndverk
+Craftable Gear	Lagetbart utstyr
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Mangler å lage: %d/%d  |  Mat. klare: %d/%zu  |  Est. mat.verdi: %lld kobber
+Crafting	Håndverk
+Crafting / Blueprints	Håndverk / Tegninger
+Crafting station	Håndverksstasjon
+Crafting Tree	Håndverkstre
+Creature	Skapning
+Crimson and gold	Karmosin og gull
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s flyttet hit fra "%s", som nå mangler tast.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s åpner denne menyen, så den kan ikke også gjøre det.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: en andre kopi av programtillegget er installert og ble ikke startet. Loggen nevner begge filene; slett én.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: en annen bytte-mod (%s) er installert. Å slå av denne stopper ikke den andre; fjern én av dem.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-bytte av
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-bytte på
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: veske full, %d av %d plasser
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: veske full, ingenting plukkes opp
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini manglet, så innstillingene ble gjenopprettet fra kopien i AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: slettet %s. En følgesvenn plukket det opp og reglene dine avviser det.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: lar andres eiendeler være
+CrimsonQoL: looting everything in range	CrimsonQoL: samler alt innen rekkevidde
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: meny i visningsmodus, spillet beholder musen. %s for å bruke, %s for å lukke.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: meny i visningsmodus, spillet beholder musen. %s for å bruke.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: malmbryting er av for denne økten, start på nytt for å gjenopprette
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: tar andres eiendeler, spillet kaller dette tyveri
+Custom	Tilpasset
+Custom Circuit	Tilpasset rute
+cycle	syklus
+Decrease interface size	Reduser grensesnittstørrelse
+DEF	FOR
+Defense Reagent	Forsvarsreagens
+Delete	Slett
+Detected nearby in the world	Oppdaget i nærheten i verden
+Distance (m)	Avstand (m)
+Dogs	Hunder
+Drag to pan, wheel to zoom	Dra for å panorere, hjul for å zoome
+Drop Bestiary	Byttebestiarium
+Drop source	Byttekilde
+Dropped in world	Sluppet i verden
+Drops	Bytte
+Durability	Holdbarhet
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Tid: %s  |  Samlet: %ld (%ld/t)  |  Verdi: %lld kobber (%lld/t)  |  Nye: %d
+Effect	Effekt
+Enable or restrict categories collected automatically in the world.	Aktiver eller begrens kategorier som samles automatisk i verden.
+Enhancement	Forbedring
+Enter through the portal to open CrimsonQoL.	Gå inn gjennom portalen for å åpne CrimsonQoL.
+Esfolar	Flå
+Estimated at list price	Estimert til listepris
+everything in range	alt innen rekkevidde
+Everything needed is in the bag	Alt som trengs er i vesken
+Expand sub-recipes (raw materials)	Utvid deloppskrifter (råvarer)
+Expedition location from catalog	Ekspedisjonssted fra katalog
+Export one-file backup	Eksporter én-fils sikkerhetskopi
+Fast Farm	Rask farm
+Favorite food	Favorittmat
+Filters & Safety	Filtre & Sikkerhet
+First found	Først funnet
+fish legendary-fish	fisk legendarisk-fisk
+Flower Pot	Blomsterpotte
+flower-pot	blomsterpotte
+Follow	Følg
+Follow on the mini-map	Følg på minikartet
+Following on the mini-map	Følger på minikartet
+Frame pins	Ramme inn nåler
+Fruit	Frukt
+fruit	frukt
+Full Set Crafting Economy	Økonomi for komplett sett
+Furtar	Stjele
+Game map detected; native scale unavailable	Spillkart oppdaget; opprinnelig skala utilgjengelig
+Game map zoom: %.2fx	Spillkart-zoom: %.2fx
+Gather Multipliers	Samlingsmultiplikatorer
+Gather node	Samlingspunkt
+Go there	Gå dit
+GO THERE -> %.0fm	GÅ DIT -> %.0fm
+GOAL	MÅL
+Goals	Mål
+Goals HUD	Mål-HUD
+GPS Route	GPS-rute
+GPS set to nearest Blacksmith.	GPS satt til nærmeste Smed.
+GPS set to nearest Shop.	GPS satt til nærmeste Butikk.
+Grain	Korn
+grain	korn
+Grid	Rutenett
+Guide	Guide
+Guide missing material	Vis manglende materiale
+Guide on map	Vis på kart
+Heading there	På vei dit
+Heading to	På vei mot
+Health Reagent	Helsereagens
+herb	urt
+Hide already collected	Skjul allerede samlede
+Hide tags	Skjul merkelapper
+History	Historikk
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Hvordan skaffe
+How to obtain (Direct)	Hvordan skaffe (Direkte)
+Icon size	Ikonstørrelse
+Icon transparency	Ikongjennomsiktighet
+Import one-file backup	Importer én-fils sikkerhetskopi
+In bag	I veske
+In chest	I kiste
+In chest / container	I kiste / beholder
+In progress	Pågår
+In your collection	I samlingen din
+INACTIVE	INAKTIV
+Increase interface size	Øk grensesnittstørrelse
+Inspect item	Inspiser gjenstand
+Inventory Overview	Lageroversikt
+it could not find where the game reads its item table	kunne ikke finne hvor spillet leser gjenstandstabellen
+it is the one changing stack limits	det er denne som endrer stabelgrenser
+Items detected in the world around you right now.	Gjenstander oppdaget rundt deg i verden akkurat nå.
+Items/hour	Gjenstander/time
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Detaljkortet vises her: hvor den finnes, statistikk og en knapp for å feste eller navigere dit.
+its hook could not be installed	hooken kunne ikke installeres
+Jade	Jade
+Jewel	Juvel
+jewel	juvel
+Keyboard & Mouse Shortcuts	Tastatur- & Mussnarveier
+Kuku Pot Sealed Item	Forseglet Kuku-krukke-gjenstand
+kuku-pot-item	kuku-krukke-gjenstand
+Legendary mounts	Legendariske ridedyr
+List	Liste
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listeprisestimat: produktets listepris minus ingrediensenes listepris. Butikker betaler mindre enn listeprisen.
+Load Circuit	Last inn rute
+Loading databases...	Laster databaser...
+Loading item data...	Laster gjenstandsdata...
+Location report copied to clipboard.	Plasseringsrapport kopiert til utklippstavlen.
+Loot sources from %s (%d):	Byttekilder fra %s (%d):
+looted	samlet
+Map	Kart
+Map & Pins Behavior	Kart- & Nålatferd
+Map coordinates	Kartkoordinater
+Map icon appearance	Utseende på kartikoner
+Map item filters	Kartgjenstandsfiltre
+Map item radius	Kartgjenstandsradius
+Map item rarity	Kartgjenstandssjeldenhet
+Map item types	Kartgjenstandstyper
+Map pin set: %s	Kartnål satt: %s
+Map target	Kartmål
+Marine Plants	Sjøplanter
+Mark as owned	Merk som eid
+Mark chest opened	Merk kiste åpnet
+Mark Chest##rad	Merk kiste##rad
+Mark nearby chest opened	Merk nærliggende kiste åpnet
+Mark on map	Merk på kart
+Marked chest as opened: %s	Kiste merket som åpnet: %s
+markers	markører
+Maximum map icons	Maks kartikoner
+Meat	Kjøtt
+meat	kjøtt
+Medicinal Herb	Medisinurt
+Missing	Mangler
+Missing gear list price: %lld copper (Craft delta: %+lld)	Listepris manglende utstyr: %lld kobber (Håndverksdifferanse: %+lld)
+Missing materials list copied to clipboard!	Liste over manglende materialer kopiert til utklippstavlen!
+Missing raw materials	Manglende råvarer
+more	mer
+Most profitable	Mest lønnsomme
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplikatorer lagres umiddelbart; start spillet på nytt én gang for å aktivere nye samlingshooks.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multipliserer bytte fra punkter og årer via Auto-Bytte (aldri håndplukking eller kropper).
+Mushroom	Sopp
+mushroom	sopp
+My Bag & Storages	Vesken & lagrene mine
+My collection	Samlingen min
+Nearby Items	Gjenstander i nærheten
+Nearby only	Kun i nærheten
+Nearby: %d  |  Missing nearby: %d	I nærheten: %d  |  Mangler i nærheten: %d
+Nearest Blacksmith	Nærmeste Smed
+Nearest Blacksmith pinned on map!	Nærmeste Smed festet på kartet!
+Nearest Shop	Nærmeste Butikk
+Never	Aldri
+NEW	NY
+New collection discoveries	Nye samlingsfunn
+NEW COLLECTION PIECE!	NY SAMLINGSDEL!
+New found	Nyfunnet
+Next missing nearby	Neste manglende i nærheten
+Next Stop	Neste stopp
+No Blacksmith coordinates indexed.	Ingen Smed-koordinater indeksert.
+No exact map location	Ingen nøyaktig kartplassering
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Ingen mål festet ennå. Klikk på \"Fest mål\" på en gjenstand for å spore den og summere materialer.
+No item overrides yet. Search by Portuguese or English name to set one.	Ingen gjenstandsunntak ennå. Søk på portugisisk eller engelsk navn for å sette ett.
+No items skipped by filters yet this session.	Ingen gjenstander hoppet over av filtre i denne økten.
+No known location for the missing materials	Ingen kjent plassering for manglende materialer
+no limit	ingen grense
+No matching enemies or bosses found.	Ingen matchende fiender eller bosser funnet.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Ingen matchende gjenstander sett i veske eller lagre ennå. Åpne inventaret eller en kiste én gang.
+No matching items. Try a Portuguese or English name, item key, or class.	Ingen matchende gjenstander. Prøv et portugisisk eller engelsk navn, nøkkel eller klasse.
+No missing collectible coordinates nearby.	Ingen koordinater for manglende samleobjekter i nærheten.
+No missing items with coordinates found near you yet.	Ingen manglende gjenstander med koordinater funnet nær deg ennå.
+No missing pieces with known coordinates in this set.	Ingen manglende deler med kjente koordinater i dette settet.
+No pins saved yet. Pin your position or enable Auto-Pin.	Ingen nåler lagret ennå. Fest posisjonen din eller aktiver Auto-Pin.
+No recipe	Ingen oppskrift
+No set bonus data	Ingen settbonusdata
+No Set or Tier 3+ equipment nearby.	Intet Sett- eller Nivå 3+-utstyr i nærheten.
+No sets match the current filters.	Ingen sett samsvarer med gjeldende filtre.
+No Shop coordinates indexed.	Ingen Butikk-koordinater indeksert.
+No source listed	Ingen kilde oppført
+No spoilers	Ingen spoilere
+No uncollected stops with coordinates found for route.	Ingen usamlede stopp med koordinater funnet for ruten.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Noder navngis etter prefaben; det som mangler i tabellen identifiseres ved første høsting. Typenummeret endres mellom økter, så ingenting huskes etter avslutning.
+none saved yet	ingenting lagret ennå
+Normal mounts	Vanlige ridedyr
+North##rad	Nord##rad
+Not found yet	Ikke funnet ennå
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Ennå ikke skaffet i denne samlingen. Avstander er i luftlinje; spillkartet beregner ruten.
+Note (optional)	Notat (valgfritt)
+Nothing looted yet this session.	Ingenting samlet ennå i denne økten.
+Nothing profitable matches the current filters.	Ingenting lønnsomt samsvarer med gjeldende filtre.
+Notify when a collection category or set is completed	Varsle når en samlingskategori eller et sett er fullført
+NPCs & Rewards	NPC-er & Belønninger
+Obtained	Skaffet
+On-screen notices	Varsler på skjermen
+Only missing	Kun manglende
+Only missing drops	Kun manglende bytte
+open	åpen
+Open an enemy in the Drop Bestiary:	Åpne en fiende i Byttebestiariet:
+Opened chests tracked: %d	Sporede åpnede kister: %d
+Other sources	Andre kilder
+Others	Andre
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Overstyrer klasse-/verdifiltre for gjenstander på dette nivået eller høyere (oppdrag, tyveri og Aldri-regler forblir beskyttet).
+Overview	Oversikt
+Pack	Pakke
+Pause at camp or house	Pause i leir eller hus
+Pause while mounted	Pause til hest
+Personal milestone completed: %s	Personlig milepæl fullført: %s
+pick one	velg én
+Pieces in this set	Deler i dette settet
+Pin at Player	Fest ved spiller
+Pin closest missing	Fest nærmeste manglende
+Pin goal	Fest mål
+Pin in goals	Fest i mål
+Pin missing on map	Fest manglende på kart
+Pin name	Nålnavn
+Pin on the game's map	Fest på spillkartet
+Pin on the game's map (%d)	Fest på spillkartet (%d)
+Pin Position	Fest posisjon
+Pin to compare	Fest for sammenligning
+Pinned Goals	Festede mål
+Pinned in goals	Festet i mål
+Pinned in overlay (in-game map offline or no coordinates)	Festet i overlegg (spillkart frakoblet eller ingen koordinater)
+Pinned on World Map (known location)!	Festet på verdenskartet (kjent sted)!
+Plan Full Set	Planlegg komplett sett
+Player: %.1f, %.1f, %.1f	Spiller: %.1f, %.1f, %.1f
+Popup Corner	Popup-hjørne
+Portable backup imported and restored.	Portabel sikkerhetskopi importert og gjenopprettet.
+Preset applied: Balanced	Forhåndsinnstilling brukt: Balansert
+Preset applied: Fast Farm	Forhåndsinnstilling brukt: Rask farm
+Preset applied: Safe	Forhåndsinnstilling brukt: Sikker
+Profitable crafts	Lønnsomme oppskrifter
+Profitable only	Kun lønnsomme
+Progress by collection. Select a row to browse its items.	Fremdrift per samling. Velg en rad for å bla gjennom gjenstander.
+Quests	Oppdrag
+Quick Actions	Hurtighandlinger
+Quick Presets	Hurtigvalg
+Radar (North)	Radar (Nord)
+Radar (Yaw)	Radar (Retning)
+Radar corner	Radarhjørne
+Radar HUD	Radar-HUD
+Radar offset X	Radar X-forskyvning
+Radar offset Y	Radar Y-forskyvning
+Radar range	Radarrekkevidde
+Radar size	Radarstørrelse
+Rates appear after the first few seconds of the session.	Rater vises etter de første sekundene av økten.
+Raw object path: %s	Rå objektsti: %s
+READY	KLAR
+Ready to craft	Klar til å lage
+reagent	reagens
+Recenter	Sentrer
+Recover lost item	Gjenopprett tapt gjenstand
+Recovery NPC (after obtaining/losing)	Gjenopprettings-NPC (etter å ha fått/tapt)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Bryter ned mellommaterialer rekursivt til råvarer som kan samles.
+Region not included in catalog	Region ikke inkludert i katalog
+Remove / Toggle	Fjern / Veksle
+Remove from goals	Fjern fra mål
+Remove goal	Fjern mål
+Replace current settings and collection?	Erstatte gjeldende innstillinger og samling?
+Report wrong location	Rapporter feil plassering
+Req. Level	Krevd niv.
+Research location from catalog	Søk plassering i katalog
+Reset stats	Tilbakestill statistikk
+Resource	Ressurs
+Right-click to set GPS	Høyreklikk for å sette GPS
+RMB	Høyreklikk
+Rotate with character	Roter med karakter
+Route	Rute
+Route %zu/%zu: %s	Rute %zu/%zu: %s
+Route stop %zu/%zu: %s	Rutestopp %zu/%zu: %s
+Route: Active Category	Rute: Aktiv kategori
+Route: Pinned Goals	Rute: Festede mål
+Routes & Navigation	Ruter & Navigasjon
+Rule Audit: Recently Skipped	Regelkontroll: Nylig hoppet over
+Safe	Sikker
+same as gathering	samme som samling
+Saque de inimigos	Fiendebytte
+Save Circuit	Lagre rute
+Save filter	Lagre filter
+Saved map filters	Lagrede kartfiltre
+Saved Pins (%d)	Lagrede nåler (%d)
+Seafood	Sjømat
+seafood clam shellfish	sjomat musling skalldyr
+Search	Søk
+Search boss, enemy or drop item...	Søk boss, fiende eller bytte...
+Search by name, class or tag...	Søk etter navn, klasse eller merkelapp...
+Search craftable item...	Søk lagetbar gjenstand...
+Search owned items in bag or chests...	Søk eide gjenstander i veske eller kister...
+Search set name or bonus...	Søk settnavn eller bonus...
+seaweed algae	tang alger
+Secondary stats	Sekundære statistikker
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Til salgs i vesken: %d gjenstand(er)  |  Est. verdi: %lld kobber
+Session Farm & Yield	Økt Farm & Utbytte
+Set bonuses & effects	Settbonuser & effekter
+SET PIECE	SETTDEL
+Set piece: %s (%d/%d)	Settdel: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Sett planlagt: %d manglende del(er) lagt til i Mål!
+Set Tracker	Settsporing
+Sets	Sett
+Settings	Innstillinger
+settings and collection	innstillinger og samling
+settings only	kun innstillinger
+Shift+Click any item to update comparison.	Shift+Klikk på en gjenstand for å oppdatere sammenligning.
+Shop / Object	Butikk / Objekt
+Shop / Vendor	Butikk / Selger
+Shop location from catalog	Butikkplassering fra katalog
+Shops	Butikker
+Shortcut Tips	Snarveitips
+Show a popup when a new collection item is found	Vis popup når en ny samlingsgjenstand blir funnet
+Show Blacksmiths	Vis Smeder
+Show Shops	Vis Butikker
+Show static map items	Vis statiske kartgjenstander
+Show tags	Vis merkelapper
+Side-by-Side Comparison	Side-om-side sammenligning
+Silence all categories	Demp alle kategorier
+Skills / Passives / Effects	Ferdigheter / Passive / Effekter
+Skip loose Tier 1 gear	Hopp over løst Nivå 1-utstyr
+Sockets	Sokler
+Sort by total profit	Sorter etter total profitt
+Source	Kilde
+Source lists may be summarized; +N means more entries were omitted.	Kildelister kan være oppsummert; +N betyr flere utelatte oppføringer.
+Source not listed	Kilde ikke oppført
+Source report copied to clipboard.	Kilderapport kopiert til utklippstavlen.
+Source:	Kilde:
+Species rules can be set on the Advanced -> Items tab.	Artsregler kan settes på fanen Avansert -> Gjenstander.
+Spirit Reagent	Åndereagens
+Spoilers	Spoilere
+Stamina Reagent	Utholdenhetsreagens
+Start GPS Route	Start GPS-rute
+Steel	Stål
+Stop	Stopp
+Stop Route	Stopp rute
+Subcategory	Underkategori
+Swap items	Bytt gjenstander
+Tactical Compass	Taktisk kompass
+Tactical Radar & Compass	Taktisk radar & kompass
+Target	Mål
+The catalog does not include a confirmed way to obtain this item.	Katalogen inneholder ingen bekreftet måte å skaffe denne gjenstanden på.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalogen lister opp en måte å skaffe gjenstanden på, men uten nøyaktige koordinater for en rutemarkør.
+The collection could not be saved before export.	Samlingen kunne ikke lagres før eksport.
+the game had already read its item table	spillet hadde allerede lest gjenstandstabellen
+The in-game map calculates the route distance after you mark the destination.	Spillkartet beregner ruteavstanden etter at du har merket destinasjonen.
+the multiplier is 1, so nothing is changed	multiplikatoren er 1, så ingenting er endret
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Denne filen er ikke en gyldig CrimsonQoL-sikkerhetskopi, eller kunne ikke gjenopprettes.
+Tier	Nivå
+tier 1 gear skipped	nivå 1-utstyr hoppet over
+Tier 2+ (Green)	Nivå 2+ (Grønn)
+Tier 3 (Rare)	Nivå 3 (Sjelden)
+Tier 3+ (Blue)	Nivå 3+ (Blå)
+Tier 4 (Epic)	Nivå 4 (Episk)
+Tier 4+ (Purple)	Nivå 4+ (Lilla)
+Tier 5 (Gold)	Nivå 5 (Gull)
+Tier 5 (Legendary)	Nivå 5 (Legendarisk)
+Tip	Tips
+Top Left	Øverst til venstre
+Top Right	Øverst til høyre
+Total	Totalt
+Total materials needed	Totalt nødvendige materialer
+Track on top bar	Spor på øverste linje
+Track Route (Auto-GPS)	Spor rute (Auto-GPS)
+Tracker HUD	Sporings-HUD
+Trust items	Stol på gjenstander
+Unfollow	Slutt å følge
+Unidentified object	Uidentifisert objekt
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unike: %zu  |  Enheter: %lld  |  Est. verdi: %lld kobber
+unit	stk
+Unknown	Ukjent
+Unmark owned	Fjern eid-merking
+Untrack	Slutt å spore
+Use filter	Bruk filter
+Used in Recipes	Brukt i oppskrifter
+Vegetable	Grønnsak
+vegetable	grønnsak
+View Set	Vis sett
+waiting for map update hook (hits %llu)	venter på kartoppdateringshook (hits %llu)
+Waiting for player coordinates in world...	Venter på spillerkoordinater i verden...
+Where to get it	Hvor å få tak i
+Window size	Vindusstørrelse
+World & Collectibles	Verden & Samleobjekter
+World activities	Verdensaktiviteter
+World map state	Verdenskartstatus
+Worn / Drop	Slitt / Bytte
+Yaw##rad	Retning##rad
+Zoom	Zoom

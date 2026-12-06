@@ -493,3 +493,528 @@ Multiplier	Vermenigvuldiger
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erts, edelstenen, steen, hout, huiden, kruiden, kleurstoffen, handelswaar en ander ambachtsmateriaal.
 part of the Reed Field quest, take it by hand	onderdeel van de Reed Field-quest, pak het met de hand
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hoeveel keer zoveel van deze klasse een verzamelpunt of ertsader die deze mod bewerkt laat vallen, via de eigen dropteller van het spel. Voorwerpen op de grond, lichamen en karkassen worden nooit vermenigvuldigd, en wat je met de hand verzamelt ook niet.
+%d / %d collected (%.0f%%)	%d / %d verzameld (%.0f%%)
+%d enemies / bosses	%d vijanden / bazen
+%d items	%d voorwerpen
+%d items shown	%d voorwerpen getoond
+%d missing piece(s) pinned on map!	%d ontbrekend(e) stuk(ken) op de kaart gepind!
+%d node kinds learned this session.	%d soorten knooppunten geleerd in deze sessie.
+%d of %d	%d van %d
+%d personal milestones completed; first: %s	%d persoonlijke mijlpalen voltooid; eerste: %s
+%d recipes	%d recepten
+%lld copper	%lld koper
+%s (Respawn ~%um %02us)	%s (Respawn ~%um %02us)
+%s straight-line from you (%s)	%s hemelsbreed van jou (%s)
+%s, %d rules, %s	%s, %d regels, %s
+1x (off)	1x (uit)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Er wordt een back-up gemaakt wanneer instellingen of collectiegegevens afwijken van de nieuwste. Deze bevat je instellingen, collectiemarkeringen, kaartpinnen, doelen en opgeslagen routes; de laatste twaalf worden bewaard in MasterLooter.backups naast de plugin.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Er wordt een back-up gemaakt wanneer instellingen of collectiegegevens afwijken van de nieuwste. Deze bevat instellingen, collectiemarkeringen, kaartpinnen, doelen en opgeslagen routes; de laatste twaalf worden bewaard. Back-ups, presets en een kopie van MasterLooter.ini staan in %s, buiten bereik van een modmanager, en een ontbrekend MasterLooter.ini wordt bij de volgende start hersteld.
+A floor set for a class on the Classes tab takes the place of this one for that class.	Een minimumwaarde voor een klasse op het tabblad Klassen vervangt deze voor die klasse.
+a reason this build of Master Looter does not know	een reden die deze versie van Master Looter niet kent
+a sea creature you can ride, never caught	een zeedier waarop je kunt rijden, nooit gevangen
+a trap, not loot	een val, geen buit
+Abyss Gear	Afgronduitrusting
+abyss-gear	afgronduitrusting
+Accent colors	Accentkleuren
+Accepts any matching item of this category	Accepteert elk overeenkomend voorwerp uit deze categorie
+ACTIVE	ACTIEF
+Active time	Actieve tijd
+Add Stop Here	Stop hier toevoegen
+Add to goals	Toevoegen aan doelen
+Add to my collection	Toevoegen aan mijn collectie
+Added stop to active route.	Stop toegevoegd aan actieve route.
+Added to goals: %s	Toegevoegd aan doelen: %s
+Alchemy Material	Alchemiemateriaal
+alchemy-material reagent	alchemiemateriaal reagens
+All	Alles
+All categories	Alle categorieën
+All missing pieces are already in Goals.	Alle ontbrekende stukken staan al in Doelen.
+All rarities	Alle zeldzaamheden
+All sources	Alle bronnen
+Already in goals	Al in doelen
+Always	Altijd
+Always loot Tier+	Altijd buit vanaf Rang+
+Amethyst	Amethist
+another mod is changing stack limits instead	een andere mod past stapellimieten aan
+ATK	AAN
+Attack Reagent	Aanvalsreagens
+Attributes	Eigenschappen
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Buit
+Auto-loot goal items	Doelvoorwerpen automatisch oprapen
+Auto-loot missing goal ingredients	Ontbrekende doelingrediënten automatisch oprapen
+Auto-Loot: OFF	Auto-Buit: UIT
+Auto-Loot: ON	Auto-Buit: AAN
+Auto-Loot: PAUSED	Auto-Buit: GEPAUZEERD
+Auto-Pin Chests & Missing	Kisten & ontbrekend auto-pinnen
+Automatically marks when picked up or present in your inventory.	Markeert automatisch bij oppakken of aanwezigheid in je inventaris.
+Automation	Automatisering
+Azure steel	Azuurstaal
+Back to item	Terug naar voorwerp
+backpack packaged	rugzak verpakt
+Bag	Tas
+Bag FULL	Tas VOL
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Tas: %lld  |  Kist: %lld  |  Totaal: %lld
+Balanced	Gebalanceerd
+Birds	Vogels
+Blacksmith	Smid
+Blacksmith / crafting location	Smid / maaklocatie
+Bottom Left	Linksonder
+Bottom Right	Rechtsonder
+Brass	Messing
+By name	Op naam
+By tier	Op rang
+Can craft now:	Nu te maken:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Tas: %d / %d vakken (%.0f%%)  |  Uniek: %zu  |  Eenheden: %lld  |  Gesch. waarde: %lld koper
+Catalog location	Cataloguslocatie
+Catalyst	Katalysator
+catalyst	katalysator
+Category	Categorie
+Cats	Katten
+Center	Midden
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Past het collectievenster, de tekst en de knoppen direct aan. De spelresolutie blijft gelijk.
+Changes the highlight colors while keeping the dark background and item tier colors.	Past de accentkleuren aan met behoud van de donkere achtergrond en rangenkleuren.
+Chest	Kist
+Chest / Object	Kist / Object
+Chest already marked as opened nearby.	Kist in de buurt is al als geopend gemarkeerd.
+Chest location from catalog	Kistlocatie uit catalogus
+Chests & World	Kisten & Wereld
+Choose a piece or a collection	Kies een stuk of een collectie
+Choose how collection items are arranged.	Kies hoe collectievoorwerpen worden gerangschikt.
+Circuit name...	Circuitnaam...
+Circuit saved!	Circuit opgeslagen!
+Clam	Mossel
+clam	mossel
+Classes & Item Groups	Klassen & Voorwerpgroepen
+Clear all goals	Alle doelen wissen
+Clear Auto Pins	Auto-pinnen wissen
+Clear comparison	Vergelijking wissen
+Clear Filters	Filters wissen
+Clear opened chests	Geopende kisten wissen
+Click to set game destination	Klik om spelbestemming in te stellen
+Click to view details	Klik voor details
+closed	gesloten
+Closer to you	Dichter bij jou
+Closest first	Dichtstbijzijnde eerst
+Collectible	Verzamelobject
+Collection	Collectie
+Collection & Overlay	Collectie & Overlay
+Collection layout	Collectie-indeling
+Collection route completed!	Collectieroute voltooid!
+Collections progress	Collectievoortgang
+Collector & Tier Rules	Verzamelaar- & Rangregels
+Collector Mode	Verzamelaarsmodus
+Collector Mode: auto-loot missing items	Verzamelaarsmodus: ontbrekende voorwerpen oprapen
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Verzamelt materialen voor gepinde doelen, ook als hun categorie uitstaat (missies & diefstal blijven beschermd).
+Color palette	Kleurenpalet
+Compare	Vergelijken
+Compare equipment	Uitrusting vergelijken
+Comparing (Base)	Vergelijken (Basis)
+Complete	Voltooid
+Complete Armor Sets	Volledige pantsersets
+Completed Sets	Voltooide sets
+Context Pauses	Contextpauzes
+Copper/hour (list price)	Koper/uur (catalogusprijs)
+Copy missing list	Ontbrekende lijst kopiëren
+Could not place the map pin yet.	Kon de kaartpin nog niet plaatsen.
+Craft	Maak
+Craft Lucrativo	Winstgevend maken
+Craftable Gear	Maakbare uitrusting
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Maakbaar ontbrekend: %d/%d  |  Mat. gereed: %d/%zu  |  Gesch. mat.waarde: %lld koper
+Crafting	Maken
+Crafting / Blueprints	Maken / Blauwdrukken
+Crafting station	Werkbank
+Crafting Tree	Maakboom
+Creature	Wezen
+Crimson and gold	Karmozijn en goud
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s verplaatst vanaf "%s", dat nu geen toets meer heeft.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s opent dit menu en kan dat dus niet ook doen.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: er is een tweede kopie van de plugin geïnstalleerd en niet gestart. Het logboek noemt beide bestanden; verwijder er een.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: er is een andere buitmod (%s) geïnstalleerd. Deze uitschakelen stopt die niet; verwijder er een.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-buit uit
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-buit aan
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: tas vol, %d van %d vakken
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: tas vol, niets wordt opgepakt
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini ontbrak, dus je instellingen zijn hersteld vanuit de kopie in AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s verwijderd. Een metgezel pakte het op en jouw regels weigeren het.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: eigendommen van anderen worden met rust gelaten
+CrimsonQoL: looting everything in range	CrimsonQoL: alles binnen bereik wordt geraapt
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: menu in kijkmodus, het spel behoudt je muis. %s om te gebruiken, %s om te sluiten.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu in kijkmodus, het spel behoudt je muis. %s om te gebruiken.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: erts delven is uitgeschakeld voor deze sessie, herstart om te herstellen
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: andermans spullen pakken, het spel noemt dit stelen
+Custom	Aangepast
+Custom Circuit	Aangepast circuit
+cycle	cyclus
+Decrease interface size	Interfacegrootte verkleinen
+DEF	VER
+Defense Reagent	Verdedigingsreagens
+Delete	Verwijderen
+Detected nearby in the world	In de buurt gedetecteerd
+Distance (m)	Afstand (m)
+Dogs	Honden
+Drag to pan, wheel to zoom	Sleep om te verschuiven, scroll om te zoomen
+Drop Bestiary	Buitbestiarium
+Drop source	Buitbron
+Dropped in world	In de wereld gevallen
+Drops	Buit
+Durability	Duurzaamheid
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Duur: %s  |  Geraapt: %ld (%ld/u)  |  Waarde: %lld koper (%lld/u)  |  Nieuw: %d
+Effect	Effect
+Enable or restrict categories collected automatically in the world.	Schakel categorieën in of uit die automatisch in de wereld worden verzameld.
+Enhancement	Verbetering
+Enter through the portal to open CrimsonQoL.	Ga door het portaal om CrimsonQoL te openen.
+Esfolar	Villen
+Estimated at list price	Geschat op catalogusprijs
+everything in range	alles binnen bereik
+Everything needed is in the bag	Alles wat nodig is zit in de tas
+Expand sub-recipes (raw materials)	Subrecepten uitvouwen (grondstoffen)
+Expedition location from catalog	Expeditielocatie uit catalogus
+Export one-file backup	Back-up naar één bestand exporteren
+Fast Farm	Snel farmen
+Favorite food	Favoriet voedsel
+Filters & Safety	Filters & Veiligheid
+First found	Eerst gevonden
+fish legendary-fish	vis legendarische-vis
+Flower Pot	Bloempot
+flower-pot	bloempot
+Follow	Volgen
+Follow on the mini-map	Volgen op de minikaart
+Following on the mini-map	Volgend op de minikaart
+Frame pins	Pinnen omkaderen
+Fruit	Fruit
+fruit	fruit
+Full Set Crafting Economy	Economie volledige set maken
+Furtar	Stelen
+Game map detected; native scale unavailable	Spelkaart gedetecteerd; oorspronkelijke schaal niet beschikbaar
+Game map zoom: %.2fx	Spelkaart zoom: %.2fx
+Gather Multipliers	Verzamelvermenigvuldigers
+Gather node	Verzamelpunt
+Go there	Ga daarheen
+GO THERE -> %.0fm	GA DAARHEEN -> %.0fm
+GOAL	DOEL
+Goals	Doelen
+Goals HUD	Doelen-HUD
+GPS Route	GPS-route
+GPS set to nearest Blacksmith.	GPS ingesteld op dichtstbijzijnde Smid.
+GPS set to nearest Shop.	GPS ingesteld op dichtstbijzijnde Winkel.
+Grain	Graan
+grain	graan
+Grid	Raster
+Guide	Gids
+Guide missing material	Gids ontbrekend materiaal
+Guide on map	Gids op kaart
+Heading there	Onderweg
+Heading to	Op weg naar
+Health Reagent	Gezondheidsreagens
+herb	kruid
+Hide already collected	Reeds verzamelde verbergen
+Hide tags	Labels verbergen
+History	Geschiedenis
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Hoe te verkrijgen
+How to obtain (Direct)	Hoe te verkrijgen (Direct)
+Icon size	Pictogramgrootte
+Icon transparency	Pictogramtransparantie
+Import one-file backup	Back-up uit één bestand importeren
+In bag	In tas
+In chest	In kist
+In chest / container	In kist / container
+In progress	Bezig
+In your collection	In jouw collectie
+INACTIVE	INACTIEF
+Increase interface size	Interfacegrootte vergroten
+Inspect item	Voorwerp inspecteren
+Inventory Overview	Inventarisoverzicht
+it could not find where the game reads its item table	kon niet vinden waar het spel zijn voorwerpentabel leest
+it is the one changing stack limits	deze past de stapellimieten aan
+Items detected in the world around you right now.	Voorwerpen die nu om je heen in de wereld zijn gedetecteerd.
+Items/hour	Voorwerpen/uur
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	De detailkaart verschijnt hier: vindplaats, statistieken en een knop om vast te pinnen of erheen te navigeren.
+its hook could not be installed	de hook kon niet worden geïnstalleerd
+Jade	Jade
+Jewel	Juweel
+jewel	juweel
+Keyboard & Mouse Shortcuts	Toetsenbord- & Muissneltoetsen
+Kuku Pot Sealed Item	Verzegeld Kuku-potvoorwerp
+kuku-pot-item	kuku-pot-voorwerp
+Legendary mounts	Legendarische rijdieren
+List	Lijst
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Schatting catalogusprijs: catalogusprijs van het product min de catalogusprijs van de ingrediënten. Winkels betalen minder dan de catalogusprijs.
+Load Circuit	Circuit laden
+Loading databases...	Databases laden...
+Loading item data...	Voorwerpgegevens laden...
+Location report copied to clipboard.	Locatierapport naar klembord gekopieerd.
+Loot sources from %s (%d):	Buitbronnen van %s (%d):
+looted	geraapt
+Map	Kaart
+Map & Pins Behavior	Kaart- & Pingedrag
+Map coordinates	Kaartcoördinaten
+Map icon appearance	Weergave kaartpictogrammen
+Map item filters	Kaartvoorwerpfilters
+Map item radius	Kaartvoorwerpradius
+Map item rarity	Zeldzaamheid kaartvoorwerpen
+Map item types	Soorten kaartvoorwerpen
+Map pin set: %s	Kaartpin geplaatst: %s
+Map target	Kaartdoel
+Marine Plants	Zeeplanten
+Mark as owned	Als in bezit markeren
+Mark chest opened	Kist als geopend markeren
+Mark Chest##rad	Markeer kist##rad
+Mark nearby chest opened	Nabije kist als geopend markeren
+Mark on map	Op kaart markeren
+Marked chest as opened: %s	Kist gemarkeerd als geopend: %s
+markers	markeringen
+Maximum map icons	Maximaal aantal kaartpictogrammen
+Meat	Vlees
+meat	vlees
+Medicinal Herb	Geneeskrachtig kruid
+Missing	Ontbreekt
+Missing gear list price: %lld copper (Craft delta: %+lld)	Catalogusprijs ontbrekende uitrusting: %lld koper (Maakverschil: %+lld)
+Missing materials list copied to clipboard!	Lijst met ontbrekende materialen naar klembord gekopieerd!
+Missing raw materials	Ontbrekende grondstoffen
+more	meer
+Most profitable	Meest winstgevend
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Vermenigvuldigers worden direct opgeslagen; herstart het spel eenmaal om nieuwe verzamelhooks te activeren.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Vermenigvuldigt buit van verzamelpunten en aders via Auto-Buit (nooit handmatig verzamelen of lichamen).
+Mushroom	Paddenstoel
+mushroom	paddenstoel
+My Bag & Storages	Mijn tas & opslag
+My collection	Mijn collectie
+Nearby Items	Voorwerpen in de buurt
+Nearby only	Alleen in de buurt
+Nearby: %d  |  Missing nearby: %d	In de buurt: %d  |  Ontbrekend in de buurt: %d
+Nearest Blacksmith	Dichtstbijzijnde Smid
+Nearest Blacksmith pinned on map!	Dichtstbijzijnde Smid op kaart gepind!
+Nearest Shop	Dichtstbijzijnde Winkel
+Never	Nooit
+NEW	NIEUW
+New collection discoveries	Nieuwe collectie-ontdekkingen
+NEW COLLECTION PIECE!	NIEUW COLLECTIESTUK!
+New found	Nieuw gevonden
+Next missing nearby	Volgende ontbrekende in de buurt
+Next Stop	Volgende stop
+No Blacksmith coordinates indexed.	Geen Smid-coördinaten geïndexeerd.
+No exact map location	Geen exacte kaartlocatie
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Nog geen doelen gepind. Klik op \"Doel pinnen\" bij een voorwerp om het te volgen en materialen op te tellen.
+No item overrides yet. Search by Portuguese or English name to set one.	Nog geen voorwerpuitzonderingen. Zoek op Portugese of Engelse naam om er een in te stellen.
+No items skipped by filters yet this session.	Nog geen voorwerpen overgeslagen door filters in deze sessie.
+No known location for the missing materials	Geen bekende locatie voor ontbrekende materialen
+no limit	geen limiet
+No matching enemies or bosses found.	Geen overeenkomende vijanden of bazen gevonden.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Nog geen overeenkomende voorwerpen gezien in tas of opslag. Open je inventaris of een kist eenmaal om te laden.
+No matching items. Try a Portuguese or English name, item key, or class.	Geen overeenkomende voorwerpen. Probeer een Portugese of Engelse naam, sleutel of klasse.
+No missing collectible coordinates nearby.	Geen coördinaten van ontbrekende verzamelobjecten in de buurt.
+No missing items with coordinates found near you yet.	Nog geen ontbrekende voorwerpen met coördinaten in je buurt gevonden.
+No missing pieces with known coordinates in this set.	Geen ontbrekende stukken met bekende coördinaten in deze set.
+No pins saved yet. Pin your position or enable Auto-Pin.	Nog geen pinnen opgeslagen. Pin je positie of schakel Auto-Pin in.
+No recipe	Geen recept
+No set bonus data	Geen setbonusgegevens
+No Set or Tier 3+ equipment nearby.	Geen Set- of Rang 3+-uitrusting in de buurt.
+No sets match the current filters.	Geen sets komen overeen met de huidige filters.
+No Shop coordinates indexed.	Geen Winkel-coördinaten geïndexeerd.
+No source listed	Geen bron vermeld
+No spoilers	Geen spoilers
+No uncollected stops with coordinates found for route.	Geen niet-verzamelde stops met coördinaten gevonden voor de route.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Knooppunten worden vernoemd naar hun prefab; wat in de tabel ontbreekt wordt geïdentificeerd bij de eerste opbrengst. Het typenummer verandert per sessie, dus niets wordt onthouden na afsluiten.
+none saved yet	nog niets opgeslagen
+Normal mounts	Normale rijdieren
+North##rad	Noord##rad
+Not found yet	Nog niet gevonden
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Nog niet verkregen in deze collectie. Afstanden zijn hemelsbreed; de spelkaart berekent de route.
+Note (optional)	Notitie (optioneel)
+Nothing looted yet this session.	Nog niets geraapt in deze sessie.
+Nothing profitable matches the current filters.	Niets winstgevends komt overeen met de huidige filters.
+Notify when a collection category or set is completed	Melden wanneer een collectiecategorie of set is voltooid
+NPCs & Rewards	NPC's & Beloningen
+Obtained	Verkregen
+On-screen notices	Meldingen op scherm
+Only missing	Alleen ontbrekend
+Only missing drops	Alleen ontbrekende buit
+open	open
+Open an enemy in the Drop Bestiary:	Open een vijand in het Buitbestiarium:
+Opened chests tracked: %d	Geopende kisten bijgehouden: %d
+Other sources	Andere bronnen
+Others	Overige
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Negeert klasse-/waardefilters voor voorwerpen van deze rang of hoger (missies, diefstal en expliciete Nooit-regels blijven beschermd).
+Overview	Overzicht
+Pack	Pakket
+Pause at camp or house	Pauzeren in kamp of huis
+Pause while mounted	Pauzeren te paard
+Personal milestone completed: %s	Persoonlijke mijlpaal voltooid: %s
+pick one	kies er een
+Pieces in this set	Stukken in deze set
+Pin at Player	Pin bij speler
+Pin closest missing	Pin dichtstbijzijnde ontbrekende
+Pin goal	Doel pinnen
+Pin in goals	Pinnen in doelen
+Pin missing on map	Ontbrekende op kaart pinnen
+Pin name	Pinnaam
+Pin on the game's map	Op spelkaart pinnen
+Pin on the game's map (%d)	Op spelkaart pinnen (%d)
+Pin Position	Positie pinnen
+Pin to compare	Pinnen om te vergelijken
+Pinned Goals	Gepinde doelen
+Pinned in goals	Gepind in doelen
+Pinned in overlay (in-game map offline or no coordinates)	Gepind in overlay (spelkaart offline of geen coördinaten)
+Pinned on World Map (known location)!	Gepind op Wereldkaart (bekende locatie)!
+Plan Full Set	Volledige set plannen
+Player: %.1f, %.1f, %.1f	Speler: %.1f, %.1f, %.1f
+Popup Corner	Pop-uphoek
+Portable backup imported and restored.	Draagbare back-up geïmporteerd en hersteld.
+Preset applied: Balanced	Preset toegepast: Gebalanceerd
+Preset applied: Fast Farm	Preset toegepast: Snel farmen
+Preset applied: Safe	Preset toegepast: Veilig
+Profitable crafts	Winstgevende recepten
+Profitable only	Alleen winstgevend
+Progress by collection. Select a row to browse its items.	Voortgang per collectie. Selecteer een rij om voorwerpen te bekijken.
+Quests	Missies
+Quick Actions	Snelle acties
+Quick Presets	Snelle presets
+Radar (North)	Radar (Noord)
+Radar (Yaw)	Radar (Richting)
+Radar corner	Radarhoek
+Radar HUD	Radar-HUD
+Radar offset X	Radar-verschuiving X
+Radar offset Y	Radar-verschuiving Y
+Radar range	Radarbereik
+Radar size	Radargrootte
+Rates appear after the first few seconds of the session.	Tarieven verschijnen na de eerste seconden van de sessie.
+Raw object path: %s	Ruw objectpad: %s
+READY	GEREED
+Ready to craft	Klaar om te maken
+reagent	reagens
+Recenter	Centreren
+Recover lost item	Verloren voorwerp herstellen
+Recovery NPC (after obtaining/losing)	Herstel-NPC (na verkrijgen/verliezen)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Splitst tussenmaterialen recursief op tot ruwe verzamelbare ingrediënten.
+Region not included in catalog	Regio niet opgenomen in catalogus
+Remove / Toggle	Verwijderen / Wisselen
+Remove from goals	Verwijderen uit doelen
+Remove goal	Doel verwijderen
+Replace current settings and collection?	Huidige instellingen en collectie vervangen?
+Report wrong location	Foutieve locatie melden
+Req. Level	Vereist niv.
+Research location from catalog	Onderzoekslocatie uit catalogus
+Reset stats	Statistieken resetten
+Resource	Grondstof
+Right-click to set GPS	Rechtsklik om GPS in te stellen
+RMB	Rechtermuisknop
+Rotate with character	Meedraaien met personage
+Route	Route
+Route %zu/%zu: %s	Route %zu/%zu: %s
+Route stop %zu/%zu: %s	Routestop %zu/%zu: %s
+Route: Active Category	Route: Actieve categorie
+Route: Pinned Goals	Route: Gepinde doelen
+Routes & Navigation	Routes & Navigatie
+Rule Audit: Recently Skipped	Regelcontrole: Recent overgeslagen
+Safe	Veilig
+same as gathering	hetzelfde als verzamelen
+Saque de inimigos	Vijandbuit
+Save Circuit	Circuit opslaan
+Save filter	Filter opslaan
+Saved map filters	Opgeslagen kaartfilters
+Saved Pins (%d)	Opgeslagen pinnen (%d)
+Seafood	Zeevruchten
+seafood clam shellfish	zeevruchten mossel schelpdier
+Search	Zoeken
+Search boss, enemy or drop item...	Zoek baas, vijand of buit...
+Search by name, class or tag...	Zoek op naam, klasse of label...
+Search craftable item...	Zoek maakbaar voorwerp...
+Search owned items in bag or chests...	Zoek eigen voorwerpen in tas of kisten...
+Search set name or bonus...	Zoek setnaam of bonus...
+seaweed algae	zeewier algen
+Secondary stats	Secundaire statistieken
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Verkoopkandidaten in tas: %d voorwerp(en)  |  Gesch. waarde: %lld koper
+Session Farm & Yield	Sessie Farm & Opbrengst
+Set bonuses & effects	Setbonussen & effecten
+SET PIECE	SETSTUK
+Set piece: %s (%d/%d)	Setstuk: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set gepland: %d ontbrekend(e) stuk(ken) toegevoegd aan Doelen!
+Set Tracker	Settracker
+Sets	Sets
+Settings	Instellingen
+settings and collection	instellingen en collectie
+settings only	alleen instellingen
+Shift+Click any item to update comparison.	Shift+Klik op een voorwerp om de vergelijking bij te werken.
+Shop / Object	Winkel / Object
+Shop / Vendor	Winkel / Handelaar
+Shop location from catalog	Winkellocatie uit catalogus
+Shops	Winkels
+Shortcut Tips	Sneltoetstips
+Show a popup when a new collection item is found	Toon een pop-up bij een nieuw collectievoorwerp
+Show Blacksmiths	Smeden tonen
+Show Shops	Winkels tonen
+Show static map items	Statische kaartvoorwerpen tonen
+Show tags	Labels tonen
+Side-by-Side Comparison	Vergelijking naast elkaar
+Silence all categories	Alle categorieën dempen
+Skills / Passives / Effects	Vaardigheden / Passieven / Effecten
+Skip loose Tier 1 gear	Losse Rang 1-uitrusting overslaan
+Sockets	Fittings
+Sort by total profit	Sorteren op totale winst
+Source	Bron
+Source lists may be summarized; +N means more entries were omitted.	Bronlijsten kunnen worden ingekort; +N betekent meer weggelaten vermeldingen.
+Source not listed	Bron niet vermeld
+Source report copied to clipboard.	Bronrapport naar klembord gekopieerd.
+Source:	Bron:
+Species rules can be set on the Advanced -> Items tab.	Soortregels kunnen worden ingesteld op Geavanceerd -> Voorwerpen.
+Spirit Reagent	Geestreagens
+Spoilers	Spoilers
+Stamina Reagent	Uithoudingsreagens
+Start GPS Route	GPS-route starten
+Steel	Staal
+Stop	Stop
+Stop Route	Route stoppen
+Subcategory	Subcategorie
+Swap items	Voorwerpen wisselen
+Tactical Compass	Tactisch kompas
+Tactical Radar & Compass	Tactische radar & kompas
+Target	Doelwit
+The catalog does not include a confirmed way to obtain this item.	De catalogus bevat geen bevestigde manier om dit voorwerp te verkrijgen.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	De catalogus vermeldt een manier om dit voorwerp te verkrijgen, maar zonder exacte coördinaten voor een routemarkering.
+The collection could not be saved before export.	De collectie kon niet worden opgeslagen vóór export.
+the game had already read its item table	het spel had zijn voorwerpentabel al gelezen
+The in-game map calculates the route distance after you mark the destination.	De spelkaart berekent de routeafstand nadat je de bestemming hebt gemarkeerd.
+the multiplier is 1, so nothing is changed	de vermenigvuldiger is 1, dus er wordt niets gewijzigd
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Dit bestand is geen geldige CrimsonQoL-back-up of kon niet worden hersteld.
+Tier	Rang
+tier 1 gear skipped	rang 1-uitrusting overgeslagen
+Tier 2+ (Green)	Rang 2+ (Groen)
+Tier 3 (Rare)	Rang 3 (Zeldzaam)
+Tier 3+ (Blue)	Rang 3+ (Blauw)
+Tier 4 (Epic)	Rang 4 (Episch)
+Tier 4+ (Purple)	Rang 4+ (Paars)
+Tier 5 (Gold)	Rang 5 (Goud)
+Tier 5 (Legendary)	Rang 5 (Legendarisch)
+Tip	Tip
+Top Left	Linksboven
+Top Right	Rechtsboven
+Total	Totaal
+Total materials needed	Totaal benodigde materialen
+Track on top bar	Volgen op bovenbalk
+Track Route (Auto-GPS)	Route volgen (Auto-GPS)
+Tracker HUD	Tracker-HUD
+Trust items	Voorwerpen vertrouwen
+Unfollow	Ontvolgen
+Unidentified object	Onbekend object
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unieke voorwerpen: %zu  |  Eenheden: %lld  |  Gesch. waarde: %lld koper
+unit	stuk
+Unknown	Onbekend
+Unmark owned	Bezit opheffen
+Untrack	Niet meer volgen
+Use filter	Filter gebruiken
+Used in Recipes	Gebruikt in recepten
+Vegetable	Groente
+vegetable	groente
+View Set	Set bekijken
+waiting for map update hook (hits %llu)	wachten op kaartupdate-hook (hits %llu)
+Waiting for player coordinates in world...	Wachten op spelercoördinaten in de wereld...
+Where to get it	Waar te vinden
+Window size	Venstergrootte
+World & Collectibles	Wereld & Verzamelobjecten
+World activities	Wereldactiviteiten
+World map state	Status wereldkaart
+Worn / Drop	Gedragen / Buit
+Yaw##rad	Richting##rad
+Zoom	Zoom

@@ -494,3 +494,528 @@ Multiplier	Multiplikator
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malm, ädelstenar, sten, timmer, hudar, örter, färgämnen, handelsvaror och annat hantverksmaterial.
 part of the Reed Field quest, take it by hand	del av Reed Field-uppdraget, ta den för hand
 What a gather node or ore vein this mod works drops of this class comes out this many times over, through the game's own drop count. Items lying on the ground, bodies and carcasses are never multiplied, and neither is anything you gather by hand.	Hur många gånger mer av den här klassen som en insamlingspunkt eller ett malmstråk som den här modden bearbetar ger ifrån sig, via spelets eget droppantal. Föremål på marken, kroppar och kadaver multipliceras aldrig, och det gör inte heller något du samlar för hand.
+%d / %d collected (%.0f%%)	%d / %d insamlade (%.0f%%)
+%d enemies / bosses	%d fiender / bossar
+%d items	%d föremål
+%d items shown	%d föremål visas
+%d missing piece(s) pinned on map!	%d saknad(e) del(ar) fäst(a) på kartan!
+%d node kinds learned this session.	%d nodtyper inlärda under denna session.
+%d of %d	%d av %d
+%d personal milestones completed; first: %s	%d personliga milstolpar slutförda; första: %s
+%d recipes	%d recept
+%lld copper	%lld koppar
+%s (Respawn ~%um %02us)	%s (Återuppstår ~%um %02us)
+%s straight-line from you (%s)	%s fågelvägen från dig (%s)
+%s, %d rules, %s	%s, %d regler, %s
+1x (off)	1x (av)
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	En säkerhetskopia sparas när inställningar eller samlingsdata skiljer sig från den senaste. Den innehåller inställningar, samlingsmarkeringar, kartnålar, mål och sparade rutter; de senaste tolv sparas i MasterLooter.backups bredvid tillägget.
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	En säkerhetskopia sparas när inställningar eller samling skiljer sig från den senaste. Innehåller inställningar, markeringar, nålar, mål och rutter; de senaste tolv sparas. Kopior, förinställningar och MasterLooter.ini finns i %s utom räckhåll för modhanterare, och en saknad MasterLooter.ini återställs vid nästa start.
+A floor set for a class on the Classes tab takes the place of this one for that class.	En gräns som anges för en klass på fliken Klasser ersätter denna för den klassen.
+a reason this build of Master Looter does not know	en orsak som denna version av Master Looter inte känner till
+a sea creature you can ride, never caught	en havsvarelse du kan rida på, aldrig fångad
+a trap, not loot	en fälla, inte byte
+Abyss Gear	Avgrundsutrustning
+abyss-gear	avgrundsutrustning
+Accent colors	Accentfärger
+Accepts any matching item of this category	Accepterar alla matchande föremål i denna kategori
+ACTIVE	AKTIV
+Active time	Aktiv tid
+Add Stop Here	Lägg till stopp här
+Add to goals	Lägg till i mål
+Add to my collection	Lägg till i min samling
+Added stop to active route.	Stopp tillagt i aktiv rutt.
+Added to goals: %s	Tillagt i mål: %s
+Alchemy Material	Alkemimaterial
+alchemy-material reagent	alkemimaterial reagens
+All	Alla
+All categories	Alla kategorier
+All missing pieces are already in Goals.	Alla saknade delar finns redan i Mål.
+All rarities	Alla sällsyntheter
+All sources	Alla källor
+Already in goals	Redan i mål
+Always	Alltid
+Always loot Tier+	Plundra alltid Nivå+
+Amethyst	Ametist
+another mod is changing stack limits instead	en annan mod ändrar stapelgränserna istället
+ATK	ATK
+Attack Reagent	Attackreagens
+Attributes	Attribut
+Auto-GPS	Auto-GPS
+Auto-Loot	Auto-Byte
+Auto-loot goal items	Samla målföremål automatiskt
+Auto-loot missing goal ingredients	Samla saknade målingredienser automatiskt
+Auto-Loot: OFF	Auto-Byte: AV
+Auto-Loot: ON	Auto-Byte: PÅ
+Auto-Loot: PAUSED	Auto-Byte: PAUSAD
+Auto-Pin Chests & Missing	Fäst kistor & saknade automatiskt
+Automatically marks when picked up or present in your inventory.	Markerar automatiskt vid upplockning eller när det finns i väskan.
+Automation	Automatisering
+Azure steel	Azurblått stål
+Back to item	Tillbaka till föremål
+backpack packaged	ryggsäck packad
+Bag	Väska
+Bag FULL	Väska FULL
+Bag: %lld  |  Chest: %lld  |  Total: %lld	Väska: %lld  |  Kista: %lld  |  Totalt: %lld
+Balanced	Balanserad
+Birds	Fåglar
+Blacksmith	Smed
+Blacksmith / crafting location	Smed / tillverkningsplats
+Bottom Left	Nere till vänster
+Bottom Right	Nere till höger
+Brass	Mässing
+By name	Efter namn
+By tier	Efter nivå
+Can craft now:	Kan tillverkas nu:
+Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Väska: %d / %d platser (%.0f%%)  |  Unika: %zu  |  Enheter: %lld  |  Uppsk. värde: %lld koppar
+Catalog location	Katalogplats
+Catalyst	Katalysator
+catalyst	katalysator
+Category	Kategori
+Cats	Katter
+Center	Centrum
+Changes the collection window, text and controls immediately. The game resolution is not changed.	Ändrar samlingsfönstret, text och kontroller omedelbart. Spelets upplösning ändras inte.
+Changes the highlight colors while keeping the dark background and item tier colors.	Ändrar markeringsfärger medan den mörka bakgrunden och nivåfärgerna behålls.
+Chest	Kista
+Chest / Object	Kista / Objekt
+Chest already marked as opened nearby.	Kista i närheten är redan markerad som öppnad.
+Chest location from catalog	Kistplats från katalog
+Chests & World	Kistor & Värld
+Choose a piece or a collection	Välj en del eller samling
+Choose how collection items are arranged.	Välj hur samlingsföremål ordnas.
+Circuit name...	Ruttnamn...
+Circuit saved!	Rutt sparad!
+Clam	Mussla
+clam	mussla
+Classes & Item Groups	Klasser & Föremålsgrupper
+Clear all goals	Rensa alla mål
+Clear Auto Pins	Rensa auto-nålar
+Clear comparison	Rensa jämförelse
+Clear Filters	Rensa filter
+Clear opened chests	Rensa öppnade kistor
+Click to set game destination	Klicka för att ange speldestination
+Click to view details	Klicka för detaljer
+closed	stängd
+Closer to you	Närmare dig
+Closest first	Närmast först
+Collectible	Samlarobjekt
+Collection	Samling
+Collection & Overlay	Samling & Överlägg
+Collection layout	Samlingslayout
+Collection route completed!	Samlingsrutt slutförd!
+Collections progress	Samlingsframsteg
+Collector & Tier Rules	Samlar- & Nivåregler
+Collector Mode	Samlarläge
+Collector Mode: auto-loot missing items	Samlarläge: plundra saknade föremål
+Collects materials needed for Pinned Goals even if their category is off (quests & theft remain protected).	Samlar material för fästa mål även om kategorin är av (uppdrag & stöld förblir skyddade).
+Color palette	Färgpalett
+Compare	Jämför
+Compare equipment	Jämför utrustning
+Comparing (Base)	Jämför (Bas)
+Complete	Slutförd
+Complete Armor Sets	Kompletta rustningsset
+Completed Sets	Slutförda set
+Context Pauses	Kontextpauser
+Copper/hour (list price)	Koppar/timme (listpris)
+Copy missing list	Kopiera saknad lista
+Could not place the map pin yet.	Kunde inte placera kartnålen ännu.
+Craft	Tillverka
+Craft Lucrativo	Lönsam tillverkning
+Craftable Gear	Tillverkningsbar utrustning
+Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Saknade att tillverka: %d/%d  |  Mat. redo: %d/%zu  |  Uppsk. mat.värde: %lld koppar
+Crafting	Tillverkning
+Crafting / Blueprints	Tillverkning / Ritningar
+Crafting station	Tillverkningsstation
+Crafting Tree	Tillverkningsträd
+Creature	Varelse
+Crimson and gold	Karmosin och guld
+CrimsonQoL: %s moved here from "%s", which has no key now.	CrimsonQoL: %s flyttad hit från "%s", som nu saknar tangent.
+CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s öppnar denna meny, så den kan inte göra det också.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: en andra kopia av tillägget är installerad och startades inte. Loggen namnger båda filerna; ta bort en.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: en annan bytesmod (%s) är installerad. Att stänga av denna stoppar inte den; ta bort en av dem.
+CrimsonQoL: auto-loot off	CrimsonQoL: auto-byte av
+CrimsonQoL: auto-loot on	CrimsonQoL: auto-byte på
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: väska full, %d av %d platser
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: väska full, inget plockas upp
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini saknades, så dina inställningar återställdes från kopian i AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: tog bort %s. En följeslagare plockade upp det och dina regler nekar det.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: lämnar andras ägodelar ifred
+CrimsonQoL: looting everything in range	CrimsonQoL: plundrar allt inom räckhåll
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: meny i visningsläge, spelet behåller musen. %s för att använda, %s för att stänga.
+CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: meny i visningsläge, spelet behåller musen. %s för att använda.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: malmbrytning är avstängd för denna session, starta om för att återställa
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: tar andras ägodelar, spelet kallar detta stöld
+Custom	Anpassad
+Custom Circuit	Anpassad rutt
+cycle	cykel
+Decrease interface size	Minska gränssnittsstorlek
+DEF	FÖR
+Defense Reagent	Försvarsreagens
+Delete	Ta bort
+Detected nearby in the world	Upptäckt i närheten i världen
+Distance (m)	Avstånd (m)
+Dogs	Hundar
+Drag to pan, wheel to zoom	Dra för att panorera, hjul för att zooma
+Drop Bestiary	Bytesbestiarium
+Drop source	Byteskälla
+Dropped in world	Släppt i världen
+Drops	Byte
+Durability	Hållbarhet
+Duration: %s  |  Looted: %ld (%ld/h)  |  Value: %lld copper (%lld/h)  |  New found: %d	Tid: %s  |  Plundrat: %ld (%ld/t)  |  Värde: %lld koppar (%lld/t)  |  Nya: %d
+Effect	Effekt
+Enable or restrict categories collected automatically in the world.	Aktivera eller begränsa kategorier som samlas automatiskt i världen.
+Enhancement	Förstärkning
+Enter through the portal to open CrimsonQoL.	Gå in genom portalen för att öppna CrimsonQoL.
+Esfolar	Flå
+Estimated at list price	Uppskattad till listpris
+everything in range	allt inom räckhåll
+Everything needed is in the bag	Allt som behövs finns i väskan
+Expand sub-recipes (raw materials)	Expandera delrecept (råvaror)
+Expedition location from catalog	Expeditionsplats från katalog
+Export one-file backup	Exportera enfilsbackup
+Fast Farm	Snabbfarm
+Favorite food	Favoritmat
+Filters & Safety	Filter & Säkerhet
+First found	Först funnen
+fish legendary-fish	fisk legendarisk-fisk
+Flower Pot	Blomkruka
+flower-pot	blomkruka
+Follow	Följ
+Follow on the mini-map	Följ på minikartan
+Following on the mini-map	Följer på minikartan
+Frame pins	Rama in nålar
+Fruit	Frukt
+fruit	frukt
+Full Set Crafting Economy	Ekonomi för komplett set
+Furtar	Stjäla
+Game map detected; native scale unavailable	Spelkarta upptäckt; ursprunglig skala ej tillgänglig
+Game map zoom: %.2fx	Spelkartans zoom: %.2fx
+Gather Multipliers	Insamlingsmultiplikatorer
+Gather node	Insamlingsnod
+Go there	Gå dit
+GO THERE -> %.0fm	GÅ DIT -> %.0fm
+GOAL	MÅL
+Goals	Mål
+Goals HUD	Mål-HUD
+GPS Route	GPS-rutt
+GPS set to nearest Blacksmith.	GPS inställd på närmaste Smed.
+GPS set to nearest Shop.	GPS inställd på närmaste Butik.
+Grain	Spannmål
+grain	spannmål
+Grid	Rutnät
+Guide	Guide
+Guide missing material	Visa saknat material
+Guide on map	Visa på karta
+Heading there	På väg dit
+Heading to	På väg mot
+Health Reagent	Hälsoreagens
+herb	ört
+Hide already collected	Dölj redan insamlade
+Hide tags	Dölj taggar
+History	Historik
+hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+How to obtain	Hur man får tag på
+How to obtain (Direct)	Hur man får tag på (Direkt)
+Icon size	Ikonstorlek
+Icon transparency	Ikontransparens
+Import one-file backup	Importera enfilsbackup
+In bag	I väskan
+In chest	I kista
+In chest / container	I kista / behållare
+In progress	Pågår
+In your collection	I din samling
+INACTIVE	INAKTIV
+Increase interface size	Öka gränssnittsstorlek
+Inspect item	Inspektera föremål
+Inventory Overview	Förrådsöversikt
+it could not find where the game reads its item table	kunde inte hitta var spelet läser sin föremålstabell
+it is the one changing stack limits	det är denna som ändrar stapelgränser
+Items detected in the world around you right now.	Föremål upptäckta i världen runt dig just nu.
+Items/hour	Föremål/timme
+Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Dess detaljkort visas här: var det finns, statistik och en knapp för att fästa eller navigera dit.
+its hook could not be installed	dess hook kunde inte installeras
+Jade	Jade
+Jewel	Juvel
+jewel	juvel
+Keyboard & Mouse Shortcuts	Tangentbord- & Musgenvägar
+Kuku Pot Sealed Item	Förseglat Kuku-krukföremål
+kuku-pot-item	kuku-krukforemal
+Legendary mounts	Legendariska riddjur
+List	Lista
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listprisuppskattning: produktens listpris minus ingrediensernas listpris. Butiker betalar mindre än listpriset.
+Load Circuit	Ladda rutt
+Loading databases...	Laddar databaser...
+Loading item data...	Laddar föremålsdata...
+Location report copied to clipboard.	Platsrapport kopierad till urklipp.
+Loot sources from %s (%d):	Byteskällor från %s (%d):
+looted	plundrade
+Map	Karta
+Map & Pins Behavior	Karta & Nålbeteende
+Map coordinates	Kartkoordinater
+Map icon appearance	Utseende på kartikoner
+Map item filters	Kartföremålsfilter
+Map item radius	Kartföremålsradie
+Map item rarity	Kartföremålssällsynthet
+Map item types	Kartföremålstyper
+Map pin set: %s	Kartnål satt: %s
+Map target	Kartmål
+Marine Plants	Havsväxter
+Mark as owned	Markera som ägd
+Mark chest opened	Markera kista öppnad
+Mark Chest##rad	Markera kista##rad
+Mark nearby chest opened	Markera närliggande kista öppnad
+Mark on map	Markera på karta
+Marked chest as opened: %s	Kista markerad som öppnad: %s
+markers	markörer
+Maximum map icons	Max kartikoner
+Meat	Kött
+meat	kött
+Medicinal Herb	Läkeört
+Missing	Saknas
+Missing gear list price: %lld copper (Craft delta: %+lld)	Listpris saknad utrustning: %lld koppar (Tillverkningsskillnad: %+lld)
+Missing materials list copied to clipboard!	Lista över saknade material kopierad till urklipp!
+Missing raw materials	Saknade råvaror
+more	mer
+Most profitable	Mest lönsamma
+Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplikatorer sparas direkt; starta om spelet en gång för att aktivera nya insamlingshooks.
+Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multiplicerar byte från noder och ådror via Auto-Byte (aldrig handplockning eller kroppar).
+Mushroom	Svamp
+mushroom	svamp
+My Bag & Storages	Min väska & förråd
+My collection	Min samling
+Nearby Items	Föremål i närheten
+Nearby only	Endast i närheten
+Nearby: %d  |  Missing nearby: %d	I närheten: %d  |  Saknas i närheten: %d
+Nearest Blacksmith	Närmaste Smed
+Nearest Blacksmith pinned on map!	Närmaste Smed fäst på kartan!
+Nearest Shop	Närmaste Butik
+Never	Aldrig
+NEW	NY
+New collection discoveries	Nya samlingsupptäckter
+NEW COLLECTION PIECE!	NY SAMLINGSDEL!
+New found	Nyfunna
+Next missing nearby	Nästa saknade i närheten
+Next Stop	Nästa stopp
+No Blacksmith coordinates indexed.	Inga Smed-koordinater indexerade.
+No exact map location	Ingen exakt kartplats
+No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Inga mål fästa än. Klicka på \"Fäst mål\" på ett föremål för att spåra det och summera material.
+No item overrides yet. Search by Portuguese or English name to set one.	Inga undantag än. Sök på portugisiskt eller engelskt namn för att ange ett.
+No items skipped by filters yet this session.	Inga föremål överhoppade av filter under denna session.
+No known location for the missing materials	Ingen känd plats för saknade material
+no limit	ingen gräns
+No matching enemies or bosses found.	Inga matchande fiender eller bossar hittades.
+No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	Inga matchande föremål sedda i väskan eller förråd än. Öppna ditt förråd eller en kista en gång.
+No matching items. Try a Portuguese or English name, item key, or class.	Inga matchande föremål. Prova portugisiskt eller engelskt namn, nyckel eller klass.
+No missing collectible coordinates nearby.	Inga koordinater för saknade samlarobjekt i närheten.
+No missing items with coordinates found near you yet.	Inga saknade föremål med koordinater hittades nära dig än.
+No missing pieces with known coordinates in this set.	Inga saknade delar med kända koordinater i detta set.
+No pins saved yet. Pin your position or enable Auto-Pin.	Inga nålar sparade än. Fäst din position eller aktivera Auto-Pin.
+No recipe	Inget recept
+No set bonus data	Ingen setbonusdata
+No Set or Tier 3+ equipment nearby.	Ingen Set- eller Nivå 3+-utrustning i närheten.
+No sets match the current filters.	Inga set matchar nuvarande filter.
+No Shop coordinates indexed.	Inga Butik-koordinater indexerade.
+No source listed	Ingen källa listad
+No spoilers	Inga spoilers
+No uncollected stops with coordinates found for route.	Inga oinsamlade stopp med koordinater hittades för rutten.
+Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Noder namnges efter sin prefab; det som saknas i tabellen identifieras vid första skörden. Typnumret ändras mellan sessioner, så inget sparas efter avslut.
+none saved yet	inget sparat än
+Normal mounts	Normala riddjur
+North##rad	Norr##rad
+Not found yet	Inte hittad än
+Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Inte erhållen än i denna samling. Avstånd är fågelvägen; spelkartan beräknar rutten.
+Note (optional)	Anteckning (valfri)
+Nothing looted yet this session.	Inget plundrat ännu denna session.
+Nothing profitable matches the current filters.	Inget lönsamt matchar nuvarande filter.
+Notify when a collection category or set is completed	Meddela när en samlingskategori eller ett set är klart
+NPCs & Rewards	NPC:er & Belöningar
+Obtained	Erhållen
+On-screen notices	Meddelanden på skärmen
+Only missing	Endast saknade
+Only missing drops	Endast saknat byte
+open	öppen
+Open an enemy in the Drop Bestiary:	Öppna en fiende i Bytesbestiariet:
+Opened chests tracked: %d	Spårade öppnade kistor: %d
+Other sources	Andra källor
+Others	Övriga
+Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Åsidosätter klass-/värdefilter för föremål på denna nivå eller högre (uppdrag, stöld och Aldrig-regler skyddas).
+Overview	Översikt
+Pack	Paket
+Pause at camp or house	Pausa i läger eller hus
+Pause while mounted	Pausa till häst
+Personal milestone completed: %s	Personlig milstolpe slutförd: %s
+pick one	välj en
+Pieces in this set	Delar i detta set
+Pin at Player	Fäst vid spelare
+Pin closest missing	Fäst närmaste saknade
+Pin goal	Fäst mål
+Pin in goals	Fäst i mål
+Pin missing on map	Fäst saknade på karta
+Pin name	Nålnamn
+Pin on the game's map	Fäst på spelkartan
+Pin on the game's map (%d)	Fäst på spelkartan (%d)
+Pin Position	Fäst position
+Pin to compare	Fäst för jämförelse
+Pinned Goals	Fästa mål
+Pinned in goals	Fäst i mål
+Pinned in overlay (in-game map offline or no coordinates)	Fäst i överlägg (spelkarta offline eller inga koordinater)
+Pinned on World Map (known location)!	Fäst på världskartan (känd plats)!
+Plan Full Set	Planera komplett set
+Player: %.1f, %.1f, %.1f	Spelare: %.1f, %.1f, %.1f
+Popup Corner	Popup-hörn
+Portable backup imported and restored.	Portabel backup importerad och återställd.
+Preset applied: Balanced	Förinställning använd: Balanserad
+Preset applied: Fast Farm	Förinställning använd: Snabbfarm
+Preset applied: Safe	Förinställning använd: Säker
+Profitable crafts	Lönsamma recept
+Profitable only	Endast lönsamma
+Progress by collection. Select a row to browse its items.	Framsteg per samling. Välj en rad för att bläddra bland föremål.
+Quests	Uppdrag
+Quick Actions	Snabbåtgärder
+Quick Presets	Snabbval
+Radar (North)	Radar (Norr)
+Radar (Yaw)	Radar (Riktning)
+Radar corner	Radarhörn
+Radar HUD	Radar-HUD
+Radar offset X	Radar X-förskjutning
+Radar offset Y	Radar Y-förskjutning
+Radar range	Radarräckvidd
+Radar size	Radarstorlek
+Rates appear after the first few seconds of the session.	Takten visas efter sessionens första sekunder.
+Raw object path: %s	Rå objektsökväg: %s
+READY	REDO
+Ready to craft	Redo att tillverka
+reagent	reagens
+Recenter	Centrera
+Recover lost item	Återställ förlorat föremål
+Recovery NPC (after obtaining/losing)	Återställnings-NPC (efter att ha fått/förlorat)
+Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Bryter ner mellanmaterial rekursivt till råvaror som kan samlas.
+Region not included in catalog	Region ingår ej i katalogen
+Remove / Toggle	Ta bort / Växla
+Remove from goals	Ta bort från mål
+Remove goal	Ta bort mål
+Replace current settings and collection?	Ersätta nuvarande inställningar och samling?
+Report wrong location	Rapportera fel plats
+Req. Level	Kravnivå
+Research location from catalog	Sök plats från katalog
+Reset stats	Nollställ statistik
+Resource	Resurs
+Right-click to set GPS	Högerklicka för att sätta GPS
+RMB	Högerklick
+Rotate with character	Rotera med karaktär
+Route	Rutt
+Route %zu/%zu: %s	Rutt %zu/%zu: %s
+Route stop %zu/%zu: %s	Ruttstopp %zu/%zu: %s
+Route: Active Category	Rutt: Aktiv kategori
+Route: Pinned Goals	Rutt: Fästa mål
+Routes & Navigation	Rutter & Navigering
+Rule Audit: Recently Skipped	Regelgranskning: Nyligen överhoppade
+Safe	Säker
+same as gathering	samma som insamling
+Saque de inimigos	Fiendebyte
+Save Circuit	Spara rutt
+Save filter	Spara filter
+Saved map filters	Sparade kartfilter
+Saved Pins (%d)	Sparade nålar (%d)
+Seafood	Skaldjur
+seafood clam shellfish	skaldjur mussla skaldjur
+Search	Sök
+Search boss, enemy or drop item...	Sök boss, fiende eller byte...
+Search by name, class or tag...	Sök efter namn, klass eller tagg...
+Search craftable item...	Sök tillverkningsbart föremål...
+Search owned items in bag or chests...	Sök ägda föremål i väska eller kistor...
+Search set name or bonus...	Sök setnamn eller bonus...
+seaweed algae	sjögräs alger
+Secondary stats	Sekundära attribut
+Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Att sälja i väskan: %d föremål  |  Uppsk. värde: %lld koppar
+Session Farm & Yield	Session Farm & Utbyte
+Set bonuses & effects	Setbonusar & effekter
+SET PIECE	SETDEL
+Set piece: %s (%d/%d)	Setdel: %s (%d/%d)
+Set planned: %d missing piece(s) added to Goals!	Set planerat: %d saknade delar tillagda i Mål!
+Set Tracker	Setspårare
+Sets	Set
+Settings	Inställningar
+settings and collection	inställningar och samling
+settings only	endast inställningar
+Shift+Click any item to update comparison.	Shift+Klicka på ett föremål för att uppdatera jämförelsen.
+Shop / Object	Butik / Objekt
+Shop / Vendor	Butik / Försäljare
+Shop location from catalog	Butiksplats från katalog
+Shops	Butiker
+Shortcut Tips	Genvägstips
+Show a popup when a new collection item is found	Visa popup när ett nytt samlingsföremål hittas
+Show Blacksmiths	Visa Smeder
+Show Shops	Visa Butiker
+Show static map items	Visa statiska kartföremål
+Show tags	Visa taggar
+Side-by-Side Comparison	Jämförelse sida vid sida
+Silence all categories	Tysta alla kategorier
+Skills / Passives / Effects	Färdigheter / Passiva / Effekter
+Skip loose Tier 1 gear	Hoppa över lös Nivå 1-utrustning
+Sockets	Socklar
+Sort by total profit	Sortera efter total vinst
+Source	Källa
+Source lists may be summarized; +N means more entries were omitted.	Källistor kan vara sammanfattade; +N betyder fler utelämnade poster.
+Source not listed	Källa ej listad
+Source report copied to clipboard.	Källrapport kopierad till urklipp.
+Source:	Källa:
+Species rules can be set on the Advanced -> Items tab.	Artregler kan ställas in på fliken Avancerat -> Föremål.
+Spirit Reagent	Andereagens
+Spoilers	Spoilers
+Stamina Reagent	Uthållighetsreagens
+Start GPS Route	Starta GPS-rutt
+Steel	Stål
+Stop	Stopp
+Stop Route	Stoppa rutt
+Subcategory	Underkategori
+Swap items	Byt föremål
+Tactical Compass	Taktisk kompass
+Tactical Radar & Compass	Taktisk radar & kompass
+Target	Mål
+The catalog does not include a confirmed way to obtain this item.	Katalogen innehåller inget bekräftat sätt att få detta föremål.
+The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalogen listar ett sätt att få föremålet, men saknar exakta koordinater för en ruttmarkör.
+The collection could not be saved before export.	Samlingen kunde inte sparas före export.
+the game had already read its item table	spelet hade redan läst sin föremålstabell
+The in-game map calculates the route distance after you mark the destination.	Spelkartan beräknar ruttavståndet när du markerat destinationen.
+the multiplier is 1, so nothing is changed	multiplikatorn är 1, så inget ändras
+This file is not a valid CrimsonQoL backup, or it could not be restored.	Denna fil är inte en giltig CrimsonQoL-backup, eller kunde inte återställas.
+Tier	Nivå
+tier 1 gear skipped	nivå 1-utrustning överhoppad
+Tier 2+ (Green)	Nivå 2+ (Grön)
+Tier 3 (Rare)	Nivå 3 (Sällsynt)
+Tier 3+ (Blue)	Nivå 3+ (Blå)
+Tier 4 (Epic)	Nivå 4 (Episk)
+Tier 4+ (Purple)	Nivå 4+ (Lila)
+Tier 5 (Gold)	Nivå 5 (Guld)
+Tier 5 (Legendary)	Nivå 5 (Legendarisk)
+Tip	Tips
+Top Left	Uppe till vänster
+Top Right	Uppe till höger
+Total	Totalt
+Total materials needed	Totalt material som behövs
+Track on top bar	Spåra på övre raden
+Track Route (Auto-GPS)	Spåra rutt (Auto-GPS)
+Tracker HUD	Spårar-HUD
+Trust items	Lita på föremål
+Unfollow	Sluta följa
+Unidentified object	Oidentifierat objekt
+Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unika: %zu  |  Enheter: %lld  |  Uppsk. värde: %lld koppar
+unit	st
+Unknown	Okänd
+Unmark owned	Avmarkera ägd
+Untrack	Sluta spåra
+Use filter	Använd filter
+Used in Recipes	Används i recept
+Vegetable	Grönsak
+vegetable	grönsak
+View Set	Visa set
+waiting for map update hook (hits %llu)	väntar på kartuppdateringshook (hits %llu)
+Waiting for player coordinates in world...	Väntar på spelarens koordinater i världen...
+Where to get it	Var man hittar det
+Window size	Fönsterstorlek
+World & Collectibles	Värld & Samlarobjekt
+World activities	Världsaktiviteter
+World map state	Världskartans status
+Worn / Drop	Sliten / Byte
+Yaw##rad	Riktning##rad
+Zoom	Zoom

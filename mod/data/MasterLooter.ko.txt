@@ -934,3 +934,90 @@ World activities	월드 활동
 World map state	월드 지도 상태
 Worn / Drop	착용 / 드롭
 Zoom	확대/축소
+a reason this build of Master Looter does not know	이 Master Looter 빌드가 알지 못하는 이유
+Active time	활성 시간
+All	전체
+another mod is changing stack limits instead	다른 모드가 스택 제한을 변경하고 있습니다
+ATK	공격력
+Auto-GPS	자동 GPS
+Chest already marked as opened nearby.	근처의 상자가 이미 열림으로 표시되어 있습니다.
+Clear opened chests	열린 상자 초기화
+Complete	완료
+Copper/hour (list price)	구리/시간 (정가 기준)
+Could not place the map pin yet.	아직 지도 핀을 배치할 수 없습니다.
+Craft Lucrativo	수익성 제작
+Crafting Tree	제작 트리
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: 플러그인의 두 번째 사본이 설치되어 시작되지 않았습니다. 로그에 두 파일이 모두 표시되어 있으니 하나를 삭제하세요.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: 다른 루팅 모드(%s)가 설치되어 있습니다. 이 모드를 꺼도 멈추지 않으니 둘 중 하나를 제거하세요.
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: 가방 가득 참 (%d / %d 슬롯)
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: 가방이 가득 차서 아무것도 줍지 않습니다
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: CrimsonQoL.ini 파일이 없어 AppData에 보관된 사본에서 설정을 복원했습니다.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: %s 삭제됨. 동료가 주웠지만 규칙에 의해 거부되었습니다.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: 소유자가 있는 물품은 건드리지 않음
+CrimsonQoL: looting everything in range	CrimsonQoL: 범위 내 모든 아이템 획득 중
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: 이번 세션에서 광석 채굴이 비활성화되었습니다. 복구하려면 재시작하세요
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: 소유자가 있는 물품 획득 (게임에서 절도로 간주)
+cycle	주기
+DEF	방어력
+Durability	내구도
+Enhancement	강화
+Estimated at list price	정가 기준 추정
+Everything needed is in the bag	필요한 모든 재료가 가방에 있습니다
+Heading to	이동 중
+In progress	진행 중
+it could not find where the game reads its item table	게임이 아이템 테이블을 읽는 위치를 찾지 못했습니다
+it is the one changing stack limits	스택 제한을 변경하는 주체입니다
+Items/hour	아이템/시간
+its hook could not be installed	후크를 설치할 수 없었습니다
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	정가 추정: 완성품 정가에서 재료 정가를 뺀 값입니다. 상점 판매가는 정가보다 낮습니다.
+Loading databases...	데이터베이스 불러오는 중...
+Loading item data...	아이템 데이터 불러오는 중...
+looted	획득함
+Map pin set: %s	지도 핀 설정됨: %s
+Mark chest opened	상자 열림 표시
+Mark Chest##rad	상자 표시##rad
+Mark nearby chest opened	근처 상자 열림 표시
+Mark on map	지도에 표시
+Marked chest as opened: %s	상자가 열림으로 표시됨: %s
+markers	마커
+Missing	미보유
+Missing raw materials	부족한 원자재
+New found	신규 발견
+No known location for the missing materials	부족한 재료의 알려진 위치가 없습니다
+No recipe	제작법 없음
+No set bonus data	세트 효과 데이터 없음
+No sets match the current filters.	현재 필터와 일치하는 세트가 없습니다.
+North##rad	북##rad
+Nothing looted yet this session.	이번 세션에서 아직 획득한 아이템이 없습니다.
+Nothing profitable matches the current filters.	현재 필터와 일치하는 수익성 제작이 없습니다.
+Obtained	보유함
+Opened chests tracked: %d	추적된 열린 상자: %d
+Profitable crafts	수익성 제작
+Radar (North)	레이더 (북쪽 고정)
+Radar (Yaw)	레이더 (시선 회전)
+Radar corner	레이더 모서리
+Radar HUD	레이더 HUD
+Radar offset X	레이더 X 오프셋
+Radar offset Y	레이더 Y 오프셋
+Radar range	레이더 범위
+Radar size	레이더 크기
+Rates appear after the first few seconds of the session.	세션 시작 후 몇 초 뒤에 비율이 표시됩니다.
+Req. Level	요구 레벨
+Rotate with character	캐릭터와 함께 회전
+Search craftable item...	제작 가능 아이템 검색...
+Search set name or bonus...	세트 이름 또는 효과 검색...
+Secondary stats	보조 능력치
+Set Tracker	세트 추적기
+Show static map items	정적 지도 아이템 표시
+Skills / Passives / Effects	스킬 / 패시브 / 효과
+Sockets	소켓
+Sort by total profit	총 수익순 정렬
+Tactical Compass	전술 나침반
+Tactical Radar & Compass	전술 레이더 및 나침반
+Target	목표
+the game had already read its item table	게임이 이미 아이템 테이블을 읽었습니다
+the multiplier is 1, so nothing is changed	배율이 1이므로 아무것도 변경되지 않습니다
+Total	합계
+Track Route (Auto-GPS)	경로 추적 (자동 GPS)
+unit	개
+Yaw##rad	시선##rad
