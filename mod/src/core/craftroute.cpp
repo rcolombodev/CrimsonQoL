@@ -82,7 +82,7 @@ namespace CraftRoute
                 e.key = r.key; e.tagSpec = r.tagSpec; e.need = static_cast<int>(r.need);
                 needs.push_back(std::move(e));
             }
-            Checklist::SetGoalNeeds(needs);
+            Checklist::SetGoalNeeds(needs, Checklist::GoalNeedSource::CraftRoute);
         }
 
         void Fire(uint32_t key, float x, float y, float z, bool force)
@@ -166,7 +166,7 @@ namespace CraftRoute
 
     void Stop()
     {
-        if (g_st.active) Checklist::SetGoalNeeds({});
+        if (g_st.active) Checklist::SetGoalNeeds({}, Checklist::GoalNeedSource::CraftRoute);
         g_st = Status{};
         g_fired = false;
     }

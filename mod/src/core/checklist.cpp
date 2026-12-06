@@ -30,7 +30,34 @@ namespace ml::Checklist
     static std::atomic<int>      g_sessionDiscoveries{ 0 };
     static std::atomic<uint64_t> g_version{ 1 };
     static std::mutex            g_goalMu;
+    static std::vector<GoalNeedEntry> g_goalNeedsPinned;
+    static std::vector<GoalNeedEntry> g_goalNeedsRoute;
     static std::vector<GoalNeedEntry> g_goalNeeds;
+
+    static void RebuildMergedGoalNeedsLocked()
+    {
+        g_goalNeeds.clear();
+        auto mergeFrom = [](const std::vector<GoalNeedEntry>& src) {
+            for (const GoalNeedEntry& e : src)
+            {
+                if (e.need <= 0 || (e.key == 0 && e.tagSpec.empty())) continue;
+                bool merged = false;
+                for (GoalNeedEntry& dst : g_goalNeeds)
+                {
+                    if ((e.key != 0 && dst.key == e.key) ||
+                        (e.key == 0 && dst.key == 0 && !e.tagSpec.empty() && dst.tagSpec == e.tagSpec))
+                    {
+                        if (e.need > dst.need) dst.need = e.need;
+                        merged = true;
+                        break;
+                    }
+                }
+                if (!merged) g_goalNeeds.push_back(e);
+            }
+        };
+        mergeFrom(g_goalNeedsPinned);
+        mergeFrom(g_goalNeedsRoute);
+    }
 
     static std::vector<CachedItemMeta> g_catalog;
     static size_t         g_catalogSize     = 0;
@@ -1405,10 +1432,20 @@ namespace ml::Checklist
         EnsureCatalogLocked();
     }
 
-    void SetGoalNeeds(const std::vector<GoalNeedEntry>& needs)
+    void SetGoalNeeds(const std::vector<GoalNeedEntry>& needs, GoalNeedSource source)
     {
         std::lock_guard<std::mutex> lk(g_goalMu);
-        g_goalNeeds = needs;
+        if (source == GoalNeedSource::CraftRoute)
+            g_goalNeedsRoute = needs;
+        else
+            g_goalNeedsPinned = needs;
+        RebuildMergedGoalNeedsLocked();
+    }
+
+    std::vector<GoalNeedEntry> GoalNeedsSnapshot()
+    {
+        std::lock_guard<std::mutex> lk(g_goalMu);
+        return g_goalNeeds;
     }
 
     bool MatchesActiveGoalNeed(const Item& item, int* outHave, int* outNeed)

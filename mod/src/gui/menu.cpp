@@ -271,60 +271,6 @@ namespace ml::gui
         }
     }
 
-    // Applies item 1 UI/UX audit style overrides on top of ApplyCrimsonTheme:
-    // unified roundings, slim translucent-gold scrollbars, and gold selection/hover.
-    static void ApplyAuditStyleOverrides(float scale)
-    {
-        ImGuiStyle& s = ImGui::GetStyle();
-        s.FrameRounding     = 5.0f * scale;
-        s.GrabRounding      = 5.0f * scale;
-        s.ChildRounding     = 6.0f * scale;
-        s.ScrollbarSize     = 6.0f * scale;
-        s.GrabMinSize       = 10.0f * scale;
-
-        ImVec4* c = s.Colors;
-        c[ImGuiCol_ScrollbarGrab]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.32f);
-        c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(kGold.x, kGold.y, kGold.z, 0.58f);
-        c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(kGold.x, kGold.y, kGold.z, 0.84f);
-        c[ImGuiCol_ButtonHovered]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.22f);
-        c[ImGuiCol_ButtonActive]         = ImVec4(kGold.x, kGold.y, kGold.z, 0.36f);
-        c[ImGuiCol_TextSelectedBg]       = ImVec4(kGold.x, kGold.y, kGold.z, 0.30f);
-        c[ImGuiCol_Header]               = ImVec4(kGold.x, kGold.y, kGold.z, 0.18f);
-        c[ImGuiCol_HeaderHovered]        = ImVec4(kGold.x, kGold.y, kGold.z, 0.28f);
-        c[ImGuiCol_HeaderActive]         = ImVec4(kGold.x, kGold.y, kGold.z, 0.38f);
-        c[ImGuiCol_SeparatorActive]      = kGold;
-    }
-
-    // Audit-compliant FilterChip:
-    // Off -> recessed FrameBg with no border; On -> ~18% gold fill + gold text + gold border.
-    static bool AuditFilterChip(const char* label, bool active, ImU32 /*accentCol*/, float scale,
-                                float padX = 10.0f, float padY = 4.5f)
-    {
-        const ImVec4 fill = active
-            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.18f)
-            : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg);
-        const ImVec4 hov = active
-            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.26f)
-            : ImVec4(kGold.x, kGold.y, kGold.z, 0.14f);
-        const ImVec4 act = active
-            ? ImVec4(kGold.x, kGold.y, kGold.z, 0.34f)
-            : ImVec4(kGold.x, kGold.y, kGold.z, 0.22f);
-        const ImVec4 rim = ImVec4(kGold.x, kGold.y, kGold.z, 0.82f);
-
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX * scale, padY * scale));
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f * scale);
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? 1.0f : 0.0f);
-        ImGui::PushStyleColor(ImGuiCol_Button, fill);
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
-        ImGui::PushStyleColor(ImGuiCol_Border, rim);
-        ImGui::PushStyleColor(ImGuiCol_Text, active ? kGold : kText);
-        const bool clicked = ImGui::Button(label);
-        ImGui::PopStyleColor(5);
-        ImGui::PopStyleVar(3);
-        return clicked;
-    }
-
     // Chamfered dark-fantasy button helper so text breathes without generic pill rounding.
     static bool PrettyButton(const char* label, bool active = false, const ImVec4* customFill = nullptr,
                              float padX = 12.0f, float padY = 6.0f, float rounding = 5.0f,
@@ -577,22 +523,14 @@ namespace ml::gui
     bool FontsNeedRebuild() { return g_fontsDirty; }
     void RebuildFonts()     { BuildFonts(); }
 
-    static void SetPaletteColors(int palette)
+    static void SyncMenuPaletteTokens(int palette)
     {
         g_palette = std::clamp(palette, 0, 5);
-        kGold = ml::ui::Tokens::kGoldChamp;
-        kGoldDim = ml::ui::Tokens::kGoldDim;
-        kCrimson = ml::ui::Tokens::kCrimsonBase;
-        kCrimsonHi = ml::ui::Tokens::kCrimsonHi;
-        switch (g_palette)
-        {
-            case 1: kGold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); kGoldDim = ImVec4(0.33f, 0.52f, 0.71f, 1.0f); kCrimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); kCrimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
-            case 2: kGold = ImVec4(0.43f, 0.78f, 0.60f, 1.0f); kGoldDim = ImVec4(0.30f, 0.59f, 0.44f, 1.0f); kCrimson = ImVec4(0.08f, 0.32f, 0.22f, 1.0f); kCrimsonHi = ImVec4(0.12f, 0.46f, 0.31f, 1.0f); break;
-            case 3: kGold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); kGoldDim = ImVec4(0.54f, 0.41f, 0.70f, 1.0f); kCrimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); kCrimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
-            case 4: kGold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); kGoldDim = ImVec4(0.69f, 0.41f, 0.23f, 1.0f); kCrimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); kCrimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
-            case 5: kGold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); kGoldDim = ImVec4(0.43f, 0.51f, 0.58f, 1.0f); kCrimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); kCrimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
-            default: break;
-        }
+        const ml::ui::PaletteColors pal = ml::ui::GetPaletteColors(g_palette);
+        kGold = pal.gold;
+        kGoldDim = pal.goldDim;
+        kCrimson = pal.crimson;
+        kCrimsonHi = pal.crimsonHi;
     }
 
     static void ApplyUserAppearance(float scale, int palette, bool rebuildFonts)
@@ -605,9 +543,8 @@ namespace ml::gui
         g_userScale = nextUserScale;
         g_scale = nextScale;
         if (scaleChanged) g_resizeMenu = true;
-        if (paletteChanged) SetPaletteColors(nextPalette);
+        if (paletteChanged) SyncMenuPaletteTokens(nextPalette);
         ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
-        ApplyAuditStyleOverrides(g_scale);
         if (scaleChanged && rebuildFonts) g_fontsDirty = true;
     }
 
@@ -617,14 +554,13 @@ namespace ml::gui
         const RadarOptions appearance = MapPins::GetOptions();
         g_userScale = std::clamp(appearance.menuScale, 0.80f, 1.25f);
         g_scale = std::clamp(g_baseScale * g_userScale, 0.8f, 3.0f);
-        SetPaletteColors(appearance.menuPalette);
+        SyncMenuPaletteTokens(appearance.menuPalette);
         ImGuiIO& io = ImGui::GetIO();
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
         io.IniFilename = nullptr;
 
         BuildFonts();
         ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
-        ApplyAuditStyleOverrides(g_scale);
 
         ImGuiStyle& s = ImGui::GetStyle();
         // ScaleAllSizes truncates MouseCursorScale to a whole number, so a back
@@ -1196,6 +1132,35 @@ namespace ml::gui
         }
     }
 
+    enum class NavTargetKind : uint8_t
+    {
+        None = 0,
+        CraftRoute,
+        ChainRoute,
+        FollowedPin,
+        TrackedItem,
+    };
+
+    struct ActiveNavigationTarget
+    {
+        bool          active = false;
+        NavTargetKind kind = NavTargetKind::None;
+        uint32_t      pinId = 0;
+        uint32_t      itemKey = 0;
+        bool          hasCoords = false;
+        float         x = 0.0f, y = 0.0f, z = 0.0f;
+        bool          isStation = false;
+        size_t        routeIndex = 0;
+        size_t        routeTotal = 0;
+        std::string   label;
+    };
+
+    static const char* ItemDisplayName(const Item* it);
+
+    static ActiveNavigationTarget GetActiveNavigationTarget(const RadarOptions& opt,
+                                                              const loot::Status* ls = nullptr,
+                                                              bool autoClearOwnedPin = true);
+
     bool WantsDraw()
     {
         const State& st = State::Get();
@@ -1211,7 +1176,8 @@ namespace ml::gui
             // Keep the HUD render path alive while a destination, radar, compass, or Auto-GPS is active
             // during an active playable gameplay session (never on main menu / character select / loading).
             const RadarOptions ro = MapPins::GetOptions();
-            if ((ro.followedPin || ro.radarHud || ro.topCompass || ro.trackerHud || CraftRoute::Active()) &&
+            const ActiveNavigationTarget nav = GetActiveNavigationTarget(ro, nullptr, false);
+            if ((nav.active || ro.radarHud || ro.topCompass || ro.trackerHud) &&
                 IsGameplayHudActive())
                 return true;
             if (s_popState.active && !s_popState.items.empty()) return true;
@@ -1913,14 +1879,14 @@ namespace ml::gui
                              "Choose which collection categories can show a discovery popup. This does not change the map pins or the collection progress.");
 
         const uint32_t all = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
-        if (AuditFilterChip(TR("All categories"), opt.discoveryCategoryMask == all,
+        if (ml::ui::Widgets::FilterChip(TR("All categories"), opt.discoveryCategoryMask == all,
                                         ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.5f))
         {
             opt.discoveryCategoryMask = all;
             changed = true;
         }
         ImGui::SameLine();
-        if (AuditFilterChip(TR("Silence all categories"), opt.discoveryCategoryMask == 0,
+        if (ml::ui::Widgets::FilterChip(TR("Silence all categories"), opt.discoveryCategoryMask == 0,
                                         ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.5f))
         {
             opt.discoveryCategoryMask = 0;
@@ -3047,7 +3013,7 @@ namespace ml::gui
 
     static void SyncGoalNeedsToChecklist(const std::vector<Checklist::GoalNeedEntry>& needs)
     {
-        Checklist::SetGoalNeeds(needs);
+        Checklist::SetGoalNeeds(needs, Checklist::GoalNeedSource::Goals);
     }
 
     static void StopChainRoute()
@@ -3139,6 +3105,105 @@ namespace ml::gui
         }
         if (advance)
             NavigateToRouteStop(s_routeIdx + 1);
+    }
+
+    static const char* ItemDisplayName(const Item* it);
+
+    static ActiveNavigationTarget GetActiveNavigationTarget(const RadarOptions& opt,
+                                                              const loot::Status* ls,
+                                                              bool autoClearOwnedPin)
+    {
+        ActiveNavigationTarget out;
+        if (CraftRoute::Active())
+        {
+            const CraftRoute::Status crs = CraftRoute::GetStatus();
+            if (crs.active && crs.hasTarget)
+            {
+                out.active = true;
+                out.kind = NavTargetKind::CraftRoute;
+                out.itemKey = crs.targetKey;
+                out.hasCoords = true;
+                out.x = crs.tx; out.y = crs.ty; out.z = crs.tz;
+                out.isStation = (crs.phase == CraftRoute::Phase::Crafting);
+                out.label = crs.targetLabel.empty() ? TR("Auto-GPS") : crs.targetLabel;
+                return out;
+            }
+        }
+        if (s_routeActive && s_routeIdx < s_routeStops.size())
+        {
+            const RouteStop& rs = s_routeStops[s_routeIdx];
+            out.active = true;
+            out.kind = NavTargetKind::ChainRoute;
+            out.pinId = opt.followedPin;
+            out.itemKey = rs.key;
+            out.hasCoords = true;
+            out.x = rs.x; out.y = rs.y; out.z = rs.z;
+            out.routeIndex = s_routeIdx + 1;
+            out.routeTotal = s_routeStops.size();
+            out.label = rs.name;
+            return out;
+        }
+        if (opt.followedPin)
+        {
+            MapPin fp{};
+            if (MapPins::FindPin(opt.followedPin, &fp))
+            {
+                // A collected target is no longer a useful destination. Remove its
+                // active pin and the game's waypoint as soon as the checklist updates.
+                if (autoClearOwnedPin && fp.itemKey && Checklist::IsOwned(fp.itemKey))
+                {
+                    MapPins::RemovePin(fp.id);
+                    if (Checklist::TrackedKey() == fp.itemKey) Checklist::SetTrackedKey(0);
+                    events::ClearWorldMapDestination();
+                }
+                else
+                {
+                    out.active = true;
+                    out.kind = NavTargetKind::FollowedPin;
+                    out.pinId = fp.id;
+                    out.itemKey = fp.itemKey;
+                    out.hasCoords = true;
+                    out.x = fp.x; out.y = fp.y; out.z = fp.z;
+                    out.label = fp.name[0] ? fp.name : TR(MapPins::KindName(fp.kind));
+                    return out;
+                }
+            }
+        }
+        if (const uint32_t tk = Checklist::TrackedKey())
+        {
+            if (const Item* ti = ItemDb::Find(tk))
+            {
+                out.active = true;
+                out.kind = NavTargetKind::TrackedItem;
+                out.itemKey = tk;
+                out.label = ItemDisplayName(ti);
+                if (ls && ls->started && ls->actorManager)
+                {
+                    static loot::Nearby s_trkNear[loot::kNearbyRows];
+                    const int nn = loot::CopyNearby(s_trkNear, loot::kNearbyRows);
+                    for (int i = 0; i < nn; ++i)
+                    {
+                        if (s_trkNear[i].itemKey == tk)
+                        {
+                            out.hasCoords = true;
+                            out.x = s_trkNear[i].x; out.y = s_trkNear[i].y; out.z = s_trkNear[i].z;
+                            break;
+                        }
+                    }
+                }
+                if (!out.hasCoords)
+                {
+                    Checklist::ItemCoord tc{};
+                    if (Checklist::CoordsOf(tk, &tc))
+                    {
+                        out.hasCoords = true;
+                        out.x = tc.x; out.y = tc.y; out.z = tc.z;
+                    }
+                }
+                return out;
+            }
+        }
+        return out;
     }
 
     struct SavedCircuit
@@ -3357,7 +3422,7 @@ namespace ml::gui
                     ImGui::SameLine();
             }
             const bool active = (s_ccCfgTab == pills[i].id);
-            if (AuditFilterChip(lbl, active, pillGold, g_scale, 13.0f, 5.5f))
+            if (ml::ui::Widgets::FilterChip(lbl, active, pillGold, g_scale, 13.0f, 5.5f))
                 s_ccCfgTab = pills[i].id;
         }
         ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
@@ -3552,22 +3617,6 @@ namespace ml::gui
     using ParsedRecipe = Recipes::Parsed;
     static std::vector<ParsedRecipe> ParseRecipesString(const std::string& fullRec) { return Recipes::Parse(fullRec); }
 
-    static bool CanCraftAnyRecipe(const std::string& recipesStr)
-    {
-        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
-        for (const ParsedRecipe& pr : prs)
-        {
-            if (pr.ings.empty()) continue;
-            bool ok = true;
-            for (const RecipeIngredient& ri : pr.ings)
-            {
-                if ((!ri.key && ri.tagSpec.empty()) || OwnedIngredientCount(ri.key, ri.tagSpec) < ri.need) { ok = false; break; }
-            }
-            if (ok) return true;
-        }
-        return false;
-    }
-
     static bool DrawIngredientChip(const char* uidPrefix, const std::string& ingName,
                                    uint32_t itemKey, const std::string& tagSpec, int need,
                                    bool sameLineIfFits, float wrapLimitX, float padX, float padY, float rounding)
@@ -3625,63 +3674,11 @@ namespace ml::gui
 
     static std::string ExtractEquipmentCraftRecipe(uint32_t key) { return Recipes::ExtractCraftRecipe(key); }
 
-    struct GearCraftEntry
-    {
-        const Item* item = nullptr;
-        std::string recipes;
-        std::string loRecipes;
-    };
-
-    struct GearCraftDb
-    {
-        std::vector<GearCraftEntry> entries;
-        std::unordered_map<uint32_t, size_t> byKey;
-        int owned = 0;
-    };
-
-    static const GearCraftDb& GetGearCraftDb()
-    {
-        static GearCraftDb s_db;
-        static size_t s_builtCatalogSize = 0;
-        const auto& catList = Checklist::Catalog();
-        if (s_builtCatalogSize != catList.size())
-        {
-            s_builtCatalogSize = catList.size();
-            s_db.entries.clear();
-            s_db.byKey.clear();
-            for (const CachedItemMeta& m : catList)
-            {
-                if (m.cat != ChecklistCat::Gear || !m.item) continue;
-                if (m.item->name.empty() && m.item->klass == "dev") continue;
-                std::string rec = ExtractEquipmentCraftRecipe(m.item->key);
-                if (rec.empty()) continue;
-                GearCraftEntry e;
-                e.item = m.item;
-                e.loRecipes = Lower(rec);
-                e.recipes = std::move(rec);
-                s_db.byKey[m.item->key] = s_db.entries.size();
-                s_db.entries.push_back(std::move(e));
-            }
-        }
-        static uint64_t s_lastVer = UINT64_MAX;
-        const uint64_t ver = Checklist::Version();
-        if (s_lastVer != ver)
-        {
-            s_lastVer = ver;
-            int own = 0;
-            for (const auto& ge : s_db.entries)
-                if (Checklist::IsOwned(ge.item->key)) ++own;
-            s_db.owned = own;
-        }
-        return s_db;
-    }
-
     // Evaluates best recipe readiness across alternatives: returns true when at least one recipe has all ingredients.
-    static bool BestRecipeReadiness(const std::string& recipesStr, int* outBestHave, int* outBestTotal)
+    static bool BestRecipeReadiness(const std::vector<ParsedRecipe>& prs, int* outBestHave, int* outBestTotal)
     {
         if (outBestHave) *outBestHave = 0;
         if (outBestTotal) *outBestTotal = 0;
-        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
         float bestRatio = -1.0f;
         int bestH = 0, bestT = 0;
         bool anyReady = false;
@@ -3709,42 +3706,9 @@ namespace ml::gui
         return anyReady;
     }
 
-    struct AllCraftDb
+    static bool BestRecipeReadiness(const std::string& recipesStr, int* outBestHave, int* outBestTotal)
     {
-        std::unordered_map<uint32_t, std::string>              recipesByKey;
-        std::unordered_map<uint32_t, std::vector<uint32_t>>    usedByIng;
-    };
-
-    static const AllCraftDb& GetAllCraftDb()
-    {
-        static AllCraftDb s_all;
-        static size_t s_builtSz = 0;
-        const auto& catList = Checklist::Catalog();
-        if (s_builtSz != catList.size())
-        {
-            s_builtSz = catList.size();
-            s_all.recipesByKey.clear();
-            s_all.usedByIng.clear();
-            for (const CachedItemMeta& m : catList)
-            {
-                if (!m.item) continue;
-                std::string rec = ExtractEquipmentCraftRecipe(m.item->key);
-                if (rec.empty()) continue;
-                const std::vector<ParsedRecipe> prs = ParseRecipesString(rec);
-                s_all.recipesByKey.emplace(m.item->key, std::move(rec));
-                for (const ParsedRecipe& pr : prs)
-                {
-                    for (const RecipeIngredient& ri : pr.ings)
-                    {
-                        if (!ri.key) continue;
-                        auto& vec = s_all.usedByIng[ri.key];
-                        if (std::find(vec.begin(), vec.end(), m.item->key) == vec.end())
-                            vec.push_back(m.item->key);
-                    }
-                }
-            }
-        }
-        return s_all;
+        return BestRecipeReadiness(ParseRecipesString(recipesStr), outBestHave, outBestTotal);
     }
 
     struct BestiaryDrop
@@ -3816,27 +3780,9 @@ namespace ml::gui
                     p += strlen(source.prefix);
                     const size_t endSeg = src.find('|', p);
                     const std::string seg = (endSeg == std::string::npos) ? src.substr(p) : src.substr(p, endSeg - p);
-                    size_t cur = 0;
-                    while (cur < seg.size())
+                    const auto enemies = ParseBestiaryEnemyNames(seg.c_str());
+                    for (const auto& [tok, rate] : enemies)
                     {
-                        const size_t comma = seg.find(',', cur);
-                        std::string tok = (comma == std::string::npos) ? seg.substr(cur) : seg.substr(cur, comma - cur);
-                        cur = (comma == std::string::npos) ? seg.size() : (comma + 1);
-                        while (!tok.empty() && tok.front() == ' ') tok.erase(tok.begin());
-                        while (!tok.empty() && tok.back() == ' ') tok.pop_back();
-                        if (tok.empty() || tok[0] == '+') continue;
-                        std::string rate;
-                        if (!tok.empty() && tok.back() == ')')
-                        {
-                            const size_t lp = tok.rfind(" (");
-                            if (lp != std::string::npos)
-                            {
-                                rate = tok.substr(lp + 2, tok.size() - lp - 3);
-                                tok.resize(lp);
-                                while (!tok.empty() && tok.back() == ' ') tok.pop_back();
-                            }
-                        }
-                        if (tok.empty()) continue;
                         const std::string lo = Lower(tok.c_str());
                         auto it = byEnemy.find(lo);
                         if (it == byEnemy.end())
@@ -3877,51 +3823,6 @@ namespace ml::gui
         return s_entries;
     }
 
-    static bool ComputeRecipeEconomics(const std::string& recipesStr, const Item* outItem,
-                                       long long* outBestProfit, int* outMaxBatch)
-    {
-        if (outBestProfit) *outBestProfit = 0;
-        if (outMaxBatch) *outMaxBatch = 0;
-        if (recipesStr.empty()) return false;
-        // Memoized scan (recomputed only when Checklist::Version() changes), never per frame.
-        if (outItem)
-            if (const Recipes::ProfitRow* pr = Recipes::ProfitFor(outItem->key))
-            {
-                if (outBestProfit) *outBestProfit = pr->profitPerUnit;
-                if (outMaxBatch) *outMaxBatch = pr->craftableCount;
-                return true;
-            }
-        const std::vector<ParsedRecipe> prs = ParseRecipesString(recipesStr);
-        long long bestProfit = LLONG_MIN;
-        int bestBatch = 0;
-        bool any = false;
-        const long long sellVal = (outItem && outItem->value > 0) ? outItem->value : 0;
-        for (const ParsedRecipe& pr : prs)
-        {
-            if (pr.ings.empty()) continue;
-            any = true;
-            long long matCost = 0;
-            int batch = INT_MAX;
-            for (const RecipeIngredient& ri : pr.ings)
-            {
-                if (ri.key)
-                {
-                    if (const Item* ii = ItemDb::Find(ri.key))
-                        if (ii->value > 0) matCost += ii->value * ri.need;
-                }
-                const long long have = OwnedIngredientCount(ri.key, ri.tagSpec);
-                batch = std::min(batch, ri.need > 0 ? static_cast<int>(have / ri.need) : 0);
-            }
-            if (batch == INT_MAX) batch = 0;
-            const long long profit = sellVal - matCost;
-            if (profit > bestProfit) bestProfit = profit;
-            if (batch > bestBatch) bestBatch = batch;
-        }
-        if (outBestProfit && any) *outBestProfit = bestProfit;
-        if (outMaxBatch) *outMaxBatch = bestBatch;
-        return any;
-    }
-
     struct GoalAggMat
     {
         uint32_t    key = 0;
@@ -3930,86 +3831,24 @@ namespace ml::gui
         int         need = 0;
     };
 
-    static void AddGoalAggMat(std::vector<GoalAggMat>& out, uint32_t key,
-                              const std::string& tagSpec, const std::string& name, int addNeed)
-    {
-        for (GoalAggMat& am : out)
-        {
-            if ((am.key && am.key == key) ||
-                (!am.tagSpec.empty() && am.tagSpec == tagSpec && _stricmp(am.name.c_str(), name.c_str()) == 0) ||
-                _stricmp(am.name.c_str(), name.c_str()) == 0)
-            {
-                am.need += addNeed;
-                return;
-            }
-        }
-        out.push_back({ key, tagSpec, name, addNeed });
-    }
-
-    static void ExpandIngredientRec(uint32_t key, const std::string& tagSpec, const std::string& name,
-                                    int need, int depth, std::vector<uint32_t>& visiting,
-                                    std::vector<GoalAggMat>& out)
-    {
-        if (!s_expandSubRecipes || !key || depth >= 4 ||
-            std::find(visiting.begin(), visiting.end(), key) != visiting.end())
-        {
-            AddGoalAggMat(out, key, tagSpec, name, need);
-            return;
-        }
-        const long long have = Checklist::BagCount(key);
-        if (have >= need)
-        {
-            AddGoalAggMat(out, key, tagSpec, name, need);
-            return;
-        }
-        const auto& adb = GetAllCraftDb();
-        const auto rit = adb.recipesByKey.find(key);
-        if (rit == adb.recipesByKey.end())
-        {
-            AddGoalAggMat(out, key, tagSpec, name, need);
-            return;
-        }
-        const std::vector<ParsedRecipe> prs = ParseRecipesString(rit->second);
-        if (prs.empty() || prs[0].ings.empty())
-        {
-            AddGoalAggMat(out, key, tagSpec, name, need);
-            return;
-        }
-        const int missing = need - static_cast<int>(have);
-        visiting.push_back(key);
-        for (const RecipeIngredient& sub : prs[0].ings)
-            ExpandIngredientRec(sub.key, sub.tagSpec, sub.name, sub.need * missing, depth + 1, visiting, out);
-        visiting.pop_back();
-    }
-
     static std::vector<GoalAggMat> ComputeGoalMaterials()
     {
         EnsureWishlistLoaded();
-        std::vector<GoalAggMat> out;
-        const auto& cdb = GetGearCraftDb();
-        const auto& adb = GetAllCraftDb();
-        std::vector<uint32_t> visiting;
+        std::vector<std::pair<uint32_t, int>> targets;
+        targets.reserve(s_wishlistGoals.size());
         for (const WishlistGoal& g : s_wishlistGoals)
+            targets.emplace_back(g.key, std::max(1, g.qty));
+
+        CraftGraph::Limits lim{};
+        lim.maxDepth = s_expandSubRecipes ? 4 : 1;
+        lim.includeSatisfied = true;
+        const std::vector<CraftGraph::RawNeed> raw = CraftGraph::BuildBatchLive(targets, lim);
+
+        std::vector<GoalAggMat> out;
+        out.reserve(raw.size());
+        for (const CraftGraph::RawNeed& r : raw)
         {
-            std::string recStr = ExtractEquipmentCraftRecipe(g.key);
-            if (recStr.empty())
-            {
-                const auto cit = cdb.byKey.find(g.key);
-                if (cit != cdb.byKey.end()) recStr = cdb.entries[cit->second].recipes;
-            }
-            if (recStr.empty())
-            {
-                const auto ait = adb.recipesByKey.find(g.key);
-                if (ait != adb.recipesByKey.end()) recStr = ait->second;
-            }
-            if (recStr.empty()) continue;
-            const std::vector<ParsedRecipe> prs = ParseRecipesString(recStr);
-            if (prs.empty()) continue;
-            for (const RecipeIngredient& ri : prs[0].ings)
-            {
-                const int addNeed = ri.need * std::max(1, g.qty);
-                ExpandIngredientRec(ri.key, ri.tagSpec, ri.name, addNeed, 0, visiting, out);
-            }
+            out.push_back({ r.key, r.tagSpec, r.name, static_cast<int>(std::min<long long>(r.need, INT_MAX)) });
         }
         return out;
     }
@@ -4022,8 +3861,8 @@ namespace ml::gui
 
     // Shared cache of ComputeGoalMaterials() for the Wishlist tab and SyncGoalNeedsIfDirty().
     // Key: (s_wishlistVersion, Checklist::Version(), s_expandSubRecipes). Catalog size is included because
-    // GetGearCraftDb/GetAllCraftDb rebuild on catalog growth without a version bump; the bag epoch is only
-    // added while sub-recipe expansion is on (ExpandIngredientRec reads Checklist::BagCount).
+    // Recipes::BuildIndex() rebuilds on catalog growth without a version bump; the bag epoch is only
+    // added while sub-recipe expansion is on (CraftGraph reads Checklist::BagCount).
     struct WishAggKey
     {
         uint64_t wishVer  = 0;
@@ -4062,11 +3901,10 @@ namespace ml::gui
     static void SyncGoalNeedsIfDirty()
     {
         EnsureWishlistLoaded();
-        static uint64_t s_lastSyncedVer = 0;
-        const uint64_t curSyncKey = (s_wishlistVersion << 21) ^ (Checklist::Version() << 1) ^ (s_expandSubRecipes ? 1ULL : 0ULL);
-        if (s_lastSyncedVer == curSyncKey) return;
-        s_lastSyncedVer = curSyncKey;
         const std::vector<GoalAggMat>& agg = GetWishAggMats();
+        static uint64_t s_lastSyncedStamp = 0;
+        if (s_lastSyncedStamp == s_wishAggStamp) return;
+        s_lastSyncedStamp = s_wishAggStamp;
         std::vector<Checklist::GoalNeedEntry> entries;
         entries.reserve(agg.size());
         for (const GoalAggMat& am : agg)
@@ -4165,11 +4003,17 @@ namespace ml::gui
     static void DrawItemRecipeTooltipBody(const Item* it, const std::string& fullRec)
     {
         if (fullRec.empty()) return;
+        const Recipes::Entry* recEntry = it ? Recipes::Find(it->key) : nullptr;
+        const std::vector<ParsedRecipe> parsedFallback = recEntry ? std::vector<ParsedRecipe>{} : ParseRecipesString(fullRec);
+        const std::vector<ParsedRecipe>& prs = recEntry ? recEntry->parsed : parsedFallback;
+
         int bh = 0, bt = 0;
-        const bool isRdy = BestRecipeReadiness(fullRec, &bh, &bt);
-        long long bestProfit = 0;
-        int maxBatch = 0;
-        const bool hasEcon = ComputeRecipeEconomics(fullRec, it, &bestProfit, &maxBatch);
+        const bool isRdy = BestRecipeReadiness(prs, &bh, &bt);
+        Recipes::Evaluation ev{};
+        const long long sellVal = (it && it->value > 0) ? it->value : 0;
+        const bool hasEcon = Recipes::EvaluateParsedLive(prs, sellVal, &ev);
+        const long long bestProfit = ev.profitPerUnit;
+        const int maxBatch = ev.craftable;
 
         ImGui::Spacing();
         if (bt > 0)
@@ -4180,8 +4024,6 @@ namespace ml::gui
                 ImGui::TextColored(kWarn, "%s: %d/%d mat.", TR("Crafting"), bh, bt);
         }
 
-        const std::vector<ParsedRecipe> prs = ParseRecipesString(fullRec);
-        const long long sellVal = (it && it->value > 0) ? it->value : 0;
         const size_t maxShowRec = std::min<size_t>(3, prs.size());
         for (size_t riIdx = 0; riIdx < maxShowRec; ++riIdx)
         {
@@ -4315,10 +4157,10 @@ namespace ml::gui
         static bool s_cpByTotal   = false;
         ml::ui::Widgets::SearchInput("##cp_search", TR("Search craftable item..."), s_cpQuery, sizeof s_cpQuery,
                                      ImGui::GetContentRegionAvail().x, g_scale, false);
-        if (AuditFilterChip(TR("Ready to craft"), s_cpReadyOnly, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+        if (ml::ui::Widgets::FilterChip(TR("Ready to craft"), s_cpReadyOnly, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
             s_cpReadyOnly = !s_cpReadyOnly;
         ImGui::SameLine();
-        if (AuditFilterChip(TR("Sort by total profit"), s_cpByTotal, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+        if (ml::ui::Widgets::FilterChip(TR("Sort by total profit"), s_cpByTotal, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
             s_cpByTotal = !s_cpByTotal;
         ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
 
@@ -4566,7 +4408,7 @@ namespace ml::gui
             return (it != s_nearIdxByKey.end()) ? &s_nearRows[it->second] : nullptr;
         };
 
-        // Sticky Overview "Closer to you" list: keeps fixed snapshot slots of Set / Tier 3+ gear
+        // Sticky pop-in Set / Tier 3+ gear slots (absorbed into Overview "Next missing nearby")
         // so turning the camera never shuffles or hides cards.
         static std::vector<loot::Nearby> s_ovNearSlots;
         static ULONGLONG s_ovNearCheckAt = 0;
@@ -4638,19 +4480,27 @@ namespace ml::gui
                     // the much shorter range used for auto-loot detection.
                     if (ls.hasPos)
                     {
-                        for (const CachedItemMeta& meta : Checklist::Catalog())
+                        RadarCache::SpatialIndex& idx = RadarCache::HudCache();
+                        idx.EnsureLoaded();
+                        RadarCache::StaticQuery sq{};
+                        sq.px = ls.playerX;
+                        sq.pz = ls.playerZ;
+                        sq.radius = 1500.0f;
+                        sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+                        sq.rarityMask = 0x3Fu;
+                        sq.hideOwned = true;
+                        sq.hideOpenedChests = false;
+                        sq.acquireOnly = true;
+                        const auto& nodes = idx.QueryStatic(sq, Checklist::Version(), OpenedChests::Version());
+                        for (const RadarCache::StaticNode& sn : nodes)
                         {
-                            const Item* it = meta.item;
+                            const Item* it = ItemDb::Find(sn.key);
                             if (!it || !IsPopInGearItem(it) || findOvSlotByKey(it->key)) continue;
-                            Checklist::ItemCoord coord;
-                            if (!Checklist::CoordsOf(it->key, &coord) || !IsAcquireCoord(coord)) continue;
-                            const float dx = coord.x - ls.playerX;
-                            const float dz = coord.z - ls.playerZ;
-                            const float dist = hypotf(dx, dz);
+                            const float dist = hypotf(sn.x - ls.playerX, sn.z - ls.playerZ);
                             if (dist > 1500.0f) continue;
                             loot::Nearby candidate{};
                             candidate.dist = dist;
-                            candidate.x = coord.x; candidate.y = coord.y; candidate.z = coord.z;
+                            candidate.x = sn.x; candidate.y = sn.y; candidate.z = sn.z;
                             candidate.itemKey = it->key;
                             candidate.pinKind = static_cast<int>(PinKind::Collectible);
                             addCandidate(candidate);
@@ -4858,8 +4708,9 @@ namespace ml::gui
                         char countText[24];
                         snprintf(countText, sizeof countText, "%d/%d", completeSets, static_cast<int>(sets.size()));
                         sideSubRow("sets", TR("Sets"), countText, s_ccSub == -2, -2);
-                        const auto& craftDb = GetGearCraftDb();
-                        snprintf(countText, sizeof countText, "%d/%d", craftDb.owned, static_cast<int>(craftDb.entries.size()));
+                        int craftOwn = 0, craftTot = 0;
+                        Recipes::GearCraftStats(&craftOwn, &craftTot);
+                        snprintf(countText, sizeof countText, "%d/%d", craftOwn, craftTot);
                         sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
                     }
                     for (int sub = 0; sub < count; ++sub)
@@ -4977,7 +4828,7 @@ namespace ml::gui
                 }
                 ml::ui::Widgets::SearchInput("##best_search", TR("Search boss, enemy or drop item..."),
                                              s_bestQuery, sizeof s_bestQuery, ImGui::GetContentRegionAvail().x, g_scale, false);
-                if (AuditFilterChip(TR("Only missing drops"), s_bestOnlyMissing, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
+                if (ml::ui::Widgets::FilterChip(TR("Only missing drops"), s_bestOnlyMissing, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 10.0f, 4.0f))
                     s_bestOnlyMissing = !s_bestOnlyMissing;
                 ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
 
@@ -5090,7 +4941,7 @@ namespace ml::gui
                     if (ImGui::BeginChild("##best_drops", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* ddl = ImGui::GetWindowDrawList();
-                        const auto& allCraftBest = GetAllCraftDb();
+                        Recipes::BuildIndex();
                         const float dCardH = 48.0f * g_scale;
                         const float dGap   = 4.0f * g_scale;
                         const float drowH  = dCardH + dGap;
@@ -5221,9 +5072,8 @@ namespace ml::gui
                                                         TR(TierNameKey(dit->tier)), dit->tier);
                                     if (!bd.methods.empty() || !bd.rate.empty())
                                         ImGui::TextColored(kGoldDim, "%s %s", bd.methods.c_str(), bd.rate.c_str());
-                                    const auto citB = allCraftBest.recipesByKey.find(dit->key);
-                                    if (citB != allCraftBest.recipesByKey.end())
-                                        DrawItemRecipeTooltipBody(dit, citB->second);
+                                    if (const Recipes::Entry* recB = Recipes::Find(dit->key))
+                                        DrawItemRecipeTooltipBody(dit, recB->recipes);
                                     ImGui::EndTooltip();
                                 }
                                 ImGui::PopID();
@@ -5247,13 +5097,13 @@ namespace ml::gui
                 static char     s_bagQuery[64] = "";
                 static int      s_bagFilter = 0; // 0=All, 1=Carried, 2=InChest, 3=CraftMat
 
-                const auto& adbBag = GetAllCraftDb();
+                Recipes::BuildIndex();
                 auto isCleanupCand = [&](const Checklist::BagItemSnapshot& bs, const Item* it) -> bool {
                     if (!it || bs.bagOnly <= 0) return false;
                     if (it->HasTag("quest") || it->HasTag("no-sell") || (it->HasTag("important") && it->HasTag("no-sell"))) return false;
                     if (it->klass == "damaged-gear") return true;
                     if (Rules::IsUnstackableGear(*it) && bs.total > 1) return true;
-                    return (it->tier <= 1 && adbBag.usedByIng.find(bs.key) == adbBag.usedByIng.end());
+                    return (it->tier <= 1 && Recipes::UsedByIngredient(bs.key).empty());
                 };
 
                 const uint64_t bVer = Checklist::Version();
@@ -5311,7 +5161,7 @@ namespace ml::gui
                 for (int bi = 0; bi < 5; ++bi)
                 {
                     if (bi > 0) ImGui::SameLine();
-                    if (AuditFilterChip(TR(bagTabs[bi]), s_bagFilter == bi,
+                    if (ml::ui::Widgets::FilterChip(TR(bagTabs[bi]), s_bagFilter == bi,
                                         chipGold, g_scale, 10.0f, 4.0f))
                         s_bagFilter = bi;
                 }
@@ -5347,7 +5197,7 @@ namespace ml::gui
                     {
                         if (s_bagFilter == 1 && bs.bagOnly <= 0) continue;
                         if (s_bagFilter == 2 && bs.inStorage <= 0) continue;
-                        if (s_bagFilter == 3 && adbBag.usedByIng.find(bs.key) == adbBag.usedByIng.end()) continue;
+                        if (s_bagFilter == 3 && Recipes::UsedByIngredient(bs.key).empty()) continue;
                         const Item* it = ItemDb::Find(bs.key);
                         if (!it) continue;
                         if (s_bagFilter == 4 && !isCleanupCand(bs, it)) continue;
@@ -5430,9 +5280,8 @@ namespace ml::gui
                                 ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)",
                                                     it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
                                                     TR(TierNameKey(it->tier)), it->tier);
-                                const auto citBag = adbBag.recipesByKey.find(it->key);
-                                if (citBag != adbBag.recipesByKey.end())
-                                    DrawItemRecipeTooltipBody(it, citBag->second);
+                                if (const Recipes::Entry* recBag = Recipes::Find(it->key))
+                                    DrawItemRecipeTooltipBody(it, recBag->recipes);
                                 ImGui::EndTooltip();
                             }
                             ImGui::PopID();
@@ -5594,14 +5443,14 @@ namespace ml::gui
                     if (ImGui::BeginChild("##cc_wish_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* wdl = ImGui::GetWindowDrawList();
-                        const auto& cdbListW = GetGearCraftDb();
+                        Recipes::BuildIndex();
                         uint32_t removeKey = 0;
                         const std::vector<WishlistGoal> snapGoals = s_wishlistGoals;
 
                         // Per-goal derived data cache. Recipe strings key on (s_wishlistVersion, Checklist::Version())
-                        // (+ catalog size, since the craft DBs rebuild on catalog growth); readiness additionally keys on
+                        // (+ catalog size, since Recipes::BuildIndex rebuilds on catalog growth); readiness additionally keys on
                         // the bag epoch because owned ingredient counts change without a Checklist version bump.
-                        struct WishGoalDerived { std::string recChk; int bh = 0; int bt = 0; bool rdy = false; };
+                        struct WishGoalDerived { std::string recChk; int bh = 0; int bt = 0; bool rdy = false; int batch = 0; };
                         static std::unordered_map<uint32_t, WishGoalDerived> s_wishGoalDerived;
                         static uint64_t s_wgdWishVer  = 0;
                         static uint64_t s_wgdChkVer   = UINT64_MAX;
@@ -5620,12 +5469,10 @@ namespace ml::gui
                                 for (const WishlistGoal& g : snapGoals)
                                 {
                                     WishGoalDerived d;
-                                    d.recChk = ExtractEquipmentCraftRecipe(g.key);
-                                    if (d.recChk.empty())
-                                    {
-                                        const auto citW = cdbListW.byKey.find(g.key);
-                                        if (citW != cdbListW.byKey.end()) d.recChk = cdbListW.entries[citW->second].recipes;
-                                    }
+                                    if (const Recipes::Entry* re = Recipes::Find(g.key))
+                                        d.recChk = re->recipes;
+                                    else
+                                        d.recChk = ExtractEquipmentCraftRecipe(g.key);
                                     s_wishGoalDerived[g.key] = std::move(d);
                                 }
                             }
@@ -5635,8 +5482,13 @@ namespace ml::gui
                                 for (auto& kv : s_wishGoalDerived)
                                 {
                                     WishGoalDerived& d = kv.second;
-                                    d.bh = d.bt = 0;
+                                    d.bh = d.bt = d.batch = 0;
                                     d.rdy = !d.recChk.empty() && BestRecipeReadiness(d.recChk, &d.bh, &d.bt);
+                                    if (d.rdy)
+                                    {
+                                        Recipes::Evaluation ev{};
+                                        if (Recipes::EvaluateLive(kv.first, &ev)) d.batch = ev.craftable;
+                                    }
                                 }
                             }
                         }
@@ -5679,8 +5531,7 @@ namespace ml::gui
                             const auto wgdIt = s_wishGoalDerived.find(wk);
                             if (wgdIt != s_wishGoalDerived.end() && !wgdIt->second.recChk.empty() && wgdIt->second.rdy)
                             {
-                                long long wp = 0; int wb = 0;
-                                ComputeRecipeEconomics(wgdIt->second.recChk, it, &wp, &wb);
+                                const int wb = wgdIt->second.batch;
                                 char rdyBuf[48];
                                 snprintf(rdyBuf, sizeof rdyBuf, "%s x%d", TR("READY"), std::max(1, wb));
                                 const ImVec2 rsz = ImGui::CalcTextSize(rdyBuf);
@@ -5892,9 +5743,7 @@ namespace ml::gui
                             for (uint32_t pk : s.itemKeys) if (Checklist::IsOwned(pk)) ++oc;
                             if (!s.itemKeys.empty() && oc == static_cast<int>(s.itemKeys.size())) ++s_ovHi.sOwn;
                         }
-                        const auto& cdbOv = GetGearCraftDb();
-                        s_ovHi.cTot = static_cast<int>(cdbOv.entries.size());
-                        s_ovHi.cOwn = cdbOv.owned;
+                        Recipes::GearCraftStats(&s_ovHi.cOwn, &s_ovHi.cTot);
                     }
                     struct HiChip { const char* lbl; int o; int t; ImU32 col; int action; };
                     const HiChip chips[5] = {
@@ -5936,106 +5785,79 @@ namespace ml::gui
                     ImGui::Dummy(ImVec2(0, 4 * g_scale));
                 }
 
-                // "Closer to you" horizontal strip: fixed Set / Tier 3+ slots!
-                {
-                    CollectionSection(TR("Closer to you"));
-                    ImGui::TextDisabled("%s", TR("Items detected in the world around you right now."));
-                }
-                {
-                    int shownNear = 0;
-                    const float gap = 8.0f * g_scale;
-                    const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
-                    const float preferredTileW = 144.0f * g_scale;
-                    const int nearCols = std::clamp(static_cast<int>((availW + gap) / (preferredTileW + gap)), 1, 5);
-                    const float tileW = std::max(80.0f * g_scale,
-                                                  std::min(preferredTileW, (availW - gap * (nearCols - 1)) / nearCols));
-                    for (size_t i = 0; i < s_ovNearSlots.size() && shownNear < 5; ++i)
-                    {
-                        const loot::Nearby* nh = &s_ovNearSlots[i];
-                        const Item* it = ItemDb::Find(nh->itemKey);
-                        if (!IsPopInGearItem(it)) continue;
-                        if (shownNear > 0 && shownNear % nearCols != 0) ImGui::SameLine(0.0f, gap);
-                        const bool owned = Checklist::IsOwned(it->key);
-                        const bool spoilHide = (opt.noSpoilers && !owned);
-                        const bool nsel = (s_ccSelKey == it->key);
-                        ImGui::PushID(static_cast<int>(it->key) + 7000);
-                        ImGui::BeginGroup();
-                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
-                        const ImVec2 p1(p0.x + tileW, p0.y + tileW * 0.92f);
-                        if (ImGui::InvisibleButton("##ntile", ImVec2(tileW, tileW * 0.92f)))
-                        {
-                            s_ccSelKey = it->key;
-                            s_ccSelSetKey.clear();
-                            s_ccDetailScroll = true;
-                        }
-                        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) Checklist::CycleManual(it->key);
-                        const bool hov = ImGui::IsItemHovered();
-                        dl->AddRectFilled(p0, p1,
-                                          spoilHide ? IM_COL32(22, 19, 17, 235) : TierCardBackground(it->tier),
-                                          7.0f * g_scale);
-                        dl->AddRect(p0, p1, nsel ? ImGui::ColorConvertFloat4ToU32(kGold)
-                                                 : (spoilHide ? IM_COL32(72, 60, 48, 155)
-                                                              : (hov ? ImGui::ColorConvertFloat4ToU32(kGold) : TierTintAlpha(it->tier, owned ? 210 : 145))),
-                                    7.0f, 0, (nsel || hov) ? 1.8f : 1.2f);
-                        {
-                            const float artSz = std::min(tileW - 14 * g_scale, tileW * 0.92f - 26 * g_scale);
-                            const float acx = (p0.x + p1.x) * 0.5f;
-                            const float acy = p0.y + (tileW * 0.92f - 20 * g_scale) * 0.5f;
-                            DrawItemVisual(dl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
-                                           ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
-                                           Checklist::CategoryOf(*it), TierColor(it->tier), it, true, owned, 5.0f, 1.0f, spoilHide);
-                        }
-                        DrawCheckBadge(dl, ImVec2(p1.x - 13 * g_scale, p0.y + 13 * g_scale), 9.5f * g_scale, owned, !owned);
-                        char dstr[24];
-                        snprintf(dstr, sizeof dstr, "%.0f m", nh->dist);
-                        const ImVec2 ds = ImGui::CalcTextSize(dstr);
-                        dl->AddRectFilled(ImVec2(p0.x + 3, p1.y - 22 * g_scale), ImVec2(p1.x - 3, p1.y - 3), IM_COL32(10, 9, 8, 225), 4.0f);
-                        dl->AddText(ImVec2((p0.x + p1.x - ds.x) * 0.5f, p1.y - 20 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), dstr);
-                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + tileW);
-                        ImGui::TextColored(kText, "%s", spoilHide ? "???" : ItemDisplayName(it));
-                        ImGui::PopTextWrapPos();
-                        ImGui::EndGroup();
-                        ImGui::PopID();
-                        ++shownNear;
-                    }
-                    if (shownNear == 0) ImGui::TextDisabled(TR("No Set or Tier 3+ equipment nearby."));
-                }
-
-                // "Next missing nearby": nearest unowned items with known world/live coordinates + 1-click GPS Guide
+                // "Next missing nearby": nearest unowned items (including pop-in Set / Tier 3+ gear & Abyss items)
+                // using the shared 50m SpatialIndex + 1-click GPS Guide.
                 {
                     struct MissCand { uint32_t key; float dist; float x, y, z; bool detected; };
                     static std::vector<MissCand> s_ovMiss;
                     static ULONGLONG s_ovMissAt = 0;
                     static uint64_t  s_ovMissVer = UINT64_MAX;
+                    static uint64_t  s_ovMissNearStamp = 0;
                     const ULONGLONG nowMsM = GetTickCount64();
-                    if (ls.hasPos && (s_ovMissVer != Checklist::Version() || (nowMsM - s_ovMissAt) >= 3500))
+                    if (ls.hasPos && (s_ovMissVer != Checklist::Version() || s_ovMissNearStamp != nearSetStamp || (nowMsM - s_ovMissAt) >= 3500))
                     {
                         s_ovMissVer = Checklist::Version();
+                        s_ovMissNearStamp = nearSetStamp;
                         s_ovMissAt = nowMsM;
                         s_ovMiss.clear();
-                        for (const CachedItemMeta& m : Checklist::Catalog())
+
+                        auto upsertMiss = [&](uint32_t key, float dist, float x, float y, float z, bool detected) {
+                            for (MissCand& mc : s_ovMiss)
+                            {
+                                if (mc.key != key) continue;
+                                if ((detected && !mc.detected) || (detected == mc.detected && dist < mc.dist))
+                                {
+                                    mc.dist = dist; mc.x = x; mc.y = y; mc.z = z; mc.detected = detected;
+                                }
+                                return;
+                            }
+                            s_ovMiss.push_back({ key, dist, x, y, z, detected });
+                        };
+
+                        // 1) Absorb pop-in Set / Tier 3+ gear & live scanner hits near the player right now
+                        for (const loot::Nearby& sl : s_ovNearSlots)
                         {
-                            const Item* it = m.item;
-                            if (!it || Checklist::IsOwned(it->key)) continue;
-                            if (!(IsPopInGearItem(it) || m.cat == ChecklistCat::Abyss || m.cat == ChecklistCat::AbyssGear)) continue;
-                            float px = 0.0f, py = 0.0f, pz = 0.0f;
-                            float d = 1e9f;
-                            bool detected = false;
-                            if (const loot::Nearby* nh = findNearByKey(it->key))
-                            {
-                                px = nh->x; py = nh->y; pz = nh->z; d = nh->dist;
-                                detected = true;
-                            }
-                            else
-                            {
-                                Checklist::ItemCoord sc;
-                                if (!Checklist::CoordsOf(it->key, &sc) || !IsAcquireCoord(sc)) continue;
-                                px = sc.x; py = sc.y; pz = sc.z;
-                                d = hypotf(px - ls.playerX, pz - ls.playerZ);
-                            }
-                            s_ovMiss.push_back({ it->key, d, px, py, pz, detected });
+                            if (!sl.itemKey || Checklist::IsOwned(sl.itemKey)) continue;
+                            const Item* it = ItemDb::Find(sl.itemKey);
+                            if (!IsPopInGearItem(it)) continue;
+                            upsertMiss(sl.itemKey, sl.dist, sl.x, sl.y, sl.z, sl.eid != 0);
                         }
+                        for (int i = 0; i < s_nearN; ++i)
+                        {
+                            const uint32_t k = s_nearRows[i].itemKey;
+                            if (!k || Checklist::IsOwned(k)) continue;
+                            const Item* it = ItemDb::Find(k);
+                            if (!it) continue;
+                            const ChecklistCat cat = Checklist::CategoryOf(*it);
+                            if (!(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
+                            upsertMiss(k, s_nearRows[i].dist, s_nearRows[i].x, s_nearRows[i].y, s_nearRows[i].z, true);
+                        }
+
+                        // 2) Query shared 50x50m SpatialIndex instead of scanning Checklist::Catalog() linearly
+                        RadarCache::SpatialIndex& idx = RadarCache::HudCache();
+                        idx.EnsureLoaded();
+                        RadarCache::StaticQuery sq{};
+                        sq.px = ls.playerX;
+                        sq.pz = ls.playerZ;
+                        sq.radius = 2000.0f;
+                        sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+                        sq.rarityMask = 0x3Fu;
+                        sq.hideOwned = true;
+                        sq.hideOpenedChests = false;
+                        sq.acquireOnly = true;
+                        const auto& nodes = idx.QueryStatic(sq, Checklist::Version(), OpenedChests::Version());
+                        for (const RadarCache::StaticNode& sn : nodes)
+                        {
+                            const Item* it = ItemDb::Find(sn.key);
+                            if (!it || Checklist::IsOwned(it->key)) continue;
+                            const ChecklistCat cat = Checklist::CategoryOf(*it);
+                            if (!(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
+                            const float d = hypotf(sn.x - ls.playerX, sn.z - ls.playerZ);
+                            upsertMiss(it->key, d, sn.x, sn.y, sn.z, false);
+                        }
+
                         std::sort(s_ovMiss.begin(), s_ovMiss.end(), [](const MissCand& a, const MissCand& b) {
+                            if (a.detected != b.detected) return a.detected;
                             return a.dist < b.dist;
                         });
                         if (s_ovMiss.size() > 5) s_ovMiss.resize(5);
@@ -6312,12 +6134,12 @@ namespace ml::gui
                 ImGui::SetNextWindowSizeConstraints(ImVec2(320.0f * g_scale, 0.0f), ImVec2(420.0f * g_scale, 520.0f * g_scale));
                 if (ImGui::BeginPopup("##cc_filters_popup"))
                 {
-                    if (AuditFilterChip(TR("Only missing"), s_onlyMissing != 0, chipGold, g_scale, 10.0f, 4.0f))
+                    if (ml::ui::Widgets::FilterChip(TR("Only missing"), s_onlyMissing != 0, chipGold, g_scale, 10.0f, 4.0f))
                         s_onlyMissing = !s_onlyMissing;
                     if (!inSetsMode && !inMountsMode && !inPetsMode)
                     {
                         ImGui::SameLine();
-                        if (AuditFilterChip(TR("Nearby only"), s_onlyNearby != 0, chipGold, g_scale, 10.0f, 4.0f))
+                        if (ml::ui::Widgets::FilterChip(TR("Nearby only"), s_onlyNearby != 0, chipGold, g_scale, 10.0f, 4.0f))
                             s_onlyNearby = !s_onlyNearby;
                     }
                     if ((s_onlyNearby || s_sortMode == 1) && !inSetsMode)
@@ -6348,7 +6170,7 @@ namespace ml::gui
                             }
                             const bool act = (s_tierFilter == tp.code);
                             ImGui::PushID(static_cast<int>(ti) + 6700);
-                            if (AuditFilterChip(tLbl, act, tp.col, g_scale, 9.0f, 3.5f))
+                            if (ml::ui::Widgets::FilterChip(tLbl, act, tp.col, g_scale, 9.0f, 3.5f))
                                 s_tierFilter = (s_tierFilter == tp.code && tp.code != 0) ? 0 : tp.code;
                             ImGui::PopID();
                         }
@@ -6413,7 +6235,7 @@ namespace ml::gui
                             return false;
                         if (!firstChip) ImGui::SameLine(0.0f, 5.0f * g_scale);
                         firstChip = false;
-                        return AuditFilterChip(chipLbl, true, col, g_scale, 9.0f, 3.0f);
+                        return ml::ui::Widgets::FilterChip(chipLbl, true, col, g_scale, 9.0f, 3.0f);
                     };
 
                     if (s_query[0] != 0)
@@ -7165,24 +6987,26 @@ namespace ml::gui
 
                     s_cachedRows.clear();
                     s_cachedCraftEcon.clear();
-                    const auto& allCraftDb = GetAllCraftDb();
+                    Recipes::BuildIndex();
                     if (inCraftMode)
                     {
-                        const auto& craftDb = GetGearCraftDb();
-                        s_cachedRows.reserve(craftDb.entries.size());
-                        for (const GearCraftEntry& ge : craftDb.entries)
+                        const auto& entries = Recipes::Entries();
+                        s_cachedRows.reserve(entries.size());
+                        for (const Recipes::Entry& ge : entries)
                         {
-                            const Item* it = ge.item;
+                            if (!ge.isGear) continue;
+                            const Item* it = ItemDb::Find(ge.key);
+                            if (!it) continue;
                             if (!matchesTier(it->tier)) continue;
                             if (s_craftStation == 1 && ge.recipes.find("Forja / Bigorna") == std::string::npos) continue;
                             if (s_craftStation == 2 && ge.recipes.find("Panela Kuku") == std::string::npos) continue;
                             if (s_craftStation == 3 && ge.recipes.find("Caldeirao de Alquimia") == std::string::npos) continue;
                             if (s_craftStation == 4 && ge.recipes.find("Bancada de Carpintaria") == std::string::npos) continue;
-                            if (s_craftReadyOnly && !CanCraftAnyRecipe(ge.recipes)) continue;
-                            long long recProf = 0;
-                            int recBatch = 0;
-                            const bool hasEcon = ComputeRecipeEconomics(ge.recipes, it, &recProf, &recBatch);
-                            if (s_craftProfitOnly && (!hasEcon || recProf <= 0)) continue;
+                            Recipes::Evaluation ev{};
+                            const long long pv = it->value > 0 ? it->value : 0;
+                            const bool hasEcon = Recipes::EvaluateParsedLive(ge.parsed, pv, &ev);
+                            if (s_craftReadyOnly && (!hasEcon || ev.craftable <= 0)) continue;
+                            if (s_craftProfitOnly && (!hasEcon || ev.profitPerUnit <= 0)) continue;
                             if (!matchesOrigin(it->key)) continue;
                             if (s_onlyNearby && !findNearByKey(it->key)) continue;
                             if (!q.empty() &&
@@ -7203,7 +7027,7 @@ namespace ml::gui
                                 if (s_onlyMissing && isOwned) continue;
                                 if (!q.empty() && opt.noSpoilers && !isOwned) continue;
                             }
-                            if (hasEcon) s_cachedCraftEcon[it->key] = { recProf, recBatch };
+                            if (hasEcon) s_cachedCraftEcon[it->key] = { ev.profitPerUnit, ev.craftable };
                             s_cachedRows.push_back(it);
                         }
                     }
@@ -7243,14 +7067,13 @@ namespace ml::gui
                             if (s_onlyNearby && !findNearByKey(it->key)) continue;
                             if (canCraftBrowse && (s_craftReadyOnly || s_craftProfitOnly))
                             {
-                                const auto cit = allCraftDb.recipesByKey.find(it->key);
-                                if (cit == allCraftDb.recipesByKey.end()) continue;
-                                if (s_craftReadyOnly && !CanCraftAnyRecipe(cit->second)) continue;
-                                if (s_craftProfitOnly)
-                                {
-                                    long long prof = 0;
-                                    if (!ComputeRecipeEconomics(cit->second, it, &prof, nullptr) || prof <= 0) continue;
-                                }
+                                const Recipes::Entry* re = Recipes::Find(it->key);
+                                if (!re) continue;
+                                Recipes::Evaluation ev{};
+                                const long long pv = it->value > 0 ? it->value : 0;
+                                const bool hasEcon = Recipes::EvaluateParsedLive(re->parsed, pv, &ev);
+                                if (s_craftReadyOnly && (!hasEcon || ev.craftable <= 0)) continue;
+                                if (s_craftProfitOnly && (!hasEcon || ev.profitPerUnit <= 0)) continue;
                             }
                             if (!q.empty() &&
                                 m.loName.find(q) == std::string::npos &&
@@ -7283,12 +7106,12 @@ namespace ml::gui
                             for (const Item* it : s_cachedRows)
                             {
                                 if (s_cachedCraftEcon.find(it->key) != s_cachedCraftEcon.end()) continue;
-                                const auto cit = allCraftDb.recipesByKey.find(it->key);
-                                if (cit != allCraftDb.recipesByKey.end())
+                                if (const Recipes::Entry* re = Recipes::Find(it->key))
                                 {
-                                    long long prof = 0; int batch = 0;
-                                    if (ComputeRecipeEconomics(cit->second, it, &prof, &batch))
-                                        s_cachedCraftEcon[it->key] = { prof, batch };
+                                    Recipes::Evaluation ev{};
+                                    const long long pv = it->value > 0 ? it->value : 0;
+                                    if (Recipes::EvaluateParsedLive(re->parsed, pv, &ev))
+                                        s_cachedCraftEcon[it->key] = { ev.profitPerUnit, ev.craftable };
                                 }
                             }
                             std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
@@ -7597,10 +7420,9 @@ namespace ml::gui
                                         ImGui::BeginTooltip();
                                         ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", cardName.c_str());
                                         ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)", FriendlyTagName(it->klass).c_str(), TR(TierNameKey(it->tier)), it->tier);
-                                        const auto& allCraftGrid = GetAllCraftDb();
-                                        const auto cit = allCraftGrid.recipesByKey.find(it->key);
-                                        if (cit != allCraftGrid.recipesByKey.end())
-                                            DrawItemRecipeTooltipBody(it, cit->second);
+                                        Recipes::BuildIndex();
+                                        if (const Recipes::Entry* re = Recipes::Find(it->key))
+                                            DrawItemRecipeTooltipBody(it, re->recipes);
                                         ImGui::EndTooltip();
                                     }
                                     if (owned)
@@ -7621,7 +7443,7 @@ namespace ml::gui
                         const float cardH  = 48.0f * g_scale;
                         const float rowGap = 4.0f * g_scale;
                         const float rowH   = cardH + rowGap;
-                        const auto& allCraftList = GetAllCraftDb();
+                        Recipes::BuildIndex();
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, rowGap));
                         ImGuiListClipper clipper;
                         clipper.Begin(static_cast<int>(rows.size()), rowH);
@@ -7803,14 +7625,14 @@ namespace ml::gui
                                 }
 
                                 // Craft readiness check: ONLY show "PRONTO xN" badge on the row when craftable
-                                const auto cit = !spoilHide ? allCraftList.recipesByKey.find(it->key) : allCraftList.recipesByKey.end();
-                                const bool hasCraftRec = (!spoilHide && cit != allCraftList.recipesByKey.end());
+                                const Recipes::Entry* craftEntry = !spoilHide ? Recipes::Find(it->key) : nullptr;
+                                const bool hasCraftRec = (craftEntry != nullptr);
                                 bool isRdy = false;
                                 int recBatch = 0;
                                 if (hasCraftRec)
                                 {
                                     int bestHave = 0, bestTot = 0;
-                                    isRdy = BestRecipeReadiness(cit->second, &bestHave, &bestTot);
+                                    isRdy = BestRecipeReadiness(craftEntry->parsed, &bestHave, &bestTot);
                                     if (isRdy)
                                     {
                                         auto eIt = s_cachedCraftEcon.find(it->key);
@@ -7820,8 +7642,9 @@ namespace ml::gui
                                         }
                                         else
                                         {
-                                            long long dummyProf = 0;
-                                            ComputeRecipeEconomics(cit->second, it, &dummyProf, &recBatch);
+                                            Recipes::Evaluation ev{};
+                                            if (Recipes::EvaluateParsedLive(craftEntry->parsed, it->value > 0 ? it->value : 0, &ev))
+                                                recBatch = ev.craftable;
                                         }
                                     }
                                 }
@@ -7886,7 +7709,7 @@ namespace ml::gui
                                     if (dStr[0])
                                         ImGui::TextColored(dNear ? kGold : kTextDim, "%s", dStr);
                                     if (hasCraftRec)
-                                        DrawItemRecipeTooltipBody(it, cit->second);
+                                        DrawItemRecipeTooltipBody(it, craftEntry->recipes);
                                     ImGui::EndTooltip();
                                 }
                                 else if (actHov && !spoilHide)
@@ -8334,8 +8157,8 @@ namespace ml::gui
 
                     // Full Set Crafting Materials & Cost Summary (#6)
                     {
-                        const auto& setCraftDb = GetAllCraftDb();
-                        std::vector<GoalAggMat> setMats;
+                        Recipes::BuildIndex();
+                        std::vector<std::pair<uint32_t, int>> setTargets;
                         int craftableMissing = 0;
                         int totalMissing = 0;
                         long long missingSellVal = 0;
@@ -8345,17 +8168,21 @@ namespace ml::gui
                             ++totalMissing;
                             if (const Item* pi = ItemDb::Find(pk))
                                 if (pi->value > 0) missingSellVal += pi->value;
-                            const auto cit = setCraftDb.recipesByKey.find(pk);
-                            if (cit == setCraftDb.recipesByKey.end()) continue;
-                            const std::vector<ParsedRecipe> prs = ParseRecipesString(cit->second);
-                            if (!prs.empty() && !prs[0].ings.empty())
+                            const Recipes::Entry* re = Recipes::Find(pk);
+                            if (re && !re->parsed.empty() && !re->parsed[0].ings.empty())
                             {
                                 ++craftableMissing;
-                                std::vector<uint32_t> vis;
-                                for (const RecipeIngredient& ri : prs[0].ings)
-                                    ExpandIngredientRec(ri.key, ri.tagSpec, ri.name, ri.need, 0, vis, setMats);
+                                setTargets.emplace_back(pk, 1);
                             }
                         }
+                        CraftGraph::Limits setLim{};
+                        setLim.maxDepth = s_expandSubRecipes ? 4 : 1;
+                        setLim.includeSatisfied = true;
+                        const std::vector<CraftGraph::RawNeed> setRaw = CraftGraph::BuildBatchLive(setTargets, setLim);
+                        std::vector<GoalAggMat> setMats;
+                        setMats.reserve(setRaw.size());
+                        for (const CraftGraph::RawNeed& r : setRaw)
+                            setMats.push_back({ r.key, r.tagSpec, r.name, static_cast<int>(std::min<long long>(r.need, INT_MAX)) });
                         if (totalMissing > 0 && !setMats.empty())
                         {
                             long long setMatCost = 0;
@@ -8546,7 +8373,7 @@ namespace ml::gui
                     ImGui::TextWrapped("%s", TR("Its details card appears here: where to find it, stats and a button to pin or navigate straight to it."));
                     ImGui::Dummy(ImVec2(0, 14 * g_scale));
 
-                    CollectionSection(TR("Closer to you"));
+                    CollectionSection(TR("Next missing nearby"));
                     int shown = 0;
                     for (size_t i = 0; i < s_ovNearSlots.size() && shown < 5; ++i)
                     {
@@ -8796,7 +8623,7 @@ namespace ml::gui
                             if (ImGui::GetItemRectMax().x + chipW + 5.0f * g_scale <= wrapMaxX)
                                 ImGui::SameLine(0.0f, 5.0f * g_scale);
                             ImGui::PushID(41000 + lvl);
-                            if (AuditFilterChip(lbl, s_ccEnchLevel == lvl, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 7.0f, 2.5f))
+                            if (ml::ui::Widgets::FilterChip(lbl, s_ccEnchLevel == lvl, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 7.0f, 2.5f))
                                 s_ccEnchLevel = lvl;
                             ImGui::PopID();
                         };
@@ -9416,12 +9243,13 @@ namespace ml::gui
                             for (size_t gi = 0; gi < craftGrp.size(); ++gi)
                             {
                                 const auto& ps = craftGrp[gi];
-                                int bh = 0, bt = 0;
-                                const bool isRdy = BestRecipeReadiness(ps.body, &bh, &bt);
-                                long long profit = 0;
-                                int batch = 0;
-                                const bool hasEcon = ComputeRecipeEconomics(ps.body, selItem, &profit, &batch);
                                 const std::vector<ParsedRecipe> prs = ParseRecipesString(ps.body);
+                                int bh = 0, bt = 0;
+                                const bool isRdy = BestRecipeReadiness(prs, &bh, &bt);
+                                Recipes::Evaluation ev{};
+                                const bool hasEcon = Recipes::EvaluateParsedLive(prs, sellVal, &ev);
+                                const long long profit = ev.profitPerUnit;
+                                const int batch = ev.craftable;
 
                                 // Compact subheader + readiness status without repeating dense recipe text
                                 if (g_fontSub) ImGui::PushFont(g_fontSub);
@@ -9552,17 +9380,17 @@ namespace ml::gui
                     }
                     if (!spoilHide)
                     {
-                        const auto& adbInsp = GetAllCraftDb();
-                        const auto uit = adbInsp.usedByIng.find(selItem->key);
-                        if (uit != adbInsp.usedByIng.end() && !uit->second.empty())
+                        Recipes::BuildIndex();
+                        const std::vector<uint32_t>& usedIn = Recipes::UsedByIngredient(selItem->key);
+                        if (!usedIn.empty())
                         {
                             ImGui::Spacing();
                             CollectionSection(TR("Used in Recipes"));
                             const float chipMaxX = w0.x + cardW;
-                            const size_t maxShow = std::min<size_t>(uit->second.size(), 14);
+                            const size_t maxShow = std::min<size_t>(usedIn.size(), 14);
                             for (size_t ui = 0; ui < maxShow; ++ui)
                             {
-                                const Item* target = ItemDb::Find(uit->second[ui]);
+                                const Item* target = ItemDb::Find(usedIn[ui]);
                                 if (!target) continue;
                                 const char* tname = ItemDisplayName(target);
                                 if (ui > 0)
@@ -9572,7 +9400,7 @@ namespace ml::gui
                                         ImGui::SameLine();
                                 }
                                 ImGui::PushID(static_cast<int>(target->key) + 55800);
-                                if (AuditFilterChip(tname, false, TierColor(target->tier), g_scale, 9.0f, 3.5f))
+                                if (ml::ui::Widgets::FilterChip(tname, false, TierColor(target->tier), g_scale, 9.0f, 3.5f))
                                 {
                                     s_ccSelKey = target->key;
                                     s_ccSelSetKey.clear();
@@ -9580,8 +9408,8 @@ namespace ml::gui
                                 }
                                 ImGui::PopID();
                             }
-                            if (uit->second.size() > maxShow)
-                                ImGui::TextDisabled("+%zu %s", uit->second.size() - maxShow, TR("more"));
+                            if (usedIn.size() > maxShow)
+                                ImGui::TextDisabled("+%zu %s", usedIn.size() - maxShow, TR("more"));
                         }
                     }
                     ImGui::Spacing();
@@ -9653,7 +9481,7 @@ namespace ml::gui
             const bool active = (opt.mapItemCategoryMask & bit) != 0;
             const char* categoryName = TR(Checklist::CategoryName(cat));
             if (ci > 0) sameLineIfFits(ImGui::CalcTextSize(categoryName).x + 24.0f * g_scale);
-            if (AuditFilterChip(categoryName, active, chipGold, g_scale, 10.0f, 4.5f))
+            if (ml::ui::Widgets::FilterChip(categoryName, active, chipGold, g_scale, 10.0f, 4.5f))
             {
                 opt.mapItemCategoryMask ^= bit;
                 optChanged = true;
@@ -9661,7 +9489,7 @@ namespace ml::gui
         }
         ImGui::Spacing();
         ImGui::TextColored(kGold, "%s", TR("Map item rarity"));
-        if (AuditFilterChip(TR("All rarities"), (opt.mapRarityMask & 0x3Fu) == 0x3Fu,
+        if (ml::ui::Widgets::FilterChip(TR("All rarities"), (opt.mapRarityMask & 0x3Fu) == 0x3Fu,
                                         chipGold, g_scale, 10.0f, 4.5f))
         {
             opt.mapRarityMask = 0x3Fu;
@@ -9674,7 +9502,7 @@ namespace ml::gui
             const uint32_t bit = 1u << tier;
             const bool active = (opt.mapRarityMask & bit) != 0;
             sameLineIfFits(ImGui::CalcTextSize(TR(tierKey)).x + 24.0f * g_scale);
-            if (AuditFilterChip(TR(tierKey), active, TierColor(tier), g_scale, 10.0f, 4.5f))
+            if (ml::ui::Widgets::FilterChip(TR(tierKey), active, TierColor(tier), g_scale, 10.0f, 4.5f))
             {
                 opt.mapRarityMask ^= bit;
                 optChanged = true;
@@ -9739,13 +9567,13 @@ namespace ml::gui
             if (ImGui::GetItemRectMax().x + nextW + ImGui::GetStyle().ItemSpacing.x < mapChipMaxX)
                 ImGui::SameLine();
         };
-        if (AuditFilterChip(TR("Hide already collected"), s_hideOwnedPins, chipGold, g_scale, 11.0f, 4.5f))
+        if (ml::ui::Widgets::FilterChip(TR("Hide already collected"), s_hideOwnedPins, chipGold, g_scale, 11.0f, 4.5f))
             s_hideOwnedPins = !s_hideOwnedPins;
         sameLineIfFits(ImGui::CalcTextSize(TR("Show Blacksmiths")).x + 24.0f * g_scale);
-        if (AuditFilterChip(TR("Show Blacksmiths"), s_showBlacksmithLayer, chipGold, g_scale, 10.0f, 4.5f))
+        if (ml::ui::Widgets::FilterChip(TR("Show Blacksmiths"), s_showBlacksmithLayer, chipGold, g_scale, 10.0f, 4.5f))
             s_showBlacksmithLayer = !s_showBlacksmithLayer;
         sameLineIfFits(ImGui::CalcTextSize(TR("Show Shops")).x + 24.0f * g_scale);
-        if (AuditFilterChip(TR("Show Shops"), s_showShopLayer, chipGold, g_scale, 10.0f, 4.5f))
+        if (ml::ui::Widgets::FilterChip(TR("Show Shops"), s_showShopLayer, chipGold, g_scale, 10.0f, 4.5f))
             s_showShopLayer = !s_showShopLayer;
         sameLineIfFits(220.0f * g_scale);
         if (s.hasPos)
@@ -10289,30 +10117,24 @@ namespace ml::gui
         ImGui::SameLine();
         if (PrettyButton(TR("Pin closest missing"), true, nullptr, 11.0f, 5.0f, 3.0f))
         {
-            float bestD = 1e12f;
-            float bx = 0.0f, by = 0.0f, bz = 0.0f;
-            uint32_t bKey = 0;
-            const char* bName = nullptr;
-            for (const CachedItemMeta& m : Checklist::Catalog())
+            RadarCache::SpatialIndex& idx = RadarCache::HudCache();
+            idx.EnsureLoaded();
+            RadarCache::StaticQuery sq{};
+            sq.px = s.playerX;
+            sq.pz = s.playerZ;
+            sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+            sq.rarityMask = 0x3Fu;
+            sq.hideOwned = true;
+            sq.hideOpenedChests = false;
+            sq.acquireOnly = true;
+            RadarCache::StaticNode nearest{};
+            if (idx.FindNearestStatic(sq, 0.0f, Checklist::Version(), OpenedChests::Version(), &nearest))
             {
-                if (!m.item || Checklist::IsOwned(m.item->key)) continue;
-                Checklist::ItemCoord ic{};
-                if (!Checklist::CoordsOf(m.item->key, &ic) || !IsAcquireCoord(ic)) continue;
-                const float dx = ic.x - s.playerX;
-                const float dz = ic.z - s.playerZ;
-                const float d = std::sqrt(dx * dx + dz * dz); // world meters; independent of map zoom
-                if (d < bestD)
-                {
-                    bestD = d; bx = ic.x; by = ic.y; bz = ic.z;
-                    bKey = m.item->key;
-                    bName = ItemDisplayName(m.item);
-                }
-            }
-            if (bKey != 0 && bName)
-            {
-                const uint32_t pid = MapPins::AddPin(bx, by, bz, PinKind::Collectible, bKey, bName, "", 2.0f);
+                const Item* nit = ItemDb::Find(nearest.key);
+                const char* bName = nit ? ItemDisplayName(nit) : nearest.name.c_str();
+                const uint32_t pid = MapPins::AddPin(nearest.x, nearest.y, nearest.z, PinKind::Collectible, nearest.key, bName, "", 2.0f);
                 if (pid) MapPins::FollowPin(pid);
-                Checklist::SetTrackedKey(bKey);
+                Checklist::SetTrackedKey(nearest.key);
             }
             else
             {
@@ -10663,24 +10485,150 @@ namespace ml::gui
         return PinColor(m.kind, m.isMissing);
     }
 
-    static void DrawTopTacticalCompass(const RadarOptions& opt, const loot::Status& ls,
+    static bool DrawTopTacticalCompass(const RadarOptions& opt, const loot::Status& ls,
                                        const std::vector<RadarCache::RadarMarker>& markers,
-                                       const std::string& lang)
+                                       const std::string& lang,
+                                       const ActiveNavigationTarget& nav)
     {
-        if (!opt.topCompass) return;
-        if (!IsPlayableSessionStatus(ls)) return;
+        if (!IsPlayableSessionStatus(ls)) return false;
         const State& st = State::Get();
-        if (st.menuOpen && !st.menuWatch) return;
+        if (st.menuOpen && !st.menuWatch) return false;
+        if (!opt.topCompass && !nav.active) return false;
+
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        const bool interactive = st.Captures();
+
+        // Compact pill mode when topCompass is disabled: directional bezel driven by active camera Yaw.
+        if (!opt.topCompass)
+        {
+            const bool hasDistance = nav.hasCoords && ls.hasPos;
+            const float dx = hasDistance ? nav.x - ls.playerX : 0.0f;
+            const float dz = hasDistance ? nav.z - ls.playerZ : 0.0f;
+            const float dist = hasDistance ? std::sqrt(dx * dx + dz * dz) : 0.0f;
+            float headingYaw = 0.0f;
+            const bool hasHeading = hasDistance && GetActiveHeadingYaw(ls, &headingYaw);
+            const float ang = hasDistance
+                ? game::RelativeBearingRad(ls.playerX, ls.playerZ, nav.x, nav.z, hasHeading ? headingYaw : 0.0f)
+                : 0.0f;
+
+            char dTxt[32];
+            FormatDist(dist, dTxt, sizeof dTxt);
+            char line[160];
+            if (nav.kind == NavTargetKind::ChainRoute)
+            {
+                if (hasDistance)
+                    snprintf(line, sizeof line, "%s %zu/%zu: %s  \xC2\xB7  %s (%s)",
+                             TR("Route"), nav.routeIndex, nav.routeTotal, nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+                else
+                    snprintf(line, sizeof line, "%s %zu/%zu: %s",
+                             TR("Route"), nav.routeIndex, nav.routeTotal, nav.label.c_str());
+            }
+            else if (nav.kind == NavTargetKind::CraftRoute)
+            {
+                if (hasDistance)
+                    snprintf(line, sizeof line, "%s: %s  \xC2\xB7  %s (%s)",
+                             TR("Auto-GPS"), nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+                else
+                    snprintf(line, sizeof line, "%s: %s", TR("Auto-GPS"), nav.label.c_str());
+            }
+            else if (hasDistance)
+            {
+                snprintf(line, sizeof line, "%s  \xC2\xB7  %s (%s)", nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+            }
+            else
+            {
+                snprintf(line, sizeof line, "%s", nav.label.c_str());
+            }
+
+            const ImVec2 lsz = ImGui::CalcTextSize(line);
+            const float w = std::clamp(lsz.x + 78.0f * g_scale + (interactive ? 24.0f * g_scale : 0.0f), 190.0f * g_scale, 500.0f * g_scale);
+            const float h = 34.0f * g_scale;
+
+            ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 16.0f * g_scale), ImGuiCond_Always);
+            ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
+            ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
+            if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
+
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16.0f * g_scale);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 5.0f * g_scale));
+            ImGui::PushStyleColor(ImGuiCol_Border, nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
+            ImGui::SetNextWindowBgAlpha(0.84f);
+            if (ImGui::Begin("##ml_compass", nullptr, flags))
+            {
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const ImVec2 wp = ImGui::GetWindowPos();
+                const ImVec2 ac(wp.x + 18.0f * g_scale, wp.y + h * 0.5f);
+                dl->AddCircleFilled(ac, 11.0f * g_scale, IM_COL32(14, 18, 22, 220), 24);
+                dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.2f * g_scale), 8.8f * g_scale, IM_COL32(128, 42, 43, 105), 24);
+                dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold), 20, 1.2f);
+                if (hasDistance)
+                {
+                    const float sn = std::sin(ang), cs = std::cos(ang);
+                    auto rot = [&](float lx, float ly) -> ImVec2 {
+                        return ImVec2(ac.x + (lx * cs - ly * sn) * g_scale, ac.y + (lx * sn + ly * cs) * g_scale);
+                    };
+                    const ImVec2 local[] = {
+                        ImVec2(0.0f, -8.0f), ImVec2(3.8f, 1.0f), ImVec2(1.25f, 0.0f),
+                        ImVec2(1.25f, 6.2f), ImVec2(-1.25f, 6.2f), ImVec2(-1.25f, 0.0f),
+                        ImVec2(-3.8f, 1.0f)
+                    };
+                    ImVec2 arrowPts[IM_ARRAYSIZE(local)];
+                    for (int i = 0; i < IM_ARRAYSIZE(local); ++i)
+                        arrowPts[i] = rot(local[i].x, local[i].y);
+                    dl->AddConvexPolyFilled(arrowPts, IM_ARRAYSIZE(arrowPts), IM_COL32(235, 224, 197, 205));
+                    for (int i = 0; i < IM_ARRAYSIZE(arrowPts); ++i)
+                        dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 0.85f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.0f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 0.7f * g_scale);
+                }
+                else
+                {
+                    dl->AddCircleFilled(ac, 2.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
+                }
+                const float textX = wp.x + 36.0f * g_scale;
+                const float textRight = wp.x + w - (interactive ? 35.0f : 8.0f) * g_scale;
+                dl->PushClipRect(ImVec2(textX, wp.y), ImVec2(std::max(textX, textRight), wp.y + h), true);
+                dl->AddText(ImVec2(textX, wp.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
+                            ImGui::ColorConvertFloat4ToU32(kText), line);
+                dl->PopClipRect();
+                if (interactive)
+                {
+                    const ImVec2 closeSize(20.0f * g_scale, 22.0f * g_scale);
+                    const ImVec2 closePos(wp.x + w - closeSize.x - 7.0f * g_scale,
+                                          wp.y + (h - closeSize.y) * 0.5f);
+                    ImGui::SetCursorScreenPos(closePos);
+                    const bool closeClicked = ImGui::InvisibleButton("##cmp_stop", closeSize);
+                    const bool closeHovered = ImGui::IsItemHovered();
+                    const ImVec2 closeMin(closePos.x, closePos.y);
+                    const ImVec2 closeMax(closePos.x + closeSize.x, closePos.y + closeSize.y);
+                    dl->AddRectFilled(closeMin, closeMax, closeHovered ? IM_COL32(112, 31, 35, 235) : IM_COL32(28, 28, 32, 220), 6.0f * g_scale);
+                    dl->AddText(ImVec2(closePos.x + (closeSize.x - ImGui::CalcTextSize("X").x) * 0.5f,
+                                       closePos.y + (closeSize.y - ImGui::GetTextLineHeight()) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(kText), "X");
+                    if (closeClicked)
+                    {
+                        if (nav.kind == NavTargetKind::CraftRoute) CraftRoute::Stop();
+                        if (nav.kind == NavTargetKind::ChainRoute) StopChainRoute();
+                        MapPins::FollowPin(0);
+                        Checklist::SetTrackedKey(0);
+                        events::ClearWorldMapDestination();
+                    }
+                }
+            }
+            ImGui::End();
+            ImGui::PopStyleColor();
+            ImGui::PopStyleVar(2);
+            return true;
+        }
 
         const bool ptLang = (lang.rfind("pt", 0) == 0);
-        const ImVec2 disp = ImGui::GetIO().DisplaySize;
-        if (disp.x < 520.0f) return;
+        if (disp.x < 520.0f) return false;
 
         const float w = std::clamp(480.0f * g_scale, 300.0f, disp.x - 40.0f);
         const float h = 38.0f * g_scale;
         const ImVec2 p0((disp.x - w) * 0.5f, 14.0f * g_scale);
         const ImVec2 p1(p0.x + w, p0.y + h);
-        const bool interactive = st.Captures();
 
         ImGui::SetNextWindowPos(p0, ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
@@ -10741,13 +10689,13 @@ namespace ml::gui
             // Project spatial radar markers + route target onto compass tape
             const RadarCache::RadarMarker* hoverM = nullptr;
             const ImVec2 mouse = ImGui::GetIO().MousePos;
-            const RadarCache::RadarMarker* activeBanner = nullptr;
+            bool navPlotted = false;
             int shownCount = 0;
             for (const RadarCache::RadarMarker& m : markers)
             {
                 const bool priority = m.isRouteTarget || m.isFollowed || m.isGoalNeed;
                 if (!priority && shownCount >= 18) continue;
-                if (m.isRouteTarget || (m.isFollowed && !activeBanner)) activeBanner = &m;
+                if (m.isRouteTarget || m.isFollowed) navPlotted = true;
 
                 const float bearing = std::atan2(m.dx, m.dz);
                 const float rel = WrapAnglePi(bearing - refYaw);
@@ -10795,19 +10743,55 @@ namespace ml::gui
                     hoverM = &m;
                 ++shownCount;
             }
+            if (!navPlotted && nav.active && nav.hasCoords && ls.hasPos)
+            {
+                const float ndx = nav.x - ls.playerX;
+                const float ndz = nav.z - ls.playerZ;
+                const float ndist = std::hypot(ndx, ndz);
+                const float bearing = std::atan2(ndx, ndz);
+                const float rel = std::clamp(WrapAnglePi(bearing - refYaw), -kHalfFov, kHalfFov);
+                const float sx = midX + (rel / kHalfFov) * tapeHalfW;
+                const float sy = p0.y + h * 0.68f;
+                const ImU32 accent = ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
+                dl->AddCircleFilled(ImVec2(sx, sy), 5.2f * g_scale, accent, 16);
+                dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f);
+                char dBuf[20];
+                snprintf(dBuf, sizeof dBuf, "%.0fm", ndist);
+                if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                const ImVec2 dsz = ImGui::CalcTextSize(dBuf);
+                dl->AddText(ImVec2(sx + 7.0f * g_scale, sy - dsz.y * 0.5f), accent, dBuf);
+                if (g_fontSmall) ImGui::PopFont();
+            }
             dl->PopClipRect();
 
             if (hoverM)
                 ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
 
-            // Subtle Auto-GPS / Followed target sub-pill directly below the compass tape
-            if (activeBanner)
+            // Subtle active destination sub-pill directly below the compass tape
+            if (nav.active)
             {
-                char sub[128];
-                snprintf(sub, sizeof sub, "%s: %s  \xC2\xB7  %.0fm",
-                         activeBanner->isRouteTarget ? TR("Auto-GPS") : TR("Target"),
-                         activeBanner->name[0] ? activeBanner->name : TR(MapPins::KindName(activeBanner->kind)),
-                         activeBanner->dist);
+                char sub[160];
+                const bool hasDist = nav.hasCoords && ls.hasPos;
+                const float dist = hasDist ? std::hypot(nav.x - ls.playerX, nav.z - ls.playerZ) : 0.0f;
+                char dTxt[32];
+                FormatDist(dist, dTxt, sizeof dTxt);
+                if (nav.kind == NavTargetKind::ChainRoute)
+                {
+                    if (hasDist)
+                        snprintf(sub, sizeof sub, "%s %zu/%zu: %s  \xC2\xB7  %s",
+                                 TR("Route"), nav.routeIndex, nav.routeTotal, nav.label.c_str(), dTxt);
+                    else
+                        snprintf(sub, sizeof sub, "%s %zu/%zu: %s",
+                                 TR("Route"), nav.routeIndex, nav.routeTotal, nav.label.c_str());
+                }
+                else
+                {
+                    const char* pfx = (nav.kind == NavTargetKind::CraftRoute) ? TR("Auto-GPS") : TR("Target");
+                    if (hasDist)
+                        snprintf(sub, sizeof sub, "%s: %s  \xC2\xB7  %s", pfx, nav.label.c_str(), dTxt);
+                    else
+                        snprintf(sub, sizeof sub, "%s: %s", pfx, nav.label.c_str());
+                }
                 ImDrawList* fdl = ImGui::GetForegroundDrawList();
                 const ImVec2 ssz = ImGui::CalcTextSize(sub);
                 const float pw = ssz.x + 20.0f * g_scale;
@@ -10815,13 +10799,14 @@ namespace ml::gui
                 const ImVec2 sp0(midX - pw * 0.5f, p1.y + 3.0f * g_scale);
                 const ImVec2 sp1(sp0.x + pw, sp0.y + ph);
                 fdl->AddRectFilled(sp0, sp1, IM_COL32(14, 16, 20, 215), 5.0f * g_scale);
-                fdl->AddRect(sp0, sp1, activeBanner->isRouteTarget ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), 5.0f * g_scale);
+                fdl->AddRect(sp0, sp1, nav.kind == NavTargetKind::CraftRoute ? ImGui::ColorConvertFloat4ToU32(kCrimsonHi) : ImGui::ColorConvertFloat4ToU32(kGold), 5.0f * g_scale);
                 fdl->AddText(ImVec2(sp0.x + 10.0f * g_scale, sp0.y + 3.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kText), sub);
             }
         }
         ImGui::End();
         ImGui::PopStyleColor();
         ImGui::PopStyleVar(2);
+        return nav.active;
     }
 
     static void DrawTacticalRadarWindow(RadarOptions opt, const loot::Status& ls,
@@ -11035,124 +11020,6 @@ namespace ml::gui
         ImGui::PopStyleVar(2);
     }
 
-    static void DrawFollowedCompass(const RadarOptions& opt)
-    {
-        if (!opt.followedPin) return;
-        const loot::Status s = loot::GetStatus();
-        if (!IsPlayableSessionStatus(s)) return;
-        MapPin fp{};
-        if (!MapPins::FindPin(opt.followedPin, &fp)) return;
-        // A collected target is no longer a useful destination. Remove its
-        // active pin and the game's waypoint as soon as the checklist updates.
-        if (fp.itemKey && Checklist::IsOwned(fp.itemKey))
-        {
-            MapPins::RemovePin(fp.id);
-            if (Checklist::TrackedKey() == fp.itemKey) Checklist::SetTrackedKey(0);
-            events::ClearWorldMapDestination();
-            return;
-        }
-        const char* targetName = fp.name;
-        const float targetX = fp.x, targetZ = fp.z;
-
-        const bool hasDistance = s.hasPos;
-        const float dx = hasDistance ? targetX - s.playerX : 0.0f;
-        const float dz = hasDistance ? targetZ - s.playerZ : 0.0f;
-        const float dist = hasDistance ? std::sqrt(dx * dx + dz * dz) : 0.0f;
-        // Relative bearing from active camera Yaw (with TransformSync player Yaw fallback)
-        // so 0 points straight up (12h) when looking at the target, +pi/2 right (3h), +-pi down (6h).
-        float headingYaw = 0.0f;
-        const bool hasHeading = hasDistance && GetActiveHeadingYaw(s, &headingYaw);
-        const float ang = hasDistance
-            ? game::RelativeBearingRad(s.playerX, s.playerZ, targetX, targetZ, hasHeading ? headingYaw : 0.0f)
-            : 0.0f;
-
-        const ImVec2 disp = ImGui::GetIO().DisplaySize;
-        char dTxt[32];
-        FormatDist(dist, dTxt, sizeof dTxt);
-        char line[128];
-        if (hasDistance)
-            snprintf(line, sizeof line, "%s  \xC2\xB7  %s (%s)", targetName, dTxt, CardinalDir(dx, dz));
-        else
-            snprintf(line, sizeof line, "%s", targetName);
-        const ImVec2 lsz = ImGui::CalcTextSize(line);
-        const bool interactive = State::Get().Captures();
-        const float w = std::clamp(lsz.x + 78.0f * g_scale + (interactive ? 24.0f * g_scale : 0.0f), 190.0f * g_scale, 460.0f * g_scale);
-        const float h = 34.0f * g_scale;
-
-        ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 16.0f * g_scale), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
-        ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-                                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
-        if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
-
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16.0f * g_scale);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 5.0f * g_scale));
-        ImGui::PushStyleColor(ImGuiCol_Border, kGold);
-        ImGui::SetNextWindowBgAlpha(0.84f);
-        if (ImGui::Begin("##ml_compass", nullptr, flags))
-        {
-            ImDrawList* dl = ImGui::GetWindowDrawList();
-            const ImVec2 wp = ImGui::GetWindowPos();
-            const ImVec2 ac(wp.x + 18.0f * g_scale, wp.y + h * 0.5f);
-            // Dark glass compass bezel, keeping the established crimson/gold palette.
-            dl->AddCircleFilled(ac, 11.0f * g_scale, IM_COL32(14, 18, 22, 220), 24);
-            dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.2f * g_scale), 8.8f * g_scale, IM_COL32(128, 42, 43, 105), 24);
-            dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.2f);
-            if (hasDistance)
-            {
-                const float sn = std::sin(ang), cs = std::cos(ang);
-                auto rot = [&](float lx, float ly) -> ImVec2 {
-                    return ImVec2(ac.x + (lx * cs - ly * sn) * g_scale, ac.y + (lx * sn + ly * cs) * g_scale);
-                };
-                // A glassy compass arrow rotated relative to the active camera/player heading
-                // (12h = straight ahead, 3h = right, 6h = behind, 9h = left).
-                const ImVec2 local[] = {
-                    ImVec2(0.0f, -8.0f), ImVec2(3.8f, 1.0f), ImVec2(1.25f, 0.0f),
-                    ImVec2(1.25f, 6.2f), ImVec2(-1.25f, 6.2f), ImVec2(-1.25f, 0.0f),
-                    ImVec2(-3.8f, 1.0f)
-                };
-                ImVec2 arrowPts[IM_ARRAYSIZE(local)];
-                for (int i = 0; i < IM_ARRAYSIZE(local); ++i)
-                    arrowPts[i] = rot(local[i].x, local[i].y);
-                dl->AddConvexPolyFilled(arrowPts, IM_ARRAYSIZE(arrowPts), IM_COL32(235, 224, 197, 205));
-                for (int i = 0; i < IM_ARRAYSIZE(arrowPts); ++i)
-                    dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 0.85f * g_scale);
-                dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.0f * g_scale);
-                dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 0.7f * g_scale);
-            }
-            else dl->AddCircleFilled(ac, 2.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
-            const float textX = wp.x + 36.0f * g_scale;
-            const float textRight = wp.x + w - (interactive ? 35.0f : 8.0f) * g_scale;
-            dl->PushClipRect(ImVec2(textX, wp.y), ImVec2(std::max(textX, textRight), wp.y + h), true);
-            dl->AddText(ImVec2(textX, wp.y + (h - ImGui::GetTextLineHeight()) * 0.5f),
-                        ImGui::ColorConvertFloat4ToU32(kText), line);
-            dl->PopClipRect();
-            if (interactive)
-            {
-                const ImVec2 closeSize(20.0f * g_scale, 22.0f * g_scale);
-                const ImVec2 closePos(wp.x + w - closeSize.x - 7.0f * g_scale,
-                                      wp.y + (h - closeSize.y) * 0.5f);
-                ImGui::SetCursorScreenPos(closePos);
-                const bool closeClicked = ImGui::InvisibleButton("##cmp_stop", closeSize);
-                const bool closeHovered = ImGui::IsItemHovered();
-                const ImVec2 closeMin(closePos.x, closePos.y);
-                const ImVec2 closeMax(closePos.x + closeSize.x, closePos.y + closeSize.y);
-                dl->AddRectFilled(closeMin, closeMax, closeHovered ? IM_COL32(112, 31, 35, 235) : IM_COL32(28, 28, 32, 220), 6.0f * g_scale);
-                dl->AddText(ImVec2(closePos.x + (closeSize.x - ImGui::CalcTextSize("X").x) * 0.5f,
-                                   closePos.y + (closeSize.y - ImGui::GetTextLineHeight()) * 0.5f),
-                            ImGui::ColorConvertFloat4ToU32(kText), "X");
-                if (closeClicked)
-                {
-                    MapPins::FollowPin(0);
-                    Checklist::SetTrackedKey(0);
-                }
-            }
-        }
-        ImGui::End();
-        ImGui::PopStyleColor();
-        ImGui::PopStyleVar(2);
-    }
-
     static void DrawGoalsHud(const RadarOptions& opt)
     {
         EnsureWishlistLoaded();
@@ -11299,9 +11166,11 @@ namespace ml::gui
         ImGui::PopStyleVar();
     }
 
-    // Compact borderless dark pill when menu is closed: Auto-Loot ON/PAUSED + active pin/tracked item.
+    // Compact borderless dark pill when menu is closed: Auto-Loot ON/PAUSED + bag status
+    // (appends active destination only when not already shown by the top compass/banner).
     // Zero per-frame heap allocations; renders strictly on Render Thread.
-    static void DrawCompactTrackerHud(const RadarOptions& opt, bool autoLootEnabled)
+    static void DrawCompactTrackerHud(const RadarOptions& opt, bool autoLootEnabled,
+                                      const ActiveNavigationTarget& nav, bool topDestinationShown)
     {
         if (!opt.trackerHud) return;
         if (!IsGameplayHudActive()) return;
@@ -11315,50 +11184,25 @@ namespace ml::gui
             : (ls.settling ? TR("Auto-Loot: PAUSED") : TR("Auto-Loot: ON"));
 
         char targetSuffix[160] = "";
-        if (s_routeActive && s_routeIdx < s_routeStops.size() && ls.hasPos)
+        if (nav.active && !topDestinationShown)
         {
-            const RouteStop& rs = s_routeStops[s_routeIdx];
-            const float dx = rs.x - ls.playerX;
-            const float dz = rs.z - ls.playerZ;
-            const float dist = std::sqrt(dx * dx + dz * dz);
+            const bool hasDist = nav.hasCoords && ls.hasPos;
+            const float dx = hasDist ? (nav.x - ls.playerX) : 0.0f;
+            const float dz = hasDist ? (nav.z - ls.playerZ) : 0.0f;
+            const float dist = hasDist ? std::sqrt(dx * dx + dz * dz) : 0.0f;
             char dTxt[32];
             FormatDist(dist, dTxt, sizeof dTxt);
-            snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s %zu/%zu: %s (%s %s)",
-                     TR("Route"), s_routeIdx + 1, s_routeStops.size(), rs.name.c_str(), dTxt, CardinalDir(dx, dz));
-        }
-        else if (opt.followedPin && ls.hasPos)
-        {
-            MapPin fp{};
-            if (MapPins::FindPin(opt.followedPin, &fp))
-            {
-                const float dx = fp.x - ls.playerX;
-                const float dz = fp.z - ls.playerZ;
-                const float dist = std::sqrt(dx * dx + dz * dz);
-                char dTxt[32];
-                FormatDist(dist, dTxt, sizeof dTxt);
-                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s (%s %s)", fp.name, dTxt, CardinalDir(dx, dz));
-            }
-        }
-        else if (const uint32_t tk = Checklist::TrackedKey())
-        {
-            if (const Item* ti = ItemDb::Find(tk))
-            {
-                const char* dn = ItemDisplayName(ti);
-                Checklist::ItemCoord tc{};
-                if (ls.hasPos && Checklist::CoordsOf(tk, &tc))
-                {
-                    const float dx = tc.x - ls.playerX;
-                    const float dz = tc.z - ls.playerZ;
-                    const float dist = std::sqrt(dx * dx + dz * dz);
-                    char dTxt[32];
-                    FormatDist(dist, dTxt, sizeof dTxt);
-                    snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s (%s %s)", dn, dTxt, CardinalDir(dx, dz));
-                }
-                else
-                {
-                    snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s", dn);
-                }
-            }
+            if (nav.kind == NavTargetKind::ChainRoute && hasDist)
+                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s %zu/%zu: %s (%s %s)",
+                         TR("Route"), nav.routeIndex, nav.routeTotal, nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+            else if (nav.kind == NavTargetKind::CraftRoute && hasDist)
+                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s: %s (%s %s)",
+                         TR("Auto-GPS"), nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+            else if (hasDist)
+                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s (%s %s)",
+                         nav.label.c_str(), dTxt, CardinalDir(dx, dz));
+            else
+                snprintf(targetSuffix, sizeof targetSuffix, "  \xC2\xB7  %s", nav.label.c_str());
         }
 
         char bagSuffix[48] = "";
@@ -11377,10 +11221,14 @@ namespace ml::gui
                 bagWarnAmber = true;
                 snprintf(bagSuffix, sizeof bagSuffix, "  \xC2\xB7  %s %d%% (%d/%d)", TR("Bag"), pct, ls.bagUsed, ls.bagSlots);
             }
+            else
+            {
+                snprintf(bagSuffix, sizeof bagSuffix, "  \xC2\xB7  %s %d/%d", TR("Bag"), ls.bagUsed, ls.bagSlots);
+            }
         }
 
         char fullBuf[272];
-        snprintf(fullBuf, sizeof fullBuf, "%s%s%s", statusTxt, targetSuffix, bagSuffix);
+        snprintf(fullBuf, sizeof fullBuf, "%s%s%s", statusTxt, bagSuffix, targetSuffix);
 
         if (g_fontSmall) ImGui::PushFont(g_fontSmall);
         const ImVec2 tsz = ImGui::CalcTextSize(fullBuf);
@@ -11430,16 +11278,15 @@ namespace ml::gui
         s_lastToastBR = DrawDiscoveryToast(opt);
         const loot::Status ls = loot::GetStatus();
         if (!IsPlayableSessionStatus(ls)) return;
+        const ActiveNavigationTarget nav = GetActiveNavigationTarget(opt, &ls, true);
         DrawGoalsHud(opt);
-        DrawCompactTrackerHud(opt, autoLootEnabled);
 
+        static std::vector<RadarCache::RadarMarker> s_radarMarkers;
         if (opt.radarHud || opt.topCompass)
-        {
-            static std::vector<RadarCache::RadarMarker> s_radarMarkers;
             RefreshCombinedRadarSnapshot(opt, ls, s_radarMarkers);
-            if (opt.topCompass) DrawTopTacticalCompass(opt, ls, s_radarMarkers, lang);
-            if (opt.radarHud)   DrawTacticalRadarWindow(opt, ls, s_radarMarkers, lang);
-        }
+        const bool topDestShown = DrawTopTacticalCompass(opt, ls, s_radarMarkers, lang, nav);
+        DrawCompactTrackerHud(opt, autoLootEnabled, nav, topDestShown);
+        if (opt.radarHud) DrawTacticalRadarWindow(opt, ls, s_radarMarkers, lang);
     }
 
     static void TabNearby()
@@ -13181,7 +13028,6 @@ namespace ml::gui
                 DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
-                if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
             }
             st.textCapture = false;
             if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
@@ -13202,7 +13048,6 @@ namespace ml::gui
                 DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
-                if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
             }
             return;
         }
@@ -13411,7 +13256,6 @@ namespace ml::gui
             const RadarOptions hudOpt = MapPins::GetOptions();
             DrawNearbyPopIn(hudOpt, s_lastToastBR);
             DrawLootTicker(true);
-            if (!hudOpt.topCompass) DrawFollowedCompass(hudOpt);
         }
         if (st.menuOpen && !open) { st.menuOpen = false; st.menuWatch = false; }
         st.textCapture = capt && io.WantTextInput;

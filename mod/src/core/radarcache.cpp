@@ -63,8 +63,12 @@ namespace ml::RadarCache
     {
         m_cells.clear();
         m_indexedNodes = 0;
-        m_cachedKey.valid = false;
-        m_cachedNodes.clear();
+        for (QuerySlot& slot : m_slots)
+        {
+            slot.key.valid = false;
+            slot.nodes.clear();
+            slot.lastUsed = 0;
+        }
 
         for (const Checklist::CoordEntry& ce : coords)
         {
@@ -121,14 +125,29 @@ namespace ml::RadarCache
     {
         const int32_t cx = QuantizeCoord(q.px);
         const int32_t cz = QuantizeCoord(q.pz);
-        if (m_cachedKey.Matches(q, cx, cz, checklistVer, openedChestsVer, m_indexGen))
+        ++m_queryTick;
+        for (QuerySlot& slot : m_slots)
         {
-            ++m_cacheHits;
-            return m_cachedNodes;
+            if (slot.key.Matches(q, cx, cz, checklistVer, openedChestsVer, m_indexGen))
+            {
+                slot.lastUsed = m_queryTick;
+                m_lastCachedCellX = cx;
+                m_lastCachedCellZ = cz;
+                ++m_cacheHits;
+                return slot.nodes;
+            }
         }
 
         const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
         const OpenedChestFn& openedCheck = isOpenedFn ? isOpenedFn : OpenedChestFn(DefaultOpened);
+
+        size_t targetIdx = 0;
+        for (size_t i = 0; i < kQuerySlots; ++i)
+        {
+            if (!m_slots[i].key.valid) { targetIdx = i; break; }
+            if (m_slots[i].lastUsed < m_slots[targetIdx].lastUsed) targetIdx = i;
+        }
+        QuerySlot& target = m_slots[targetIdx];
 
         // Expand around the center of the current quantized cell by half-diagonal
         // of the cell so moving anywhere inside (cx, cz) never misses edge nodes.
@@ -138,7 +157,7 @@ namespace ml::RadarCache
         const float queryR2 = queryRadius * queryRadius;
         const int32_t cellSpan = static_cast<int32_t>(std::ceil(queryRadius / kCellMeters));
 
-        m_cachedNodes.clear();
+        target.nodes.clear();
         for (int32_t ix = cx - cellSpan; ix <= cx + cellSpan; ++ix)
         {
             for (int32_t iz = cz - cellSpan; iz <= cz + cellSpan; ++iz)
@@ -163,26 +182,91 @@ namespace ml::RadarCache
                     if (q.hideOwned && ownedCheck(sn.key)) continue;
                     if (q.hideOpenedChests && sn.isChest && openedCheck(sn.x, sn.y, sn.z)) continue;
 
-                    m_cachedNodes.push_back(sn);
+                    target.nodes.push_back(sn);
                 }
             }
         }
 
-        m_cachedKey.valid = true;
-        m_cachedKey.cellX = cx;
-        m_cachedKey.cellZ = cz;
-        m_cachedKey.radius = q.radius;
-        m_cachedKey.categoryMask = q.categoryMask;
-        m_cachedKey.rarityMask = q.rarityMask;
-        m_cachedKey.minTier = q.minTier;
-        m_cachedKey.hideOwned = q.hideOwned;
-        m_cachedKey.hideOpenedChests = q.hideOpenedChests;
-        m_cachedKey.acquireOnly = q.acquireOnly;
-        m_cachedKey.checklistVer = checklistVer;
-        m_cachedKey.openedChestsVer = openedChestsVer;
-        m_cachedKey.indexGen = m_indexGen;
+        target.key.valid = true;
+        target.key.cellX = cx;
+        target.key.cellZ = cz;
+        target.key.radius = q.radius;
+        target.key.categoryMask = q.categoryMask;
+        target.key.rarityMask = q.rarityMask;
+        target.key.minTier = q.minTier;
+        target.key.hideOwned = q.hideOwned;
+        target.key.hideOpenedChests = q.hideOpenedChests;
+        target.key.acquireOnly = q.acquireOnly;
+        target.key.checklistVer = checklistVer;
+        target.key.openedChestsVer = openedChestsVer;
+        target.key.indexGen = m_indexGen;
+        target.lastUsed = m_queryTick;
+        m_lastCachedCellX = cx;
+        m_lastCachedCellZ = cz;
         ++m_cellQueryRebuilds;
-        return m_cachedNodes;
+        return target.nodes;
+    }
+
+    bool SpatialIndex::FindNearestStatic(const StaticQuery& q,
+                                         float maxRadius,
+                                         uint64_t checklistVer,
+                                         uint64_t openedChestsVer,
+                                         StaticNode* outNode,
+                                         float* outDist,
+                                         const OwnedFn& isOwnedFn,
+                                         const OpenedChestFn& isOpenedFn) const
+    {
+        (void)checklistVer;
+        (void)openedChestsVer;
+        if (m_cells.empty()) return false;
+
+        const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
+        const OpenedChestFn& openedCheck = isOpenedFn ? isOpenedFn : OpenedChestFn(DefaultOpened);
+
+        bool found = false;
+        float bestD2 = (maxRadius > 0.0f) ? (maxRadius * maxRadius) : 1e24f;
+        StaticNode bestNode{};
+
+        for (const auto& kv : m_cells)
+        {
+            const int32_t cx = static_cast<int32_t>(kv.first >> 32);
+            const int32_t cz = static_cast<int32_t>(static_cast<uint32_t>(kv.first));
+            const float minX = static_cast<float>(cx) * kCellMeters;
+            const float maxX = minX + kCellMeters;
+            const float minZ = static_cast<float>(cz) * kCellMeters;
+            const float maxZ = minZ + kCellMeters;
+            const float cdx = (q.px < minX) ? (minX - q.px) : ((q.px > maxX) ? (q.px - maxX) : 0.0f);
+            const float cdz = (q.pz < minZ) ? (minZ - q.pz) : ((q.pz > maxZ) ? (q.pz - maxZ) : 0.0f);
+            if (cdx * cdx + cdz * cdz > bestD2) continue;
+
+            for (const StaticNode& sn : kv.second)
+            {
+                if (q.acquireOnly && !sn.isAcquire) continue;
+                if (sn.category >= 0 && sn.category < static_cast<int>(ChecklistCat::Count))
+                {
+                    if ((q.categoryMask & (1u << sn.category)) == 0) continue;
+                }
+                const int clampedTier = std::clamp(sn.tier, 0, 5);
+                if ((q.rarityMask & (1u << clampedTier)) == 0) continue;
+                if (q.minTier > 0 && sn.tier < q.minTier) continue;
+
+                const float dx = sn.x - q.px;
+                const float dz = sn.z - q.pz;
+                const float d2 = dx * dx + dz * dz;
+                if (d2 >= bestD2) continue;
+
+                if (q.hideOwned && ownedCheck(sn.key)) continue;
+                if (q.hideOpenedChests && sn.isChest && openedCheck(sn.x, sn.y, sn.z)) continue;
+
+                found = true;
+                bestD2 = d2;
+                bestNode = sn;
+            }
+        }
+        if (!found) return false;
+        if (outNode) *outNode = std::move(bestNode);
+        if (outDist) *outDist = std::sqrt(bestD2);
+        return true;
     }
 
     void SpatialIndex::BuildCombinedSnapshot(bool hasPos, float px, float py, float pz,
@@ -429,20 +513,24 @@ namespace ml::RadarCache
         s.cellCount = m_cells.size();
         s.cellQueryRebuilds = m_cellQueryRebuilds;
         s.cacheHits = m_cacheHits;
-        s.cachedCellX = m_cachedKey.cellX;
-        s.cachedCellZ = m_cachedKey.cellZ;
+        s.cachedCellX = m_lastCachedCellX;
+        s.cachedCellZ = m_lastCachedCellZ;
         return s;
+    }
+
+    SpatialIndex& SharedCache()
+    {
+        static SpatialIndex s_shared;
+        return s_shared;
     }
 
     SpatialIndex& HudCache()
     {
-        static SpatialIndex s_hud;
-        return s_hud;
+        return SharedCache();
     }
 
     SpatialIndex& WorldMapCache()
     {
-        static SpatialIndex s_map;
-        return s_map;
+        return SharedCache();
     }
 }

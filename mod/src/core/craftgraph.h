@@ -63,14 +63,19 @@ namespace ml
 
         struct Limits
         {
-            int maxDepth = 6;
-            int maxNodes = 600;
+            int  maxDepth = 6;
+            int  maxNodes = 600;
+            bool includeSatisfied = false; // when true, raw keeps leaf needs even if missing == 0
         };
 
         Result Build(uint32_t productKey, int quantity, const RecipesFn& recipes, const HaveFn& have,
                      const NameFn& nameOf = nullptr, const Limits& limits = Limits{});
 
         // Convenience bindings to Recipes::Find / Checklist::BagCount / Checklist::TagCount.
-        Result BuildLive(uint32_t productKey, int quantity);
+        Result BuildLive(uint32_t productKey, int quantity, const Limits& limits = Limits{});
+
+        // Aggregates raw needs across multiple (productKey, quantity) goals sharing one live stock pool.
+        std::vector<RawNeed> BuildBatchLive(const std::vector<std::pair<uint32_t, int>>& targets,
+                                            const Limits& limits = Limits{});
     }
 }

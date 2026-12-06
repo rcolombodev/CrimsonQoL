@@ -27,6 +27,16 @@ namespace ml::ui
         inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
     }
 
+    struct PaletteColors
+    {
+        ImVec4 gold;
+        ImVec4 goldDim;
+        ImVec4 crimson;
+        ImVec4 crimsonHi;
+    };
+
+    PaletteColors GetPaletteColors(int palette = 0);
+
     // Applies the unified Crimson Desert AAA dark-fantasy theme & responsive 4px/8px grid.
     void ApplyCrimsonTheme(float scale, int palette = 0);
 

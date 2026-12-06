@@ -86,8 +86,16 @@ namespace Recipes
         std::mutex                g_mu;
         std::vector<Entry>        g_entries;
         std::unordered_map<uint32_t, size_t> g_byKey;
+        std::unordered_map<uint32_t, std::vector<uint32_t>> g_usedByIng;
+        std::vector<uint32_t>     g_gearKeys;
         size_t                    g_builtCatalogSize = 0;
         uint64_t                  g_indexGen = 0;
+
+        // ---- gear craft stats memo -------------------------------------------
+        uint64_t                  g_gearStatsVer = UINT64_MAX;
+        uint64_t                  g_gearStatsIdxGen = UINT64_MAX;
+        int                       g_gearOwned = 0;
+        int                       g_gearTotal = 0;
 
         // ---- scan memo -------------------------------------------------------
         std::vector<ProfitRow>    g_rows;
@@ -375,6 +383,8 @@ namespace Recipes
         g_builtCatalogSize = catList.size();
         g_entries.clear();
         g_byKey.clear();
+        g_usedByIng.clear();
+        g_gearKeys.clear();
         for (const CachedItemMeta& m : catList)
         {
             if (!m.item) continue;
@@ -383,7 +393,20 @@ namespace Recipes
             Entry e;
             e.key = m.item->key;
             e.parsed = Parse(rec);
+            e.loRecipes = Lower(rec);
             e.recipes = std::move(rec);
+            e.isGear = (m.cat == ChecklistCat::Gear && !(m.item->name.empty() && m.item->klass == "dev"));
+            if (e.isGear) g_gearKeys.push_back(e.key);
+            for (const Parsed& pr : e.parsed)
+            {
+                for (const Ingredient& ri : pr.ings)
+                {
+                    if (!ri.key) continue;
+                    auto& vec = g_usedByIng[ri.key];
+                    if (std::find(vec.begin(), vec.end(), e.key) == vec.end())
+                        vec.push_back(e.key);
+                }
+            }
             g_byKey[e.key] = g_entries.size();
             g_entries.push_back(std::move(e));
         }
@@ -396,12 +419,86 @@ namespace Recipes
         return g_indexGen != 0;
     }
 
+    uint64_t IndexGeneration()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_indexGen;
+    }
+
     const std::vector<Entry>& Entries() { return g_entries; }
 
     const Entry* Find(uint32_t productKey)
     {
         const auto it = g_byKey.find(productKey);
         return it == g_byKey.end() ? nullptr : &g_entries[it->second];
+    }
+
+    const std::vector<uint32_t>& UsedByIngredient(uint32_t ingKey)
+    {
+        static const std::vector<uint32_t> kEmpty;
+        const auto it = g_usedByIng.find(ingKey);
+        return it == g_usedByIng.end() ? kEmpty : it->second;
+    }
+
+    void GearCraftStats(int* outOwned, int* outTotal)
+    {
+        BuildIndex();
+        const uint64_t ver = Checklist::Version();
+        if (g_gearStatsVer != ver || g_gearStatsIdxGen != g_indexGen)
+        {
+            g_gearStatsVer = ver;
+            g_gearStatsIdxGen = g_indexGen;
+            int own = 0;
+            for (uint32_t k : g_gearKeys)
+                if (Checklist::IsOwned(k)) ++own;
+            g_gearOwned = own;
+            g_gearTotal = static_cast<int>(g_gearKeys.size());
+        }
+        if (outOwned) *outOwned = g_gearOwned;
+        if (outTotal) *outTotal = g_gearTotal;
+    }
+
+    bool EvaluateParsedLive(const std::vector<Parsed>& parsed, long long productValue, Evaluation* outBest)
+    {
+        if (parsed.empty()) return false;
+        auto have = [](const Ingredient& ri) -> long long {
+            if (ri.key) return Checklist::BagCount(ri.key);
+            if (!ri.tagSpec.empty()) return Checklist::TagCount(ri.tagSpec);
+            return 0;
+        };
+        auto value = [](uint32_t key) -> long long {
+            const Item* it = ItemDb::Find(key);
+            return it ? it->value : -1;
+        };
+        bool any = false;
+        Evaluation best{};
+        bool bestReady = false;
+        for (const Parsed& pr : parsed)
+        {
+            const Evaluation ev = Evaluate(pr, productValue, have, value);
+            if (!ev.hasIngredients) continue;
+            const bool ready = ev.craftable > 0;
+            bool take = !any;
+            if (any)
+            {
+                if (ready != bestReady) take = ready;
+                else take = ev.profitPerUnit > best.profitPerUnit;
+            }
+            if (take) { best = ev; bestReady = ready; }
+            any = true;
+        }
+        if (any && outBest) *outBest = best;
+        return any;
+    }
+
+    bool EvaluateLive(uint32_t productKey, Evaluation* outBest)
+    {
+        BuildIndex();
+        const Entry* e = Find(productKey);
+        if (!e) return false;
+        const Item* it = ItemDb::Find(productKey);
+        const long long pv = (it && it->value > 0) ? it->value : 0;
+        return EvaluateParsedLive(e->parsed, pv, outBest);
     }
 
     const std::vector<ProfitRow>& ProfitScan()

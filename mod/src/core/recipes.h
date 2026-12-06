@@ -54,13 +54,22 @@ namespace ml
         struct Entry
         {
             uint32_t            key = 0;
-            std::string         recipes; // joined string (as shown in the UI)
+            std::string         recipes;   // joined string (as shown in the UI)
+            std::string         loRecipes; // lower-cased + accent-folded for instant search
+            bool                isGear = false;
             std::vector<Parsed> parsed;
         };
         void BuildIndex();            // idempotent; rebuilt when the catalog size changes
         bool IndexReady();
+        uint64_t IndexGeneration();
         const std::vector<Entry>& Entries();
         const Entry* Find(uint32_t productKey);
+        const std::vector<uint32_t>& UsedByIngredient(uint32_t ingKey);
+        void GearCraftStats(int* outOwned, int* outTotal);
+
+        // Live-count evaluation helpers (reads Checklist::BagCount / TagCount directly).
+        bool EvaluateParsedLive(const std::vector<Parsed>& parsed, long long productValue, Evaluation* outBest);
+        bool EvaluateLive(uint32_t productKey, Evaluation* outBest);
 
         // --- memoized profit scan --------------------------------------------
         struct ProfitRow

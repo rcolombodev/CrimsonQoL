@@ -134,6 +134,17 @@ namespace ml::RadarCache
                                                    const OwnedFn& isOwnedFn = {},
                                                    const OpenedChestFn& isOpenedFn = {});
 
+        // Finds the closest matching static node within maxRadius (XZ) around (q.px, q.pz)
+        // using the 50m spatial hash grid (pruning cells farther than current best distance).
+        bool FindNearestStatic(const StaticQuery& q,
+                               float maxRadius,
+                               uint64_t checklistVer,
+                               uint64_t openedChestsVer,
+                               StaticNode* outNode,
+                               float* outDist = nullptr,
+                               const OwnedFn& isOwnedFn = {},
+                               const OpenedChestFn& isOpenedFn = {}) const;
+
         // Combines cached static markers, live nearby entities, user MapPins, and the active CraftRoute target.
         void BuildCombinedSnapshot(bool hasPos, float px, float py, float pz,
                                    const RadarOptions& opt,
@@ -169,18 +180,29 @@ namespace ml::RadarCache
                          uint64_t cVer, uint64_t oVer, uint64_t idxGen) const;
         };
 
+        struct QuerySlot
+        {
+            CachedQueryKey          key{};
+            std::vector<StaticNode> nodes;
+            uint64_t                lastUsed = 0;
+        };
+        static constexpr size_t kQuerySlots = 4;
+
         std::unordered_map<int64_t, std::vector<StaticNode>> m_cells;
         size_t   m_indexedNodes = 0;
         uint64_t m_indexGen = 0;
         bool     m_loadedFromChecklist = false;
 
-        CachedQueryKey          m_cachedKey{};
-        std::vector<StaticNode> m_cachedNodes;
+        QuerySlot               m_slots[kQuerySlots]{};
+        uint64_t                m_queryTick = 0;
         uint64_t                m_cellQueryRebuilds = 0;
         uint64_t                m_cacheHits = 0;
+        int32_t                 m_lastCachedCellX = 0;
+        int32_t                 m_lastCachedCellZ = 0;
     };
 
-    // Shared UI-thread spatial caches (HUD radar/compass & WorldMap overlay).
+    // Single shared UI-thread 50x50m spatial index (reused by HUD radar/compass, WorldMap, and Overview).
+    SpatialIndex& SharedCache();
     SpatialIndex& HudCache();
     SpatialIndex& WorldMapCache();
 }

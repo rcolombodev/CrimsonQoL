@@ -186,7 +186,7 @@ namespace CraftGraph
         Collect(res.root, acc, res.stations);
         for (auto& kv : acc)
         {
-            if (kv.second.missing <= 0) continue;
+            if (!limits.includeSatisfied && kv.second.missing <= 0) continue;
             res.totalMissing += kv.second.missing;
             res.raw.push_back(std::move(kv.second));
         }
@@ -195,8 +195,9 @@ namespace CraftGraph
         return res;
     }
 
-    Result BuildLive(uint32_t productKey, int quantity)
+    Result BuildLive(uint32_t productKey, int quantity, const Limits& limits)
     {
+        Recipes::BuildIndex();
         const RecipesFn recipes = [](uint32_t key) -> const std::vector<Recipes::Parsed>* {
             const Recipes::Entry* e = Recipes::Find(key);
             return e ? &e->parsed : nullptr;
@@ -205,7 +206,60 @@ namespace CraftGraph
             if (!i.tagSpec.empty()) return Checklist::TagCount(i.tagSpec);
             return i.key ? Checklist::BagCount(i.key) : 0;
         };
-        return Build(productKey, quantity, recipes, have, nullptr);
+        return Build(productKey, quantity, recipes, have, nullptr, limits);
+    }
+
+    std::vector<RawNeed> BuildBatchLive(const std::vector<std::pair<uint32_t, int>>& targets,
+                                        const Limits& limits)
+    {
+        Recipes::BuildIndex();
+        const RecipesFn recipes = [](uint32_t key) -> const std::vector<Recipes::Parsed>* {
+            const Recipes::Entry* e = Recipes::Find(key);
+            return e ? &e->parsed : nullptr;
+        };
+        const HaveFn have = [](const Recipes::Ingredient& i) -> long long {
+            if (!i.tagSpec.empty()) return Checklist::TagCount(i.tagSpec);
+            return i.key ? Checklist::BagCount(i.key) : 0;
+        };
+
+        Ctx c;
+        c.recipes = &recipes; c.have = &have; c.limits = limits;
+        Stock stock;
+        std::map<std::pair<uint32_t, std::string>, RawNeed> acc;
+        std::vector<std::string> stations;
+
+        for (const auto& t : targets)
+        {
+            const uint32_t productKey = t.first;
+            if (!productKey) continue;
+            const std::vector<Recipes::Parsed>* list = recipes(productKey);
+            if (!list || list->empty()) continue;
+
+            std::set<uint32_t> path{ productKey };
+            const long long times = std::max(1, t.second);
+            const int idx = ChooseRecipe(c, *list, times, stock, path, 1);
+            const Recipes::Parsed* rec = Pick(*list, idx);
+            if (!rec) continue;
+
+            Node root;
+            root.key = productKey;
+            root.need = times;
+            root.crafted = true;
+            root.recipeIndex = idx;
+            root.station = rec->station;
+            root.toCraft = times;
+            ExpandRecipe(c, *rec, times, stock, path, 1, &root.children);
+            Collect(root, acc, stations);
+        }
+
+        std::vector<RawNeed> raw;
+        raw.reserve(acc.size());
+        for (auto& kv : acc)
+        {
+            if (!limits.includeSatisfied && kv.second.missing <= 0) continue;
+            raw.push_back(std::move(kv.second));
+        }
+        return raw;
     }
 }
 }

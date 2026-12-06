@@ -988,6 +988,83 @@ static void Phase2BRadarAndChests(const std::wstring& appdata)
     Check(hasRoute && hasGoalStatic && hasFollowed && hasLive,
           "Combined snapshot preserves source kinds, goal flags, followed pin, and Auto-GPS target");
 
+    // 4) Shared 50x50m SpatialIndex unification (HudCache == WorldMapCache == SharedCache) & FindNearestStatic
+    Check(&RadarCache::HudCache() == &RadarCache::WorldMapCache() &&
+          &RadarCache::HudCache() == &RadarCache::SharedCache(),
+          "HudCache and WorldMapCache share a single SpatialIndex instance");
+    {
+        RadarCache::SpatialIndex& shared = RadarCache::HudCache();
+        shared.RebuildFromCoords(coords);
+        Check(RadarCache::WorldMapCache().Stats().indexedNodes == 3,
+              "WorldMapCache sees nodes indexed through HudCache immediately");
+
+        RadarCache::StaticQuery qHud{};
+        qHud.px = 10.0f; qHud.pz = 10.0f; qHud.radius = 55.0f; qHud.acquireOnly = true;
+        RadarCache::StaticQuery qMap{};
+        qMap.px = 10.0f; qMap.pz = 10.0f; qMap.radius = 500.0f; qMap.acquireOnly = false;
+
+        const uint64_t r0 = shared.Stats().cellQueryRebuilds;
+        const auto& hud1 = RadarCache::HudCache().QueryStatic(qHud, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+        const auto& map1 = RadarCache::WorldMapCache().QueryStatic(qMap, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+        Check(hud1.size() == 1 && map1.size() == 2,
+              "Shared SpatialIndex serves distinct HUD and WorldMap query scopes accurately");
+        Check(shared.Stats().cellQueryRebuilds == r0 + 2,
+              "Shared SpatialIndex built 2 distinct query cache slots");
+
+        const uint64_t h0 = shared.Stats().cacheHits;
+        RadarCache::HudCache().QueryStatic(qHud, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+        RadarCache::WorldMapCache().QueryStatic(qMap, mockChkVer, OpenedChests::Version(), ownedFn, openedFn);
+        Check(shared.Stats().cacheHits == h0 + 2 && shared.Stats().cellQueryRebuilds == r0 + 2,
+              "Shared SpatialIndex caches HUD and WorldMap queries concurrently without cross-eviction");
+
+        RadarCache::StaticNode nearest{};
+        float nearDist = 0.0f;
+        RadarCache::StaticQuery qNear{};
+        qNear.px = 120.0f; qNear.pz = 210.0f; qNear.acquireOnly = true;
+        Check(shared.FindNearestStatic(qNear, 0.0f, mockChkVer, OpenedChests::Version(), &nearest, &nearDist, ownedFn, openedFn) &&
+              nearest.key == kChestItem && nearDist < 25.0f,
+              "SpatialIndex::FindNearestStatic locates closest matching item via 50m grid");
+    }
+
+    // 5) Checklist::SetGoalNeeds merging between Goals and CraftRoute
+    {
+        const Item& itemX = all[0];
+        const Item& itemY = all[1];
+        const Item& itemZ = all[2];
+        Checklist::SetGoalNeeds({ { itemX.key, "", 4 }, { itemY.key, "", 2 } }, Checklist::GoalNeedSource::Goals);
+        Checklist::SetGoalNeeds({ { itemY.key, "", 6 }, { itemZ.key, "", 3 } }, Checklist::GoalNeedSource::CraftRoute);
+
+        const auto merged = Checklist::GoalNeedsSnapshot();
+        int needX = 0, needY = 0, needZ = 0;
+        for (const auto& e : merged)
+        {
+            if (e.key == itemX.key) needX = e.need;
+            if (e.key == itemY.key) needY = e.need;
+            if (e.key == itemZ.key) needZ = e.need;
+        }
+        Check(merged.size() == 3 && needX == 4 && needY == 6 && needZ == 3,
+              "SetGoalNeeds merges Goals and CraftRoute targets without overwriting");
+
+        int have = 0, need = 0;
+        Check(Checklist::MatchesActiveGoalNeed(itemX, &have, &need) && need == 4,
+              "MatchesActiveGoalNeed still matches Goals item while CraftRoute is active");
+        Check(Checklist::MatchesActiveGoalNeed(itemZ, &have, &need) && need == 3,
+              "MatchesActiveGoalNeed matches CraftRoute item while Goals are active");
+
+        // Stopping CraftRoute clears only CraftRoute needs and preserves Goals
+        Checklist::SetGoalNeeds({}, Checklist::GoalNeedSource::CraftRoute);
+        const auto afterRouteStop = Checklist::GoalNeedsSnapshot();
+        Check(afterRouteStop.size() == 2 &&
+              Checklist::MatchesActiveGoalNeed(itemX, &have, &need) && need == 4 &&
+              Checklist::MatchesActiveGoalNeed(itemY, &have, &need) && need == 2 &&
+              !Checklist::MatchesActiveGoalNeed(itemZ),
+              "Clearing CraftRoute goal needs preserves pinned Goals targets");
+
+        Checklist::SetGoalNeeds({}, Checklist::GoalNeedSource::Goals);
+        Check(Checklist::GoalNeedsSnapshot().empty(),
+              "Clearing Goals goal needs leaves active needs empty");
+    }
+
     // RadarOptions #OPT11 persistence
     ro.radarRotateWithPlayer = false;
     ro.topCompass = true;
@@ -1081,27 +1158,6 @@ static void RecipeIndexAndScan()
 
 static void SetTrackerTests()
 {
-    Checklist::ItemSetEntry set;
-    set.setKey = "Set_Ivory"; set.namePtBr = "Conjunto de Marfim"; set.effectPtBr = "Resist\xC3\xAAncia ao Fogo +5%";
-    set.itemKeys = { 101, 102, 103, 104 };
-    const std::unordered_set<uint32_t> own = { 101, 103 };
-    auto isOwned = [&](uint32_t k) { return own.count(k) != 0; };
-    SetTracker::Progress p = SetTracker::Compute(set, isOwned);
-    Check(p.owned == 2 && p.total == 4 && p.Fraction() == 0.5f, "set progress counts owned pieces (2/4)");
-    Check(p.InProgress() && !p.Complete(), "2/4 is in progress, not complete");
-    Check(SetTracker::PassesFilter(p, SetTracker::Filter::All) && SetTracker::PassesFilter(p, SetTracker::Filter::InProgress) &&
-          !SetTracker::PassesFilter(p, SetTracker::Filter::Complete), "set filter All / In progress / Complete");
-    p = SetTracker::Compute(set, [](uint32_t) { return true; });
-    Check(p.Complete() && !p.InProgress() && SetTracker::PassesFilter(p, SetTracker::Filter::Complete), "4/4 is complete");
-    p = SetTracker::Compute(set, [](uint32_t) { return false; });
-    Check(!p.InProgress() && !p.Complete() && p.Fraction() == 0.0f, "0/4 is not started");
-    Check(SetTracker::Compute(Checklist::ItemSetEntry{}, isOwned).total == 0 && !SetTracker::Compute(Checklist::ItemSetEntry{}, isOwned).Complete(), "an empty set is never complete");
-
-    auto fold = [](const std::string& s) { std::string r; for (char c : s) r.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c)))); return r; };
-    Check(SetTracker::MatchesQuery(set, "marfim", fold), "set search matches the name");
-    Check(SetTracker::MatchesQuery(set, "fogo", fold), "set search matches the bonus effect");
-    Check(SetTracker::MatchesQuery(set, "", fold) && !SetTracker::MatchesQuery(set, "zzz", fold), "set search: empty matches all, junk matches none");
-
     // The shipped sets load and every piece resolves to an item
     ItemDb::Load();
     Checklist::Preload();

@@ -200,13 +200,20 @@ namespace ml
         std::vector<uint32_t> ConsumeDiscoveries();
 
         // Thread-safe active goal ingredient targets synced between UI/Goals and Loot Engine.
+        enum class GoalNeedSource : uint8_t
+        {
+            Goals      = 0,
+            CraftRoute = 1,
+        };
         struct GoalNeedEntry
         {
             uint32_t    key = 0;
             std::string tagSpec;
             int         need = 0;
         };
-        void SetGoalNeeds(const std::vector<GoalNeedEntry>& needs);
+        void SetGoalNeeds(const std::vector<GoalNeedEntry>& needs,
+                          GoalNeedSource source = GoalNeedSource::Goals);
+        std::vector<GoalNeedEntry> GoalNeedsSnapshot();
         bool MatchesActiveGoalNeed(const Item& item, int* outHave = nullptr, int* outNeed = nullptr);
         int  SessionDiscoveryCount();
 

@@ -9,27 +9,33 @@
 
 namespace ml::ui
 {
-    void ApplyCrimsonTheme(float scale, int palette)
+    PaletteColors GetPaletteColors(int palette)
     {
         palette = std::clamp(palette, 0, 5);
-        ImVec4 gold = Tokens::kGoldChamp;
-        ImVec4 goldDim = Tokens::kGoldDim;
-        ImVec4 crimson = Tokens::kCrimsonBase;
-        ImVec4 crimsonHi = Tokens::kCrimsonHi;
+        PaletteColors p{ Tokens::kGoldChamp, Tokens::kGoldDim, Tokens::kCrimsonBase, Tokens::kCrimsonHi };
         switch (palette)
         {
-            case 1: gold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); goldDim = ImVec4(0.33f, 0.52f, 0.71f, 1.0f); crimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); crimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
-            case 2: gold = ImVec4(0.43f, 0.78f, 0.60f, 1.0f); goldDim = ImVec4(0.30f, 0.59f, 0.44f, 1.0f); crimson = ImVec4(0.08f, 0.32f, 0.22f, 1.0f); crimsonHi = ImVec4(0.12f, 0.46f, 0.31f, 1.0f); break;
-            case 3: gold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); goldDim = ImVec4(0.54f, 0.41f, 0.70f, 1.0f); crimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); crimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
-            case 4: gold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); goldDim = ImVec4(0.69f, 0.41f, 0.23f, 1.0f); crimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); crimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
-            case 5: gold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); goldDim = ImVec4(0.43f, 0.51f, 0.58f, 1.0f); crimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); crimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
+            case 1: p.gold = ImVec4(0.46f, 0.70f, 0.91f, 1.0f); p.goldDim = ImVec4(0.33f, 0.52f, 0.71f, 1.0f); p.crimson = ImVec4(0.10f, 0.27f, 0.44f, 1.0f); p.crimsonHi = ImVec4(0.16f, 0.39f, 0.60f, 1.0f); break;
+            case 2: p.gold = ImVec4(0.43f, 0.78f, 0.60f, 1.0f); p.goldDim = ImVec4(0.30f, 0.59f, 0.44f, 1.0f); p.crimson = ImVec4(0.08f, 0.32f, 0.22f, 1.0f); p.crimsonHi = ImVec4(0.12f, 0.46f, 0.31f, 1.0f); break;
+            case 3: p.gold = ImVec4(0.72f, 0.57f, 0.90f, 1.0f); p.goldDim = ImVec4(0.54f, 0.41f, 0.70f, 1.0f); p.crimson = ImVec4(0.31f, 0.16f, 0.43f, 1.0f); p.crimsonHi = ImVec4(0.43f, 0.23f, 0.59f, 1.0f); break;
+            case 4: p.gold = ImVec4(0.88f, 0.55f, 0.31f, 1.0f); p.goldDim = ImVec4(0.69f, 0.41f, 0.23f, 1.0f); p.crimson = ImVec4(0.42f, 0.20f, 0.10f, 1.0f); p.crimsonHi = ImVec4(0.57f, 0.27f, 0.13f, 1.0f); break;
+            case 5: p.gold = ImVec4(0.61f, 0.70f, 0.76f, 1.0f); p.goldDim = ImVec4(0.43f, 0.51f, 0.58f, 1.0f); p.crimson = ImVec4(0.23f, 0.29f, 0.34f, 1.0f); p.crimsonHi = ImVec4(0.32f, 0.40f, 0.47f, 1.0f); break;
             default: break;
         }
+        return p;
+    }
+
+    void ApplyCrimsonTheme(float scale, int palette)
+    {
+        const PaletteColors pal = GetPaletteColors(palette);
+        const ImVec4 gold = pal.gold;
+        const ImVec4 crimson = pal.crimson;
+        const ImVec4 crimsonHi = pal.crimsonHi;
         ImGuiStyle& s = ImGui::GetStyle();
         s.WindowRounding    = 8.0f * scale;
         s.ChildRounding     = 6.0f * scale;
         s.FrameRounding     = 5.0f * scale;
-        s.GrabRounding      = 4.0f * scale;
+        s.GrabRounding      = 5.0f * scale;
         s.TabRounding       = 6.0f * scale;
         s.PopupRounding     = 7.0f * scale;
         s.ScrollbarRounding = 5.0f * scale;
@@ -46,9 +52,8 @@ namespace ml::ui
         s.ItemSpacing       = ImVec2(10.0f * scale, 10.0f * scale);
         s.ItemInnerSpacing  = ImVec2(8.0f * scale, 6.0f * scale);
         s.CellPadding       = ImVec2(9.0f * scale, 7.0f * scale);
-        // Make scrollbars easy to grab with a mouse while keeping a restrained track.
-        s.ScrollbarSize     = std::max(17.0f, 18.0f * scale);
-        s.GrabMinSize       = std::max(30.0f, 32.0f * scale);
+        s.ScrollbarSize     = 6.0f * scale;
+        s.GrabMinSize       = 10.0f * scale;
 
         ImVec4* c = s.Colors;
         c[ImGuiCol_Text]                 = Tokens::kIvoryText;
@@ -65,25 +70,25 @@ namespace ml::ui
         c[ImGuiCol_TitleBgActive]        = Tokens::kElevatedBg;
         c[ImGuiCol_TitleBgCollapsed]     = Tokens::kObsidianBg;
         c[ImGuiCol_ScrollbarBg]          = ImVec4(0.02f, 0.02f, 0.03f, 0.35f);
-        c[ImGuiCol_ScrollbarGrab]        = ImVec4(goldDim.x, goldDim.y, goldDim.z, 0.62f);
-        c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(gold.x, gold.y, gold.z, 0.78f);
-        c[ImGuiCol_ScrollbarGrabActive]  = gold;
+        c[ImGuiCol_ScrollbarGrab]        = ImVec4(gold.x, gold.y, gold.z, 0.32f);
+        c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(gold.x, gold.y, gold.z, 0.58f);
+        c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(gold.x, gold.y, gold.z, 0.84f);
         c[ImGuiCol_CheckMark]            = gold;
         c[ImGuiCol_SliderGrab]           = gold;
         c[ImGuiCol_SliderGrabActive]     = gold;
         c[ImGuiCol_Button]               = ImVec4(0.105f, 0.114f, 0.137f, 0.92f);
-        c[ImGuiCol_ButtonHovered]        = ImVec4(crimson.x, crimson.y, crimson.z, 0.56f);
-        c[ImGuiCol_ButtonActive]         = ImVec4(crimsonHi.x, crimsonHi.y, crimsonHi.z, 0.98f);
-        c[ImGuiCol_TextSelectedBg]       = ImVec4(crimsonHi.x, crimsonHi.y, crimsonHi.z, 0.40f);
-        c[ImGuiCol_Header]               = ImVec4(crimson.x, crimson.y, crimson.z, 0.26f);
-        c[ImGuiCol_HeaderHovered]        = ImVec4(crimson.x, crimson.y, crimson.z, 0.42f);
-        c[ImGuiCol_HeaderActive]         = ImVec4(crimsonHi.x, crimsonHi.y, crimsonHi.z, 0.56f);
+        c[ImGuiCol_ButtonHovered]        = ImVec4(gold.x, gold.y, gold.z, 0.22f);
+        c[ImGuiCol_ButtonActive]         = ImVec4(gold.x, gold.y, gold.z, 0.36f);
+        c[ImGuiCol_TextSelectedBg]       = ImVec4(gold.x, gold.y, gold.z, 0.30f);
+        c[ImGuiCol_Header]               = ImVec4(gold.x, gold.y, gold.z, 0.18f);
+        c[ImGuiCol_HeaderHovered]        = ImVec4(gold.x, gold.y, gold.z, 0.28f);
+        c[ImGuiCol_HeaderActive]         = ImVec4(gold.x, gold.y, gold.z, 0.38f);
         c[ImGuiCol_Separator]            = ImVec4(Tokens::kHairline.x, Tokens::kHairline.y, Tokens::kHairline.z, 0.62f);
         c[ImGuiCol_SeparatorHovered]     = Tokens::kHairlineHi;
-        c[ImGuiCol_SeparatorActive]      = crimsonHi;
+        c[ImGuiCol_SeparatorActive]      = gold;
         c[ImGuiCol_ResizeGrip]           = Tokens::kHairline;
         c[ImGuiCol_ResizeGripHovered]    = Tokens::kHairlineHi;
-        c[ImGuiCol_ResizeGripActive]     = Tokens::kGoldChamp;
+        c[ImGuiCol_ResizeGripActive]     = gold;
     }
 
     namespace Widgets
@@ -391,36 +396,29 @@ namespace ml::ui
             return edited;
         }
 
-        bool FilterChip(const char* label, bool active, ImU32 accentCol, float scale, float padX, float padY)
+        bool FilterChip(const char* label, bool active, ImU32 /*accentCol*/, float scale, float padX, float padY)
         {
-            const float t = Animate01(ImGui::GetID(label), active, 14.0f);
+            const ImVec4 gold = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
             const ImVec4 fill = active
-                ? ImVec4(0.235f, 0.115f, 0.105f, 0.98f)
-                : Tokens::kRecessedBg;
-            const ImVec4 hov = active ? ImVec4(0.29f, 0.14f, 0.12f, 1.0f)
-                                      : ImVec4(0.145f, 0.160f, 0.185f, 0.98f);
-            const ImVec4 act = ImVec4(Tokens::kCrimsonBase.x, Tokens::kCrimsonBase.y, Tokens::kCrimsonBase.z, 0.92f);
-            const ImVec4 accV4 = ImGui::ColorConvertU32ToFloat4(accentCol);
-            const ImVec4 rim = active ? ImVec4(accV4.x, accV4.y, accV4.z, 0.96f) : Tokens::kHairlineHi;
+                ? ImVec4(gold.x, gold.y, gold.z, 0.18f)
+                : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg);
+            const ImVec4 hov = active
+                ? ImVec4(gold.x, gold.y, gold.z, 0.26f)
+                : ImVec4(gold.x, gold.y, gold.z, 0.14f);
+            const ImVec4 act = active
+                ? ImVec4(gold.x, gold.y, gold.z, 0.34f)
+                : ImVec4(gold.x, gold.y, gold.z, 0.22f);
+            const ImVec4 rim = ImVec4(gold.x, gold.y, gold.z, 0.82f);
 
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX * scale, padY * scale));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f * scale);
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? 1.25f : 1.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f * scale);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, active ? 1.0f : 0.0f);
             ImGui::PushStyleColor(ImGuiCol_Button, fill);
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
             ImGui::PushStyleColor(ImGuiCol_Border, rim);
-            ImGui::PushStyleColor(ImGuiCol_Text, active ? Tokens::kGoldChamp : Tokens::kIvoryText);
+            ImGui::PushStyleColor(ImGuiCol_Text, active ? gold : Tokens::kIvoryText);
             const bool clicked = ImGui::Button(label);
-            if (t > 0.05f)
-            {
-                const ImVec2 p0 = ImGui::GetItemRectMin();
-                const ImVec2 p1 = ImGui::GetItemRectMax();
-                ImGui::GetWindowDrawList()->AddRectFilled(
-                    ImVec2(p0.x + 3.0f * scale, p1.y - 2.0f * scale),
-                    ImVec2(p1.x - 3.0f * scale, p1.y),
-                    IM_COL32(static_cast<int>(accV4.x * 255), static_cast<int>(accV4.y * 255), static_cast<int>(accV4.z * 255), static_cast<int>(210 * t)));
-            }
             ImGui::PopStyleColor(5);
             ImGui::PopStyleVar(3);
             return clicked;
