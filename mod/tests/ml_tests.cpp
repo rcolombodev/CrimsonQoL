@@ -19,6 +19,7 @@
 #include "core/craftroute.h"
 #include "core/creaturedb.h"
 #include "core/itemdb.h"
+#include "core/itemstats.h"
 #include "core/farmstats.h"
 #include "core/mappins.h"
 #include "core/openedchests.h"
@@ -28,6 +29,7 @@
 #include "core/paths.h"
 #include "core/rules.h"
 #include "core/settings.h"
+#include "core/text.h"
 #include "loot/breakjudge.h"
 #include "loot/discardlayout.h"
 #include "loot/game.h"
@@ -1089,6 +1091,91 @@ static void CraftGraphTests()
     Check(CraftRoute::PickNearest({}, true, 0, 0) == -1, "CraftRoute: empty list");
 }
 
+static void ItemStatsTests()
+{
+    // Synthetic TSV line parser checks
+    {
+        const char* syn = "777001\t12\t4\t100\t35\t3\tATK +12; DEF +4; CritRate Lv+1; Reinforce: ATK +2 (max 50)\t"
+                          "+1: ATK +15, DEF +6, CritRate Lv+1; +5: ATK +25, DEF +10, CritRate Lv+2\t"
+                          "Shadow Strike | Blood Pact | Quick Step\t"
+                          "Golpe Sombrio | Pacto de Sangue | Passo R\xC3\xA1pido";
+        ItemCombatStats parsed;
+        Check(ItemStats::ParseTsvLine(syn, strlen(syn), parsed), "ItemStats: synthetic TSV row parses cleanly");
+        Check(parsed.key == 777001 && parsed.atk == 12 && parsed.def == 4 && parsed.endurance == 100 &&
+              parsed.reqLevel == 35 && parsed.sockets == 3,
+              "ItemStats: base numeric fields match TSV columns");
+        Check(parsed.baseBonuses.size() == 4 && parsed.baseBonuses[2] == "CritRate Lv+1" &&
+              parsed.baseBonuses[3] == "Reinforce: ATK +2 (max 50)",
+              "ItemStats: base_stats splits by '; '");
+        Check(parsed.enchantLevels.size() == 2 && parsed.MaxEnchantLevel() == 5,
+              "ItemStats: enchant_stats parses non-contiguous levels (+1, +5)");
+        const ItemEnchantLevel* e1 = parsed.FindEnchantLevel(1);
+        const ItemEnchantLevel* e5 = parsed.FindEnchantLevel(5);
+        Check(e1 && e1->hasAtk && e1->atk == 15 && e1->hasDef && e1->def == 6 &&
+              e1->bonuses.size() == 1 && e1->bonuses[0] == "CritRate Lv+1",
+              "ItemStats: +1 extracts ATK, DEF, and secondary bonuses");
+        Check(e5 && e5->hasAtk && e5->atk == 25 && e5->hasDef && e5->def == 10 &&
+              e5->bonuses.size() == 1 && e5->bonuses[0] == "CritRate Lv+2",
+              "ItemStats: +5 extracts ATK, DEF, and upgraded secondary bonuses");
+        Check(parsed.EffectiveAtk(0) == 12 && parsed.EffectiveAtk(5) == 25 &&
+              parsed.EffectiveDef(0) == 4 && parsed.EffectiveDef(5) == 10,
+              "ItemStats: EffectiveAtk/EffectiveDef resolve base and enchant levels");
+        Check(parsed.skillsEn.size() == 3 && parsed.skillsEn[0] == "Shadow Strike" &&
+              parsed.skillsEn[1] == "Blood Pact" && parsed.skillsEn[2] == "Quick Step",
+              "ItemStats: skills_en splits on ' | '");
+        Check(parsed.skillsPtBr.size() == 3 && parsed.skillsPtBr[0] == "Golpe Sombrio" &&
+              parsed.skillsPtBr[2] == "Passo R\xC3\xA1pido",
+              "ItemStats: skills_ptbr splits on ' | '");
+    }
+
+    // Shipped CrimsonQoL.itemstats.tsv load and O(1) lookup checks
+    Check(ItemStats::Load() && ItemStats::Loaded() && ItemStats::Count() > 4000,
+          "ItemStats: shipped CrimsonQoL.itemstats.tsv loads");
+    Check(ItemStats::Find(999999999u) == nullptr, "ItemStats: missing key returns nullptr");
+
+    const ItemCombatStats* wpn = ItemStats::Find(241002);
+    Check(wpn && wpn->atk == 15 && wpn->def == 0 && wpn->sockets == 5 && wpn->MaxEnchantLevel() == 10,
+          "ItemStats: item 241002 has ATK 15, 5 sockets, +10 max enchant");
+    if (wpn)
+    {
+        Check(wpn->EffectiveAtk(1) == 17 && wpn->EffectiveAtk(10) == 40,
+              "ItemStats: item 241002 scales ATK to 17 (+1) and 40 (+10)");
+        const ItemEnchantLevel* e10 = wpn->FindEnchantLevel(10);
+        Check(e10 && !e10->hasDef && e10->bonuses.size() == 1 && e10->bonuses[0] == "CritRate Lv+2",
+              "ItemStats: item 241002 +10 updates CritRate Lv+2");
+    }
+
+    const ItemCombatStats* dual = ItemStats::Find(1001101);
+    Check(dual && dual->atk == 3 && dual->def == 3 && dual->EffectiveAtk(10) == 7 && dual->EffectiveDef(10) == 5,
+          "ItemStats: item 1001101 extracts both ATK and DEF per enchant level");
+    if (dual)
+    {
+        Text::Load("en");
+        const auto& enSkills = ItemStats::ActiveSkills(*dual);
+        Check(enSkills.size() == 2 && enSkills[0] == "Spirit: +0.1 every 1 sec" && enSkills[1] == "Crossroads ([Skill 5])",
+              "ItemStats: English mode selects skills_en split by ' | '");
+
+        Text::Load("pt-br");
+        const auto& ptSkills = ItemStats::ActiveSkills(*dual);
+        Check(ptSkills.size() == 2 && ptSkills[0] == "Esp\xC3\xADrito: Recupere 0.1 a cada 1s" &&
+              ptSkills[1] == "Encruzilhada da Vida ([Hab. 5])",
+              "ItemStats: pt-br mode selects skills_ptbr split by ' | '");
+        Text::Load("");
+    }
+
+    const ItemCombatStats* boots = ItemStats::Find(1000269);
+    if (boots)
+    {
+        const ItemEnchantLevel* b3 = boots->FindEnchantLevel(3);
+        Check(b3 && !b3->hasAtk && !b3->hasDef && b3->bonuses.size() == 1 && b3->bonuses[0] == "MoveSpeed Lv+3",
+              "ItemStats: non-ATK/DEF enchant level (+3 MoveSpeed Lv+3) parses cleanly");
+    }
+
+    const ItemCombatStats* dur = ItemStats::Find(1002862);
+    Check(dur && dur->atk == 10 && dur->endurance == 100,
+          "ItemStats: item 1002862 preserves endurance=100");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -1118,6 +1205,7 @@ int main()
     SetTrackerTests();
     CraftGraphTests();
     FarmRates();
+    ItemStatsTests();
     TransformSyncWorld();
     Phase2BRadarAndChests(appdata);
 

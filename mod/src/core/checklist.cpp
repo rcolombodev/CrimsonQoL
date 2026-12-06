@@ -12,6 +12,7 @@
 #include <unordered_map>
 
 #include "itemdb.h"
+#include "itemstats.h"
 #include "log.h"
 #include "paths.h"
 
@@ -1394,6 +1395,7 @@ namespace ml::Checklist
     {
         // Trigger SourcesOf initialization outside or cleanly before locking g_mu, or share g_mu cleanly
         SourcesOf(1);
+        ItemStats::Load();
         std::lock_guard<std::mutex> lk(g_mu);
         EnsurePtBrLocked();
         EnsureCoordsLocked();

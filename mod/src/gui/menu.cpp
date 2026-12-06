@@ -23,6 +23,7 @@
 #include "../core/craftgraph.h"
 #include "../core/craftroute.h"
 #include "../core/itemdb.h"
+#include "../core/itemstats.h"
 #include "../core/log.h"
 #include "../core/mappins.h"
 #include "../core/openedchests.h"
@@ -9144,7 +9145,42 @@ namespace ml::gui
                     }
 
                     // Stats table with tight label column and subtle hairline dividers (no heavy RowBg)
-                    static bool s_showTechTags = false;
+                    static bool     s_showTechTags  = false;
+                    static uint32_t s_ccEnchItemKey = 0;
+                    static int      s_ccEnchLevel   = 0;
+                    if (s_ccEnchItemKey != selItem->key)
+                    {
+                        s_ccEnchItemKey = selItem->key;
+                        s_ccEnchLevel   = 0;
+                    }
+                    const ItemCombatStats* cstats = !spoilHide ? ItemStats::Find(selItem->key) : nullptr;
+                    const ItemEnchantLevel* selEnch = (cstats && s_ccEnchLevel > 0) ? cstats->FindEnchantLevel(s_ccEnchLevel) : nullptr;
+                    if (s_ccEnchLevel > 0 && !selEnch) s_ccEnchLevel = 0;
+
+                    if (cstats && !cstats->enchantLevels.empty())
+                    {
+                        ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                        ImGui::TextColored(kTextDim, "%s:", TR("Enhancement"));
+                        const float wrapMaxX = sc0.x + cardW;
+                        auto drawEnchChip = [&](int lvl) {
+                            char lbl[16];
+                            snprintf(lbl, sizeof lbl, "+%d", lvl);
+                            const float chipW = ImGui::CalcTextSize(lbl).x + 15.0f * g_scale;
+                            if (ImGui::GetItemRectMax().x + chipW + 5.0f * g_scale <= wrapMaxX)
+                                ImGui::SameLine(0.0f, 5.0f * g_scale);
+                            ImGui::PushID(41000 + lvl);
+                            if (AuditFilterChip(lbl, s_ccEnchLevel == lvl, ImGui::ColorConvertFloat4ToU32(kGold), g_scale, 7.0f, 2.5f))
+                                s_ccEnchLevel = lvl;
+                            ImGui::PopID();
+                        };
+                        drawEnchChip(0);
+                        for (const ItemEnchantLevel& el : cstats->enchantLevels)
+                            drawEnchChip(el.level);
+                        if (g_fontSmall) ImGui::PopFont();
+                        ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                    }
+
                     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(8.0f * g_scale, 5.5f * g_scale));
                     ImGui::PushStyleColor(ImGuiCol_TableBorderLight, ml::ui::Tokens::kHairline);
                     if (ImGui::BeginTable("##cc_r_specs", 2, ImGuiTableFlags_BordersInnerH))
@@ -9158,6 +9194,78 @@ namespace ml::gui
                         };
                         rkv(TR("Category"), TR(Checklist::CategoryName(cat)), kGold);
                         rkv(TR("Subcategory"), TR(Checklist::SubCategoryName(cat, Checklist::SubCategoryOf(*selItem))));
+                        if (cstats)
+                        {
+                            const int effAtk = cstats->EffectiveAtk(selEnch ? selEnch->level : 0);
+                            const int effDef = cstats->EffectiveDef(selEnch ? selEnch->level : 0);
+                            const bool showAtk = (effAtk > 0) || (selEnch && selEnch->hasAtk);
+                            const bool showDef = (effDef > 0) || (selEnch && selEnch->hasDef);
+                            if (showAtk)
+                            {
+                                char ab[32];
+                                snprintf(ab, sizeof ab, "%d", effAtk);
+                                const ImVec4 col = (selEnch && selEnch->hasAtk && effAtk > cstats->atk) ? kGood : kGold;
+                                rkv(TR("ATK"), ab, col);
+                            }
+                            if (showDef)
+                            {
+                                char db[32];
+                                snprintf(db, sizeof db, "%d", effDef);
+                                const ImVec4 col = (selEnch && selEnch->hasDef && effDef > cstats->def) ? kGood : kGold;
+                                rkv(TR("DEF"), db, col);
+                            }
+                            if (cstats->sockets > 0)
+                            {
+                                char sb[24];
+                                snprintf(sb, sizeof sb, "%d", cstats->sockets);
+                                rkv(TR("Sockets"), sb, kText);
+                            }
+                            if (cstats->endurance > 0)
+                            {
+                                char eb[24];
+                                snprintf(eb, sizeof eb, "%d", cstats->endurance);
+                                rkv(TR("Durability"), eb, kText);
+                            }
+                            if (cstats->reqLevel > 0)
+                            {
+                                char rb[24];
+                                snprintf(rb, sizeof rb, "%d", cstats->reqLevel);
+                                rkv(TR("Req. Level"), rb, kText);
+                            }
+                            std::string secStr;
+                            auto appendSec = [&](const std::string& s) {
+                                if (s.empty()) return;
+                                if (!secStr.empty()) secStr += "\n";
+                                secStr += s;
+                            };
+                            if (selEnch)
+                            {
+                                for (const std::string& b : selEnch->bonuses)
+                                    appendSec(b);
+                                for (const std::string& b : cstats->baseBonuses)
+                                    if (b.compare(0, 10, "Reinforce:") == 0)
+                                        appendSec(b);
+                            }
+                            else
+                            {
+                                for (const std::string& b : cstats->baseBonuses)
+                                {
+                                    const bool isBaseAtk = showAtk && (b.compare(0, 4, "ATK ") == 0 || b.compare(0, 4, "ATK+") == 0 || b.compare(0, 4, "ATK-") == 0);
+                                    const bool isBaseDef = showDef && (b.compare(0, 4, "DEF ") == 0 || b.compare(0, 4, "DEF+") == 0 || b.compare(0, 4, "DEF-") == 0);
+                                    if (!isBaseAtk && !isBaseDef)
+                                        appendSec(b);
+                                }
+                            }
+                            if (!secStr.empty())
+                            {
+                                ImGui::TableNextRow();
+                                ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Secondary stats"));
+                                ImGui::TableSetColumnIndex(1);
+                                ImGui::PushTextWrapPos(0.0f);
+                                ImGui::TextColored(kText, "%s", secStr.c_str());
+                                ImGui::PopTextWrapPos();
+                            }
+                        }
                         if (selItem->heal > 0) { char hb[32]; snprintf(hb, sizeof hb, "+%d HP", selItem->heal); rkv(TR("Effect"), hb, kGood); }
                         if (selItem->value >= 0) { char vb[48]; snprintf(vb, sizeof vb, TR("%lld copper"), selItem->value); rkv(TR("List price"), vb, kGoldDim); }
                         if (es.found > 0)
@@ -9221,6 +9329,66 @@ namespace ml::gui
                             Checklist::CycleManual(selItem->key);
                     }
 
+                    if (cstats)
+                    {
+                        const std::vector<std::string>& skills = ItemStats::ActiveSkills(*cstats);
+                        if (!skills.empty())
+                        {
+                            ImGui::Dummy(ImVec2(0, 6.0f * g_scale));
+                            if (g_fontSub) ImGui::PushFont(g_fontSub);
+                            ImGui::TextColored(kGold, "%s", TR("Skills / Passives / Effects"));
+                            if (g_fontSub) ImGui::PopFont();
+                            ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
+
+                            for (const std::string& sk : skills)
+                            {
+                                const ImVec2 sk0 = ImGui::GetCursorScreenPos();
+                                const float skPadX = 14.0f * g_scale;
+                                const float skPadY = 9.0f * g_scale;
+                                const float skWrapW = std::max(80.0f * g_scale, cardW - skPadX * 2.0f);
+                                dl->ChannelsSplit(2);
+                                dl->ChannelsSetCurrent(1);
+                                ImGui::Dummy(ImVec2(0, skPadY));
+                                ImGui::SetCursorScreenPos(ImVec2(sk0.x + skPadX, ImGui::GetCursorScreenPos().y));
+                                ImGui::BeginGroup();
+                                const size_t colon = sk.find(": ");
+                                if (colon != std::string::npos && colon > 0 && colon <= 26)
+                                {
+                                    const std::string head = sk.substr(0, colon);
+                                    const char* tail = sk.c_str() + colon + 2;
+                                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + skWrapW);
+                                    if (g_fontSub) ImGui::PushFont(g_fontSub);
+                                    ImGui::TextColored(kGold, "\xE2\x97\x86  %s", head.c_str());
+                                    if (g_fontSub) ImGui::PopFont();
+                                    ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                                    ImGui::TextColored(kText, "%s", tail);
+                                    ImGui::PopTextWrapPos();
+                                }
+                                else
+                                {
+                                    ImGui::TextColored(kGold, "\xE2\x97\x86");
+                                    ImGui::SameLine(0.0f, 7.0f * g_scale);
+                                    ImGui::BeginGroup();
+                                    const float remW = std::max(60.0f * g_scale, (sk0.x + skPadX + skWrapW) - ImGui::GetCursorScreenPos().x);
+                                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + remW);
+                                    ImGui::TextColored(kText, "%s", sk.c_str());
+                                    ImGui::PopTextWrapPos();
+                                    ImGui::EndGroup();
+                                }
+                                ImGui::EndGroup();
+                                ImGui::Dummy(ImVec2(0, skPadY));
+                                const ImVec2 sk1(sk0.x + cardW, ImGui::GetCursorScreenPos().y);
+                                dl->ChannelsSetCurrent(0);
+                                dl->AddRectFilled(sk0, sk1, cardNeutralBg, 6.0f * g_scale);
+                                dl->AddRect(sk0, sk1, cardHairline, 6.0f * g_scale, 0, 1.0f);
+                                dl->AddRectFilled(sk0, ImVec2(sk0.x + 2.2f * g_scale, sk1.y),
+                                                  ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldDim), 1.0f);
+                                dl->ChannelsMerge();
+                                ImGui::SetCursorScreenPos(ImVec2(sk0.x, sk1.y + 5.0f * g_scale));
+                            }
+                        }
+                    }
+
                     // Side-by-Side Comparison Panel (#4) when comparing two distinct items
                     if (!spoilHide && s_compareKey != 0 && s_compareKey != selItem->key)
                     {
@@ -9247,6 +9415,56 @@ namespace ml::gui
                                     const int dTier = selItem->tier - cmpItem->tier;
                                     if (dTier != 0) ImGui::TextColored(dTier > 0 ? kGood : kCrimsonHi, "T%d (%+d)", selItem->tier, dTier);
                                     else            ImGui::Text("T%d (=)", selItem->tier);
+                                }
+
+                                const ItemCombatStats* cmpStats = ItemStats::Find(cmpItem->key);
+                                const ItemCombatStats* curStats = cstats;
+                                if (cmpStats || curStats)
+                                {
+                                    const int baseAtk = cmpStats ? cmpStats->atk : 0;
+                                    const int curAtk  = curStats ? curStats->EffectiveAtk(selEnch ? selEnch->level : 0) : 0;
+                                    if ((cmpStats && cmpStats->atk > 0) || (curStats && (curAtk > 0 || (selEnch && selEnch->hasAtk))))
+                                    {
+                                        ImGui::TableNextRow();
+                                        ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("ATK"));
+                                        ImGui::TableSetColumnIndex(1); ImGui::Text("%d", baseAtk);
+                                        ImGui::TableSetColumnIndex(2);
+                                        {
+                                            const int dAtk = curAtk - baseAtk;
+                                            if (dAtk != 0) ImGui::TextColored(dAtk > 0 ? kGood : kCrimsonHi, "%d (%+d)", curAtk, dAtk);
+                                            else           ImGui::Text("%d (=)", curAtk);
+                                        }
+                                    }
+
+                                    const int baseDef = cmpStats ? cmpStats->def : 0;
+                                    const int curDef  = curStats ? curStats->EffectiveDef(selEnch ? selEnch->level : 0) : 0;
+                                    if ((cmpStats && cmpStats->def > 0) || (curStats && (curDef > 0 || (selEnch && selEnch->hasDef))))
+                                    {
+                                        ImGui::TableNextRow();
+                                        ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("DEF"));
+                                        ImGui::TableSetColumnIndex(1); ImGui::Text("%d", baseDef);
+                                        ImGui::TableSetColumnIndex(2);
+                                        {
+                                            const int dDef = curDef - baseDef;
+                                            if (dDef != 0) ImGui::TextColored(dDef > 0 ? kGood : kCrimsonHi, "%d (%+d)", curDef, dDef);
+                                            else           ImGui::Text("%d (=)", curDef);
+                                        }
+                                    }
+
+                                    const int baseSock = cmpStats ? cmpStats->sockets : 0;
+                                    const int curSock  = curStats ? curStats->sockets : 0;
+                                    if (baseSock > 0 || curSock > 0)
+                                    {
+                                        ImGui::TableNextRow();
+                                        ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Sockets"));
+                                        ImGui::TableSetColumnIndex(1); ImGui::Text("%d", baseSock);
+                                        ImGui::TableSetColumnIndex(2);
+                                        {
+                                            const int dSock = curSock - baseSock;
+                                            if (dSock != 0) ImGui::TextColored(dSock > 0 ? kGood : kCrimsonHi, "%d (%+d)", curSock, dSock);
+                                            else            ImGui::Text("%d (=)", curSock);
+                                        }
+                                    }
                                 }
 
                                 if (cmpItem->heal > 0 || selItem->heal > 0)
@@ -9771,6 +9989,13 @@ namespace ml::gui
         optChanged |= CfgToggle(TR("Tactical Compass"), &opt.topCompass);
         optChanged |= CfgToggle(TR("Rotate with character"), &opt.radarRotateWithPlayer);
         optChanged |= CfgToggle(TR("Show static map items"), &opt.radarShowStatic);
+        {
+            const char* radarCorners[] = { TR("Top Left"), TR("Top Right"), TR("Bottom Left"), TR("Bottom Right") };
+            ImGui::SetNextItemWidth(180.0f * g_scale);
+            optChanged |= ImGui::Combo(TR("Radar corner"), &opt.radarCorner, radarCorners, 4);
+        }
+        optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar offset X"), &opt.radarOffsetX, 0.0f, 600.0f, "%.0f px", nullptr, g_scale);
+        optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar offset Y"), &opt.radarOffsetY, 0.0f, 600.0f, "%.0f px", nullptr, g_scale);
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar size"), &opt.hudSize, 120.0f, 360.0f, "%.0f px", nullptr, g_scale);
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Radar range"), &opt.hudRange, 15.0f, 200.0f, "%.0f m", nullptr, g_scale);
         ImGui::Spacing();
@@ -10978,8 +11203,28 @@ namespace ml::gui
         const float winH = sizePx + hdrH + ftrH + 8.0f * g_scale;
 
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
-        ImGui::SetNextWindowPos(ImVec2(18.0f * g_scale, std::max(60.0f * g_scale, disp.y - winH - 22.0f * g_scale)),
-                                ImGuiCond_FirstUseEver);
+        const int corner = std::clamp(opt.radarCorner, 0, 3);
+        const bool right  = (corner == 1 || corner == 3);
+        const bool bottom = (corner == 2 || corner == 3);
+        const float offX = std::clamp(opt.radarOffsetX, 0.0f, 1200.0f) * g_scale;
+        const float offY = std::clamp(opt.radarOffsetY, 0.0f, 1200.0f) * g_scale;
+        const float maxX = std::max(0.0f, disp.x - winW);
+        const float maxY = std::max(0.0f, disp.y - winH);
+        const ImVec2 targetPos(
+            std::clamp(right  ? (disp.x - winW - offX) : offX, 0.0f, maxX),
+            std::clamp(bottom ? (disp.y - winH - offY) : offY, 0.0f, maxY));
+
+        static int   s_lastRadCorner = -1;
+        static float s_lastRadOffX   = -1.0f;
+        static float s_lastRadOffY   = -1.0f;
+        const bool optPosChanged = (s_lastRadCorner != corner ||
+                                    s_lastRadOffX   != opt.radarOffsetX ||
+                                    s_lastRadOffY   != opt.radarOffsetY);
+        s_lastRadCorner = corner;
+        s_lastRadOffX   = opt.radarOffsetX;
+        s_lastRadOffY   = opt.radarOffsetY;
+
+        ImGui::SetNextWindowPos(targetPos, (!interactive || optPosChanged) ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
 
         ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
@@ -10994,6 +11239,19 @@ namespace ml::gui
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 wp = ImGui::GetWindowPos();
+            if (interactive && !optPosChanged && !ImGui::IsMouseDown(0) &&
+                (std::fabs(wp.x - targetPos.x) > 1.5f || std::fabs(wp.y - targetPos.y) > 1.5f))
+            {
+                const float invScale = (g_scale > 0.01f) ? (1.0f / g_scale) : 1.0f;
+                const float newOffX = std::clamp((right  ? (disp.x - winW - wp.x) : wp.x) * invScale, 0.0f, 1200.0f);
+                const float newOffY = std::clamp((bottom ? (disp.y - winH - wp.y) : wp.y) * invScale, 0.0f, 1200.0f);
+                RadarOptions updated = opt;
+                updated.radarOffsetX = newOffX;
+                updated.radarOffsetY = newOffY;
+                s_lastRadOffX = newOffX;
+                s_lastRadOffY = newOffY;
+                MapPins::SetOptions(updated);
+            }
             const float range = std::clamp(opt.hudRange, 15.0f, 200.0f);
             const float radiusPx = sizePx * 0.46f;
             const ImVec2 center(wp.x + winW * 0.5f, wp.y + hdrH + sizePx * 0.5f);

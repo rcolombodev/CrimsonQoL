@@ -1277,3 +1277,14 @@ Advanced mode	Modo avançado
 Shows the diagnostic tabs Tags, Items, Nearby and Status.	Mostra as abas de diagnóstico Etiquetas, Itens, Por perto e Status.
 ACTIVE	ATIVO
 INACTIVE	INATIVO
+Radar corner	Canto do radar
+Radar offset X	Deslocamento X do radar
+Radar offset Y	Deslocamento Y do radar
+ATK	ATQ
+DEF	DEF
+Sockets	Engastes
+Durability	Durabilidade
+Req. Level	Nível Req.
+Secondary stats	Atributos secundários
+Enhancement	Encantamento
+Skills / Passives / Effects	Habilidades / Passivas / Efeitos
