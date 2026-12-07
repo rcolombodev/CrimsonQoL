@@ -2688,11 +2688,13 @@ def normalize_external_sprites():
 
         # Ignore isolated tiny compression specks (< 20px tall/wide) when cropping plates/filigree
         fg_mask = alpha_smooth > 16
-        if name != "top_runes_carved":
+        if name in ("top_runes_carved", "top_diamond_emblem"):
+            min_span = 2 if name == "top_diamond_emblem" else 0
+            xs = np.where(fg_mask.sum(axis=0) > min_span)[0]
+            ys = np.where(fg_mask.sum(axis=1) > min_span)[0]
+        else:
             xs = np.where(fg_mask.sum(axis=0) > 20)[0]
             ys = np.where(fg_mask.sum(axis=1) > 20)[0]
-        else:
-            ys, xs = np.where(fg_mask)
         if len(xs) == 0 or len(ys) == 0:
             ys, xs = np.where(fg_mask)
 
@@ -2722,6 +2724,28 @@ def normalize_external_sprites():
         print(f"Normalized {out_path} ({out_im.size[0]}x{out_im.size[1]}) from {os.path.basename(src_path)}")
 
 
+def generate_btn_ruby_rect():
+    """Derive btn_ruby_rect.png from btn_emerald_rect.png by shifting emerald green to ruby red."""
+    src_path = os.path.join(ASSETS_DIR, "btn_emerald_rect.png")
+    if not os.path.exists(src_path):
+        return
+    im = Image.open(src_path).convert("RGBA")
+    arr = np.asarray(im, dtype=np.float32)
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    green_excess = np.maximum(0.0, g - np.maximum(r, b))
+    mask = np.clip(green_excess / 6.0, 0.0, 1.0)
+    new_r = np.clip(g * 1.02 + r * 0.15, 0.0, 255.0)
+    new_g = np.clip(r * 0.65 + g * 0.08, 0.0, 255.0)
+    new_b = np.clip(b * 0.72 + g * 0.06, 0.0, 255.0)
+    out = arr.copy()
+    out[..., 0] = r * (1.0 - mask) + new_r * mask
+    out[..., 1] = g * (1.0 - mask) + new_g * mask
+    out[..., 2] = b * (1.0 - mask) + new_b * mask
+    out_path = os.path.join(ASSETS_DIR, "btn_ruby_rect.png")
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA").save(out_path, optimize=True)
+    print(f"Generated {out_path} ({im.size[0]}x{im.size[1]})")
+
+
 def main():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     generate_obsidian_bg()
@@ -2745,6 +2769,7 @@ def main():
     generate_top_runes_subtle_stone()
     generate_btn_obsidian_hex()
     normalize_external_sprites()
+    generate_btn_ruby_rect()
 
 
 if __name__ == "__main__":

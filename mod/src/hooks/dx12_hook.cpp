@@ -233,8 +233,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
-    //   2..23  = embedded UI / top-bar / card / sigil textures
-    //   24+    = lazy per-item icon cache (IconsInit)
+    //   2..24  = embedded UI / top-bar / card / sigil textures
+    //   25+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;
@@ -258,7 +258,8 @@ namespace ml::hooks
     static constexpr UINT kBtnEmeraldRectSrvSlot      = 21;
     static constexpr UINT kBtnSquareObsidianSrvSlot   = 22;
     static constexpr UINT kTopRunesCarvedSrvSlot      = 23;
-    static constexpr UINT kFirstIconSrvSlot           = 24;
+    static constexpr UINT kBtnRubyRectSrvSlot         = 24;
+    static constexpr UINT kFirstIconSrvSlot           = 25;
 
     struct EmbeddedCardTexture
     {
@@ -271,7 +272,7 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[22];
+    static EmbeddedCardTexture g_cardTextures[23];
     static UINT64              g_cardTexUploadFence = 0;
 
     static void ReleaseCardTextures()
@@ -343,7 +344,7 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[22] = {
+        static constexpr Spec kSpecs[23] = {
             { IDR_TEX_CARD_OBSIDIAN_BG,      kCardBgSrvSlot,             "card_obsidian_bg" },
             { IDR_TEX_CARD_FILIGREE_FRAME,   kCardFrameSrvSlot,          "card_filigree_frame" },
             { IDR_TEX_SIGIL_WEAPON,          kSigilWeaponSrvSlot,        "sigil_weapon" },
@@ -366,12 +367,13 @@ namespace ml::hooks
             { IDR_TEX_BTN_EMERALD_RECT,      kBtnEmeraldRectSrvSlot,     "btn_emerald_rect" },
             { IDR_TEX_BTN_SQUARE_OBSIDIAN,   kBtnSquareObsidianSrvSlot,  "btn_square_obsidian" },
             { IDR_TEX_TOP_RUNES_CARVED,      kTopRunesCarvedSrvSlot,     "top_runes_carved" },
+            { IDR_TEX_BTN_RUBY_RECT,         kBtnRubyRectSrvSlot,        "btn_ruby_rect" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 22; ++i)
+        for (int i = 0; i < 23; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -2970,6 +2972,7 @@ namespace ml::hooks
     ImTextureID GetBtnEmeraldRectTex()       { return g_imguiReady ? g_cardTextures[19].texId : 0; }
     ImTextureID GetBtnSquareObsidianTex()    { return g_imguiReady ? g_cardTextures[20].texId : 0; }
     ImTextureID GetTopRunesCarvedTex()       { return g_imguiReady ? g_cardTextures[21].texId : 0; }
+    ImTextureID GetBtnRubyRectTex()          { return g_imguiReady ? g_cardTextures[22].texId : 0; }
 
     ImVec2 GetBtnObsidianRectSize()
     {
@@ -2982,6 +2985,13 @@ namespace ml::hooks
     {
         return (g_imguiReady && g_cardTextures[19].width > 0 && g_cardTextures[19].height > 0)
             ? ImVec2(static_cast<float>(g_cardTextures[19].width), static_cast<float>(g_cardTextures[19].height))
+            : ImVec2(768.0f, 137.0f);
+    }
+
+    ImVec2 GetBtnRubyRectSize()
+    {
+        return (g_imguiReady && g_cardTextures[22].width > 0 && g_cardTextures[22].height > 0)
+            ? ImVec2(static_cast<float>(g_cardTextures[22].width), static_cast<float>(g_cardTextures[22].height))
             : ImVec2(768.0f, 137.0f);
     }
 }

@@ -124,9 +124,9 @@ namespace ml::ui
                               bool isSquareBox = false);
 
         // Part 2 reference top-bar rectangular button (btn_emerald_rect 3-slice when active,
-        // btn_obsidian_rect 9-slice when inactive).
+        // btn_ruby_rect 3-slice when inactive orb, btn_obsidian_rect 9-slice otherwise).
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
-                               bool isEmeraldActive = false);
+                               bool isEmeraldActive = false, bool isRubyInactive = false);
 
         // Part 2 reference top-bar 1:1 square icon button (btn_square_obsidian).
         bool DrawTopSquareButton(const char* id, const char* symbol, ImVec2 size, float scale,

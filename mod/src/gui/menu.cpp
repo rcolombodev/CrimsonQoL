@@ -13853,7 +13853,7 @@ namespace ml::gui
                 const ImVec2 cntSz = ImGui::CalcTextSize(cntBuf);
 
                 const float titleX = winMin.x + sideMargin;
-                const float embW = 134.0f * g_scale;
+                const float embW = 144.0f * g_scale;
                 const float embH = 72.0f * g_scale;
                 const float embX = titleX + titSz.x + 8.0f * g_scale;
                 const float embY = headerMin.y + (headerH - embH) * 0.5f;
@@ -13862,7 +13862,8 @@ namespace ml::gui
                 const float headY = headerMin.y + (headerH - titSz.y) * 0.5f;
                 const float cntY = headerMin.y + (headerH - cntSz.y) * 0.5f + 1.0f * g_scale;
 
-                // Right top controls anchored with 36.0f * g_scale right margin
+                // Right top controls anchored with 56.0f * g_scale right margin so X clears the baroque corner
+                const float rightMargin = 56.0f * g_scale;
                 const float gapX = 8.0f * g_scale;
                 const float btnH = 32.0f * g_scale;
                 const float barBtnY = headerMin.y + (headerH - btnH) * 0.5f;
@@ -13870,25 +13871,17 @@ namespace ml::gui
                 char alSwitchBuf[64];
                 snprintf(alSwitchBuf, sizeof alSwitchBuf, "%s \xC2\xB7 %s", TR("Auto-Loot"), c.enabled ? TR("ACTIVE") : TR("INACTIVE"));
                 const float revW = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
-                const float alW  = std::max(204.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + (c.enabled ? (btnH * 1.12f + 14.0f * g_scale) : 36.0f * g_scale));
+                const float alW  = std::max(204.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 14.0f * g_scale);
                 const float obsW = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
                 const float tipW = btnH;
                 const float clsW = btnH;
                 const float fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
-                const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - sideMargin - fixedRightW);
+                const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - rightMargin - fixedRightW);
                 const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, fixedStartX - 10.0f * g_scale);
 
-                // Clipped header background: tiled obsidian stone + soft golden radial glow behind "Colecao" + carved runes
+                // Clipped header background: tiled obsidian stone + carved runes
                 dl->PushClipRect(headerMin, headerMax, true);
                 ml::ui::Widgets::DrawTexturedObsidianTiled(dl, headerMin, headerMax, IM_COL32(255, 255, 255, 255), g_scale);
-
-                // Soft radial golden glow behind "Colecao" (#DFC282) — no ring/circle stroke
-                {
-                    const ImVec2 glowC(titleX + titSz.x * 0.5f, headerMin.y + headerH * 0.5f);
-                    dl->AddCircleFilled(glowC, titSz.x * 0.90f, IM_COL32(214, 180, 108, 14), 32);
-                    dl->AddCircleFilled(glowC, titSz.x * 0.58f, IM_COL32(214, 180, 108, 24), 28);
-                    dl->AddCircleFilled(glowC, titSz.x * 0.34f, IM_COL32(214, 180, 108, 36), 24);
-                }
 
                 // Carved runes centered in the free gap between "788 de 8365" and "Revelacoes"
                 if (const ImTextureID runesTex = ml::hooks::GetTopRunesCarvedTex())
@@ -13932,7 +13925,7 @@ namespace ml::gui
 
                 ImGui::SameLine(0.0f, gapX);
                 {
-                    if (ml::ui::Widgets::DrawTopRectButton("##top_autoloot", alSwitchBuf, ImVec2(alW, btnH), g_scale, c.enabled))
+                    if (ml::ui::Widgets::DrawTopRectButton("##top_autoloot", alSwitchBuf, ImVec2(alW, btnH), g_scale, c.enabled, !c.enabled))
                     {
                         c.enabled = !c.enabled;
                         Settings::MarkDirty();
@@ -14024,10 +14017,12 @@ namespace ml::gui
             ImGui::PopTextWrapPos();
             }
 
-            // Final layer order in ForegroundDrawList (unclipped across top border & divider):
-            // 1. Outer perimeter double gold border + 4 mirrored baroque corner filigrees (118x118)
-            // 2. Diamond emblem (134x72) + "9 %" in #F2EDE2 centered in the dark core
-            ImDrawList* fdl = ImGui::GetForegroundDrawList();
+            // Final layer order on the window's own DrawList with fullscreen clip rect
+            // (unclipped across top border & divider, while staying behind popups/tooltips):
+            // 1. Outer perimeter double gold border + 4 mirrored baroque corner filigrees (84x84)
+            // 2. Diamond emblem (144x72) + "9 %" in #F2EDE2 centered in the dark core
+            ImDrawList* fdl = ImGui::GetWindowDrawList();
+            fdl->PushClipRectFullScreen();
             const float winAlpha = std::clamp(ImGui::GetStyle().Alpha, 0.0f, 1.0f);
             const int   a255 = static_cast<int>(255.0f * winAlpha + 0.5f);
             ml::ui::Widgets::DrawWindowOuterFrame(fdl, winMin, winMax, g_scale);
@@ -14060,6 +14055,7 @@ namespace ml::gui
                                  IM_COL32(242, 237, 226, a255), fgPctBuf);
                 }
             }
+            fdl->PopClipRect();
         }
         ImGui::End();
         ImGui::PopStyleVar(3);

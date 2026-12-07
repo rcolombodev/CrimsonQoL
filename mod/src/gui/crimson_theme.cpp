@@ -1430,8 +1430,9 @@ namespace ml::ui
         }
 
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
-                               bool isEmeraldActive)
+                               bool isEmeraldActive, bool isRubyInactive)
         {
+            const bool hasOrb = isEmeraldActive || isRubyInactive;
             const char* labelEnd = label ? ImGui::FindRenderedTextEnd(label) : "";
             ImFont* font = ImGui::GetFont();
             const float fontSize = ImGui::GetFontSize();
@@ -1442,8 +1443,8 @@ namespace ml::ui
             const float defH = 32.0f * scale;
             const ImVec2 btnSize = ImGui::CalcItemSize(
                 size,
-                isEmeraldActive ? (labelSz.x + defH * 1.12f + 14.0f * scale)
-                                : (labelSz.x + 36.0f * scale),
+                hasOrb ? (labelSz.x + defH * 1.12f + 14.0f * scale)
+                       : (labelSz.x + 36.0f * scale),
                 defH);
 
             const bool pressed = ImGui::InvisibleButton(id, btnSize);
@@ -1461,14 +1462,18 @@ namespace ml::ui
                 ? IM_COL32(215, 206, 194, 255)
                 : (hov ? IM_COL32(255, 246, 224, 255) : IM_COL32(255, 255, 255, 255));
 
-            if (isEmeraldActive)
+            if (hasOrb)
             {
-                const ImTextureID emTex = ml::hooks::GetBtnEmeraldRectTex();
+                const ImTextureID orbTex = isEmeraldActive
+                    ? ml::hooks::GetBtnEmeraldRectTex()
+                    : ml::hooks::GetBtnRubyRectTex();
                 const float leftCap  = std::min(h * 1.15f, w * 0.45f);
                 const float rightCap = std::min(h * 0.38f, w * 0.25f);
-                if (emTex)
+                if (orbTex)
                 {
-                    const ImVec2 texSz = ml::hooks::GetBtnEmeraldRectSize();
+                    const ImVec2 texSz = isEmeraldActive
+                        ? ml::hooks::GetBtnEmeraldRectSize()
+                        : ml::hooks::GetBtnRubyRectSize();
                     const float uLeft  = std::clamp((1.15f * texSz.y) / std::max(1.0f, texSz.x), 0.05f, 0.45f);
                     const float uRight = std::clamp(1.0f - (0.38f * texSz.y) / std::max(1.0f, texSz.x), 0.55f, 0.98f);
                     const float xs[4] = { p0.x, p0.x + leftCap, p1.x - rightCap, p1.x };
@@ -1476,7 +1481,7 @@ namespace ml::ui
                     for (int i = 0; i < 3; ++i)
                     {
                         if (xs[i + 1] <= xs[i]) continue;
-                        dl->AddImage(emTex,
+                        dl->AddImage(orbTex,
                                      ImVec2(xs[i], p0.y), ImVec2(xs[i + 1], p1.y),
                                      ImVec2(us[i], 0.0f), ImVec2(us[i + 1], 1.0f),
                                      texTint);
@@ -1484,7 +1489,7 @@ namespace ml::ui
                 }
                 else
                 {
-                    dl->AddRectFilled(p0, p1, IM_COL32(16, 44, 28, 248), 2.0f * scale);
+                    dl->AddRectFilled(p0, p1, isEmeraldActive ? IM_COL32(16, 44, 28, 248) : IM_COL32(44, 16, 20, 248), 2.0f * scale);
                     dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 240), 2.0f * scale, 0, 1.5f * scale);
                 }
 
@@ -1505,7 +1510,10 @@ namespace ml::ui
                     const ImVec2 tp(p0.x + offsetX, p0.y + (h - tsz.y) * 0.5f + yOff);
                     dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
                                 IM_COL32(6, 7, 10, 200), fitted.c_str());
-                    dl->AddText(font, fontSize, tp, IM_COL32(223, 194, 130, 255), fitted.c_str()); // #DFC282
+                    const ImU32 labelCol = isEmeraldActive
+                        ? IM_COL32(223, 194, 130, 255)   // #DFC282
+                        : IM_COL32(234, 227, 210, 255);  // #EAE3D2
+                    dl->AddText(font, fontSize, tp, labelCol, fitted.c_str());
                     if (hov && fitted != visRaw)
                         ImGui::SetTooltip("%s", visRaw.c_str());
                 }
@@ -1656,7 +1664,7 @@ namespace ml::ui
                 : ml::hooks::GetTopCornerFiligreeTex();
             if (cornerTex)
             {
-                const float cs = std::min(118.0f * scale, std::min(w, h) * 0.45f);
+                const float cs = std::min(84.0f * scale, std::min(w, h) * 0.45f);
                 const ImU32 tint = colA(255, 255, 255, 255);
 
                 // Top-left: uv0=(0,0), uv1=(1,1)
