@@ -4736,7 +4736,7 @@ namespace ml::gui
         const float sideW  = std::clamp(312.0f * g_scale, 256.0f, totalW * 0.23f);
 
         // --------------------------------------------------- COL 1: LEFT SIDEBAR ---
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 10.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f * g_scale, 4.0f * g_scale));
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f * g_scale, 3.0f * g_scale));
         if (ImGui::BeginChild("##cc_sidebar", ImVec2(sideW, 0), ImGuiChildFlags_Borders,
@@ -4769,7 +4769,7 @@ namespace ml::gui
                     dl->AddRect(p0, p1, IM_COL32(184, 150, 90, 60), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
                 }
 
-                const ImVec2 ic(p0.x + 19.0f * g_scale, p0.y + h * 0.5f);
+                const ImVec2 ic(p0.x + 21.0f * g_scale, p0.y + h * 0.5f);
                 if (active)
                 {
                     dl->AddCircleFilled(ic, 11.2f * g_scale, IM_COL32(82, 18, 25, 245), 24);
@@ -4809,10 +4809,10 @@ namespace ml::gui
                     ml::ui::Widgets::DrawSidebarDiamondProgressBar(dl, ImVec2(bx0, by0), ImVec2(bx1, by1), frac, g_scale);
                 }
 
-                const float lblStartX = p0.x + 38.0f * g_scale;
+                const float lblStartX = p0.x + 40.0f * g_scale;
                 const float maxLblW = std::max(24.0f * g_scale, lblMaxX - lblStartX);
                 const std::string fittedLbl = FitCardLabel(sf, sfSz, label, maxLblW);
-                dl->PushClipRect(ImVec2(p0.x + 36.0f * g_scale, p0.y), ImVec2(std::max(p0.x + 40.0f * g_scale, lblMaxX), p1.y), true);
+                dl->PushClipRect(ImVec2(p0.x + 38.0f * g_scale, p0.y), ImVec2(std::max(p0.x + 42.0f * g_scale, lblMaxX), p1.y), true);
                 dl->AddText(sf, sfSz, ImVec2(lblStartX + 1.0f, sfY + 1.0f), IM_COL32(6, 7, 10, 200), fittedLbl.c_str());
                 dl->AddText(sf, sfSz, ImVec2(lblStartX, sfY), lblCol, fittedLbl.c_str());
                 dl->PopClipRect();
@@ -4916,7 +4916,7 @@ namespace ml::gui
                     int subCounts[8] = {}, subOwnedCounts[8] = {};
                     const int count = Checklist::SubCategoryCount(cat);
                     Checklist::ComputeSubStats(cat, subCounts, subOwnedCounts);
-                    ImGui::Indent(31.0f * g_scale);
+                    ImGui::Indent(33.0f * g_scale);
                     auto sideSubRow = [&](const char* uid, const char* label, const char* countText, bool selected, int subValue) {
                         ImGui::PushID(uid);
                         const float rowH = 29.0f * g_scale;
@@ -5008,7 +5008,7 @@ namespace ml::gui
                         snprintf(countText, sizeof countText, "%d/%d", craftOwn, craftTot);
                         sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
                     }
-                    ImGui::Unindent(31.0f * g_scale);
+                    ImGui::Unindent(33.0f * g_scale);
                 }
             }
             }
@@ -14194,8 +14194,8 @@ namespace ml::gui
                 fgHeadFont = hFont;
                 fgPctFontSz = pctFontSz;
 
-                // Reset cursor cleanly below header bar + divider
-                ImGui::SetCursorScreenPos(ImVec2(winMin.x + ImGui::GetStyle().WindowPadding.x, headerMax.y + 8.0f * g_scale));
+                // Reset cursor cleanly below header bar + divider + diamond emblem tip
+                ImGui::SetCursorScreenPos(ImVec2(winMin.x + ImGui::GetStyle().WindowPadding.x, headerMax.y + 12.0f * g_scale));
                 ImGui::Dummy(ImVec2(0.0f, 0.0f));
             }
 
