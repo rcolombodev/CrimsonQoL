@@ -249,9 +249,10 @@ namespace ml::hooks
     static constexpr UINT kBtnObsidianRectSrvSlot     = 12;
     static constexpr UINT kBtnEmeraldRectSrvSlot      = 13;
     static constexpr UINT kBtnSquareObsidianSrvSlot   = 14;
-    static constexpr UINT kTopRunesCarvedSrvSlot      = 15;
-    static constexpr UINT kBtnRubyRectSrvSlot         = 16;
-    static constexpr UINT kFirstIconSrvSlot           = 17;
+    static constexpr UINT kHeaderStoneTileSrvSlot          = 15;
+    static constexpr UINT kBtnRubyRectSrvSlot              = 16;
+    static constexpr UINT kHeaderCrimsonQoLGlyphsSrvSlot   = 17;
+    static constexpr UINT kFirstIconSrvSlot                = 18;
 
     enum CardTexIdx : int
     {
@@ -268,8 +269,9 @@ namespace ml::hooks
         kTexBtnObsidianRect,
         kTexBtnEmeraldRect,
         kTexBtnSquareObsidian,
-        kTexTopRunesCarved,
+        kTexHeaderStoneTile,
         kTexBtnRubyRect,
+        kTexHeaderCrimsonQoLGlyphs,
         kCardTexCount
     };
 
@@ -372,8 +374,9 @@ namespace ml::hooks
             { IDR_TEX_BTN_OBSIDIAN_RECT,     kBtnObsidianRectSrvSlot,    "btn_obsidian_rect" },
             { IDR_TEX_BTN_EMERALD_RECT,      kBtnEmeraldRectSrvSlot,     "btn_emerald_rect" },
             { IDR_TEX_BTN_SQUARE_OBSIDIAN,   kBtnSquareObsidianSrvSlot,  "btn_square_obsidian" },
-            { IDR_TEX_TOP_RUNES_CARVED,      kTopRunesCarvedSrvSlot,     "top_runes_carved" },
-            { IDR_TEX_BTN_RUBY_RECT,         kBtnRubyRectSrvSlot,        "btn_ruby_rect" },
+            { IDR_TEX_HEADER_STONE_TILE,        kHeaderStoneTileSrvSlot,        "header_stone_tile" },
+            { IDR_TEX_BTN_RUBY_RECT,            kBtnRubyRectSrvSlot,            "btn_ruby_rect" },
+            { IDR_TEX_HEADER_CRIMSONQOL_GLYPHS, kHeaderCrimsonQoLGlyphsSrvSlot, "header_crimsonqol_glyphs" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -2894,8 +2897,33 @@ namespace ml::hooks
     ImTextureID GetBtnObsidianRectTex()      { return g_imguiReady ? g_cardTextures[kTexBtnObsidianRect].texId : 0; }
     ImTextureID GetBtnEmeraldRectTex()       { return g_imguiReady ? g_cardTextures[kTexBtnEmeraldRect].texId : 0; }
     ImTextureID GetBtnSquareObsidianTex()    { return g_imguiReady ? g_cardTextures[kTexBtnSquareObsidian].texId : 0; }
-    ImTextureID GetTopRunesCarvedTex()       { return g_imguiReady ? g_cardTextures[kTexTopRunesCarved].texId : 0; }
     ImTextureID GetBtnRubyRectTex()          { return g_imguiReady ? g_cardTextures[kTexBtnRubyRect].texId : 0; }
+
+    ImTextureID GetHeaderStoneTileTexture(int& outW, int& outH)
+    {
+        if (g_imguiReady && g_cardTextures[kTexHeaderStoneTile].texId)
+        {
+            outW = static_cast<int>(g_cardTextures[kTexHeaderStoneTile].width);
+            outH = static_cast<int>(g_cardTextures[kTexHeaderStoneTile].height);
+            return g_cardTextures[kTexHeaderStoneTile].texId;
+        }
+        outW = 0;
+        outH = 0;
+        return 0;
+    }
+
+    ImTextureID GetHeaderCrimsonQoLGlyphsTexture(int& outW, int& outH)
+    {
+        if (g_imguiReady && g_cardTextures[kTexHeaderCrimsonQoLGlyphs].texId)
+        {
+            outW = static_cast<int>(g_cardTextures[kTexHeaderCrimsonQoLGlyphs].width);
+            outH = static_cast<int>(g_cardTextures[kTexHeaderCrimsonQoLGlyphs].height);
+            return g_cardTextures[kTexHeaderCrimsonQoLGlyphs].texId;
+        }
+        outW = 0;
+        outH = 0;
+        return 0;
+    }
 
     ImVec2 GetBtnObsidianRectSize()
     {

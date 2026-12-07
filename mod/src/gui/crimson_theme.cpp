@@ -1272,6 +1272,90 @@ namespace ml::ui
             }
         }
 
+        void DrawHeaderStoneAndGlyphs(ImDrawList* dl, ImVec2 headerMin, ImVec2 headerMax,
+                                       float gapLeftX, float gapRightX, float scale)
+        {
+            if (!dl) return;
+            const float w = headerMax.x - headerMin.x;
+            const float h = headerMax.y - headerMin.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+            if (!IsRectVisibleInDrawList(dl, headerMin, headerMax)) return;
+
+            int stoneW = 0, stoneH = 0;
+            const ImTextureID stoneTex = ml::hooks::GetHeaderStoneTileTexture(stoneW, stoneH);
+            int glyphW = 0, glyphH = 0;
+            const ImTextureID glyphTex = ml::hooks::GetHeaderCrimsonQoLGlyphsTexture(glyphW, glyphH);
+
+            const float alpha = std::clamp(ImGui::GetStyle().Alpha, 0.0f, 1.0f);
+            if (alpha <= 0.005f) return;
+            const int a255 = static_cast<int>(255.0f * alpha + 0.5f);
+            const ImU32 tint = IM_COL32(255, 255, 255, a255);
+
+            // Layer 1: Seamless alternating mirrored slate-basalt stone + vignette + double aged-gold bottom divider
+            dl->PushClipRect(headerMin, headerMax, true);
+            if (stoneTex)
+            {
+                const float stoneAspect = (stoneH > 0) ? static_cast<float>(stoneW) / static_cast<float>(stoneH) : 2.333f;
+                const float tileW = std::max(8.0f, h * stoneAspect);
+                int idx = 0;
+                for (float x = headerMin.x; x < headerMax.x; x += tileW, ++idx)
+                {
+                    const ImVec2 uv0 = (idx % 2 == 0) ? ImVec2(0.0f, 0.0f) : ImVec2(1.0f, 0.0f);
+                    const ImVec2 uv1 = (idx % 2 == 0) ? ImVec2(1.0f, 1.0f) : ImVec2(0.0f, 1.0f);
+                    dl->AddImage(stoneTex,
+                                 ImVec2(x, headerMin.y), ImVec2(x + tileW, headerMax.y),
+                                 uv0, uv1, tint);
+                }
+            }
+            else
+            {
+                DrawTexturedObsidianTiled(dl, headerMin, headerMax, tint, scale);
+            }
+
+            const int vigA = static_cast<int>(55.0f * alpha + 0.5f);
+            const ImU32 vigCol  = IM_COL32(8, 10, 14, vigA);
+            const ImU32 vigZero = IM_COL32(8, 10, 14, 0);
+            const float vigH = h * 0.28f;
+            dl->AddRectFilledMultiColor(headerMin, ImVec2(headerMax.x, headerMin.y + vigH),
+                                        vigCol, vigCol, vigZero, vigZero);
+            dl->AddRectFilledMultiColor(ImVec2(headerMin.x, headerMax.y - vigH), headerMax,
+                                        vigZero, vigZero, vigCol, vigCol);
+
+            const float tTop = std::max(1.0f, 1.8f * scale);
+            const float tMid = std::max(1.0f, 1.5f * scale);
+            const float tBot = std::max(0.8f, 1.0f * scale);
+            const float yBot = headerMax.y - tBot * 0.5f;
+            const float yMid = headerMax.y - tBot - tMid * 0.5f;
+            const float yTop = headerMax.y - tBot - tMid - tTop * 0.5f;
+            dl->AddLine(ImVec2(headerMin.x, yTop), ImVec2(headerMax.x, yTop),
+                        IM_COL32(200, 168, 107, static_cast<int>(245.0f * alpha + 0.5f)), tTop); // #C8A86B
+            dl->AddLine(ImVec2(headerMin.x, yMid), ImVec2(headerMax.x, yMid),
+                        IM_COL32(9, 10, 13, static_cast<int>(245.0f * alpha + 0.5f)), tMid);     // #090A0D
+            dl->AddLine(ImVec2(headerMin.x, yBot), ImVec2(headerMax.x, yBot),
+                        IM_COL32(110, 86, 41, static_cast<int>(230.0f * alpha + 0.5f)), tBot);   // #6E5629
+            dl->PopClipRect();
+
+            // Layer 2: Centered aspect-locked carved CrimsonQoL glyphs (drawn once)
+            if (glyphTex)
+            {
+                const float glyphAspect = (glyphH > 0) ? static_cast<float>(glyphW) / static_cast<float>(glyphH) : 8.0f;
+                const float availW = std::max(40.0f, gapRightX - gapLeftX - 24.0f * scale);
+                float drawH = h * 0.52f;
+                float drawW = drawH * glyphAspect;
+                if (drawW > availW)
+                {
+                    drawW = availW;
+                    drawH = drawW / glyphAspect;
+                }
+                const float cx = (gapLeftX + gapRightX) * 0.5f;
+                const float cy = (headerMin.y + headerMax.y) * 0.5f;
+                dl->AddImage(glyphTex,
+                             ImVec2(cx - drawW * 0.5f, cy - drawH * 0.5f),
+                             ImVec2(cx + drawW * 0.5f, cy + drawH * 0.5f),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
+            }
+        }
+
         void DrawSidebarDiamondDivider(ImDrawList* dl, ImVec2 centerPos, float halfWidth, float scale)
         {
             if (!dl || halfWidth <= 14.0f * scale) return;

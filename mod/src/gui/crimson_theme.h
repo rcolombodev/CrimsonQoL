@@ -140,6 +140,11 @@ namespace ml::ui
         // Window outer perimeter double antique gold border + 4 mirrored baroque corners.
         void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
 
+        // 2-layer header renderer: alternating mirrored stone tile + double gold divider,
+        // and centered aspect-locked carved CrimsonQoL glyphs.
+        void DrawHeaderStoneAndGlyphs(ImDrawList* dl, ImVec2 headerMin, ImVec2 headerMax,
+                                       float gapLeftX, float gapRightX, float scale);
+
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").
         void SafetyBadge(const char* label, bool activeGood, float scale);
 

@@ -1149,7 +1149,6 @@ def normalize_external_sprites():
         ("btn_obsidian_rect",   784,  False, True),
         ("btn_emerald_rect",    768,  False, True),
         ("btn_square_obsidian", 256,  False, True),
-        ("top_runes_carved",    1024, True,  False),
     ]
     for name, max_dim, clear_enclosed_holes, is_framed_plate in specs:
         src_path = None
@@ -1204,10 +1203,9 @@ def normalize_external_sprites():
 
         # Ignore isolated tiny compression specks (< 20px tall/wide) when cropping plates/filigree
         fg_mask = alpha_smooth > 16
-        if name in ("top_runes_carved", "top_diamond_emblem"):
-            min_span = 2 if name == "top_diamond_emblem" else 0
-            xs = np.where(fg_mask.sum(axis=0) > min_span)[0]
-            ys = np.where(fg_mask.sum(axis=1) > min_span)[0]
+        if name == "top_diamond_emblem":
+            xs = np.where(fg_mask.sum(axis=0) > 2)[0]
+            ys = np.where(fg_mask.sum(axis=1) > 2)[0]
         else:
             xs = np.where(fg_mask.sum(axis=0) > 20)[0]
             ys = np.where(fg_mask.sum(axis=1) > 20)[0]
@@ -1222,11 +1220,6 @@ def normalize_external_sprites():
 
         # Zero out any stray pixels outside the clean bounding box
         rgba = np.dstack([rgb, alpha_smooth])[y0:y1, x0:x1]
-        if name != "top_runes_carved":
-            # Also suppress any isolated speck near edges inside the padded 2px crop
-            sub_fg = rgba[..., 3] > 16
-            if sub_fg.shape[0] > 40 and sub_fg.shape[1] > 40:
-                pass
         out_im = Image.fromarray(rgba, mode="RGBA")
         cw, ch = out_im.size
         if max(cw, ch) > max_dim:
@@ -1262,6 +1255,83 @@ def generate_btn_ruby_rect():
     print(f"Generated {out_path} ({im.size[0]}x{im.size[1]})")
 
 
+def prepare_header_sprites():
+    """
+    Normalize header_stone_tile.{png,jpg,jpeg} and header_crimsonqol_glyphs.{png,jpg,jpeg}
+    into RGBA PNGs in mod/assets/ and remove temporary .jpg/.jpeg sources.
+    """
+    stone_candidates = [
+        os.path.join(ASSETS_DIR, "header_stone_tile" + ext)
+        for ext in (".jpg", ".jpeg", ".png")
+    ]
+    stone_src = next((p for p in stone_candidates if os.path.exists(p)), None)
+    if stone_src:
+        with Image.open(stone_src) as im:
+            rgba_im = Image.fromarray(np.asarray(im.convert("RGBA"), dtype=np.uint8), mode="RGBA")
+        stone_out = os.path.join(ASSETS_DIR, "header_stone_tile.png")
+        rgba_im.save(stone_out, optimize=True)
+        print(f"Prepared {stone_out} ({rgba_im.size[0]}x{rgba_im.size[1]}) from {os.path.basename(stone_src)}")
+        for ext in (".jpg", ".jpeg"):
+            tmp = os.path.join(ASSETS_DIR, "header_stone_tile" + ext)
+            if os.path.exists(tmp) and os.path.abspath(tmp) != os.path.abspath(stone_out):
+                os.remove(tmp)
+                print(f"Removed temporary {tmp}")
+
+    glyph_candidates = [
+        os.path.join(ASSETS_DIR, "header_crimsonqol_glyphs" + ext)
+        for ext in (".jpg", ".jpeg", ".png")
+    ]
+    glyph_src = next((p for p in glyph_candidates if os.path.exists(p)), None)
+    if glyph_src:
+        glyph_out = os.path.join(ASSETS_DIR, "header_crimsonqol_glyphs.png")
+        with Image.open(glyph_src) as im:
+            already_rgba = (
+                glyph_src.lower().endswith(".png")
+                and im.mode == "RGBA"
+                and int(np.asarray(im.getchannel("A"), dtype=np.uint8).min()) < 250
+            )
+            if already_rgba:
+                rgba_im = im.convert("RGBA")
+                print(f"Normalized glyph sprite already RGBA: {glyph_src} {rgba_im.size}")
+            else:
+                rgba = np.asarray(im.convert("RGBA"), dtype=np.uint8).copy()
+                rgb_i = rgba[..., :3].astype(np.int16)
+                diff = rgb_i.max(axis=2) - rgb_i.min(axis=2)
+                mean = rgb_i.mean(axis=2)
+                bg_cand = (diff < 22) & (mean > 130.0)
+                is_bg = _flood_fill_border_runs(bg_cand)
+                alpha_bin = np.where(is_bg, 0, 255).astype(np.uint8)
+                a_blur = np.asarray(
+                    Image.fromarray(alpha_bin, mode="L").filter(ImageFilter.GaussianBlur(radius=1.5)),
+                    dtype=np.uint8,
+                )
+                edge = (a_blur > 0) & (a_blur < 255)
+                alpha_smooth = np.where(is_bg, 0, np.where(edge, a_blur, 255)).astype(np.uint8)
+
+                fg_mask = alpha_smooth > 16
+                ys, xs = np.where(fg_mask)
+                if len(xs) > 0 and len(ys) > 0:
+                    h, w = alpha_smooth.shape
+                    x0 = max(0, int(xs.min()) - 4)
+                    y0 = max(0, int(ys.min()) - 4)
+                    x1 = min(w, int(xs.max()) + 5)
+                    y1 = min(h, int(ys.max()) + 5)
+                    rgba[..., 3] = alpha_smooth
+                    rgba = rgba[y0:y1, x0:x1]
+                else:
+                    rgba[..., 3] = alpha_smooth
+
+                rgba_im = Image.fromarray(rgba, mode="RGBA")
+                rgba_im.save(glyph_out, optimize=True)
+                print(f"Prepared {glyph_out} ({rgba_im.size[0]}x{rgba_im.size[1]}) from {os.path.basename(glyph_src)}")
+
+        for ext in (".jpg", ".jpeg"):
+            tmp = os.path.join(ASSETS_DIR, "header_crimsonqol_glyphs" + ext)
+            if os.path.exists(tmp) and os.path.abspath(tmp) != os.path.abspath(glyph_out):
+                os.remove(tmp)
+                print(f"Removed temporary {tmp}")
+
+
 def main():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     generate_obsidian_bg()
@@ -1274,6 +1344,7 @@ def main():
     generate_thumb_frame_gold()
     normalize_external_sprites()
     generate_btn_ruby_rect()
+    prepare_header_sprites()
 
 
 if __name__ == "__main__":
