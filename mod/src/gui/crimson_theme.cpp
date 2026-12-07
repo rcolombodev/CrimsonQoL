@@ -695,7 +695,10 @@ namespace ml::ui
                 const int sb = owned
                     ? static_cast<int>(138.0f * 0.72f + static_cast<float>(tb) * 0.28f + 0.5f)
                     : static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
-                const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 26 : 42);
+                const ImU32 sigilTint = IM_COL32(static_cast<int>(sr * 0.78f),
+                                                 static_cast<int>(sg * 0.78f),
+                                                 static_cast<int>(sb * 0.78f),
+                                                 owned ? 16 : 26);
                 ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
                 if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
                     sigilTex = ml::hooks::GetSigilArmorTex();

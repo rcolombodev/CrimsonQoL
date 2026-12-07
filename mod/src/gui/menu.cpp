@@ -859,6 +859,8 @@ namespace ml::gui
         return added;
     }
 
+    static bool s_pinHudHiddenByKey = false;
+
     void PollToggle()
     {
         Settings::Poll(); // every frame, even when nothing is drawn
@@ -942,10 +944,27 @@ namespace ml::gui
         if (st.Captures())
             if (const psm::Api* api = psm::Get()) api->pauseInput(300);
 
+        if (!IsGameplayHudActive())
+            s_pinHudHiddenByKey = false;
+
         const bool esc = front && KeyDown(VK_ESCAPE);
-        if (esc && !s_escWas && st.Captures() && !st.textCapture && !st.rebindCapture)
-            st.menuOpen = false;
+        if (esc && !s_escWas && !st.textCapture && !st.rebindCapture)
+        {
+            if (st.Captures())
+                st.menuOpen = false;
+            else if (State::HotkeysFree(VK_ESCAPE) && IsGameplayHudActive())
+                s_pinHudHiddenByKey = !s_pinHudHiddenByKey;
+        }
         s_escWas = esc;
+
+        static bool s_mapKeyWas = false;
+        const bool mapKey = front && KeyDown('M');
+        if (mapKey && !s_mapKeyWas && !st.Captures() && !st.textCapture && !st.rebindCapture &&
+            State::HotkeysFree('M') && IsGameplayHudActive())
+        {
+            s_pinHudHiddenByKey = !s_pinHudHiddenByKey;
+        }
+        s_mapKeyWas = mapKey;
 
         static bool s_markChestWas = false;
         const bool markChest = front && KeyDown(c.keyMarkChest);
@@ -2865,7 +2884,7 @@ namespace ml::gui
                 return 2;
             return -1;
         }
-        return 0;
+        return -1;
     }
 
     static const char* TierNameKey(int tier)
@@ -6191,7 +6210,10 @@ namespace ml::gui
                             const int sr = static_cast<int>(158.0f * 0.50f + accentVec.x * 255.0f * 0.50f);
                             const int sg = static_cast<int>(154.0f * 0.50f + accentVec.y * 255.0f * 0.50f);
                             const int sb = static_cast<int>(146.0f * 0.50f + accentVec.z * 255.0f * 0.50f);
-                            const ImU32 sigilTint = IM_COL32(sr, sg, sb, colHov ? 40 : 28);
+                            const ImU32 sigilTint = IM_COL32(static_cast<int>(sr * 0.78f),
+                                                             static_cast<int>(sg * 0.78f),
+                                                             static_cast<int>(sb * 0.78f),
+                                                             colHov ? 26 : 18);
                             const ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
                             if (sigilTex)
                             {
@@ -8284,7 +8306,7 @@ namespace ml::gui
                                     DrawCardContextPopup("##card_ctx", it, spoilHide, owned, isTrk, nearHit);
                                     const bool hov = ImGui::IsItemHovered();
                                     const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
-                                    const int sigilType = spoilHide ? 0 : ItemSigilType(*it);
+                                    const int sigilType = spoilHide ? -1 : ItemSigilType(*it);
                                     // Layer 1: Obsidian stone background + category sigil (filigree frame drawn after footer backdrop)
                                     ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
                                     if (hov && !sel)
@@ -9485,7 +9507,7 @@ namespace ml::gui
                     const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
                     dl->ChannelsSetCurrent(0);
                     const ImU32 heroCol = spoilHide ? IM_COL32(110, 98, 82, 200) : TierColor(selItem->tier);
-                    const int heroSigil = spoilHide ? 0 : ItemSigilType(*selItem);
+                    const int heroSigil = spoilHide ? -1 : ItemSigilType(*selItem);
                     ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, heroCol, heroSigil, g_scale, owned);
                     dl->AddCircleFilled(ImVec2(hp.x + thumb * 0.5f, hp.y + thumb * 0.5f), thumb * 0.58f,
                                         spoilHide ? IM_COL32(30, 30, 32, 140) : TierTintAlpha(selItem->tier, 28), 32);
@@ -11617,6 +11639,7 @@ namespace ml::gui
                                        const ActiveNavigationTarget& nav)
     {
         if (!IsPlayableSessionStatus(ls)) return false;
+        if (s_pinHudHiddenByKey) return false;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return false;
         if (!opt.topCompass && !nav.active) return false;
@@ -13677,10 +13700,15 @@ namespace ml::gui
         // Keep the collectible filters beside the native map so they can be
         // changed without closing it or opening the mod menu.
         {
-            ImGui::SetNextWindowPos(ImVec2(display.x - 286.0f * g_scale, 142.0f * g_scale), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
-            ImGui::SetNextWindowSize(ImVec2(270.0f * g_scale, 0.0f));
+            const float panelW = 218.0f * g_scale;
+            ImGui::SetNextWindowPos(ImVec2(display.x - (panelW + 16.0f * g_scale), 142.0f * g_scale), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+            ImGui::SetNextWindowSize(ImVec2(panelW, 0.0f));
             ImGui::SetNextWindowBgAlpha(0.90f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f * g_scale, 8.0f * g_scale));
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f * g_scale, 3.0f * g_scale));
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3.0f * g_scale, 2.0f * g_scale));
+            if (g_fontSmall) ImGui::PushFont(g_fontSmall);
             ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                 ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
             if (ImGui::Begin("##map_item_types", nullptr, flags))
@@ -13735,7 +13763,8 @@ namespace ml::gui
                 g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
             }
             ImGui::End();
-            ImGui::PopStyleVar();
+            if (g_fontSmall) ImGui::PopFont();
+            ImGui::PopStyleVar(4);
         }
         const Item* hoveredItem = nullptr;
         PinKind hoveredKind = PinKind::Custom;
