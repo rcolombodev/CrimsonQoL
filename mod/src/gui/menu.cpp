@@ -10008,7 +10008,12 @@ namespace ml::gui
                             if (selItem)
                             {
                                 ml::ui::Widgets::SectionCardBegin("craft_tree_card", nullptr, nullptr, g_fontSub, g_scale);
-                                if (ImGui::CollapsingHeader(TR("Crafting Tree")))
+                                ImGuiWindow* treeWin = ImGui::GetCurrentWindow();
+                                const float savedWinPadX = treeWin->WindowPadding.x;
+                                treeWin->WindowPadding.x = 0.0f;
+                                const bool treeOpen = ImGui::CollapsingHeader(TR("Crafting Tree"));
+                                treeWin->WindowPadding.x = savedWinPadX;
+                                if (treeOpen)
                                 {
                                     static uint32_t s_treeKey = 0;
                                     static uint64_t s_treeVer = ~0ull;
