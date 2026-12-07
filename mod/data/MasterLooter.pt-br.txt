@@ -632,6 +632,7 @@ Armor	Armaduras
 Weapons	Armas
 Shields	Escudos
 Accessories	Acessórios
+Damaged	Danificados
 Recipes	Receitas
 Books	Livros
 Letters & Notes	Cartas e anotações

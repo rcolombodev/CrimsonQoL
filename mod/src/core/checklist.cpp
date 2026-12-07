@@ -377,7 +377,7 @@ namespace ml::Checklist
     {
         switch (cat)
         {
-            case ChecklistCat::Gear:       return 4; // Armor, Weapons, Shields, Accessories
+            case ChecklistCat::Gear:       return 5; // Armor, Weapons, Shields, Accessories, Damaged
             case ChecklistCat::Lore:       return 5; // Recipes, Books, Letters, Posters, Maps
             case ChecklistCat::MountsPets: return 4; // Mounts, Pets, Equipment, Feed
             case ChecklistCat::Housing:    return 4; // Furniture, Decoration, Lighting & Dyes, Blueprints
@@ -396,8 +396,8 @@ namespace ml::Checklist
         switch (cat)
         {
             case ChecklistCat::Gear: {
-                static const char* k[] = { "Armor", "Weapons", "Shields", "Accessories" };
-                return (sub >= 0 && sub < 4) ? k[sub] : k[0];
+                static const char* k[] = { "Armor", "Weapons", "Shields", "Accessories", "Damaged" };
+                return (sub >= 0 && sub < 5) ? k[sub] : k[0];
             }
             case ChecklistCat::Lore: {
                 static const char* k[] = { "Recipes", "Books", "Letters & Notes", "Posters", "Treasure Maps" };
@@ -445,6 +445,7 @@ namespace ml::Checklist
         switch (cat)
         {
             case ChecklistCat::Gear:
+                if (it.HasTag("damaged-gear")) return 4;
                 if (it.HasTag("shield")) return 2;
                 if (it.HasTag("accessory") || it.HasTag("earring") || it.HasTag("necklace") || it.HasTag("ring") || it.HasTag("eyewear")) return 3;
                 if (it.HasTag("weapon") || it.HasTag("ammo") || it.HasTag("ammo-bundle") || it.HasTag("arrow") || it.HasTag("bullet")) return 1;

@@ -598,11 +598,24 @@ static void ChecklistAndPins(const std::wstring& appdata)
     const ChecklistStats st = Checklist::ComputeStats();
     Check(st.total == static_cast<int>(catalog.size()) && st.owned >= 3, "Checklist stats report visible catalog totals");
     Check(static_cast<int>(ChecklistCat::Count) == 10, "Checklist defines all 10 collections");
+    Check(Checklist::SubCategoryCount(ChecklistCat::Gear) == 5,
+          "Gear defines Armor, Weapons, Shields, Accessories, Damaged");
+    Check(std::strcmp(Checklist::SubCategoryName(ChecklistCat::Gear, 4), "Damaged") == 0,
+          "Gear subcategory 4 is Damaged");
+    if (const Item* dmgArmor = ItemDb::Find(2112018))
+        Check(Checklist::CategoryOf(*dmgArmor) == ChecklistCat::Gear &&
+              Checklist::SubCategoryOf(*dmgArmor) == 4,
+              "damaged-gear armor routes to Damaged subcategory");
+    if (const Item* dmgAcc = ItemDb::Find(1006835))
+        Check(Checklist::CategoryOf(*dmgAcc) == ChecklistCat::Gear &&
+              Checklist::SubCategoryOf(*dmgAcc) == 4,
+              "damaged-gear accessory routes to Damaged subcategory");
     int subTot[8] = {}, subOwn[8] = {};
     Checklist::ComputeSubStats(ChecklistCat::Gear, subTot, subOwn);
     int gearSum = 0;
     for (int i = 0; i < Checklist::SubCategoryCount(ChecklistCat::Gear); ++i) gearSum += subTot[i];
     Check(gearSum == st.catTotal[static_cast<int>(ChecklistCat::Gear)], "Gear subcategories sum to Gear total");
+    Check(subTot[4] > 0, "Damaged subcategory holds damaged-gear items");
     Check(!Checklist::RecentHistory(10).empty(), "RecentHistory returns owned items");
 
     // Cache invalidation check: SetManual must bump Version() and update ComputeStats() immediately.

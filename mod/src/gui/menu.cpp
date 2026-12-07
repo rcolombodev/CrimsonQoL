@@ -5054,6 +5054,7 @@ namespace ml::gui
                     }
                     for (int sub = 0; sub < count; ++sub)
                     {
+                        if (cat == ChecklistCat::Gear && sub == 4) continue;
                         int total = subCounts[sub], owned = subOwnedCounts[sub];
                         if (cat == ChecklistCat::MountsPets && sub == 0)
                         {
@@ -5075,6 +5076,9 @@ namespace ml::gui
                         char countText[24];
                         snprintf(countText, sizeof countText, "%d/%d", s_sideCraftOwn, s_sideCraftTot);
                         sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
+
+                        snprintf(countText, sizeof countText, "%d/%d", subOwnedCounts[4], subCounts[4]);
+                        sideSubRow("sub-4", TR(Checklist::SubCategoryName(cat, 4)), countText, s_ccSub == 4, 4);
                     }
                     ImGui::Unindent(33.0f * g_scale);
                 }
@@ -14346,8 +14350,11 @@ namespace ml::gui
 
         {
             const ImVec2 disp = io.DisplaySize;
+            const float minW = std::min(1920.0f * 0.60f, std::max(520.0f, disp.x - 32.0f));
+            const float minH = std::min(1080.0f * 0.60f, std::max(440.0f, disp.y - 32.0f));
             const float winW = std::min(std::max(960.0f * g_scale, disp.x * 0.90f), std::max(520.0f, disp.x - 32.0f));
             const float winH = std::min(std::max(940.0f * g_scale, disp.y * 0.90f), std::max(440.0f, disp.y - 32.0f));
+            ImGui::SetNextWindowSizeConstraints(ImVec2(minW, minH), ImVec2(FLT_MAX, FLT_MAX));
             ImGui::SetNextWindowSize(ImVec2(winW, winH), g_resizeMenu ? ImGuiCond_Always : ImGuiCond_Once);
             g_resizeMenu = false;
             ImGui::SetNextWindowPos(ImVec2(std::max(8.0f, (disp.x - winW) * 0.5f), std::max(8.0f, (disp.y - winH) * 0.5f)), ImGuiCond_Once);
