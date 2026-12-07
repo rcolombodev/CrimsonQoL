@@ -123,7 +123,16 @@ namespace ml::ui
                               bool isAutoLootActive = false, bool dangerHover = false,
                               bool isSquareBox = false);
 
-        // Window outer perimeter double antique gold border + 4 mirrored filigree corners.
+        // Part 2 reference top-bar rectangular button (btn_emerald_rect 3-slice when active,
+        // btn_obsidian_rect 9-slice when inactive).
+        bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
+                               bool isEmeraldActive = false);
+
+        // Part 2 reference top-bar 1:1 square icon button (btn_square_obsidian).
+        bool DrawTopSquareButton(const char* id, const char* symbol, ImVec2 size, float scale,
+                                 bool dangerHover = false);
+
+        // Window outer perimeter double antique gold border + 4 mirrored baroque corners.
         void DrawWindowOuterFrame(ImDrawList* dl, ImVec2 winMin, ImVec2 winMax, float scale);
 
         // Compact status badge pill (e.g. "Protecao anti-roubo: Ativa").

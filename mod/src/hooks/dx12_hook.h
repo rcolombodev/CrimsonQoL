@@ -40,4 +40,10 @@ namespace ml::hooks
     ImTextureID GetTopWingedClaspTex();
     ImTextureID GetTopRunesSubtleStoneTex();
     ImTextureID GetBtnObsidianHexTex();
+    ImTextureID GetBtnObsidianRectTex();
+    ImTextureID GetBtnEmeraldRectTex();
+    ImTextureID GetBtnSquareObsidianTex();
+    ImTextureID GetTopRunesCarvedTex();
+    ImVec2      GetBtnObsidianRectSize();
+    ImVec2      GetBtnEmeraldRectSize();
 }

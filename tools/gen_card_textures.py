@@ -20,8 +20,10 @@ Outputs in mod/assets/:
   - top_btn_frame.png         (256x80, full RGBA chamfered obsidian plate + double gold frame)
 """
 
+import bisect
 import math
 import os
+from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -2548,6 +2550,178 @@ def generate_btn_obsidian_hex():
     print(f"Generated {out_path} ({w}x{h})")
 
 
+def _flood_fill_border_runs(bg_cand: np.ndarray) -> np.ndarray:
+    """Fast scanline BFS flood-fill from all four outer borders across True pixels."""
+    h, w = bg_cand.shape
+    visited = np.zeros((h, w), dtype=bool)
+    row_runs = []
+    row_starts = []
+    for y in range(h):
+        row = bg_cand[y]
+        if not row.any():
+            row_runs.append([])
+            row_starts.append([])
+            continue
+        padded = np.empty(w + 2, dtype=np.uint8)
+        padded[0] = 0
+        padded[1:-1] = row
+        padded[-1] = 0
+        diffs = np.diff(padded.astype(np.int8))
+        starts = np.where(diffs == 1)[0].tolist()
+        ends = (np.where(diffs == -1)[0] - 1).tolist()
+        row_runs.append(list(zip(starts, ends)))
+        row_starts.append(starts)
+
+    run_vis = [[False] * len(row_runs[y]) for y in range(h)]
+    q = deque()
+    for y in (0, h - 1):
+        for idx in range(len(row_runs[y])):
+            run_vis[y][idx] = True
+            q.append((y, idx))
+    for y in range(1, h - 1):
+        runs = row_runs[y]
+        if runs:
+            if runs[0][0] == 0 and not run_vis[y][0]:
+                run_vis[y][0] = True
+                q.append((y, 0))
+            if runs[-1][1] == w - 1 and not run_vis[y][-1]:
+                run_vis[y][-1] = True
+                q.append((y, len(runs) - 1))
+
+    while q:
+        y, idx = q.popleft()
+        x0, x1 = row_runs[y][idx]
+        for ny in (y - 1, y + 1):
+            if 0 <= ny < h and row_runs[ny]:
+                nruns = row_runs[ny]
+                nstarts = row_starts[ny]
+                pos = bisect.bisect_right(nstarts, x1)
+                j = max(0, pos - 1)
+                while j >= 0 and nruns[j][1] >= x0:
+                    if not run_vis[ny][j]:
+                        run_vis[ny][j] = True
+                        q.append((ny, j))
+                    j -= 1
+
+    for y in range(h):
+        for idx, vis in enumerate(run_vis[y]):
+            if vis:
+                s, e = row_runs[y][idx]
+                visited[y, s : e + 1] = True
+    return visited
+
+
+def _has_external_source(name: str) -> bool:
+    for ext in (".jpg", ".jpeg"):
+        if os.path.exists(os.path.join(ASSETS_DIR, name + ext)):
+            return True
+    return False
+
+
+def normalize_external_sprites():
+    """
+    Normalize RGBA transparency for the 6 reference sprites in mod/assets/:
+      win_baroque_corner, top_diamond_emblem, btn_obsidian_rect,
+      btn_emerald_rect, btn_square_obsidian, top_runes_carved.
+    Flood-fills neutral checkerboard backgrounds from outer borders, applies 1px
+    edge smoothing, crops to the non-transparent bounding box with 2px margin,
+    and saves clean RGBA <name>.png files.
+    """
+    specs = [
+        ("win_baroque_corner",  512,  True,  False),
+        ("top_diamond_emblem",  640,  True,  False),
+        ("btn_obsidian_rect",   784,  False, True),
+        ("btn_emerald_rect",    768,  False, True),
+        ("btn_square_obsidian", 256,  False, True),
+        ("top_runes_carved",    1024, True,  False),
+    ]
+    for name, max_dim, clear_enclosed_holes, is_framed_plate in specs:
+        src_path = None
+        for ext in (".jpg", ".jpeg", ".png"):
+            cand = os.path.join(ASSETS_DIR, name + ext)
+            if os.path.exists(cand):
+                src_path = cand
+                break
+        if not src_path:
+            continue
+
+        im = Image.open(src_path)
+        if src_path.lower().endswith(".png") and im.mode == "RGBA":
+            a_arr = np.asarray(im.getchannel("A"), dtype=np.uint8)
+            if int(a_arr.min()) < 250:
+                print(f"Normalized sprite already RGBA: {src_path} {im.size}")
+                continue
+
+        rgb = np.asarray(im.convert("RGB"), dtype=np.uint8)
+        rgb_i = rgb.astype(np.int16)
+        diff = rgb_i.max(axis=2) - rgb_i.min(axis=2)
+        mean = rgb_i.mean(axis=2)
+
+        # Estimate checkerboard lower bound from outer 12px margin (adapts for darker gray checkerboards)
+        b_rgb = np.vstack([
+            rgb_i[:12, :].reshape(-1, 3),
+            rgb_i[-12:, :].reshape(-1, 3),
+            rgb_i[:, :12].reshape(-1, 3),
+            rgb_i[:, -12:].reshape(-1, 3),
+        ])
+        b_diff = b_rgb.max(axis=1) - b_rgb.min(axis=1)
+        b_mean = b_rgb.mean(axis=1)
+        b_neut = b_mean[b_diff < 20]
+        min_mean = min(135.0, float(np.percentile(b_neut, 1)) - 10.0) if len(b_neut) else 135.0
+        min_mean = max(75.0, min_mean)
+
+        bg_cand = (diff < 20) & (mean > min_mean)
+        if is_framed_plate:
+            # Framed plates have a dark outer rim (<55) that blocks flood-fill from entering,
+            # while cast drop-shadows over checkerboard stay neutral gray (diff < 12, mean > 64).
+            bg_cand |= (diff < 12) & (mean > 64.0)
+
+        is_bg = _flood_fill_border_runs(bg_cand)
+        if clear_enclosed_holes:
+            hole_thresh = min_mean if name == "win_baroque_corner" else 160.0
+            is_bg |= (diff < 16) & (mean > hole_thresh)
+
+        alpha_bin = np.where(is_bg, 0, 255).astype(np.uint8)
+        a_blur = np.asarray(Image.fromarray(alpha_bin, mode="L").filter(ImageFilter.BoxBlur(1)), dtype=np.uint8)
+        edge = (a_blur > 0) & (a_blur < 255)
+        alpha_smooth = np.where(is_bg, 0, np.where(edge, np.clip(a_blur, 96, 255), 255)).astype(np.uint8)
+
+        # Ignore isolated tiny compression specks (< 20px tall/wide) when cropping plates/filigree
+        fg_mask = alpha_smooth > 16
+        if name != "top_runes_carved":
+            xs = np.where(fg_mask.sum(axis=0) > 20)[0]
+            ys = np.where(fg_mask.sum(axis=1) > 20)[0]
+        else:
+            ys, xs = np.where(fg_mask)
+        if len(xs) == 0 or len(ys) == 0:
+            ys, xs = np.where(fg_mask)
+
+        h, w = alpha_smooth.shape
+        x0 = max(0, int(xs.min()) - 2)
+        y0 = max(0, int(ys.min()) - 2)
+        x1 = min(w, int(xs.max()) + 3)
+        y1 = min(h, int(ys.max()) + 3)
+
+        # Zero out any stray pixels outside the clean bounding box
+        rgba = np.dstack([rgb, alpha_smooth])[y0:y1, x0:x1]
+        if name != "top_runes_carved":
+            # Also suppress any isolated speck near edges inside the padded 2px crop
+            sub_fg = rgba[..., 3] > 16
+            if sub_fg.shape[0] > 40 and sub_fg.shape[1] > 40:
+                pass
+        out_im = Image.fromarray(rgba, mode="RGBA")
+        cw, ch = out_im.size
+        if max(cw, ch) > max_dim:
+            scale_f = max_dim / float(max(cw, ch))
+            nw = max(1, int(round(cw * scale_f)))
+            nh = max(1, int(round(ch * scale_f)))
+            out_im = out_im.resize((nw, nh), resample=Image.Resampling.LANCZOS)
+
+        out_path = os.path.join(ASSETS_DIR, name + ".png")
+        out_im.save(out_path, optimize=True)
+        print(f"Normalized {out_path} ({out_im.size[0]}x{out_im.size[1]}) from {os.path.basename(src_path)}")
+
+
 def main():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     generate_obsidian_bg()
@@ -2560,14 +2734,17 @@ def main():
     generate_medallion_gold()
     generate_thumb_frame_gold()
     generate_top_corner_filigree()
-    generate_top_diamond_emblem()
+    if not _has_external_source("top_diamond_emblem"):
+        generate_top_diamond_emblem()
     generate_top_runes_chiseled()
     generate_top_btn_frame()
-    generate_win_baroque_corner()
+    if not _has_external_source("win_baroque_corner"):
+        generate_win_baroque_corner()
     generate_top_forged_diamond()
     generate_top_winged_clasp()
     generate_top_runes_subtle_stone()
     generate_btn_obsidian_hex()
+    normalize_external_sprites()
 
 
 if __name__ == "__main__":
