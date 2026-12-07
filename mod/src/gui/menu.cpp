@@ -55,6 +55,8 @@ namespace ml::gui
     static float   g_scale = 1.0f;
     static float   g_baseScale = 1.0f;
     static float   g_userScale = 1.0f;
+    static float   g_fontScale = 0.93f;
+    static float   g_cardScale = 0.90f;
     static int     g_palette = 0;
     static bool    g_resizeMenu = false;
     static int     g_rebindTarget = -1; // 0 menu key, 1 toggle key, 2 burst key
@@ -538,7 +540,7 @@ namespace ml::gui
 
         // Typographic hierarchy: Body 18px (Noto Sans), Sub 19.5px (Noto Sans),
         // Head 25px (Adelon), Small/Badges 15px (Noto Sans) â€” all scaled with g_scale.
-        const float bodyPx = 20.0f * g_scale;
+        const float bodyPx = 21.5f * g_scale * g_fontScale;
         g_fontBody = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), bodyPx, nullptr, g_glyphRanges.Data);
         if (!g_fontBody)
         {
@@ -556,12 +558,12 @@ namespace ml::gui
         }
         MergeFallback(fonts, bodyPx);
 
-        const float smallPx = 17.0f * g_scale;
+        const float smallPx = 18.5f * g_scale * g_fontScale;
         g_fontSmall = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), smallPx, nullptr, g_glyphRanges.Data);
         if (g_fontSmall) MergeFallback(fonts, smallPx);
         else             g_fontSmall = g_fontBody;
 
-        const float subPx = 21.5f * g_scale;
+        const float subPx = 23.0f * g_scale * g_fontScale;
         const std::string subCandidates[] = {
             Paths::FileUtf8(L"fonts\\notosans_regular.ttf"),
             Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
@@ -578,7 +580,7 @@ namespace ml::gui
         if (g_fontSub) MergeFallback(fonts, subPx);
         else           g_fontSub = g_fontBody;
 
-        const float headPx = 27.0f * g_scale;
+        const float headPx = 29.0f * g_scale * g_fontScale;
         const std::string headCandidates[] = {
             Paths::FileUtf8(L"fonts\\adelon.ttf"),
             Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
@@ -613,19 +615,24 @@ namespace ml::gui
         kCrimsonHi = pal.crimsonHi;
     }
 
-    static void ApplyUserAppearance(float scale, int palette, bool rebuildFonts)
+    static void ApplyUserAppearance(float scale, int palette, bool rebuildFonts,
+                                    float fontScale = -1.0f, float cardScale = -1.0f)
     {
         const float nextUserScale = std::clamp(scale, 0.80f, 1.25f);
         const float nextScale = std::clamp(g_baseScale * nextUserScale, 0.8f, 3.0f);
         const bool scaleChanged = std::fabs(nextScale - g_scale) > 0.001f;
+        const float nextFontScale = (fontScale > 0.0f) ? std::clamp(fontScale, 0.93f, 1.13f) : g_fontScale;
+        const bool fontScaleChanged = std::fabs(nextFontScale - g_fontScale) > 0.001f;
+        if (cardScale > 0.0f) g_cardScale = std::clamp(cardScale, 0.90f, 1.10f);
         const int nextPalette = std::clamp(palette, 0, 5);
         const bool paletteChanged = nextPalette != g_palette;
         g_userScale = nextUserScale;
         g_scale = nextScale;
+        g_fontScale = nextFontScale;
         if (scaleChanged) g_resizeMenu = true;
         if (paletteChanged) SyncMenuPaletteTokens(nextPalette);
         ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
-        if (scaleChanged && rebuildFonts) g_fontsDirty = true;
+        if ((scaleChanged || fontScaleChanged) && rebuildFonts) g_fontsDirty = true;
     }
 
     void InitStyle(float scale)
@@ -633,6 +640,8 @@ namespace ml::gui
         g_baseScale = std::clamp(scale, 0.8f, 3.0f);
         const RadarOptions appearance = MapPins::GetOptions();
         g_userScale = std::clamp(appearance.menuScale, 0.80f, 1.25f);
+        g_fontScale = std::clamp(appearance.fontScale, 0.93f, 1.13f);
+        g_cardScale = std::clamp(appearance.cardScale, 0.90f, 1.10f);
         g_scale = std::clamp(g_baseScale * g_userScale, 0.8f, 3.0f);
         SyncMenuPaletteTokens(appearance.menuPalette);
         ImGuiIO& io = ImGui::GetIO();
@@ -2040,6 +2049,76 @@ namespace ml::gui
         Help(TR("Changes the collection window, text and controls immediately. The game resolution is not changed."));
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
+        ml::ui::Widgets::SectionCardBegin("appearance_font_size", TR("Font size"), nullptr, g_fontSub, g_scale);
+        static int pendingFontPct = -1;
+        static bool fontDragging = false;
+        const int savedFontPct = static_cast<int>(std::lround(opt.fontScale * 100.0f));
+        if (pendingFontPct < 0 || !fontDragging) pendingFontPct = savedFontPct;
+        auto commitFontScale = [&] {
+            pendingFontPct = std::clamp(pendingFontPct, 93, 113);
+            opt.fontScale = static_cast<float>(pendingFontPct) / 100.0f;
+            ApplyUserAppearance(opt.menuScale, opt.menuPalette, true, opt.fontScale, opt.cardScale);
+            changed = true;
+            fontDragging = false;
+        };
+        if (ImGui::ArrowButton("##font_down", ImGuiDir_Left))
+        {
+            pendingFontPct = std::max(93, pendingFontPct - 5);
+            commitFontScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Decrease font size")); ImGui::EndTooltip(); }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, std::max(100.0f, ImGui::GetContentRegionAvail().x - 80.0f * g_scale)));
+        const bool fontSliderChanged = ImGui::SliderInt("##font_size", &pendingFontPct, 93, 113, "%d%%");
+        const bool fontSliderActive = ImGui::IsItemActive();
+        const bool fontSliderReleased = ImGui::IsItemDeactivatedAfterEdit();
+        fontDragging = fontSliderActive;
+        if (fontSliderReleased || (fontSliderChanged && !fontSliderActive)) commitFontScale();
+        ImGui::SameLine();
+        if (ImGui::ArrowButton("##font_up", ImGuiDir_Right))
+        {
+            pendingFontPct = std::min(113, pendingFontPct + 5);
+            commitFontScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Increase font size")); ImGui::EndTooltip(); }
+        Help(TR("Changes the text size across the collection window immediately."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("appearance_card_size", TR("Card size"), nullptr, g_fontSub, g_scale);
+        static int pendingCardPct = -1;
+        static bool cardDragging = false;
+        const int savedCardPct = static_cast<int>(std::lround(opt.cardScale * 100.0f));
+        if (pendingCardPct < 0 || !cardDragging) pendingCardPct = savedCardPct;
+        auto commitCardScale = [&] {
+            pendingCardPct = std::clamp(pendingCardPct, 90, 110);
+            opt.cardScale = static_cast<float>(pendingCardPct) / 100.0f;
+            ApplyUserAppearance(opt.menuScale, opt.menuPalette, false, opt.fontScale, opt.cardScale);
+            changed = true;
+            cardDragging = false;
+        };
+        if (ImGui::ArrowButton("##card_down", ImGuiDir_Left))
+        {
+            pendingCardPct = std::max(90, pendingCardPct - 5);
+            commitCardScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Decrease card size")); ImGui::EndTooltip(); }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(std::min(360.0f * g_scale, std::max(100.0f, ImGui::GetContentRegionAvail().x - 80.0f * g_scale)));
+        const bool cardSliderChanged = ImGui::SliderInt("##card_size", &pendingCardPct, 90, 110, "%d%%");
+        const bool cardSliderActive = ImGui::IsItemActive();
+        const bool cardSliderReleased = ImGui::IsItemDeactivatedAfterEdit();
+        cardDragging = cardSliderActive;
+        if (cardSliderReleased || (cardSliderChanged && !cardSliderActive)) commitCardScale();
+        ImGui::SameLine();
+        if (ImGui::ArrowButton("##card_up", ImGuiDir_Right))
+        {
+            pendingCardPct = std::min(110, pendingCardPct + 5);
+            commitCardScale();
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Increase card size")); ImGui::EndTooltip(); }
+        Help(TR("Changes the size of the cards in Grid mode immediately."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
         ml::ui::Widgets::SectionCardBegin("appearance_palette", TR("Color palette"), nullptr, g_fontSub, g_scale);
         const char* palettes[] = {
             TR("Crimson and gold"), TR("Azure steel"), TR("Jade"),
@@ -2715,15 +2794,17 @@ namespace ml::gui
         {
             const int sub = Checklist::SubCategoryOf(it);
             if (sub == 1) return 1;              // Weapons & ammo -> arcane star sigil
-            if (sub == 0 || sub == 2) return 2;  // Armor & shields -> heraldic crest sigil
-            return 0;                            // Accessories -> base runic circle
+            if (sub == 0) return 2;              // Armor -> heraldic crest sigil
+            return -1;                           // Shields & accessories -> no sigil
         }
         if (cat == ChecklistCat::AbyssGear)
         {
+            if (it.HasTag("shield")) return -1;
             if (it.HasTag("weapon")) return 1;
             if (it.HasTag("armor") || it.HasTag("helmet") || it.HasTag("chest") ||
-                it.HasTag("gloves") || it.HasTag("boots") || it.HasTag("shield"))
+                it.HasTag("gloves") || it.HasTag("boots"))
                 return 2;
+            return -1;
         }
         return 0;
     }
@@ -4655,96 +4736,132 @@ namespace ml::gui
         const float sideW  = std::clamp(312.0f * g_scale, 256.0f, totalW * 0.23f);
 
         // --------------------------------------------------- COL 1: LEFT SIDEBAR ---
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 10.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f * g_scale, 3.0f * g_scale));
         if (ImGui::BeginChild("##cc_sidebar", ImVec2(sideW, 0), ImGuiChildFlags_Borders,
                               ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 w0 = ImGui::GetWindowPos();
             const ImVec2 w1(w0.x + ImGui::GetWindowWidth(), w0.y + ImGui::GetWindowHeight());
-            DrawBackdropGlow(dl, w0, w1);
+            // Dark obsidian stone background (#11141B)
+            dl->AddRectFilled(w0, w1, IM_COL32(17, 20, 27, 255));
+            ml::ui::Widgets::DrawTexturedObsidianTiled(dl, w0, w1, IM_COL32(216, 224, 240, 255), g_scale);
+            dl->AddRectFilled(w0, w1, IM_COL32(17, 20, 27, 68));
 
             auto sideNavRow = [&](const char* id, const char* label, const char* rightTxt, bool active, float frac, ChecklistCat iconCat, bool showBar) {
                 ImGui::PushID(id);
-                const float h = showBar ? 36.0f * g_scale : 34.0f * g_scale;
+                const float h = showBar ? 35.0f * g_scale : 32.0f * g_scale;
                 const ImVec2 p0 = ImGui::GetCursorScreenPos();
                 const ImVec2 p1(p0.x + ImGui::GetContentRegionAvail().x, p0.y + h);
                 const bool clicked = ImGui::InvisibleButton("##sbtn", ImVec2(p1.x - p0.x, h));
                 const bool hov = ImGui::IsItemHovered();
                 if (active)
                 {
-                    DrawBrushStroke(dl, ImVec2(p0.x + 2, p0.y + 3 * g_scale), (p1.x - p0.x) * 0.94f, h - 6 * g_scale);
-                    dl->AddRectFilled(ImVec2(p0.x, p0.y + 4 * g_scale), ImVec2(p0.x + 3.5f * g_scale, p1.y - 4 * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), 2.0f);
+                    ml::ui::Widgets::DrawSidebarActivePlate(dl, p0, p1, g_scale);
                 }
                 else if (hov)
                 {
-                    dl->AddRectFilledMultiColor(p0, p1, IM_COL32(230, 209, 171, 24), IM_COL32(230, 209, 171, 6), IM_COL32(230, 209, 171, 6), IM_COL32(230, 209, 171, 18));
+                    dl->AddRectFilledMultiColor(p0, p1,
+                                                IM_COL32(200, 168, 107, 24), IM_COL32(200, 168, 107, 5),
+                                                IM_COL32(200, 168, 107, 5),  IM_COL32(200, 168, 107, 18));
+                    dl->AddRect(p0, p1, IM_COL32(184, 150, 90, 60), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
                 }
 
-                const ImVec2 ic(p0.x + 19 * g_scale, p0.y + h * 0.5f);
-                dl->AddCircleFilled(ic, 11.0f * g_scale, active ? IM_COL32(118, 16, 20, 245) : IM_COL32(21, 20, 25, 235));
-                dl->AddCircle(ic, 11.0f * g_scale, active ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 175), 20, 1.2f);
-                DrawCategoryEmblem(dl, ic, 7.0f * g_scale, iconCat, (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
+                const ImVec2 ic(p0.x + 19.0f * g_scale, p0.y + h * 0.5f);
+                if (active)
+                {
+                    dl->AddCircleFilled(ic, 11.2f * g_scale, IM_COL32(82, 18, 25, 245), 24);
+                    dl->AddCircle(ic, 11.8f * g_scale, IM_COL32(223, 196, 140, 255), 24, std::max(1.0f, 1.25f * g_scale)); // #DFC48C
+                    dl->AddCircle(ic, 9.4f * g_scale,  IM_COL32(138, 109, 59, 230), 24, std::max(0.8f, 1.0f * g_scale));  // #8A6D3B
+                    DrawCategoryEmblem(dl, ic, 6.6f * g_scale, iconCat, IM_COL32(242, 218, 155, 255));
+                }
+                else
+                {
+                    dl->AddCircleFilled(ic, 10.6f * g_scale, IM_COL32(19, 21, 28, 240), 22);
+                    dl->AddCircle(ic, 10.6f * g_scale,
+                                  hov ? IM_COL32(200, 168, 107, 215) : IM_COL32(138, 109, 59, 175),
+                                  22, std::max(0.9f, 1.1f * g_scale));
+                    DrawCategoryEmblem(dl, ic, 6.6f * g_scale, iconCat,
+                                       hov ? IM_COL32(235, 210, 158, 255) : IM_COL32(184, 150, 90, 225));
+                }
 
                 ImFont* sf = g_fontSub ? g_fontSub : ImGui::GetFont();
                 const float sfSz = g_fontSub ? g_fontSub->FontSize : ImGui::GetFontSize();
                 const ImVec2 lsSz = sf->CalcTextSizeA(sfSz, FLT_MAX, 0.0f, label);
                 const ImVec2 rs = (rightTxt && rightTxt[0]) ? ImGui::CalcTextSize(rightTxt) : ImVec2(0, 0);
                 const float sfY = p0.y + (h - lsSz.y) * 0.5f;
-                const ImU32 lblCol = (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGold);
+                const ImU32 lblCol = active
+                    ? IM_COL32(242, 228, 196, 255)
+                    : (hov ? IM_COL32(238, 222, 186, 255) : IM_COL32(208, 196, 172, 235));
 
-                float lblMaxX = p1.x - (rightTxt && rightTxt[0] ? (rs.x + 14 * g_scale) : (10 * g_scale));
+                float lblMaxX = p1.x - (rightTxt && rightTxt[0] ? (rs.x + 14.0f * g_scale) : (10.0f * g_scale));
                 if (showBar)
                 {
-                    const float pctSlotW = std::max(rs.x, ImGui::CalcTextSize("100 %").x);
-                    const float bx1 = p1.x - 8.0f * g_scale - pctSlotW - 6.0f * g_scale;
-                    const float bx0 = bx1 - 42.0f * g_scale;
-                    const float by = p0.y + (h - 3.6f * g_scale) * 0.5f;
+                    const float rightPad = 8.0f * g_scale;
+                    const float pctSlotW = std::max(rs.x, ImGui::CalcTextSize("100 %").x) + 6.0f * g_scale;
+                    const float bx1 = p1.x - rightPad - pctSlotW - 7.0f * g_scale;
+                    const float bx0 = bx1 - 34.0f * g_scale;
+                    const float by0 = p0.y + (h - 3.0f * g_scale) * 0.5f;
+                    const float by1 = by0 + 3.0f * g_scale;
                     lblMaxX = bx0 - 8.0f * g_scale;
-                    dl->AddRectFilled(ImVec2(bx0, by), ImVec2(bx1, by + 3.6f * g_scale), IM_COL32(39, 33, 28, 210), 2.0f);
-                    if (frac > 0.0f)
-                    {
-                        const float bw = (bx1 - bx0) * std::clamp(frac, 0.0f, 1.0f);
-                        dl->AddRectFilledMultiColor(ImVec2(bx0, by), ImVec2(bx0 + bw, by + 3.6f * g_scale),
-                                                    IM_COL32(147, 19, 19, 255), ImGui::ColorConvertFloat4ToU32(kGold),
-                                                    ImGui::ColorConvertFloat4ToU32(kGold), IM_COL32(147, 19, 19, 255));
-                    }
+                    ml::ui::Widgets::DrawSidebarDiamondProgressBar(dl, ImVec2(bx0, by0), ImVec2(bx1, by1), frac, g_scale);
                 }
 
-                const float lblStartX = p0.x + 38 * g_scale;
+                const float lblStartX = p0.x + 38.0f * g_scale;
                 const float maxLblW = std::max(24.0f * g_scale, lblMaxX - lblStartX);
                 const std::string fittedLbl = FitCardLabel(sf, sfSz, label, maxLblW);
-                dl->PushClipRect(ImVec2(p0.x + 36 * g_scale, p0.y), ImVec2(std::max(p0.x + 40 * g_scale, lblMaxX), p1.y), true);
-                dl->AddText(sf, sfSz, ImVec2(lblStartX + 1.0f, sfY + 1.0f), IM_COL32(8, 6, 6, 195), fittedLbl.c_str());
+                dl->PushClipRect(ImVec2(p0.x + 36.0f * g_scale, p0.y), ImVec2(std::max(p0.x + 40.0f * g_scale, lblMaxX), p1.y), true);
+                dl->AddText(sf, sfSz, ImVec2(lblStartX + 1.0f, sfY + 1.0f), IM_COL32(6, 7, 10, 200), fittedLbl.c_str());
                 dl->AddText(sf, sfSz, ImVec2(lblStartX, sfY), lblCol, fittedLbl.c_str());
                 dl->PopClipRect();
                 if (hov && fittedLbl != label)
                     ImGui::SetTooltip("%s", label);
                 if (rightTxt && rightTxt[0])
                 {
+                    const float rx = p1.x - rs.x - 8.0f * g_scale;
                     const float ry = p0.y + (h - rs.y) * 0.5f;
-                    dl->AddText(ImVec2(p1.x - rs.x - 8 * g_scale, ry),
-                                (active || hov) ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kGoldDim), rightTxt);
+                    if (active && showBar)
+                    {
+                        const ImVec2 bMin(rx - 5.0f * g_scale, ry - 2.0f * g_scale);
+                        const ImVec2 bMax(p1.x - 4.0f * g_scale, ry + rs.y + 2.0f * g_scale);
+                        dl->AddRectFilled(bMin, bMax, IM_COL32(14, 16, 22, 235), 2.0f * g_scale);
+                        dl->AddRect(bMin, bMax, IM_COL32(138, 109, 59, 220), 2.0f * g_scale, 0, std::max(0.8f, 1.0f * g_scale));
+                    }
+                    const ImU32 rightCol = active
+                        ? IM_COL32(238, 220, 178, 255)
+                        : (hov ? IM_COL32(230, 210, 168, 255)
+                               : (showBar ? IM_COL32(198, 186, 164, 235) : IM_COL32(154, 161, 172, 230)));
+                    dl->AddText(ImVec2(rx, ry), rightCol, rightTxt);
                 }
                 ImGui::PopID();
                 return clicked;
             };
 
             auto sidebarSection = [&](const char* title) {
-                ImGui::Dummy(ImVec2(0, 5.0f * g_scale));
-                const float lineX = ImGui::GetCursorPosX();
-                ImGui::SetCursorPosX(lineX + 38.0f * g_scale);
-                ImGui::PushFont(g_fontHead ? g_fontHead : g_fontBody);
-                ImGui::TextColored(kGold, "%s", TR(title));
-                ImGui::PopFont();
-                ImGui::SetCursorPosX(lineX);
-                ImGui::Separator();
+                ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
+                const char* trTitle = TR(title);
+                ImFont* hf = g_fontHead ? g_fontHead : g_fontBody;
+                const float hfSz = hf ? hf->FontSize : ImGui::GetFontSize();
+                const ImVec2 tsz = hf ? hf->CalcTextSizeA(hfSz, FLT_MAX, 0.0f, trTitle) : ImGui::CalcTextSize(trTitle);
+                const float availW = ImGui::GetContentRegionAvail().x;
+                const ImVec2 sp = ImGui::GetCursorScreenPos();
+                const float cx = sp.x + availW * 0.5f;
+                dl->AddText(hf, hfSz, ImVec2(cx - tsz.x * 0.5f + 1.0f * g_scale, sp.y + 1.0f * g_scale),
+                            IM_COL32(6, 7, 10, 195), trTitle);
+                dl->AddText(hf, hfSz, ImVec2(cx - tsz.x * 0.5f, sp.y),
+                            IM_COL32(216, 200, 168, 255), trTitle); // #D8C8A8
+                const float divY = sp.y + tsz.y + 6.0f * g_scale;
+                ml::ui::Widgets::DrawSidebarDiamondDivider(dl, ImVec2(cx, divY), std::max(20.0f * g_scale, availW * 0.46f), g_scale);
+                ImGui::Dummy(ImVec2(availW, tsz.y + 13.0f * g_scale));
             };
 
             char ownedBuf[24];
             snprintf(ownedBuf, sizeof ownedBuf, "%d", stats.owned);
 
             static float s_sidebarFooterH = 0.0f;
-            const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 228.0f * g_scale;
+            const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 295.0f * g_scale;
             const float scrollH = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().y - footerReserve - ImGui::GetStyle().ItemSpacing.y);
 
             if (ImGui::BeginChild("##cc_sidebar_scroll", ImVec2(0, scrollH), ImGuiChildFlags_None))
@@ -4802,19 +4919,30 @@ namespace ml::gui
                     ImGui::Indent(31.0f * g_scale);
                     auto sideSubRow = [&](const char* uid, const char* label, const char* countText, bool selected, int subValue) {
                         ImGui::PushID(uid);
-                        const float rowH = 30.0f * g_scale;
+                        const float rowH = 29.0f * g_scale;
                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
                         const float rowW = ImGui::GetContentRegionAvail().x;
                         const ImVec2 p1(p0.x + rowW, p0.y + rowH);
                         const bool clicked = ImGui::InvisibleButton("##side_sub", ImVec2(rowW, rowH));
                         const bool hovered = ImGui::IsItemHovered();
-                        if (selected || hovered)
-                            dl->AddRectFilled(p0, p1, selected ? IM_COL32(118, 16, 20, 120) : IM_COL32(230, 209, 171, 18), 4.0f * g_scale);
-                        dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 7.0f * g_scale),
-                                          ImVec2(p0.x + 4.0f * g_scale, p1.y - 7.0f * g_scale),
-                                          selected ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(134, 118, 91, 100), 1.0f * g_scale);
-                        const ImU32 textCol = selected || hovered ? IM_COL32(247, 218, 168, 255) : ImGui::ColorConvertFloat4ToU32(kTextDim);
-                        const float lblX = p0.x + 13.0f * g_scale;
+                        if (selected)
+                        {
+                            dl->AddRectFilledMultiColor(p0, p1,
+                                                        IM_COL32(66, 17, 25, 170), IM_COL32(22, 16, 22, 110),
+                                                        IM_COL32(22, 16, 22, 110), IM_COL32(66, 17, 25, 170));
+                            dl->AddRect(p0, p1, IM_COL32(138, 109, 59, 130), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
+                        }
+                        else if (hovered)
+                        {
+                            dl->AddRectFilled(p0, p1, IM_COL32(200, 168, 107, 18), 2.0f * g_scale);
+                        }
+                        dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 6.0f * g_scale),
+                                          ImVec2(p0.x + 3.5f * g_scale, p1.y - 6.0f * g_scale),
+                                          selected ? IM_COL32(223, 196, 140, 235) : IM_COL32(138, 109, 59, 140), 0.8f * g_scale);
+                        const ImU32 textCol = (selected || hovered)
+                            ? IM_COL32(242, 228, 196, 255)
+                            : IM_COL32(196, 192, 184, 225);
+                        const float lblX = p0.x + 12.0f * g_scale;
                         const ImVec2 cntSz = (countText && countText[0]) ? ImGui::CalcTextSize(countText) : ImVec2(0, 0);
                         const float lblMaxX = p1.x - ((countText && countText[0]) ? (cntSz.x + 14.0f * g_scale) : (8.0f * g_scale));
                         const float maxLblW = std::max(20.0f * g_scale, lblMaxX - lblX);
@@ -4827,7 +4955,7 @@ namespace ml::gui
                         if (countText && countText[0])
                         {
                             dl->AddText(ImVec2(p1.x - cntSz.x - 8.0f * g_scale, p0.y + (rowH - cntSz.y) * 0.5f),
-                                        selected ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(kMuted), countText);
+                                        selected ? IM_COL32(223, 196, 140, 255) : IM_COL32(154, 161, 172, 235), countText); // #9AA1AC
                         }
                         ImGui::PopID();
                         if (clicked)
@@ -4851,10 +4979,6 @@ namespace ml::gui
                         char countText[24];
                         snprintf(countText, sizeof countText, "%d/%d", completeSets, static_cast<int>(sets.size()));
                         sideSubRow("sets", TR("Sets"), countText, s_ccSub == -2, -2);
-                        int craftOwn = 0, craftTot = 0;
-                        Recipes::GearCraftStats(&craftOwn, &craftTot);
-                        snprintf(countText, sizeof countText, "%d/%d", craftOwn, craftTot);
-                        sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
                     }
                     for (int sub = 0; sub < count; ++sub)
                     {
@@ -4876,6 +5000,14 @@ namespace ml::gui
                         snprintf(uid, sizeof uid, "sub-%d", sub);
                         sideSubRow(uid, TR(Checklist::SubCategoryName(cat, sub)), countText, s_ccSub == sub, sub);
                     }
+                    if (cat == ChecklistCat::Gear)
+                    {
+                        int craftOwn = 0, craftTot = 0;
+                        Recipes::GearCraftStats(&craftOwn, &craftTot);
+                        char countText[24];
+                        snprintf(countText, sizeof countText, "%d/%d", craftOwn, craftTot);
+                        sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
+                    }
                     ImGui::Unindent(31.0f * g_scale);
                 }
             }
@@ -4884,7 +5016,6 @@ namespace ml::gui
 
             dl = ImGui::GetWindowDrawList();
             const float footerStartY = ImGui::GetCursorPosY();
-            ImGui::Separator();
             sidebarSection("JOURNAL");
             if (sideNavRow("hist", TR("History"), ownedBuf, s_ccNav == CcNavMode::History, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::History;
@@ -4910,12 +5041,33 @@ namespace ml::gui
             if (sideNavRow("cprof", TR("Craft Lucrativo"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
 
-            ImGui::Separator();
+            {
+                const float availW = ImGui::GetContentRegionAvail().x;
+                const ImVec2 sp = ImGui::GetCursorScreenPos();
+                const float divY = sp.y + 6.0f * g_scale;
+                ml::ui::Widgets::DrawSidebarDiamondDivider(dl, ImVec2(sp.x + availW * 0.5f, divY), std::max(20.0f * g_scale, availW * 0.46f), g_scale);
+                ImGui::Dummy(ImVec2(availW, 13.0f * g_scale));
+            }
             if (sideNavRow("cfgv", TR("Settings"), "", s_ccNav == CcNavMode::SettingsView, 1.0f, ChecklistCat::AbyssGear, false))
                 s_ccNav = CcNavMode::SettingsView;
             s_sidebarFooterH = ImGui::GetCursorPosY() - footerStartY;
+
+            // Double aged-gold inner border around the sidebar (and dividing right edge), never invading the top header
+            const float tOut = std::max(1.0f, 1.5f * g_scale);
+            const float tGrv = std::max(1.0f, 1.5f * g_scale);
+            const float tIn  = std::max(0.8f, 1.0f * g_scale);
+            const float offOut = tOut * 0.5f;
+            const float offGrv = tOut + tGrv * 0.5f;
+            const float offIn  = tOut + tGrv + tIn * 0.5f;
+            dl->AddRect(ImVec2(w0.x + offOut, w0.y + offOut), ImVec2(w1.x - offOut, w1.y - offOut),
+                        IM_COL32(184, 150, 90, 240), 0.0f, 0, tOut); // #B8965A
+            dl->AddRect(ImVec2(w0.x + offGrv, w0.y + offGrv), ImVec2(w1.x - offGrv, w1.y - offGrv),
+                        IM_COL32(9, 10, 13, 245), 0.0f, 0, tGrv);    // #090A0D
+            dl->AddRect(ImVec2(w0.x + offIn, w0.y + offIn), ImVec2(w1.x - offIn, w1.y - offIn),
+                        IM_COL32(94, 72, 35, 225), 0.0f, 0, tIn);    // #5E4823
         }
         ImGui::EndChild();
+        ImGui::PopStyleVar(3);
 
         // Recompute active category & Master-Detail (~60% / ~40%) pane widths AFTER sidebar input so clicks take effect on the exact same frame.
         const ChecklistCat curCat = static_cast<ChecklistCat>(std::clamp(s_ccCat, 0, static_cast<int>(ChecklistCat::Count) - 1));
@@ -5789,7 +5941,7 @@ namespace ml::gui
                     s_ccOverviewScrollY = ImGui::GetScrollY();
                     ImDrawList* ovdl = ImGui::GetWindowDrawList();
                     // Tactical Graduated Ruler Showcase (Overall collection mastery + 4 clickable category columns)
-                    const float panelH = 144.0f * g_scale;
+                    const float panelH = 154.0f * g_scale;
                     const ImVec2 rp0 = ImGui::GetCursorScreenPos();
                     // Keep the overview frame visually clear of the scrollbar track.
                     const float rw = std::max(120.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
@@ -5908,7 +6060,7 @@ namespace ml::gui
                     // Lower band: 4 equal interactive category columns with runic watermarks & mini ornate bars
                     const float colW = rw / 4.0f;
                     const float barH = 7.0f * g_scale;
-                    const float barY1 = rp1.y - 11.0f * g_scale;
+                    const float barY1 = rp1.y - 20.0f * g_scale;
                     const float barY0 = barY1 - barH;
                     const float line1Y = splitY + 9.0f * g_scale;
                     const float line2Y = line1Y + bodySz + 3.0f * g_scale;
@@ -6187,10 +6339,10 @@ namespace ml::gui
                     {
                         const float gapM = 8.0f * g_scale;
                         const float scrollSafeW = std::max(1.0f, ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ScrollbarSize - 10.0f * g_scale);
-                        const float preferredTileW = 158.0f * g_scale;
+                        const float preferredTileW = 190.0f * g_scale;
                         const int mCols = std::clamp(static_cast<int>((scrollSafeW + gapM) / (preferredTileW + gapM)), 1, 5);
                         const float mTileW = std::max(80.0f * g_scale,
-                                                      std::min(preferredTileW, (scrollSafeW - gapM * (mCols - 1)) / mCols));
+                                                      (scrollSafeW - gapM * static_cast<float>(mCols - 1)) / static_cast<float>(mCols));
                         for (size_t mi = 0; mi < s_ovMiss.size(); ++mi)
                         {
                             const MissCand& mc = s_ovMiss[mi];
@@ -6200,7 +6352,7 @@ namespace ml::gui
                             ImGui::PushID(static_cast<int>(mc.key) + 9100);
                             ImGui::BeginGroup();
                             const ImVec2 p0 = ImGui::GetCursorScreenPos();
-                            const float rowCardH = 76.0f * g_scale;
+                            const float rowCardH = 88.0f * g_scale;
                             const ImVec2 p1(p0.x + mTileW, p0.y + rowCardH);
                             if (ImGui::InvisibleButton("##mcard", ImVec2(mTileW, rowCardH)))
                             {
@@ -6217,7 +6369,7 @@ namespace ml::gui
                                 const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
                                 const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
                                 dl->PushClipRect(p0, p1, true);
-                                dl->AddCircleFilled(ImVec2(p0.x + 25.0f * g_scale, p0.y + 25.0f * g_scale),
+                                dl->AddCircleFilled(ImVec2(p0.x + mTileW * 0.35f, p0.y + 26.0f * g_scale),
                                                     rowCardH * 0.72f, IM_COL32(tr, tg, tb, hov ? 36 : 26), 24);
                                 dl->PopClipRect();
                             }
@@ -6226,8 +6378,27 @@ namespace ml::gui
                                 (tierCol & 0x00FFFFFFu) | ((hov ? 250u : 225u) << 24),
                                 g_scale);
 
+                            ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+                            const float smSz = smFont->FontSize;
+                            char dBuf[24];
+                            FormatDist(mc.dist, dBuf, sizeof dBuf);
+                            const char* sourceLabel = TR(mc.detected ? "Now" : "Catalog");
+                            const ImVec2 distSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, dBuf);
                             const float ir = 15.5f * g_scale;
-                            const ImVec2 ic(p0.x + 25.0f * g_scale, p0.y + 25.0f * g_scale);
+                            const float iconBoxW = ir * 2.0f + 3.0f * g_scale;
+                            const float gapCenter = 18.0f * g_scale;
+                            const float minPadX = 12.0f * g_scale;
+                            const float leftSideW = iconBoxW + 8.0f * g_scale + distSz.x;
+                            const float availTopW = std::max(40.0f * g_scale, mTileW - minPadX * 2.0f);
+                            const float srcMaxW = std::max(20.0f * g_scale, availTopW - leftSideW - gapCenter);
+                            const std::string fittedSrc = FitCardLabel(smFont, smSz, sourceLabel, srcMaxW);
+                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc.c_str());
+                            const float totalTopW = leftSideW + gapCenter + srcSz.x;
+                            const float groupX = std::clamp(p0.x + (mTileW - totalTopW) * 0.5f,
+                                                            p0.x + minPadX,
+                                                            std::max(p0.x + minPadX, p1.x - minPadX - totalTopW));
+
+                            const ImVec2 ic(groupX + ir + 1.5f * g_scale, p0.y + 26.0f * g_scale);
                             const ImVec2 ip0(ic.x - ir - 1.5f * g_scale, ic.y - ir - 1.5f * g_scale);
                             const ImVec2 ip1(ic.x + ir + 1.5f * g_scale, ic.y + ir + 1.5f * g_scale);
                             dl->AddRectFilled(ip0, ip1, IM_COL32(10, 11, 14, 240), 3.0f * g_scale);
@@ -6235,46 +6406,40 @@ namespace ml::gui
                             DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
                                            Checklist::CategoryOf(*it), tierCol, it, false, false, 3.0f, 1.0f, opt.noSpoilers);
 
-                            ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
-                            const float smSz = smFont->FontSize;
-                            char dBuf[24];
-                            FormatDist(mc.dist, dBuf, sizeof dBuf);
-                            const float infoX = p0.x + 46.0f * g_scale;
-                            const float infoY = p0.y + 16.0f * g_scale;
-                            const char* sourceLabel = TR(mc.detected ? "Now" : "Catalog");
-                            const ImVec2 distSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, dBuf);
-                            const float srcMaxW = std::max(20.0f * g_scale, (p1.x - 10.0f * g_scale) - (infoX + distSz.x + 5.0f * g_scale));
-                            const std::string fittedSrc = FitCardLabel(smFont, smSz, sourceLabel, srcMaxW);
-                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc.c_str());
-                            dl->AddText(smFont, smSz, ImVec2(infoX, infoY), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
-                            dl->AddText(smFont, smSz, ImVec2(p1.x - srcSz.x - 10.0f * g_scale, infoY),
+                            const float distX = ip1.x + 8.0f * g_scale;
+                            const float distY = ic.y - distSz.y * 0.5f;
+                            const float srcX = std::min(p1.x - minPadX - srcSz.x, distX + distSz.x + gapCenter);
+                            const float srcY = ic.y - srcSz.y * 0.5f;
+                            dl->AddText(smFont, smSz, ImVec2(distX, distY), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
+                            dl->AddText(smFont, smSz, ImVec2(srcX, srcY),
                                         ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), fittedSrc.c_str());
 
+                            const float divY = p0.y + 50.0f * g_scale;
                             ml::ui::Widgets::DrawOrnateDivider(
                                 dl,
                                 p0.x + 12.0f * g_scale,
                                 p1.x - 12.0f * g_scale,
-                                p0.y + 45.0f * g_scale,
+                                divY,
                                 tierCol,
                                 g_scale);
 
-                            const float textMaxW = std::max(24.0f * g_scale, mTileW - 20.0f * g_scale);
+                            const float textMaxW = std::max(24.0f * g_scale, mTileW - 28.0f * g_scale);
                             const std::string rawTitle = opt.noSpoilers ? "???" : ItemDisplayName(it);
                             const std::string fittedTitle = FitCardLabel(ImGui::GetFont(), ImGui::GetFontSize(), rawTitle, textMaxW);
                             const ImVec2 titleSz = ImGui::CalcTextSize(fittedTitle.c_str());
                             const float titleX = p0.x + (mTileW - titleSz.x) * 0.5f;
-                            const float titleY = p1.y - ImGui::GetTextLineHeight() - 8.0f * g_scale;
-                            dl->PushClipRect(ImVec2(p0.x + 8.0f * g_scale, titleY - 2.0f * g_scale),
-                                             ImVec2(p1.x - 8.0f * g_scale, p1.y - 3.0f * g_scale), true);
+                            const float titleY = divY + ((p1.y - divY) - ImGui::GetTextLineHeight()) * 0.5f - 2.0f * g_scale;
+                            dl->PushClipRect(ImVec2(p0.x + 12.0f * g_scale, divY + 2.0f * g_scale),
+                                             ImVec2(p1.x - 12.0f * g_scale, p1.y - 6.0f * g_scale), true);
                             dl->AddText(ImVec2(titleX, titleY), ImGui::ColorConvertFloat4ToU32(kText), fittedTitle.c_str());
                             dl->PopClipRect();
                             if (hov && fittedTitle != rawTitle)
                                 ImGui::SetTooltip("%s", rawTitle.c_str());
 
-                            const float btnW = std::max(60.0f * g_scale, mTileW - 6.0f * g_scale);
-                            const float btnH = 25.0f * g_scale;
-                            ImGui::SetCursorScreenPos(ImVec2(p0.x + (mTileW - btnW) * 0.5f, p1.y + 4.0f * g_scale));
-                            if (ml::ui::Widgets::OrnateCrimsonButton(TR("Guide"), ImVec2(btnW, btnH), g_scale))
+                            const float btnW = mTileW;
+                            const float btnH = 26.0f * g_scale;
+                            ImGui::SetCursorScreenPos(ImVec2(p0.x, p1.y + 4.0f * g_scale));
+                            if (ml::ui::Widgets::DrawTopRectButton("##guide_btn", TR("Guide"), ImVec2(btnW, btnH), g_scale, false))
                             {
                                 const uint32_t pid = MapPins::AddPin(mc.x, mc.y, mc.z, PinKind::Collectible, it->key, ItemDisplayName(it), "", 4.0f);
                                 if (pid) MapPins::FollowPin(pid);
@@ -6289,7 +6454,7 @@ namespace ml::gui
 
                 // "Ten Collections" wide rows with preview tiles + mini ornate ruler & percentage badge
                 ImGui::Dummy(ImVec2(0, 7.0f * g_scale));
-                Section(TR("Collections progress"));
+                CollectionSection(TR("Collections progress"));
                 ImGui::TextDisabled("%s", TR("Progress by collection. Select a row to browse its items."));
                 {
                     for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
@@ -6297,7 +6462,7 @@ namespace ml::gui
                         const ChecklistCat cat = static_cast<ChecklistCat>(ci);
                         const int ct = stats.catTotal[ci], co = stats.catOwned[ci];
                         const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
-                        const float rowH = 78.0f * g_scale;
+                        const float rowH = 82.0f * g_scale;
                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
                         const float scrollSafeW = ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ScrollbarSize - 10.0f * g_scale;
                         const ImVec2 p1(p0.x + std::max(80.0f * g_scale, scrollSafeW), p0.y + rowH);
@@ -6404,7 +6569,7 @@ namespace ml::gui
                         snprintf(rcnt, sizeof rcnt, "%d / %d", co, ct);
                         snprintf(rpct, sizeof rpct, "%.0f %%", cf * 100.0f);
 
-                        const float badgeR = 21.0f * g_scale;
+                        const float badgeR = 28.0f * g_scale;
                         const ImVec2 badgeC(p1.x - 18.0f * g_scale - badgeR, p0.y + rowH * 0.5f);
                         if (const ImTextureID medTex = ml::hooks::GetMedallionGoldTex())
                         {
@@ -6789,18 +6954,21 @@ namespace ml::gui
                         }
                         if (opt.listStyle == 0)
                         {
-                            const float gap = 14.0f * g_scale;
-                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
-                            const float preferredTileW = 204.0f * g_scale;
-                            const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
-                            const float tileW = std::max(140.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
+                            const float gap = 15.0f * g_scale;
+                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
+                            const float outerPad = 14.0f * g_scale;
+                            const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
+                            const float minCardW = 202.0f * g_scale * g_cardScale;
+                            const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
+                            const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
+                            const float tileH = tileW * 1.24f;
                             const float topH = 30.0f * g_scale;
-                            const float footerH = 44.0f * g_scale;
+                            const float footerH = 50.0f * g_scale;
                             const float pGap = 6.0f * g_scale;
-                            const float ps = std::min(46.0f * g_scale, (tileW - 22.0f * g_scale - pGap * 2.0f) / 3.0f);
+                            const float ps = std::min((tileW - 24.0f * g_scale - pGap * 2.0f) / 3.0f,
+                                                      (tileH - topH - footerH - 18.0f * g_scale - pGap) / 2.0f);
                             const float gridW = 3.0f * ps + 2.0f * pGap;
                             const float gridH = 2.0f * ps + pGap;
-                            const float tileH = topH + 6.0f * g_scale + gridH + 10.0f * g_scale + footerH;
                             const int totalRows = (static_cast<int>(srows.size()) + cols - 1) / cols;
                             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                             ImGuiListClipper clipper;
@@ -6835,16 +7003,18 @@ namespace ml::gui
                                             s_ccScrollToSet = false;
                                         }
                                         const bool hov = ImGui::IsItemHovered();
-                                        sdl->AddRectFilled(p0, p1, TierCardBackground(sr.maxTier), 5.0f * g_scale);
-                                        if (sSel || hov)
-                                            sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sSel ? 18 : 8), 5.0f * g_scale);
-                                        sdl->AddRect(p0, p1, sSel ? ImGui::ColorConvertFloat4ToU32(kGold)
-                                                                  : (sDone ? IM_COL32(74, 198, 125, 200)
-                                                                           : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 145))),
-                                                     5.0f * g_scale, 0, sSel || hov ? 1.8f : 1.0f);
-                                        if (!sSel)
-                                            ml::ui::Widgets::DrawRarityAccentBar(sdl, p0, p1, sr.maxTier, g_scale);
+                                        const ImU32 setTc = sr.maxTier > 0 ? TierColor(sr.maxTier) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
+                                        const ImU32 setFrameTc = sDone ? IM_COL32(74, 198, 125, 225) : setTc;
+                                        ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, -1 /* no sigil */, g_scale, sDone, false);
+                                        if (hov && !sSel)
+                                            sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                        ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setFrameTc, g_scale, false);
+                                        if (sSel)
+                                            sdl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
+                                        else if (hov)
+                                            sdl->AddRect(p0, p1, setFrameTc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
+                                        float tbRight = p0.x + 8.0f * g_scale;
                                         if (sr.maxTier > 0)
                                         {
                                             char topBadge[16];
@@ -6855,13 +7025,16 @@ namespace ml::gui
                                             sdl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                             sdl->AddRect(tb0, tb1, TierTintAlpha(sr.maxTier, 175), 5.0f, 0, 1.0f);
                                             sdl->AddText(ImVec2(tb0.x + 5.0f * g_scale, tb0.y + 2.0f * g_scale), TierColor(sr.maxTier), topBadge);
+                                            tbRight = tb1.x;
                                         }
                                         {
                                             char progTxt[32];
                                             snprintf(progTxt, sizeof progTxt, "%d/%d \xC2\xB7 %.0f%%", sr.ownedCnt, sr.totalCnt, sr.pct * 100.0f);
                                             const ImVec2 pts = ImGui::CalcTextSize(progTxt);
-                                            const ImVec2 pb1(p1.x - 8.0f * g_scale, p0.y + 7.0f * g_scale + pts.y + 4.0f * g_scale);
-                                            const ImVec2 pb0(pb1.x - pts.x - 10.0f * g_scale, p0.y + 7.0f * g_scale);
+                                            const float pbW = pts.x + 10.0f * g_scale;
+                                            const float pbX = std::max(tbRight + 6.0f * g_scale, p0.x + (tileW - pbW) * 0.5f);
+                                            const ImVec2 pb0(pbX, p0.y + 7.0f * g_scale);
+                                            const ImVec2 pb1(pb0.x + pbW, p0.y + 7.0f * g_scale + pts.y + 4.0f * g_scale);
                                             sdl->AddRectFilled(pb0, pb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                             sdl->AddRect(pb0, pb1, sDone ? IM_COL32(74, 198, 125, 200) : IM_COL32(134, 118, 91, 145), 5.0f, 0, 1.0f);
                                             sdl->AddText(ImVec2(pb0.x + 5.0f * g_scale, pb0.y + 2.0f * g_scale),
@@ -6871,7 +7044,7 @@ namespace ml::gui
                                         const ImVec2 mouse = ImGui::GetIO().MousePos;
                                         const bool clickedSet = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
                                         const float gx0 = p0.x + (tileW - gridW) * 0.5f;
-                                        const float gy0 = p0.y + topH + 6.0f * g_scale;
+                                        const float gy0 = p0.y + topH + std::max(6.0f * g_scale, ((tileH - topH - footerH) - gridH) * 0.5f);
                                         bool anyPieceHov = false;
                                         for (size_t pi = 0; pi < sr.set->itemKeys.size() && pi < 6; ++pi)
                                         {
@@ -6976,13 +7149,16 @@ namespace ml::gui
                                 s_ccScrollToSet = false;
                             }
                             const bool hov = ImGui::IsItemHovered();
-                            sdl->AddRectFilled(p0, p1, TierCardBackground(sr.maxTier), 7.0f * g_scale);
-                            if (sSel || hov)
-                                sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sSel ? 18 : 8), 7.0f * g_scale);
-                            sdl->AddRect(p0, p1, sSel ? ImGui::ColorConvertFloat4ToU32(kGold)
-                                                      : (sDone ? IM_COL32(74, 198, 125, 200)
-                                                               : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 145))),
-                                         7.0f, 0, sSel || hov ? 1.6f : 1.0f);
+                            const ImU32 setTc = sr.maxTier > 0 ? TierColor(sr.maxTier) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
+                            const ImU32 setFrameTc = sDone ? IM_COL32(74, 198, 125, 225) : setTc;
+                            ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, -1 /* no sigil */, g_scale, sDone, false);
+                            if (hov && !sSel)
+                                sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                            ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setFrameTc, g_scale, false);
+                            if (sSel)
+                                sdl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
+                            else if (hov)
+                                sdl->AddRect(p0, p1, setFrameTc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                             const ImVec2 mouse = ImGui::GetIO().MousePos;
                             const bool clickedSet = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -7114,12 +7290,14 @@ namespace ml::gui
                         {
                         if (opt.listStyle == 0)
                         {
-                            const float gap = 14.0f * g_scale;
-                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x - 8.0f * g_scale);
-                            const float preferredTileW = 148.0f * g_scale;
-                            const int cols = std::max(1, static_cast<int>((availW + gap) / (preferredTileW + gap)));
-                            const float tileW = std::max(80.0f * g_scale, std::min(preferredTileW, (availW - gap * (cols - 1)) / cols));
-                            const float tileH = tileW * (172.0f / 148.0f);
+                            const float gap = 15.0f * g_scale;
+                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
+                            const float outerPad = 14.0f * g_scale;
+                            const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
+                            const float minCardW = 202.0f * g_scale * g_cardScale;
+                            const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
+                            const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
+                            const float tileH = tileW * 1.24f;
                             const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                             ImGuiListClipper clipper;
                             clipper.Begin(totalRows, tileH + gap);
@@ -7159,25 +7337,43 @@ namespace ml::gui
                                         }
                                         const Checklist::MountEntry* mountData = inMountsMode ? Checklist::FindMount(er.key) : nullptr;
                                         const bool legendaryMount = mountData && Checklist::IsLegendaryMount(*mountData);
-                                        const ImU32 mountCardBg = legendaryMount ? TierCardBackground(5)
-                                            : (sel ? IM_COL32(54, 45, 28, 242) : (owned ? IM_COL32(20, 36, 25, 242) : IM_COL32(21, 20, 25, 242)));
-                                        edl->AddRectFilled(p0, p1, mountCardBg, 8.0f);
-                                        const float artSz = tileW - 28 * g_scale;
-                                        const float acx = (p0.x + p1.x) * 0.5f, acy = p0.y + (tileH - 34 * g_scale) * 0.5f + 4 * g_scale;
+                                        const ImU32 mpTc = spoilHide
+                                            ? IM_COL32(87, 77, 64, 175)
+                                            : (legendaryMount ? TierColor(5) : TierColor(1));
+                                        ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, -1 /* no sigil */, g_scale, owned, false);
+                                        if (hov && !sel)
+                                            edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+
+                                        const float footerH = 36.0f * g_scale;
+                                        const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
+                                        edl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
+                                                                     IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
+                                        edl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale),
+                                                           owned ? IM_COL32(84, 215, 128, 255) : mpTc);
+
+                                        const float artSz = std::min(tileW - 28 * g_scale, tileH - footerH - 18 * g_scale);
+                                        const float acx = (p0.x + p1.x) * 0.5f;
+                                        const float acy = p0.y + (tileH - footerH) * 0.5f + 4 * g_scale;
                                         DrawKeyVisual(edl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f), ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
-                                                      er.key, ChecklistCat::MountsPets, ImGui::ColorConvertFloat4ToU32(kGoldDim), nullptr, true, owned, 7.0f, 1.0f, spoilHide);
-                                        const ImU32 mountBorder = legendaryMount ? TierColor(5)
-                                            : (sel ? ImGui::ColorConvertFloat4ToU32(kGold) : (owned ? IM_COL32(74, 198, 125, 230) : (hov ? ImGui::ColorConvertFloat4ToU32(kGoldDim) : IM_COL32(134, 118, 91, 155))));
-                                        edl->AddRect(p0, p1, mountBorder, 8.0f, 0, sel || hov || legendaryMount ? 1.8f : 1.1f);
+                                                      er.key, ChecklistCat::MountsPets, mpTc, nullptr, true, owned, 7.0f, 1.0f, spoilHide);
+
+                                        ml::ui::Widgets::DrawTexturedRarityCardFrame(edl, p0, p1, mpTc, g_scale, false);
+                                        if (sel)
+                                            edl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
+                                        else if (hov)
+                                            edl->AddRect(p0, p1, mpTc, 3.5f * g_scale, 0, 1.5f * g_scale);
                                         DrawCheckBadge(edl, bc, 10.5f * g_scale, owned, false);
-                                        const ImVec2 f0(p0.x + 2, p1.y - 32 * g_scale), f1(p1.x - 2, p1.y - 2);
-                                        edl->AddRectFilled(f0, f1, IM_COL32(14, 15, 17, 244), 6.0f);
+
                                         const char* nm = spoilHide ? "???" : er.name.c_str();
                                         ImFont* labelFont = ImGui::GetFont();
-                                        const float labelSize = ImGui::GetFontSize();
-                                        const std::string fittedName = FitCardLabel(labelFont, labelSize, nm, tileW - 20.0f * g_scale);
-                                        edl->PushClipRect(ImVec2(f0.x + 4 * g_scale, f0.y + 1 * g_scale), ImVec2(f1.x - 4 * g_scale, f1.y - 1 * g_scale), true);
-                                        edl->AddText(labelFont, labelSize, ImVec2(f0.x + 7 * g_scale, f0.y + 5 * g_scale), ImGui::ColorConvertFloat4ToU32(kText), fittedName.c_str());
+                                        const float labelSize = ImGui::GetFontSize() * 0.92f;
+                                        const std::string fittedName = FitCardLabel(labelFont, labelSize, nm, tileW - 16.0f * g_scale);
+                                        const ImVec2 nsz = labelFont->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, fittedName.c_str());
+                                        const float txtX = f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - nsz.x) * 0.5f);
+                                        const float txtY = f0.y + 2.0f * g_scale + ((f1.y - f0.y - 2.0f * g_scale) - nsz.y) * 0.5f;
+                                        edl->PushClipRect(ImVec2(f0.x + 3 * g_scale, f0.y + 2 * g_scale), ImVec2(f1.x - 3 * g_scale, f1.y - 2 * g_scale), true);
+                                        edl->AddText(labelFont, labelSize, ImVec2(txtX, txtY),
+                                                     ImGui::ColorConvertFloat4ToU32(owned ? kGood : kText), fittedName.c_str());
                                         edl->PopClipRect();
                                         ImGui::PopID();
                                     }
@@ -7259,11 +7455,17 @@ namespace ml::gui
                                         if (!er.sub.empty()) ImGui::TextDisabled("%s", er.sub.c_str());
                                         ImGui::EndTooltip();
                                     }
-                                    edl->AddRectFilled(p0, p1, sel ? IM_COL32(40, 24, 27, 234) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
-                                    edl->AddRect(p0, p1, sel ? ImGui::ColorConvertFloat4ToU32(kGold)
-                                                             : (legendaryMount && !spoilHide ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline)), 3.5f * g_scale);
-                                    if (legendaryMount && !spoilHide)
-                                        ml::ui::Widgets::DrawRarityAccentBar(edl, p0, p1, 5, g_scale);
+                                    const ImU32 mpTc = spoilHide
+                                        ? IM_COL32(87, 77, 64, 175)
+                                        : (legendaryMount ? TierColor(5) : TierColor(1));
+                                    ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, -1 /* no sigil */, g_scale, owned, false);
+                                    if (hov && !sel)
+                                        edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                    ml::ui::Widgets::DrawTexturedRarityCardFrame(edl, p0, p1, mpTc, g_scale, owned);
+                                    if (sel)
+                                        edl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
+                                    else if (hov)
+                                        edl->AddRect(p0, p1, mpTc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                                     const float th = 40.0f * g_scale;
                                     const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (mpCardH - th) * 0.5f);
@@ -7696,7 +7898,7 @@ namespace ml::gui
                         const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
                         const float outerPad = 14.0f * g_scale;
                         const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
-                        const float minCardW = 225.0f * g_scale;
+                        const float minCardW = 202.0f * g_scale * g_cardScale;
                         const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
                         const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
                         const float tileH = tileW * 1.24f;
@@ -8002,25 +8204,16 @@ namespace ml::gui
                                 }
 
                                 const bool hov = rowHov || actHov || inBadge;
+                                const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
+                                const int sigilType = spoilHide ? 0 : ItemSigilType(*it);
+                                ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
+                                if (hov && !sel)
+                                    idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale, owned);
                                 if (sel)
-                                {
-                                    idl->AddRectFilled(p0, p1, IM_COL32(40, 24, 27, 232), 3.5f * g_scale);
-                                    if (owned) idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 120), 3.5f * g_scale);
-                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 1.4f);
-                                }
+                                    idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
                                 else if (hov)
-                                {
-                                    idl->AddRectFilled(p0, p1, IM_COL32(34, 38, 46, 220), 3.5f * g_scale);
-                                    if (owned) idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 120), 3.5f * g_scale);
-                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairlineHi), 3.5f * g_scale, 0, 1.0f);
-                                }
-                                else
-                                {
-                                    idl->AddRectFilled(p0, p1, IM_COL32(22, 25, 31, 205), 3.5f * g_scale);
-                                    if (owned) idl->AddRectFilled(p0, p1, IM_COL32(8, 9, 12, 120), 3.5f * g_scale);
-                                    idl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 3.5f * g_scale, 0, 1.0f);
-                                }
-                                ml::ui::Widgets::DrawRarityAccentBar(idl, p0, p1, spoilHide ? 0 : it->tier, g_scale);
+                                    idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                                 // Left 40px square icon with Tier border & subtle aura
                                 const float th = 40.0f * g_scale;
@@ -8730,10 +8923,12 @@ namespace ml::gui
                     const float thumb = 94.0f * g_scale;
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    const ImVec2 hp(sc0.x + 14 * g_scale, sc0.y + 14 * g_scale), hp1(hp.x + thumb, hp.y + thumb);
-                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14 * g_scale, sc0.y + 14 * g_scale));
+                    const float heroPadX = 24.0f * g_scale;
+                    const float heroPadY = 20.0f * g_scale;
+                    const ImVec2 hp(sc0.x + heroPadX, sc0.y + heroPadY), hp1(hp.x + thumb, hp.y + thumb);
+                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14.0f * g_scale, sc0.y + heroPadY));
                     ImGui::BeginGroup();
-                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - 14.0f * g_scale) - ImGui::GetCursorScreenPos().x));
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - heroPadX) - ImGui::GetCursorScreenPos().x));
                     ImGui::PushFont(g_fontHead);
                     ImGui::TextColored(kText, "%s", dispName);
                     ImGui::PopFont();
@@ -8742,7 +8937,7 @@ namespace ml::gui
                         ImGui::TextColored(kTextDim, "%s", selMount->statsLine.c_str());
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
-                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 28 * g_scale, ImGui::GetItemRectMax().y + 14 * g_scale));
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
                     dl->ChannelsSetCurrent(0);
                     const ImU32 mpHeroCol = legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
                     ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, mpHeroCol, 0, g_scale, owned);
@@ -8895,13 +9090,15 @@ namespace ml::gui
                     const float closeW = ImGui::CalcTextSize(closeLbl).x + 18.0f * g_scale;
                     if (g_fontSmall) ImGui::PopFont();
 
+                    const float heroPadX = 24.0f * g_scale;
+                    const float heroPadY = 20.0f * g_scale;
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    const ImVec2 hp(sc0.x + 14 * g_scale, sc0.y + 14 * g_scale);
+                    const ImVec2 hp(sc0.x + heroPadX, sc0.y + heroPadY);
                     const ImVec2 hp1(hp.x + thumb, hp.y + thumb);
 
-                    const float closeX = sc0.x + cardW - closeW - 14.0f * g_scale;
-                    ImGui::SetCursorScreenPos(ImVec2(closeX, sc0.y + 14.0f * g_scale));
+                    const float closeX = sc0.x + cardW - closeW - heroPadX;
+                    ImGui::SetCursorScreenPos(ImVec2(closeX, sc0.y + heroPadY));
                     if (g_fontSmall) ImGui::PushFont(g_fontSmall);
                     ImGui::PushID(static_cast<int>(selItem->key) + 31000);
                     if (PrettyButton(closeLbl, false, nullptr, 8.0f, 2.5f, 4.0f, nullptr, &kCrimson))
@@ -8912,9 +9109,9 @@ namespace ml::gui
                     ImGui::PopID();
                     if (g_fontSmall) ImGui::PopFont();
 
-                    const float textStartX = hp1.x + 14 * g_scale;
+                    const float textStartX = hp1.x + 14.0f * g_scale;
                     const float titleMaxW = std::max(70.0f * g_scale, closeX - textStartX - 8.0f * g_scale);
-                    ImGui::SetCursorScreenPos(ImVec2(textStartX, sc0.y + 14 * g_scale));
+                    ImGui::SetCursorScreenPos(ImVec2(textStartX, sc0.y + heroPadY));
                     ImGui::BeginGroup();
                     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + titleMaxW);
                     ImGui::PushFont(g_fontHead);
@@ -8925,7 +9122,7 @@ namespace ml::gui
                     // Metadata & status badges in g_fontSmall
                     ImGui::Dummy(ImVec2(0, 3.0f * g_scale));
                     if (g_fontSmall) ImGui::PushFont(g_fontSmall);
-                    const float badgeMaxX = sc0.x + cardW - 14.0f * g_scale;
+                    const float badgeMaxX = sc0.x + cardW - heroPadX;
                     auto drawMetaBadge = [&](const char* txt, ImU32 bgCol, ImU32 bdCol, ImVec4 txtCol, bool trySameLine) {
                         const ImVec2 tsz = ImGui::CalcTextSize(txt);
                         const float bw = tsz.x + 14.0f * g_scale;
@@ -8961,7 +9158,7 @@ namespace ml::gui
                     if (g_fontSmall) ImGui::PopFont();
                     ImGui::EndGroup();
 
-                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + 28 * g_scale, ImGui::GetItemRectMax().y + 14 * g_scale));
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
                     dl->ChannelsSetCurrent(0);
                     const ImU32 heroCol = spoilHide ? IM_COL32(110, 98, 82, 200) : TierColor(selItem->tier);
                     const int heroSigil = spoilHide ? 0 : ItemSigilType(*selItem);
@@ -13712,7 +13909,7 @@ namespace ml::gui
             {
                 s_syncedBootAppearance = true;
                 const RadarOptions bootOpt = MapPins::GetOptions();
-                ApplyUserAppearance(bootOpt.menuScale, bootOpt.menuPalette, true);
+                ApplyUserAppearance(bootOpt.menuScale, bootOpt.menuPalette, true, bootOpt.fontScale, bootOpt.cardScale);
             }
             PollPersonalMilestones(MapPins::GetOptions());
         }

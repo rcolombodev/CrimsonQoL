@@ -103,6 +103,15 @@ namespace ml::ui
         // Thin horizontal ornamental divider with a small central 4-point diamond.
         void DrawOrnateDivider(ImDrawList* dl, float x0, float x1, float y, ImU32 col, float scale);
 
+        // Part 3 sidebar ornamental diamond divider: thin aged-gold line broken by < <> >.
+        void DrawSidebarDiamondDivider(ImDrawList* dl, ImVec2 centerPos, float halfWidth, float scale);
+
+        // Part 3 sidebar active plate: crimson-to-obsidian horizontal gradient, left gold bar, double rim.
+        void DrawSidebarActivePlate(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
+
+        // Part 3 sidebar mini progress bar with aged-gold gradient fill and 4-point diamond tip.
+        void DrawSidebarDiamondProgressBar(ImDrawList* dl, ImVec2 barMin, ImVec2 barMax, float progress01, float scale);
+
         // Returns the horizontal cap inset (in pixels) used by DrawOrnateRulerBar for each pointed end.
         float OrnateRulerCapWidth(float totalW, float totalH);
 

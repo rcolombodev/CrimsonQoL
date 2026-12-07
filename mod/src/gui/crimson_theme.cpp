@@ -619,51 +619,54 @@ namespace ml::ui
                 dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 210) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
             }
 
-            // Center the category sigil in the card body (between top and bottom)
-            float cx = (p0.x + p1.x) * 0.5f;
-            float cy = (p0.y + p1.y) * 0.5f;
-            float sigilSz = 0.0f;
-            if (w >= h * 1.35f)
+            if (sigilType >= 0)
             {
-                // Wide Hero Card: anchor sigil behind the left thumbnail slot
-                cx = p0.x + h * 0.5f;
-                cy = p0.y + h * 0.5f;
-                sigilSz = std::min(h * 0.88f, w * 0.45f);
-            }
-            else
-            {
-                sigilSz = std::min(w * 0.88f, h * 0.88f);
-            }
+                // Center the category sigil in the card body (between top and bottom)
+                float cx = (p0.x + p1.x) * 0.5f;
+                float cy = (p0.y + p1.y) * 0.5f;
+                float sigilSz = 0.0f;
+                if (w >= h * 1.35f)
+                {
+                    // Wide Hero Card: anchor sigil behind the left thumbnail slot
+                    cx = p0.x + h * 0.5f;
+                    cy = p0.y + h * 0.5f;
+                    sigilSz = std::min(h * 0.88f, w * 0.45f);
+                }
+                else
+                {
+                    sigilSz = std::min(w * 0.88f, h * 0.88f);
+                }
 
-            // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol (or cool gray #7A808A when owned)
-            const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
-            const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
-            const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
-            const int sr = owned
-                ? static_cast<int>(122.0f * 0.72f + static_cast<float>(tr) * 0.28f + 0.5f)
-                : static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
-            const int sg = owned
-                ? static_cast<int>(128.0f * 0.72f + static_cast<float>(tg) * 0.28f + 0.5f)
-                : static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
-            const int sb = owned
-                ? static_cast<int>(138.0f * 0.72f + static_cast<float>(tb) * 0.28f + 0.5f)
-                : static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
-            const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 26 : 42);
-            ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
-            if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
-                sigilTex = ml::hooks::GetSigilArmorTex();
+                // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol (or cool gray #7A808A when owned)
+                const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
+                const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
+                const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
+                const int sr = owned
+                    ? static_cast<int>(122.0f * 0.72f + static_cast<float>(tr) * 0.28f + 0.5f)
+                    : static_cast<int>(158.0f * 0.55f + static_cast<float>(tr) * 0.45f + 0.5f);
+                const int sg = owned
+                    ? static_cast<int>(128.0f * 0.72f + static_cast<float>(tg) * 0.28f + 0.5f)
+                    : static_cast<int>(154.0f * 0.55f + static_cast<float>(tg) * 0.45f + 0.5f);
+                const int sb = owned
+                    ? static_cast<int>(138.0f * 0.72f + static_cast<float>(tb) * 0.28f + 0.5f)
+                    : static_cast<int>(146.0f * 0.55f + static_cast<float>(tb) * 0.45f + 0.5f);
+                const ImU32 sigilTint = IM_COL32(sr, sg, sb, owned ? 26 : 42);
+                ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
+                if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
+                    sigilTex = ml::hooks::GetSigilArmorTex();
 
-            if (sigilTex)
-            {
-                const float half = sigilSz * 0.5f;
-                dl->AddImage(sigilTex,
-                             ImVec2(cx - half, cy - half),
-                             ImVec2(cx + half, cy + half),
-                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), sigilTint);
-            }
-            else
-            {
-                DrawBaseRunicCircle(dl, ImVec2(cx, cy), sigilSz * 0.44f, sigilTint);
+                if (sigilTex)
+                {
+                    const float half = sigilSz * 0.5f;
+                    dl->AddImage(sigilTex,
+                                 ImVec2(cx - half, cy - half),
+                                 ImVec2(cx + half, cy + half),
+                                 ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), sigilTint);
+                }
+                else
+                {
+                    DrawBaseRunicCircle(dl, ImVec2(cx, cy), sigilSz * 0.44f, sigilTint);
+                }
             }
 
             if (drawFrame)
@@ -1688,6 +1691,120 @@ namespace ml::ui
                              winMax,
                              ImVec2(1.0f, 1.0f), ImVec2(0.0f, 0.0f), tint);
             }
+        }
+
+        void DrawSidebarDiamondDivider(ImDrawList* dl, ImVec2 centerPos, float halfWidth, float scale)
+        {
+            if (!dl || halfWidth <= 14.0f * scale) return;
+            const float thick = std::max(0.8f, 1.0f * scale);
+            const ImU32 lineCol = IM_COL32(184, 150, 90, 145);
+            const ImU32 chevCol = IM_COL32(184, 150, 90, 230); // #B8965A
+
+            // Flanking < and > chevrons around centerPos at offsetX = 9.0f * scale
+            const float offX = 9.0f * scale;
+            const float chevW = 3.2f * scale;
+            const float chevH = 3.2f * scale;
+            const float chevThick = std::max(0.9f, 1.15f * scale);
+
+            const float lxTip = centerPos.x - offX - chevW * 0.55f;
+            const float lxArm = centerPos.x - offX + chevW * 0.45f;
+            const ImVec2 lChev[3] = {
+                ImVec2(lxArm, centerPos.y - chevH),
+                ImVec2(lxTip, centerPos.y),
+                ImVec2(lxArm, centerPos.y + chevH)
+            };
+            dl->AddPolyline(lChev, 3, chevCol, ImDrawFlags_None, chevThick);
+
+            const float rxTip = centerPos.x + offX + chevW * 0.55f;
+            const float rxArm = centerPos.x + offX - chevW * 0.45f;
+            const ImVec2 rChev[3] = {
+                ImVec2(rxArm, centerPos.y - chevH),
+                ImVec2(rxTip, centerPos.y),
+                ImVec2(rxArm, centerPos.y + chevH)
+            };
+            dl->AddPolyline(rChev, 3, chevCol, ImDrawFlags_None, chevThick);
+
+            // Thin aged-gold horizontal line broken cleanly around < <> >
+            const float gapX = offX + chevW * 0.55f + 3.0f * scale;
+            if (halfWidth > gapX)
+            {
+                dl->AddLine(ImVec2(centerPos.x - halfWidth, centerPos.y),
+                            ImVec2(centerPos.x - gapX, centerPos.y),
+                            lineCol, thick);
+                dl->AddLine(ImVec2(centerPos.x + gapX, centerPos.y),
+                            ImVec2(centerPos.x + halfWidth, centerPos.y),
+                            lineCol, thick);
+            }
+
+            // Central double diamond: outer 5.0f * scale (#DFC48C), dark core (#11141B), inner 2.5f * scale (#B8965A)
+            const float rOuter = 5.0f * scale;
+            const float rCore  = 3.6f * scale;
+            const float rInner = 2.5f * scale;
+            AddDiamondFilled(dl, centerPos, rOuter, rOuter, IM_COL32(223, 196, 140, 255)); // #DFC48C
+            AddDiamondFilled(dl, centerPos, rCore,  rCore,  IM_COL32(17, 20, 27, 255));    // #11141B
+            AddDiamondFilled(dl, centerPos, rInner, rInner, IM_COL32(184, 150, 90, 255));  // #B8965A
+        }
+
+        void DrawSidebarActivePlate(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 4.0f || h <= 4.0f) return;
+
+            const float midX = p0.x + w * 0.46f;
+            const ImU32 cLeft  = IM_COL32(66, 17, 25, 245);
+            const ImU32 cMid   = IM_COL32(32, 14, 19, 230);
+            const ImU32 cRight = IM_COL32(18, 20, 27, 210);
+
+            dl->AddRectFilledMultiColor(p0, ImVec2(midX, p1.y), cLeft, cMid, cMid, cLeft);
+            dl->AddRectFilledMultiColor(ImVec2(midX, p0.y), p1, cMid, cRight, cRight, cMid);
+
+            // Subtle top specular highlight
+            const float tThin = std::max(0.8f, 1.0f * scale);
+            dl->AddLine(ImVec2(p0.x + 3.0f * scale, p0.y + 1.5f * scale),
+                        ImVec2(p1.x - 2.0f * scale, p0.y + 1.5f * scale),
+                        IM_COL32(238, 206, 138, 75), tThin);
+
+            // Outer aged-gold border + inner dark bronze border
+            dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 195), 0.0f, 0, tThin);
+            const float ins = std::max(1.2f, 1.6f * scale);
+            dl->AddRect(ImVec2(p0.x + ins, p0.y + ins),
+                        ImVec2(p1.x - ins, p1.y - ins),
+                        IM_COL32(94, 72, 35, 140), 0.0f, 0, tThin);
+
+            // Luminous amber-gold vertical bar on left edge
+            const float barW = std::max(2.0f, 3.0f * scale);
+            dl->AddRectFilled(p0, ImVec2(p0.x + barW, p1.y), IM_COL32(223, 196, 140, 255)); // #DFC48C
+        }
+
+        void DrawSidebarDiamondProgressBar(ImDrawList* dl, ImVec2 barMin, ImVec2 barMax, float progress01, float scale)
+        {
+            if (!dl || barMax.x <= barMin.x + 2.0f) return;
+
+            const float cy = (barMin.y + barMax.y) * 0.5f;
+            const float trackH = std::max(2.0f, 3.0f * scale);
+            const ImVec2 tMin(barMin.x, cy - trackH * 0.5f);
+            const ImVec2 tMax(barMax.x, cy + trackH * 0.5f);
+
+            dl->AddRectFilled(tMin, tMax, IM_COL32(24, 28, 37, 230), 1.0f * scale);
+            dl->AddRect(tMin, tMax, IM_COL32(94, 72, 35, 110), 1.0f * scale, 0, std::max(0.8f, 1.0f * scale));
+
+            const float p = std::clamp(progress01, 0.0f, 1.0f);
+            const float fillX = barMin.x + (barMax.x - barMin.x) * p;
+            if (p > 0.001f && fillX > barMin.x + 0.5f)
+            {
+                const ImU32 gLeft  = IM_COL32(138, 109, 59, 255);
+                const ImU32 gRight = IM_COL32(223, 196, 140, 255);
+                dl->AddRectFilledMultiColor(tMin, ImVec2(fillX, tMax.y), gLeft, gRight, gRight, gLeft);
+            }
+
+            // 4-point diamond tip at exact progress fillX
+            const float r = 4.2f * scale;
+            const ImVec2 tipC(fillX, cy);
+            AddDiamondFilled(dl, tipC, r + 1.0f * scale, r + 1.0f * scale, IM_COL32(13, 15, 20, 255)); // #0D0F14 contour
+            const ImU32 fillCol = (p > 0.001f) ? IM_COL32(242, 218, 155, 255) : IM_COL32(138, 109, 59, 255); // #F2DA9B or #8A6D3B
+            AddDiamondFilled(dl, tipC, r, r, fillCol);
         }
 
         void SafetyBadge(const char* label, bool activeGood, float scale)
