@@ -50,6 +50,8 @@ namespace ml
         int   alwaysLootMinTier = 0;      // 0 = off, 2..5 = override class/floor filters for Tier N+ items
         bool  skipTier1Gear     = false;  // skip loose Tier 1 unstackable gear on the ground
         float menuScale         = 1.0f;   // user scale multiplier for the collection window and its text
+        float fontScale         = 0.93f;  // user font size multiplier (0.93..1.13)
+        float cardScale         = 0.90f;  // user grid card size multiplier (0.90..1.10)
         int   menuPalette       = 0;      // 0=Crimson & Gold, 1=Azure, 2=Jade, 3=Amethyst, 4=Brass, 5=Steel
         float mapIconSize       = 22.0f;
         float mapIconAlpha      = 0.92f;

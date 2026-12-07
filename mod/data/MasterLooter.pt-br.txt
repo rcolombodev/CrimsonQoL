@@ -1043,6 +1043,14 @@ Backup replaced.	Backup substituído.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Um backup é criado quando as configurações ou os dados da coleção diferem do mais recente. Ele inclui configurações, marcações da coleção, pinos do mapa, objetivos e rotas salvas; os doze mais recentes ficam em MasterLooter.backups ao lado do plugin.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Um backup é criado quando as configurações ou os dados da coleção diferem do mais recente. Ele inclui configurações, marcações da coleção, pinos do mapa, objetivos e rotas salvas; os doze mais recentes são mantidos. Backups, predefinições e uma cópia de MasterLooter.ini ficam em %s, fora do alcance de reinstalações do plugin pelo gerenciador de mods. Se MasterLooter.ini desaparecer, ela será restaurada dessa cópia na próxima inicialização.
 Window size	Tamanho da janela
+Font size	Tamanho da fonte
+Decrease font size	Diminuir tamanho da fonte
+Increase font size	Aumentar tamanho da fonte
+Changes the text size across the collection window immediately.	Altera imediatamente o tamanho das fontes em toda a janela da coleção.
+Card size	Tamanho dos cards
+Decrease card size	Diminuir tamanho dos cards
+Increase card size	Aumentar tamanho dos cards
+Changes the size of the cards in Grid mode immediately.	Altera imediatamente o tamanho dos cards no modo Grade.
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Altera imediatamente o tamanho da janela da coleção, do texto e dos controles. A resolução do jogo não muda.
 Color palette	Paleta de cores
 Accent colors	Cores de destaque

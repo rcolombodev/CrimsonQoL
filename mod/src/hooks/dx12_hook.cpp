@@ -233,8 +233,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
-    //   2..24  = embedded UI / top-bar / card / sigil textures
-    //   25+    = lazy per-item icon cache (IconsInit)
+    //   2..16  = embedded UI / top-bar / card / sigil textures
+    //   17+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;
@@ -242,24 +242,36 @@ namespace ml::hooks
     static constexpr UINT kSigilArmorSrvSlot          = 5;
     static constexpr UINT kCardShatteredGlassSrvSlot  = 6;
     static constexpr UINT kWideBannerFiligreeSrvSlot  = 7;
-    static constexpr UINT kBtnCrimsonOrnateSrvSlot    = 8;
-    static constexpr UINT kMedallionGoldSrvSlot       = 9;
-    static constexpr UINT kThumbFrameGoldSrvSlot      = 10;
-    static constexpr UINT kTopCornerFiligreeSrvSlot   = 11;
-    static constexpr UINT kTopDiamondEmblemSrvSlot    = 12;
-    static constexpr UINT kTopRunesChiseledSrvSlot    = 13;
-    static constexpr UINT kTopBtnFrameSrvSlot         = 14;
-    static constexpr UINT kWinBaroqueCornerSrvSlot    = 15;
-    static constexpr UINT kTopForgedDiamondSrvSlot    = 16;
-    static constexpr UINT kTopWingedClaspSrvSlot      = 17;
-    static constexpr UINT kTopRunesSubtleStoneSrvSlot = 18;
-    static constexpr UINT kBtnObsidianHexSrvSlot      = 19;
-    static constexpr UINT kBtnObsidianRectSrvSlot     = 20;
-    static constexpr UINT kBtnEmeraldRectSrvSlot      = 21;
-    static constexpr UINT kBtnSquareObsidianSrvSlot   = 22;
-    static constexpr UINT kTopRunesCarvedSrvSlot      = 23;
-    static constexpr UINT kBtnRubyRectSrvSlot         = 24;
-    static constexpr UINT kFirstIconSrvSlot           = 25;
+    static constexpr UINT kMedallionGoldSrvSlot       = 8;
+    static constexpr UINT kThumbFrameGoldSrvSlot      = 9;
+    static constexpr UINT kTopDiamondEmblemSrvSlot    = 10;
+    static constexpr UINT kWinBaroqueCornerSrvSlot    = 11;
+    static constexpr UINT kBtnObsidianRectSrvSlot     = 12;
+    static constexpr UINT kBtnEmeraldRectSrvSlot      = 13;
+    static constexpr UINT kBtnSquareObsidianSrvSlot   = 14;
+    static constexpr UINT kTopRunesCarvedSrvSlot      = 15;
+    static constexpr UINT kBtnRubyRectSrvSlot         = 16;
+    static constexpr UINT kFirstIconSrvSlot           = 17;
+
+    enum CardTexIdx : int
+    {
+        kTexCardBg = 0,
+        kTexCardFrame,
+        kTexSigilWeapon,
+        kTexSigilArmor,
+        kTexCardShatteredGlass,
+        kTexWideBannerFiligree,
+        kTexMedallionGold,
+        kTexThumbFrameGold,
+        kTexTopDiamondEmblem,
+        kTexWinBaroqueCorner,
+        kTexBtnObsidianRect,
+        kTexBtnEmeraldRect,
+        kTexBtnSquareObsidian,
+        kTexTopRunesCarved,
+        kTexBtnRubyRect,
+        kCardTexCount
+    };
 
     struct EmbeddedCardTexture
     {
@@ -272,8 +284,9 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[23];
+    static EmbeddedCardTexture g_cardTextures[kCardTexCount];
     static UINT64              g_cardTexUploadFence = 0;
+    static bool                g_cardTexDone        = false;
 
     static void ReleaseCardTextures()
     {
@@ -286,6 +299,7 @@ namespace ml::hooks
             ct.uploaded = false;
         }
         g_cardTexUploadFence = 0;
+        g_cardTexDone        = false;
     }
 
     static bool DecodePngResourceWic(int resId, UINT* outW, UINT* outH, std::vector<uint8_t>* outRgba)
@@ -344,25 +358,17 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[23] = {
+        static constexpr Spec kSpecs[kCardTexCount] = {
             { IDR_TEX_CARD_OBSIDIAN_BG,      kCardBgSrvSlot,             "card_obsidian_bg" },
             { IDR_TEX_CARD_FILIGREE_FRAME,   kCardFrameSrvSlot,          "card_filigree_frame" },
             { IDR_TEX_SIGIL_WEAPON,          kSigilWeaponSrvSlot,        "sigil_weapon" },
             { IDR_TEX_SIGIL_ARMOR,           kSigilArmorSrvSlot,         "sigil_armor" },
             { IDR_TEX_CARD_SHATTERED_GLASS,  kCardShatteredGlassSrvSlot, "card_shattered_glass" },
             { IDR_TEX_WIDE_BANNER_FILIGREE,  kWideBannerFiligreeSrvSlot, "wide_banner_filigree" },
-            { IDR_TEX_BTN_CRIMSON_ORNATE,    kBtnCrimsonOrnateSrvSlot,   "btn_crimson_ornate" },
             { IDR_TEX_MEDALLION_GOLD,        kMedallionGoldSrvSlot,      "medallion_gold" },
             { IDR_TEX_THUMB_FRAME_GOLD,      kThumbFrameGoldSrvSlot,     "thumb_frame_gold" },
-            { IDR_TEX_TOP_CORNER_FILIGREE,   kTopCornerFiligreeSrvSlot,  "top_corner_filigree" },
             { IDR_TEX_TOP_DIAMOND_EMBLEM,    kTopDiamondEmblemSrvSlot,   "top_diamond_emblem" },
-            { IDR_TEX_TOP_RUNES_CHISELED,    kTopRunesChiseledSrvSlot,   "top_runes_chiseled" },
-            { IDR_TEX_TOP_BTN_FRAME,         kTopBtnFrameSrvSlot,        "top_btn_frame" },
             { IDR_TEX_WIN_BAROQUE_CORNER,    kWinBaroqueCornerSrvSlot,   "win_baroque_corner" },
-            { IDR_TEX_TOP_FORGED_DIAMOND,    kTopForgedDiamondSrvSlot,   "top_forged_diamond" },
-            { IDR_TEX_TOP_WINGED_CLASP,      kTopWingedClaspSrvSlot,     "top_winged_clasp" },
-            { IDR_TEX_TOP_RUNES_SUBTLE_STONE,kTopRunesSubtleStoneSrvSlot,"top_runes_subtle_stone" },
-            { IDR_TEX_BTN_OBSIDIAN_HEX,      kBtnObsidianHexSrvSlot,     "btn_obsidian_hex" },
             { IDR_TEX_BTN_OBSIDIAN_RECT,     kBtnObsidianRectSrvSlot,    "btn_obsidian_rect" },
             { IDR_TEX_BTN_EMERALD_RECT,      kBtnEmeraldRectSrvSlot,     "btn_emerald_rect" },
             { IDR_TEX_BTN_SQUARE_OBSIDIAN,   kBtnSquareObsidianSrvSlot,  "btn_square_obsidian" },
@@ -373,7 +379,7 @@ namespace ml::hooks
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 23; ++i)
+        for (int i = 0; i < kCardTexCount; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -472,7 +478,7 @@ namespace ml::hooks
 
     static void UploadCardTexturesIfNeeded(ID3D12GraphicsCommandList* cmdList, UINT64 nextSubmitFence, UINT64 completedFence)
     {
-        if (!cmdList) return;
+        if (!cmdList || g_cardTexDone) return;
 
         if (g_cardTexUploadFence != 0 && completedFence >= g_cardTexUploadFence)
         {
@@ -484,9 +490,12 @@ namespace ml::hooks
                     ct.upload = nullptr;
                 }
             }
+            g_cardTexDone = true;
+            return;
         }
 
-        std::vector<D3D12_RESOURCE_BARRIER> barriers;
+        D3D12_RESOURCE_BARRIER barriers[kCardTexCount]{};
+        UINT barrierCount = 0;
         for (EmbeddedCardTexture& ct : g_cardTextures)
         {
             if (!ct.tex || !ct.upload || ct.uploaded) continue;
@@ -508,20 +517,21 @@ namespace ml::hooks
 
             cmdList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, nullptr);
 
-            D3D12_RESOURCE_BARRIER b = {};
+            D3D12_RESOURCE_BARRIER& b = barriers[barrierCount++];
             b.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
             b.Transition.pResource   = ct.tex;
             b.Transition.Subresource = 0;
             b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
             b.Transition.StateAfter  = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-            barriers.push_back(b);
 
             ct.uploaded = true;
             g_cardTexUploadFence = nextSubmitFence;
         }
 
-        if (!barriers.empty())
-            cmdList->ResourceBarrier(static_cast<UINT>(barriers.size()), barriers.data());
+        if (barrierCount > 0)
+            cmdList->ResourceBarrier(barrierCount, barriers);
+        else if (g_cardTexUploadFence == 0)
+            g_cardTexDone = true;
     }
 
     static ID3D12RootSignature* g_compositeRootSig = nullptr;
@@ -2769,85 +2779,6 @@ namespace ml::hooks
         }
     }
 
-    // --- Bootstrap: dummy device to locate the vtable slots -----------------
-    static bool GetVTableAddresses(void*& presentAddr, void*& resizeAddr, void*& execAddr, void*& colorSpaceAddr)
-    {
-        WNDCLASSEXW wc = { sizeof(wc) };
-        wc.lpfnWndProc   = DefWindowProcW;
-        wc.hInstance     = GetModuleHandleW(nullptr);
-        wc.lpszClassName = L"CrimsonQoLDummyWnd";
-        RegisterClassExW(&wc);
-
-        HWND hwnd = CreateWindowW(wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW,
-                                  0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
-        if (!hwnd)
-        {
-            UnregisterClassW(wc.lpszClassName, wc.hInstance);
-            return false;
-        }
-
-        bool ok = false;
-        Microsoft::WRL::ComPtr<ID3D12Device>              device;
-        Microsoft::WRL::ComPtr<ID3D12CommandQueue>        queue;
-        Microsoft::WRL::ComPtr<ID3D12CommandAllocator>    alloc;
-        Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> list;
-        Microsoft::WRL::ComPtr<IDXGIFactory4>             factory;
-        Microsoft::WRL::ComPtr<IDXGISwapChain1>           swap1;
-        Microsoft::WRL::ComPtr<IDXGISwapChain3>           swap3;
-
-        do
-        {
-            if (FAILED(D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device))))
-                break;
-
-            D3D12_COMMAND_QUEUE_DESC qd = {};
-            qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
-            if (FAILED(device->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue))))
-                break;
-
-            if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc))))
-                break;
-            if (FAILED(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc.Get(), nullptr, IID_PPV_ARGS(&list))))
-                break;
-
-            if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
-                break;
-
-            DXGI_SWAP_CHAIN_DESC1 scd = {};
-            scd.BufferCount      = 2;
-            scd.Width            = 100;
-            scd.Height           = 100;
-            scd.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
-            scd.BufferUsage      = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-            scd.SampleDesc.Count = 1;
-            scd.SwapEffect       = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-            scd.AlphaMode        = DXGI_ALPHA_MODE_UNSPECIFIED;
-
-            if (FAILED(factory->CreateSwapChainForHwnd(queue.Get(), hwnd, &scd, nullptr, nullptr, &swap1)))
-                break;
-            if (FAILED(swap1.As(&swap3)))
-                break;
-
-            // vtable[8]  IDXGISwapChain::Present
-            // vtable[13] IDXGISwapChain::ResizeBuffers
-            // vtable[38] IDXGISwapChain3::SetColorSpace1
-            void** swapVtbl = *reinterpret_cast<void***>(swap3.Get());
-            presentAddr    = swapVtbl[8];
-            resizeAddr     = swapVtbl[13];
-            colorSpaceAddr = swapVtbl[38];
-
-            // vtable[10] ID3D12CommandQueue::ExecuteCommandLists
-            void** queueVtbl = *reinterpret_cast<void***>(queue.Get());
-            execAddr = queueVtbl[10];
-
-            ok = true;
-        } while (false);
-
-        DestroyWindow(hwnd);
-        UnregisterClassW(wc.lpszClassName, wc.hInstance);
-        return ok;
-    }
-
     bool MenuHasFrame() { return g_imguiReady; }
 
     bool InstallDX12Hooks()
@@ -2950,48 +2881,40 @@ namespace ml::hooks
         if (g_device)      { g_device->Release();      g_device = nullptr; }
     }
 
-    ImTextureID GetCardObsidianBgTex()       { return g_imguiReady ? g_cardTextures[0].texId : 0; }
-    ImTextureID GetCardFiligreeFrameTex()    { return g_imguiReady ? g_cardTextures[1].texId : 0; }
-    ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[2].texId : 0; }
-    ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[3].texId : 0; }
-    ImTextureID GetCardShatteredGlassTex()   { return g_imguiReady ? g_cardTextures[4].texId : 0; }
-    ImTextureID GetWideBannerFiligreeTex()   { return g_imguiReady ? g_cardTextures[5].texId : 0; }
-    ImTextureID GetBtnCrimsonOrnateTex()     { return g_imguiReady ? g_cardTextures[6].texId : 0; }
-    ImTextureID GetMedallionGoldTex()        { return g_imguiReady ? g_cardTextures[7].texId : 0; }
-    ImTextureID GetThumbFrameGoldTex()       { return g_imguiReady ? g_cardTextures[8].texId : 0; }
-    ImTextureID GetTopCornerFiligreeTex()    { return g_imguiReady ? g_cardTextures[9].texId  : 0; }
-    ImTextureID GetTopDiamondEmblemTex()     { return g_imguiReady ? g_cardTextures[10].texId : 0; }
-    ImTextureID GetTopRunesChiseledTex()     { return g_imguiReady ? g_cardTextures[11].texId : 0; }
-    ImTextureID GetTopBtnFrameTex()          { return g_imguiReady ? g_cardTextures[12].texId : 0; }
-    ImTextureID GetWinBaroqueCornerTex()     { return g_imguiReady ? g_cardTextures[13].texId : 0; }
-    ImTextureID GetTopForgedDiamondTex()     { return g_imguiReady ? g_cardTextures[14].texId : 0; }
-    ImTextureID GetTopWingedClaspTex()       { return g_imguiReady ? g_cardTextures[15].texId : 0; }
-    ImTextureID GetTopRunesSubtleStoneTex()  { return g_imguiReady ? g_cardTextures[16].texId : 0; }
-    ImTextureID GetBtnObsidianHexTex()       { return g_imguiReady ? g_cardTextures[17].texId : 0; }
-    ImTextureID GetBtnObsidianRectTex()      { return g_imguiReady ? g_cardTextures[18].texId : 0; }
-    ImTextureID GetBtnEmeraldRectTex()       { return g_imguiReady ? g_cardTextures[19].texId : 0; }
-    ImTextureID GetBtnSquareObsidianTex()    { return g_imguiReady ? g_cardTextures[20].texId : 0; }
-    ImTextureID GetTopRunesCarvedTex()       { return g_imguiReady ? g_cardTextures[21].texId : 0; }
-    ImTextureID GetBtnRubyRectTex()          { return g_imguiReady ? g_cardTextures[22].texId : 0; }
+    ImTextureID GetCardObsidianBgTex()       { return g_imguiReady ? g_cardTextures[kTexCardBg].texId : 0; }
+    ImTextureID GetCardFiligreeFrameTex()    { return g_imguiReady ? g_cardTextures[kTexCardFrame].texId : 0; }
+    ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[kTexSigilWeapon].texId : 0; }
+    ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[kTexSigilArmor].texId : 0; }
+    ImTextureID GetCardShatteredGlassTex()   { return g_imguiReady ? g_cardTextures[kTexCardShatteredGlass].texId : 0; }
+    ImTextureID GetWideBannerFiligreeTex()   { return g_imguiReady ? g_cardTextures[kTexWideBannerFiligree].texId : 0; }
+    ImTextureID GetMedallionGoldTex()        { return g_imguiReady ? g_cardTextures[kTexMedallionGold].texId : 0; }
+    ImTextureID GetThumbFrameGoldTex()       { return g_imguiReady ? g_cardTextures[kTexThumbFrameGold].texId : 0; }
+    ImTextureID GetTopDiamondEmblemTex()     { return g_imguiReady ? g_cardTextures[kTexTopDiamondEmblem].texId : 0; }
+    ImTextureID GetWinBaroqueCornerTex()     { return g_imguiReady ? g_cardTextures[kTexWinBaroqueCorner].texId : 0; }
+    ImTextureID GetBtnObsidianRectTex()      { return g_imguiReady ? g_cardTextures[kTexBtnObsidianRect].texId : 0; }
+    ImTextureID GetBtnEmeraldRectTex()       { return g_imguiReady ? g_cardTextures[kTexBtnEmeraldRect].texId : 0; }
+    ImTextureID GetBtnSquareObsidianTex()    { return g_imguiReady ? g_cardTextures[kTexBtnSquareObsidian].texId : 0; }
+    ImTextureID GetTopRunesCarvedTex()       { return g_imguiReady ? g_cardTextures[kTexTopRunesCarved].texId : 0; }
+    ImTextureID GetBtnRubyRectTex()          { return g_imguiReady ? g_cardTextures[kTexBtnRubyRect].texId : 0; }
 
     ImVec2 GetBtnObsidianRectSize()
     {
-        return (g_imguiReady && g_cardTextures[18].width > 0 && g_cardTextures[18].height > 0)
-            ? ImVec2(static_cast<float>(g_cardTextures[18].width), static_cast<float>(g_cardTextures[18].height))
+        return (g_imguiReady && g_cardTextures[kTexBtnObsidianRect].width > 0 && g_cardTextures[kTexBtnObsidianRect].height > 0)
+            ? ImVec2(static_cast<float>(g_cardTextures[kTexBtnObsidianRect].width), static_cast<float>(g_cardTextures[kTexBtnObsidianRect].height))
             : ImVec2(784.0f, 97.0f);
     }
 
     ImVec2 GetBtnEmeraldRectSize()
     {
-        return (g_imguiReady && g_cardTextures[19].width > 0 && g_cardTextures[19].height > 0)
-            ? ImVec2(static_cast<float>(g_cardTextures[19].width), static_cast<float>(g_cardTextures[19].height))
+        return (g_imguiReady && g_cardTextures[kTexBtnEmeraldRect].width > 0 && g_cardTextures[kTexBtnEmeraldRect].height > 0)
+            ? ImVec2(static_cast<float>(g_cardTextures[kTexBtnEmeraldRect].width), static_cast<float>(g_cardTextures[kTexBtnEmeraldRect].height))
             : ImVec2(768.0f, 137.0f);
     }
 
     ImVec2 GetBtnRubyRectSize()
     {
-        return (g_imguiReady && g_cardTextures[22].width > 0 && g_cardTextures[22].height > 0)
-            ? ImVec2(static_cast<float>(g_cardTextures[22].width), static_cast<float>(g_cardTextures[22].height))
+        return (g_imguiReady && g_cardTextures[kTexBtnRubyRect].width > 0 && g_cardTextures[kTexBtnRubyRect].height > 0)
+            ? ImVec2(static_cast<float>(g_cardTextures[kTexBtnRubyRect].width), static_cast<float>(g_cardTextures[kTexBtnRubyRect].height))
             : ImVec2(768.0f, 137.0f);
     }
 }

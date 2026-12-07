@@ -66,13 +66,8 @@ namespace ml::gui
     static ImFont* g_fontSmall = nullptr; // badges & keycaps
 
     // Crimson Desert AAA Dark Fantasy Design System tokens (from ml::ui::Tokens).
-    static const ImVec4 kBg       = ml::ui::Tokens::kObsidianBg;  // rgba(14, 16, 20, 0.90)
     static const ImVec4 kPanel    = ml::ui::Tokens::kElevatedBg;  // rgba(22, 25, 31, 0.92)
-    static const ImVec4 kFrame    = ml::ui::Tokens::kRecessedBg;  // rgba(10, 12, 15, 0.85)
-    static const ImVec4 kFrameHi  (0.145f, 0.161f, 0.196f, 0.95f);
-    static const ImVec4 kFrameAct (0.200f, 0.165f, 0.135f, 0.98f);
     static const ImVec4 kBronze   (0.769f, 0.678f, 0.518f, 0.28f);
-    static const ImVec4 kBronzeDim= ml::ui::Tokens::kHairline;    // rgba(196, 173, 132, 0.16)
     static ImVec4 kGold     = ml::ui::Tokens::kGoldChamp;   // #D8B979
     static ImVec4 kGoldDim  = ml::ui::Tokens::kGoldDim;
     static ImVec4 kCrimson  = ml::ui::Tokens::kCrimsonBase; // #A63232
@@ -86,136 +81,160 @@ namespace ml::gui
     static const ImVec4 kMuted    = ml::ui::Tokens::kMutedText;
     static ImVec4 Accent(float a = 1.0f) { return ImVec4(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, a); }
 
-    static ImU32 GoldAlphaU32(float a) { return ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, a)); }
+    static const char* FriendlyTagNameCStr(const char* raw, char* fallbackBuf, size_t fallbackSz)
+    {
+        if (!raw || !raw[0]) return "";
+        char keyBuf[64];
+        const size_t rawLen = std::strlen(raw);
+        if (rawLen < sizeof keyBuf)
+        {
+            for (size_t i = 0; i < rawLen; ++i)
+                keyBuf[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(raw[i])));
+            keyBuf[rawLen] = '\0';
+            struct TagPair { const char* key; const char* val; };
+            static constexpr TagPair kMap[] = {
+                { "abyss-gear", "Equipamento do Abismo" },
+                { "abyss-gear-box", "Caixa do Abismo" },
+                { "abyss-item", "Item do Abismo" },
+                { "accessory", "Acess\xC3\xB3rio" },
+                { "alchemy-material", "Material de alquimia" },
+                { "ammo", "Muni\xC3\xA7\xC3\xA3o" },
+                { "ammo-bundle", "Pacote de muni\xC3\xA7\xC3\xA3o" },
+                { "amphibian", "Anf\xC3\xAD" "bio" },
+                { "animal", "Animal" },
+                { "armor", "Armadura" },
+                { "arrow", "Flecha" },
+                { "artifact", "Artefato" },
+                { "bag", "Bolsa" },
+                { "bait", "Isca" },
+                { "body-armor", "Armadura" },
+                { "bone", "Osso" },
+                { "book", "Livro" },
+                { "boots", "Botas" },
+                { "bounty-notice", "Aviso de recompensa" },
+                { "bullet", "Proj\xC3\xA9til" },
+                { "cannonball", "Bala de canh\xC3\xA3o" },
+                { "catalyst", "Catalisador" },
+                { "chest", "Ba\xC3\xBA" },
+                { "cloak", "Manto" },
+                { "cooking-basic", "Ingrediente b\xC3\xA1sico" },
+                { "cooking-facility", "Fogueira / Cozinha" },
+                { "container", "Recipiente" },
+                { "crafting-material", "Material de fabrica\xC3\xA7\xC3\xA3o" },
+                { "currency", "Moeda" },
+                { "damaged-gear", "Equipamento danificado" },
+                { "decoration", "Decora\xC3\xA7\xC3\xA3o" },
+                { "dev", "Desenvolvimento" },
+                { "document", "Documento" },
+                { "drink", "Bebida" },
+                { "dye", "Tinta" },
+                { "earring", "Brinco" },
+                { "elixir", "Elixir" },
+                { "explosive", "Explosivo" },
+                { "eyewear", "Visor" },
+                { "fabric", "Tecido" },
+                { "field-cooked", "Comida de acampamento" },
+                { "fish", "Peixe" },
+                { "flower-pot", "Vaso de flor" },
+                { "food", "Comida" },
+                { "fruit", "Fruta" },
+                { "furniture", "M\xC3\xB3vel" },
+                { "gimmick", "Mecanismo" },
+                { "gloves", "Luvas" },
+                { "goods", "Mercadoria" },
+                { "grain", "Gr\xC3\xA3o" },
+                { "helm", "Elmo" },
+                { "herb", "Erva" },
+                { "hide", "Couro" },
+                { "honey", "Mel" },
+                { "household", "Utens\xC3\xADlio" },
+                { "ingredient", "Ingrediente" },
+                { "insect", "Inseto" },
+                { "jewel", "Gema" },
+                { "keepsake", "Rel\xC3\xADquia" },
+                { "key", "Chave" },
+                { "key-item", "Item-chave" },
+                { "kuku-core", "N\xC3\xBA" "cleo Kuku" },
+                { "kuku-currency", "Moeda Kuku" },
+                { "kuku-pot", "Pote Kuku" },
+                { "kuku-pot-item", "Item de pote Kuku" },
+                { "kuku-power-core", "N\xC3\xBA" "cleo de energia Kuku" },
+                { "lamp", "Lumin\xC3\xA1ria" },
+                { "legendary-animal-report", "Relat\xC3\xB3rio de animal lend\xC3\xA1rio" },
+                { "light", "Luz" },
+                { "magic-bullet", "Proj\xC3\xA9til m\xC3\xA1gico" },
+                { "mask", "M\xC3\xA1scara" },
+                { "meat", "Carne" },
+                { "mount-feed", "Ra\xC3\xA7\xC3\xA3o de montaria" },
+                { "mount-gear", "Equipamento de montaria" },
+                { "mount-utility", "Utilit\xC3\xA1rio de montaria" },
+                { "necklace", "Colar" },
+                { "no-sell", "Invend\xC3\xA1vel" },
+                { "nosell", "Invend\xC3\xA1vel" },
+                { "note", "Nota" },
+                { "ore", "Min\xC3\xA9rio" },
+                { "ornament", "Ornamento" },
+                { "painting", "Pintura" },
+                { "pet-gear", "Equipamento de mascote" },
+                { "poster", "Cartaz" },
+                { "potion", "Po\xC3\xA7\xC3\xA3o" },
+                { "quest", "Miss\xC3\xA3o" },
+                { "quest-item", "Item de miss\xC3\xA3o" },
+                { "recipe", "Receita" },
+                { "recipe-abyss-gear", "Receita do Abismo" },
+                { "recipe-armor", "Receita de armadura" },
+                { "recipe-book", "Livro de receita" },
+                { "recipe-food", "Receita de comida" },
+                { "recipe-furniture", "Receita de m\xC3\xB3vel" },
+                { "recipe-potion", "Receita de po\xC3\xA7\xC3\xA3o" },
+                { "recipe-vehicle", "Receita de ve\xC3\xAD" "culo" },
+                { "ring", "Anel" },
+                { "sealed-artifact", "Artefato selado" },
+                { "seafood", "Frutos do mar" },
+                { "seed", "Semente" },
+                { "shield", "Escudo" },
+                { "skill-book", "Livro de habilidade" },
+                { "skill-poster", "Cartaz de habilidade" },
+                { "stat-boost", "Melhoria de atributo" },
+                { "stone", "Pedra" },
+                { "storage", "Armazenamento" },
+                { "store-food", "Comida de loja" },
+                { "tool", "Ferramenta" },
+                { "trade-good", "Mercadoria" },
+                { "treasure", "Tesouro" },
+                { "treasure-map", "Mapa do tesouro" },
+                { "vegetable", "Vegetal" },
+                { "vehicle-part", "Pe\xC3\xA7\x61 de ve\xC3\xAD" "culo" },
+                { "weapon", "Arma" },
+                { "wood", "Madeira" }
+            };
+            static const std::unordered_map<std::string_view, const char*> kLookup = []() {
+                std::unordered_map<std::string_view, const char*> m;
+                m.reserve(sizeof(kMap) / sizeof(kMap[0]));
+                for (const auto& kv : kMap) m.emplace(kv.key, kv.val);
+                return m;
+            }();
+            const auto it = kLookup.find(std::string_view(keyBuf, rawLen));
+            if (it != kLookup.end()) return it->second;
+        }
+        if (!fallbackBuf || fallbackSz == 0) return raw;
+        const size_t n = std::min(rawLen, fallbackSz - 1);
+        for (size_t i = 0; i < n; ++i)
+        {
+            char ch = raw[i];
+            if (ch == '-' || ch == '_') ch = ' ';
+            fallbackBuf[i] = ch;
+        }
+        fallbackBuf[n] = '\0';
+        if (n > 0) fallbackBuf[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(fallbackBuf[0])));
+        return fallbackBuf;
+    }
 
     static std::string FriendlyTagName(const std::string& raw)
     {
         if (raw.empty()) return {};
-        std::string key;
-        key.reserve(raw.size());
-        for (unsigned char ch : raw) key.push_back(static_cast<char>(std::tolower(ch)));
-        static const std::unordered_map<std::string, const char*> kMap = {
-            { "weapon", "Arma" },
-            { "shield", "Escudo" },
-            { "helm", "Elmo" },
-            { "body-armor", "Armadura" },
-            { "armor", "Armadura" },
-            { "gloves", "Luvas" },
-            { "boots", "Botas" },
-            { "cloak", "Manto" },
-            { "mask", "M\xC3\xA1scara" },
-            { "eyewear", "Visor" },
-            { "damaged-gear", "Equipamento danificado" },
-            { "accessory", "Acess\xC3\xB3rio" },
-            { "necklace", "Colar" },
-            { "ring", "Anel" },
-            { "earring", "Brinco" },
-            { "bag", "Bolsa" },
-            { "abyss-gear", "Equipamento do Abismo" },
-            { "abyss-gear-box", "Caixa do Abismo" },
-            { "abyss-item", "Item do Abismo" },
-            { "kuku-power-core", "N\xC3\xBA" "cleo de energia Kuku" },
-            { "kuku-core", "N\xC3\xBA" "cleo Kuku" },
-            { "kuku-pot-item", "Item de pote Kuku" },
-            { "kuku-pot", "Pote Kuku" },
-            { "kuku-currency", "Moeda Kuku" },
-            { "stat-boost", "Melhoria de atributo" },
-            { "food", "Comida" },
-            { "field-cooked", "Comida de acampamento" },
-            { "drink", "Bebida" },
-            { "elixir", "Elixir" },
-            { "potion", "Po\xC3\xA7\xC3\xA3o" },
-            { "store-food", "Comida de loja" },
-            { "honey", "Mel" },
-            { "meat", "Carne" },
-            { "seafood", "Frutos do mar" },
-            { "fruit", "Fruta" },
-            { "vegetable", "Vegetal" },
-            { "grain", "Gr\xC3\xA3o" },
-            { "cooking-basic", "Ingrediente b\xC3\xA1sico" },
-            { "ore", "Min\xC3\xA9rio" },
-            { "jewel", "Gema" },
-            { "stone", "Pedra" },
-            { "wood", "Madeira" },
-            { "hide", "Couro" },
-            { "fabric", "Tecido" },
-            { "bone", "Osso" },
-            { "crafting-material", "Material de fabrica\xC3\xA7\xC3\xA3o" },
-            { "alchemy-material", "Material de alquimia" },
-            { "herb", "Erva" },
-            { "ingredient", "Ingrediente" },
-            { "seed", "Semente" },
-            { "trade-good", "Mercadoria" },
-            { "bait", "Isca" },
-            { "dye", "Tinta" },
-            { "insect", "Inseto" },
-            { "fish", "Peixe" },
-            { "animal", "Animal" },
-            { "amphibian", "Anf\xC3\xAD" "bio" },
-            { "arrow", "Flecha" },
-            { "ammo", "Muni\xC3\xA7\xC3\xA3o" },
-            { "ammo-bundle", "Pacote de muni\xC3\xA7\xC3\xA3o" },
-            { "bullet", "Proj\xC3\xA9til" },
-            { "magic-bullet", "Proj\xC3\xA9til m\xC3\xA1gico" },
-            { "cannonball", "Bala de canh\xC3\xA3o" },
-            { "explosive", "Explosivo" },
-            { "book", "Livro" },
-            { "document", "Documento" },
-            { "note", "Nota" },
-            { "poster", "Cartaz" },
-            { "skill-poster", "Cartaz de habilidade" },
-            { "bounty-notice", "Aviso de recompensa" },
-            { "treasure-map", "Mapa do tesouro" },
-            { "legendary-animal-report", "Relat\xC3\xB3rio de animal lend\xC3\xA1rio" },
-            { "skill-book", "Livro de habilidade" },
-            { "recipe-book", "Livro de receita" },
-            { "recipe-food", "Receita de comida" },
-            { "recipe-potion", "Receita de po\xC3\xA7\xC3\xA3o" },
-            { "recipe-furniture", "Receita de m\xC3\xB3vel" },
-            { "recipe-abyss-gear", "Receita do Abismo" },
-            { "recipe-armor", "Receita de armadura" },
-            { "recipe-vehicle", "Receita de ve\xC3\xAD" "culo" },
-            { "furniture", "M\xC3\xB3vel" },
-            { "household", "Utens\xC3\xADlio" },
-            { "lamp", "Lumin\xC3\xA1ria" },
-            { "light", "Luz" },
-            { "ornament", "Ornamento" },
-            { "painting", "Pintura" },
-            { "flower-pot", "Vaso de flor" },
-            { "decoration", "Decora\xC3\xA7\xC3\xA3o" },
-            { "cooking-facility", "Fogueira / Cozinha" },
-            { "storage", "Armazenamento" },
-            { "container", "Recipiente" },
-            { "mount-gear", "Equipamento de montaria" },
-            { "mount-feed", "Ra\xC3\xA7\xC3\xA3o de montaria" },
-            { "mount-utility", "Utilit\xC3\xA1rio de montaria" },
-            { "pet-gear", "Equipamento de mascote" },
-            { "vehicle-part", "Pe\xC3\xA7\x61 de ve\xC3\xAD" "culo" },
-            { "treasure", "Tesouro" },
-            { "sealed-artifact", "Artefato selado" },
-            { "artifact", "Artefato" },
-            { "keepsake", "Rel\xC3\xADquia" },
-            { "currency", "Moeda" },
-            { "chest", "Ba\xC3\xBA" },
-            { "key", "Chave" },
-            { "key-item", "Item-chave" },
-            { "tool", "Ferramenta" },
-            { "quest", "Miss\xC3\xA3o" },
-            { "quest-item", "Item de miss\xC3\xA3o" },
-            { "nosell", "Invend\xC3\xA1vel" },
-            { "no-sell", "Invend\xC3\xA1vel" },
-            { "recipe", "Receita" },
-            { "catalyst", "Catalisador" },
-            { "goods", "Mercadoria" },
-            { "gimmick", "Mecanismo" },
-            { "dev", "Desenvolvimento" },
-        };
-        const auto it = kMap.find(key);
-        if (it != kMap.end()) return it->second;
-        std::string pretty = raw;
-        for (char& ch : pretty) if (ch == '-' || ch == '_') ch = ' ';
-        if (!pretty.empty()) pretty[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(pretty[0])));
-        return pretty;
+        char buf[64];
+        return FriendlyTagNameCStr(raw.c_str(), buf, sizeof buf);
     }
 
     static std::string FormatFriendlyTags(const std::string& rawTags)
@@ -241,19 +260,25 @@ namespace ml::gui
         return out;
     }
 
-    static std::string FormatThousandsPtBr(long long absVal)
+    static void FormatThousandsPtBrBuf(long long absVal, char* out, size_t outSz)
     {
-        std::string digits = std::to_string(absVal);
-        std::string out;
-        int count = 0;
-        for (auto it = digits.rbegin(); it != digits.rend(); ++it)
+        if (!out || outSz == 0) return;
+        char raw[32];
+        const int rawLen = snprintf(raw, sizeof raw, "%lld", absVal < 0 ? -absVal : absVal);
+        if (rawLen <= 0) { out[0] = '\0'; return; }
+        char rev[48];
+        int ri = 0, count = 0;
+        for (int i = rawLen - 1; i >= 0 && ri + 1 < static_cast<int>(sizeof rev); --i)
         {
-            if (count > 0 && (count % 3) == 0) out.push_back('.');
-            out.push_back(*it);
+            if (count > 0 && (count % 3) == 0 && ri + 1 < static_cast<int>(sizeof rev))
+                rev[ri++] = '.';
+            rev[ri++] = raw[i];
             ++count;
         }
-        std::reverse(out.begin(), out.end());
-        return out;
+        const int outLen = std::min(ri, static_cast<int>(outSz) - 1);
+        for (int i = 0; i < outLen; ++i)
+            out[i] = rev[ri - 1 - i];
+        out[outLen] = '\0';
     }
 
     static void FormatReadableCopper(long long copper, char* out, size_t outSz, bool signedVal = true, bool withProfitPrefix = false)
@@ -266,8 +291,9 @@ namespace ml::gui
             const long long silver = copper / 100;
             const long long absS = silver < 0 ? -silver : silver;
             const char* sign = (silver < 0) ? "-" : ((signedVal && silver > 0) ? "+" : "");
-            const std::string num = FormatThousandsPtBr(absS);
-            snprintf(out, outSz, "%s%s%s prata", pfx, sign, num.c_str());
+            char num[48];
+            FormatThousandsPtBrBuf(absS, num, sizeof num);
+            snprintf(out, outSz, "%s%s%s prata", pfx, sign, num);
         }
         else
         {
@@ -327,42 +353,84 @@ namespace ml::gui
         ml::ui::Widgets::GradientDivider(g_scale, 3.0f);
     }
 
-    static std::string FitCardLabel(ImFont* font, float size, const std::string& text, float maxWidth)
+    static const char* FitCardLabelBuf(ImFont* font, float size, const char* text, float maxWidth,
+                                       char* outBuf, size_t outSz, bool* outTruncated = nullptr)
     {
-        if (!font || text.empty() || maxWidth <= 0.0f || font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x <= maxWidth)
-            return text;
-        constexpr const char* ellipsis = "\xE2\x80\xA6";
-        std::string fitted = text;
-        while (!fitted.empty())
+        if (outTruncated) *outTruncated = false;
+        if (!outBuf || outSz == 0) return "";
+        outBuf[0] = '\0';
+        if (!text || !text[0]) return outBuf;
+        const size_t len = std::strlen(text);
+        auto copyBounded = [&](const char* src, size_t n) {
+            const size_t cpy = std::min(n, outSz - 1);
+            std::memcpy(outBuf, src, cpy);
+            outBuf[cpy] = '\0';
+        };
+        if (!font || maxWidth <= 0.0f || font->CalcTextSizeA(size, FLT_MAX, 0.0f, text, text + len).x <= maxWidth)
         {
-            size_t cut = fitted.size() - 1;
-            while (cut > 0 && (static_cast<unsigned char>(fitted[cut]) & 0xC0) == 0x80) --cut;
-            fitted.resize(cut);
-            const std::string candidate = fitted + ellipsis;
-            if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, candidate.c_str()).x <= maxWidth)
-                return candidate;
+            copyBounded(text, len);
+            return outBuf;
         }
-        return font->CalcTextSizeA(size, FLT_MAX, 0.0f, ellipsis).x <= maxWidth ? ellipsis : std::string{};
+        static constexpr const char kEllipsis[] = "\xE2\x80\xA6";
+        static constexpr size_t kEllipsisLen = 3;
+        if (outSz <= kEllipsisLen) return outBuf;
+        size_t cut = std::min(len, outSz - 1 - kEllipsisLen);
+        std::memcpy(outBuf, text, cut);
+        while (cut > 0)
+        {
+            --cut;
+            while (cut > 0 && (static_cast<unsigned char>(outBuf[cut]) & 0xC0) == 0x80) --cut;
+            std::memcpy(outBuf + cut, kEllipsis, kEllipsisLen);
+            outBuf[cut + kEllipsisLen] = '\0';
+            if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, outBuf, outBuf + cut + kEllipsisLen).x <= maxWidth)
+            {
+                if (outTruncated) *outTruncated = true;
+                return outBuf;
+            }
+        }
+        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, kEllipsis, kEllipsis + kEllipsisLen).x <= maxWidth)
+        {
+            std::memcpy(outBuf, kEllipsis, kEllipsisLen);
+            outBuf[kEllipsisLen] = '\0';
+        }
+        else
+        {
+            outBuf[0] = '\0';
+        }
+        if (outTruncated) *outTruncated = true;
+        return outBuf;
     }
 
-    static void SplitCardLabelTwoLines(ImFont* font, float size, const std::string& text, float maxWidth,
-                                        std::string& outLine1, std::string& outLine2)
+    static std::string FitCardLabel(ImFont* font, float size, const std::string& text, float maxWidth)
     {
-        outLine1.clear();
-        outLine2.clear();
-        if (!font || text.empty() || maxWidth <= 0.0f) return;
-        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str()).x <= maxWidth)
+        char buf[512];
+        return FitCardLabelBuf(font, size, text.c_str(), maxWidth, buf, sizeof buf);
+    }
+
+    static void SplitCardLabelTwoLinesBuf(ImFont* font, float size, const char* text, float maxWidth,
+                                          char* out1, size_t out1Sz, char* out2, size_t out2Sz)
+    {
+        if (out1 && out1Sz > 0) out1[0] = '\0';
+        if (out2 && out2Sz > 0) out2[0] = '\0';
+        if (!font || !text || !text[0] || maxWidth <= 0.0f) return;
+        const size_t len = std::strlen(text);
+        auto copyBounded = [](char* dst, size_t dstSz, const char* src, size_t n) {
+            if (!dst || dstSz == 0) return;
+            const size_t cpy = std::min(n, dstSz - 1);
+            std::memcpy(dst, src, cpy);
+            dst[cpy] = '\0';
+        };
+        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, text, text + len).x <= maxWidth)
         {
-            outLine1 = text;
+            copyBounded(out1, out1Sz, text, len);
             return;
         }
         size_t bestSpace = std::string::npos;
-        for (size_t i = 0; i < text.size(); ++i)
+        for (size_t i = 0; i < len; ++i)
         {
             if (text[i] == ' ')
             {
-                const std::string prefix = text.substr(0, i);
-                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, prefix.c_str()).x <= maxWidth)
+                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, text, text + i).x <= maxWidth)
                     bestSpace = i;
                 else
                     break;
@@ -371,27 +439,26 @@ namespace ml::gui
         size_t remStart = 0;
         if (bestSpace != std::string::npos && bestSpace > 0)
         {
-            outLine1 = text.substr(0, bestSpace);
+            copyBounded(out1, out1Sz, text, bestSpace);
             remStart = bestSpace + 1;
-            while (remStart < text.size() && text[remStart] == ' ') ++remStart;
+            while (remStart < len && text[remStart] == ' ') ++remStart;
         }
         else
         {
-            size_t cut = text.size();
+            size_t cut = len;
             while (cut > 0)
             {
                 size_t prev = cut - 1;
                 while (prev > 0 && (static_cast<unsigned char>(text[prev]) & 0xC0) == 0x80) --prev;
                 cut = prev;
-                const std::string prefix = text.substr(0, cut);
-                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, prefix.c_str()).x <= maxWidth)
+                if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, text, text + cut).x <= maxWidth)
                     break;
             }
-            outLine1 = text.substr(0, cut);
+            copyBounded(out1, out1Sz, text, cut);
             remStart = cut;
         }
-        if (remStart < text.size())
-            outLine2 = FitCardLabel(font, size, text.substr(remStart), maxWidth);
+        if (remStart < len)
+            FitCardLabelBuf(font, size, text + remStart, maxWidth, out2, out2Sz);
     }
 
     static ImU32 ScaleColorAlpha(ImU32 col, float alpha)
@@ -2773,14 +2840,6 @@ namespace ml::gui
         }
     }
 
-    static ImU32 TierCardBackground(int tier)
-    {
-        const ImVec4 c = ImGui::ColorConvertU32ToFloat4(TierColor(tier));
-        // Keep the tier recognizable while preserving enough contrast for text.
-        return IM_COL32(static_cast<int>(c.x * 68.0f), static_cast<int>(c.y * 68.0f),
-                        static_cast<int>(c.z * 68.0f), 248);
-    }
-
     static ImU32 TierTintAlpha(int tier, int alpha)
     {
         const ImU32 c = TierColor(tier);
@@ -2833,16 +2892,6 @@ namespace ml::gui
         const ImVec2 orn(p1.x - rMax * 0.12f, p1.y + rMax * 0.58f);
         dl->AddCircle(orn, rMax, IM_COL32(178, 155, 115, 9), 52, 1.1f);      // #B29B73
         dl->AddCircle(orn, rMax * 0.58f, IM_COL32(118, 16, 20, 6), 36, 1.0f); // #761014
-    }
-
-    static void DrawBrushStroke(ImDrawList* dl, ImVec2 pos, float w, float h)
-    {
-        const ImU32 c1 = IM_COL32(118, 16, 20, 215);  // #761014
-        const ImU32 c2 = IM_COL32(71, 35, 40, 125);   // #472328
-        const ImU32 c0 = IM_COL32(21, 20, 25, 0);
-        const float midX = pos.x + w * 0.45f;
-        dl->AddRectFilledMultiColor(pos, ImVec2(midX, pos.y + h), c1, c2, c2, c1);
-        dl->AddRectFilledMultiColor(ImVec2(midX, pos.y), ImVec2(pos.x + w, pos.y + h), c2, c0, c0, c2);
     }
 
     static void DrawArcRing(ImDrawList* dl, ImVec2 c, float r, float frac, ImU32 bgCol, ImU32 fgCol, float thick)
@@ -3078,7 +3127,6 @@ namespace ml::gui
     static std::string s_bestJumpEnemy;    // one-shot enemy focus requested from an item source
     static bool        s_ccDetailScroll = false;
     static bool        s_ccInitStyle = false;
-    static bool        s_popinExpanded = true;
     static int         s_tierFilter = 0;   // 0=All, -1=T3+, 5=T5, 4=T4, 3=T3, 2=T2, 1=T1
     static bool        s_expandSubRecipes = false;
 
@@ -4813,12 +4861,14 @@ namespace ml::gui
 
                 const float lblStartX = p0.x + 40.0f * g_scale;
                 const float maxLblW = std::max(24.0f * g_scale, lblMaxX - lblStartX);
-                const std::string fittedLbl = FitCardLabel(sf, sfSz, label, maxLblW);
+                char fittedLbl[128];
+                bool lblTruncated = false;
+                FitCardLabelBuf(sf, sfSz, label, maxLblW, fittedLbl, sizeof fittedLbl, &lblTruncated);
                 dl->PushClipRect(ImVec2(p0.x + 38.0f * g_scale, p0.y), ImVec2(std::max(p0.x + 42.0f * g_scale, lblMaxX), p1.y), true);
-                dl->AddText(sf, sfSz, ImVec2(lblStartX + 1.0f, sfY + 1.0f), IM_COL32(6, 7, 10, 200), fittedLbl.c_str());
-                dl->AddText(sf, sfSz, ImVec2(lblStartX, sfY), lblCol, fittedLbl.c_str());
+                dl->AddText(sf, sfSz, ImVec2(lblStartX + 1.0f, sfY + 1.0f), IM_COL32(6, 7, 10, 200), fittedLbl);
+                dl->AddText(sf, sfSz, ImVec2(lblStartX, sfY), lblCol, fittedLbl);
                 dl->PopClipRect();
-                if (hov && fittedLbl != label)
+                if (hov && lblTruncated)
                     ImGui::SetTooltip("%s", label);
                 if (rightTxt && rightTxt[0])
                 {
@@ -4878,6 +4928,35 @@ namespace ml::gui
 
                 sidebarSection("TO FIND");
 
+                static uint64_t s_sideStatsVer = UINT64_MAX;
+                static int      s_sideSetsOwn = 0, s_sideSetsTot = 0;
+                static int      s_sideMountsOwn = 0, s_sideMountsTot = 0;
+                static int      s_sidePetsOwn = 0, s_sidePetsTot = 0;
+                static int      s_sideCraftOwn = 0, s_sideCraftTot = 0;
+                const uint64_t sideCurVer = Checklist::Version();
+                if (s_sideStatsVer != sideCurVer)
+                {
+                    s_sideStatsVer = sideCurVer;
+                    s_sideSetsOwn = 0;
+                    const auto& sets = Checklist::ItemSets();
+                    s_sideSetsTot = static_cast<int>(sets.size());
+                    for (const auto& set : sets)
+                    {
+                        int own = 0;
+                        for (uint32_t key : set.itemKeys) if (Checklist::IsOwned(key)) ++own;
+                        if (!set.itemKeys.empty() && own == static_cast<int>(set.itemKeys.size())) ++s_sideSetsOwn;
+                    }
+                    const auto& ms = Checklist::Mounts();
+                    const auto& ps = Checklist::Pets();
+                    s_sideMountsTot = static_cast<int>(ms.size());
+                    s_sideMountsOwn = 0;
+                    for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++s_sideMountsOwn;
+                    s_sidePetsTot = static_cast<int>(ps.size());
+                    s_sidePetsOwn = 0;
+                    for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++s_sidePetsOwn;
+                    Recipes::GearCraftStats(&s_sideCraftOwn, &s_sideCraftTot);
+                }
+
                 for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
                 {
                 const ChecklistCat cat = static_cast<ChecklistCat>(ci);
@@ -4885,11 +4964,8 @@ namespace ml::gui
                 int ct = stats.catTotal[ci], co = stats.catOwned[ci];
                 if (cat == ChecklistCat::MountsPets)
                 {
-                    const auto& ms = Checklist::Mounts();
-                    const auto& ps = Checklist::Pets();
-                    ct += static_cast<int>(ms.size() + ps.size());
-                    for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++co;
-                    for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++co;
+                    ct += s_sideMountsTot + s_sidePetsTot;
+                    co += s_sideMountsOwn + s_sidePetsOwn;
                 }
                 const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
                 snprintf(pctBuf, sizeof pctBuf, "%.0f %%", cf * 100.0f);
@@ -4948,11 +5024,13 @@ namespace ml::gui
                         const ImVec2 cntSz = (countText && countText[0]) ? ImGui::CalcTextSize(countText) : ImVec2(0, 0);
                         const float lblMaxX = p1.x - ((countText && countText[0]) ? (cntSz.x + 14.0f * g_scale) : (8.0f * g_scale));
                         const float maxLblW = std::max(20.0f * g_scale, lblMaxX - lblX);
-                        const std::string fittedLbl = FitCardLabel(ImGui::GetFont(), ImGui::GetFontSize(), label, maxLblW);
+                        char fittedLbl[128];
+                        bool lblTruncated = false;
+                        FitCardLabelBuf(ImGui::GetFont(), ImGui::GetFontSize(), label, maxLblW, fittedLbl, sizeof fittedLbl, &lblTruncated);
                         dl->PushClipRect(ImVec2(lblX, p0.y), ImVec2(std::max(lblX + 20.0f * g_scale, lblMaxX), p1.y), true);
-                        dl->AddText(ImVec2(lblX, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), textCol, fittedLbl.c_str());
+                        dl->AddText(ImVec2(lblX, p0.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), textCol, fittedLbl);
                         dl->PopClipRect();
-                        if (hovered && fittedLbl != label)
+                        if (hovered && lblTruncated)
                             ImGui::SetTooltip("%s", label);
                         if (countText && countText[0])
                         {
@@ -4970,16 +5048,8 @@ namespace ml::gui
 
                     if (cat == ChecklistCat::Gear)
                     {
-                        int completeSets = 0;
-                        const auto& sets = Checklist::ItemSets();
-                        for (const auto& set : sets)
-                        {
-                            int own = 0;
-                            for (uint32_t key : set.itemKeys) if (Checklist::IsOwned(key)) ++own;
-                            if (!set.itemKeys.empty() && own == static_cast<int>(set.itemKeys.size())) ++completeSets;
-                        }
                         char countText[24];
-                        snprintf(countText, sizeof countText, "%d/%d", completeSets, static_cast<int>(sets.size()));
+                        snprintf(countText, sizeof countText, "%d/%d", s_sideSetsOwn, s_sideSetsTot);
                         sideSubRow("sets", TR("Sets"), countText, s_ccSub == -2, -2);
                     }
                     for (int sub = 0; sub < count; ++sub)
@@ -4987,15 +5057,13 @@ namespace ml::gui
                         int total = subCounts[sub], owned = subOwnedCounts[sub];
                         if (cat == ChecklistCat::MountsPets && sub == 0)
                         {
-                            const auto& mounts = Checklist::Mounts();
-                            total = static_cast<int>(mounts.size()); owned = 0;
-                            for (const auto& mount : mounts) if (Checklist::IsOwned(mount.synthKey)) ++owned;
+                            total = s_sideMountsTot;
+                            owned = s_sideMountsOwn;
                         }
                         else if (cat == ChecklistCat::MountsPets && sub == 1)
                         {
-                            const auto& pets = Checklist::Pets();
-                            total = static_cast<int>(pets.size()); owned = 0;
-                            for (const auto& pet : pets) if (Checklist::IsOwned(pet.synthKey)) ++owned;
+                            total = s_sidePetsTot;
+                            owned = s_sidePetsOwn;
                         }
                         char countText[24], uid[20];
                         snprintf(countText, sizeof countText, "%d/%d", owned, total);
@@ -5004,10 +5072,8 @@ namespace ml::gui
                     }
                     if (cat == ChecklistCat::Gear)
                     {
-                        int craftOwn = 0, craftTot = 0;
-                        Recipes::GearCraftStats(&craftOwn, &craftTot);
                         char countText[24];
-                        snprintf(countText, sizeof countText, "%d/%d", craftOwn, craftTot);
+                        snprintf(countText, sizeof countText, "%d/%d", s_sideCraftOwn, s_sideCraftTot);
                         sideSubRow("craft", TR("Craft"), countText, s_ccSub == -3, -3);
                     }
                     ImGui::Unindent(33.0f * g_scale);
@@ -6001,16 +6067,20 @@ namespace ml::gui
                     const float trackW  = std::max(24.0f * g_scale, trackX1 - trackX0);
 
                     // Upper band: Collection Mastery header + 0%-100% graduated ruler
-                    auto utf8Upper = [](const char* src) -> std::string {
-                        std::string out = src ? src : "";
-                        for (size_t k = 0; k < out.size(); ++k)
+                    auto utf8UpperBuf = [](const char* src, char* out, size_t outSz) -> const char* {
+                        if (!out || outSz == 0) return "";
+                        if (!src) { out[0] = '\0'; return out; }
+                        size_t len = std::min(std::strlen(src), outSz - 1);
+                        std::memcpy(out, src, len);
+                        out[len] = '\0';
+                        for (size_t k = 0; k < len; ++k)
                         {
-                            unsigned char c = static_cast<unsigned char>(out[k]);
-                            if (c >= 'a' && c <= 'z')
+                            unsigned char ch = static_cast<unsigned char>(out[k]);
+                            if (ch >= 'a' && ch <= 'z')
                             {
-                                out[k] = static_cast<char>(c - ('a' - 'A'));
+                                out[k] = static_cast<char>(ch - ('a' - 'A'));
                             }
-                            else if (c == 0xC3 && k + 1 < out.size())
+                            else if (ch == 0xC3 && k + 1 < len)
                             {
                                 unsigned char c2 = static_cast<unsigned char>(out[k + 1]);
                                 if (c2 >= 0xA0 && c2 <= 0xBE && c2 != 0xB7)
@@ -6025,9 +6095,11 @@ namespace ml::gui
                     snprintf(hdrRight, sizeof hdrRight, "%.0f%%  (%d / %d)", allPct * 100.0f, stats.owned, stats.total);
                     const ImVec2 hdrRSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, hdrRight);
                     const float hdrMaxLeftW = std::max(24.0f * g_scale, trackW - hdrRSz.x - 12.0f * g_scale);
-                    const std::string hdrLeft = FitCardLabel(smFont, smSz, utf8Upper(TR("Collection Mastery")), hdrMaxLeftW);
+                    char hdrUpper[128], hdrLeft[128];
+                    utf8UpperBuf(TR("Collection Mastery"), hdrUpper, sizeof hdrUpper);
+                    FitCardLabelBuf(smFont, smSz, hdrUpper, hdrMaxLeftW, hdrLeft, sizeof hdrLeft);
                     const float hdrY = rp0.y + 10.5f * g_scale;
-                    dl->AddText(smFont, smSz, ImVec2(trackX0, hdrY), accentU32, hdrLeft.c_str());
+                    dl->AddText(smFont, smSz, ImVec2(trackX0, hdrY), accentU32, hdrLeft);
                     dl->AddText(smFont, smSz, ImVec2(trackX1 - hdrRSz.x, hdrY), ivoryU32, hdrRight);
 
                     const float tickLblY = rp0.y + 28.0f * g_scale;
@@ -6139,13 +6211,14 @@ namespace ml::gui
                         const float cellX1 = cx1 - cellPadR;
                         const float cellW  = std::max(20.0f * g_scale, cellX1 - cellX0);
 
-                        const std::string catTitle = FitCardLabel(bodyFont, bodySz, utf8Upper(TR(Checklist::CategoryName(cat))), cellW);
-                        char statBuf[40];
+                        char catUpper[96], catTitle[96], statBuf[40], catStat[48];
+                        utf8UpperBuf(TR(Checklist::CategoryName(cat)), catUpper, sizeof catUpper);
+                        FitCardLabelBuf(bodyFont, bodySz, catUpper, cellW, catTitle, sizeof catTitle);
                         snprintf(statBuf, sizeof statBuf, "%.0f%% \xC2\xB7 %d / %d", cf * 100.0f, stats.catOwned[i], stats.catTotal[i]);
-                        const std::string catStat = FitCardLabel(smFont, smSz, statBuf, cellW);
+                        FitCardLabelBuf(smFont, smSz, statBuf, cellW, catStat, sizeof catStat);
 
-                        dl->AddText(bodyFont, bodySz, ImVec2(cellX0, line1Y), colHov ? accentU32 : ivoryU32, catTitle.c_str());
-                        dl->AddText(smFont, smSz, ImVec2(cellX0, line2Y), ivoryU32, catStat.c_str());
+                        dl->AddText(bodyFont, bodySz, ImVec2(cellX0, line1Y), colHov ? accentU32 : ivoryU32, catTitle);
+                        dl->AddText(smFont, smSz, ImVec2(cellX0, line2Y), ivoryU32, catStat);
 
                         // Ornate mini progress bar at cell bottom
                         ml::ui::Widgets::DrawOrnateRulerBar(dl, ImVec2(cellX0, barY0), ImVec2(cellX1, barY1),
@@ -6243,9 +6316,10 @@ namespace ml::gui
 
                         const float textX = hp0.x + 16.0f * g_scale;
                         const float textMaxW = std::max(20.0f * g_scale, hp1.x - 10.0f * g_scale - textX);
-                        const std::string fittedLbl = FitCardLabel(ImGui::GetFont(), ImGui::GetFontSize(), chips[hi].lbl, textMaxW);
+                        char fittedLbl[96];
+                        FitCardLabelBuf(ImGui::GetFont(), ImGui::GetFontSize(), chips[hi].lbl, textMaxW, fittedLbl, sizeof fittedLbl);
                         dl->PushClipRect(ImVec2(textX, hp0.y + 2.0f * g_scale), ImVec2(hp1.x - 8.0f * g_scale, hp1.y - 2.0f * g_scale), true);
-                        dl->AddText(ImVec2(textX, hp0.y + 6.0f * g_scale), chips[hi].col, fittedLbl.c_str());
+                        dl->AddText(ImVec2(textX, hp0.y + 6.0f * g_scale), chips[hi].col, fittedLbl);
                         char cbuf[32];
                         snprintf(cbuf, sizeof cbuf, "%d / %d", chips[hi].o, chips[hi].t);
                         dl->AddText(ImVec2(textX, hp0.y + 24.0f * g_scale), ivoryU32, cbuf);
@@ -6394,8 +6468,9 @@ namespace ml::gui
                             const float leftSideW = iconBoxW + 8.0f * g_scale + distSz.x;
                             const float availTopW = std::max(40.0f * g_scale, mTileW - minPadX * 2.0f);
                             const float srcMaxW = std::max(20.0f * g_scale, availTopW - leftSideW - gapCenter);
-                            const std::string fittedSrc = FitCardLabel(smFont, smSz, sourceLabel, srcMaxW);
-                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc.c_str());
+                            char fittedSrc[64];
+                            FitCardLabelBuf(smFont, smSz, sourceLabel, srcMaxW, fittedSrc, sizeof fittedSrc);
+                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc);
                             const float totalTopW = leftSideW + gapCenter + srcSz.x;
                             const float groupX = std::clamp(p0.x + (mTileW - totalTopW) * 0.5f,
                                                             p0.x + minPadX,
@@ -6415,7 +6490,7 @@ namespace ml::gui
                             const float srcY = ic.y - srcSz.y * 0.5f;
                             dl->AddText(smFont, smSz, ImVec2(distX, distY), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
                             dl->AddText(smFont, smSz, ImVec2(srcX, srcY),
-                                        ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), fittedSrc.c_str());
+                                        ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), fittedSrc);
 
                             const float divY = p0.y + 50.0f * g_scale;
                             ml::ui::Widgets::DrawOrnateDivider(
@@ -6427,17 +6502,19 @@ namespace ml::gui
                                 g_scale);
 
                             const float textMaxW = std::max(24.0f * g_scale, mTileW - 28.0f * g_scale);
-                            const std::string rawTitle = opt.noSpoilers ? "???" : ItemDisplayName(it);
-                            const std::string fittedTitle = FitCardLabel(ImGui::GetFont(), ImGui::GetFontSize(), rawTitle, textMaxW);
-                            const ImVec2 titleSz = ImGui::CalcTextSize(fittedTitle.c_str());
+                            const char* rawTitle = opt.noSpoilers ? "???" : ItemDisplayName(it);
+                            char fittedTitle[160];
+                            bool titleTrunc = false;
+                            FitCardLabelBuf(ImGui::GetFont(), ImGui::GetFontSize(), rawTitle, textMaxW, fittedTitle, sizeof fittedTitle, &titleTrunc);
+                            const ImVec2 titleSz = ImGui::CalcTextSize(fittedTitle);
                             const float titleX = p0.x + (mTileW - titleSz.x) * 0.5f;
                             const float titleY = divY + ((p1.y - divY) - ImGui::GetTextLineHeight()) * 0.5f - 2.0f * g_scale;
                             dl->PushClipRect(ImVec2(p0.x + 12.0f * g_scale, divY + 2.0f * g_scale),
                                              ImVec2(p1.x - 12.0f * g_scale, p1.y - 6.0f * g_scale), true);
-                            dl->AddText(ImVec2(titleX, titleY), ImGui::ColorConvertFloat4ToU32(kText), fittedTitle.c_str());
+                            dl->AddText(ImVec2(titleX, titleY), ImGui::ColorConvertFloat4ToU32(kText), fittedTitle);
                             dl->PopClipRect();
-                            if (hov && fittedTitle != rawTitle)
-                                ImGui::SetTooltip("%s", rawTitle.c_str());
+                            if (hov && titleTrunc)
+                                ImGui::SetTooltip("%s", rawTitle);
 
                             const float btnW = mTileW;
                             const float btnH = 26.0f * g_scale;
@@ -6762,11 +6839,13 @@ namespace ml::gui
                 ml::ui::Widgets::DrawObsidianDoubleFrame(dl, sortP0, sortP1, sortHov || sortOpen, g_scale);
                 {
                     const char* curSortRaw = sortNames[std::clamp(s_sortMode, 0, 3)];
-                    const std::string curSortFit = FitCardLabel(ctrlFont, ctrlFontSz, curSortRaw, std::max(24.0f * g_scale, sortW - 26.0f * g_scale));
+                    char curSortFit[64];
+                    bool sortTrunc = false;
+                    FitCardLabelBuf(ctrlFont, ctrlFontSz, curSortRaw, std::max(24.0f * g_scale, sortW - 26.0f * g_scale), curSortFit, sizeof curSortFit, &sortTrunc);
                     dl->AddText(ctrlFont, ctrlFontSz,
                                 ImVec2(sortP0.x + 10.0f * g_scale, sortP0.y + (ctrlH - ctrlFontSz) * 0.5f),
-                                IM_COL32(216, 200, 168, 255), curSortFit.c_str());
-                    if (sortHov && curSortFit != curSortRaw)
+                                IM_COL32(216, 200, 168, 255), curSortFit);
+                    if (sortHov && sortTrunc)
                         ImGui::SetTooltip("%s", curSortRaw);
 
                     const float cx = sortP1.x - 12.0f * g_scale;
@@ -7034,58 +7113,96 @@ namespace ml::gui
                 if (inPetsMode)
                 {
                     const auto& allPets = Checklist::Pets();
-                    int cType[5] = { static_cast<int>(allPets.size()), 0, 0, 0, 0 };
-                    for (const auto& p : allPets)
+                    static size_t s_petCountCacheSize = SIZE_MAX;
+                    static int    s_petTypeCounts[5] = {};
+                    if (s_petCountCacheSize != allPets.size())
                     {
-                        if (p.category == "dog") ++cType[1];
-                        else if (p.category == "cat") ++cType[2];
-                        else if (p.category == "bird") ++cType[3];
-                        else ++cType[4];
+                        s_petTypeCounts[0] = static_cast<int>(allPets.size());
+                        s_petTypeCounts[1] = s_petTypeCounts[2] = s_petTypeCounts[3] = s_petTypeCounts[4] = 0;
+                        for (const auto& p : allPets)
+                        {
+                            if (p.category == "dog") ++s_petTypeCounts[1];
+                            else if (p.category == "cat") ++s_petTypeCounts[2];
+                            else if (p.category == "bird") ++s_petTypeCounts[3];
+                            else ++s_petTypeCounts[4];
+                        }
+                        s_petCountCacheSize = allPets.size();
                     }
                     static const char* kPetTabs[5] = { "All", "Dogs", "Cats", "Birds", "Others" };
                     for (int pt = 0; pt < 5; ++pt)
                     {
                         if (pt > 0) ImGui::SameLine();
                         char ptLbl[48];
-                        snprintf(ptLbl, sizeof ptLbl, "%s  %d##ptab%d", TR(kPetTabs[pt]), cType[pt], pt);
+                        snprintf(ptLbl, sizeof ptLbl, "%s  %d##ptab%d", TR(kPetTabs[pt]), s_petTypeCounts[pt], pt);
                         if (PrettyButton(ptLbl, s_ccPetFilter == pt, nullptr, 12.0f, 5.0f, 12.0f))
                             s_ccPetFilter = pt;
                     }
                 }
                 if (optChanged) MapPins::SetOptions(opt);
 
-                const std::string q = Lower(s_query);
+                static char        s_cachedRawQuery[128] = "";
+                static bool        s_cachedQueryInit     = false;
+                static std::string s_cachedQueryLower;
+                if (!s_cachedQueryInit || std::strcmp(s_cachedRawQuery, s_query) != 0)
+                {
+                    snprintf(s_cachedRawQuery, sizeof s_cachedRawQuery, "%s", s_query);
+                    s_cachedQueryLower = Lower(s_query);
+                    s_cachedQueryInit = true;
+                }
+                const std::string& q = s_cachedQueryLower;
+                const uint64_t curVer = Checklist::Version();
+                const char* curLangCStr = Text::Language() ? Text::Language() : "";
 
                 // Dedicated views for: (1) Complete Armor Sets, (2) Real Mounts, (3) Adoptable Pets
                 if (inSetsMode)
                 {
-                    const auto& sets = Checklist::ItemSets();
                     struct SetViewRow { const Checklist::ItemSetEntry* set; int ownedCnt; int totalCnt; float pct; int maxTier; };
-                    std::vector<SetViewRow> srows;
-                    srows.reserve(sets.size());
-                    for (const auto& s : sets)
+                    static std::vector<SetViewRow> s_cachedSetRows;
+                    static uint64_t    s_setsVer  = UINT64_MAX;
+                    static int         s_setsMiss = -1;
+                    static int         s_setsSort = -1;
+                    static std::string s_setsQuery;
+                    static char        s_setsLang[32] = "";
+                    static size_t      s_setsCount = SIZE_MAX;
+
+                    const auto& sets = Checklist::ItemSets();
+                    if (s_setsVer != curVer || s_setsMiss != s_onlyMissing || s_setsSort != s_sortMode ||
+                        s_setsQuery != q || std::strcmp(s_setsLang, curLangCStr) != 0 || s_setsCount != sets.size())
                     {
-                        int ownCnt = 0, mTier = 0;
-                        bool qMatch = q.empty() || Contains(s.namePtBr, q) || Contains(s.setKey, q);
-                        for (uint32_t pk : s.itemKeys)
+                        s_setsVer   = curVer;
+                        s_setsMiss  = s_onlyMissing;
+                        s_setsSort  = s_sortMode;
+                        s_setsQuery = q;
+                        snprintf(s_setsLang, sizeof s_setsLang, "%s", curLangCStr);
+                        s_setsCount = sets.size();
+
+                        s_cachedSetRows.clear();
+                        s_cachedSetRows.reserve(sets.size());
+                        for (const auto& s : sets)
                         {
-                            if (Checklist::IsOwned(pk)) ++ownCnt;
-                            if (const Item* pi = ItemDb::Find(pk))
+                            int ownCnt = 0, mTier = 0;
+                            bool qMatch = q.empty() || Contains(s.namePtBr, q) || Contains(s.setKey, q);
+                            for (uint32_t pk : s.itemKeys)
                             {
-                                if (pi->tier > mTier) mTier = pi->tier;
-                                if (!qMatch && (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q))) qMatch = true;
+                                if (Checklist::IsOwned(pk)) ++ownCnt;
+                                if (const Item* pi = ItemDb::Find(pk))
+                                {
+                                    if (pi->tier > mTier) mTier = pi->tier;
+                                    if (!qMatch && (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q))) qMatch = true;
+                                }
                             }
+                            if (!qMatch) continue;
+                            const int tot = static_cast<int>(s.itemKeys.size());
+                            if (s_onlyMissing && ownCnt >= tot) continue;
+                            s_cachedSetRows.push_back({ &s, ownCnt, tot, tot > 0 ? static_cast<float>(ownCnt) / static_cast<float>(tot) : 0.0f, mTier });
                         }
-                        if (!qMatch) continue;
-                        const int tot = static_cast<int>(s.itemKeys.size());
-                        if (s_onlyMissing && ownCnt >= tot) continue;
-                        srows.push_back({ &s, ownCnt, tot, tot > 0 ? static_cast<float>(ownCnt) / static_cast<float>(tot) : 0.0f, mTier });
+                        std::sort(s_cachedSetRows.begin(), s_cachedSetRows.end(), [&](const SetViewRow& a, const SetViewRow& b) {
+                            if (s_sortMode == 2 && a.maxTier != b.maxTier) return a.maxTier > b.maxTier;
+                            if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
+                            return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
+                        });
                     }
-                    std::sort(srows.begin(), srows.end(), [&](const SetViewRow& a, const SetViewRow& b) {
-                        if (s_sortMode == 2 && a.maxTier != b.maxTier) return a.maxTier > b.maxTier;
-                        if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
-                        return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
-                    });
+                    const std::vector<SetViewRow>& srows = s_cachedSetRows;
                     ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
                     if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
@@ -7266,8 +7383,10 @@ namespace ml::gui
                         else
                         {
                         const float rowH = 92.0f * g_scale;
+                        const float rowGap = 6.0f * g_scale;
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, rowGap));
                         ImGuiListClipper clipper;
-                        clipper.Begin(static_cast<int>(srows.size()));
+                        clipper.Begin(static_cast<int>(srows.size()), rowH + rowGap);
                         if (scrollTargetIndex >= 0)
                             clipper.IncludeItemByIndex(scrollTargetIndex);
                         while (clipper.Step())
@@ -7313,11 +7432,13 @@ namespace ml::gui
                             const float ty0 = p0.y + 34.0f * g_scale;
                             ImFont* setFont = ImGui::GetFont();
                             const float setFontSize = ImGui::GetFontSize();
-                            const std::string setName = FitCardLabel(setFont, setFontSize, sr.set->namePtBr, p1.x - tx0 - 12.0f * g_scale);
+                            char setName[160];
+                            bool setNameTrunc = false;
+                            FitCardLabelBuf(setFont, setFontSize, sr.set->namePtBr.c_str(), p1.x - tx0 - 12.0f * g_scale, setName, sizeof setName, &setNameTrunc);
                             sdl->PushClipRect(ImVec2(tx0, p0.y + 2.0f * g_scale), ImVec2(p1.x - 8.0f * g_scale, p0.y + 31.0f * g_scale), true);
-                            sdl->AddText(setFont, setFontSize, ImVec2(tx0, p0.y + 8.0f * g_scale), ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText), setName.c_str());
+                            sdl->AddText(setFont, setFontSize, ImVec2(tx0, p0.y + 8.0f * g_scale), ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText), setName);
                             sdl->PopClipRect();
-                            if (hov && setName != sr.set->namePtBr)
+                            if (hov && setNameTrunc)
                             {
                                 ImGui::BeginTooltip();
                                 ImGui::TextUnformatted(sr.set->namePtBr.c_str());
@@ -7373,9 +7494,9 @@ namespace ml::gui
                             const ImVec2 cs = ImGui::CalcTextSize(cntTxt);
                             sdl->AddText(ImVec2(rc.x - 36 * g_scale - cs.x, rc.y - ImGui::GetTextLineHeight() * 0.5f), ImGui::ColorConvertFloat4ToU32(kGoldDim), cntTxt);
                             ImGui::PopID();
-                            ImGui::Dummy(ImVec2(0, 6 * g_scale));
                         }
                         }
+                        ImGui::PopStyleVar();
                         }
                     }
                     ImGui::EndChild();
@@ -7383,48 +7504,92 @@ namespace ml::gui
                 else if (inMountsMode || inPetsMode)
                 {
                     struct EntRow { uint32_t key; std::string name; std::string sub; bool hasCoord; float x, z; };
-                    std::vector<EntRow> erows;
-                    if (inMountsMode)
+                    static std::vector<EntRow> s_cachedEntRows;
+                    static std::vector<EntRow> s_cachedNormalMounts;
+                    static std::vector<EntRow> s_cachedLegendaryMounts;
+                    static uint64_t    s_mpVer       = UINT64_MAX;
+                    static bool        s_mpIsMounts  = false;
+                    static int         s_mpMiss      = -1;
+                    static int         s_mpSort      = -1;
+                    static int         s_mpPetFilter = -1;
+                    static std::string s_mpQuery;
+                    static char        s_mpLang[32]  = "";
+                    static bool        s_mpHadPos    = false;
+                    static float       s_mpPx        = 0.0f;
+                    static float       s_mpPz        = 0.0f;
+
+                    const bool posSortMoved = (s_sortMode == 1 &&
+                                               ((ls.hasPos != s_mpHadPos) ||
+                                                (ls.hasPos && (std::fabs(ls.playerX - s_mpPx) > 1.0f || std::fabs(ls.playerZ - s_mpPz) > 1.0f))));
+                    if (s_mpVer != curVer || s_mpIsMounts != inMountsMode || s_mpMiss != s_onlyMissing ||
+                        s_mpSort != s_sortMode || s_mpPetFilter != s_ccPetFilter || s_mpQuery != q ||
+                        std::strcmp(s_mpLang, curLangCStr) != 0 || posSortMoved)
                     {
-                        for (const auto& m : Checklist::Mounts())
+                        s_mpVer       = curVer;
+                        s_mpIsMounts  = inMountsMode;
+                        s_mpMiss      = s_onlyMissing;
+                        s_mpSort      = s_sortMode;
+                        s_mpPetFilter = s_ccPetFilter;
+                        s_mpQuery     = q;
+                        snprintf(s_mpLang, sizeof s_mpLang, "%s", curLangCStr);
+                        s_mpHadPos    = ls.hasPos;
+                        s_mpPx        = ls.playerX;
+                        s_mpPz        = ls.playerZ;
+
+                        s_cachedEntRows.clear();
+                        s_cachedNormalMounts.clear();
+                        s_cachedLegendaryMounts.clear();
+
+                        if (inMountsMode)
                         {
-                            const bool owned = Checklist::IsOwned(m.synthKey);
-                            if (s_onlyMissing && owned) continue;
-                            if (!q.empty() && !Contains(m.namePtBr, q) && !Contains(m.familyPtBr, q)) continue;
-                            erows.push_back({ m.synthKey, m.namePtBr, m.familyPtBr, m.hasCoord, m.x, m.z });
+                            const auto& mounts = Checklist::Mounts();
+                            s_cachedEntRows.reserve(mounts.size());
+                            for (const auto& m : mounts)
+                            {
+                                const bool owned = Checklist::IsOwned(m.synthKey);
+                                if (s_onlyMissing && owned) continue;
+                                if (!q.empty() && !Contains(m.namePtBr, q) && !Contains(m.familyPtBr, q)) continue;
+                                s_cachedEntRows.push_back({ m.synthKey, m.namePtBr, m.familyPtBr, m.hasCoord, m.x, m.z });
+                            }
+                        }
+                        else
+                        {
+                            static const char* kCatKey[5] = { "", "dog", "cat", "bird", "other" };
+                            const auto& pets = Checklist::Pets();
+                            s_cachedEntRows.reserve(pets.size());
+                            for (const auto& p : pets)
+                            {
+                                if (s_ccPetFilter > 0 && p.category != kCatKey[s_ccPetFilter]) continue;
+                                const bool owned = Checklist::IsOwned(p.synthKey);
+                                if (s_onlyMissing && owned) continue;
+                                if (!q.empty() && !Contains(p.namePtBr, q) && !Contains(p.regionPtBr, q) && !Contains(p.category, q)) continue;
+                                const char* catPt = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
+                                char subBuf[160];
+                                snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s", catPt, p.regionPtBr.c_str());
+                                s_cachedEntRows.push_back({ p.synthKey, p.namePtBr, subBuf, p.hasCoord, p.x, p.z });
+                            }
+                        }
+                        std::sort(s_cachedEntRows.begin(), s_cachedEntRows.end(), [&](const EntRow& a, const EntRow& b) {
+                            if (s_sortMode == 1 && ls.hasPos)
+                            {
+                                const float da = a.hasCoord ? hypotf(a.x - ls.playerX, a.z - ls.playerZ) : 1e9f;
+                                const float db = b.hasCoord ? hypotf(b.x - ls.playerX, b.z - ls.playerZ) : 1e9f;
+                                if (da != db) return da < db;
+                            }
+                            return _stricmp(a.name.c_str(), b.name.c_str()) < 0;
+                        });
+                        if (inMountsMode)
+                        {
+                            for (const auto& row : s_cachedEntRows)
+                            {
+                                const auto* mount = Checklist::FindMount(row.key);
+                                (mount && Checklist::IsLegendaryMount(*mount) ? s_cachedLegendaryMounts : s_cachedNormalMounts).push_back(row);
+                            }
                         }
                     }
-                    else
-                    {
-                        static const char* kCatKey[5] = { "", "dog", "cat", "bird", "other" };
-                        for (const auto& p : Checklist::Pets())
-                        {
-                            if (s_ccPetFilter > 0 && p.category != kCatKey[s_ccPetFilter]) continue;
-                            const bool owned = Checklist::IsOwned(p.synthKey);
-                            if (s_onlyMissing && owned) continue;
-                            if (!q.empty() && !Contains(p.namePtBr, q) && !Contains(p.regionPtBr, q) && !Contains(p.category, q)) continue;
-                            const char* catPt = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
-                            erows.push_back({ p.synthKey, p.namePtBr, std::string(catPt) + " \xC2\xB7 " + p.regionPtBr, p.hasCoord, p.x, p.z });
-                        }
-                    }
-                    std::sort(erows.begin(), erows.end(), [&](const EntRow& a, const EntRow& b) {
-                        if (s_sortMode == 1 && ls.hasPos)
-                        {
-                            const float da = a.hasCoord ? hypotf(a.x - ls.playerX, a.z - ls.playerZ) : 1e9f;
-                            const float db = b.hasCoord ? hypotf(b.x - ls.playerX, b.z - ls.playerZ) : 1e9f;
-                            if (da != db) return da < db;
-                        }
-                        return _stricmp(a.name.c_str(), b.name.c_str()) < 0;
-                    });
-                    std::vector<EntRow> normalMountRows, legendaryMountRows;
-                    if (inMountsMode)
-                    {
-                        for (const auto& row : erows)
-                        {
-                            const auto* mount = Checklist::FindMount(row.key);
-                            (mount && Checklist::IsLegendaryMount(*mount) ? legendaryMountRows : normalMountRows).push_back(row);
-                        }
-                    }
+                    const std::vector<EntRow>& erows = s_cachedEntRows;
+                    const std::vector<EntRow>& normalMountRows = s_cachedNormalMounts;
+                    const std::vector<EntRow>& legendaryMountRows = s_cachedLegendaryMounts;
                     ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
                     if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
@@ -7442,6 +7607,7 @@ namespace ml::gui
                             const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
                             const float tileH = tileW * 1.24f;
                             const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
+                            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                             ImGuiListClipper clipper;
                             clipper.Begin(totalRows, tileH + gap);
                             while (clipper.Step())
@@ -7510,18 +7676,20 @@ namespace ml::gui
                                         const char* nm = spoilHide ? "???" : er.name.c_str();
                                         ImFont* labelFont = ImGui::GetFont();
                                         const float labelSize = ImGui::GetFontSize() * 0.92f;
-                                        const std::string fittedName = FitCardLabel(labelFont, labelSize, nm, tileW - 16.0f * g_scale);
-                                        const ImVec2 nsz = labelFont->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, fittedName.c_str());
+                                        char fittedName[160];
+                                        FitCardLabelBuf(labelFont, labelSize, nm, tileW - 16.0f * g_scale, fittedName, sizeof fittedName);
+                                        const ImVec2 nsz = labelFont->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, fittedName);
                                         const float txtX = f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - nsz.x) * 0.5f);
                                         const float txtY = f0.y + 2.0f * g_scale + ((f1.y - f0.y - 2.0f * g_scale) - nsz.y) * 0.5f;
                                         edl->PushClipRect(ImVec2(f0.x + 3 * g_scale, f0.y + 2 * g_scale), ImVec2(f1.x - 3 * g_scale, f1.y - 2 * g_scale), true);
                                         edl->AddText(labelFont, labelSize, ImVec2(txtX, txtY),
-                                                     ImGui::ColorConvertFloat4ToU32(owned ? kGood : kText), fittedName.c_str());
+                                                     ImGui::ColorConvertFloat4ToU32(owned ? kGood : kText), fittedName);
                                         edl->PopClipRect();
                                         ImGui::PopID();
                                     }
                                 }
                             }
+                            ImGui::PopStyleVar();
                         }
                         else
                         {
@@ -7653,9 +7821,12 @@ namespace ml::gui
                                                  dispNm);
                                     if (!spoilHide && !er.sub.empty())
                                     {
-                                        std::string subLine = " \xC2\xB7 " + er.sub;
-                                        if (legendaryMount) subLine += std::string(" \xC2\xB7 ") + TR(TierNameKey(5));
-                                        edl->AddText(ImVec2(textX + nmSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), subLine.c_str());
+                                        char subLine[192];
+                                        if (legendaryMount)
+                                            snprintf(subLine, sizeof subLine, " \xC2\xB7 %s \xC2\xB7 %s", er.sub.c_str(), TR(TierNameKey(5)));
+                                        else
+                                            snprintf(subLine, sizeof subLine, " \xC2\xB7 %s", er.sub.c_str());
+                                        edl->AddText(ImVec2(textX + nmSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), subLine);
                                     }
                                     edl->PopClipRect();
                                     ImGui::PopID();
@@ -7699,7 +7870,6 @@ namespace ml::gui
                 static uint64_t    s_cNearSetStamp  = 0;
                 static ULONGLONG   s_lastNearMs     = 0;
 
-                const uint64_t curVer = Checklist::Version();
                 const ULONGLONG nowMs = GetTickCount64();
                 const bool baseDirty = (forceNearRefresh ||
                                         s_cNav != s_ccNav || s_cCat != s_ccCat || s_cSub != s_ccSub ||
@@ -7938,16 +8108,15 @@ namespace ml::gui
                 const std::vector<const Item*>& rows = s_cachedRows;
                 static std::unordered_map<std::string, int> s_duplicateNames;
                 static size_t s_duplicateCatalogSize = 0;
-                static std::string s_duplicateLanguage;
-                const std::string duplicateLanguage = Text::Language() ? Text::Language() : "";
+                static char   s_duplicateLanguage[32] = "";
                 const auto& duplicateCatalog = Checklist::Catalog();
-                if (s_duplicateCatalogSize != duplicateCatalog.size() || s_duplicateLanguage != duplicateLanguage)
+                if (s_duplicateCatalogSize != duplicateCatalog.size() || std::strcmp(s_duplicateLanguage, curLangCStr) != 0)
                 {
                     s_duplicateNames.clear();
                     for (const CachedItemMeta& meta : duplicateCatalog)
                         if (meta.item) ++s_duplicateNames[ItemDisplayName(meta.item)];
                     s_duplicateCatalogSize = duplicateCatalog.size();
-                    s_duplicateLanguage = duplicateLanguage;
+                    snprintf(s_duplicateLanguage, sizeof s_duplicateLanguage, "%s", curLangCStr);
                 }
 
                 if (s_ccNav == CcNavMode::History)
@@ -8045,6 +8214,7 @@ namespace ml::gui
                         const float totalGridW = static_cast<float>(cols) * tileW + static_cast<float>(cols - 1) * gap;
                         const float startX = baseX + std::max(outerPad, (availW - totalGridW) * 0.5f);
                         const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                         ImGuiListClipper clipper;
                         clipper.Begin(totalRows, tileH + gap);
                         while (clipper.Step())
@@ -8063,15 +8233,27 @@ namespace ml::gui
                                     const bool isTrk = (Checklist::TrackedKey() == it->key);
                                     const loot::Nearby* nearHit = findNearByKey(it->key);
                                     const char* dispName = spoilHide ? "???" : ItemDisplayName(it);
-                                    std::string cardName = dispName;
-                                    if (!spoilHide && s_duplicateNames[dispName] > 1)
+                                    char cardNameBuf[192];
+                                    const char* cardName = dispName;
+                                    if (!spoilHide)
                                     {
-                                        const size_t sep = it->stringKey.find_last_of('_');
-                                        if (sep != std::string::npos && sep + 1 < it->stringKey.size())
+                                        const auto dupIt = s_duplicateNames.find(dispName);
+                                        if (dupIt != s_duplicateNames.end() && dupIt->second > 1)
                                         {
-                                            const std::string suffix = it->stringKey.substr(sep + 1);
-                                            if (suffix.size() >= 3 && std::all_of(suffix.begin(), suffix.end(), [](unsigned char ch) { return std::isdigit(ch) != 0; }))
-                                                cardName += " #" + suffix;
+                                            const size_t sep = it->stringKey.find_last_of('_');
+                                            if (sep != std::string::npos && sep + 1 < it->stringKey.size())
+                                            {
+                                                const char* suffix = it->stringKey.c_str() + sep + 1;
+                                                const size_t sufLen = it->stringKey.size() - (sep + 1);
+                                                bool allDigits = (sufLen >= 3);
+                                                for (size_t di = 0; di < sufLen && allDigits; ++di)
+                                                    allDigits = (std::isdigit(static_cast<unsigned char>(suffix[di])) != 0);
+                                                if (allDigits)
+                                                {
+                                                    snprintf(cardNameBuf, sizeof cardNameBuf, "%s #%s", dispName, suffix);
+                                                    cardName = cardNameBuf;
+                                                }
+                                            }
                                         }
                                     }
 
@@ -8202,27 +8384,28 @@ namespace ml::gui
                                     const float textMaxW = std::max(24.0f * g_scale, tileW - 2.0f * (26.0f * g_scale));
                                     ImFont* gf = ImGui::GetFont();
                                     const float gfSz = ImGui::GetFontSize() * 0.90f;
-                                    std::string line1, line2;
-                                    SplitCardLabelTwoLines(gf, gfSz, cardName, textMaxW, line1, line2);
-                                    const ImVec2 sz1 = line1.empty() ? ImVec2(0, 0) : gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line1.c_str());
-                                    const ImVec2 sz2 = line2.empty() ? ImVec2(0, 0) : gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2.c_str());
+                                    char line1[160], line2[160];
+                                    SplitCardLabelTwoLinesBuf(gf, gfSz, cardName, textMaxW, line1, sizeof line1, line2, sizeof line2);
+                                    const ImVec2 sz1 = line1[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line1) : ImVec2(0, 0);
+                                    const ImVec2 sz2 = line2[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2) : ImVec2(0, 0);
                                     const float lineStep = gfSz * 1.15f;
-                                    const float totalTxtH = line2.empty() ? sz1.y : (lineStep + sz2.y);
+                                    const float totalTxtH = line2[0] ? (lineStep + sz2.y) : sz1.y;
                                     const float txtY1 = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - totalTxtH) * 0.5f);
                                     const float cardCenterX = p0.x + tileW * 0.5f;
                                     const ImU32 nameCol = owned ? IM_COL32(203, 210, 220, 255) : IM_COL32(238, 228, 208, 248);
                                     idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
-                                    if (!line1.empty())
-                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1.c_str());
-                                    if (!line2.empty())
-                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz2.x * 0.5f, txtY1 + lineStep), nameCol, line2.c_str());
+                                    if (line1[0])
+                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1);
+                                    if (line2[0])
+                                        idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz2.x * 0.5f, txtY1 + lineStep), nameCol, line2);
                                     idl->PopClipRect();
 
                                     if (hov && !spoilHide)
                                     {
+                                        char tagBuf[64];
                                         ImGui::BeginTooltip();
-                                        ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", cardName.c_str());
-                                        ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)", FriendlyTagName(it->klass).c_str(), TR(TierNameKey(it->tier)), it->tier);
+                                        ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", cardName);
+                                        ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)", FriendlyTagNameCStr(it->klass.c_str(), tagBuf, sizeof tagBuf), TR(TierNameKey(it->tier)), it->tier);
                                         Recipes::BuildIndex();
                                         if (const Recipes::Entry* re = Recipes::Find(it->key))
                                             DrawItemRecipeTooltipBody(it, re->recipes);
@@ -8232,6 +8415,7 @@ namespace ml::gui
                                 }
                             }
                         }
+                        ImGui::PopStyleVar();
                     }
                     else
                     {
@@ -8444,12 +8628,12 @@ namespace ml::gui
                                 }
 
                                 const float tx = tp1.x + 10.0f * g_scale;
-                                char subBuf[128];
+                                char subBuf[128], tagBuf[64];
                                 if (spoilHide)
                                     snprintf(subBuf, sizeof subBuf, "%s", TR(Checklist::CategoryName(cat)));
                                 else
                                     snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s",
-                                             it->klass.empty() ? TR(Checklist::CategoryName(cat)) : FriendlyTagName(it->klass).c_str(),
+                                             it->klass.empty() ? TR(Checklist::CategoryName(cat)) : FriendlyTagNameCStr(it->klass.c_str(), tagBuf, sizeof tagBuf),
                                              TR(TierNameKey(it->tier)));
 
                                 float textClipRight = rightBlockLeft - 4.0f * g_scale;
@@ -8482,14 +8666,15 @@ namespace ml::gui
                                 const float blockH = nameSz + lineGap + subSz;
                                 const float line1Y = p0.y + (cardH - blockH) * 0.5f;
                                 const float line2Y = line1Y + nameSz + lineGap;
-                                const std::string fittedName = FitCardLabel(nameFont, nameSz, dispName, maxTextW);
-                                const std::string fittedSub  = FitCardLabel(subFont, subSz, subBuf, maxTextW);
+                                char fittedName[160], fittedSub[160];
+                                FitCardLabelBuf(nameFont, nameSz, dispName, maxTextW, fittedName, sizeof fittedName);
+                                FitCardLabelBuf(subFont, subSz, subBuf, maxTextW, fittedSub, sizeof fittedSub);
 
                                 idl->PushClipRect(ImVec2(tx, p0.y), ImVec2(std::max(tx + 24.0f, textClipRight), p1.y), true);
                                 idl->AddText(nameFont, nameSz, ImVec2(tx, line1Y),
                                              (!spoilHide && it->tier >= 2) ? TierColor(it->tier) : ImGui::ColorConvertFloat4ToU32(spoilHide ? kMuted : kText),
-                                             fittedName.c_str());
-                                idl->AddText(subFont, subSz, ImVec2(tx, line2Y), ImGui::ColorConvertFloat4ToU32(kTextDim), fittedSub.c_str());
+                                             fittedName);
+                                idl->AddText(subFont, subSz, ImVec2(tx, line2Y), ImGui::ColorConvertFloat4ToU32(kTextDim), fittedSub);
                                 idl->PopClipRect();
 
                                 // Tooltip (IsItemHovered): full ingredient list + detailed profit breakdown

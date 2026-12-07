@@ -128,19 +128,7 @@ namespace ml::ui
         void DrawOrnateRulerBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float fraction,
                                 ImU32 accentCol, float scale, bool showMilestones);
 
-        // Sculpted dark-fantasy button with vertical gradient, double metallic border,
-        // slightly chamfered corners, and top specular sheen on hover.
-        bool OrnateButton(const char* label, ImVec2 size, ImU32 fillTopCol, ImU32 fillBotCol,
-                          ImU32 borderCol, float scale = 1.0f);
-        bool OrnateCrimsonButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
-        bool OrnateObsidianButton(const char* label, ImVec2 size = ImVec2(0, 0), float scale = 1.0f);
-
-        // Top header bar obsidian-gold button (hexagonal 3-slice by default, or clean chamfered square box).
-        bool DrawTopBarButton(const char* label, ImVec2 size, float scale,
-                              bool isAutoLootActive = false, bool dangerHover = false,
-                              bool isSquareBox = false);
-
-        // Part 2 reference top-bar rectangular button (btn_emerald_rect 3-slice when active,
+        // Top header bar obsidian-gold rectangular button (btn_emerald_rect 3-slice when active,
         // btn_ruby_rect 3-slice when inactive orb, btn_obsidian_rect 9-slice otherwise).
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
                                bool isEmeraldActive = false, bool isRubyInactive = false);

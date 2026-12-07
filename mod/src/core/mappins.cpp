@@ -138,12 +138,15 @@ namespace ml::MapPins
             }
             if (strncmp(line, "#OPT6\t", 6) == 0)
             {
-                float scale = 1.0f;
+                float scale = 1.0f, fScale = 1.0f, cScale = 1.0f;
                 int palette = 0;
-                if (sscanf(line + 6, "%f\t%d", &scale, &palette) >= 1)
+                const int n = sscanf(line + 6, "%f\t%d\t%f\t%f", &scale, &palette, &fScale, &cScale);
+                if (n >= 1)
                 {
                     g_opts.menuScale = (scale >= 0.80f && scale <= 1.25f) ? scale : 1.0f;
                     g_opts.menuPalette = (palette >= 0 && palette <= 5) ? palette : 0;
+                    if (n >= 3) g_opts.fontScale = (fScale >= 0.93f && fScale <= 1.13f) ? fScale : 0.93f;
+                    if (n >= 4) g_opts.cardScale = (cScale >= 0.90f && cScale <= 1.10f) ? cScale : 0.90f;
                 }
                 continue;
             }
@@ -259,7 +262,7 @@ namespace ml::MapPins
                 g_opts.skipTier1Gear ? 1 : 0);
         fprintf(f, "#OPT4\t%.0f\t%u\n", g_opts.mapItemRadius, g_opts.mapItemCategoryMask);
         fprintf(f, "#OPT5\t%u\n", g_opts.discoveryCategoryMask);
-        fprintf(f, "#OPT6\t%.2f\t%d\n", g_opts.menuScale, g_opts.menuPalette);
+        fprintf(f, "#OPT6\t%.2f\t%d\t%.2f\t%.2f\n", g_opts.menuScale, g_opts.menuPalette, g_opts.fontScale, g_opts.cardScale);
         fprintf(f, "#OPT7\t0\t%u\t%u\t%u\n",
                 g_opts.mapItemPresetMasks[0], g_opts.mapItemPresetMasks[1], g_opts.mapItemPresetMasks[2]);
         fprintf(f, "#OPT8\t%.1f\t%.2f\t%d\n", g_opts.mapIconSize, g_opts.mapIconAlpha, g_opts.mapIconLimit);

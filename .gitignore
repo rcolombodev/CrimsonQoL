@@ -2,7 +2,7 @@
 extracted/
 extracted-dlc_01/
 extracted-*/
-data/
+/data/
 # third-party repos cloned for reference (crimson-desert-unpacker, CrimsonDesertModdingTools, crimson-rs, pycrimson)
 tools/
 __pycache__/
