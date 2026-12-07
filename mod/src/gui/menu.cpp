@@ -7879,10 +7879,6 @@ namespace ml::gui
                     ml::ui::Widgets::SectionCardEnd(g_scale);
                 }
 
-                char cntHdr[48];
-                if (inCraftMode) snprintf(cntHdr, sizeof cntHdr, TR("%d recipes"), static_cast<int>(rows.size()));
-                else             snprintf(cntHdr, sizeof cntHdr, TR("%d items"), static_cast<int>(rows.size()));
-                ImGui::TextDisabled("%s", cntHdr);
                 ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
 
                 if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
@@ -14099,7 +14095,7 @@ namespace ml::gui
                                      ImVec2(runeCx - drawW * 0.5f, runeCy - runeH * 0.5f),
                                      ImVec2(runeCx + drawW * 0.5f, runeCy + runeH * 0.5f),
                                      ImVec2(0.5f - uHalf, 0.0f), ImVec2(0.5f + uHalf, 1.0f),
-                                     IM_COL32(255, 255, 255, 205));
+                                     IM_COL32(255, 255, 255, 195));
                     }
                 }
 
