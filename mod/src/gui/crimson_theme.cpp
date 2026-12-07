@@ -1907,6 +1907,175 @@ namespace ml::ui
                         IM_COL32(110, 84, 36, 255), 0.0f, 0, tIn);
         }
 
+        void DrawOrnateCornerBox(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale)
+        {
+            if (!dl) return;
+            const float x0 = std::floor(p0.x);
+            const float y0 = std::floor(p0.y);
+            const float x1 = std::floor(p1.x);
+            const float y1 = std::floor(p1.y);
+            const float w = x1 - x0;
+            const float h = y1 - y0;
+            if (w <= 10.0f || h <= 10.0f) return;
+
+            // Deep obsidian fill
+            dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), IM_COL32(16, 19, 26, 242));
+
+            const float tOut = std::max(1.0f, 1.0f * scale);
+            const float tGap = std::max(1.0f, 1.5f * scale);
+            const float tIn  = std::max(1.0f, 1.0f * scale);
+
+            const float gOff  = std::floor(tOut + tGap * 0.5f) + 0.5f;
+            const float inOff = std::floor(tOut + tGap) + 0.5f;
+
+            // Recessed dark channel (#090B0F)
+            dl->AddRect(ImVec2(x0 + gOff, y0 + gOff),
+                        ImVec2(x1 - gOff, y1 - gOff),
+                        IM_COL32(9, 11, 15, 255), 0.0f, 0, tGap);
+
+            // Outer aged-gold rim (#8C6F3B)
+            dl->AddRect(ImVec2(x0 + 0.5f, y0 + 0.5f),
+                        ImVec2(x1 - 0.5f, y1 - 0.5f),
+                        IM_COL32(140, 111, 59, 255), 0.0f, 0, tOut);
+
+            // Inner aged-gold line
+            dl->AddRect(ImVec2(x0 + inOff, y0 + inOff),
+                        ImVec2(x1 - inOff, y1 - inOff),
+                        IM_COL32(110, 86, 41, 135), 0.0f, 0, tIn);
+
+            // 4 inner L-corner ornaments with geometric arabesque fold (~7.0f * scale, #B8965A)
+            const float pad  = inOff + 1.5f * scale;
+            const float arm  = std::min({ 7.0f * scale, w * 0.24f, h * 0.24f });
+            const float step = std::max(1.5f, arm * 0.38f);
+            const float tick = std::max(1.0f, 1.8f * scale);
+            const float ornThick = std::max(1.0f, 1.0f * scale);
+            const ImU32 ornCol = IM_COL32(184, 150, 90, 235); // #B8965A
+
+            auto drawCornerOrnament = [&](float cx, float cy, float sx, float sy) {
+                const ImVec2 lPts[3] = {
+                    ImVec2(SnapHalf(cx),             SnapHalf(cy + sy * arm)),
+                    ImVec2(SnapHalf(cx),             SnapHalf(cy)),
+                    ImVec2(SnapHalf(cx + sx * arm),  SnapHalf(cy))
+                };
+                dl->AddPolyline(lPts, 3, ornCol, ImDrawFlags_None, ornThick);
+
+                const ImVec2 foldPts[3] = {
+                    ImVec2(SnapHalf(cx + sx * arm),  SnapHalf(cy + sy * step)),
+                    ImVec2(SnapHalf(cx + sx * step), SnapHalf(cy + sy * step)),
+                    ImVec2(SnapHalf(cx + sx * step), SnapHalf(cy + sy * arm))
+                };
+                dl->AddPolyline(foldPts, 3, ornCol, ImDrawFlags_None, ornThick);
+
+                dl->AddLine(ImVec2(SnapHalf(cx + sx * step), SnapHalf(cy + sy * step)),
+                            ImVec2(SnapHalf(cx + sx * (step + tick)), SnapHalf(cy + sy * (step + tick))),
+                            ornCol, ornThick);
+            };
+
+            drawCornerOrnament(x0 + pad, y0 + pad, +1.0f, +1.0f);
+            drawCornerOrnament(x1 - pad, y0 + pad, -1.0f, +1.0f);
+            drawCornerOrnament(x0 + pad, y1 - pad, +1.0f, -1.0f);
+            drawCornerOrnament(x1 - pad, y1 - pad, -1.0f, -1.0f);
+        }
+
+        void DrawEnchantmentCircleNode(ImDrawList* dl, ImVec2 center, float radius,
+                                       bool isSelected, bool isHovered, float scale)
+        {
+            if (!dl || radius <= 2.0f) return;
+            const ImVec2 c(SnapHalf(center.x), SnapHalf(center.y));
+
+            if (isSelected)
+            {
+                // Subtle warm outer aura
+                dl->AddCircleFilled(c, radius + 2.5f * scale, IM_COL32(223, 175, 95, 50), 28);
+                // Deep amber-crimson fill with lighter warm core
+                dl->AddCircleFilled(c, radius, IM_COL32(88, 34, 18, 250), 28);
+                dl->AddCircleFilled(ImVec2(c.x, c.y - radius * 0.08f), radius * 0.72f, IM_COL32(146, 66, 28, 175), 24);
+                dl->AddCircleFilled(c, radius * 0.42f, IM_COL32(194, 108, 44, 90), 20);
+                // Luminous double gold ring (#F2DA9B outer + #B8965A inner)
+                dl->AddCircle(c, radius, IM_COL32(242, 218, 155, 255), 28, std::max(1.0f, 1.4f * scale));
+                const float innerR = std::max(1.0f, radius - 2.2f * scale);
+                dl->AddCircle(c, innerR, IM_COL32(184, 150, 90, 235), 28, std::max(0.8f, 1.0f * scale));
+            }
+            else
+            {
+                const ImU32 fillCol = isHovered ? IM_COL32(28, 32, 42, 245) : IM_COL32(20, 23, 31, 240);
+                const ImU32 ringCol = isHovered ? IM_COL32(200, 168, 107, 245) : IM_COL32(110, 86, 41, 225);
+                dl->AddCircleFilled(c, radius, fillCol, 24);
+                dl->AddCircle(c, radius, ringCol, 24, std::max(0.9f, 1.0f * scale));
+            }
+        }
+
+        void DrawDiamondCapActionButton(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                        bool isActiveState, bool isHovered, float scale)
+        {
+            if (!dl) return;
+            const float x0 = std::floor(p0.x);
+            const float y0 = std::floor(p0.y);
+            const float x1 = std::floor(p1.x);
+            const float y1 = std::floor(p1.y);
+            const float w = x1 - x0;
+            const float h = y1 - y0;
+            if (w <= 8.0f || h <= 6.0f) return;
+
+            const float tipW = std::min(7.0f * scale, w * 0.25f);
+            const float dR   = std::max(2.0f, 2.4f * scale);
+            const float vOff = std::min(dR * 0.55f, tipW * 0.35f);
+            const float cy   = SnapHalf((y0 + y1) * 0.5f);
+
+            const ImVec2 outPts[6] = {
+                ImVec2(SnapHalf(x0 + vOff), cy),
+                ImVec2(SnapHalf(x0 + tipW), SnapHalf(y0)),
+                ImVec2(SnapHalf(x1 - tipW), SnapHalf(y0)),
+                ImVec2(SnapHalf(x1 - vOff), cy),
+                ImVec2(SnapHalf(x1 - tipW), SnapHalf(y1)),
+                ImVec2(SnapHalf(x0 + tipW), SnapHalf(y1))
+            };
+
+            const int hoverTopDelta = isHovered ? 14 : 0;
+            const int hoverBotDelta = isHovered ? 10 : 0;
+            const ImU32 topCol = LiftCol32(
+                isActiveState ? IM_COL32(56, 17, 24, 248) : IM_COL32(30, 34, 44, 248),
+                hoverTopDelta);
+            const ImU32 botCol = LiftCol32(
+                isActiveState ? IM_COL32(30, 11, 16, 248) : IM_COL32(17, 20, 27, 248),
+                hoverBotDelta);
+            const ImU32 midCol = LerpCol32(topCol, botCol, 0.5f);
+
+            // Gradient fill across the elongated hexagonal polygon
+            const ImVec2 uv = ImGui::GetFontTexUvWhitePixel();
+            const ImU32 vtxCols[6] = { midCol, topCol, topCol, midCol, botCol, botCol };
+            {
+                dl->PrimReserve(12, 6);
+                const ImDrawIdx base = static_cast<ImDrawIdx>(dl->_VtxCurrentIdx);
+                static constexpr ImDrawIdx kHexIdx[12] = { 0,1,2, 0,2,3, 0,3,4, 0,4,5 };
+                for (ImDrawIdx idx : kHexIdx) dl->PrimWriteIdx(static_cast<ImDrawIdx>(base + idx));
+                for (int i = 0; i < 6; ++i) dl->PrimWriteVtx(outPts[i], uv, vtxCols[i]);
+            }
+
+            // Subtle inner contour (#5E4823)
+            const float ins  = std::min(2.0f * scale, h * 0.22f);
+            const float insX = ins * 1.25f;
+            const ImVec2 inPts[6] = {
+                ImVec2(outPts[0].x + insX, cy),
+                ImVec2(outPts[1].x + ins * 0.35f, outPts[1].y + ins),
+                ImVec2(outPts[2].x - ins * 0.35f, outPts[2].y + ins),
+                ImVec2(outPts[3].x - insX, cy),
+                ImVec2(outPts[4].x - ins * 0.35f, outPts[4].y - ins),
+                ImVec2(outPts[5].x + ins * 0.35f, outPts[5].y - ins)
+            };
+            dl->AddPolyline(inPts, 6, IM_COL32(94, 72, 35, isHovered ? 220 : 175),
+                            ImDrawFlags_Closed, std::max(0.8f, 0.9f * scale));
+
+            // Outer aged-gold border (#B8965A, #DFC48C on hover)
+            const ImU32 outerCol = isHovered ? IM_COL32(223, 196, 140, 255) : IM_COL32(184, 150, 90, 250);
+            dl->AddPolyline(outPts, 6, outerCol, ImDrawFlags_Closed, std::max(1.0f, 1.1f * scale));
+
+            // Small golden diamonds at left & right cap vertices
+            const ImU32 tipCol = isHovered ? IM_COL32(242, 218, 155, 255) : IM_COL32(200, 168, 107, 255);
+            AddDiamondFilled(dl, outPts[0], dR, dR, tipCol);
+            AddDiamondFilled(dl, outPts[3], dR, dR, tipCol);
+        }
+
         void SafetyBadge(const char* label, bool activeGood, float scale)
         {
             const ImVec2 sz = ImGui::CalcTextSize(label);

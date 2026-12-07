@@ -117,6 +117,11 @@ namespace ml::ui
         void DrawObsidianSearchBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isFocused, float scale);
         void DrawObsidianGoldActionButton(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isActiveGold, bool isHovered, float scale);
 
+        // Part 5 right item details panel vector helpers (subpixel-aligned, zero extra textures).
+        void DrawOrnateCornerBox(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
+        void DrawEnchantmentCircleNode(ImDrawList* dl, ImVec2 center, float radius, bool isSelected, bool isHovered, float scale);
+        void DrawDiamondCapActionButton(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isActiveState, bool isHovered, float scale);
+
         // Returns the horizontal cap inset (in pixels) used by DrawOrnateRulerBar for each pointed end.
         float OrnateRulerCapWidth(float totalW, float totalH);
 
