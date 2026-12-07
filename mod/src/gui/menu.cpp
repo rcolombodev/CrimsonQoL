@@ -14079,23 +14079,24 @@ namespace ml::gui
                 dl->PushClipRect(headerMin, headerMax, true);
                 ml::ui::Widgets::DrawTexturedObsidianTiled(dl, headerMin, headerMax, IM_COL32(255, 255, 255, 255), g_scale);
 
-                // Carved runes centered in the free gap between "788 de 8365" and "Revelacoes"
+                // Carved runes anchored statically after "788 de 8365" (never shifts when resizing)
                 if (const ImTextureID runesTex = ml::hooks::GetTopRunesCarvedTex())
                 {
-                    const float gapW = fixedStartX - cntEndX - 24.0f * g_scale;
-                    if (gapW >= 72.0f * g_scale)
+                    const float runeStartX = cntEndX + 28.0f * g_scale;
+                    const float runeMaxX = fixedStartX - 16.0f * g_scale;
+                    const float availRuneW = runeMaxX - runeStartX;
+                    if (availRuneW >= 48.0f * g_scale)
                     {
                         const float targetRuneW = 390.0f * g_scale;
                         const float runeH = 34.0f * g_scale;
-                        const float drawW = std::min(targetRuneW, gapW);
-                        const float uHalf = 0.5f * (drawW / targetRuneW);
-                        const float runeCx = (cntEndX + fixedStartX) * 0.5f;
+                        const float drawW = std::min(targetRuneW, availRuneW);
+                        const float uEnd = std::clamp(drawW / targetRuneW, 0.0f, 1.0f);
                         const float runeCy = headerMin.y + headerH * 0.5f;
                         dl->AddImage(runesTex,
-                                     ImVec2(runeCx - drawW * 0.5f, runeCy - runeH * 0.5f),
-                                     ImVec2(runeCx + drawW * 0.5f, runeCy + runeH * 0.5f),
-                                     ImVec2(0.5f - uHalf, 0.0f), ImVec2(0.5f + uHalf, 1.0f),
-                                     IM_COL32(255, 255, 255, 195));
+                                     ImVec2(runeStartX, runeCy - runeH * 0.5f),
+                                     ImVec2(runeStartX + drawW, runeCy + runeH * 0.5f),
+                                     ImVec2(0.0f, 0.0f), ImVec2(uEnd, 1.0f),
+                                     IM_COL32(255, 255, 255, 215));
                     }
                 }
 
