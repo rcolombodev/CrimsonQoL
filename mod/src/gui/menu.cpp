@@ -6445,15 +6445,6 @@ namespace ml::gui
                             const ImU32 tierCol = opt.noSpoilers ? IM_COL32(154, 150, 142, 255) : TierColor(it->tier);
                             dl->AddRectFilled(p0, p1, IM_COL32(10, 11, 15, 246), 3.0f * g_scale);
                             ml::ui::Widgets::DrawTexturedObsidianTiled(dl, p0, p1, IM_COL32(236, 238, 245, 242), g_scale);
-                            {
-                                const int tr = static_cast<int>((tierCol >> IM_COL32_R_SHIFT) & 0xFFu);
-                                const int tg = static_cast<int>((tierCol >> IM_COL32_G_SHIFT) & 0xFFu);
-                                const int tb = static_cast<int>((tierCol >> IM_COL32_B_SHIFT) & 0xFFu);
-                                dl->PushClipRect(p0, p1, true);
-                                dl->AddCircleFilled(ImVec2(p0.x + mTileW * 0.35f, p0.y + 26.0f * g_scale),
-                                                    rowCardH * 0.72f, IM_COL32(tr, tg, tb, hov ? 36 : 26), 24);
-                                dl->PopClipRect();
-                            }
                             ml::ui::Widgets::DrawWideBannerFrame(
                                 dl, p0, p1,
                                 (tierCol & 0x00FFFFFFu) | ((hov ? 250u : 225u) << 24),
@@ -6468,21 +6459,17 @@ namespace ml::gui
                             const float ir = 15.5f * g_scale;
                             const float iconBoxW = ir * 2.0f + 3.0f * g_scale;
                             const float gapCenter = 18.0f * g_scale;
+                            const float halfGap = gapCenter * 0.5f;
                             const float minPadX = 12.0f * g_scale;
                             const float leftSideW = iconBoxW + 8.0f * g_scale + distSz.x;
-                            const float availTopW = std::max(40.0f * g_scale, mTileW - minPadX * 2.0f);
-                            const float srcMaxW = std::max(20.0f * g_scale, availTopW - leftSideW - gapCenter);
-                            char fittedSrc[64];
-                            FitCardLabelBuf(smFont, smSz, sourceLabel, srcMaxW, fittedSrc, sizeof fittedSrc);
-                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc);
-                            const float totalTopW = leftSideW + gapCenter + srcSz.x;
-                            const float groupX = std::clamp(p0.x + (mTileW - totalTopW) * 0.5f,
-                                                            p0.x + minPadX,
-                                                            std::max(p0.x + minPadX, p1.x - minPadX - totalTopW));
+                            const float cardCenterX = p0.x + mTileW * 0.5f;
+                            const float minLeftX = p0.x + minPadX;
+                            const float maxRightX = p1.x - minPadX;
 
-                            const ImVec2 ic(groupX + ir + 1.5f * g_scale, p0.y + 26.0f * g_scale);
-                            const ImVec2 ip0(ic.x - ir - 1.5f * g_scale, ic.y - ir - 1.5f * g_scale);
-                            const ImVec2 ip1(ic.x + ir + 1.5f * g_scale, ic.y + ir + 1.5f * g_scale);
+                            const float ip0X = std::max(minLeftX, cardCenterX - halfGap - leftSideW);
+                            const ImVec2 ic(ip0X + ir + 1.5f * g_scale, p0.y + 26.0f * g_scale);
+                            const ImVec2 ip0(ip0X, ic.y - ir - 1.5f * g_scale);
+                            const ImVec2 ip1(ip0X + iconBoxW, ic.y + ir + 1.5f * g_scale);
                             dl->AddRectFilled(ip0, ip1, IM_COL32(10, 11, 14, 240), 3.0f * g_scale);
                             dl->AddRect(ip0, ip1, (tierCol & 0x00FFFFFFu) | (125u << 24), 3.0f * g_scale, 0, 1.0f * g_scale);
                             DrawItemVisual(dl, ImVec2(ic.x - ir, ic.y - ir), ImVec2(ic.x + ir, ic.y + ir),
@@ -6490,7 +6477,11 @@ namespace ml::gui
 
                             const float distX = ip1.x + 8.0f * g_scale;
                             const float distY = ic.y - distSz.y * 0.5f;
-                            const float srcX = std::min(p1.x - minPadX - srcSz.x, distX + distSz.x + gapCenter);
+                            const float srcX = std::max(cardCenterX + halfGap, distX + distSz.x + 6.0f * g_scale);
+                            const float srcMaxW = std::max(20.0f * g_scale, maxRightX - srcX);
+                            char fittedSrc[64];
+                            FitCardLabelBuf(smFont, smSz, sourceLabel, srcMaxW, fittedSrc, sizeof fittedSrc);
+                            const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc);
                             const float srcY = ic.y - srcSz.y * 0.5f;
                             dl->AddText(smFont, smSz, ImVec2(distX, distY), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
                             dl->AddText(smFont, smSz, ImVec2(srcX, srcY),
@@ -11676,8 +11667,8 @@ namespace ml::gui
             }
 
             const ImVec2 lsz = ImGui::CalcTextSize(line);
-            const float w = std::clamp(lsz.x + 78.0f * g_scale + (interactive ? 24.0f * g_scale : 0.0f), 190.0f * g_scale, 500.0f * g_scale);
-            const float h = 34.0f * g_scale;
+            const float w = std::clamp(lsz.x + 96.0f * g_scale + (interactive ? 28.0f * g_scale : 0.0f), 240.0f * g_scale, 560.0f * g_scale);
+            const float h = 46.0f * g_scale;
 
             ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 16.0f * g_scale), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
@@ -11685,7 +11676,7 @@ namespace ml::gui
                                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
             if (!interactive) flags |= ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing;
 
-            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16.0f * g_scale);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, h * 0.5f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 5.0f * g_scale));
             ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
             ImGui::PushStyleColor(ImGuiCol_Border, nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
@@ -11694,15 +11685,17 @@ namespace ml::gui
             {
                 ImDrawList* dl = ImGui::GetWindowDrawList();
                 const ImVec2 wp = ImGui::GetWindowPos();
-                const ImVec2 ac(wp.x + 18.0f * g_scale, wp.y + h * 0.5f);
-                dl->AddCircleFilled(ac, 11.0f * g_scale, IM_COL32(14, 18, 22, 220), 24);
-                dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.2f * g_scale), 8.8f * g_scale, IM_COL32(128, 42, 43, 105), 24);
-                dl->AddCircle(ac, 11.0f * g_scale, ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold), 20, 1.2f * g_scale);
+                const ImVec2 ac(wp.x + 24.0f * g_scale, wp.y + h * 0.5f);
+                const float circleR = 16.0f * g_scale;
+                dl->AddCircleFilled(ac, circleR, IM_COL32(14, 18, 22, 220), 28);
+                dl->AddCircleFilled(ImVec2(ac.x, ac.y - 1.5f * g_scale), 12.8f * g_scale, IM_COL32(128, 42, 43, 105), 28);
+                dl->AddCircle(ac, circleR, ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold), 24, 1.35f * g_scale);
                 if (hasDistance)
                 {
                     const float sn = std::sin(ang), cs = std::cos(ang);
+                    const float arrowScale = 1.45f * g_scale;
                     auto rot = [&](float lx, float ly) -> ImVec2 {
-                        return ImVec2(ac.x + (lx * cs - ly * sn) * g_scale, ac.y + (lx * sn + ly * cs) * g_scale);
+                        return ImVec2(ac.x + (lx * cs - ly * sn) * arrowScale, ac.y + (lx * sn + ly * cs) * arrowScale);
                     };
                     const ImVec2 local[] = {
                         ImVec2(0.0f, -8.0f), ImVec2(3.8f, 1.0f), ImVec2(1.25f, 0.0f),
@@ -11714,16 +11707,16 @@ namespace ml::gui
                         arrowPts[i] = rot(local[i].x, local[i].y);
                     dl->AddConvexPolyFilled(arrowPts, IM_ARRAYSIZE(arrowPts), IM_COL32(235, 224, 197, 205));
                     for (int i = 0; i < IM_ARRAYSIZE(arrowPts); ++i)
-                        dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 1.2f * g_scale);
-                    dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.25f * g_scale);
-                    dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 1.2f * g_scale);
+                        dl->AddLine(arrowPts[i], arrowPts[(i + 1) % IM_ARRAYSIZE(arrowPts)], IM_COL32(255, 237, 196, 235), 1.35f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[6], IM_COL32(255, 255, 255, 205), 1.4f * g_scale);
+                    dl->AddLine(arrowPts[0], arrowPts[4], IM_COL32(255, 255, 255, 140), 1.35f * g_scale);
                 }
                 else
                 {
-                    dl->AddCircleFilled(ac, 2.5f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
+                    dl->AddCircleFilled(ac, 3.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold));
                 }
-                const float textX = wp.x + 36.0f * g_scale;
-                const float textRight = wp.x + w - (interactive ? 35.0f : 8.0f) * g_scale;
+                const float textX = wp.x + 50.0f * g_scale;
+                const float textRight = wp.x + w - (interactive ? 42.0f : 12.0f) * g_scale;
                 ImFont* bodyFont = ImGui::GetFont();
                 const float bodySize = ImGui::GetFontSize();
                 const std::string fittedLine = FitCardLabel(bodyFont, bodySize, line, std::max(24.0f * g_scale, textRight - textX));
@@ -11733,8 +11726,8 @@ namespace ml::gui
                 dl->PopClipRect();
                 if (interactive)
                 {
-                    const ImVec2 closeSize(20.0f * g_scale, 22.0f * g_scale);
-                    const ImVec2 closePos(wp.x + w - closeSize.x - 7.0f * g_scale,
+                    const ImVec2 closeSize(24.0f * g_scale, 26.0f * g_scale);
+                    const ImVec2 closePos(wp.x + w - closeSize.x - 10.0f * g_scale,
                                           wp.y + (h - closeSize.y) * 0.5f);
                     ImGui::SetCursorScreenPos(closePos);
                     const bool closeClicked = ImGui::InvisibleButton("##cmp_stop", closeSize);
