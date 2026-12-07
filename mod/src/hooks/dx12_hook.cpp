@@ -233,8 +233,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
-    //   2..14  = embedded UI / top-bar / card / sigil textures
-    //   15+    = lazy per-item icon cache (IconsInit)
+    //   2..19  = embedded UI / top-bar / card / sigil textures
+    //   20+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;
@@ -249,7 +249,12 @@ namespace ml::hooks
     static constexpr UINT kTopDiamondEmblemSrvSlot    = 12;
     static constexpr UINT kTopRunesChiseledSrvSlot    = 13;
     static constexpr UINT kTopBtnFrameSrvSlot         = 14;
-    static constexpr UINT kFirstIconSrvSlot           = 15;
+    static constexpr UINT kWinBaroqueCornerSrvSlot    = 15;
+    static constexpr UINT kTopForgedDiamondSrvSlot    = 16;
+    static constexpr UINT kTopWingedClaspSrvSlot      = 17;
+    static constexpr UINT kTopRunesSubtleStoneSrvSlot = 18;
+    static constexpr UINT kBtnObsidianHexSrvSlot      = 19;
+    static constexpr UINT kFirstIconSrvSlot           = 20;
 
     struct EmbeddedCardTexture
     {
@@ -262,7 +267,7 @@ namespace ml::hooks
         bool            uploaded = false;
     };
 
-    static EmbeddedCardTexture g_cardTextures[13];
+    static EmbeddedCardTexture g_cardTextures[18];
     static UINT64              g_cardTexUploadFence = 0;
 
     static void ReleaseCardTextures()
@@ -334,26 +339,31 @@ namespace ml::hooks
         if (!g_device || !g_srvHeap) return;
 
         struct Spec { int resId; UINT slot; const char* name; };
-        static constexpr Spec kSpecs[13] = {
-            { IDR_TEX_CARD_OBSIDIAN_BG,     kCardBgSrvSlot,             "card_obsidian_bg" },
-            { IDR_TEX_CARD_FILIGREE_FRAME,  kCardFrameSrvSlot,          "card_filigree_frame" },
-            { IDR_TEX_SIGIL_WEAPON,         kSigilWeaponSrvSlot,        "sigil_weapon" },
-            { IDR_TEX_SIGIL_ARMOR,          kSigilArmorSrvSlot,         "sigil_armor" },
-            { IDR_TEX_CARD_SHATTERED_GLASS, kCardShatteredGlassSrvSlot, "card_shattered_glass" },
-            { IDR_TEX_WIDE_BANNER_FILIGREE, kWideBannerFiligreeSrvSlot, "wide_banner_filigree" },
-            { IDR_TEX_BTN_CRIMSON_ORNATE,   kBtnCrimsonOrnateSrvSlot,   "btn_crimson_ornate" },
-            { IDR_TEX_MEDALLION_GOLD,       kMedallionGoldSrvSlot,      "medallion_gold" },
-            { IDR_TEX_THUMB_FRAME_GOLD,     kThumbFrameGoldSrvSlot,     "thumb_frame_gold" },
-            { IDR_TEX_TOP_CORNER_FILIGREE,  kTopCornerFiligreeSrvSlot,  "top_corner_filigree" },
-            { IDR_TEX_TOP_DIAMOND_EMBLEM,   kTopDiamondEmblemSrvSlot,   "top_diamond_emblem" },
-            { IDR_TEX_TOP_RUNES_CHISELED,   kTopRunesChiseledSrvSlot,   "top_runes_chiseled" },
-            { IDR_TEX_TOP_BTN_FRAME,        kTopBtnFrameSrvSlot,        "top_btn_frame" },
+        static constexpr Spec kSpecs[18] = {
+            { IDR_TEX_CARD_OBSIDIAN_BG,      kCardBgSrvSlot,             "card_obsidian_bg" },
+            { IDR_TEX_CARD_FILIGREE_FRAME,   kCardFrameSrvSlot,          "card_filigree_frame" },
+            { IDR_TEX_SIGIL_WEAPON,          kSigilWeaponSrvSlot,        "sigil_weapon" },
+            { IDR_TEX_SIGIL_ARMOR,           kSigilArmorSrvSlot,         "sigil_armor" },
+            { IDR_TEX_CARD_SHATTERED_GLASS,  kCardShatteredGlassSrvSlot, "card_shattered_glass" },
+            { IDR_TEX_WIDE_BANNER_FILIGREE,  kWideBannerFiligreeSrvSlot, "wide_banner_filigree" },
+            { IDR_TEX_BTN_CRIMSON_ORNATE,    kBtnCrimsonOrnateSrvSlot,   "btn_crimson_ornate" },
+            { IDR_TEX_MEDALLION_GOLD,        kMedallionGoldSrvSlot,      "medallion_gold" },
+            { IDR_TEX_THUMB_FRAME_GOLD,      kThumbFrameGoldSrvSlot,     "thumb_frame_gold" },
+            { IDR_TEX_TOP_CORNER_FILIGREE,   kTopCornerFiligreeSrvSlot,  "top_corner_filigree" },
+            { IDR_TEX_TOP_DIAMOND_EMBLEM,    kTopDiamondEmblemSrvSlot,   "top_diamond_emblem" },
+            { IDR_TEX_TOP_RUNES_CHISELED,    kTopRunesChiseledSrvSlot,   "top_runes_chiseled" },
+            { IDR_TEX_TOP_BTN_FRAME,         kTopBtnFrameSrvSlot,        "top_btn_frame" },
+            { IDR_TEX_WIN_BAROQUE_CORNER,    kWinBaroqueCornerSrvSlot,   "win_baroque_corner" },
+            { IDR_TEX_TOP_FORGED_DIAMOND,    kTopForgedDiamondSrvSlot,   "top_forged_diamond" },
+            { IDR_TEX_TOP_WINGED_CLASP,      kTopWingedClaspSrvSlot,     "top_winged_clasp" },
+            { IDR_TEX_TOP_RUNES_SUBTLE_STONE,kTopRunesSubtleStoneSrvSlot,"top_runes_subtle_stone" },
+            { IDR_TEX_BTN_OBSIDIAN_HEX,      kBtnObsidianHexSrvSlot,     "btn_obsidian_hex" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
         const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
 
-        for (int i = 0; i < 13; ++i)
+        for (int i = 0; i < 18; ++i)
         {
             UINT w = 0, h = 0;
             std::vector<uint8_t> rgba;
@@ -2939,8 +2949,13 @@ namespace ml::hooks
     ImTextureID GetBtnCrimsonOrnateTex()     { return g_imguiReady ? g_cardTextures[6].texId : 0; }
     ImTextureID GetMedallionGoldTex()        { return g_imguiReady ? g_cardTextures[7].texId : 0; }
     ImTextureID GetThumbFrameGoldTex()       { return g_imguiReady ? g_cardTextures[8].texId : 0; }
-    ImTextureID GetTopCornerFiligreeTex()    { return g_imguiReady ? g_cardTextures[9].texId : 0; }
+    ImTextureID GetTopCornerFiligreeTex()    { return g_imguiReady ? g_cardTextures[9].texId  : 0; }
     ImTextureID GetTopDiamondEmblemTex()     { return g_imguiReady ? g_cardTextures[10].texId : 0; }
     ImTextureID GetTopRunesChiseledTex()     { return g_imguiReady ? g_cardTextures[11].texId : 0; }
     ImTextureID GetTopBtnFrameTex()          { return g_imguiReady ? g_cardTextures[12].texId : 0; }
+    ImTextureID GetWinBaroqueCornerTex()     { return g_imguiReady ? g_cardTextures[13].texId : 0; }
+    ImTextureID GetTopForgedDiamondTex()     { return g_imguiReady ? g_cardTextures[14].texId : 0; }
+    ImTextureID GetTopWingedClaspTex()       { return g_imguiReady ? g_cardTextures[15].texId : 0; }
+    ImTextureID GetTopRunesSubtleStoneTex()  { return g_imguiReady ? g_cardTextures[16].texId : 0; }
+    ImTextureID GetBtnObsidianHexTex()       { return g_imguiReady ? g_cardTextures[17].texId : 0; }
 }

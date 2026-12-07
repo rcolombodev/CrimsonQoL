@@ -35,4 +35,9 @@ namespace ml::hooks
     ImTextureID GetTopDiamondEmblemTex();
     ImTextureID GetTopRunesChiseledTex();
     ImTextureID GetTopBtnFrameTex();
+    ImTextureID GetWinBaroqueCornerTex();
+    ImTextureID GetTopForgedDiamondTex();
+    ImTextureID GetTopWingedClaspTex();
+    ImTextureID GetTopRunesSubtleStoneTex();
+    ImTextureID GetBtnObsidianHexTex();
 }
