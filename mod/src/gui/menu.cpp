@@ -4736,10 +4736,12 @@ namespace ml::gui
         const float sideW  = std::clamp(312.0f * g_scale, 256.0f, totalW * 0.23f);
 
         // --------------------------------------------------- COL 1: LEFT SIDEBAR ---
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f * g_scale, 4.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.5f * g_scale, 10.0f * g_scale));
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f * g_scale, 3.0f * g_scale));
-        if (ImGui::BeginChild("##cc_sidebar", ImVec2(sideW, 0), ImGuiChildFlags_Borders,
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+        if (ImGui::BeginChild("##cc_sidebar", ImVec2(sideW, 0),
+                              ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding,
                               ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -5067,6 +5069,7 @@ namespace ml::gui
                         IM_COL32(94, 72, 35, 225), 0.0f, 0, tIn);    // #5E4823
         }
         ImGui::EndChild();
+        ImGui::PopStyleColor();
         ImGui::PopStyleVar(3);
 
         // Recompute active category & Master-Detail (~60% / ~40%) pane widths AFTER sidebar input so clicks take effect on the exact same frame.
