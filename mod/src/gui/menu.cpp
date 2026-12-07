@@ -7086,13 +7086,7 @@ namespace ml::gui
                         if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
                         return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
                     });
-                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
                     ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
-                    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
-                    ImGui::Text("%s: %d", TR("Complete Armor Sets"), static_cast<int>(srows.size()));
-                    ImGui::PopStyleColor();
-                    ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
-                    ImGui::PopStyleVar();
                     if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* sdl = ImGui::GetWindowDrawList();
@@ -7431,14 +7425,7 @@ namespace ml::gui
                             (mount && Checklist::IsLegendaryMount(*mount) ? legendaryMountRows : normalMountRows).push_back(row);
                         }
                     }
-                    const int shownCount = inMountsMode ? static_cast<int>(normalMountRows.size() + legendaryMountRows.size()) : static_cast<int>(erows.size());
-                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
                     ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
-                    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
-                    ImGui::Text(TR("%d items"), shownCount);
-                    ImGui::PopStyleColor();
-                    ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
-                    ImGui::PopStyleVar();
                     if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* edl = ImGui::GetWindowDrawList();
@@ -8033,13 +8020,7 @@ namespace ml::gui
                     ml::ui::Widgets::SectionCardEnd(g_scale);
                 }
 
-                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
                 ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
-                ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
-                ImGui::Text(TR("%d items"), static_cast<int>(rows.size()));
-                ImGui::PopStyleColor();
-                ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
-                ImGui::PopStyleVar();
 
                 if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                 {
@@ -14243,23 +14224,25 @@ namespace ml::gui
                 dl->PushClipRect(headerMin, headerMax, true);
                 ml::ui::Widgets::DrawTexturedObsidianTiled(dl, headerMin, headerMax, IM_COL32(255, 255, 255, 255), g_scale);
 
-                // Carved runes anchored statically after "788 de 8365" (never shifts when resizing)
+                // Carved "CrimsonQoL" runes centered between "788 de 8365" and the Spoilers/Revelações button
                 if (const ImTextureID runesTex = ml::hooks::GetTopRunesCarvedTex())
                 {
-                    const float runeStartX = cntEndX + 28.0f * g_scale;
-                    const float runeMaxX = fixedStartX - 16.0f * g_scale;
-                    const float availRuneW = runeMaxX - runeStartX;
+                    const float runeZoneStartX = cntEndX + 16.0f * g_scale;
+                    const float runeZoneEndX   = fixedStartX - 16.0f * g_scale;
+                    const float availRuneW = runeZoneEndX - runeZoneStartX;
                     if (availRuneW >= 48.0f * g_scale)
                     {
-                        const float targetRuneW = 390.0f * g_scale;
-                        const float runeH = 34.0f * g_scale;
+                        constexpr float kRunesAspect = 818.0f / 116.0f;
+                        const float baseRuneH = 34.0f * g_scale;
+                        const float targetRuneW = baseRuneH * kRunesAspect;
                         const float drawW = std::min(targetRuneW, availRuneW);
-                        const float uEnd = std::clamp(drawW / targetRuneW, 0.0f, 1.0f);
+                        const float drawH = drawW / kRunesAspect;
+                        const float runeCx = (runeZoneStartX + runeZoneEndX) * 0.5f;
                         const float runeCy = headerMin.y + headerH * 0.5f;
                         dl->AddImage(runesTex,
-                                     ImVec2(runeStartX, runeCy - runeH * 0.5f),
-                                     ImVec2(runeStartX + drawW, runeCy + runeH * 0.5f),
-                                     ImVec2(0.0f, 0.0f), ImVec2(uEnd, 1.0f),
+                                     ImVec2(runeCx - drawW * 0.5f, runeCy - drawH * 0.5f),
+                                     ImVec2(runeCx + drawW * 0.5f, runeCy + drawH * 0.5f),
+                                     ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
                                      IM_COL32(255, 255, 255, 215));
                     }
                 }
