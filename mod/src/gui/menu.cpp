@@ -14438,34 +14438,18 @@ namespace ml::gui
                 const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - rightMargin - fixedRightW);
                 const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, fixedStartX - 10.0f * g_scale);
 
-                // Clipped header background: tiled obsidian stone + carved runes
-                dl->PushClipRect(headerMin, headerMax, true);
-                ml::ui::Widgets::DrawTexturedObsidianTiled(dl, headerMin, headerMax, IM_COL32(255, 255, 255, 255), g_scale);
+                const float gapLeftX  = cntEndX + 16.0f * g_scale;
+                const float gapRightX = fixedStartX - 16.0f * g_scale;
 
-                // Carved "CrimsonQoL" runes centered between "788 de 8365" and the Spoilers/Revelações button
-                if (const ImTextureID runesTex = ml::hooks::GetTopRunesCarvedTex())
-                {
-                    const float runeZoneStartX = cntEndX + 16.0f * g_scale;
-                    const float runeZoneEndX   = fixedStartX - 16.0f * g_scale;
-                    const float availRuneW = runeZoneEndX - runeZoneStartX;
-                    if (availRuneW >= 48.0f * g_scale)
-                    {
-                        constexpr float kRunesAspect = 818.0f / 116.0f;
-                        const float baseRuneH = 34.0f * g_scale;
-                        const float targetRuneW = baseRuneH * kRunesAspect;
-                        const float drawW = std::min(targetRuneW, availRuneW);
-                        const float drawH = drawW / kRunesAspect;
-                        const float runeCx = (runeZoneStartX + runeZoneEndX) * 0.5f;
-                        const float runeCy = headerMin.y + headerH * 0.5f;
-                        dl->AddImage(runesTex,
-                                     ImVec2(runeCx - drawW * 0.5f, runeCy - drawH * 0.5f),
-                                     ImVec2(runeCx + drawW * 0.5f, runeCy + drawH * 0.5f),
-                                     ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
-                                     IM_COL32(255, 255, 255, 215));
-                    }
-                }
+                // Clipped header background: 3-slice cracked stone banner with aspect-locked CrimsonQoL centerpiece
+                dl->PushClipRect(headerMin, headerMax, true);
+                ml::ui::Widgets::DrawHeaderStoneBanner(dl, headerMin, headerMax, gapLeftX, gapRightX);
 
                 dl->PushClipRect(headerMin, ImVec2(headerLeftClipMaxX, headerMax.y), true);
+                const ImVec2 titCenter(titleX + titSz.x * 0.5f, headY + titSz.y * 0.5f);
+                const float glowR = std::max(titSz.x * 0.72f, 36.0f * g_scale);
+                dl->AddCircleFilled(titCenter, glowR, IM_COL32(223, 194, 130, 18), 24);
+                dl->AddCircleFilled(titCenter, glowR * 0.58f, IM_COL32(223, 194, 130, 26), 20);
                 dl->AddText(hFont, hFontSz, ImVec2(titleX + 1.0f * g_scale, headY + 1.0f * g_scale),
                             IM_COL32(6, 7, 10, 200), TR("Collection"));
                 dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), IM_COL32(223, 194, 130, 255), TR("Collection")); // #DFC282
@@ -14534,21 +14518,6 @@ namespace ml::gui
                 ImGui::PopStyleVar();
 
                 if (optDirty) MapPins::SetOptions(opt);
-
-                // Clean continuous double horizontal aged-gold divider across the full window width (no central clasp)
-                const float tTop = std::max(1.0f, 1.5f * g_scale);
-                const float tMid = std::max(1.0f, 1.5f * g_scale);
-                const float tBot = std::max(0.8f, 1.0f * g_scale);
-                const float divY = headerMax.y;
-                dl->AddLine(ImVec2(winMin.x, divY - tMid - tTop * 0.5f),
-                            ImVec2(winMax.x, divY - tMid - tTop * 0.5f),
-                            IM_COL32(200, 168, 107, 245), tTop); // #C8A86B
-                dl->AddLine(ImVec2(winMin.x, divY - tMid * 0.5f),
-                            ImVec2(winMax.x, divY - tMid * 0.5f),
-                            IM_COL32(9, 10, 13, 245), tMid);     // #090A0D
-                dl->AddLine(ImVec2(winMin.x, divY + tBot * 0.5f),
-                            ImVec2(winMax.x, divY + tBot * 0.5f),
-                            IM_COL32(110, 86, 41, 230), tBot);   // #6E5629
 
                 drawHeaderFg = true;
                 fgHeaderClipMaxX = headerLeftClipMaxX;

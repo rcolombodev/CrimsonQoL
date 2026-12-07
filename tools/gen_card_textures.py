@@ -1262,6 +1262,47 @@ def generate_btn_ruby_rect():
     print(f"Generated {out_path} ({im.size[0]}x{im.size[1]})")
 
 
+def prepare_header_crimsonqol_banner():
+    """
+    Find header_crimsonqol_banner.{png,jpg,jpeg} in mod/assets/, strip pure-black
+    top/bottom rows (mean luminance < 14), convert to RGBA, save as
+    mod/assets/header_crimsonqol_banner.png, and remove temporary .jpg/.jpeg.
+    """
+    candidates = [
+        os.path.join(ASSETS_DIR, "header_crimsonqol_banner" + ext)
+        for ext in (".jpg", ".jpeg", ".png")
+    ]
+    src_path = next((p for p in candidates if os.path.exists(p)), None)
+    if not src_path:
+        return
+
+    with Image.open(src_path) as im:
+        rgba_im = im.convert("RGBA")
+        rgb_arr = np.asarray(rgba_im.convert("RGB"), dtype=np.float32)
+
+    row_lum = rgb_arr.mean(axis=(1, 2))
+    h = len(row_lum)
+    top = 0
+    while top < h and row_lum[top] < 14.0:
+        top += 1
+    bottom = h
+    while bottom > top and row_lum[bottom - 1] < 14.0:
+        bottom -= 1
+
+    if top < bottom:
+        rgba_im = rgba_im.crop((0, top, rgba_im.width, bottom))
+
+    out_path = os.path.join(ASSETS_DIR, "header_crimsonqol_banner.png")
+    rgba_im.save(out_path, optimize=True)
+    print(f"Prepared {out_path} ({rgba_im.size[0]}x{rgba_im.size[1]}) from {os.path.basename(src_path)} (trimmed top={top}, bottom={h - bottom})")
+
+    for ext in (".jpg", ".jpeg"):
+        temp_path = os.path.join(ASSETS_DIR, "header_crimsonqol_banner" + ext)
+        if os.path.exists(temp_path) and os.path.abspath(temp_path) != os.path.abspath(out_path):
+            os.remove(temp_path)
+            print(f"Removed temporary {temp_path}")
+
+
 def main():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     generate_obsidian_bg()
@@ -1274,6 +1315,7 @@ def main():
     generate_thumb_frame_gold()
     normalize_external_sprites()
     generate_btn_ruby_rect()
+    prepare_header_crimsonqol_banner()
 
 
 if __name__ == "__main__":

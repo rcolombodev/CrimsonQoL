@@ -1272,6 +1272,82 @@ namespace ml::ui
             }
         }
 
+        void DrawHeaderStoneBanner(ImDrawList* dl, ImVec2 headerMin, ImVec2 headerMax, float gapLeftX, float gapRightX)
+        {
+            if (!dl) return;
+            const float w = headerMax.x - headerMin.x;
+            const float h = headerMax.y - headerMin.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+            if (!IsRectVisibleInDrawList(dl, headerMin, headerMax)) return;
+
+            int texW = 0, texH = 0;
+            const ImTextureID tex = ml::hooks::GetHeaderCrimsonQoLBannerTexture(texW, texH);
+            const float alpha = std::clamp(ImGui::GetStyle().Alpha, 0.0f, 1.0f);
+            const ImU32 tint = IM_COL32(255, 255, 255, static_cast<int>(255.0f * alpha + 0.5f));
+            if (!tex)
+            {
+                DrawTexturedObsidianTiled(dl, headerMin, headerMax, tint, 1.0f);
+                return;
+            }
+
+            const float texAspect = (texH > 0) ? static_cast<float>(texW) / static_cast<float>(texH) : 4.0f;
+            const float centerAspect = 0.72f * texAspect;
+            const float availW = std::max(40.0f, gapRightX - gapLeftX);
+            const float logoW = std::min(h * centerAspect, availW);
+            const float logoH = logoW / centerAspect;
+
+            const float gapCenterX = (gapLeftX + gapRightX) * 0.5f;
+            const float logoX0 = gapCenterX - logoW * 0.5f;
+            const float logoX1 = gapCenterX + logoW * 0.5f;
+            const float logoY0 = headerMin.y + (h - logoH) * 0.5f;
+
+            const float tileW = std::max(8.0f, h * (0.12f * texAspect));
+
+            // Left slice: cracked stone + top/bottom gold rails (UV u = 0.01..0.13)
+            if (logoX0 > headerMin.x)
+            {
+                dl->PushClipRect(ImVec2(headerMin.x, headerMin.y), ImVec2(logoX0, headerMax.y), true);
+                for (float x = headerMin.x; x < logoX0; x += tileW)
+                {
+                    dl->AddImage(tex,
+                                 ImVec2(x, headerMin.y), ImVec2(x + tileW, headerMax.y),
+                                 ImVec2(0.01f, 0.0f), ImVec2(0.13f, 1.0f), tint);
+                }
+                dl->PopClipRect();
+            }
+
+            // Right slice: cracked stone + top/bottom gold rails (UV u = 0.87..0.99)
+            if (headerMax.x > logoX1)
+            {
+                dl->PushClipRect(ImVec2(logoX1, headerMin.y), ImVec2(headerMax.x, headerMax.y), true);
+                for (float x = logoX1; x < headerMax.x; x += tileW)
+                {
+                    dl->AddImage(tex,
+                                 ImVec2(x, headerMin.y), ImVec2(x + tileW, headerMax.y),
+                                 ImVec2(0.87f, 0.0f), ImVec2(0.99f, 1.0f), tint);
+                }
+                dl->PopClipRect();
+            }
+
+            // Center slice: if logoH < h, fill [logoX0, logoX1] x [headerMin.y, headerMax.y]
+            // first with side stone+rails so the top/bottom gold rails stay continuous.
+            if (logoH < h - 0.5f && logoX1 > logoX0)
+            {
+                dl->PushClipRect(ImVec2(logoX0, headerMin.y), ImVec2(logoX1, headerMax.y), true);
+                for (float x = logoX0; x < logoX1; x += tileW)
+                {
+                    dl->AddImage(tex,
+                                 ImVec2(x, headerMin.y), ImVec2(x + tileW, headerMax.y),
+                                 ImVec2(0.01f, 0.0f), ImVec2(0.13f, 1.0f), tint);
+                }
+                dl->PopClipRect();
+            }
+
+            dl->AddImage(tex,
+                         ImVec2(logoX0, logoY0), ImVec2(logoX1, logoY0 + logoH),
+                         ImVec2(0.14f, 0.0f), ImVec2(0.86f, 1.0f), tint);
+        }
+
         void DrawSidebarDiamondDivider(ImDrawList* dl, ImVec2 centerPos, float halfWidth, float scale)
         {
             if (!dl || halfWidth <= 14.0f * scale) return;
