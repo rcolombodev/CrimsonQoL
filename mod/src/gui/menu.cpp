@@ -6655,46 +6655,181 @@ namespace ml::gui
 
                 char fltBtnLbl[64];
                 if (activeFilterCount > 0)
-                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s (%d)   ##cc_fltbtn", TR("Filters"), activeFilterCount);
+                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s (%d)", TR("Filters"), activeFilterCount);
                 else
-                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s   ##cc_fltbtn", TR("Filters"));
-                const char* fltHash = strstr(fltBtnLbl, "##");
-                const float fltBtnW = (fltHash ? ImGui::CalcTextSize(fltBtnLbl, fltHash).x : ImGui::CalcTextSize(fltBtnLbl).x) + 24.0f * g_scale;
+                    snprintf(fltBtnLbl, sizeof fltBtnLbl, "%s", TR("Filters"));
+
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                ImFont* ctrlFont = ImGui::GetFont();
+                const float ctrlFontSz = ImGui::GetFontSize();
+                const float ctrlH = 28.0f * g_scale;
+                const float ctrlGap = 6.0f * g_scale;
+                const float toggleGap = 5.0f * g_scale;
+                const float spacingX = ImGui::GetStyle().ItemSpacing.x;
+
+                const float fltTxtW = ctrlFont->CalcTextSizeA(ctrlFontSz, FLT_MAX, 0.0f, fltBtnLbl).x;
+                const float fltBtnW = fltTxtW + 28.0f * g_scale;
 
                 const char* sortNames[] = { TR("By name"), TR("Closest first"), TR("By tier"), TR("Most profitable") };
-                const float sortW = 156.0f * g_scale;
-                const float toggleW = ImGui::CalcTextSize(TR("Grid")).x + ImGui::CalcTextSize(TR("List")).x + 56.0f * g_scale;
-                const float spacingX = ImGui::GetStyle().ItemSpacing.x;
-                const float searchW = std::max(140.0f * g_scale, ImGui::GetContentRegionAvail().x - fltBtnW - sortW - toggleW - spacingX * 4.0f);
+                const float sortW = 125.0f * g_scale;
 
+                const char* gridLbl = TR("Grid");
+                const char* listLbl = TR("List");
+                const float gradeW = std::max(56.0f * g_scale, ctrlFont->CalcTextSizeA(ctrlFontSz, FLT_MAX, 0.0f, gridLbl).x + 18.0f * g_scale);
+                const float listaW = std::max(56.0f * g_scale, ctrlFont->CalcTextSizeA(ctrlFontSz, FLT_MAX, 0.0f, listLbl).x + 18.0f * g_scale);
+                const float toggleW = gradeW + toggleGap + listaW;
+                const float searchW = std::max(140.0f * g_scale, ImGui::GetContentRegionAvail().x - fltBtnW - sortW - toggleW - ctrlGap * 3.0f);
+
+                // 1. Search input over DrawObsidianSearchBar
                 const bool wantCtrlF = ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_F, false);
-                ml::ui::Widgets::SearchInput("##cc_search", TR("Search by name, class or tag..."),
-                                             s_query, sizeof s_query, searchW, g_scale, wantCtrlF);
-                ImGui::SameLine();
-                if (PrettyButton(fltBtnLbl, activeFilterCount > 0, nullptr, 12.0f, 6.0f, 4.0f))
-                    ImGui::OpenPopup("##cc_filters_popup");
+                const bool hasSearchText = (s_query[0] != 0);
+                const float clearBtnW = hasSearchText ? 24.0f * g_scale : 0.0f;
+                const float inputW = std::max(80.0f * g_scale, searchW - clearBtnW);
+                const float padY = std::max(2.0f * g_scale, (ctrlH - ctrlFontSz) * 0.5f);
+
+                dl->ChannelsSplit(2);
+                dl->ChannelsSetCurrent(1);
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(28.0f * g_scale, padY));
+                ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(234, 227, 210, 255));         // #EAE3D2
+                ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(136, 140, 150, 255)); // #888C96
+                ImGui::SetNextItemWidth(inputW);
+                if (wantCtrlF) ImGui::SetKeyboardFocusHere();
+                ImGui::InputTextWithHint("##cc_search", TR("Search by name, class or tag..."), s_query, sizeof s_query);
+                const bool searchFocused = ImGui::IsItemActive() || ImGui::IsItemFocused();
+                const ImVec2 sbMin = ImGui::GetItemRectMin();
+                const ImVec2 sbMax(sbMin.x + searchW, sbMin.y + ctrlH);
+                ImGui::PopStyleColor(6);
+                ImGui::PopStyleVar(3);
+
+                if (hasSearchText)
                 {
-                    // Draw a crisp downward caret inside the Filters button without relying on extra font glyphs
-                    const ImVec2 bMin = ImGui::GetItemRectMin();
-                    const ImVec2 bMax = ImGui::GetItemRectMax();
-                    const float cx = bMax.x - 12.0f * g_scale;
-                    const float cy = (bMin.y + bMax.y) * 0.5f;
-                    const float sz = 3.5f * g_scale;
-                    const ImU32 caretCol = ImGui::ColorConvertFloat4ToU32(activeFilterCount > 0 ? kGold : kTextDim);
-                    ImGui::GetWindowDrawList()->AddTriangleFilled(
-                        ImVec2(cx - sz, cy - sz * 0.5f),
-                        ImVec2(cx + sz, cy - sz * 0.5f),
-                        ImVec2(cx, cy + sz * 0.7f),
-                        caretCol);
+                    ImGui::SameLine(0.0f, 0.0f);
+                    if (ImGui::InvisibleButton("##cc_search_clr", ImVec2(clearBtnW, ctrlH)))
+                        s_query[0] = 0;
+                    const bool clrHov = ImGui::IsItemHovered();
+                    const ImVec2 cMin = ImGui::GetItemRectMin();
+                    const ImVec2 cMax = ImGui::GetItemRectMax();
+                    const float cx = std::floor((cMin.x + cMax.x) * 0.5f) + 0.5f;
+                    const float cy = std::floor((cMin.y + cMax.y) * 0.5f) + 0.5f;
+                    const float halfX = 3.5f * g_scale;
+                    const ImU32 clrCol = clrHov ? IM_COL32(223, 196, 140, 255) : IM_COL32(142, 138, 130, 225);
+                    const float xThick = std::max(1.2f, 1.4f * g_scale);
+                    dl->AddLine(ImVec2(cx - halfX, cy - halfX), ImVec2(cx + halfX, cy + halfX), clrCol, xThick);
+                    dl->AddLine(ImVec2(cx - halfX, cy + halfX), ImVec2(cx + halfX, cy - halfX), clrCol, xThick);
                 }
-                ImGui::SameLine();
-                ImGui::SetNextItemWidth(sortW);
-                ImGui::Combo("##cc_sort", &s_sortMode, sortNames, 4);
-                ImGui::SameLine();
+
+                dl->ChannelsSetCurrent(0);
+                ml::ui::Widgets::DrawObsidianSearchBar(dl, sbMin, sbMax, searchFocused, g_scale);
+                dl->ChannelsMerge();
+
+                // 2. Filters button
+                ImGui::SameLine(0.0f, ctrlGap);
+                const bool fltOpen = ImGui::IsPopupOpen("##cc_filters_popup");
+                if (ImGui::InvisibleButton("##cc_fltbtn", ImVec2(fltBtnW, ctrlH)))
+                    ImGui::OpenPopup("##cc_filters_popup");
+                const bool fltHov = ImGui::IsItemHovered();
+                const ImVec2 fltP0 = ImGui::GetItemRectMin();
+                const ImVec2 fltP1 = ImGui::GetItemRectMax();
+                ml::ui::Widgets::DrawObsidianDoubleFrame(dl, fltP0, fltP1, fltHov || fltOpen || activeFilterCount > 0, g_scale);
+                dl->AddText(ctrlFont, ctrlFontSz,
+                            ImVec2(fltP0.x + 10.0f * g_scale, fltP0.y + (ctrlH - ctrlFontSz) * 0.5f),
+                            (fltHov || fltOpen || activeFilterCount > 0) ? IM_COL32(223, 196, 140, 255) : IM_COL32(216, 200, 168, 255),
+                            fltBtnLbl);
+                {
+                    const float cx = fltP1.x - 11.0f * g_scale;
+                    const float cy = (fltP0.y + fltP1.y) * 0.5f;
+                    const float sz = 3.2f * g_scale;
+                    dl->AddTriangleFilled(ImVec2(cx - sz, cy - sz * 0.45f),
+                                          ImVec2(cx + sz, cy - sz * 0.45f),
+                                          ImVec2(cx, cy + sz * 0.65f),
+                                          IM_COL32(200, 185, 155, 255));
+                }
+
+                // 3. Sort dropdown
+                ImGui::SameLine(0.0f, ctrlGap);
+                const bool sortOpen = ImGui::IsPopupOpen("##cc_sort_popup");
+                if (ImGui::InvisibleButton("##cc_sort_btn", ImVec2(sortW, ctrlH)))
+                    ImGui::OpenPopup("##cc_sort_popup");
+                const bool sortHov = ImGui::IsItemHovered();
+                const ImVec2 sortP0 = ImGui::GetItemRectMin();
+                const ImVec2 sortP1 = ImGui::GetItemRectMax();
+                ml::ui::Widgets::DrawObsidianDoubleFrame(dl, sortP0, sortP1, sortHov || sortOpen, g_scale);
+                {
+                    const char* curSortRaw = sortNames[std::clamp(s_sortMode, 0, 3)];
+                    const std::string curSortFit = FitCardLabel(ctrlFont, ctrlFontSz, curSortRaw, std::max(24.0f * g_scale, sortW - 26.0f * g_scale));
+                    dl->AddText(ctrlFont, ctrlFontSz,
+                                ImVec2(sortP0.x + 10.0f * g_scale, sortP0.y + (ctrlH - ctrlFontSz) * 0.5f),
+                                IM_COL32(216, 200, 168, 255), curSortFit.c_str());
+                    if (sortHov && curSortFit != curSortRaw)
+                        ImGui::SetTooltip("%s", curSortRaw);
+
+                    const float cx = sortP1.x - 12.0f * g_scale;
+                    const float cy = (sortP0.y + sortP1.y) * 0.5f;
+                    const float sz = 3.5f * g_scale;
+                    dl->AddTriangleFilled(ImVec2(cx - sz, cy - sz * 0.45f),
+                                          ImVec2(cx + sz, cy - sz * 0.45f),
+                                          ImVec2(cx, cy + sz * 0.65f),
+                                          IM_COL32(200, 185, 155, 255));
+                }
+
+                ImGui::SetNextWindowPos(ImVec2(sortP0.x, sortP1.y + 3.0f * g_scale), ImGuiCond_Appearing);
+                ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(sortW, 156.0f * g_scale), 0.0f), ImVec2(240.0f * g_scale, 220.0f * g_scale));
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f * g_scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 2.0f * g_scale);
+                ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(19, 22, 29, 252)); // #13161D
+                ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(138, 109, 59, 255)); // #8A6D3B
+                if (ImGui::BeginPopup("##cc_sort_popup"))
+                {
+                    for (int si = 0; si < 4; ++si)
+                    {
+                        const bool isSel = (s_sortMode == si);
+                        ImGui::PushStyleColor(ImGuiCol_Text, isSel ? IM_COL32(223, 196, 140, 255) : IM_COL32(234, 227, 210, 255));
+                        if (ImGui::Selectable(sortNames[si], isSel))
+                            s_sortMode = si;
+                        ImGui::PopStyleColor();
+                    }
+                    ImGui::EndPopup();
+                }
+                ImGui::PopStyleColor(2);
+                ImGui::PopStyleVar(2);
+
+                // 4. Grid / List toggle buttons
+                ImGui::SameLine(0.0f, ctrlGap);
                 const bool gridMode = (opt.listStyle == 0);
-                if (PrettyButton(TR("Grid"), gridMode, nullptr, 12.0f, 6.0f, 3.0f)) { opt.listStyle = 0; optChanged = true; }
-                ImGui::SameLine();
-                if (PrettyButton(TR("List"), !gridMode, nullptr, 12.0f, 6.0f, 3.0f)) { opt.listStyle = 1; optChanged = true; }
+                if (ImGui::InvisibleButton("##cc_view_grid", ImVec2(gradeW, ctrlH))) { opt.listStyle = 0; optChanged = true; }
+                {
+                    const bool gHov = ImGui::IsItemHovered();
+                    const ImVec2 gP0 = ImGui::GetItemRectMin();
+                    const ImVec2 gP1 = ImGui::GetItemRectMax();
+                    ml::ui::Widgets::DrawObsidianGoldActionButton(dl, gP0, gP1, gridMode, gHov, g_scale);
+                    const ImVec2 gSz = ctrlFont->CalcTextSizeA(ctrlFontSz, FLT_MAX, 0.0f, gridLbl);
+                    const ImU32 gCol = gridMode ? IM_COL32(20, 17, 12, 255)
+                                                : (gHov ? IM_COL32(234, 227, 210, 255) : IM_COL32(184, 176, 160, 255));
+                    dl->AddText(ctrlFont, ctrlFontSz,
+                                ImVec2(gP0.x + (gradeW - gSz.x) * 0.5f, gP0.y + (ctrlH - gSz.y) * 0.5f),
+                                gCol, gridLbl);
+                }
+
+                ImGui::SameLine(0.0f, toggleGap);
+                if (ImGui::InvisibleButton("##cc_view_list", ImVec2(listaW, ctrlH))) { opt.listStyle = 1; optChanged = true; }
+                {
+                    const bool lHov = ImGui::IsItemHovered();
+                    const ImVec2 lP0 = ImGui::GetItemRectMin();
+                    const ImVec2 lP1 = ImGui::GetItemRectMax();
+                    ml::ui::Widgets::DrawObsidianGoldActionButton(dl, lP0, lP1, !gridMode, lHov, g_scale);
+                    const ImVec2 lSz = ctrlFont->CalcTextSizeA(ctrlFontSz, FLT_MAX, 0.0f, listLbl);
+                    const ImU32 lCol = !gridMode ? IM_COL32(20, 17, 12, 255)
+                                                 : (lHov ? IM_COL32(234, 227, 210, 255) : IM_COL32(184, 176, 160, 255));
+                    dl->AddText(ctrlFont, ctrlFontSz,
+                                ImVec2(lP0.x + (listaW - lSz.x) * 0.5f, lP0.y + (ctrlH - lSz.y) * 0.5f),
+                                lCol, listLbl);
+                }
 
                 const char* orgNames[] = { TR("All sources"), TR("Shops"), TR("Chests & World"), TR("Drops"), TR("Quests"),
                                            TR("Crafting"), TR("NPCs & Rewards"), TR("World activities"), TR("Other sources"), TR("No source listed") };
@@ -6730,7 +6865,12 @@ namespace ml::gui
                 const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
 
                 // Secondary filters popover
+                ImGui::SetNextWindowPos(ImVec2(fltP0.x, fltP1.y + 3.0f * g_scale), ImGuiCond_Appearing);
                 ImGui::SetNextWindowSizeConstraints(ImVec2(320.0f * g_scale, 0.0f), ImVec2(420.0f * g_scale, 520.0f * g_scale));
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f * g_scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 2.0f * g_scale);
+                ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(19, 22, 29, 252)); // #13161D
+                ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(138, 109, 59, 255)); // #8A6D3B
                 if (ImGui::BeginPopup("##cc_filters_popup"))
                 {
                     if (ml::ui::Widgets::FilterChip(TR("Only missing"), s_onlyMissing != 0, chipGold, g_scale, 10.0f, 4.0f))
@@ -6816,6 +6956,8 @@ namespace ml::gui
                     }
                     ImGui::EndPopup();
                 }
+                ImGui::PopStyleColor(2);
+                ImGui::PopStyleVar(2);
 
                 // Active filters: at most 1 row of removable chips (e.g. "Tier 4 x")
                 if (hasAnyFilter)
@@ -6944,8 +7086,13 @@ namespace ml::gui
                         if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
                         return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
                     });
-                    ImGui::TextDisabled("%s: %d", TR("Complete Armor Sets"), static_cast<int>(srows.size()));
-                    ImGui::Separator();
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
+                    ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
+                    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
+                    ImGui::Text("%s: %d", TR("Complete Armor Sets"), static_cast<int>(srows.size()));
+                    ImGui::PopStyleColor();
+                    ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
+                    ImGui::PopStyleVar();
                     if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* sdl = ImGui::GetWindowDrawList();
@@ -7154,14 +7301,15 @@ namespace ml::gui
                             const bool hov = ImGui::IsItemHovered();
                             const ImU32 setTc = sr.maxTier > 0 ? TierColor(sr.maxTier) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
                             const ImU32 setFrameTc = sDone ? IM_COL32(74, 198, 125, 225) : setTc;
-                            ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, -1 /* no sigil */, g_scale, sDone, false);
+                            const ImU32 rowBg = (si & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245); // #171A21 / #13161D
+                            sdl->AddRectFilled(p0, p1, rowBg, 2.0f * g_scale);
                             if (hov && !sSel)
-                                sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
-                            ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setFrameTc, g_scale, false);
-                            if (sSel)
-                                sdl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
-                            else if (hov)
-                                sdl->AddRect(p0, p1, setFrameTc, 3.5f * g_scale, 0, 1.5f * g_scale);
+                                sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 2.0f * g_scale);
+                            sdl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
+                                         ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
+                                         sSel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                              : (hov ? setFrameTc : IM_COL32(74, 56, 27, 225)), // #4A381B
+                                         2.0f * g_scale, 0, sSel ? 1.8f * g_scale : 1.0f * g_scale);
 
                             const ImVec2 mouse = ImGui::GetIO().MousePos;
                             const bool clickedSet = ImGui::IsMouseClicked(ImGuiMouseButton_Left);
@@ -7284,8 +7432,13 @@ namespace ml::gui
                         }
                     }
                     const int shownCount = inMountsMode ? static_cast<int>(normalMountRows.size() + legendaryMountRows.size()) : static_cast<int>(erows.size());
-                    ImGui::TextDisabled(TR("%d items shown"), shownCount);
-                    ImGui::Separator();
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
+                    ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
+                    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
+                    ImGui::Text(TR("%d items"), shownCount);
+                    ImGui::PopStyleColor();
+                    ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
+                    ImGui::PopStyleVar();
                     if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* edl = ImGui::GetWindowDrawList();
@@ -7461,14 +7614,15 @@ namespace ml::gui
                                     const ImU32 mpTc = spoilHide
                                         ? IM_COL32(87, 77, 64, 175)
                                         : (legendaryMount ? TierColor(5) : TierColor(1));
-                                    ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, -1 /* no sigil */, g_scale, owned, false);
+                                    const ImU32 rowBg = (r & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245); // #171A21 / #13161D
+                                    edl->AddRectFilled(p0, p1, rowBg, 2.0f * g_scale);
                                     if (hov && !sel)
-                                        edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
-                                    ml::ui::Widgets::DrawTexturedRarityCardFrame(edl, p0, p1, mpTc, g_scale, owned);
-                                    if (sel)
-                                        edl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
-                                    else if (hov)
-                                        edl->AddRect(p0, p1, mpTc, 3.5f * g_scale, 0, 1.5f * g_scale);
+                                        edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 2.0f * g_scale);
+                                    edl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
+                                                 ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
+                                                 sel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                     : (hov ? mpTc : IM_COL32(74, 56, 27, 225)), // #4A381B
+                                                 2.0f * g_scale, 0, sel ? 1.8f * g_scale : 1.0f * g_scale);
 
                                     const float th = 40.0f * g_scale;
                                     const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (mpCardH - th) * 0.5f);
@@ -7879,7 +8033,13 @@ namespace ml::gui
                     ml::ui::Widgets::SectionCardEnd(g_scale);
                 }
 
-                ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(spacingX, 0.0f));
+                ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
+                ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(158, 154, 147, 255)); // #9E9A93
+                ImGui::Text(TR("%d items"), static_cast<int>(rows.size()));
+                ImGui::PopStyleColor();
+                ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
+                ImGui::PopStyleVar();
 
                 if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                 {
@@ -8204,15 +8364,19 @@ namespace ml::gui
 
                                 const bool hov = rowHov || actHov || inBadge;
                                 const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
-                                const int sigilType = spoilHide ? 0 : ItemSigilType(*it);
-                                ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
+                                const ImU32 rowBg = (r & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245); // #171A21 / #13161D
+                                idl->AddRectFilled(p0, p1, rowBg, 2.0f * g_scale);
                                 if (hov && !sel)
-                                    idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
-                                ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale, owned);
-                                if (sel)
-                                    idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
-                                else if (hov)
-                                    idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
+                                    idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 2.0f * g_scale);
+                                if (!spoilHide)
+                                    ml::ui::Widgets::DrawRarityAccentBar(idl, ImVec2(p0.x + 1.0f * g_scale, p0.y + 4.0f * g_scale),
+                                                                         ImVec2(p0.x + 1.0f * g_scale, p1.y - 4.0f * g_scale),
+                                                                         it->tier, g_scale);
+                                idl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
+                                             ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
+                                             sel ? (spoilHide ? IM_COL32(134, 118, 91, 210) : tc)
+                                                 : (hov ? tc : IM_COL32(74, 56, 27, 225)), // #4A381B
+                                             2.0f * g_scale, 0, sel ? 1.8f * g_scale : 1.0f * g_scale);
 
                                 // Left 40px square icon with Tier border & subtle aura
                                 const float th = 40.0f * g_scale;

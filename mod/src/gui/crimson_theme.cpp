@@ -1807,6 +1807,106 @@ namespace ml::ui
             AddDiamondFilled(dl, tipC, r, r, fillCol);
         }
 
+        static inline float SnapHalf(float v)
+        {
+            return std::floor(v) + 0.5f;
+        }
+
+        void DrawObsidianDoubleFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isHighlighted, float scale)
+        {
+            if (!dl) return;
+            const float x0 = std::floor(p0.x);
+            const float y0 = std::floor(p0.y);
+            const float x1 = std::floor(p1.x);
+            const float y1 = std::floor(p1.y);
+            if (x1 - x0 <= 6.0f || y1 - y0 <= 6.0f) return;
+
+            // Deep obsidian fill
+            dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), IM_COL32(18, 21, 28, 242));
+
+            const float tOut = std::max(1.0f, 1.0f * scale);
+            const float tGap = std::max(1.0f, 1.5f * scale);
+            const float tIn  = std::max(1.0f, 1.0f * scale);
+
+            const float gOff  = std::floor(tOut + tGap * 0.5f) + 0.5f;
+            const float inOff = std::floor(tOut + tGap) + 0.5f;
+
+            // Inner recessed channel (#090B0F) drawn first so outer/inner rims remain razor sharp
+            dl->AddRect(ImVec2(x0 + gOff, y0 + gOff),
+                        ImVec2(x1 - gOff, y1 - gOff),
+                        IM_COL32(9, 11, 15, 255), 0.0f, 0, tGap);
+
+            // Outer antique-gold border (#8C6F3B or #DFC48C when highlighted)
+            const ImU32 outerCol = isHighlighted ? IM_COL32(223, 196, 140, 255) : IM_COL32(140, 111, 59, 255);
+            dl->AddRect(ImVec2(x0 + 0.5f, y0 + 0.5f),
+                        ImVec2(x1 - 0.5f, y1 - 0.5f),
+                        outerCol, 0.0f, 0, tOut);
+
+            // Inner aged-gold border
+            const ImU32 innerCol = isHighlighted ? IM_COL32(200, 168, 107, 175) : IM_COL32(110, 86, 41, 130);
+            dl->AddRect(ImVec2(x0 + inOff, y0 + inOff),
+                        ImVec2(x1 - inOff, y1 - inOff),
+                        innerCol, 0.0f, 0, tIn);
+
+            // 4 engraved inner corner square accents (#B8965A)
+            const float dotSz = std::max(1.5f, 2.0f * scale);
+            const float dIn = std::floor(inOff + tIn * 0.5f + 0.5f);
+            const ImU32 dotCol = IM_COL32(184, 150, 90, 255);
+            dl->AddRectFilled(ImVec2(x0 + dIn,         y0 + dIn),         ImVec2(x0 + dIn + dotSz, y0 + dIn + dotSz), dotCol);
+            dl->AddRectFilled(ImVec2(x1 - dIn - dotSz, y0 + dIn),         ImVec2(x1 - dIn,         y0 + dIn + dotSz), dotCol);
+            dl->AddRectFilled(ImVec2(x0 + dIn,         y1 - dIn - dotSz), ImVec2(x0 + dIn + dotSz, y1 - dIn),         dotCol);
+            dl->AddRectFilled(ImVec2(x1 - dIn - dotSz, y1 - dIn - dotSz), ImVec2(x1 - dIn,         y1 - dIn),         dotCol);
+        }
+
+        void DrawObsidianSearchBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isFocused, float scale)
+        {
+            if (!dl) return;
+            DrawObsidianDoubleFrame(dl, p0, p1, isFocused, scale);
+
+            const float r  = 4.2f * scale;
+            const float cx = SnapHalf(p0.x + 12.0f * scale);
+            const float cy = SnapHalf((p0.y + p1.y) * 0.5f - 0.8f * scale);
+            const ImU32 iconCol = isFocused ? IM_COL32(223, 196, 140, 255) : IM_COL32(142, 138, 130, 255);
+            dl->AddCircle(ImVec2(cx, cy), r, iconCol, 20, std::max(1.2f, 1.4f * scale));
+
+            constexpr float kInvSqrt2 = 0.70710678f;
+            const float s0 = r * kInvSqrt2;
+            const float s1 = s0 + 3.4f * scale;
+            dl->AddLine(ImVec2(cx + s0, cy + s0), ImVec2(cx + s1, cy + s1), iconCol, std::max(1.4f, 1.6f * scale));
+        }
+
+        void DrawObsidianGoldActionButton(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isActiveGold, bool isHovered, float scale)
+        {
+            if (!dl) return;
+            if (!isActiveGold)
+            {
+                DrawObsidianDoubleFrame(dl, p0, p1, isHovered, scale);
+                return;
+            }
+
+            const float x0 = std::floor(p0.x);
+            const float y0 = std::floor(p0.y);
+            const float x1 = std::floor(p1.x);
+            const float y1 = std::floor(p1.y);
+            if (x1 - x0 <= 4.0f || y1 - y0 <= 4.0f) return;
+
+            const ImU32 topCol = LiftCol32(IM_COL32(205, 174, 112, 255), isHovered ? 14 : 0);
+            const ImU32 botCol = LiftCol32(IM_COL32(150, 119, 63, 255), isHovered ? 10 : 0);
+            dl->AddRectFilledMultiColor(ImVec2(x0, y0), ImVec2(x1, y1), topCol, topCol, botCol, botCol);
+
+            const float tOut = std::max(1.0f, 1.0f * scale);
+            const float tIn  = std::max(1.0f, 1.0f * scale);
+            const float inOff = std::floor(tOut + 0.5f * scale) + 0.5f;
+
+            // Light gold outer rim (#EFE0B9) + deep bronze inner rim (#6E5424)
+            dl->AddRect(ImVec2(x0 + 0.5f, y0 + 0.5f),
+                        ImVec2(x1 - 0.5f, y1 - 0.5f),
+                        IM_COL32(239, 224, 185, 255), 0.0f, 0, tOut);
+            dl->AddRect(ImVec2(x0 + inOff, y0 + inOff),
+                        ImVec2(x1 - inOff, y1 - inOff),
+                        IM_COL32(110, 84, 36, 255), 0.0f, 0, tIn);
+        }
+
         void SafetyBadge(const char* label, bool activeGood, float scale)
         {
             const ImVec2 sz = ImGui::CalcTextSize(label);

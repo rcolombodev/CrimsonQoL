@@ -112,6 +112,11 @@ namespace ml::ui
         // Part 3 sidebar mini progress bar with aged-gold gradient fill and 4-point diamond tip.
         void DrawSidebarDiamondProgressBar(ImDrawList* dl, ImVec2 barMin, ImVec2 barMax, float progress01, float scale);
 
+        // Part 4 obsidian-gold vector helpers (subpixel-aligned, zero extra textures).
+        void DrawObsidianDoubleFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isHighlighted, float scale);
+        void DrawObsidianSearchBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isFocused, float scale);
+        void DrawObsidianGoldActionButton(ImDrawList* dl, ImVec2 p0, ImVec2 p1, bool isActiveGold, bool isHovered, float scale);
+
         // Returns the horizontal cap inset (in pixels) used by DrawOrnateRulerBar for each pointed end.
         float OrnateRulerCapWidth(float totalW, float totalH);
 
