@@ -37,8 +37,6 @@ namespace ml::hooks
     ImTextureID GetBtnRubyRectTex();
     ImTextureID GetBtnSquareObsidianTex();
     ImTextureID GetTopRunesCarvedTex();
-    ImTextureID GetHeaderCrimsonQoLBannerTexture();
-    ImTextureID GetHeaderCrimsonQoLBannerTexture(int& outW, int& outH);
     ImVec2      GetBtnObsidianRectSize();
     ImVec2      GetBtnEmeraldRectSize();
     ImVec2      GetBtnRubyRectSize();
