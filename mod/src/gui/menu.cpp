@@ -14453,10 +14453,6 @@ namespace ml::gui
                 ml::ui::Widgets::DrawHeaderStoneAndGlyphs(dl, headerMin, headerMax, gapLeftX, gapRightX, g_scale);
 
                 dl->PushClipRect(headerMin, ImVec2(headerLeftClipMaxX, headerMax.y), true);
-                const ImVec2 titCenter(titleX + titSz.x * 0.5f, headY + titSz.y * 0.5f);
-                const float glowR = std::max(titSz.x * 0.72f, 36.0f * g_scale);
-                dl->AddCircleFilled(titCenter, glowR, IM_COL32(223, 194, 130, 18), 24);
-                dl->AddCircleFilled(titCenter, glowR * 0.58f, IM_COL32(223, 194, 130, 26), 20);
                 dl->AddText(hFont, hFontSz, ImVec2(titleX + 1.0f * g_scale, headY + 1.0f * g_scale),
                             IM_COL32(6, 7, 10, 200), TR("Collection"));
                 dl->AddText(hFont, hFontSz, ImVec2(titleX, headY), IM_COL32(223, 194, 130, 255), TR("Collection")); // #DFC282
