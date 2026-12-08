@@ -930,6 +930,8 @@ namespace ml::game
         return InvTypeLookup(2);
     }
 
+    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType);
+
     uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut)
     {
         if (bucketIndexOut) *bucketIndexOut = UINT32_MAX;
@@ -937,26 +939,65 @@ namespace ml::game
         const uintptr_t holder = me ? Holder(me) : 0;
         const uint16_t whKey = PersonalStorageInvKey();
         const uint16_t whType = (whKey != 0xFFFF) ? InvTypeLookup(whKey) : 0xFFFF;
+        const uint16_t bagType = BagBucketType();
         if (holder)
         {
             BucketInfo buckets[64] = {};
             const int bn = HolderBuckets(holder, buckets, 64);
+
+            static bool s_loggedBuckets = false;
+            if (!s_loggedBuckets && bn > 0)
+            {
+                s_loggedBuckets = true;
+                char buf[512];
+                int w = snprintf(buf, sizeof buf, "[storage] holder buckets (bagType=%u whType=%u):",
+                                 static_cast<unsigned>(bagType), static_cast<unsigned>(whType));
+                for (int i = 0; i < bn && i < 16 && w < 460; ++i)
+                {
+                    w += snprintf(buf + w, sizeof buf - w, " %d:t%u(%u/%u)",
+                                  i, static_cast<unsigned>(buckets[i].type),
+                                  static_cast<unsigned>(buckets[i].used),
+                                  static_cast<unsigned>(buckets[i].cap));
+                }
+                LOG("%s", buf);
+            }
+
+            auto hasBidirectionalRule = [&](uint16_t st) -> bool {
+                if (st == 0xFFFF || bagType == 0xFFFF || !g_f.bucketMoveTableGlobal) return true;
+                return FindBucketMoveRule(bagType, st) >= 0 && FindBucketMoveRule(st, bagType) >= 0;
+            };
+
+            // Bucket 3 holds Personal Storage ("Armazém Pessoal") in the player's InvHolder.
+            if (static_cast<int>(kInv_PersonalStorageBucketFallback) < bn &&
+                buckets[kInv_PersonalStorageBucketFallback].type != 0xFFFF &&
+                hasBidirectionalRule(buckets[kInv_PersonalStorageBucketFallback].type))
+            {
+                if (bucketIndexOut) *bucketIndexOut = kInv_PersonalStorageBucketFallback;
+                return buckets[kInv_PersonalStorageBucketFallback].type;
+            }
+
             if (whType != 0xFFFF)
             {
                 for (int i = 0; i < bn; ++i)
                 {
-                    if (buckets[i].type == whType)
+                    if (i != static_cast<int>(kInv_BagBucket) &&
+                        buckets[i].type == whType && hasBidirectionalRule(buckets[i].type))
                     {
                         if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
                         return buckets[i].type;
                     }
                 }
             }
-            if (static_cast<int>(kInv_PersonalStorageBucketFallback) < bn &&
-                buckets[kInv_PersonalStorageBucketFallback].type != 0xFFFF)
+
+            for (int i = 0; i < bn; ++i)
             {
-                if (bucketIndexOut) *bucketIndexOut = kInv_PersonalStorageBucketFallback;
-                return buckets[kInv_PersonalStorageBucketFallback].type;
+                if (i != static_cast<int>(kInv_BagBucket) &&
+                    buckets[i].type != 0xFFFF && buckets[i].cap > 0 &&
+                    hasBidirectionalRule(buckets[i].type))
+                {
+                    if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
+                    return buckets[i].type;
+                }
             }
         }
         return whType;
@@ -1245,9 +1286,11 @@ namespace ml::game
             return -1;
         for (uint32_t i = 0; i < ruleCount; ++i)
         {
+            uint8_t ruleMode = 3;
             uint16_t fromB = 0xFFFF, toB = 0xFFFF;
             const uintptr_t rule = rules + static_cast<uintptr_t>(i) * kBucketMoveRule_Stride;
-            if (mem::Read16(rule + kOff_BucketMoveRule_From, &fromB) &&
+            if (mem::Read8(rule, &ruleMode) && ruleMode != 3 &&
+                mem::Read16(rule + kOff_BucketMoveRule_From, &fromB) &&
                 mem::Read16(rule + kOff_BucketMoveRule_To, &toB) &&
                 fromB == srcBucketType && toB == dstBucketType)
                 return static_cast<int32_t>(i);

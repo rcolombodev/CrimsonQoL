@@ -11713,7 +11713,7 @@ namespace ml::gui
             const float w = std::clamp(lsz.x + 96.0f * g_scale + (interactive ? 28.0f * g_scale : 0.0f), 240.0f * g_scale, 560.0f * g_scale);
             const float h = 46.0f * g_scale;
 
-            ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 16.0f * g_scale), ImGuiCond_Always);
+            ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 56.0f * g_scale), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
             ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
@@ -11803,7 +11803,7 @@ namespace ml::gui
 
         const float w = std::clamp(480.0f * g_scale, 300.0f, disp.x - 40.0f);
         const float h = 38.0f * g_scale;
-        const ImVec2 p0((disp.x - w) * 0.5f, 14.0f * g_scale);
+        const ImVec2 p0((disp.x - w) * 0.5f, 54.0f * g_scale);
         const ImVec2 p1(p0.x + w, p0.y + h);
 
         ImGui::SetNextWindowPos(p0, ImGuiCond_Always);
