@@ -33,7 +33,11 @@ namespace ml::game
         uintptr_t sendPin = 0;       // SendCreatePinReq(owner, 0, &key, &pos3, &shape, &icon, &isTrace)
         uintptr_t sendDest = 0;      // SendCreateOrChangeSelfDestinationReq(owner, 0, &pos3, &enable)
         uintptr_t setNavDest = 0;    // SetWorldMapNavigationTarget(nullptr, &destDesc, &pos3)
-        uintptr_t clientMoveToOtherInv = 0; // ClientMoveToOtherInventory(invCtrl, &err, dstKey, fromBucketType, fromSlot, dstSlot)
+        uintptr_t clientMoveToOtherInv = 0;   // ClientMoveToOtherInventory(invCtrl, &err, dstKey, fromBucketType, fromSlot, dstSlot)
+        uintptr_t clientMoveFromOtherInv = 0; // ClientMoveFromOtherInventory(invCtrl, &err, srcKey, fromSlot, toBucketType, toSlot)
+        uintptr_t clientMoveBucketItem = 0;   // ClientMoveBucketItem(invHolder, &err, fromEid, toEid, itemKey, subKey, count, srcBucketType, slotIdx, ruleIdx)
+        uintptr_t bucketMoveTableGlobal = 0;  // BucketMoveTable global pointer
+        uintptr_t getBucketMoveEntry = 0;     // BucketMoveEntry lookup by bucket index
         uintptr_t descMask = 0, queue = 0;                  // globals
         uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0;
         uintptr_t controlGlobal = 0;                        // see ControlledActor
@@ -72,19 +76,41 @@ namespace ml::game
         uint8_t   active401 = 0;
         uint8_t   visibleB9 = 0;
         uint8_t   openBA = 0;
+        uint8_t   visibleBD = 0;
+        uint8_t   hiddenBE = 0;
+        uint8_t   init3FE = 0;
+        bool      lifecycleOpen = false;
+        bool      bucketMode = false;
+        uint16_t  storageBucketType = 0xFFFF;
+        uint32_t  storageBucketIdx = UINT32_MAX;
         uint64_t  dstUniqueKey = 0xFFFFFFFFFFFFFFFFull;
         uint64_t  hits = 0;
     };
+    inline bool IsWarehouseVisibleNow(bool lifecycleOpen, bool sawLifecycle, uint8_t visB9,
+                                      uint8_t visBD, uint8_t hiddenBE)
+    {
+        if (hiddenBE != 0) return false;
+        if (sawLifecycle)
+            return lifecycleOpen && (visBD != 0 || visB9 != 0);
+        return (visBD != 0) && (visB9 != 0);
+    }
     void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt);
+    void NotifyWarehouseLifecycle(uintptr_t root, bool open);
     void ForgetWarehouse(uintptr_t root);
     void RefreshWarehouseFromGameThread();
     void ClearStorageSnapshot();
     StorageSnapshot ReadStorageSnapshot();
     uint16_t PersonalStorageInvKey();
+    uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut = nullptr);
     uint16_t BagBucketType();
     bool IsSlotLocked(uintptr_t slotAddr);
+    uintptr_t FindStorageContainerByKey(uint64_t dstUniqueKey);
+    bool CallMovePersonalStorageItem(uint16_t slotIdx, int64_t count, uint16_t itemTypeId,
+                                     uint16_t subKey, bool toChest, uint32_t* errOut);
     bool CallMoveToOtherInventory(uint64_t dstUniqueKey, uint16_t fromBucketType,
                                   uint16_t fromSlotIdx, uint16_t dstSlotIdx, uint32_t* errOut);
+    bool CallMoveFromOtherInventory(uint64_t srcUniqueKey, uint16_t fromSlotIdx,
+                                    uint16_t toBucketType, uint16_t toSlotIdx, uint32_t* errOut);
 
     // The game hashes gimmick state and event names with Jenkins lookup3
     // (hashlittle), seeded length + 0xDEBA1DCD, over the LOWERCASE name. The

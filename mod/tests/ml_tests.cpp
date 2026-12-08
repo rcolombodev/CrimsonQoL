@@ -1485,6 +1485,28 @@ static void StorageKeyItemProtectionTests()
     Check(porridge && !Checklist::IsProtectedKeyItem(*porridge), "StorageKey: normal dish is transferable");
 }
 
+static void StorageVisibilityTests()
+{
+    // Open chest stays visible even if +0xBA focus drops while scrolling backpack
+    Check(game::IsWarehouseVisibleNow(true, true, 1, 1, 0),
+          "StorageVis: open via lifecycle + visible flags shows overlay");
+    Check(game::IsWarehouseVisibleNow(true, true, 1, 0, 0),
+          "StorageVis: remains visible while lifecycle open and B9=1");
+    // Closing via OnClose (slot 20) immediately hides overlay even before B9/BD clear
+    Check(!game::IsWarehouseVisibleNow(false, true, 1, 1, 0),
+          "StorageVis: lifecycle close hides overlay immediately");
+    // Hiding via SetVisibility (+0xBE=1) hides overlay even if lifecycle flag lingered
+    Check(!game::IsWarehouseVisibleNow(true, true, 1, 1, 1),
+          "StorageVis: hiddenBE=1 forces overlay hidden");
+    // Injected while already open (pre-lifecycle): requires B9!=0, BD!=0, BE==0
+    Check(game::IsWarehouseVisibleNow(false, false, 1, 1, 0),
+          "StorageVis: pre-lifecycle open detected when B9=1 BD=1 BE=0");
+    Check(!game::IsWarehouseVisibleNow(false, false, 1, 0, 0),
+          "StorageVis: pre-lifecycle hidden when BD=0 (even with B9=1)");
+    Check(!game::IsWarehouseVisibleNow(false, false, 1, 1, 1),
+          "StorageVis: pre-lifecycle hidden when BE=1");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -1520,6 +1542,7 @@ int main()
     SessionGatingTests();
     Phase2BRadarAndChests(appdata);
     StorageKeyItemProtectionTests();
+    StorageVisibilityTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

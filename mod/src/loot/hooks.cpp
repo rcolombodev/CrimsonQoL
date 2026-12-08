@@ -35,8 +35,11 @@ namespace ml::loot::hooks
     static FnWorldMapUpdate oWorldMapUpdate = nullptr;
     static FnWorldMapDtor oWarehouseDtor = nullptr;
     static FnWorldMapUpdate oWarehouseUpdate = nullptr;
+    static Fn8       oWarehouseOpen = nullptr, oWarehouseClose = nullptr;
     static uintptr_t g_warehouse2Vt = 0;
     static uintptr_t g_warehouse2UpdateSlot = 0;
+    static uintptr_t g_warehouse2OpenSlot = 0;
+    static uintptr_t g_warehouse2CloseSlot = 0;
     static FnEnqueue oEnq  = nullptr;
     static FnOwn     oOwn  = nullptr;
 
@@ -1009,6 +1012,41 @@ namespace ml::loot::hooks
         LOG_OK("[world map] state snapshot enabled; reads +0xB35 and zoom +0xC78 on the game thread");
     }
 
+    static bool PatchVtableSlot(uintptr_t vtable, unsigned slotIdx, uintptr_t expectedTarget,
+                                uintptr_t hookFn, uintptr_t* outOrig, uintptr_t* outSlotAddr)
+    {
+        if (!vtable || !hookFn || !outOrig || !outSlotAddr) return false;
+        const uintptr_t slotAddr = vtable + static_cast<uintptr_t>(slotIdx) * sizeof(uintptr_t);
+        uintptr_t curSlot = 0;
+        if (!mem::ReadPtr(slotAddr, &curSlot)) return false;
+        if (expectedTarget && curSlot != expectedTarget) return false;
+        DWORD oldProt = 0;
+        if (!VirtualProtect(reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+            return false;
+        *outOrig = curSlot;
+        *reinterpret_cast<uintptr_t*>(slotAddr) = hookFn;
+        DWORD dummy = 0;
+        VirtualProtect(reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t), oldProt, &dummy);
+        FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t));
+        *outSlotAddr = slotAddr;
+        return true;
+    }
+
+    static void RestoreVtableSlot(uintptr_t* slotAddr, uintptr_t* origFn)
+    {
+        if (!slotAddr || !*slotAddr || !origFn || !*origFn) return;
+        DWORD oldProt = 0;
+        if (VirtualProtect(reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+        {
+            *reinterpret_cast<uintptr_t*>(*slotAddr) = *origFn;
+            DWORD dummy = 0;
+            VirtualProtect(reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t), oldProt, &dummy);
+            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t));
+        }
+        *slotAddr = 0;
+        *origFn = 0;
+    }
+
     static void* hkWarehouseDtor(void* self, uint32_t flags)
     {
         ml::game::ForgetWarehouse(reinterpret_cast<uintptr_t>(self));
@@ -1023,10 +1061,29 @@ namespace ml::loot::hooks
         oWarehouseUpdate(self, dt);
     }
 
+    static uint64_t hkWarehouseOpen(uint64_t self, uint64_t a2, uint64_t a3, uint64_t a4,
+                                    uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        const uint64_t r = oWarehouseOpen ? oWarehouseOpen(self, a2, a3, a4, a5, a6, a7, a8) : 0;
+        ml::game::NotifyWarehouseLifecycle(static_cast<uintptr_t>(self), true);
+        return r;
+    }
+
+    static uint64_t hkWarehouseClose(uint64_t self, uint64_t a2, uint64_t a3, uint64_t a4,
+                                     uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        ml::game::NotifyWarehouseLifecycle(static_cast<uintptr_t>(self), false);
+        const uint64_t r = oWarehouseClose ? oWarehouseClose(self, a2, a3, a4, a5, a6, a7, a8) : 0;
+        ml::game::NotifyWarehouseLifecycle(static_cast<uintptr_t>(self), false);
+        return r;
+    }
+
     static void InstallWarehouseState()
     {
-        size_t updateHits = 0;
+        size_t updateHits = 0, openHits = 0, closeHits = 0;
         const uintptr_t update = mem::FindUnique(ml::sig::kSig_Warehouse2Update, &updateHits);
+        const uintptr_t openFn = mem::FindUnique(ml::sig::kSig_Warehouse2Open, &openHits);
+        const uintptr_t closeFn = mem::FindUnique(ml::sig::kSig_Warehouse2Close, &closeHits);
         uintptr_t vtables[8] = {};
         const int vtableCount = mem::FindVtablesByName(ml::sig::kRtti_Warehouse2Root, vtables, 8);
         uintptr_t dtor = 0;
@@ -1065,27 +1122,15 @@ namespace ml::loot::hooks
         g_warehouse2Vt = matchedVt;
         if (!Hook("warehouse2 destructor", dtor, reinterpret_cast<void*>(&hkWarehouseDtor), reinterpret_cast<void**>(&oWarehouseDtor)))
             return;
-        bool updateHooked = false;
-        if (matchedVt)
+
+        uintptr_t origUpdate = 0, origOpen = 0, origClose = 0;
+        bool updateHooked = PatchVtableSlot(matchedVt, 36, update, reinterpret_cast<uintptr_t>(&hkWarehouseUpdate),
+                                            &origUpdate, &g_warehouse2UpdateSlot);
+        if (updateHooked)
         {
-            const uintptr_t slot36Addr = matchedVt + 36 * sizeof(uintptr_t);
-            uintptr_t curSlot = 0;
-            if (mem::ReadPtr(slot36Addr, &curSlot) && curSlot == update)
-            {
-                DWORD oldProt = 0;
-                if (VirtualProtect(reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
-                {
-                    oWarehouseUpdate = reinterpret_cast<FnWorldMapUpdate>(curSlot);
-                    *reinterpret_cast<uintptr_t*>(slot36Addr) = reinterpret_cast<uintptr_t>(&hkWarehouseUpdate);
-                    DWORD dummy = 0;
-                    VirtualProtect(reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t), oldProt, &dummy);
-                    FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t));
-                    g_warehouse2UpdateSlot = slot36Addr;
-                    updateHooked = true;
-                    LOG("[hook] warehouse2 update vtable slot 36 hooked on %p (orig +0x%llX)",
-                        reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(curSlot)));
-                }
-            }
+            oWarehouseUpdate = reinterpret_cast<FnWorldMapUpdate>(origUpdate);
+            LOG("[hook] warehouse2 update vtable slot 36 hooked on %p (orig +0x%llX)",
+                reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origUpdate)));
         }
         if (!updateHooked &&
             !Hook("warehouse2 update", update, reinterpret_cast<void*>(&hkWarehouseUpdate), reinterpret_cast<void**>(&oWarehouseUpdate)))
@@ -1093,8 +1138,44 @@ namespace ml::loot::hooks
             ml::game::ClearStorageSnapshot();
             return;
         }
-        LOG_OK("[storage] personal storage monitor enabled (vt %p, update +0x%llX)",
-               reinterpret_cast<void*>(g_warehouse2Vt), static_cast<unsigned long long>(mem::Rva(update)));
+
+        bool openHooked = false;
+        if (openFn && openHits == 1)
+        {
+            openHooked = PatchVtableSlot(matchedVt, 17, openFn, reinterpret_cast<uintptr_t>(&hkWarehouseOpen),
+                                         &origOpen, &g_warehouse2OpenSlot);
+            if (openHooked)
+            {
+                oWarehouseOpen = reinterpret_cast<Fn8>(origOpen);
+                LOG("[hook] warehouse2 open vtable slot 17 hooked on %p (orig +0x%llX)",
+                    reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origOpen)));
+            }
+            else
+            {
+                openHooked = Hook("warehouse2 open", openFn, reinterpret_cast<void*>(&hkWarehouseOpen),
+                                  reinterpret_cast<void**>(&oWarehouseOpen));
+            }
+        }
+        bool closeHooked = false;
+        if (closeFn && closeHits == 1)
+        {
+            closeHooked = PatchVtableSlot(matchedVt, 20, closeFn, reinterpret_cast<uintptr_t>(&hkWarehouseClose),
+                                          &origClose, &g_warehouse2CloseSlot);
+            if (closeHooked)
+            {
+                oWarehouseClose = reinterpret_cast<Fn8>(origClose);
+                LOG("[hook] warehouse2 close vtable slot 20 hooked on %p (orig +0x%llX)",
+                    reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origClose)));
+            }
+            else
+            {
+                closeHooked = Hook("warehouse2 close", closeFn, reinterpret_cast<void*>(&hkWarehouseClose),
+                                   reinterpret_cast<void**>(&oWarehouseClose));
+            }
+        }
+        LOG_OK("[storage] personal storage monitor enabled (vt %p, update +0x%llX, open=%u, close=%u)",
+               reinterpret_cast<void*>(g_warehouse2Vt), static_cast<unsigned long long>(mem::Rva(update)),
+               static_cast<unsigned>(openHooked), static_cast<unsigned>(closeHooked));
     }
 
     // Whether a pet may loot at all.
@@ -1647,22 +1728,19 @@ namespace ml::loot::hooks
 
     void Remove()
     {
-        if (g_warehouse2UpdateSlot && oWarehouseUpdate)
-        {
-            DWORD oldProt = 0;
-            if (VirtualProtect(reinterpret_cast<void*>(g_warehouse2UpdateSlot), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
-            {
-                *reinterpret_cast<uintptr_t*>(g_warehouse2UpdateSlot) = reinterpret_cast<uintptr_t>(oWarehouseUpdate);
-                DWORD dummy = 0;
-                VirtualProtect(reinterpret_cast<void*>(g_warehouse2UpdateSlot), sizeof(uintptr_t), oldProt, &dummy);
-            }
-            g_warehouse2UpdateSlot = 0;
-        }
+        uintptr_t origUpdate = reinterpret_cast<uintptr_t>(oWarehouseUpdate);
+        uintptr_t origOpen   = reinterpret_cast<uintptr_t>(oWarehouseOpen);
+        uintptr_t origClose  = reinterpret_cast<uintptr_t>(oWarehouseClose);
+        RestoreVtableSlot(&g_warehouse2UpdateSlot, &origUpdate);
+        RestoreVtableSlot(&g_warehouse2OpenSlot, &origOpen);
+        RestoreVtableSlot(&g_warehouse2CloseSlot, &origClose);
         farhook::RemoveAll();
         ml::game::ClearWorldMapSnapshot();
         ml::game::ClearStorageSnapshot();
         oWorldMapDtor = nullptr; oWorldMapUpdate = nullptr;
-        oWarehouseDtor = nullptr; oWarehouseUpdate = nullptr; g_warehouse2Vt = 0;
+        oWarehouseDtor = nullptr; oWarehouseUpdate = nullptr;
+        oWarehouseOpen = nullptr; oWarehouseClose = nullptr;
+        g_warehouse2Vt = 0;
         oMove = oArea = oArm = nullptr; oEnq = nullptr; oOwn = nullptr; oStateDriver = nullptr;
         oInitBuckets = oApplyInvExpand = oSetInvExpand = nullptr;
         g_bagBucketType.store(0xFFFF, std::memory_order_relaxed);

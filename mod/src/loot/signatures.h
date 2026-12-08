@@ -633,19 +633,50 @@ namespace ml::sig
         "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
         "48 89 01 48 8B B9 10 05 00 00";
     inline constexpr unsigned kOff_Wh2_VisibleB9       = 0xB9;
-    inline constexpr unsigned kOff_Wh2_OpenBA          = 0xBA;
+    inline constexpr unsigned kOff_Wh2_OpenBA          = 0xBA; // focus/hover flag (flickers on scroll)
+    inline constexpr unsigned kOff_Wh2_VisibleBD       = 0xBD; // UIGamePlayControlRoot OnShow/OnHide visible
+    inline constexpr unsigned kOff_Wh2_HiddenBE        = 0xBE; // UIGamePlayControlRoot OnHide hidden
     inline constexpr unsigned kOff_Wh2_InvKey          = 0x3F8; // u16 container inventory key
     inline constexpr unsigned kOff_Wh2_ReqInvKey       = 0x3FA; // u16 requested inventory key
-    inline constexpr unsigned kOff_Wh2_Active401       = 0x401; // u8 active/initialized flag
+    inline constexpr unsigned kOff_Wh2_Init3FE         = 0x3FE; // u8 panel initialized flag
+    inline constexpr unsigned kOff_Wh2_Active401       = 0x401; // u8 1=external/other inventory, 0=player bucket storage (Personal Storage)
     inline constexpr unsigned kOff_Wh2_Mode409         = 0x409; // u8 0=Warehouse/Camp, 1..3=Vehicle, 4=Mercenary
-    inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x410; // u64 opened storage container unique key
+    inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x410; // u64 opened remote storage container unique key
+    inline constexpr const char* kSig_Warehouse2Open =
+        "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 50 48 8B F9 "
+        "E8 ?? ?? ?? ?? 48 8B CF E8";
+    inline constexpr const char* kSig_Warehouse2Close =
+        "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 66 C7 83 FA 04 00 00 00 00";
 
-    // Player backpack slot lock & controller move path:
-    // ClientMoveToOtherInventory(invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx)
-    // where invCtrl = [[playerActor + 0x68] + 0x110] and dstSlotIdx = 0xFFFF for auto placement/stacking.
+    // Player backpack slot lock & controller move paths:
+    // 1) External container mode (+0x401 == 1):
+    //    ClientMoveToOtherInventory(invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx)
+    //    ClientMoveFromOtherInventory(invCtrl, &err, srcUniqueKey, fromSlotIdx, toBucketType, toSlotIdx)
+    // 2) Player bucket Personal Storage mode (+0x401 == 0):
+    //    ClientMoveBucketItem(invHolder, &err, fromEid, toEid, itemKey, subKey, count, srcBucketType, slotIdx, ruleIdx)
     inline constexpr const char* kSig_ClientMoveToOtherInv =
         "48 89 5C 24 08 48 89 74 24 10 4C 89 44 24 18 57 48 83 EC 40 41 0F B7 D9 48 8B FA 48 8B F1 "
         "49 83 F8 FF 75 1B 8B 05 ?? ?? ?? ?? 89 02";
+    inline constexpr unsigned kOff_ClientMoveToOther_TableSite = 0x86; // `mov rcx, [rip+disp32]` for BucketMoveTable (+0x73F2138)
+    inline constexpr unsigned kOff_ClientMoveToOther_GetEntry  = 0x8F; // `call GetBucketMoveEntry` (+0x5B1C00)
+    inline constexpr const char* kSig_ClientMoveFromOtherInv =
+        "66 44 89 4C 24 20 4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 "
+        "48 8D 6C 24 A8 48 81 EC 58 01 00 00 49 8B F0";
+    inline constexpr const char* kSig_ClientMoveBucketItem =
+        "44 89 4C 24 20 44 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 "
+        "48 8D AC 24 38 F7 FF FF 48 81 EC C8 09 00 00 4C";
+    inline constexpr unsigned kOff_BucketMoveTable_Slots     = 0x18;
+    inline constexpr unsigned kOff_BucketMoveTable_Count     = 0x20;
+    inline constexpr unsigned kBucketMoveSlot_Stride         = 0x30;
+    inline constexpr unsigned kOff_BucketMoveSlot_Entry      = 0x20;
+    inline constexpr unsigned kOff_BucketMoveEntry_Rules     = 0x38;
+    inline constexpr unsigned kOff_BucketMoveEntry_RuleCount = 0x40;
+    inline constexpr unsigned kBucketMoveRule_Stride         = 0xA0;
+    inline constexpr unsigned kOff_BucketMoveRule_From       = 0x02;
+    inline constexpr unsigned kOff_BucketMoveRule_To         = 0x04;
+    inline constexpr uint32_t kInv_PersonalStorageBucketFallback = 3;
+    inline constexpr unsigned kOff_Slot_SubKey   = 0x0A; // u16 subKey / item instance tag passed to move packet
+    inline constexpr unsigned kOff_Slot_Count    = 0x10; // i64 stack quantity
     inline constexpr unsigned kOff_Player_Comps  = 0x68;
     inline constexpr unsigned kOff_Comps_InvCtrl = 0x110;
     inline constexpr unsigned kOff_Slot_Locked   = 0xA1; // u8 non-zero when slot is locked

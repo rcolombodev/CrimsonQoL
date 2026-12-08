@@ -14216,9 +14216,11 @@ namespace ml::gui
 
     static void DrawStorageOverlay()
     {
+        static bool s_withdrawMode = false;
         const ml::game::StorageSnapshot stor = ml::game::ReadStorageSnapshot();
         if (!stor.personalOpen)
         {
+            s_withdrawMode = false;
             g_storagePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
             return;
         }
@@ -14252,41 +14254,71 @@ namespace ml::gui
         {
             const ml::events::StorageDepositStatus dep = ml::events::GetStorageDepositStatus();
             const ml::events::StorageBagSummary bag = ml::events::GetStorageBagSummary();
+            if (bag.valid && !bag.canWithdraw) s_withdrawMode = false;
 
-            ImDrawList* dl = ImGui::GetWindowDrawList();
-            ImFont* font = ImGui::GetFont();
-            const float fontSize = ImGui::GetFontSize();
+            const float hdrW = std::max(40.0f, ImGui::GetContentRegionAvail().x);
+            const char* hdrLabel = s_withdrawMode ? TR("Store in Bag") : TR("Store in Chest");
+            const bool canToggle = !dep.active && (!bag.valid || bag.canWithdraw || s_withdrawMode);
 
+            char hdrBtn[128];
+            snprintf(hdrBtn, sizeof hdrBtn, "%s##storage_mode_toggle", hdrLabel);
+            ImGui::PushStyleColor(ImGuiCol_Button,
+                s_withdrawMode ? ImVec4(0.14f, 0.27f, 0.34f, 0.90f) : ImVec4(0.24f, 0.19f, 0.11f, 0.90f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                s_withdrawMode ? ImVec4(0.20f, 0.38f, 0.48f, 0.95f) : ImVec4(0.36f, 0.28f, 0.15f, 0.95f));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                s_withdrawMode ? ImVec4(0.25f, 0.46f, 0.56f, 1.00f) : ImVec4(0.45f, 0.35f, 0.18f, 1.00f));
+            ImGui::PushStyleColor(ImGuiCol_Text, s_withdrawMode ? ImVec4(0.65f, 0.92f, 1.00f, 1.0f) : kGold);
+            if (!canToggle) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.55f);
+            if (ImGui::Button(hdrBtn, ImVec2(hdrW, 0.0f)) && canToggle)
+                s_withdrawMode = !s_withdrawMode;
+            if (!canToggle) ImGui::PopStyleVar();
+            ImGui::PopStyleColor(4);
+
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             {
-                const char* hdr = TR("Store in Chest");
-                const ImVec2 lp = ImGui::GetCursorScreenPos();
-                const ImVec2 ls = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, hdr);
-                AddTextShadowed(dl, font, fontSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), hdr);
-                ImGui::Dummy(ls);
+                ImGui::BeginTooltip();
+                ImGui::Text("%s", s_withdrawMode ? TR("Click to switch to: Store in Chest")
+                                                 : TR("Click to switch to: Store in Bag"));
+                ImGui::EndTooltip();
             }
 
             if (dep.active)
             {
                 const char* subNm = TR(Checklist::SubCategoryName(static_cast<ChecklistCat>(dep.cat), dep.sub));
-                ImGui::TextColored(kGold, "%s: %s (%d)", TR("Storing..."), subNm, dep.moved);
+                ImGui::TextColored(kGold, "%s: %s (%d)",
+                                   dep.fromChest ? TR("Withdrawing...") : TR("Storing..."), subNm, dep.moved);
             }
             else if (dep.completedSeq != 0)
             {
                 if (dep.lastMoved > 0)
                 {
                     char msg[128];
-                    snprintf(msg, sizeof msg, TR("%d item(s) stored"), dep.lastMoved);
+                    snprintf(msg, sizeof msg,
+                             dep.lastFromChest ? TR("%d item(s) moved to bag") : TR("%d item(s) stored"),
+                             dep.lastMoved);
                     ImGui::TextColored(kGoodText, "%s", msg);
                 }
                 else if (dep.lastFailed > 0 || dep.lastCompletedErr != 0)
                 {
-                    ImGui::TextColored(kDanger, "%s", TR("Storage full or item rejected"));
+                    ImGui::TextColored(kDanger, "%s",
+                                       dep.lastFromChest ? TR("Bag full or item rejected")
+                                                         : TR("Storage full or item rejected"));
                 }
                 else
                 {
                     ImGui::TextColored(kMuted, "%s", TR("No transferable items"));
                 }
-                if (dep.lastSkippedKey > 0 || dep.lastSkippedLocked > 0)
+                if (dep.lastFromChest)
+                {
+                    if (dep.lastSkippedLocked > 0)
+                    {
+                        char sk[128];
+                        snprintf(sk, sizeof sk, TR("Locked (kept in chest): %d"), dep.lastSkippedLocked);
+                        ImGui::TextColored(kMuted, "%s", sk);
+                    }
+                }
+                else if (dep.lastSkippedKey > 0 || dep.lastSkippedLocked > 0)
                 {
                     char sk[128];
                     snprintf(sk, sizeof sk, TR("Kept in bag: %d key, %d locked"), dep.lastSkippedKey, dep.lastSkippedLocked);
@@ -14295,7 +14327,9 @@ namespace ml::gui
             }
             else
             {
-                ImGui::TextDisabled("%s", TR("Key items & locked stay in bag"));
+                ImGui::TextDisabled("%s",
+                                    s_withdrawMode ? TR("Locked items stay in chest")
+                                                   : TR("Key items & locked stay in bag"));
             }
 
             ImGui::Separator();
@@ -14314,7 +14348,7 @@ namespace ml::gui
                     for (int sub = 0; sub < subCount; ++sub)
                     {
                         const ml::events::StorageSubcatCount cnt = (bag.valid && ci < 16 && sub < 8)
-                            ? bag.counts[ci][sub]
+                            ? (s_withdrawMode ? bag.chestCounts[ci][sub] : bag.counts[ci][sub])
                             : ml::events::StorageSubcatCount{};
                         const char* subLabel = TR(Checklist::SubCategoryName(cat, sub));
                         char btnBuf[160];
@@ -14328,7 +14362,7 @@ namespace ml::gui
                         }
                         if (ImGui::Button(btnBuf, ImVec2(btnW, 0.0f)) && canPress)
                         {
-                            ml::events::RequestDepositSubcategory(ci, sub);
+                            ml::events::RequestDepositSubcategory(ci, sub, s_withdrawMode);
                         }
                         if (!canPress)
                         {
@@ -14338,11 +14372,20 @@ namespace ml::gui
                         {
                             ImGui::BeginTooltip();
                             ImGui::Text("%s > %s", TR(Checklist::CategoryName(cat)), subLabel);
-                            ImGui::Text(TR("Ready to store: %u"), static_cast<unsigned>(cnt.transferable));
-                            if (cnt.locked > 0)
-                                ImGui::TextColored(kGold, TR("Locked (stay in bag): %u"), static_cast<unsigned>(cnt.locked));
-                            if (cnt.keyProtected > 0)
-                                ImGui::TextColored(kGoodText, TR("Key items (stay in bag): %u"), static_cast<unsigned>(cnt.keyProtected));
+                            if (s_withdrawMode)
+                            {
+                                ImGui::Text(TR("Ready to move to bag: %u"), static_cast<unsigned>(cnt.transferable));
+                                if (cnt.locked > 0)
+                                    ImGui::TextColored(kGold, TR("Locked (stay in chest): %u"), static_cast<unsigned>(cnt.locked));
+                            }
+                            else
+                            {
+                                ImGui::Text(TR("Ready to store: %u"), static_cast<unsigned>(cnt.transferable));
+                                if (cnt.locked > 0)
+                                    ImGui::TextColored(kGold, TR("Locked (stay in bag): %u"), static_cast<unsigned>(cnt.locked));
+                                if (cnt.keyProtected > 0)
+                                    ImGui::TextColored(kGoodText, TR("Key items (stay in bag): %u"), static_cast<unsigned>(cnt.keyProtected));
+                            }
                             ImGui::EndTooltip();
                         }
                     }

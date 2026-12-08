@@ -146,10 +146,11 @@ namespace ml::events
     struct Seen { uint32_t eid; Action act; unsigned long at; };
     int  DrainSeen(Seen* out, int max);
 
-    // Personal Storage category deposit (UI -> game thread).
+    // Personal Storage category transfer (UI -> game thread).
     struct StorageDepositStatus
     {
         bool     active = false;
+        bool     fromChest = false;
         int      cat = 0;
         int      sub = 0;
         int      moved = 0;
@@ -158,6 +159,7 @@ namespace ml::events
         int      skippedKey = 0;
         uint32_t lastErr = 0;
         uint32_t completedSeq = 0;
+        bool     lastFromChest = false;
         int      lastMoved = 0;
         int      lastFailed = 0;
         int      lastSkippedLocked = 0;
@@ -175,10 +177,12 @@ namespace ml::events
     struct StorageBagSummary
     {
         bool valid = false;
+        bool canWithdraw = false;
         StorageSubcatCount counts[16][8]{};
+        StorageSubcatCount chestCounts[16][8]{};
     };
     StorageBagSummary GetStorageBagSummary();
 
-    bool RequestDepositSubcategory(int cat, int sub);
+    bool RequestDepositSubcategory(int cat, int sub, bool fromChest = false);
     StorageDepositStatus GetStorageDepositStatus();
 }

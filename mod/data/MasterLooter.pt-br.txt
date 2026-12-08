@@ -1238,12 +1238,22 @@ Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), pres
 Storage chests capacity (slots)	Capacidade dos baús (slots)
 vanilla	padrão do jogo
 Store in Chest	Guardar no Baú
+Store in Bag	Guardar na Mochila
+Click to switch to: Store in Chest	Clique para mudar para: Guardar no Baú
+Click to switch to: Store in Bag	Clique para mudar para: Guardar na Mochila
 Storing...	Guardando...
+Withdrawing...	Retirando...
 %d item(s) stored	%d ite(ns) guardado(s)
+%d item(s) moved to bag	%d ite(ns) movido(s) para a mochila
 Storage full or item rejected	Baú cheio ou item recusado
+Bag full or item rejected	Mochila cheia ou item recusado
 No transferable items	Nenhum item transferível
 Kept in bag: %d key, %d locked	Mantidos na mochila: %d chave, %d trancados
+Locked (kept in chest): %d	Trancados (ficam no baú): %d
 Key items & locked stay in bag	Itens-chave e trancados ficam na mochila
+Locked items stay in chest	Itens trancados ficam no baú
 Ready to store: %u	Prontos para guardar: %u
+Ready to move to bag: %u	Prontos para mover para a mochila: %u
 Locked (stay in bag): %u	Trancados (ficam na mochila): %u
+Locked (stay in chest): %u	Trancados (ficam no baú): %u
 Key items (stay in bag): %u	Itens-chave (ficam na mochila): %u

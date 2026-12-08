@@ -1166,10 +1166,11 @@ namespace ml::events
         InterlockedExchange(&g_draining, 0);
     }
 
-    // --- Personal Storage batch deposit ------------------------------------
+    // --- Personal Storage batch transfer -----------------------------------
     struct DepositState
     {
         bool active = false;
+        bool fromChest = false;
         int  cat = 0;
         int  sub = 0;
         bool inFlight = false;
@@ -1184,6 +1185,7 @@ namespace ml::events
         int  skippedKey = 0;
         uint32_t lastErr = 0;
         uint32_t completedSeq = 0;
+        bool lastFromChest = false;
         int  lastMoved = 0;
         int  lastFailed = 0;
         int  lastSkippedLocked = 0;
@@ -1205,6 +1207,7 @@ namespace ml::events
         g_dep.flightSlot = -1;
         g_dep.flightIid = 0;
         g_dep.flightQty = 0;
+        g_dep.lastFromChest = g_dep.fromChest;
         g_dep.lastCat = g_dep.cat;
         g_dep.lastSub = g_dep.sub;
         g_dep.lastMoved = g_dep.moved;
@@ -1215,18 +1218,28 @@ namespace ml::events
         ++g_dep.completedSeq;
         g_dep.failedIids.clear();
         g_bagSummaryDirty = true;
-        LOG("[storage] deposit finished (%s): cat=%d sub=%d moved=%d failed=%d skippedLocked=%d skippedKey=%d lastErr=0x%X",
-            reason, g_dep.lastCat, g_dep.lastSub, g_dep.lastMoved, g_dep.lastFailed,
-            g_dep.lastSkippedLocked, g_dep.lastSkippedKey, g_dep.lastCompletedErr);
+        LOG("[storage] %s finished (%s): cat=%d sub=%d moved=%d failed=%d skippedLocked=%d skippedKey=%d lastErr=0x%X",
+            g_dep.lastFromChest ? "withdraw" : "deposit", reason, g_dep.lastCat, g_dep.lastSub,
+            g_dep.lastMoved, g_dep.lastFailed, g_dep.lastSkippedLocked, g_dep.lastSkippedKey, g_dep.lastCompletedErr);
     }
 
-    bool RequestDepositSubcategory(int cat, int sub)
+    bool RequestDepositSubcategory(int cat, int sub, bool fromChest)
     {
         const game::StorageSnapshot stor = game::ReadStorageSnapshot();
         if (!stor.personalOpen) return false;
-        if (!game::F().clientMoveToOtherInv)
+        if (stor.bucketMode)
         {
-            LOG_ERR("[storage] RequestDepositSubcategory refused: ClientMoveToOtherInv not resolved");
+            if (!game::F().clientMoveBucketItem || !game::F().bucketMoveTableGlobal ||
+                stor.storageBucketIdx == UINT32_MAX)
+            {
+                LOG_ERR("[storage] RequestDepositSubcategory refused: Personal Storage bucket move unresolved");
+                return false;
+            }
+        }
+        else if (fromChest || !game::F().clientMoveToOtherInv)
+        {
+            LOG_ERR("[storage] RequestDepositSubcategory refused: external container move unavailable (fromChest=%u)",
+                static_cast<unsigned>(fromChest));
             return false;
         }
         Lock();
@@ -1236,6 +1249,7 @@ namespace ml::events
             return false;
         }
         g_dep.active = true;
+        g_dep.fromChest = fromChest;
         g_dep.cat = cat;
         g_dep.sub = sub;
         g_dep.inFlight = false;
@@ -1251,8 +1265,9 @@ namespace ml::events
         g_dep.lastErr = 0;
         g_dep.failedIids.clear();
         Unlock();
-        LOG("[storage] deposit queued: cat=%d sub=%d dstKey=0x%llX",
-            cat, sub, static_cast<unsigned long long>(stor.dstUniqueKey));
+        LOG("[storage] %s queued: cat=%d sub=%d bucketMode=%u bIdx=%u dstKey=0x%llX",
+            fromChest ? "withdraw" : "deposit", cat, sub, static_cast<unsigned>(stor.bucketMode),
+            static_cast<unsigned>(stor.storageBucketIdx), static_cast<unsigned long long>(stor.dstUniqueKey));
         return true;
     }
 
@@ -1261,6 +1276,7 @@ namespace ml::events
         StorageDepositStatus out;
         Lock();
         out.active = g_dep.active;
+        out.fromChest = g_dep.fromChest;
         out.cat = g_dep.cat;
         out.sub = g_dep.sub;
         out.moved = g_dep.moved;
@@ -1269,6 +1285,7 @@ namespace ml::events
         out.skippedKey = g_dep.skippedKey;
         out.lastErr = g_dep.lastErr;
         out.completedSeq = g_dep.completedSeq;
+        out.lastFromChest = g_dep.lastFromChest;
         out.lastMoved = g_dep.lastMoved;
         out.lastFailed = g_dep.lastFailed;
         out.lastSkippedLocked = g_dep.lastSkippedLocked;
@@ -1288,22 +1305,31 @@ namespace ml::events
         return out;
     }
 
-    static void PublishBagSummary(const game::InvEntry* entries, int total)
+    static void RecordSubcatEntry(StorageSubcatCount& dst, const Item& it, uintptr_t addr, bool protectKeys)
+    {
+        if (protectKeys && Checklist::IsProtectedKeyItem(it)) ++dst.keyProtected;
+        else if (game::IsSlotLocked(addr)) ++dst.locked;
+        else ++dst.transferable;
+    }
+
+    static void PublishBagSummary(const game::InvEntry* entries, int total, uint32_t storageBucketIdx)
     {
         StorageBagSummary sum;
         sum.valid = true;
+        sum.canWithdraw = (storageBucketIdx != UINT32_MAX);
         for (int i = 0; i < total; ++i)
         {
             const game::InvEntry& e = entries[i];
-            if (e.bucket != static_cast<int>(kInv_BagBucket)) continue;
+            const bool inBag = (e.bucket == static_cast<int>(kInv_BagBucket));
+            const bool inChest = (storageBucketIdx != UINT32_MAX && e.bucket == static_cast<int>(storageBucketIdx));
+            if (!inBag && !inChest) continue;
             const Item* it = ItemDb::ByRow(e.tid);
             if (!it) continue;
             const int cat = static_cast<int>(Checklist::CategoryOf(*it));
             const int sub = Checklist::SubCategoryOf(*it);
             if (cat < 0 || cat >= 16 || sub < 0 || sub >= 8) continue;
-            if (Checklist::IsProtectedKeyItem(*it)) ++sum.counts[cat][sub].keyProtected;
-            else if (game::IsSlotLocked(e.addr)) ++sum.counts[cat][sub].locked;
-            else ++sum.counts[cat][sub].transferable;
+            if (inBag) RecordSubcatEntry(sum.counts[cat][sub], *it, e.addr, true);
+            else       RecordSubcatEntry(sum.chestCounts[cat][sub], *it, e.addr, false);
         }
         Lock();
         g_bagSummary = sum;
@@ -1320,6 +1346,7 @@ namespace ml::events
 
         Lock();
         const bool active = g_dep.active;
+        const bool fromChest = g_dep.fromChest;
         const int targetCat = g_dep.cat;
         const int targetSub = g_dep.sub;
         const bool waitingFlight = g_dep.inFlight;
@@ -1354,11 +1381,21 @@ namespace ml::events
             return;
         }
 
-        std::vector<game::InvEntry> entries(1500);
+        const uint32_t chestBucketIdx = stor.bucketMode ? stor.storageBucketIdx : UINT32_MAX;
+        std::vector<game::InvEntry> entries(2048);
         const int total = game::HolderEntries(holder, entries.data(), static_cast<int>(entries.size()));
-        PublishBagSummary(entries.data(), total);
+        PublishBagSummary(entries.data(), total, chestBucketIdx);
 
         if (!active) return;
+
+        const int srcBucketIdx = fromChest ? static_cast<int>(chestBucketIdx) : static_cast<int>(kInv_BagBucket);
+        if (srcBucketIdx < 0)
+        {
+            Lock();
+            if (g_dep.active) FinalizeDepositLocked("no storage bucket");
+            Unlock();
+            return;
+        }
 
         if (waitingFlight)
         {
@@ -1366,7 +1403,7 @@ namespace ml::events
             for (int i = 0; i < total; ++i)
             {
                 const game::InvEntry& e = entries[i];
-                if (e.bucket == static_cast<int>(kInv_BagBucket) && e.slot == flightSlot &&
+                if (e.bucket == srcBucketIdx && e.slot == flightSlot &&
                     e.iid == flightIid && e.count == flightQty)
                 {
                     stillSame = true;
@@ -1407,18 +1444,20 @@ namespace ml::events
         int lockedCount = 0;
         int keyCount = 0;
         int candSlot = -1;
+        uint16_t candTid = 0;
         uint32_t candIid = 0;
         long long candQty = 0;
+        uintptr_t candAddr = 0;
 
         for (int i = 0; i < total; ++i)
         {
             const game::InvEntry& e = entries[i];
-            if (e.bucket != static_cast<int>(kInv_BagBucket)) continue;
+            if (e.bucket != srcBucketIdx) continue;
             const Item* it = ItemDb::ByRow(e.tid);
             if (!it) continue;
             if (static_cast<int>(Checklist::CategoryOf(*it)) != targetCat) continue;
             if (Checklist::SubCategoryOf(*it) != targetSub) continue;
-            if (Checklist::IsProtectedKeyItem(*it)) { ++keyCount; continue; }
+            if (!fromChest && Checklist::IsProtectedKeyItem(*it)) { ++keyCount; continue; }
             if (game::IsSlotLocked(e.addr)) { ++lockedCount; continue; }
             bool wasFailed = false;
             for (uint32_t fid : failedCopy) if (fid == e.iid) { wasFailed = true; break; }
@@ -1426,8 +1465,10 @@ namespace ml::events
             if (candSlot < 0)
             {
                 candSlot = e.slot;
+                candTid = e.tid;
                 candIid = e.iid;
                 candQty = e.count;
+                candAddr = e.addr;
             }
         }
 
@@ -1445,10 +1486,21 @@ namespace ml::events
             return;
         }
 
-        const uint16_t bagBucketType = game::BagBucketType();
         uint32_t err = 0;
-        const bool movedOk = game::CallMoveToOtherInventory(
-            stor.dstUniqueKey, bagBucketType, static_cast<uint16_t>(candSlot), 0xFFFF, &err);
+        bool movedOk = false;
+        if (stor.bucketMode)
+        {
+            uint16_t subKey = 0;
+            mem::Read16(candAddr + ml::sig::kOff_Slot_SubKey, &subKey);
+            movedOk = game::CallMovePersonalStorageItem(
+                static_cast<uint16_t>(candSlot), candQty, candTid, subKey, !fromChest, &err);
+        }
+        else
+        {
+            const uint16_t bagBucketType = game::BagBucketType();
+            movedOk = game::CallMoveToOtherInventory(
+                stor.dstUniqueKey, bagBucketType, static_cast<uint16_t>(candSlot), 0xFFFF, &err);
+        }
 
         Lock();
         if (g_dep.active)

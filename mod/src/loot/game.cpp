@@ -25,7 +25,7 @@ namespace ml::game
 
     // ------------------------------------------------------------ resolve ----
     static Fns      g_f;
-    static SigResult g_sigs[40];
+    static SigResult g_sigs[48];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
@@ -40,9 +40,12 @@ namespace ml::game
     static std::atomic<float> g_worldMapSpan{ 0.0f }, g_worldMapOriginX{ 0.0f }, g_worldMapOriginZ{ 0.0f };
     static std::atomic<uintptr_t> g_warehouseRoot{ 0 }, g_warehouseVt{ 0 };
     static std::atomic<bool> g_warehouseKnown{ false }, g_warehouseOpen{ false }, g_warehousePersonal{ false };
-    static std::atomic<uint16_t> g_warehouseInvKey{ 0xFFFF };
+    static std::atomic<bool> g_warehouseLifecycleOpen{ false }, g_warehouseSawLifecycle{ false }, g_warehouseBucketMode{ false };
+    static std::atomic<uint16_t> g_warehouseInvKey{ 0xFFFF }, g_warehouseStorageBucketType{ 0xFFFF };
+    static std::atomic<uint32_t> g_warehouseStorageBucketIdx{ UINT32_MAX };
     static std::atomic<uint8_t> g_warehouseMode409{ 0xFF }, g_warehouseActive401{ 0 };
     static std::atomic<uint8_t> g_warehouseVisB9{ 0 }, g_warehouseOpenBA{ 0 };
+    static std::atomic<uint8_t> g_warehouseVisBD{ 0 }, g_warehouseHiddenBE{ 0 }, g_warehouseInit3FE{ 0 };
     static std::atomic<uint64_t> g_warehouseDstKey{ 0xFFFFFFFFFFFFFFFFull }, g_warehouseHits{ 0 };
 
     static void OwnerOf(uintptr_t dest, char* owner, size_t n)
@@ -122,7 +125,7 @@ namespace ml::game
         uintptr_t a = mem::FindUnique(pattern, &hits);
         char owner[MAX_PATH] = "";
         if (!a && !hits) a = FindUnderPatch(pattern, owner, sizeof owner);
-        if (g_sigN < 32) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
+        if (g_sigN < 48) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
         if (a && owner[0])
             LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
                 name, static_cast<unsigned long long>(mem::Rva(a)), owner);
@@ -609,6 +612,18 @@ namespace ml::game
         g_f.sendDest     = Scan("send_dest", kSig_SendSelfDestReq, false);
         g_f.setNavDest   = Scan("set_nav_dest", kSig_SetNavDest, false);
         g_f.clientMoveToOtherInv = Scan("move_to_other", kSig_ClientMoveToOtherInv, false);
+        g_f.clientMoveFromOtherInv = Scan("move_from_other", kSig_ClientMoveFromOtherInv, false);
+        g_f.clientMoveBucketItem = Scan("move_bucket", kSig_ClientMoveBucketItem, false);
+        if (g_f.clientMoveToOtherInv)
+        {
+            const uintptr_t tbl = mem::RipAt(g_f.clientMoveToOtherInv + kOff_ClientMoveToOther_TableSite, 7);
+            const uintptr_t getter = mem::RipAt(g_f.clientMoveToOtherInv + kOff_ClientMoveToOther_GetEntry, 5);
+            if (mem::InImage(tbl)) g_f.bucketMoveTableGlobal = tbl;
+            if (mem::InImage(getter)) g_f.getBucketMoveEntry = getter;
+            LOG("[sig] bucket move    table +0x%llX getter +0x%llX",
+                static_cast<unsigned long long>(tbl ? mem::Rva(tbl) : 0),
+                static_cast<unsigned long long>(getter ? mem::Rva(getter) : 0));
+        }
         {
             size_t h = 0;
             g_f.invHolder = mem::FindUnique(kSig_InvHolder3840, &h) ? Scan("inv_holder", kSig_InvHolder3840, false)
@@ -657,8 +672,8 @@ namespace ml::game
                     static_cast<unsigned long long>(gim ? mem::Rva(gim) : 0));
             }
         }
-        if (g_sigN < 40) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
-        if (g_sigN < 40) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 48) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 48) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
         LOG("[sig] iteminfo global %s, gimmickinfo global %s",
             g_f.itemTableGlobal ? "found" : "missing", g_f.gimmickTableGlobal ? "found" : "missing");
 
@@ -702,7 +717,7 @@ namespace ml::game
                     g_f.camDirXOff = xOff;
                 }
             }
-            if (g_sigN < 32) g_sigs[g_sigN++] = { "scene camera", g_f.sceneMgrGlobal, g_f.sceneMgrGlobal ? 1u : 0u, false };
+            if (g_sigN < 48) g_sigs[g_sigN++] = { "scene camera", g_f.sceneMgrGlobal, g_f.sceneMgrGlobal ? 1u : 0u, false };
             LOG("[sig] scene camera   mgr +0x%llX (arr +0x%X), view +0x%X, dir (+0x%X, +0x%X) [getter %zu, yaw %zu]",
                 static_cast<unsigned long long>(g_f.sceneMgrGlobal ? mem::Rva(g_f.sceneMgrGlobal) : 0),
                 g_f.sceneArrOff, g_f.viewCamOff, g_f.camDirXOff, g_f.camDirZOff, getterHits, camHits);
@@ -915,6 +930,38 @@ namespace ml::game
         return InvTypeLookup(2);
     }
 
+    uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut)
+    {
+        if (bucketIndexOut) *bucketIndexOut = UINT32_MAX;
+        const uintptr_t me = ControlledActor();
+        const uintptr_t holder = me ? Holder(me) : 0;
+        const uint16_t whKey = PersonalStorageInvKey();
+        const uint16_t whType = (whKey != 0xFFFF) ? InvTypeLookup(whKey) : 0xFFFF;
+        if (holder)
+        {
+            BucketInfo buckets[64] = {};
+            const int bn = HolderBuckets(holder, buckets, 64);
+            if (whType != 0xFFFF)
+            {
+                for (int i = 0; i < bn; ++i)
+                {
+                    if (buckets[i].type == whType)
+                    {
+                        if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
+                        return buckets[i].type;
+                    }
+                }
+            }
+            if (static_cast<int>(kInv_PersonalStorageBucketFallback) < bn &&
+                buckets[kInv_PersonalStorageBucketFallback].type != 0xFFFF)
+            {
+                if (bucketIndexOut) *bucketIndexOut = kInv_PersonalStorageBucketFallback;
+                return buckets[kInv_PersonalStorageBucketFallback].type;
+            }
+        }
+        return whType;
+    }
+
     bool IsSlotLocked(uintptr_t slotAddr)
     {
         uint8_t locked = 0;
@@ -934,19 +981,19 @@ namespace ml::game
         return invCtrl;
     }
 
-    static uint64_t ResolveWarehouseDstKey(uint16_t whKey)
+    static uintptr_t FindContainerInInvCtrl(uint16_t matchInvKey, uint64_t matchUniqueKey, uint64_t* outMatchedKey)
     {
-        if (whKey == 0xFFFF) return 0xFFFFFFFFFFFFFFFFull;
+        if (outMatchedKey) *outMatchedKey = 0xFFFFFFFFFFFFFFFFull;
         const uintptr_t invCtrl = ControlledInvCtrl();
-        if (!invCtrl) return 0xFFFFFFFFFFFFFFFFull;
+        if (!invCtrl) return 0;
         uintptr_t arr = 0;
         uint32_t cnt = 0;
         if (!mem::ReadPtr(invCtrl + 0x18, &arr) || !mem::Read32(invCtrl + 0x20, &cnt) || !arr || cnt == 0 || cnt > 256)
-            return 0xFFFFFFFFFFFFFFFFull;
+            return 0;
 
-        uint64_t matched = 0xFFFFFFFFFFFFFFFFull;
         static bool s_loggedOnce = false;
         const bool logScan = !s_loggedOnce;
+        uintptr_t matchedCont = 0;
         for (uint32_t i = 0; i < cnt; ++i)
         {
             uintptr_t cont = 0;
@@ -964,34 +1011,76 @@ namespace ml::game
                     i, cnt, reinterpret_cast<void*>(cont), active50, k24, cInvKey,
                     static_cast<unsigned long long>(ukey));
             }
-            if (matched == 0xFFFFFFFFFFFFFFFFull && active50 != 0 &&
-                ukey != 0 && ukey != 0xFFFFFFFFFFFFFFFFull && cInvKey == whKey)
+            if (!matchedCont && active50 != 0 && ukey != 0 && ukey != 0xFFFFFFFFFFFFFFFFull)
             {
-                matched = ukey;
+                const bool keyMatches = (matchUniqueKey != 0xFFFFFFFFFFFFFFFFull && ukey == matchUniqueKey) ||
+                                        (matchInvKey != 0xFFFF && cInvKey == matchInvKey);
+                if (keyMatches)
+                {
+                    matchedCont = cont;
+                    if (outMatchedKey) *outMatchedKey = ukey;
+                }
             }
         }
         if (logScan) s_loggedOnce = true;
-        return matched;
+        return matchedCont;
+    }
+
+    uintptr_t FindStorageContainerByKey(uint64_t dstUniqueKey)
+    {
+        if (dstUniqueKey == 0 || dstUniqueKey == 0xFFFFFFFFFFFFFFFFull) return 0;
+        return FindContainerInInvCtrl(0xFFFF, dstUniqueKey, nullptr);
+    }
+
+    static uint64_t ResolveWarehouseDstKey(uint16_t whKey)
+    {
+        if (whKey == 0xFFFF) return 0xFFFFFFFFFFFFFFFFull;
+        uint64_t matchedKey = 0xFFFFFFFFFFFFFFFFull;
+        FindContainerInInvCtrl(whKey, 0xFFFFFFFFFFFFFFFFull, &matchedKey);
+        return matchedKey;
+    }
+
+    void NotifyWarehouseLifecycle(uintptr_t root, bool open)
+    {
+        g_warehouseSawLifecycle.store(true, std::memory_order_release);
+        g_warehouseLifecycleOpen.store(open, std::memory_order_release);
+        if (!mem::Plausible(root)) return;
+        if (open)
+        {
+            g_warehouseRoot.store(root, std::memory_order_release);
+            ObserveWarehouse(root, g_warehouseVt.load(std::memory_order_relaxed));
+        }
+        else if (g_warehouseRoot.load(std::memory_order_acquire) == root)
+        {
+            g_warehouseOpen.store(false, std::memory_order_relaxed);
+            g_warehousePersonal.store(false, std::memory_order_relaxed);
+        }
     }
 
     void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt)
     {
         if (!mem::Plausible(root)) return;
         const uint64_t hits = g_warehouseHits.fetch_add(1, std::memory_order_relaxed) + 1;
-        uint8_t visB9 = 0, openBA = 0, active401 = 0, mode409 = 0xFF;
+        uint8_t visB9 = 0, openBA = 0, visBD = 0, hiddenBE = 0, init3FE = 0, active401 = 0, mode409 = 0xFF;
         uint16_t invKey = 0xFFFF;
         uint64_t dstKey = 0xFFFFFFFFFFFFFFFFull;
         if (!mem::Read8(root + kOff_Wh2_VisibleB9, &visB9) ||
             !mem::Read8(root + kOff_Wh2_OpenBA, &openBA) ||
+            !mem::Read8(root + kOff_Wh2_VisibleBD, &visBD) ||
+            !mem::Read8(root + kOff_Wh2_HiddenBE, &hiddenBE) ||
+            !mem::Read8(root + kOff_Wh2_Init3FE, &init3FE) ||
             !mem::Read8(root + kOff_Wh2_Active401, &active401) ||
             !mem::Read8(root + kOff_Wh2_Mode409, &mode409) ||
             !mem::Read16(root + kOff_Wh2_InvKey, &invKey) ||
             !mem::Read64(root + kOff_Wh2_DstContainerKey, &dstKey))
             return;
 
+        const bool sawLc = g_warehouseSawLifecycle.load(std::memory_order_acquire);
+        const bool lcOpen = g_warehouseLifecycleOpen.load(std::memory_order_acquire);
         const uint16_t whKey = PersonalStorageInvKey();
-        const bool isOpen = (openBA != 0);
-        if (isOpen && (mode409 == 0) && (dstKey == 0 || dstKey == 0xFFFFFFFFFFFFFFFFull))
+        const bool isOpen = IsWarehouseVisibleNow(lcOpen, sawLc, visB9, visBD, hiddenBE);
+        const bool bucketMode = (active401 == 0);
+        if (isOpen && !bucketMode && (mode409 == 0) && (dstKey == 0 || dstKey == 0xFFFFFFFFFFFFFFFFull))
         {
             const uint64_t liveDst = ResolveWarehouseDstKey(whKey);
             if (liveDst != 0 && liveDst != 0xFFFFFFFFFFFFFFFFull)
@@ -1000,40 +1089,57 @@ namespace ml::game
                 if (invKey == 0xFFFF) invKey = whKey;
             }
         }
-        const bool isPersonal = isOpen && (mode409 == 0) &&
-            (invKey == 0xFFFF || (whKey != 0xFFFF && invKey == whKey));
+        uint32_t storageBucketIdx = UINT32_MAX;
+        const uint16_t storageBucketType = (isOpen && bucketMode) ? PersonalStorageBucketType(&storageBucketIdx) : 0xFFFF;
+        const bool personalTag = (invKey == 0xFFFF || (whKey != 0xFFFF && invKey == whKey));
+        const bool isPersonal = isOpen && (mode409 == 0) && personalTag &&
+            (!bucketMode || storageBucketType != 0xFFFF);
 
         if (expectedVt) g_warehouseVt.store(expectedVt, std::memory_order_relaxed);
         g_warehouseRoot.store(root, std::memory_order_release);
         g_warehouseVisB9.store(visB9, std::memory_order_relaxed);
         g_warehouseOpenBA.store(openBA, std::memory_order_relaxed);
+        g_warehouseVisBD.store(visBD, std::memory_order_relaxed);
+        g_warehouseHiddenBE.store(hiddenBE, std::memory_order_relaxed);
+        g_warehouseInit3FE.store(init3FE, std::memory_order_relaxed);
         g_warehouseActive401.store(active401, std::memory_order_relaxed);
         g_warehouseMode409.store(mode409, std::memory_order_relaxed);
         g_warehouseInvKey.store(invKey, std::memory_order_relaxed);
         g_warehouseDstKey.store(dstKey, std::memory_order_relaxed);
+        g_warehouseBucketMode.store(bucketMode, std::memory_order_relaxed);
+        g_warehouseStorageBucketType.store(storageBucketType, std::memory_order_relaxed);
+        g_warehouseStorageBucketIdx.store(storageBucketIdx, std::memory_order_relaxed);
         g_warehouseOpen.store(isOpen, std::memory_order_relaxed);
         g_warehousePersonal.store(isPersonal, std::memory_order_relaxed);
         g_warehouseKnown.store(true, std::memory_order_release);
 
         static uintptr_t lastRoot = 0;
-        static bool lastOpen = false, lastPersonal = false;
-        static uint8_t lastB9 = 0xFF, lastBA = 0xFF, last401 = 0xFF, last409 = 0xFF;
-        static uint16_t lastInvKey = 0xFFFF;
+        static bool lastOpen = false, lastPersonal = false, lastLcOpen = false, lastBucketMode = false;
+        static uint8_t lastB9 = 0xFF, lastBA = 0xFF, lastBD = 0xFF, lastBE = 0xFF, last3FE = 0xFF, last401 = 0xFF, last409 = 0xFF;
+        static uint16_t lastInvKey = 0xFFFF, lastSBType = 0xFFFF;
+        static uint32_t lastSBIdx = UINT32_MAX;
         static uint64_t lastDstKey = 0xFFFFFFFFFFFFFFFFull;
         if (root != lastRoot || isOpen != lastOpen || isPersonal != lastPersonal ||
-            visB9 != lastB9 || openBA != lastBA || active401 != last401 ||
-            mode409 != last409 || invKey != lastInvKey || dstKey != lastDstKey)
+            lcOpen != lastLcOpen || bucketMode != lastBucketMode ||
+            visB9 != lastB9 || openBA != lastBA || visBD != lastBD || hiddenBE != lastBE || init3FE != last3FE ||
+            active401 != last401 || mode409 != last409 || invKey != lastInvKey ||
+            storageBucketType != lastSBType || storageBucketIdx != lastSBIdx || dstKey != lastDstKey)
         {
-            LOG("[storage state] hits %llu root %p open=%u personal=%u +B9=%u +BA=%u +401=%u +409=%u invKey=%u (whKey=%u) dstKey=0x%llX",
+            LOG("[storage state] hits %llu root %p open=%u personal=%u bucketMode=%u lc=%u +B9=%u +BA=%u +BD=%u +BE=%u +3FE=%u +401=%u +409=%u invKey=%u (whKey=%u) bIdx=%u bType=%u dstKey=0x%llX",
                 static_cast<unsigned long long>(hits), reinterpret_cast<void*>(root),
                 static_cast<unsigned>(isOpen), static_cast<unsigned>(isPersonal),
+                static_cast<unsigned>(bucketMode), static_cast<unsigned>(lcOpen),
                 static_cast<unsigned>(visB9), static_cast<unsigned>(openBA),
+                static_cast<unsigned>(visBD), static_cast<unsigned>(hiddenBE), static_cast<unsigned>(init3FE),
                 static_cast<unsigned>(active401), static_cast<unsigned>(mode409),
                 static_cast<unsigned>(invKey), static_cast<unsigned>(whKey),
+                static_cast<unsigned>(storageBucketIdx), static_cast<unsigned>(storageBucketType),
                 static_cast<unsigned long long>(dstKey));
             lastRoot = root; lastOpen = isOpen; lastPersonal = isPersonal;
-            lastB9 = visB9; lastBA = openBA; last401 = active401;
-            last409 = mode409; lastInvKey = invKey; lastDstKey = dstKey;
+            lastLcOpen = lcOpen; lastBucketMode = bucketMode;
+            lastB9 = visB9; lastBA = openBA; lastBD = visBD; lastBE = hiddenBE; last3FE = init3FE;
+            last401 = active401; last409 = mode409; lastInvKey = invKey;
+            lastSBType = storageBucketType; lastSBIdx = storageBucketIdx; lastDstKey = dstKey;
         }
     }
 
@@ -1043,6 +1149,7 @@ namespace ml::game
         if (g_warehouseRoot.compare_exchange_strong(expected, 0, std::memory_order_acq_rel))
         {
             g_warehouseKnown.store(false, std::memory_order_release);
+            g_warehouseLifecycleOpen.store(false, std::memory_order_relaxed);
             g_warehouseOpen.store(false, std::memory_order_relaxed);
             g_warehousePersonal.store(false, std::memory_order_relaxed);
         }
@@ -1067,13 +1174,21 @@ namespace ml::game
         g_warehouseRoot.store(0, std::memory_order_release);
         g_warehouseVt.store(0, std::memory_order_relaxed);
         g_warehouseKnown.store(false, std::memory_order_release);
+        g_warehouseLifecycleOpen.store(false, std::memory_order_relaxed);
+        g_warehouseSawLifecycle.store(false, std::memory_order_relaxed);
+        g_warehouseBucketMode.store(false, std::memory_order_relaxed);
         g_warehouseOpen.store(false, std::memory_order_relaxed);
         g_warehousePersonal.store(false, std::memory_order_relaxed);
         g_warehouseInvKey.store(0xFFFF, std::memory_order_relaxed);
+        g_warehouseStorageBucketType.store(0xFFFF, std::memory_order_relaxed);
+        g_warehouseStorageBucketIdx.store(UINT32_MAX, std::memory_order_relaxed);
         g_warehouseMode409.store(0xFF, std::memory_order_relaxed);
         g_warehouseActive401.store(0, std::memory_order_relaxed);
         g_warehouseVisB9.store(0, std::memory_order_relaxed);
         g_warehouseOpenBA.store(0, std::memory_order_relaxed);
+        g_warehouseVisBD.store(0, std::memory_order_relaxed);
+        g_warehouseHiddenBE.store(0, std::memory_order_relaxed);
+        g_warehouseInit3FE.store(0, std::memory_order_relaxed);
         g_warehouseDstKey.store(0xFFFFFFFFFFFFFFFFull, std::memory_order_relaxed);
         g_warehouseHits.store(0, std::memory_order_relaxed);
     }
@@ -1091,6 +1206,13 @@ namespace ml::game
             s.active401 = g_warehouseActive401.load(std::memory_order_relaxed);
             s.visibleB9 = g_warehouseVisB9.load(std::memory_order_relaxed);
             s.openBA = g_warehouseOpenBA.load(std::memory_order_relaxed);
+            s.visibleBD = g_warehouseVisBD.load(std::memory_order_relaxed);
+            s.hiddenBE = g_warehouseHiddenBE.load(std::memory_order_relaxed);
+            s.init3FE = g_warehouseInit3FE.load(std::memory_order_relaxed);
+            s.lifecycleOpen = g_warehouseLifecycleOpen.load(std::memory_order_relaxed);
+            s.bucketMode = g_warehouseBucketMode.load(std::memory_order_relaxed);
+            s.storageBucketType = g_warehouseStorageBucketType.load(std::memory_order_relaxed);
+            s.storageBucketIdx = g_warehouseStorageBucketIdx.load(std::memory_order_relaxed);
             s.dstUniqueKey = g_warehouseDstKey.load(std::memory_order_relaxed);
             s.open = g_warehouseOpen.load(std::memory_order_relaxed);
             s.personalOpen = g_warehousePersonal.load(std::memory_order_relaxed);
@@ -1098,40 +1220,135 @@ namespace ml::game
         return s;
     }
 
-    static bool CallMoveRaw(uintptr_t fn, uintptr_t invCtrl, uint32_t* outErr,
-                            uint64_t dstUniqueKey, uint16_t fromBucketType,
-                            uint16_t fromSlotIdx, uint16_t dstSlotIdx)
+    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType)
     {
-        using FnMoveToOther = uint32_t* (*)(uintptr_t invCtrl, uint32_t* outErr,
-                                            uint64_t dstUniqueKey, uint16_t fromBucketType,
-                                            uint16_t fromSlotIdx, uint16_t dstSlotIdx);
+        if (!g_f.bucketMoveTableGlobal || srcBucketType == 0xFFFF || dstBucketType == 0xFFFF)
+            return -1;
+        uintptr_t table = 0;
+        if (!mem::ReadPtr(g_f.bucketMoveTableGlobal, &table) || !mem::Plausible(table))
+            return -1;
+        uintptr_t slots = 0;
+        uint32_t slotCount = 0;
+        if (!mem::ReadPtr(table + kOff_BucketMoveTable_Slots, &slots) ||
+            !mem::Read32(table + kOff_BucketMoveTable_Count, &slotCount) ||
+            !mem::Plausible(slots) || srcBucketType >= slotCount || slotCount > 256)
+            return -1;
+        uintptr_t entry = 0;
+        if (!mem::ReadPtr(slots + static_cast<uintptr_t>(srcBucketType) * kBucketMoveSlot_Stride + kOff_BucketMoveSlot_Entry, &entry) ||
+            !mem::Plausible(entry))
+            return -1;
+        uintptr_t rules = 0;
+        uint32_t ruleCount = 0;
+        if (!mem::ReadPtr(entry + kOff_BucketMoveEntry_Rules, &rules) ||
+            !mem::Read32(entry + kOff_BucketMoveEntry_RuleCount, &ruleCount) ||
+            !mem::Plausible(rules) || ruleCount > 512)
+            return -1;
+        for (uint32_t i = 0; i < ruleCount; ++i)
+        {
+            uint16_t fromB = 0xFFFF, toB = 0xFFFF;
+            const uintptr_t rule = rules + static_cast<uintptr_t>(i) * kBucketMoveRule_Stride;
+            if (mem::Read16(rule + kOff_BucketMoveRule_From, &fromB) &&
+                mem::Read16(rule + kOff_BucketMoveRule_To, &toB) &&
+                fromB == srcBucketType && toB == dstBucketType)
+                return static_cast<int32_t>(i);
+        }
+        static bool s_loggedMissing = false;
+        if (!s_loggedMissing)
+        {
+            s_loggedMissing = true;
+            LOG_ERR("[storage] no BucketMoveRule found for %u -> %u (slotCount=%u ruleCount=%u)",
+                static_cast<unsigned>(srcBucketType), static_cast<unsigned>(dstBucketType),
+                slotCount, ruleCount);
+        }
+        return -1;
+    }
+
+    static bool CallMoveBucketRaw(uintptr_t fn, uintptr_t invHolder, uint32_t* outErr,
+                                  uint32_t fromActorEid, uint32_t toActorEid,
+                                  uint16_t itemTypeId, uint16_t subKey, int64_t count,
+                                  uint16_t srcBucketType, uint16_t fromSlotIdx, uint32_t ruleIdx)
+    {
+        using FnMoveBucket = uint32_t* (*)(uintptr_t invHolder, uint32_t* errOut,
+                                           uint32_t fromActorEid, uint32_t toActorEid,
+                                           uint16_t itemTypeId, uint16_t subKey, int64_t count,
+                                           uint16_t srcBucketType, uint16_t fromSlotIdx, uint32_t ruleIdx);
         __try
         {
-            reinterpret_cast<FnMoveToOther>(fn)(invCtrl, outErr, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx);
+            reinterpret_cast<FnMoveBucket>(fn)(invHolder, outErr, fromActorEid, toActorEid,
+                                               itemTypeId, subKey, count, srcBucketType, fromSlotIdx, ruleIdx);
             return true;
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
-            *outErr = 0xDEAD0001u;
+            *outErr = 0xDEAD0002u;
             return false;
         }
+    }
+
+    bool CallMovePersonalStorageItem(uint16_t slotIdx, int64_t count, uint16_t itemTypeId,
+                                     uint16_t subKey, bool toChest, uint32_t* errOut)
+    {
+        uint32_t err = 0xFFFFFFFFu;
+        if (errOut) *errOut = err;
+        const uintptr_t fn = g_f.clientMoveBucketItem;
+        if (!fn || count <= 0 || itemTypeId == 0) return false;
+        const uintptr_t me = ControlledActor();
+        uint32_t eid = 0;
+        const uintptr_t holder = (me && Eid(me, &eid) && eid) ? Holder(me) : 0;
+        if (!holder) return false;
+        const uint16_t bagType = BagBucketType();
+        const uint16_t chestType = PersonalStorageBucketType();
+        const uint16_t srcType = toChest ? bagType : chestType;
+        const uint16_t dstType = toChest ? chestType : bagType;
+        if (srcType == 0xFFFF || dstType == 0xFFFF) return false;
+        const int32_t ruleIdx = FindBucketMoveRule(srcType, dstType);
+        if (ruleIdx < 0) return false;
+        if (!CallMoveBucketRaw(fn, holder, &err, eid, eid, itemTypeId, subKey, count,
+                               srcType, slotIdx, static_cast<uint32_t>(ruleIdx)))
+        {
+            if (errOut) *errOut = err;
+            return false;
+        }
+        if (errOut) *errOut = err;
+        return err == 0;
+    }
+
+    static bool CallMoveOtherInv(uintptr_t fn, uint64_t key, uint16_t a3, uint16_t a4,
+                                 uint16_t a5, uint32_t* errOut)
+    {
+        using FnMoveOther = uint32_t* (*)(uintptr_t invCtrl, uint32_t* outErr,
+                                          uint64_t key, uint16_t a3, uint16_t a4, uint16_t a5);
+        uint32_t err = 0xFFFFFFFFu;
+        if (errOut) *errOut = err;
+        if (!fn || key == 0 || key == 0xFFFFFFFFFFFFFFFFull) return false;
+        const uintptr_t invCtrl = ControlledInvCtrl();
+        if (!invCtrl) return false;
+        __try
+        {
+            reinterpret_cast<FnMoveOther>(fn)(invCtrl, &err, key, a3, a4, a5);
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            err = 0xDEAD0001u;
+            if (errOut) *errOut = err;
+            return false;
+        }
+        if (errOut) *errOut = err;
+        return err == 0;
     }
 
     bool CallMoveToOtherInventory(uint64_t dstUniqueKey, uint16_t fromBucketType,
                                   uint16_t fromSlotIdx, uint16_t dstSlotIdx, uint32_t* errOut)
     {
-        uint32_t err = 0xFFFFFFFFu;
-        if (errOut) *errOut = err;
-        const uintptr_t fn = g_f.clientMoveToOtherInv;
-        if (!fn || dstUniqueKey == 0 || dstUniqueKey == 0xFFFFFFFFFFFFFFFFull || fromBucketType == 0xFFFF)
-            return false;
-        const uintptr_t invCtrl = ControlledInvCtrl();
-        if (!invCtrl)
-            return false;
-        if (!CallMoveRaw(fn, invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx))
-            return false;
-        if (errOut) *errOut = err;
-        return err == 0;
+        if (fromBucketType == 0xFFFF) { if (errOut) *errOut = 0xFFFFFFFFu; return false; }
+        return CallMoveOtherInv(g_f.clientMoveToOtherInv, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx, errOut);
+    }
+
+    bool CallMoveFromOtherInventory(uint64_t srcUniqueKey, uint16_t fromSlotIdx,
+                                    uint16_t toBucketType, uint16_t toSlotIdx, uint32_t* errOut)
+    {
+        if (toBucketType == 0xFFFF) { if (errOut) *errOut = 0xFFFFFFFFu; return false; }
+        return CallMoveOtherInv(g_f.clientMoveFromOtherInv, srcUniqueKey, fromSlotIdx, toBucketType, toSlotIdx, errOut);
     }
 
     // ------------------------------------------------------ actor manager ----
