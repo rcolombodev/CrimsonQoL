@@ -36,6 +36,7 @@ namespace ml::loot::hooks
     static FnWorldMapDtor oWarehouseDtor = nullptr;
     static FnWorldMapUpdate oWarehouseUpdate = nullptr;
     static uintptr_t g_warehouse2Vt = 0;
+    static uintptr_t g_warehouse2UpdateSlot = 0;
     static FnEnqueue oEnq  = nullptr;
     static FnOwn     oOwn  = nullptr;
 
@@ -1064,7 +1065,30 @@ namespace ml::loot::hooks
         g_warehouse2Vt = matchedVt;
         if (!Hook("warehouse2 destructor", dtor, reinterpret_cast<void*>(&hkWarehouseDtor), reinterpret_cast<void**>(&oWarehouseDtor)))
             return;
-        if (!Hook("warehouse2 update", update, reinterpret_cast<void*>(&hkWarehouseUpdate), reinterpret_cast<void**>(&oWarehouseUpdate)))
+        bool updateHooked = false;
+        if (matchedVt)
+        {
+            const uintptr_t slot36Addr = matchedVt + 36 * sizeof(uintptr_t);
+            uintptr_t curSlot = 0;
+            if (mem::ReadPtr(slot36Addr, &curSlot) && curSlot == update)
+            {
+                DWORD oldProt = 0;
+                if (VirtualProtect(reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+                {
+                    oWarehouseUpdate = reinterpret_cast<FnWorldMapUpdate>(curSlot);
+                    *reinterpret_cast<uintptr_t*>(slot36Addr) = reinterpret_cast<uintptr_t>(&hkWarehouseUpdate);
+                    DWORD dummy = 0;
+                    VirtualProtect(reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t), oldProt, &dummy);
+                    FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(slot36Addr), sizeof(uintptr_t));
+                    g_warehouse2UpdateSlot = slot36Addr;
+                    updateHooked = true;
+                    LOG("[hook] warehouse2 update vtable slot 36 hooked on %p (orig +0x%llX)",
+                        reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(curSlot)));
+                }
+            }
+        }
+        if (!updateHooked &&
+            !Hook("warehouse2 update", update, reinterpret_cast<void*>(&hkWarehouseUpdate), reinterpret_cast<void**>(&oWarehouseUpdate)))
         {
             ml::game::ClearStorageSnapshot();
             return;
@@ -1623,6 +1647,17 @@ namespace ml::loot::hooks
 
     void Remove()
     {
+        if (g_warehouse2UpdateSlot && oWarehouseUpdate)
+        {
+            DWORD oldProt = 0;
+            if (VirtualProtect(reinterpret_cast<void*>(g_warehouse2UpdateSlot), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+            {
+                *reinterpret_cast<uintptr_t*>(g_warehouse2UpdateSlot) = reinterpret_cast<uintptr_t>(oWarehouseUpdate);
+                DWORD dummy = 0;
+                VirtualProtect(reinterpret_cast<void*>(g_warehouse2UpdateSlot), sizeof(uintptr_t), oldProt, &dummy);
+            }
+            g_warehouse2UpdateSlot = 0;
+        }
         farhook::RemoveAll();
         ml::game::ClearWorldMapSnapshot();
         ml::game::ClearStorageSnapshot();
