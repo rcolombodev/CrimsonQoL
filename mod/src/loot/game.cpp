@@ -922,6 +922,58 @@ namespace ml::game
         return locked != 0;
     }
 
+    static uintptr_t ControlledInvCtrl(uintptr_t* outMe = nullptr)
+    {
+        const uintptr_t me = ControlledActor();
+        if (outMe) *outMe = me;
+        const uintptr_t comps = me ? Comps(me) : 0;
+        const uintptr_t invCtrl = comps ? mem::Deref(comps, kOff_Comps_InvCtrl) : 0;
+        uintptr_t ownerActor = 0;
+        if (!invCtrl || !mem::ReadPtr(invCtrl + 8, &ownerActor) || ownerActor != me)
+            return 0;
+        return invCtrl;
+    }
+
+    static uint64_t ResolveWarehouseDstKey(uint16_t whKey)
+    {
+        if (whKey == 0xFFFF) return 0xFFFFFFFFFFFFFFFFull;
+        const uintptr_t invCtrl = ControlledInvCtrl();
+        if (!invCtrl) return 0xFFFFFFFFFFFFFFFFull;
+        uintptr_t arr = 0;
+        uint32_t cnt = 0;
+        if (!mem::ReadPtr(invCtrl + 0x18, &arr) || !mem::Read32(invCtrl + 0x20, &cnt) || !arr || cnt == 0 || cnt > 256)
+            return 0xFFFFFFFFFFFFFFFFull;
+
+        uint64_t matched = 0xFFFFFFFFFFFFFFFFull;
+        static bool s_loggedOnce = false;
+        const bool logScan = !s_loggedOnce;
+        for (uint32_t i = 0; i < cnt; ++i)
+        {
+            uintptr_t cont = 0;
+            if (!mem::ReadPtr(arr + 8ull * i, &cont) || !mem::Plausible(cont)) continue;
+            uint32_t active50 = 0;
+            uint16_t k24 = 0xFFFF, cInvKey = 0xFFFF;
+            uint64_t ukey = 0xFFFFFFFFFFFFFFFFull;
+            mem::Read32(cont + 0x50, &active50);
+            mem::Read16(cont + 0x24, &k24);
+            mem::Read64(cont + 0x28, &ukey);
+            mem::Read16(cont + 0x158, &cInvKey);
+            if (logScan)
+            {
+                LOG("[storage invctrl] [%u/%u] cont=%p active50=%u k24=%u invKey=%u ukey=0x%llX",
+                    i, cnt, reinterpret_cast<void*>(cont), active50, k24, cInvKey,
+                    static_cast<unsigned long long>(ukey));
+            }
+            if (matched == 0xFFFFFFFFFFFFFFFFull && active50 != 0 &&
+                ukey != 0 && ukey != 0xFFFFFFFFFFFFFFFFull && cInvKey == whKey)
+            {
+                matched = ukey;
+            }
+        }
+        if (logScan) s_loggedOnce = true;
+        return matched;
+    }
+
     void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt)
     {
         if (!mem::Plausible(root)) return;
@@ -938,10 +990,18 @@ namespace ml::game
             return;
 
         const uint16_t whKey = PersonalStorageInvKey();
-        const bool isOpen = (openBA != 0) && (active401 != 0);
+        const bool isOpen = (openBA != 0);
+        if (isOpen && (mode409 == 0) && (dstKey == 0 || dstKey == 0xFFFFFFFFFFFFFFFFull))
+        {
+            const uint64_t liveDst = ResolveWarehouseDstKey(whKey);
+            if (liveDst != 0 && liveDst != 0xFFFFFFFFFFFFFFFFull)
+            {
+                dstKey = liveDst;
+                if (invKey == 0xFFFF) invKey = whKey;
+            }
+        }
         const bool isPersonal = isOpen && (mode409 == 0) &&
-            (whKey != 0xFFFF && invKey == whKey) &&
-            (dstKey != 0 && dstKey != 0xFFFFFFFFFFFFFFFFull);
+            (invKey == 0xFFFF || (whKey != 0xFFFF && invKey == whKey));
 
         if (expectedVt) g_warehouseVt.store(expectedVt, std::memory_order_relaxed);
         g_warehouseRoot.store(root, std::memory_order_release);
@@ -1065,11 +1125,8 @@ namespace ml::game
         const uintptr_t fn = g_f.clientMoveToOtherInv;
         if (!fn || dstUniqueKey == 0 || dstUniqueKey == 0xFFFFFFFFFFFFFFFFull || fromBucketType == 0xFFFF)
             return false;
-        const uintptr_t me = ControlledActor();
-        const uintptr_t comps = me ? Comps(me) : 0;
-        const uintptr_t invCtrl = comps ? mem::Deref(comps, kOff_Comps_InvCtrl) : 0;
-        uintptr_t ownerActor = 0;
-        if (!invCtrl || !mem::ReadPtr(invCtrl + 8, &ownerActor) || ownerActor != me)
+        const uintptr_t invCtrl = ControlledInvCtrl();
+        if (!invCtrl)
             return false;
         if (!CallMoveRaw(fn, invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx))
             return false;
