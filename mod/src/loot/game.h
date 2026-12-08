@@ -33,6 +33,7 @@ namespace ml::game
         uintptr_t sendPin = 0;       // SendCreatePinReq(owner, 0, &key, &pos3, &shape, &icon, &isTrace)
         uintptr_t sendDest = 0;      // SendCreateOrChangeSelfDestinationReq(owner, 0, &pos3, &enable)
         uintptr_t setNavDest = 0;    // SetWorldMapNavigationTarget(nullptr, &destDesc, &pos3)
+        uintptr_t clientMoveToOtherInv = 0; // ClientMoveToOtherInventory(invCtrl, &err, dstKey, fromBucketType, fromSlot, dstSlot)
         uintptr_t descMask = 0, queue = 0;                  // globals
         uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0;
         uintptr_t controlGlobal = 0;                        // see ControlledActor
@@ -58,6 +59,32 @@ namespace ml::game
     void ForgetWorldMap(uintptr_t root);   // scalar deleting destructor
     void ClearWorldMapSnapshot();
     WorldMapSnapshot ReadWorldMapSnapshot();
+
+    // --- Personal Storage (UIGamePlayControlRootWarehouse2) & transfer -----
+    struct StorageSnapshot
+    {
+        bool      known = false;
+        bool      open = false;          // Warehouse2 panel is currently visible & active
+        bool      personalOpen = false;  // Specifically Personal Storage ("Armazém Pessoal" / WareHouse)
+        uintptr_t root = 0;
+        uint16_t  invKey = 0xFFFF;
+        uint8_t   mode409 = 0xFF;
+        uint8_t   active401 = 0;
+        uint8_t   visibleB9 = 0;
+        uint8_t   openBA = 0;
+        uint64_t  dstUniqueKey = 0xFFFFFFFFFFFFFFFFull;
+        uint64_t  hits = 0;
+    };
+    void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt);
+    void ForgetWarehouse(uintptr_t root);
+    void RefreshWarehouseFromGameThread();
+    void ClearStorageSnapshot();
+    StorageSnapshot ReadStorageSnapshot();
+    uint16_t PersonalStorageInvKey();
+    uint16_t BagBucketType();
+    bool IsSlotLocked(uintptr_t slotAddr);
+    bool CallMoveToOtherInventory(uint64_t dstUniqueKey, uint16_t fromBucketType,
+                                  uint16_t fromSlotIdx, uint16_t dstSlotIdx, uint32_t* errOut);
 
     // The game hashes gimmick state and event names with Jenkins lookup3
     // (hashlittle), seeded length + 0xDEBA1DCD, over the LOWERCASE name. The

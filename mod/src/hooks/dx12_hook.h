@@ -26,6 +26,12 @@ namespace ml::hooks
     ImTextureID GetCardFiligreeFrameTex();
     ImTextureID GetSigilWeaponTex();
     ImTextureID GetSigilArmorTex();
+    ImTextureID GetSigilAccessoryTex();
+    ImTextureID GetSigilLoreTex();
+    ImTextureID GetSigilMountsPetsTex();
+    ImTextureID GetSigilHousingTex();
+    ImTextureID GetSigilCookingTex();
+    ImTextureID GetSigilMaterialsTex();
     ImTextureID GetCardShatteredGlassTex();
     ImTextureID GetWideBannerFiligreeTex();
     ImTextureID GetMedallionGoldTex();

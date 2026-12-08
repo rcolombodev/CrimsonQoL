@@ -52,6 +52,7 @@
 namespace ml::gui
 {
     static ImVec4  g_mapTypePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
+    static ImVec4  g_storagePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
     static float   g_scale = 1.0f;
     static float   g_baseScale = 1.0f;
     static float   g_userScale = 1.0f;
@@ -1360,6 +1361,7 @@ namespace ml::gui
         }
         const ml::game::WorldMapSnapshot gameMap = ml::game::ReadWorldMapSnapshot();
         if (gameMap.known && gameMap.open) return true;
+        if (ml::game::ReadStorageSnapshot().personalOpen) return true;
         return (Settings::Get().showHud || st.noticeImportant) && st.notice[0] && static_cast<LONG>(st.noticeUntil - GetTickCount()) > 0;
     }
 
@@ -2865,26 +2867,44 @@ namespace ml::gui
         return (c & 0x00FFFFFFu) | (static_cast<ImU32>(std::clamp(alpha, 0, 255)) << 24);
     }
 
+    static int CategorySigilType(ChecklistCat cat)
+    {
+        switch (cat)
+        {
+        case ChecklistCat::Gear:       return ml::ui::Sigil::Weapon;
+        case ChecklistCat::Lore:       return ml::ui::Sigil::Lore;
+        case ChecklistCat::MountsPets: return ml::ui::Sigil::MountsPets;
+        case ChecklistCat::Housing:    return ml::ui::Sigil::Housing;
+        case ChecklistCat::Cooking:    return ml::ui::Sigil::Cooking;
+        case ChecklistCat::Materials:  return ml::ui::Sigil::Materials;
+        case ChecklistCat::Abyss:
+        case ChecklistCat::Ships:
+        case ChecklistCat::Keys:
+        case ChecklistCat::AbyssGear:
+        default:
+            return ml::ui::Sigil::None;
+        }
+    }
+
     static int ItemSigilType(const Item& it)
     {
         const ChecklistCat cat = Checklist::CategoryOf(it);
         if (cat == ChecklistCat::Gear)
         {
             const int sub = Checklist::SubCategoryOf(it);
-            if (sub == 1) return 1;              // Weapons & ammo -> arcane star sigil
-            if (sub == 0) return 2;              // Armor -> heraldic crest sigil
-            return -1;                           // Shields & accessories -> no sigil
+            if (sub == 1) return ml::ui::Sigil::Weapon;               // Weapons & ammo
+            if (sub == 0 || sub == 2) return ml::ui::Sigil::Armor;    // Armor & shields
+            if (sub == 3) return ml::ui::Sigil::Accessory;            // Accessories
+            // Damaged gear (sub == 4): match underlying piece type
+            if (it.HasTag("weapon") || it.HasTag("ammo") || it.HasTag("ammo-bundle") ||
+                it.HasTag("arrow") || it.HasTag("bullet"))
+                return ml::ui::Sigil::Weapon;
+            if (it.HasTag("accessory") || it.HasTag("earring") || it.HasTag("necklace") ||
+                it.HasTag("ring") || it.HasTag("eyewear"))
+                return ml::ui::Sigil::Accessory;
+            return ml::ui::Sigil::Armor;
         }
-        if (cat == ChecklistCat::AbyssGear)
-        {
-            if (it.HasTag("shield")) return -1;
-            if (it.HasTag("weapon")) return 1;
-            if (it.HasTag("armor") || it.HasTag("helmet") || it.HasTag("chest") ||
-                it.HasTag("gloves") || it.HasTag("boots"))
-                return 2;
-            return -1;
-        }
-        return -1;
+        return CategorySigilType(cat);
     }
 
     static const char* TierNameKey(int tier)
@@ -6214,7 +6234,7 @@ namespace ml::gui
                                                              static_cast<int>(sg * 0.78f),
                                                              static_cast<int>(sb * 0.78f),
                                                              colHov ? 26 : 18);
-                            const ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
+                            const ImTextureID sigilTex = ml::ui::Widgets::GetSigilTexture(CategorySigilType(cat));
                             if (sigilTex)
                             {
                                 const float half = sigilSz * 0.5f;
@@ -7283,7 +7303,7 @@ namespace ml::gui
                                         const bool hov = ImGui::IsItemHovered();
                                         const ImU32 setTc = sr.maxTier > 0 ? TierColor(sr.maxTier) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
                                         const ImU32 setFrameTc = sDone ? IM_COL32(74, 198, 125, 225) : setTc;
-                                        ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, -1 /* no sigil */, g_scale, sDone, false);
+                                        ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, ml::ui::Sigil::Armor, g_scale, sDone, false);
                                         if (hov && !sSel)
                                             sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
                                         ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setFrameTc, g_scale, false);
@@ -7666,7 +7686,7 @@ namespace ml::gui
                                         const ImU32 mpTc = spoilHide
                                             ? IM_COL32(87, 77, 64, 175)
                                             : (legendaryMount ? TierColor(5) : TierColor(1));
-                                        ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, -1 /* no sigil */, g_scale, owned, false);
+                                        ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, spoilHide ? ml::ui::Sigil::None : ml::ui::Sigil::MountsPets, g_scale, owned, false);
                                         if (hov && !sel)
                                             edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
 
@@ -9286,7 +9306,7 @@ namespace ml::gui
                     const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
                     dl->ChannelsSetCurrent(0);
                     const ImU32 mpHeroCol = legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim);
-                    ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, mpHeroCol, 0, g_scale, owned);
+                    ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, mpHeroCol, spoilHide ? ml::ui::Sigil::None : ml::ui::Sigil::MountsPets, g_scale, owned);
                     dl->AddRectFilled(hp, hp1, IM_COL32(14, 15, 17, 245), 7.0f);
                     dl->AddRect(hp, hp1, legendaryMount ? TierColor(5) : ImGui::ColorConvertFloat4ToU32(kGoldDim), 7.0f, 0, 2.0f);
                     DrawKeyVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), ek,
@@ -14194,6 +14214,153 @@ namespace ml::gui
         }
     }
 
+    static void DrawStorageOverlay()
+    {
+        const ml::game::StorageSnapshot stor = ml::game::ReadStorageSnapshot();
+        if (!stor.personalOpen)
+        {
+            g_storagePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+            return;
+        }
+
+        const ImVec2 display = ImGui::GetIO().DisplaySize;
+        if (display.x <= 1.0f || display.y <= 1.0f)
+        {
+            g_storagePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+            return;
+        }
+
+        const float panelW = std::clamp(display.x * 0.110f, 175.0f * g_scale, 270.0f * g_scale);
+        const float panelX = std::clamp(display.x * 0.576f, 8.0f, display.x - panelW - 8.0f);
+        const float panelY = std::clamp(display.y * 0.178f, 8.0f, display.y - 120.0f);
+        const float panelH = std::clamp(display.y * 0.475f, 220.0f * g_scale, display.y - panelY - 12.0f);
+
+        ImGui::SetNextWindowPos(ImVec2(panelX, panelY), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(panelW, panelH), ImGuiCond_Always);
+        ImGui::SetNextWindowBgAlpha(0.92f);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 8.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f * g_scale, 3.0f * g_scale));
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f * g_scale, 4.0f * g_scale));
+        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+
+        const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        if (ImGui::Begin("##personal_storage_deposit", nullptr, flags))
+        {
+            const ml::events::StorageDepositStatus dep = ml::events::GetStorageDepositStatus();
+            const ml::events::StorageBagSummary bag = ml::events::GetStorageBagSummary();
+
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            ImFont* font = ImGui::GetFont();
+            const float fontSize = ImGui::GetFontSize();
+
+            {
+                const char* hdr = TR("Store in Chest");
+                const ImVec2 lp = ImGui::GetCursorScreenPos();
+                const ImVec2 ls = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, hdr);
+                AddTextShadowed(dl, font, fontSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), hdr);
+                ImGui::Dummy(ls);
+            }
+
+            if (dep.active)
+            {
+                const char* subNm = TR(Checklist::SubCategoryName(static_cast<ChecklistCat>(dep.cat), dep.sub));
+                ImGui::TextColored(kGold, "%s: %s (%d)", TR("Storing..."), subNm, dep.moved);
+            }
+            else if (dep.completedSeq != 0)
+            {
+                if (dep.lastMoved > 0)
+                {
+                    char msg[128];
+                    snprintf(msg, sizeof msg, TR("%d item(s) stored"), dep.lastMoved);
+                    ImGui::TextColored(kGoodText, "%s", msg);
+                }
+                else if (dep.lastFailed > 0 || dep.lastCompletedErr != 0)
+                {
+                    ImGui::TextColored(kDanger, "%s", TR("Storage full or item rejected"));
+                }
+                else
+                {
+                    ImGui::TextColored(kMuted, "%s", TR("No transferable items"));
+                }
+                if (dep.lastSkippedKey > 0 || dep.lastSkippedLocked > 0)
+                {
+                    char sk[128];
+                    snprintf(sk, sizeof sk, TR("Kept in bag: %d key, %d locked"), dep.lastSkippedKey, dep.lastSkippedLocked);
+                    ImGui::TextColored(kMuted, "%s", sk);
+                }
+            }
+            else
+            {
+                ImGui::TextDisabled("%s", TR("Key items & locked stay in bag"));
+            }
+
+            ImGui::Separator();
+
+            if (ImGui::BeginChild("##storage_subcat_list", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None))
+            {
+                const float btnW = std::max(40.0f, ImGui::GetContentRegionAvail().x);
+                for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
+                {
+                    const ChecklistCat cat = static_cast<ChecklistCat>(ci);
+                    const int subCount = Checklist::SubCategoryCount(cat);
+                    if (subCount <= 0) continue;
+
+                    ImGui::TextColored(kGold, "%s", TR(Checklist::CategoryName(cat)));
+
+                    for (int sub = 0; sub < subCount; ++sub)
+                    {
+                        const ml::events::StorageSubcatCount cnt = (bag.valid && ci < 16 && sub < 8)
+                            ? bag.counts[ci][sub]
+                            : ml::events::StorageSubcatCount{};
+                        const char* subLabel = TR(Checklist::SubCategoryName(cat, sub));
+                        char btnBuf[160];
+                        snprintf(btnBuf, sizeof btnBuf, "%s (%u)##st_%d_%d",
+                                 subLabel, static_cast<unsigned>(cnt.transferable), ci, sub);
+
+                        const bool canPress = !dep.active && cnt.transferable > 0;
+                        if (!canPress)
+                        {
+                            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.45f);
+                        }
+                        if (ImGui::Button(btnBuf, ImVec2(btnW, 0.0f)) && canPress)
+                        {
+                            ml::events::RequestDepositSubcategory(ci, sub);
+                        }
+                        if (!canPress)
+                        {
+                            ImGui::PopStyleVar();
+                        }
+                        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+                        {
+                            ImGui::BeginTooltip();
+                            ImGui::Text("%s > %s", TR(Checklist::CategoryName(cat)), subLabel);
+                            ImGui::Text(TR("Ready to store: %u"), static_cast<unsigned>(cnt.transferable));
+                            if (cnt.locked > 0)
+                                ImGui::TextColored(kGold, TR("Locked (stay in bag): %u"), static_cast<unsigned>(cnt.locked));
+                            if (cnt.keyProtected > 0)
+                                ImGui::TextColored(kGoodText, TR("Key items (stay in bag): %u"), static_cast<unsigned>(cnt.keyProtected));
+                            ImGui::EndTooltip();
+                        }
+                    }
+                    ImGui::Spacing();
+                }
+            }
+            ImGui::EndChild();
+
+            const ImVec2 winPos = ImGui::GetWindowPos();
+            const ImVec2 winSize = ImGui::GetWindowSize();
+            g_storagePanelRect = ImVec4(winPos.x, winPos.y, winPos.x + winSize.x, winPos.y + winSize.y);
+        }
+        ImGui::End();
+
+        if (g_fontSmall) ImGui::PopFont();
+        ImGui::PopStyleVar(4);
+    }
+
     static float MapAnalogAxis(SHORT raw, SHORT deadzone, SHORT maxVal)
     {
         if (raw <= deadzone) return 0.0f;
@@ -14223,20 +14390,26 @@ namespace ml::gui
         State& st = State::Get();
         ImGuiIO& io = ImGui::GetIO();
         const bool capt = st.Captures();
-        float mapCursorX = 0.0f, mapCursorY = 0.0f;
-        const bool mapCursorValid = !capt && ml::input::CursorOverlayPosition(&mapCursorX, &mapCursorY);
-        const ml::game::WorldMapSnapshot map = mapCursorValid ? ml::game::ReadWorldMapSnapshot() : ml::game::WorldMapSnapshot{};
-        st.mapFilterCaptureMouse = map.known && map.open && mapCursorValid &&
-            mapCursorX >= g_mapTypePanelRect.x && mapCursorX <= g_mapTypePanelRect.z &&
-            mapCursorY >= g_mapTypePanelRect.y && mapCursorY <= g_mapTypePanelRect.w;
+        float ovCursorX = 0.0f, ovCursorY = 0.0f;
+        const bool ovCursorValid = !capt && ml::input::CursorOverlayPosition(&ovCursorX, &ovCursorY);
+        const ml::game::WorldMapSnapshot map = ovCursorValid ? ml::game::ReadWorldMapSnapshot() : ml::game::WorldMapSnapshot{};
+        st.mapFilterCaptureMouse = map.known && map.open && ovCursorValid &&
+            ovCursorX >= g_mapTypePanelRect.x && ovCursorX <= g_mapTypePanelRect.z &&
+            ovCursorY >= g_mapTypePanelRect.y && ovCursorY <= g_mapTypePanelRect.w;
+        const ml::game::StorageSnapshot stor = ovCursorValid ? ml::game::ReadStorageSnapshot() : ml::game::StorageSnapshot{};
+        st.storageOverlayCaptureMouse = stor.personalOpen && ovCursorValid &&
+            ovCursorX >= g_storagePanelRect.x && ovCursorX <= g_storagePanelRect.z &&
+            ovCursorY >= g_storagePanelRect.y && ovCursorY <= g_storagePanelRect.w;
         io.MouseDrawCursor = capt;
         static bool s_wasCapt = false;
         if (capt != s_wasCapt) { s_wasCapt = capt; if (capt) input::MenuOpened(); else input::MenuClosed(); }
         if (capt) input::FeedMouse(io);
-        else if (st.mapFilterCaptureMouse)
+        else if (st.mapFilterCaptureMouse || st.storageOverlayCaptureMouse)
         {
-            io.AddMousePosEvent(mapCursorX, mapCursorY);
+            io.AddMousePosEvent(ovCursorX, ovCursorY);
             io.AddMouseButtonEvent(ImGuiMouseButton_Left, (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0);
+            const float wh = input::ConsumePendingWheel();
+            if (wh != 0.0f) io.AddMouseWheelEvent(0.0f, wh);
             io.AddFocusEvent(true);
         }
         else
@@ -14335,6 +14508,7 @@ namespace ml::gui
                 DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
+                DrawStorageOverlay();
             }
             st.textCapture = false;
             if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
@@ -14355,6 +14529,7 @@ namespace ml::gui
                 DrawNearbyPopIn(hudOpt, s_lastToastBR);
                 DrawLootTicker(true);
                 DrawGameMapOverlay();
+                DrawStorageOverlay();
             }
             return;
         }

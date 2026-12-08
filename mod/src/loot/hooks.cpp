@@ -33,6 +33,9 @@ namespace ml::loot::hooks
     static std::atomic<uint16_t> g_bagBucketType{ 0xFFFF };
     static FnWorldMapDtor oWorldMapDtor = nullptr;
     static FnWorldMapUpdate oWorldMapUpdate = nullptr;
+    static FnWorldMapDtor oWarehouseDtor = nullptr;
+    static FnWorldMapUpdate oWarehouseUpdate = nullptr;
+    static uintptr_t g_warehouse2Vt = 0;
     static FnEnqueue oEnq  = nullptr;
     static FnOwn     oOwn  = nullptr;
 
@@ -1005,6 +1008,71 @@ namespace ml::loot::hooks
         LOG_OK("[world map] state snapshot enabled; reads +0xB35 and zoom +0xC78 on the game thread");
     }
 
+    static void* hkWarehouseDtor(void* self, uint32_t flags)
+    {
+        ml::game::ForgetWarehouse(reinterpret_cast<uintptr_t>(self));
+        return oWarehouseDtor(self, flags);
+    }
+
+    static void hkWarehouseUpdate(void* self, float dt)
+    {
+        uintptr_t liveVt = 0;
+        if (g_warehouse2Vt && mem::ReadPtr(reinterpret_cast<uintptr_t>(self), &liveVt) && liveVt == g_warehouse2Vt)
+            ml::game::ObserveWarehouse(reinterpret_cast<uintptr_t>(self), g_warehouse2Vt);
+        oWarehouseUpdate(self, dt);
+    }
+
+    static void InstallWarehouseState()
+    {
+        size_t updateHits = 0;
+        const uintptr_t update = mem::FindUnique(ml::sig::kSig_Warehouse2Update, &updateHits);
+        uintptr_t vtables[8] = {};
+        const int vtableCount = mem::FindVtablesByName(ml::sig::kRtti_Warehouse2Root, vtables, 8);
+        uintptr_t dtor = 0;
+        uintptr_t matchedVt = 0;
+        int matchingVtables = 0;
+        if (update && updateHits == 1)
+        {
+            for (int i = 0; i < vtableCount; ++i)
+            {
+                uintptr_t slot36 = 0, slot0 = 0;
+                const bool hasSlot36 = mem::ReadPtr(vtables[i] + 36 * sizeof(uintptr_t), &slot36);
+                const bool hasSlot0 = mem::ReadPtr(vtables[i], &slot0);
+                LOG("[storage probe] RTTI table %p slot0 %p slot36 %p (update %p)",
+                    reinterpret_cast<void*>(vtables[i]), reinterpret_cast<void*>(slot0),
+                    reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
+                if (!hasSlot36 || slot36 != update) continue;
+                if (!hasSlot0 || !mem::InImage(slot0)) continue;
+                ++matchingVtables;
+                dtor = slot0;
+                matchedVt = vtables[i];
+            }
+        }
+        bool dynamicDtor = matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor);
+        if (!dynamicDtor)
+        {
+            dtor = mem::Game().base + ml::sig::kRva_Warehouse2ScalarDtor;
+            if (update && updateHits == 1 && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
+                LOG("[storage] RTTI vtable lookup returned %d matching tables (of %d); using signature-verified destructor RVA fallback", matchingVtables, vtableCount);
+        }
+        if (!update || updateHits != 1 || !mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
+        {
+            LOG("[storage] warehouse hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
+                static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
+            return;
+        }
+        g_warehouse2Vt = matchedVt;
+        if (!Hook("warehouse2 destructor", dtor, reinterpret_cast<void*>(&hkWarehouseDtor), reinterpret_cast<void**>(&oWarehouseDtor)))
+            return;
+        if (!Hook("warehouse2 update", update, reinterpret_cast<void*>(&hkWarehouseUpdate), reinterpret_cast<void**>(&oWarehouseUpdate)))
+        {
+            ml::game::ClearStorageSnapshot();
+            return;
+        }
+        LOG_OK("[storage] personal storage monitor enabled (vt %p, update +0x%llX)",
+               reinterpret_cast<void*>(g_warehouse2Vt), static_cast<unsigned long long>(mem::Rva(update)));
+    }
+
     // Whether a pet may loot at all.
     //
     // The game asks a condition object, one class per condition, and the answer
@@ -1520,6 +1588,7 @@ namespace ml::loot::hooks
     {
         const game::Fns& f = game::F();
         InstallWorldMapState();
+        InstallWarehouseState();
         if (Hook("movement tick", f.moveUpdate, reinterpret_cast<void*>(&hkMove), reinterpret_cast<void**>(&oMove)))
             g_pump = "movement tick";
         else if (Hook("scene sweep", f.areaSweepHit, reinterpret_cast<void*>(&hkArea), reinterpret_cast<void**>(&oArea)))
@@ -1556,7 +1625,9 @@ namespace ml::loot::hooks
     {
         farhook::RemoveAll();
         ml::game::ClearWorldMapSnapshot();
+        ml::game::ClearStorageSnapshot();
         oWorldMapDtor = nullptr; oWorldMapUpdate = nullptr;
+        oWarehouseDtor = nullptr; oWarehouseUpdate = nullptr; g_warehouse2Vt = 0;
         oMove = oArea = oArm = nullptr; oEnq = nullptr; oOwn = nullptr; oStateDriver = nullptr;
         oInitBuckets = oApplyInvExpand = oSetInvExpand = nullptr;
         g_bagBucketType.store(0xFFFF, std::memory_order_relaxed);

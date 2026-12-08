@@ -145,4 +145,40 @@ namespace ml::events
     // a node yields from what the player does by hand.
     struct Seen { uint32_t eid; Action act; unsigned long at; };
     int  DrainSeen(Seen* out, int max);
+
+    // Personal Storage category deposit (UI -> game thread).
+    struct StorageDepositStatus
+    {
+        bool     active = false;
+        int      cat = 0;
+        int      sub = 0;
+        int      moved = 0;
+        int      failed = 0;
+        int      skippedLocked = 0;
+        int      skippedKey = 0;
+        uint32_t lastErr = 0;
+        uint32_t completedSeq = 0;
+        int      lastMoved = 0;
+        int      lastFailed = 0;
+        int      lastSkippedLocked = 0;
+        int      lastSkippedKey = 0;
+        uint32_t lastCompletedErr = 0;
+        int      lastCat = 0;
+        int      lastSub = 0;
+    };
+    struct StorageSubcatCount
+    {
+        uint16_t transferable = 0;
+        uint16_t locked = 0;
+        uint16_t keyProtected = 0;
+    };
+    struct StorageBagSummary
+    {
+        bool valid = false;
+        StorageSubcatCount counts[16][8]{};
+    };
+    StorageBagSummary GetStorageBagSummary();
+
+    bool RequestDepositSubcategory(int cat, int sub);
+    StorageDepositStatus GetStorageDepositStatus();
 }

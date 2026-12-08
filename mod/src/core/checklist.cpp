@@ -439,6 +439,12 @@ namespace ml::Checklist
         }
     }
 
+    bool IsProtectedKeyItem(const Item& it)
+    {
+        return it.HasTag("key-item") || it.HasTag("key") ||
+               it.HasTag("quest-item") || it.HasTag("quest");
+    }
+
     int SubCategoryOf(const Item& it)
     {
         const ChecklistCat cat = CategoryOf(it);

@@ -233,8 +233,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
-    //   2..16  = embedded UI / top-bar / card / sigil textures
-    //   17+    = lazy per-item icon cache (IconsInit)
+    //   2..23  = embedded UI / top-bar / card / sigil textures
+    //   24+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;
@@ -252,7 +252,13 @@ namespace ml::hooks
     static constexpr UINT kHeaderStoneTileSrvSlot          = 15;
     static constexpr UINT kBtnRubyRectSrvSlot              = 16;
     static constexpr UINT kHeaderCrimsonQoLGlyphsSrvSlot   = 17;
-    static constexpr UINT kFirstIconSrvSlot                = 18;
+    static constexpr UINT kSigilAccessorySrvSlot           = 18;
+    static constexpr UINT kSigilLoreSrvSlot                = 19;
+    static constexpr UINT kSigilMountsPetsSrvSlot          = 20;
+    static constexpr UINT kSigilHousingSrvSlot             = 21;
+    static constexpr UINT kSigilCookingSrvSlot             = 22;
+    static constexpr UINT kSigilMaterialsSrvSlot           = 23;
+    static constexpr UINT kFirstIconSrvSlot                = 24;
 
     enum CardTexIdx : int
     {
@@ -272,6 +278,12 @@ namespace ml::hooks
         kTexHeaderStoneTile,
         kTexBtnRubyRect,
         kTexHeaderCrimsonQoLGlyphs,
+        kTexSigilAccessory,
+        kTexSigilLore,
+        kTexSigilMountsPets,
+        kTexSigilHousing,
+        kTexSigilCooking,
+        kTexSigilMaterials,
         kCardTexCount
     };
 
@@ -377,6 +389,12 @@ namespace ml::hooks
             { IDR_TEX_HEADER_STONE_TILE,        kHeaderStoneTileSrvSlot,        "header_stone_tile" },
             { IDR_TEX_BTN_RUBY_RECT,            kBtnRubyRectSrvSlot,            "btn_ruby_rect" },
             { IDR_TEX_HEADER_CRIMSONQOL_GLYPHS, kHeaderCrimsonQoLGlyphsSrvSlot, "header_crimsonqol_glyphs" },
+            { IDR_TEX_SIGIL_ACCESSORY,          kSigilAccessorySrvSlot,         "sigil_accessory" },
+            { IDR_TEX_SIGIL_LORE,               kSigilLoreSrvSlot,              "sigil_lore" },
+            { IDR_TEX_SIGIL_MOUNTS_PETS,        kSigilMountsPetsSrvSlot,        "sigil_mounts_pets" },
+            { IDR_TEX_SIGIL_HOUSING,            kSigilHousingSrvSlot,           "sigil_housing" },
+            { IDR_TEX_SIGIL_COOKING,            kSigilCookingSrvSlot,           "sigil_cooking" },
+            { IDR_TEX_SIGIL_MATERIALS,          kSigilMaterialsSrvSlot,         "sigil_materials" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -2888,6 +2906,12 @@ namespace ml::hooks
     ImTextureID GetCardFiligreeFrameTex()    { return g_imguiReady ? g_cardTextures[kTexCardFrame].texId : 0; }
     ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[kTexSigilWeapon].texId : 0; }
     ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[kTexSigilArmor].texId : 0; }
+    ImTextureID GetSigilAccessoryTex()       { return g_imguiReady ? g_cardTextures[kTexSigilAccessory].texId : 0; }
+    ImTextureID GetSigilLoreTex()            { return g_imguiReady ? g_cardTextures[kTexSigilLore].texId : 0; }
+    ImTextureID GetSigilMountsPetsTex()      { return g_imguiReady ? g_cardTextures[kTexSigilMountsPets].texId : 0; }
+    ImTextureID GetSigilHousingTex()         { return g_imguiReady ? g_cardTextures[kTexSigilHousing].texId : 0; }
+    ImTextureID GetSigilCookingTex()         { return g_imguiReady ? g_cardTextures[kTexSigilCooking].texId : 0; }
+    ImTextureID GetSigilMaterialsTex()       { return g_imguiReady ? g_cardTextures[kTexSigilMaterials].texId : 0; }
     ImTextureID GetCardShatteredGlassTex()   { return g_imguiReady ? g_cardTextures[kTexCardShatteredGlass].texId : 0; }
     ImTextureID GetWideBannerFiligreeTex()   { return g_imguiReady ? g_cardTextures[kTexWideBannerFiligree].texId : 0; }
     ImTextureID GetMedallionGoldTex()        { return g_imguiReady ? g_cardTextures[kTexMedallionGold].texId : 0; }

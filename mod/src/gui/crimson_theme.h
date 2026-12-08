@@ -31,6 +31,19 @@ namespace ml::ui
         inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
     }
 
+    namespace Sigil
+    {
+        inline constexpr int None       = -1;
+        inline constexpr int Weapon     = 1;
+        inline constexpr int Armor      = 2;
+        inline constexpr int Accessory  = 3;
+        inline constexpr int Lore       = 4;
+        inline constexpr int MountsPets = 5;
+        inline constexpr int Housing    = 6;
+        inline constexpr int Cooking    = 7;
+        inline constexpr int Materials  = 8;
+    }
+
     struct PaletteColors
     {
         ImVec4 gold;
@@ -84,7 +97,10 @@ namespace ml::ui
         // Translucent frosted veil + tempered-glass shatter web overlay for owned cards.
         void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
 
-        // Engraved obsidian background + category sigil (0=runic, 1=weapon, 2=armor) + optional 9-slice filigree frame.
+        // Resolves a Sigil::* constant to its D3D12 texture (0 if none or not ready).
+        ImTextureID GetSigilTexture(int sigilType);
+
+        // Engraved obsidian background + category sigil (Sigil::*) + optional 9-slice filigree frame.
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                       ImU32 tierCol, int sigilType, float scale, bool owned,
                                       bool drawFrame = true);

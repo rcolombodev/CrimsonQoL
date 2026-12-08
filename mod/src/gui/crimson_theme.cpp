@@ -641,6 +641,22 @@ namespace ml::ui
             }
         }
 
+        ImTextureID GetSigilTexture(int sigilType)
+        {
+            switch (sigilType)
+            {
+            case Sigil::Weapon:     return ml::hooks::GetSigilWeaponTex();
+            case Sigil::Armor:      return ml::hooks::GetSigilArmorTex();
+            case Sigil::Accessory:  return ml::hooks::GetSigilAccessoryTex();
+            case Sigil::Lore:       return ml::hooks::GetSigilLoreTex();
+            case Sigil::MountsPets: return ml::hooks::GetSigilMountsPetsTex();
+            case Sigil::Housing:    return ml::hooks::GetSigilHousingTex();
+            case Sigil::Cooking:    return ml::hooks::GetSigilCookingTex();
+            case Sigil::Materials:  return ml::hooks::GetSigilMaterialsTex();
+            default:                return 0;
+            }
+        }
+
         void DrawTexturedRarityCardBg(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                       ImU32 tierCol, int sigilType, float scale, bool owned,
                                       bool drawFrame)
@@ -699,9 +715,7 @@ namespace ml::ui
                                                  static_cast<int>(sg * 0.78f),
                                                  static_cast<int>(sb * 0.78f),
                                                  owned ? 16 : 26);
-                ImTextureID sigilTex = ml::hooks::GetSigilWeaponTex();
-                if (sigilType == 2 && ml::hooks::GetSigilArmorTex())
-                    sigilTex = ml::hooks::GetSigilArmorTex();
+                const ImTextureID sigilTex = GetSigilTexture(sigilType);
 
                 if (sigilTex)
                 {

@@ -566,6 +566,454 @@ def generate_sigil_armor():
     print(f"Generated {out_path} ({size}x{size})")
 
 
+def _new_sigil_canvas(size: int = 384):
+    """Create a 4x supersampled L mask with the shared double runic ring already drawn."""
+    S = size * SS
+    cx = cy = S * 0.5
+    mask = Image.new("L", (S, S), 0)
+    draw = ImageDraw.Draw(mask)
+    s = float(SS)
+    _draw_runic_ring_base(draw, cx, cy, s)
+    return mask, draw, cx, cy, s
+
+
+def _save_sigil_mask(mask: Image.Image, filename: str, size: int = 384):
+    """Downsample a 4x sigil alpha mask and save as pure white (#FFFFFF + alpha) RGBA PNG."""
+    alpha_1x = mask.resize((size, size), resample=Image.Resampling.LANCZOS)
+    a_arr = np.asarray(alpha_1x, dtype=np.uint8)
+    white = np.full((size, size), 255, dtype=np.uint8)
+    rgba = np.stack([white, white, white, a_arr], axis=-1)
+    out_path = os.path.join(ASSETS_DIR, filename)
+    Image.fromarray(rgba, mode="RGBA").save(out_path, optimize=True)
+    print(f"Generated {out_path} ({size}x{size})")
+
+
+def _draw_thick_polyline(draw: ImageDraw.ImageDraw, pts, width: int, alpha: int):
+    """Draw an open polyline with clean rounded joints and end caps."""
+    n = len(pts)
+    if n < 2:
+        return
+    r = max(0.5, width * 0.5)
+    for i in range(n - 1):
+        p0, p1 = pts[i], pts[i + 1]
+        draw.line([p0, p1], fill=alpha, width=width)
+        draw.ellipse([p0[0] - r, p0[1] - r, p0[0] + r, p0[1] + r], fill=alpha)
+    pf = pts[-1]
+    draw.ellipse([pf[0] - r, pf[1] - r, pf[0] + r, pf[1] + r], fill=alpha)
+
+
+def generate_sigil_accessory():
+    """384x384 pure white + alpha runic circle with faceted crown-gem & signet ring crest."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.6 * s)))
+
+    # Outer signet ring & inner bezel ring centered slightly below top crown
+    rcy = cy + 10.0 * s
+    draw.ellipse([cx - 64 * s, rcy - 64 * s, cx + 64 * s, rcy + 64 * s], outline=242, width=lw_main)
+    draw.ellipse([cx - 50 * s, rcy - 50 * s, cx + 50 * s, rcy + 50 * s], outline=208, width=lw_fine)
+
+    # Crown / diadem setting perched atop the signet ring
+    crown_pts = [
+        (cx - 38 * s, rcy - 52 * s),
+        (cx - 46 * s, rcy - 82 * s),
+        (cx - 20 * s, rcy - 68 * s),
+        (cx, rcy - 98 * s),
+        (cx + 20 * s, rcy - 68 * s),
+        (cx + 46 * s, rcy - 82 * s),
+        (cx + 38 * s, rcy - 52 * s),
+    ]
+    _draw_thick_polyline(draw, crown_pts, lw_main, 248)
+    _draw_diamond(draw, cx, rcy - 102 * s, 6.0 * s, 7.5 * s, alpha=245)
+    for sign in (-1.0, 1.0):
+        draw.ellipse([cx + sign * 46 * s - 4.5 * s, rcy - 84 * s - 4.5 * s,
+                      cx + sign * 46 * s + 4.5 * s, rcy - 84 * s + 4.5 * s], fill=240)
+
+    # Central faceted octagonal gemstone inside the ring
+    g_pts = [
+        (cx, rcy - 38 * s),
+        (cx + 28 * s, rcy - 16 * s),
+        (cx + 28 * s, rcy + 16 * s),
+        (cx, rcy + 38 * s),
+        (cx - 28 * s, rcy + 16 * s),
+        (cx - 28 * s, rcy - 16 * s),
+    ]
+    _draw_thick_polygon(draw, g_pts, lw_main, 250)
+    # Inner table facet & radiating facet cuts
+    t_pts = [
+        (cx, rcy - 19 * s),
+        (cx + 14 * s, rcy - 8 * s),
+        (cx + 14 * s, rcy + 8 * s),
+        (cx, rcy + 19 * s),
+        (cx - 14 * s, rcy + 8 * s),
+        (cx - 14 * s, rcy - 8 * s),
+    ]
+    _draw_thick_polygon(draw, t_pts, lw_fine, 225)
+    for gp, tp in zip(g_pts, t_pts):
+        draw.line([gp, tp], fill=205, width=lw_fine)
+    _draw_diamond(draw, cx, rcy, 6.0 * s, 8.0 * s, alpha=235)
+
+    # Flanking filigree crescents & diamond studs bridging to inner runic ring
+    for sign in (-1.0, 1.0):
+        arc = _cubic_bezier(
+            (cx + sign * 74 * s, rcy - 34 * s),
+            (cx + sign * 96 * s, rcy - 12 * s),
+            (cx + sign * 96 * s, rcy + 12 * s),
+            (cx + sign * 74 * s, rcy + 34 * s),
+            steps=24,
+        )
+        _draw_tapered_curve(draw, arc, 3.2 * s, 4.8 * s, 3.2 * s, alpha=220)
+        draw.line([(cx + sign * 90 * s, rcy), (cx + sign * 124 * s, rcy)], fill=208, width=lw_med)
+        _draw_diamond(draw, cx + sign * 108 * s, rcy, 5.5 * s, 5.5 * s, alpha=235)
+
+    # Lower pendant drop diamond
+    _draw_diamond(draw, cx, rcy + 82 * s, 7.0 * s, 11.0 * s, alpha=238)
+    _draw_diamond(draw, cx, rcy + 82 * s, 2.8 * s, 4.5 * s, alpha=65)
+
+    _save_sigil_mask(mask, "sigil_accessory.png")
+
+
+def generate_sigil_lore():
+    """384x384 pure white + alpha runic circle with open heraldic grimoire, bookmark & arcane star."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.5 * s)))
+
+    by = cy + 14.0 * s  # book vertical anchor
+
+    # Open book outer cover & arched page wings
+    for sign in (-1.0, 1.0):
+        top_page = _cubic_bezier(
+            (cx, by - 36 * s),
+            (cx + sign * 28 * s, by - 58 * s),
+            (cx + sign * 64 * s, by - 56 * s),
+            (cx + sign * 92 * s, by - 42 * s),
+            steps=24,
+        )
+        _draw_thick_polyline(draw, top_page, lw_main, 248)
+
+        bot_page = _cubic_bezier(
+            (cx, by + 56 * s),
+            (cx + sign * 28 * s, by + 38 * s),
+            (cx + sign * 62 * s, by + 40 * s),
+            (cx + sign * 92 * s, by + 48 * s),
+            steps=24,
+        )
+        _draw_thick_polyline(draw, bot_page, lw_main, 248)
+
+        # Outer page edge & binding cover edge
+        draw.line([(cx + sign * 92 * s, by - 42 * s), (cx + sign * 92 * s, by + 48 * s)], fill=248, width=lw_main)
+        draw.line([(cx + sign * 102 * s, by - 34 * s), (cx + sign * 102 * s, by + 56 * s)], fill=215, width=lw_med)
+        draw.line([(cx + sign * 92 * s, by + 48 * s), (cx + sign * 102 * s, by + 56 * s)], fill=215, width=lw_med)
+        draw.line([(cx + sign * 102 * s, by + 56 * s), (cx + sign * 16 * s, by + 64 * s)], fill=210, width=lw_med)
+
+        # Horizontal engraved rune-script lines on each page
+        for row_idx, ry_off in enumerate((-22.0, -6.0, 10.0, 26.0)):
+            x_in = cx + sign * 18.0 * s
+            x_out = cx + sign * (74.0 if row_idx != 3 else 56.0) * s
+            y_in = by + ry_off * s - 4.0 * s
+            y_out = by + ry_off * s
+            draw.line([(x_in, y_in), (x_out, y_out)], fill=195 if row_idx % 2 == 0 else 175, width=lw_fine)
+
+    # Central spine & hanging ribbon bookmark with diamond pendant
+    draw.line([(cx, by - 36 * s), (cx, by + 56 * s)], fill=242, width=lw_med)
+    draw.line([(cx, by + 56 * s), (cx, by + 84 * s)], fill=235, width=lw_med)
+    _draw_diamond(draw, cx, by + 88 * s, 7.0 * s, 10.5 * s, alpha=245)
+    _draw_diamond(draw, cx, by + 88 * s, 2.6 * s, 4.0 * s, alpha=60)
+
+    # Radiant 4-point arcane star / eye crest hovering above the open spine
+    sy = cy - 68.0 * s
+    star_pts = [
+        (cx, sy - 30 * s),
+        (cx + 8 * s, sy - 8 * s),
+        (cx + 30 * s, sy),
+        (cx + 8 * s, sy + 8 * s),
+        (cx, sy + 30 * s),
+        (cx - 8 * s, sy + 8 * s),
+        (cx - 30 * s, sy),
+        (cx - 8 * s, sy - 8 * s),
+    ]
+    _draw_thick_polygon(draw, star_pts, lw_fine, 245)
+    draw.ellipse([cx - 13 * s, sy - 13 * s, cx + 13 * s, sy + 13 * s], outline=215, width=lw_fine)
+    _draw_diamond(draw, cx, sy, 5.5 * s, 5.5 * s, alpha=245)
+    for sign in (-1.0, 1.0):
+        draw.line([(cx + sign * 38 * s, sy), (cx + sign * 74 * s, sy)], fill=185, width=lw_fine)
+        _draw_diamond(draw, cx + sign * 56 * s, sy, 3.8 * s, 3.8 * s, alpha=220)
+
+    _save_sigil_mask(mask, "sigil_lore.png")
+
+
+def generate_sigil_mounts_pets():
+    """384x384 pure white + alpha runic circle with winged equestrian horseshoe & companion star."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.6 * s)))
+
+    hy = cy + 6.0 * s
+
+    # Upturned horseshoe outer & inner U-curves
+    def horseshoe_arc(rx, ry, steps=36):
+        pts = []
+        # Angle from -42 deg (top-right horn) around bottom (+90 deg) to +222 deg (top-left horn)
+        a0 = math.radians(-40.0)
+        a1 = math.radians(220.0)
+        for i in range(steps + 1):
+            a = a0 + (a1 - a0) * (i / steps)
+            pts.append((cx + math.cos(a) * rx, hy + math.sin(a) * ry))
+        return pts
+
+    outer_hs = horseshoe_arc(56.0 * s, 60.0 * s)
+    inner_hs = horseshoe_arc(35.0 * s, 39.0 * s)
+    _draw_thick_polyline(draw, outer_hs, lw_main, 250)
+    _draw_thick_polyline(draw, inner_hs, lw_med, 232)
+    # Connect horseshoe horn tips cleanly
+    _draw_thick_polyline(draw, [outer_hs[0], inner_hs[0]], lw_main, 248)
+    _draw_thick_polyline(draw, [outer_hs[-1], inner_hs[-1]], lw_main, 248)
+
+    # 7 horseshoe nail studs along the mid-band
+    for i in range(7):
+        a = math.radians(-20.0 + i * (220.0 / 6.0))
+        nx = cx + math.cos(a) * 45.5 * s
+        ny = hy + math.sin(a) * 49.5 * s
+        _draw_diamond(draw, nx, ny, 3.4 * s, 3.4 * s, angle_rad=a, alpha=235)
+
+    # Flanking stylized heraldic wings sweeping toward the inner runic ring
+    for sign in (-1.0, 1.0):
+        for f_idx, (y_off, x_end, y_end) in enumerate(((-28.0, 118.0, -48.0), (-8.0, 122.0, -14.0), (14.0, 112.0, 20.0))):
+            feather = _cubic_bezier(
+                (cx + sign * 56.0 * s, hy + y_off * s),
+                (cx + sign * 84.0 * s, hy + (y_off - 14.0) * s),
+                (cx + sign * (x_end - 12.0) * s, hy + (y_end - 8.0) * s),
+                (cx + sign * x_end * s, hy + y_end * s),
+                steps=24,
+            )
+            _draw_tapered_curve(draw, feather, 4.4 * s, 5.2 * s, 2.2 * s, alpha=236 - f_idx * 14)
+
+    # Central companion crest: 4-point star inside horseshoe + upper crown diamonds (pet paw / trail motif)
+    sy = hy - 8.0 * s
+    _draw_diamond(draw, cx, sy, 12.0 * s, 16.0 * s, alpha=242)
+    _draw_diamond(draw, cx, sy, 4.5 * s, 6.0 * s, alpha=70)
+    for ox, oy, r_d in ((0.0, -34.0, 6.2), (-20.0, -24.0, 4.8), (20.0, -24.0, 4.8)):
+        _draw_diamond(draw, cx + ox * s, sy + oy * s, r_d * s, r_d * 1.2 * s, alpha=235)
+
+    # Lower anchor diamond below horseshoe
+    _draw_diamond(draw, cx, hy + 78.0 * s, 6.5 * s, 9.5 * s, alpha=238)
+
+    _save_sigil_mask(mask, "sigil_mounts_pets.png")
+
+
+def generate_sigil_housing():
+    """384x384 pure white + alpha runic circle with gothic manor gable, pillars & hanging lantern."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.5 * s)))
+
+    apex_y = cy - 90.0 * s
+    eave_y = cy - 16.0 * s
+    base_y = cy + 70.0 * s
+
+    # Pitched gothic roof & inner gable chevron
+    roof_pts = [(cx - 94 * s, eave_y), (cx, apex_y), (cx + 94 * s, eave_y)]
+    _draw_thick_polyline(draw, roof_pts, lw_main, 250)
+    inner_roof = [(cx - 72 * s, eave_y + 2 * s), (cx, apex_y + 20 * s), (cx + 72 * s, eave_y + 2 * s)]
+    _draw_thick_polyline(draw, inner_roof, lw_med, 215)
+    _draw_diamond(draw, cx, apex_y - 6 * s, 6.5 * s, 9.0 * s, alpha=248)
+
+    # Stepped foundation plinth
+    draw.line([(cx - 86 * s, base_y), (cx + 86 * s, base_y)], fill=248, width=lw_main)
+    draw.line([(cx - 96 * s, base_y + 10 * s), (cx + 96 * s, base_y + 10 * s)], fill=225, width=lw_med)
+
+    # Side walls & twin architectural pillars
+    for sign in (-1.0, 1.0):
+        draw.line([(cx + sign * 70 * s, eave_y), (cx + sign * 70 * s, base_y)], fill=244, width=lw_main)
+        draw.line([(cx + sign * 56 * s, eave_y + 4 * s), (cx + sign * 56 * s, base_y)], fill=198, width=lw_fine)
+        # Flanking lancet windows
+        wx = cx + sign * 42 * s
+        w_pts = [
+            (wx - 7 * s, cy + 44 * s),
+            (wx - 7 * s, cy + 12 * s),
+            (wx, cy + 2 * s),
+            (wx + 7 * s, cy + 12 * s),
+            (wx + 7 * s, cy + 44 * s),
+        ]
+        _draw_thick_polygon(draw, w_pts, lw_fine, 205)
+        # Wing accents to inner ring
+        draw.line([(cx + sign * 72 * s, cy + 26 * s), (cx + sign * 118 * s, cy + 26 * s)], fill=190, width=lw_fine)
+        _draw_diamond(draw, cx + sign * 98 * s, cy + 26 * s, 4.5 * s, 4.5 * s, alpha=225)
+
+    # Central gothic arch portal & hanging hearth lantern
+    arch_l = _cubic_bezier((cx - 24 * s, cy + 16 * s), (cx - 24 * s, cy - 10 * s), (cx - 10 * s, cy - 22 * s), (cx, cy - 26 * s), steps=18)
+    arch_r = _cubic_bezier((cx, cy - 26 * s), (cx + 10 * s, cy - 22 * s), (cx + 24 * s, cy - 10 * s), (cx + 24 * s, cy + 16 * s), steps=18)
+    portal_pts = [(cx - 24 * s, base_y)] + arch_l + arch_r[1:] + [(cx + 24 * s, base_y)]
+    _draw_thick_polyline(draw, portal_pts, lw_med, 240)
+
+    # Hanging lantern inside the arch + rose diamond in gable
+    draw.line([(cx, cy - 24 * s), (cx, cy + 6 * s)], fill=215, width=lw_fine)
+    _draw_diamond(draw, cx, cy + 20 * s, 11.0 * s, 16.0 * s, alpha=242)
+    _draw_diamond(draw, cx, cy + 20 * s, 4.5 * s, 6.5 * s, alpha=70)
+    draw.ellipse([cx - 12 * s, cy - 52 * s, cx + 12 * s, cy - 28 * s], outline=220, width=lw_fine)
+    _draw_diamond(draw, cx, cy - 40 * s, 5.0 * s, 5.0 * s, alpha=232)
+
+    _save_sigil_mask(mask, "sigil_housing.png")
+
+
+def generate_sigil_cooking():
+    """384x384 pure white + alpha runic circle with cauldron, tripod legs & rising hearth flame."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.5 * s)))
+
+    rim_y = cy - 4.0 * s
+    pot_cy = cy + 28.0 * s
+
+    # Rounded cauldron belly (wide U-curve from left rim to right rim)
+    belly_l = _cubic_bezier(
+        (cx - 48 * s, rim_y + 4 * s),
+        (cx - 64 * s, pot_cy + 14 * s),
+        (cx - 46 * s, pot_cy + 52 * s),
+        (cx, pot_cy + 54 * s),
+        steps=28,
+    )
+    belly_r = _cubic_bezier(
+        (cx, pot_cy + 54 * s),
+        (cx + 46 * s, pot_cy + 52 * s),
+        (cx + 64 * s, pot_cy + 14 * s),
+        (cx + 48 * s, rim_y + 4 * s),
+        steps=28,
+    )
+    _draw_thick_polyline(draw, belly_l + belly_r[1:], lw_main, 250)
+
+    # Flared collar rim
+    rim_pts = [
+        (cx - 56 * s, rim_y - 6 * s),
+        (cx + 56 * s, rim_y - 6 * s),
+        (cx + 50 * s, rim_y + 6 * s),
+        (cx - 50 * s, rim_y + 6 * s),
+    ]
+    _draw_thick_polygon(draw, rim_pts, lw_med, 245)
+
+    # Side ring handles & curved tripod feet
+    for sign in (-1.0, 1.0):
+        hx = cx + sign * 58 * s
+        hy = pot_cy - 6 * s
+        draw.ellipse([hx - 10 * s, hy - 10 * s, hx + 10 * s, hy + 10 * s], outline=225, width=lw_med)
+        leg = _cubic_bezier(
+            (cx + sign * 28 * s, pot_cy + 48 * s),
+            (cx + sign * 36 * s, pot_cy + 62 * s),
+            (cx + sign * 42 * s, pot_cy + 68 * s),
+            (cx + sign * 46 * s, pot_cy + 70 * s),
+            steps=14,
+        )
+        _draw_tapered_curve(draw, leg, 4.5 * s, 4.0 * s, 2.8 * s, alpha=232)
+
+    # Decorative diamond & hearth arc on cauldron belly
+    _draw_diamond(draw, cx, pot_cy + 20 * s, 11.0 * s, 13.0 * s, alpha=228)
+    _draw_diamond(draw, cx, pot_cy + 20 * s, 4.5 * s, 5.5 * s, alpha=65)
+
+    # Rising central sacred flame / elixir plume above cauldron mouth
+    flame_l = _cubic_bezier(
+        (cx, rim_y - 90 * s),
+        (cx - 18 * s, rim_y - 62 * s),
+        (cx - 28 * s, rim_y - 32 * s),
+        (cx, rim_y - 12 * s),
+        steps=24,
+    )
+    flame_r = _cubic_bezier(
+        (cx, rim_y - 12 * s),
+        (cx + 28 * s, rim_y - 32 * s),
+        (cx + 18 * s, rim_y - 62 * s),
+        (cx, rim_y - 90 * s),
+        steps=24,
+    )
+    _draw_thick_polyline(draw, flame_l + flame_r[1:], lw_med, 245)
+    # Inner flame core
+    _draw_diamond(draw, cx, rim_y - 44 * s, 7.5 * s, 14.0 * s, alpha=230)
+
+    # Symmetric curling steam volutes flanking the flame
+    for sign in (-1.0, 1.0):
+        steam = _cubic_bezier(
+            (cx + sign * 26 * s, rim_y - 14 * s),
+            (cx + sign * 46 * s, rim_y - 34 * s),
+            (cx + sign * 58 * s, rim_y - 60 * s),
+            (cx + sign * 36 * s, rim_y - 72 * s),
+            steps=24,
+        )
+        _draw_tapered_curve(draw, steam, 3.6 * s, 4.4 * s, 2.4 * s, alpha=220)
+        _draw_diamond(draw, cx + sign * 58 * s, rim_y - 36 * s, 4.5 * s, 4.5 * s, alpha=215)
+
+    _save_sigil_mask(mask, "sigil_cooking.png")
+
+
+def generate_sigil_materials():
+    """384x384 pure white + alpha runic circle with faceted ore crystal cluster & botanical fronds."""
+    mask, draw, cx, cy, s = _new_sigil_canvas()
+    lw_main = max(1, int(round(5.0 * s)))
+    lw_med = max(1, int(round(3.6 * s)))
+    lw_fine = max(1, int(round(2.5 * s)))
+
+    base_y = cy + 68.0 * s
+
+    # Subtle cardinal compass rays behind the crystal cluster
+    for ang_deg in (0.0, 90.0, 180.0, 270.0):
+        a = math.radians(ang_deg)
+        draw.line(
+            [(cx + math.cos(a) * 76 * s, cy + math.sin(a) * 76 * s),
+             (cx + math.cos(a) * 124 * s, cy + math.sin(a) * 124 * s)],
+            fill=185,
+            width=lw_fine,
+        )
+
+    # Central tall faceted mineral crystal
+    main_crys = [
+        (cx, cy - 96 * s),
+        (cx + 26 * s, cy - 58 * s),
+        (cx + 22 * s, base_y - 16 * s),
+        (cx, base_y),
+        (cx - 22 * s, base_y - 16 * s),
+        (cx - 26 * s, cy - 58 * s),
+    ]
+    _draw_thick_polygon(draw, main_crys, lw_main, 250)
+    # Central facet ridge & chevron
+    draw.line([(cx, cy - 96 * s), (cx, base_y)], fill=215, width=lw_fine)
+    draw.line([(cx - 26 * s, cy - 58 * s), (cx, cy - 42 * s), (cx + 26 * s, cy - 58 * s)], fill=210, width=lw_fine)
+    _draw_diamond(draw, cx, cy - 12 * s, 8.0 * s, 14.0 * s, alpha=232)
+
+    # Flanking angled ore crystals
+    for sign in (-1.0, 1.0):
+        side_crys = [
+            (cx + sign * 24 * s, base_y - 14 * s),
+            (cx + sign * 30 * s, cy - 10 * s),
+            (cx + sign * 64 * s, cy - 46 * s),
+            (cx + sign * 68 * s, cy - 8 * s),
+            (cx + sign * 48 * s, base_y - 4 * s),
+        ]
+        _draw_thick_polygon(draw, side_crys, lw_med, 238)
+        draw.line([(cx + sign * 64 * s, cy - 46 * s), (cx + sign * 34 * s, base_y - 10 * s)], fill=195, width=lw_fine)
+
+        # Sweeping botanical laurel/herb stem & leaves framing the lower crystal flanks
+        stem = _cubic_bezier(
+            (cx + sign * 12 * s, base_y + 10 * s),
+            (cx + sign * 58 * s, base_y + 14 * s),
+            (cx + sign * 96 * s, cy + 32 * s),
+            (cx + sign * 108 * s, cy - 12 * s),
+            steps=24,
+        )
+        _draw_tapered_curve(draw, stem, 3.8 * s, 3.4 * s, 2.0 * s, alpha=228)
+        _draw_acanthus_leaf(draw, (cx + sign * 60 * s, base_y + 4 * s), (cx + sign * 86 * s, cy + 54 * s), 5.0 * s, 4.0 * s, alpha=222)
+        _draw_acanthus_leaf(draw, (cx + sign * 86 * s, cy + 36 * s), (cx + sign * 112 * s, cy + 18 * s), 4.5 * s, 3.8 * s, alpha=220)
+        _draw_diamond(draw, cx + sign * 108 * s, cy - 16 * s, 4.5 * s, 4.5 * s, alpha=230)
+
+    # Base grounding diamond
+    _draw_diamond(draw, cx, base_y + 16 * s, 7.5 * s, 7.5 * s, alpha=238)
+
+    _save_sigil_mask(mask, "sigil_materials.png")
+
+
 def generate_shattered_glass():
     """
     512x640 transparent tempered-glass shatter overlay at 4x supersampling:
@@ -1339,6 +1787,12 @@ def main():
     generate_shattered_glass()
     generate_sigil_weapon()
     generate_sigil_armor()
+    generate_sigil_accessory()
+    generate_sigil_lore()
+    generate_sigil_mounts_pets()
+    generate_sigil_housing()
+    generate_sigil_cooking()
+    generate_sigil_materials()
     generate_wide_banner_filigree()
     generate_medallion_gold()
     generate_thumb_frame_gold()

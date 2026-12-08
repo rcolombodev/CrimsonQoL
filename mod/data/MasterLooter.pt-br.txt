@@ -1237,3 +1237,13 @@ Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is 
 Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.	Define a capacidade nativa dos baús de armazenamento em slots (100 a 1460, ou 0 para o padrão do jogo), preservando baús de tamanho fixo (Baú de Colecionáveis 958, Ração de Pássaros 50). 1460 é o limite físico nativo seguro do motor para o seu save; reduzir o valor entra em vigor na próxima inicialização.
 Storage chests capacity (slots)	Capacidade dos baús (slots)
 vanilla	padrão do jogo
+Store in Chest	Guardar no Baú
+Storing...	Guardando...
+%d item(s) stored	%d ite(ns) guardado(s)
+Storage full or item rejected	Baú cheio ou item recusado
+No transferable items	Nenhum item transferível
+Kept in bag: %d key, %d locked	Mantidos na mochila: %d chave, %d trancados
+Key items & locked stay in bag	Itens-chave e trancados ficam na mochila
+Ready to store: %u	Prontos para guardar: %u
+Locked (stay in bag): %u	Trancados (ficam na mochila): %u
+Key items (stay in bag): %u	Itens-chave (ficam na mochila): %u

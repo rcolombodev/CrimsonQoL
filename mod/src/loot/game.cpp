@@ -25,7 +25,7 @@ namespace ml::game
 
     // ------------------------------------------------------------ resolve ----
     static Fns      g_f;
-    static SigResult g_sigs[32];
+    static SigResult g_sigs[40];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
@@ -38,6 +38,12 @@ namespace ml::game
     static std::atomic<int32_t> g_worldMapStateB5C{ 0 };
     static std::atomic<float> g_worldMapZoom{ 0.0f }, g_worldMapTargetZoom{ 0.0f };
     static std::atomic<float> g_worldMapSpan{ 0.0f }, g_worldMapOriginX{ 0.0f }, g_worldMapOriginZ{ 0.0f };
+    static std::atomic<uintptr_t> g_warehouseRoot{ 0 }, g_warehouseVt{ 0 };
+    static std::atomic<bool> g_warehouseKnown{ false }, g_warehouseOpen{ false }, g_warehousePersonal{ false };
+    static std::atomic<uint16_t> g_warehouseInvKey{ 0xFFFF };
+    static std::atomic<uint8_t> g_warehouseMode409{ 0xFF }, g_warehouseActive401{ 0 };
+    static std::atomic<uint8_t> g_warehouseVisB9{ 0 }, g_warehouseOpenBA{ 0 };
+    static std::atomic<uint64_t> g_warehouseDstKey{ 0xFFFFFFFFFFFFFFFFull }, g_warehouseHits{ 0 };
 
     static void OwnerOf(uintptr_t dest, char* owner, size_t n)
     {
@@ -602,6 +608,7 @@ namespace ml::game
         g_f.sendPin      = Scan("send_pin", kSig_SendCreatePinReq, false);
         g_f.sendDest     = Scan("send_dest", kSig_SendSelfDestReq, false);
         g_f.setNavDest   = Scan("set_nav_dest", kSig_SetNavDest, false);
+        g_f.clientMoveToOtherInv = Scan("move_to_other", kSig_ClientMoveToOtherInv, false);
         {
             size_t h = 0;
             g_f.invHolder = mem::FindUnique(kSig_InvHolder3840, &h) ? Scan("inv_holder", kSig_InvHolder3840, false)
@@ -650,8 +657,8 @@ namespace ml::game
                     static_cast<unsigned long long>(gim ? mem::Rva(gim) : 0));
             }
         }
-        if (g_sigN < 32) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
-        if (g_sigN < 32) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 40) g_sigs[g_sigN++] = { "iteminfo table", g_f.itemTableGlobal, g_f.itemTableGlobal ? 1u : 0u, false };
+        if (g_sigN < 40) g_sigs[g_sigN++] = { "gimmickinfo table", g_f.gimmickTableGlobal, g_f.gimmickTableGlobal ? 1u : 0u, false };
         LOG("[sig] iteminfo global %s, gimmickinfo global %s",
             g_f.itemTableGlobal ? "found" : "missing", g_f.gimmickTableGlobal ? "found" : "missing");
 
@@ -868,6 +875,206 @@ namespace ml::game
             s.mapOriginZ = g_worldMapOriginZ.load(std::memory_order_relaxed);
         }
         return s;
+    }
+
+    uint16_t PersonalStorageInvKey()
+    {
+        static std::atomic<uint16_t> s_cached{ 0xFFFF };
+        const uint16_t cur = s_cached.load(std::memory_order_relaxed);
+        if (cur != 0xFFFF) return cur;
+        InvTypeRow rows[64] = {};
+        const int n = InvTypeRows(rows, 64, nullptr);
+        for (int i = 0; i < n; ++i)
+        {
+            if (_stricmp(rows[i].name, "WareHouse") == 0 && rows[i].id != 0xFFFF)
+            {
+                s_cached.store(rows[i].id, std::memory_order_relaxed);
+                LOG("[storage] resolved Personal Storage (WareHouse) inventory key=%u row=%u",
+                    static_cast<unsigned>(rows[i].id), static_cast<unsigned>(rows[i].idx));
+                return rows[i].id;
+            }
+        }
+        return 0xFFFF;
+    }
+
+    uint16_t BagBucketType()
+    {
+        const uintptr_t me = ControlledActor();
+        const uintptr_t holder = me ? Holder(me) : 0;
+        if (holder)
+        {
+            uintptr_t barr = 0, bk0 = 0;
+            uint32_t bn = 0;
+            uint16_t btype = 0xFFFF;
+            if (mem::ReadPtr(holder + kOff_Inv_Buckets, &barr) &&
+                mem::Read32(holder + kOff_Inv_BucketN, &bn) && bn > kInv_BagBucket &&
+                mem::ReadPtr(barr + 8ull * kInv_BagBucket, &bk0) && bk0 &&
+                mem::Read16(bk0 + kOff_Bucket_Type, &btype) && btype != 0xFFFF)
+                return btype;
+        }
+        return InvTypeLookup(2);
+    }
+
+    bool IsSlotLocked(uintptr_t slotAddr)
+    {
+        uint8_t locked = 0;
+        if (!slotAddr || !mem::Read8(slotAddr + kOff_Slot_Locked, &locked)) return false;
+        return locked != 0;
+    }
+
+    void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt)
+    {
+        if (!mem::Plausible(root)) return;
+        const uint64_t hits = g_warehouseHits.fetch_add(1, std::memory_order_relaxed) + 1;
+        uint8_t visB9 = 0, openBA = 0, active401 = 0, mode409 = 0xFF;
+        uint16_t invKey = 0xFFFF;
+        uint64_t dstKey = 0xFFFFFFFFFFFFFFFFull;
+        if (!mem::Read8(root + kOff_Wh2_VisibleB9, &visB9) ||
+            !mem::Read8(root + kOff_Wh2_OpenBA, &openBA) ||
+            !mem::Read8(root + kOff_Wh2_Active401, &active401) ||
+            !mem::Read8(root + kOff_Wh2_Mode409, &mode409) ||
+            !mem::Read16(root + kOff_Wh2_InvKey, &invKey) ||
+            !mem::Read64(root + kOff_Wh2_DstContainerKey, &dstKey))
+            return;
+
+        const uint16_t whKey = PersonalStorageInvKey();
+        const bool isOpen = (openBA != 0) && (active401 != 0);
+        const bool isPersonal = isOpen && (mode409 == 0) &&
+            (whKey != 0xFFFF && invKey == whKey) &&
+            (dstKey != 0 && dstKey != 0xFFFFFFFFFFFFFFFFull);
+
+        if (expectedVt) g_warehouseVt.store(expectedVt, std::memory_order_relaxed);
+        g_warehouseRoot.store(root, std::memory_order_release);
+        g_warehouseVisB9.store(visB9, std::memory_order_relaxed);
+        g_warehouseOpenBA.store(openBA, std::memory_order_relaxed);
+        g_warehouseActive401.store(active401, std::memory_order_relaxed);
+        g_warehouseMode409.store(mode409, std::memory_order_relaxed);
+        g_warehouseInvKey.store(invKey, std::memory_order_relaxed);
+        g_warehouseDstKey.store(dstKey, std::memory_order_relaxed);
+        g_warehouseOpen.store(isOpen, std::memory_order_relaxed);
+        g_warehousePersonal.store(isPersonal, std::memory_order_relaxed);
+        g_warehouseKnown.store(true, std::memory_order_release);
+
+        static uintptr_t lastRoot = 0;
+        static bool lastOpen = false, lastPersonal = false;
+        static uint8_t lastB9 = 0xFF, lastBA = 0xFF, last401 = 0xFF, last409 = 0xFF;
+        static uint16_t lastInvKey = 0xFFFF;
+        static uint64_t lastDstKey = 0xFFFFFFFFFFFFFFFFull;
+        if (root != lastRoot || isOpen != lastOpen || isPersonal != lastPersonal ||
+            visB9 != lastB9 || openBA != lastBA || active401 != last401 ||
+            mode409 != last409 || invKey != lastInvKey || dstKey != lastDstKey)
+        {
+            LOG("[storage state] hits %llu root %p open=%u personal=%u +B9=%u +BA=%u +401=%u +409=%u invKey=%u (whKey=%u) dstKey=0x%llX",
+                static_cast<unsigned long long>(hits), reinterpret_cast<void*>(root),
+                static_cast<unsigned>(isOpen), static_cast<unsigned>(isPersonal),
+                static_cast<unsigned>(visB9), static_cast<unsigned>(openBA),
+                static_cast<unsigned>(active401), static_cast<unsigned>(mode409),
+                static_cast<unsigned>(invKey), static_cast<unsigned>(whKey),
+                static_cast<unsigned long long>(dstKey));
+            lastRoot = root; lastOpen = isOpen; lastPersonal = isPersonal;
+            lastB9 = visB9; lastBA = openBA; last401 = active401;
+            last409 = mode409; lastInvKey = invKey; lastDstKey = dstKey;
+        }
+    }
+
+    void ForgetWarehouse(uintptr_t root)
+    {
+        uintptr_t expected = root;
+        if (g_warehouseRoot.compare_exchange_strong(expected, 0, std::memory_order_acq_rel))
+        {
+            g_warehouseKnown.store(false, std::memory_order_release);
+            g_warehouseOpen.store(false, std::memory_order_relaxed);
+            g_warehousePersonal.store(false, std::memory_order_relaxed);
+        }
+    }
+
+    void RefreshWarehouseFromGameThread()
+    {
+        const uintptr_t root = g_warehouseRoot.load(std::memory_order_acquire);
+        const uintptr_t expectedVt = g_warehouseVt.load(std::memory_order_relaxed);
+        if (!root || !expectedVt) return;
+        uintptr_t liveVt = 0;
+        if (!mem::ReadPtr(root, &liveVt) || liveVt != expectedVt)
+        {
+            ForgetWarehouse(root);
+            return;
+        }
+        ObserveWarehouse(root, expectedVt);
+    }
+
+    void ClearStorageSnapshot()
+    {
+        g_warehouseRoot.store(0, std::memory_order_release);
+        g_warehouseVt.store(0, std::memory_order_relaxed);
+        g_warehouseKnown.store(false, std::memory_order_release);
+        g_warehouseOpen.store(false, std::memory_order_relaxed);
+        g_warehousePersonal.store(false, std::memory_order_relaxed);
+        g_warehouseInvKey.store(0xFFFF, std::memory_order_relaxed);
+        g_warehouseMode409.store(0xFF, std::memory_order_relaxed);
+        g_warehouseActive401.store(0, std::memory_order_relaxed);
+        g_warehouseVisB9.store(0, std::memory_order_relaxed);
+        g_warehouseOpenBA.store(0, std::memory_order_relaxed);
+        g_warehouseDstKey.store(0xFFFFFFFFFFFFFFFFull, std::memory_order_relaxed);
+        g_warehouseHits.store(0, std::memory_order_relaxed);
+    }
+
+    StorageSnapshot ReadStorageSnapshot()
+    {
+        StorageSnapshot s;
+        s.hits = g_warehouseHits.load(std::memory_order_relaxed);
+        s.known = g_warehouseKnown.load(std::memory_order_acquire);
+        if (s.known)
+        {
+            s.root = g_warehouseRoot.load(std::memory_order_acquire);
+            s.invKey = g_warehouseInvKey.load(std::memory_order_relaxed);
+            s.mode409 = g_warehouseMode409.load(std::memory_order_relaxed);
+            s.active401 = g_warehouseActive401.load(std::memory_order_relaxed);
+            s.visibleB9 = g_warehouseVisB9.load(std::memory_order_relaxed);
+            s.openBA = g_warehouseOpenBA.load(std::memory_order_relaxed);
+            s.dstUniqueKey = g_warehouseDstKey.load(std::memory_order_relaxed);
+            s.open = g_warehouseOpen.load(std::memory_order_relaxed);
+            s.personalOpen = g_warehousePersonal.load(std::memory_order_relaxed);
+        }
+        return s;
+    }
+
+    static bool CallMoveRaw(uintptr_t fn, uintptr_t invCtrl, uint32_t* outErr,
+                            uint64_t dstUniqueKey, uint16_t fromBucketType,
+                            uint16_t fromSlotIdx, uint16_t dstSlotIdx)
+    {
+        using FnMoveToOther = uint32_t* (*)(uintptr_t invCtrl, uint32_t* outErr,
+                                            uint64_t dstUniqueKey, uint16_t fromBucketType,
+                                            uint16_t fromSlotIdx, uint16_t dstSlotIdx);
+        __try
+        {
+            reinterpret_cast<FnMoveToOther>(fn)(invCtrl, outErr, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx);
+            return true;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            *outErr = 0xDEAD0001u;
+            return false;
+        }
+    }
+
+    bool CallMoveToOtherInventory(uint64_t dstUniqueKey, uint16_t fromBucketType,
+                                  uint16_t fromSlotIdx, uint16_t dstSlotIdx, uint32_t* errOut)
+    {
+        uint32_t err = 0xFFFFFFFFu;
+        if (errOut) *errOut = err;
+        const uintptr_t fn = g_f.clientMoveToOtherInv;
+        if (!fn || dstUniqueKey == 0 || dstUniqueKey == 0xFFFFFFFFFFFFFFFFull || fromBucketType == 0xFFFF)
+            return false;
+        const uintptr_t me = ControlledActor();
+        const uintptr_t comps = me ? Comps(me) : 0;
+        const uintptr_t invCtrl = comps ? mem::Deref(comps, kOff_Comps_InvCtrl) : 0;
+        uintptr_t ownerActor = 0;
+        if (!invCtrl || !mem::ReadPtr(invCtrl + 8, &ownerActor) || ownerActor != me)
+            return false;
+        if (!CallMoveRaw(fn, invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx))
+            return false;
+        if (errOut) *errOut = err;
+        return err == 0;
     }
 
     // ------------------------------------------------------ actor manager ----

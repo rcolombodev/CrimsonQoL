@@ -620,4 +620,33 @@ namespace ml::sig
     inline constexpr unsigned kOff_MiniMapCamYaw_ViewCamDisp = 15; // u8 disp (0x10)
     inline constexpr unsigned kOff_MiniMapCamYaw_ZDisp       = 20; // u8 disp (0x70)
     inline constexpr unsigned kOff_MiniMapCamYaw_XDisp       = 25; // u8 disp (0x50)
+
+    // --- Personal Storage (UIGamePlayControlRootWarehouse2) & item transfer ---
+    // vtable slot 36 of UIGamePlayControlRootWarehouse2 (shared with MoveItem;
+    // hook checks live vtable pointer == Warehouse2 RTTI vtable).
+    inline constexpr const char* kRtti_Warehouse2Root = ".?AVUIGamePlayControlRootWarehouse2@uiCommonScript@pa@@";
+    inline constexpr const char* kSig_Warehouse2Update =
+        "48 83 EC 28 80 B9 01 04 00 00 00 74 3C C5 FA 10 81 F0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A 02 74 28 "
+        "48 8B 89 C0 03 00 00 48 8D 54 24 30 C5 FA 59";
+    inline constexpr unsigned kRva_Warehouse2ScalarDtor = 0x0F5B7F0;
+    inline constexpr const char* kSig_Warehouse2ScalarDtor =
+        "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
+        "48 89 01 48 8B B9 10 05 00 00";
+    inline constexpr unsigned kOff_Wh2_VisibleB9       = 0xB9;
+    inline constexpr unsigned kOff_Wh2_OpenBA          = 0xBA;
+    inline constexpr unsigned kOff_Wh2_InvKey          = 0x3F8; // u16 container inventory key
+    inline constexpr unsigned kOff_Wh2_ReqInvKey       = 0x3FA; // u16 requested inventory key
+    inline constexpr unsigned kOff_Wh2_Active401       = 0x401; // u8 active/initialized flag
+    inline constexpr unsigned kOff_Wh2_Mode409         = 0x409; // u8 0=Warehouse/Camp, 1..3=Vehicle, 4=Mercenary
+    inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x410; // u64 opened storage container unique key
+
+    // Player backpack slot lock & controller move path:
+    // ClientMoveToOtherInventory(invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx)
+    // where invCtrl = [[playerActor + 0x68] + 0x110] and dstSlotIdx = 0xFFFF for auto placement/stacking.
+    inline constexpr const char* kSig_ClientMoveToOtherInv =
+        "48 89 5C 24 08 48 89 74 24 10 4C 89 44 24 18 57 48 83 EC 40 41 0F B7 D9 48 8B FA 48 8B F1 "
+        "49 83 F8 FF 75 1B 8B 05 ?? ?? ?? ?? 89 02";
+    inline constexpr unsigned kOff_Player_Comps  = 0x68;
+    inline constexpr unsigned kOff_Comps_InvCtrl = 0x110;
+    inline constexpr unsigned kOff_Slot_Locked   = 0xA1; // u8 non-zero when slot is locked
 }

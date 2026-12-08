@@ -12,7 +12,9 @@
 #include "hooks.h"
 #include "mem.h"
 #include "signatures.h"
+#include "../core/checklist.h"
 #include "../core/creaturedb.h"
+#include "../core/itemdb.h"
 #include "../core/log.h"
 #include "../core/settings.h"
 
@@ -294,10 +296,14 @@ namespace ml::events
         }
     }
 
+    static void PumpStorageDeposit();
+
     void OnGameThreadTick()
     {
         InterlockedExchange(&g_gameTid, static_cast<LONG>(GetCurrentThreadId()));
         if (!g_selfTested) SelfTest();
+        game::RefreshWarehouseFromGameThread();
+        PumpStorageDeposit();
     }
 
     // An event with its header filled and the id and FF written at the front
@@ -1158,6 +1164,321 @@ namespace ml::events
         for (int i = 0; i < dn; ++i) DriveNow(drvs[i]);
         for (int i = 0; i < pn; ++i) PinNow(pins[i]);
         InterlockedExchange(&g_draining, 0);
+    }
+
+    // --- Personal Storage batch deposit ------------------------------------
+    struct DepositState
+    {
+        bool active = false;
+        int  cat = 0;
+        int  sub = 0;
+        bool inFlight = false;
+        int  flightSlot = -1;
+        uint32_t flightIid = 0;
+        long long flightQty = 0;
+        DWORD flightSentAt = 0;
+        int  moved = 0;
+        int  failed = 0;
+        int  consecErrors = 0;
+        int  skippedLocked = 0;
+        int  skippedKey = 0;
+        uint32_t lastErr = 0;
+        uint32_t completedSeq = 0;
+        int  lastMoved = 0;
+        int  lastFailed = 0;
+        int  lastSkippedLocked = 0;
+        int  lastSkippedKey = 0;
+        uint32_t lastCompletedErr = 0;
+        int  lastCat = 0;
+        int  lastSub = 0;
+        std::vector<uint32_t> failedIids;
+    };
+    static DepositState g_dep;
+    static StorageBagSummary g_bagSummary;
+    static DWORD g_bagSummaryAt = 0;
+    static bool  g_bagSummaryDirty = false;
+
+    static void FinalizeDepositLocked(const char* reason)
+    {
+        g_dep.active = false;
+        g_dep.inFlight = false;
+        g_dep.flightSlot = -1;
+        g_dep.flightIid = 0;
+        g_dep.flightQty = 0;
+        g_dep.lastCat = g_dep.cat;
+        g_dep.lastSub = g_dep.sub;
+        g_dep.lastMoved = g_dep.moved;
+        g_dep.lastFailed = g_dep.failed;
+        g_dep.lastSkippedLocked = g_dep.skippedLocked;
+        g_dep.lastSkippedKey = g_dep.skippedKey;
+        g_dep.lastCompletedErr = g_dep.lastErr;
+        ++g_dep.completedSeq;
+        g_dep.failedIids.clear();
+        g_bagSummaryDirty = true;
+        LOG("[storage] deposit finished (%s): cat=%d sub=%d moved=%d failed=%d skippedLocked=%d skippedKey=%d lastErr=0x%X",
+            reason, g_dep.lastCat, g_dep.lastSub, g_dep.lastMoved, g_dep.lastFailed,
+            g_dep.lastSkippedLocked, g_dep.lastSkippedKey, g_dep.lastCompletedErr);
+    }
+
+    bool RequestDepositSubcategory(int cat, int sub)
+    {
+        const game::StorageSnapshot stor = game::ReadStorageSnapshot();
+        if (!stor.personalOpen) return false;
+        if (!game::F().clientMoveToOtherInv)
+        {
+            LOG_ERR("[storage] RequestDepositSubcategory refused: ClientMoveToOtherInv not resolved");
+            return false;
+        }
+        Lock();
+        if (g_dep.active)
+        {
+            Unlock();
+            return false;
+        }
+        g_dep.active = true;
+        g_dep.cat = cat;
+        g_dep.sub = sub;
+        g_dep.inFlight = false;
+        g_dep.flightSlot = -1;
+        g_dep.flightIid = 0;
+        g_dep.flightQty = 0;
+        g_dep.flightSentAt = 0;
+        g_dep.moved = 0;
+        g_dep.failed = 0;
+        g_dep.consecErrors = 0;
+        g_dep.skippedLocked = 0;
+        g_dep.skippedKey = 0;
+        g_dep.lastErr = 0;
+        g_dep.failedIids.clear();
+        Unlock();
+        LOG("[storage] deposit queued: cat=%d sub=%d dstKey=0x%llX",
+            cat, sub, static_cast<unsigned long long>(stor.dstUniqueKey));
+        return true;
+    }
+
+    StorageDepositStatus GetStorageDepositStatus()
+    {
+        StorageDepositStatus out;
+        Lock();
+        out.active = g_dep.active;
+        out.cat = g_dep.cat;
+        out.sub = g_dep.sub;
+        out.moved = g_dep.moved;
+        out.failed = g_dep.failed;
+        out.skippedLocked = g_dep.skippedLocked;
+        out.skippedKey = g_dep.skippedKey;
+        out.lastErr = g_dep.lastErr;
+        out.completedSeq = g_dep.completedSeq;
+        out.lastMoved = g_dep.lastMoved;
+        out.lastFailed = g_dep.lastFailed;
+        out.lastSkippedLocked = g_dep.lastSkippedLocked;
+        out.lastSkippedKey = g_dep.lastSkippedKey;
+        out.lastCompletedErr = g_dep.lastCompletedErr;
+        out.lastCat = g_dep.lastCat;
+        out.lastSub = g_dep.lastSub;
+        Unlock();
+        return out;
+    }
+
+    StorageBagSummary GetStorageBagSummary()
+    {
+        Lock();
+        const StorageBagSummary out = g_bagSummary;
+        Unlock();
+        return out;
+    }
+
+    static void PublishBagSummary(const game::InvEntry* entries, int total)
+    {
+        StorageBagSummary sum;
+        sum.valid = true;
+        for (int i = 0; i < total; ++i)
+        {
+            const game::InvEntry& e = entries[i];
+            if (e.bucket != static_cast<int>(kInv_BagBucket)) continue;
+            const Item* it = ItemDb::ByRow(e.tid);
+            if (!it) continue;
+            const int cat = static_cast<int>(Checklist::CategoryOf(*it));
+            const int sub = Checklist::SubCategoryOf(*it);
+            if (cat < 0 || cat >= 16 || sub < 0 || sub >= 8) continue;
+            if (Checklist::IsProtectedKeyItem(*it)) ++sum.counts[cat][sub].keyProtected;
+            else if (game::IsSlotLocked(e.addr)) ++sum.counts[cat][sub].locked;
+            else ++sum.counts[cat][sub].transferable;
+        }
+        Lock();
+        g_bagSummary = sum;
+        g_bagSummaryAt = GetTickCount();
+        g_bagSummaryDirty = false;
+        Unlock();
+    }
+
+    static void PumpStorageDeposit()
+    {
+        if (!OnGameThread()) return;
+        const game::StorageSnapshot stor = game::ReadStorageSnapshot();
+        const DWORD now = GetTickCount();
+
+        Lock();
+        const bool active = g_dep.active;
+        const int targetCat = g_dep.cat;
+        const int targetSub = g_dep.sub;
+        const bool waitingFlight = g_dep.inFlight;
+        const int flightSlot = g_dep.flightSlot;
+        const uint32_t flightIid = g_dep.flightIid;
+        const long long flightQty = g_dep.flightQty;
+        const DWORD flightAt = g_dep.flightSentAt;
+        const bool needScan = active || g_bagSummaryDirty || !g_bagSummary.valid || (now - g_bagSummaryAt >= 200);
+        if (!stor.personalOpen)
+        {
+            if (g_dep.active) FinalizeDepositLocked("storage closed");
+            g_bagSummary = StorageBagSummary{};
+            g_bagSummaryAt = 0;
+            g_bagSummaryDirty = false;
+            Unlock();
+            return;
+        }
+        Unlock();
+
+        if (!needScan) return;
+
+        const uintptr_t me = game::ControlledActor();
+        const uintptr_t holder = me ? game::Holder(me) : 0;
+        if (!me || !holder)
+        {
+            Lock();
+            if (g_dep.active) FinalizeDepositLocked("no holder");
+            g_bagSummary = StorageBagSummary{};
+            g_bagSummaryAt = 0;
+            g_bagSummaryDirty = false;
+            Unlock();
+            return;
+        }
+
+        std::vector<game::InvEntry> entries(1500);
+        const int total = game::HolderEntries(holder, entries.data(), static_cast<int>(entries.size()));
+        PublishBagSummary(entries.data(), total);
+
+        if (!active) return;
+
+        if (waitingFlight)
+        {
+            bool stillSame = false;
+            for (int i = 0; i < total; ++i)
+            {
+                const game::InvEntry& e = entries[i];
+                if (e.bucket == static_cast<int>(kInv_BagBucket) && e.slot == flightSlot &&
+                    e.iid == flightIid && e.count == flightQty)
+                {
+                    stillSame = true;
+                    break;
+                }
+            }
+            if (stillSame)
+            {
+                const DWORD elapsed = GetTickCount() - flightAt;
+                if (elapsed < 250) return;
+                Lock();
+                if (g_dep.active)
+                {
+                    g_dep.inFlight = false;
+                    ++g_dep.failed;
+                    g_dep.failedIids.push_back(flightIid);
+                }
+                Unlock();
+            }
+            else
+            {
+                Lock();
+                if (g_dep.active)
+                {
+                    g_dep.inFlight = false;
+                    ++g_dep.moved;
+                    g_dep.consecErrors = 0;
+                }
+                Unlock();
+            }
+        }
+
+        Lock();
+        if (!g_dep.active) { Unlock(); return; }
+        const std::vector<uint32_t> failedCopy = g_dep.failedIids;
+        Unlock();
+
+        int lockedCount = 0;
+        int keyCount = 0;
+        int candSlot = -1;
+        uint32_t candIid = 0;
+        long long candQty = 0;
+
+        for (int i = 0; i < total; ++i)
+        {
+            const game::InvEntry& e = entries[i];
+            if (e.bucket != static_cast<int>(kInv_BagBucket)) continue;
+            const Item* it = ItemDb::ByRow(e.tid);
+            if (!it) continue;
+            if (static_cast<int>(Checklist::CategoryOf(*it)) != targetCat) continue;
+            if (Checklist::SubCategoryOf(*it) != targetSub) continue;
+            if (Checklist::IsProtectedKeyItem(*it)) { ++keyCount; continue; }
+            if (game::IsSlotLocked(e.addr)) { ++lockedCount; continue; }
+            bool wasFailed = false;
+            for (uint32_t fid : failedCopy) if (fid == e.iid) { wasFailed = true; break; }
+            if (wasFailed) continue;
+            if (candSlot < 0)
+            {
+                candSlot = e.slot;
+                candIid = e.iid;
+                candQty = e.count;
+            }
+        }
+
+        if (candSlot < 0)
+        {
+            game::InventoryRefresh(me, true);
+            Lock();
+            if (g_dep.active)
+            {
+                g_dep.skippedLocked = lockedCount;
+                g_dep.skippedKey = keyCount;
+                FinalizeDepositLocked("done");
+            }
+            Unlock();
+            return;
+        }
+
+        const uint16_t bagBucketType = game::BagBucketType();
+        uint32_t err = 0;
+        const bool movedOk = game::CallMoveToOtherInventory(
+            stor.dstUniqueKey, bagBucketType, static_cast<uint16_t>(candSlot), 0xFFFF, &err);
+
+        Lock();
+        if (g_dep.active)
+        {
+            g_dep.skippedLocked = lockedCount;
+            g_dep.skippedKey = keyCount;
+            if (movedOk)
+            {
+                g_dep.inFlight = true;
+                g_dep.flightSlot = candSlot;
+                g_dep.flightIid = candIid;
+                g_dep.flightQty = candQty;
+                g_dep.flightSentAt = GetTickCount();
+            }
+            else
+            {
+                g_dep.lastErr = err;
+                ++g_dep.failed;
+                ++g_dep.consecErrors;
+                g_dep.failedIids.push_back(candIid);
+                if (g_dep.consecErrors >= 3)
+                {
+                    Unlock();
+                    game::InventoryRefresh(me, true);
+                    Lock();
+                    if (g_dep.active) FinalizeDepositLocked("error limit");
+                }
+            }
+        }
+        Unlock();
     }
 
     // One line holding everything a reproduction needs: which descriptor, how

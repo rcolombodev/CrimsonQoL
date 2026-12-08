@@ -1437,6 +1437,54 @@ static void BucketCapacityTests()
     Check(loot::ApplyConfiguredBucketCapsWithConfig(nullptr, 1460, 1460) == 0, "BucketCap: null holder returns 0");
 }
 
+static void StorageKeyItemProtectionTests()
+{
+    ItemDb::Load();
+    int keyItemCount = 0;
+    int keyItemWithArmorTag = 0;
+    int keyTagCount = 0;
+    int questTagCount = 0;
+    int nonKeyCatQuestCount = 0;
+    bool allKeyItemOk = true;
+    bool allKeyOk = true;
+    bool allQuestOk = true;
+    for (const Item& it : ItemDb::All())
+    {
+        if (it.HasTag("key-item"))
+        {
+            ++keyItemCount;
+            if (it.HasTag("armor") || it.HasTag("helm") || it.HasTag("equipment")) ++keyItemWithArmorTag;
+            if (!Checklist::IsProtectedKeyItem(it)) allKeyItemOk = false;
+        }
+        if (it.HasTag("key"))
+        {
+            ++keyTagCount;
+            if (!Checklist::IsProtectedKeyItem(it)) allKeyOk = false;
+        }
+        if (it.HasTag("quest") || it.HasTag("quest-item"))
+        {
+            ++questTagCount;
+            if (Checklist::CategoryOf(it) != ChecklistCat::Keys) ++nonKeyCatQuestCount;
+            if (!Checklist::IsProtectedKeyItem(it)) allQuestOk = false;
+        }
+    }
+    Check(allKeyItemOk && keyItemCount == 7 && keyItemWithArmorTag == 7,
+          "StorageKey: all 7 armor/equipment-tagged key-item progression items are protected");
+    Check(allKeyOk && keyTagCount > 0,
+          "StorageKey: all key-tag items stay protected");
+    Check(allQuestOk && questTagCount > 0 && nonKeyCatQuestCount > 0,
+          "StorageKey: all quest/quest-item items (including non-Keys categories) stay protected");
+
+    const Item* sword = ItemDb::ByStringKey("Taoria_OneHandSword");
+    const Item* bow = ItemDb::ByStringKey("Robinhood_OneHandBow");
+    const Item* ring = ItemDb::ByStringKey("Legendary_Titan_Ring");
+    const Item* porridge = ItemDb::ByStringKey("Vegetable_Porridge");
+    Check(sword && !Checklist::IsProtectedKeyItem(*sword), "StorageKey: normal sword is transferable");
+    Check(bow && !Checklist::IsProtectedKeyItem(*bow), "StorageKey: normal bow is transferable");
+    Check(ring && !Checklist::IsProtectedKeyItem(*ring), "StorageKey: normal ring is transferable");
+    Check(porridge && !Checklist::IsProtectedKeyItem(*porridge), "StorageKey: normal dish is transferable");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -1471,6 +1519,7 @@ int main()
     TransformSyncWorld();
     SessionGatingTests();
     Phase2BRadarAndChests(appdata);
+    StorageKeyItemProtectionTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

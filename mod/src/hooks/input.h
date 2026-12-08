@@ -26,6 +26,7 @@ namespace ml::input
     // Current OS cursor in the overlay's pixel coordinates, when visible over
     // the game window. Does not capture or consume any input.
     bool CursorOverlayPosition(float* x, float* y);
+    float ConsumePendingWheel();
     // The size of the target the menu is drawn into, which is the swapchain's
     // and not always the window's. The virtual cursor is kept in window
     // coordinates, because that is what the raw deltas and the OS cursor are

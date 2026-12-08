@@ -79,6 +79,15 @@ namespace ml::input
         return true;
     }
 
+    float ConsumePendingWheel()
+    {
+        Lock();
+        const float w = g_pendingWheel;
+        g_pendingWheel = 0.0f;
+        Unlock();
+        return w;
+    }
+
     static void ClientSize(int* w, int* h)
     {
         RECT rc = {};
@@ -426,7 +435,8 @@ namespace ml::input
             Count(msg);
             LRESULT r = 0;
             if (captures && Captured(hwnd, msg, wParam, lParam, false, &r)) return r;
-            if (!captures && st.mapFilterCaptureMouse && (msg == WM_INPUT || IsMouse(msg)) &&
+            const bool overlayCapture = st.mapFilterCaptureMouse || st.storageOverlayCaptureMouse;
+            if (!captures && overlayCapture && (msg == WM_INPUT || IsMouse(msg)) &&
                 Captured(hwnd, msg, wParam, lParam, false, &r, false)) return r;
         }
         if (!captures && msg == WM_INPUT && g_weRegistered)
@@ -452,7 +462,7 @@ namespace ml::input
             LRESULT r = 0;
             if (Captured(hwnd, msg, wParam, lParam, true, &r)) return r;
         }
-        else if (st.mapFilterCaptureMouse && (msg == WM_INPUT || IsMouse(msg)))
+        else if ((st.mapFilterCaptureMouse || st.storageOverlayCaptureMouse) && (msg == WM_INPUT || IsMouse(msg)))
         {
             LRESULT r = 0;
             if (Captured(hwnd, msg, wParam, lParam, true, &r, false)) return r;

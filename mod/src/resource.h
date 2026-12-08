@@ -16,3 +16,9 @@
 #define IDR_TEX_HEADER_STONE_TILE        214
 #define IDR_TEX_BTN_RUBY_RECT            215
 #define IDR_TEX_HEADER_CRIMSONQOL_GLYPHS 216
+#define IDR_TEX_SIGIL_ACCESSORY          217
+#define IDR_TEX_SIGIL_LORE               218
+#define IDR_TEX_SIGIL_MOUNTS_PETS        219
+#define IDR_TEX_SIGIL_HOUSING            220
+#define IDR_TEX_SIGIL_COOKING            221
+#define IDR_TEX_SIGIL_MATERIALS          222
