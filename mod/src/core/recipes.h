@@ -51,11 +51,19 @@ namespace ml
         Evaluation Evaluate(const Parsed& recipe, long long productValue, const CountFn& have, const ValueFn& value);
 
         // --- index (built once after the async boot finishes) ----------------
+        enum StationBit : uint8_t
+        {
+            kStationForge     = 1 << 0,
+            kStationKuku      = 1 << 1,
+            kStationAlchemy   = 1 << 2,
+            kStationCarpentry = 1 << 3,
+        };
         struct Entry
         {
             uint32_t            key = 0;
             std::string         recipes;   // joined string (as shown in the UI)
             std::string         loRecipes; // lower-cased + accent-folded for instant search
+            uint8_t             stationMask = 0; // language-independent StationBit flags
             bool                isGear = false;
             std::vector<Parsed> parsed;
         };

@@ -1257,3 +1257,11 @@ Ready to move to bag: %u	Prontos para mover para a mochila: %u
 Locked (stay in bag): %u	Trancados (ficam na mochila): %u
 Locked (stay in chest): %u	Trancados (ficam no baú): %u
 Key items (stay in bag): %u	Itens-chave (ficam na mochila): %u
+N	N
+NE	NE
+E	L
+SE	SE
+S	S
+SW	SO
+W	O
+NW	NO

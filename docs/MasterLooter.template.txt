@@ -945,3 +945,11 @@ your rules refuse all stone
 your rules refuse everything this node holds	
 yours, just out of your hand	
 Zoom	
+N	
+NE	
+E	
+SE	
+S	
+SW	
+W	
+NW	

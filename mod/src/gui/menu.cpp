@@ -83,6 +83,12 @@ namespace ml::gui
     static const ImVec4 kMuted    = ml::ui::Tokens::kMutedText;
     static ImVec4 Accent(float a = 1.0f) { return ImVec4(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, a); }
 
+    static bool IsPtLang()
+    {
+        const char* lang = Text::Language();
+        return lang && _strnicmp(lang, "pt", 2) == 0;
+    }
+
     static const char* FriendlyTagNameCStr(const char* raw, char* fallbackBuf, size_t fallbackSz)
     {
         if (!raw || !raw[0]) return "";
@@ -93,131 +99,131 @@ namespace ml::gui
             for (size_t i = 0; i < rawLen; ++i)
                 keyBuf[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(raw[i])));
             keyBuf[rawLen] = '\0';
-            struct TagPair { const char* key; const char* val; };
+            struct TagPair { const char* key; const char* pt; const char* en; };
             static constexpr TagPair kMap[] = {
-                { "abyss-gear", "Equipamento do Abismo" },
-                { "abyss-gear-box", "Caixa do Abismo" },
-                { "abyss-item", "Item do Abismo" },
-                { "accessory", "Acess\xC3\xB3rio" },
-                { "alchemy-material", "Material de alquimia" },
-                { "ammo", "Muni\xC3\xA7\xC3\xA3o" },
-                { "ammo-bundle", "Pacote de muni\xC3\xA7\xC3\xA3o" },
-                { "amphibian", "Anf\xC3\xAD" "bio" },
-                { "animal", "Animal" },
-                { "armor", "Armadura" },
-                { "arrow", "Flecha" },
-                { "artifact", "Artefato" },
-                { "bag", "Bolsa" },
-                { "bait", "Isca" },
-                { "body-armor", "Armadura" },
-                { "bone", "Osso" },
-                { "book", "Livro" },
-                { "boots", "Botas" },
-                { "bounty-notice", "Aviso de recompensa" },
-                { "bullet", "Proj\xC3\xA9til" },
-                { "cannonball", "Bala de canh\xC3\xA3o" },
-                { "catalyst", "Catalisador" },
-                { "chest", "Ba\xC3\xBA" },
-                { "cloak", "Manto" },
-                { "cooking-basic", "Ingrediente b\xC3\xA1sico" },
-                { "cooking-facility", "Fogueira / Cozinha" },
-                { "container", "Recipiente" },
-                { "crafting-material", "Material de fabrica\xC3\xA7\xC3\xA3o" },
-                { "currency", "Moeda" },
-                { "damaged-gear", "Equipamento danificado" },
-                { "decoration", "Decora\xC3\xA7\xC3\xA3o" },
-                { "dev", "Desenvolvimento" },
-                { "document", "Documento" },
-                { "drink", "Bebida" },
-                { "dye", "Tinta" },
-                { "earring", "Brinco" },
-                { "elixir", "Elixir" },
-                { "explosive", "Explosivo" },
-                { "eyewear", "Visor" },
-                { "fabric", "Tecido" },
-                { "field-cooked", "Comida de acampamento" },
-                { "fish", "Peixe" },
-                { "flower-pot", "Vaso de flor" },
-                { "food", "Comida" },
-                { "fruit", "Fruta" },
-                { "furniture", "M\xC3\xB3vel" },
-                { "gimmick", "Mecanismo" },
-                { "gloves", "Luvas" },
-                { "goods", "Mercadoria" },
-                { "grain", "Gr\xC3\xA3o" },
-                { "helm", "Elmo" },
-                { "herb", "Erva" },
-                { "hide", "Couro" },
-                { "honey", "Mel" },
-                { "household", "Utens\xC3\xADlio" },
-                { "ingredient", "Ingrediente" },
-                { "insect", "Inseto" },
-                { "jewel", "Gema" },
-                { "keepsake", "Rel\xC3\xADquia" },
-                { "key", "Chave" },
-                { "key-item", "Item-chave" },
-                { "kuku-core", "N\xC3\xBA" "cleo Kuku" },
-                { "kuku-currency", "Moeda Kuku" },
-                { "kuku-pot", "Pote Kuku" },
-                { "kuku-pot-item", "Item de pote Kuku" },
-                { "kuku-power-core", "N\xC3\xBA" "cleo de energia Kuku" },
-                { "lamp", "Lumin\xC3\xA1ria" },
-                { "legendary-animal-report", "Relat\xC3\xB3rio de animal lend\xC3\xA1rio" },
-                { "light", "Luz" },
-                { "magic-bullet", "Proj\xC3\xA9til m\xC3\xA1gico" },
-                { "mask", "M\xC3\xA1scara" },
-                { "meat", "Carne" },
-                { "mount-feed", "Ra\xC3\xA7\xC3\xA3o de montaria" },
-                { "mount-gear", "Equipamento de montaria" },
-                { "mount-utility", "Utilit\xC3\xA1rio de montaria" },
-                { "necklace", "Colar" },
-                { "no-sell", "Invend\xC3\xA1vel" },
-                { "nosell", "Invend\xC3\xA1vel" },
-                { "note", "Nota" },
-                { "ore", "Min\xC3\xA9rio" },
-                { "ornament", "Ornamento" },
-                { "painting", "Pintura" },
-                { "pet-gear", "Equipamento de mascote" },
-                { "poster", "Cartaz" },
-                { "potion", "Po\xC3\xA7\xC3\xA3o" },
-                { "quest", "Miss\xC3\xA3o" },
-                { "quest-item", "Item de miss\xC3\xA3o" },
-                { "recipe", "Receita" },
-                { "recipe-abyss-gear", "Receita do Abismo" },
-                { "recipe-armor", "Receita de armadura" },
-                { "recipe-book", "Livro de receita" },
-                { "recipe-food", "Receita de comida" },
-                { "recipe-furniture", "Receita de m\xC3\xB3vel" },
-                { "recipe-potion", "Receita de po\xC3\xA7\xC3\xA3o" },
-                { "recipe-vehicle", "Receita de ve\xC3\xAD" "culo" },
-                { "ring", "Anel" },
-                { "sealed-artifact", "Artefato selado" },
-                { "seafood", "Frutos do mar" },
-                { "seed", "Semente" },
-                { "shield", "Escudo" },
-                { "skill-book", "Livro de habilidade" },
-                { "skill-poster", "Cartaz de habilidade" },
-                { "stat-boost", "Melhoria de atributo" },
-                { "stone", "Pedra" },
-                { "storage", "Armazenamento" },
-                { "store-food", "Comida de loja" },
-                { "tool", "Ferramenta" },
-                { "trade-good", "Mercadoria" },
-                { "treasure", "Tesouro" },
-                { "treasure-map", "Mapa do tesouro" },
-                { "vegetable", "Vegetal" },
-                { "vehicle-part", "Pe\xC3\xA7\x61 de ve\xC3\xAD" "culo" },
-                { "weapon", "Arma" },
-                { "wood", "Madeira" }
+                { "abyss-gear", "Equipamento do Abismo", "Abyss Gear" },
+                { "abyss-gear-box", "Caixa do Abismo", "Abyss Gear Box" },
+                { "abyss-item", "Item do Abismo", "Abyss Item" },
+                { "accessory", "Acess\xC3\xB3rio", "Accessory" },
+                { "alchemy-material", "Material de alquimia", "Alchemy Material" },
+                { "ammo", "Muni\xC3\xA7\xC3\xA3o", "Ammo" },
+                { "ammo-bundle", "Pacote de muni\xC3\xA7\xC3\xA3o", "Ammo Bundle" },
+                { "amphibian", "Anf\xC3\xAD" "bio", "Amphibian" },
+                { "animal", "Animal", "Animal" },
+                { "armor", "Armadura", "Armor" },
+                { "arrow", "Flecha", "Arrow" },
+                { "artifact", "Artefato", "Artifact" },
+                { "bag", "Bolsa", "Bag" },
+                { "bait", "Isca", "Bait" },
+                { "body-armor", "Armadura", "Body Armor" },
+                { "bone", "Osso", "Bone" },
+                { "book", "Livro", "Book" },
+                { "boots", "Botas", "Boots" },
+                { "bounty-notice", "Aviso de recompensa", "Bounty Notice" },
+                { "bullet", "Proj\xC3\xA9til", "Bullet" },
+                { "cannonball", "Bala de canh\xC3\xA3o", "Cannonball" },
+                { "catalyst", "Catalisador", "Catalyst" },
+                { "chest", "Ba\xC3\xBA", "Chest" },
+                { "cloak", "Manto", "Cloak" },
+                { "cooking-basic", "Ingrediente b\xC3\xA1sico", "Basic Ingredient" },
+                { "cooking-facility", "Fogueira / Cozinha", "Campfire / Kitchen" },
+                { "container", "Recipiente", "Container" },
+                { "crafting-material", "Material de fabrica\xC3\xA7\xC3\xA3o", "Crafting Material" },
+                { "currency", "Moeda", "Currency" },
+                { "damaged-gear", "Equipamento danificado", "Damaged Gear" },
+                { "decoration", "Decora\xC3\xA7\xC3\xA3o", "Decoration" },
+                { "dev", "Desenvolvimento", "Development" },
+                { "document", "Documento", "Document" },
+                { "drink", "Bebida", "Drink" },
+                { "dye", "Tinta", "Dye" },
+                { "earring", "Brinco", "Earring" },
+                { "elixir", "Elixir", "Elixir" },
+                { "explosive", "Explosivo", "Explosive" },
+                { "eyewear", "Visor", "Eyewear" },
+                { "fabric", "Tecido", "Fabric" },
+                { "field-cooked", "Comida de acampamento", "Field-Cooked Food" },
+                { "fish", "Peixe", "Fish" },
+                { "flower-pot", "Vaso de flor", "Flower Pot" },
+                { "food", "Comida", "Food" },
+                { "fruit", "Fruta", "Fruit" },
+                { "furniture", "M\xC3\xB3vel", "Furniture" },
+                { "gimmick", "Mecanismo", "Gimmick" },
+                { "gloves", "Luvas", "Gloves" },
+                { "goods", "Mercadoria", "Goods" },
+                { "grain", "Gr\xC3\xA3o", "Grain" },
+                { "helm", "Elmo", "Helm" },
+                { "herb", "Erva", "Herb" },
+                { "hide", "Couro", "Hide" },
+                { "honey", "Mel", "Honey" },
+                { "household", "Utens\xC3\xADlio", "Household Item" },
+                { "ingredient", "Ingrediente", "Ingredient" },
+                { "insect", "Inseto", "Insect" },
+                { "jewel", "Gema", "Jewel" },
+                { "keepsake", "Rel\xC3\xADquia", "Keepsake" },
+                { "key", "Chave", "Key" },
+                { "key-item", "Item-chave", "Key Item" },
+                { "kuku-core", "N\xC3\xBA" "cleo Kuku", "Kuku Core" },
+                { "kuku-currency", "Moeda Kuku", "Kuku Currency" },
+                { "kuku-pot", "Pote Kuku", "Kuku Pot" },
+                { "kuku-pot-item", "Item de pote Kuku", "Kuku Pot Item" },
+                { "kuku-power-core", "N\xC3\xBA" "cleo de energia Kuku", "Kuku Power Core" },
+                { "lamp", "Lumin\xC3\xA1ria", "Lamp" },
+                { "legendary-animal-report", "Relat\xC3\xB3rio de animal lend\xC3\xA1rio", "Legendary Animal Report" },
+                { "light", "Luz", "Light" },
+                { "magic-bullet", "Proj\xC3\xA9til m\xC3\xA1gico", "Magic Bullet" },
+                { "mask", "M\xC3\xA1scara", "Mask" },
+                { "meat", "Carne", "Meat" },
+                { "mount-feed", "Ra\xC3\xA7\xC3\xA3o de montaria", "Mount Feed" },
+                { "mount-gear", "Equipamento de montaria", "Mount Gear" },
+                { "mount-utility", "Utilit\xC3\xA1rio de montaria", "Mount Utility" },
+                { "necklace", "Colar", "Necklace" },
+                { "no-sell", "Invend\xC3\xA1vel", "Unsellable" },
+                { "nosell", "Invend\xC3\xA1vel", "Unsellable" },
+                { "note", "Nota", "Note" },
+                { "ore", "Min\xC3\xA9rio", "Ore" },
+                { "ornament", "Ornamento", "Ornament" },
+                { "painting", "Pintura", "Painting" },
+                { "pet-gear", "Equipamento de mascote", "Pet Gear" },
+                { "poster", "Cartaz", "Poster" },
+                { "potion", "Po\xC3\xA7\xC3\xA3o", "Potion" },
+                { "quest", "Miss\xC3\xA3o", "Quest" },
+                { "quest-item", "Item de miss\xC3\xA3o", "Quest Item" },
+                { "recipe", "Receita", "Recipe" },
+                { "recipe-abyss-gear", "Receita do Abismo", "Abyss Gear Recipe" },
+                { "recipe-armor", "Receita de armadura", "Armor Recipe" },
+                { "recipe-book", "Livro de receita", "Recipe Book" },
+                { "recipe-food", "Receita de comida", "Food Recipe" },
+                { "recipe-furniture", "Receita de m\xC3\xB3vel", "Furniture Recipe" },
+                { "recipe-potion", "Receita de po\xC3\xA7\xC3\xA3o", "Potion Recipe" },
+                { "recipe-vehicle", "Receita de ve\xC3\xAD" "culo", "Vehicle Recipe" },
+                { "ring", "Anel", "Ring" },
+                { "sealed-artifact", "Artefato selado", "Sealed Artifact" },
+                { "seafood", "Frutos do mar", "Seafood" },
+                { "seed", "Semente", "Seed" },
+                { "shield", "Escudo", "Shield" },
+                { "skill-book", "Livro de habilidade", "Skill Book" },
+                { "skill-poster", "Cartaz de habilidade", "Skill Poster" },
+                { "stat-boost", "Melhoria de atributo", "Stat Boost" },
+                { "stone", "Pedra", "Stone" },
+                { "storage", "Armazenamento", "Storage" },
+                { "store-food", "Comida de loja", "Store Food" },
+                { "tool", "Ferramenta", "Tool" },
+                { "trade-good", "Mercadoria", "Trade Good" },
+                { "treasure", "Tesouro", "Treasure" },
+                { "treasure-map", "Mapa do tesouro", "Treasure Map" },
+                { "vegetable", "Vegetal", "Vegetable" },
+                { "vehicle-part", "Pe\xC3\xA7\x61 de ve\xC3\xAD" "culo", "Vehicle Part" },
+                { "weapon", "Arma", "Weapon" },
+                { "wood", "Madeira", "Wood" }
             };
-            static const std::unordered_map<std::string_view, const char*> kLookup = []() {
-                std::unordered_map<std::string_view, const char*> m;
+            static const std::unordered_map<std::string_view, const TagPair*> kLookup = []() {
+                std::unordered_map<std::string_view, const TagPair*> m;
                 m.reserve(sizeof(kMap) / sizeof(kMap[0]));
-                for (const auto& kv : kMap) m.emplace(kv.key, kv.val);
+                for (const auto& kv : kMap) m.emplace(kv.key, &kv);
                 return m;
             }();
             const auto it = kLookup.find(std::string_view(keyBuf, rawLen));
-            if (it != kLookup.end()) return it->second;
+            if (it != kLookup.end()) return IsPtLang() ? it->second->pt : it->second->en;
         }
         if (!fallbackBuf || fallbackSz == 0) return raw;
         const size_t n = std::min(rawLen, fallbackSz - 1);
@@ -270,10 +276,11 @@ namespace ml::gui
         if (rawLen <= 0) { out[0] = '\0'; return; }
         char rev[48];
         int ri = 0, count = 0;
+        const char sep = IsPtLang() ? '.' : ',';
         for (int i = rawLen - 1; i >= 0 && ri + 1 < static_cast<int>(sizeof rev); --i)
         {
             if (count > 0 && (count % 3) == 0 && ri + 1 < static_cast<int>(sizeof rev))
-                rev[ri++] = '.';
+                rev[ri++] = sep;
             rev[ri++] = raw[i];
             ++count;
         }
@@ -4274,7 +4281,7 @@ namespace ml::gui
     {
         if (!key) return false;
         const Item* it = ItemDb::Find(key);
-        const char* dispName = it ? ItemDisplayName(it) : "Target";
+        const char* dispName = it ? ItemDisplayName(it) : TR("Target");
         const char* note = it ? it->klass.c_str() : "";
         float px = 0.0f, py = 0.0f, pz = 0.0f;
         bool hasC = false;
@@ -4421,7 +4428,10 @@ namespace ml::gui
 
     static const std::string& ItemLoreDesc(uint32_t key)
     {
-        return Checklist::PtBrDesc(key);
+        if (IsPtLang())
+            return Checklist::PtBrDesc(key);
+        static const std::string kEmpty;
+        return kEmpty;
     }
 
     static void FormatDist(float meters, char* out, size_t n)
@@ -8005,22 +8015,31 @@ namespace ml::gui
                     const std::string& src = Checklist::SourcesOf(key);
                     if (s_originFilter == 9) return src.empty();
                     if (src.empty()) return false;
-                    auto has = [&](const char* prefix) { return src.find(prefix) != std::string::npos; };
-                    if (s_originFilter == 1) return has("Loja: ") || has("Shop/Obj: ");
-                    if (s_originFilter == 2) return has("Bau/Caixa: ") || has("Chao do mundo: ") || has("Objeto no mundo: ") || has("Chest/Obj: ") || has("Local no mapa: ");
-                    if (s_originFilter == 3) return has("Dropa de: ") || has("Equip/Drop: ") || has("Drop: ") || has("Furtar: ") || has("Esfolar: ");
-                    if (s_originFilter == 4) return has("Missao: ") || has("Expedicao: ");
-                    if (s_originFilter == 5) return has("Fabricar: ") || has("Craft: ") || has("Projeto: ") || has("Projeto do site: ") || has("Receita ensina: ");
-                    if (s_originFilter == 6) return has("Confianca: ") || has("Gift: ") || has("Putpocket: ") || has("Threat: ");
-                    if (s_originFilter == 7) return has("Captura/Pesca: ") || has("Coleta no mundo: ") || has("Coletar: ") || has("Capturar: ") || has("Pesquisa: ") || has("MiniGame_Success: ") || has("Help: ");
+                    // Language-independent source prefix table keyed by internal origin filter ID (1..7).
+                    struct OriginPrefix { const char* prefix; int group; };
+                    static constexpr OriginPrefix kOriginPrefixes[] = {
+                        { "Loja: ",             1 }, { "Shop/Obj: ",        1 },
+                        { "Bau/Caixa: ",        2 }, { "Chao do mundo: ",   2 },
+                        { "Objeto no mundo: ",  2 }, { "Chest/Obj: ",       2 }, { "Local no mapa: ", 2 },
+                        { "Dropa de: ",         3 }, { "Equip/Drop: ",      3 },
+                        { "Drop: ",             3 }, { "Furtar: ",          3 }, { "Esfolar: ",       3 },
+                        { "Missao: ",           4 }, { "Expedicao: ",       4 },
+                        { "Fabricar: ",         5 }, { "Craft: ",           5 },
+                        { "Projeto: ",          5 }, { "Projeto do site: ", 5 }, { "Receita ensina: ", 5 },
+                        { "Confianca: ",        6 }, { "Gift: ",            6 },
+                        { "Putpocket: ",        6 }, { "Threat: ",          6 },
+                        { "Captura/Pesca: ",    7 }, { "Coleta no mundo: ", 7 },
+                        { "Coletar: ",          7 }, { "Capturar: ",        7 },
+                        { "Pesquisa: ",         7 }, { "MiniGame_Success: ", 7 }, { "Help: ", 7 },
+                    };
                     if (s_originFilter == 8)
                     {
-                        static const char* known[] = { "Loja: ", "Shop/Obj: ", "Bau/Caixa: ", "Chao do mundo: ", "Objeto no mundo: ", "Chest/Obj: ", "Local no mapa: ",
-                            "Dropa de: ", "Equip/Drop: ", "Drop: ", "Furtar: ", "Esfolar: ", "Missao: ", "Expedicao: ", "Fabricar: ", "Craft: ", "Projeto: ", "Projeto do site: ",
-                            "Receita ensina: ", "Confianca: ", "Gift: ", "Putpocket: ", "Threat: ", "Captura/Pesca: ", "Coleta no mundo: ", "Coletar: ", "Capturar: ", "Pesquisa: ", "MiniGame_Success: ", "Help: " };
-                        for (const char* p : known) if (has(p)) return false;
+                        for (const auto& op : kOriginPrefixes)
+                            if (src.find(op.prefix) != std::string::npos) return false;
                         return true;
                     }
+                    for (const auto& op : kOriginPrefixes)
+                        if (op.group == s_originFilter && src.find(op.prefix) != std::string::npos) return true;
                     return false;
                 };
                 auto matchesTier = [&](int t) -> bool {
@@ -8062,10 +8081,10 @@ namespace ml::gui
                             const Item* it = ItemDb::Find(ge.key);
                             if (!it) continue;
                             if (!matchesTier(it->tier)) continue;
-                            if (s_craftStation == 1 && ge.recipes.find("Forja / Bigorna") == std::string::npos) continue;
-                            if (s_craftStation == 2 && ge.recipes.find("Panela Kuku") == std::string::npos) continue;
-                            if (s_craftStation == 3 && ge.recipes.find("Caldeirao de Alquimia") == std::string::npos) continue;
-                            if (s_craftStation == 4 && ge.recipes.find("Bancada de Carpintaria") == std::string::npos) continue;
+                            if (s_craftStation == 1 && !(ge.stationMask & Recipes::kStationForge)) continue;
+                            if (s_craftStation == 2 && !(ge.stationMask & Recipes::kStationKuku)) continue;
+                            if (s_craftStation == 3 && !(ge.stationMask & Recipes::kStationAlchemy)) continue;
+                            if (s_craftStation == 4 && !(ge.stationMask & Recipes::kStationCarpentry)) continue;
                             Recipes::Evaluation ev{};
                             const long long pv = it->value > 0 ? it->value : 0;
                             const bool hasEcon = Recipes::EvaluateParsedLive(ge.parsed, pv, &ev);
@@ -11652,12 +11671,10 @@ namespace ml::gui
 
     static bool s_lastToastBR = false;
 
-    static const char* RadarCardinalLabel(int idx, bool ptLang)
+    static const char* RadarCardinalLabel(int idx, bool /*ptLang*/)
     {
-        static const char* kPt[] = { "N", "NE", "L", "SE", "S", "SO", "O", "NO" };
-        static const char* kEn[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-        const int i = idx & 7;
-        return ptLang ? kPt[i] : kEn[i];
+        static const char* kKeys[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+        return TR(kKeys[idx & 7]);
     }
 
     static float WrapAnglePi(float a)

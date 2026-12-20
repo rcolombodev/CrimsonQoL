@@ -9,6 +9,7 @@
 
 #include "core/checklist.h"
 #include "core/itemdb.h"
+#include "core/text.h"
 
 namespace ml
 {
@@ -16,6 +17,12 @@ namespace Recipes
 {
     namespace
     {
+        bool IsPtLang()
+        {
+            const char* lang = Text::Language();
+            return lang && _strnicmp(lang, "pt", 2) == 0;
+        }
+
         // Lower-case + accent-fold, identical to the menu's search folding so the
         // name -> key map agrees with CachedItemMeta::loName.
         std::string Lower(const std::string& s)
@@ -42,6 +49,23 @@ namespace Recipes
                 r.push_back(static_cast<char>(std::tolower(c)));
             }
             return r;
+        }
+
+        uint8_t DetectStationMask(const std::string& rec)
+        {
+            const std::string lo = Lower(rec);
+            uint8_t mask = 0;
+            if (lo.find("forja") != std::string::npos || lo.find("bigorna") != std::string::npos ||
+                lo.find("forge") != std::string::npos || lo.find("anvil") != std::string::npos)
+                mask |= kStationForge;
+            if (lo.find("panela kuku") != std::string::npos || lo.find("kuku pot") != std::string::npos)
+                mask |= kStationKuku;
+            if (lo.find("caldeirao de alquimia") != std::string::npos || lo.find("alchemy cauldron") != std::string::npos ||
+                lo.find("alchemy") != std::string::npos)
+                mask |= kStationAlchemy;
+            if (lo.find("bancada de carpintaria") != std::string::npos || lo.find("carpentry") != std::string::npos)
+                mask |= kStationCarpentry;
+            return mask;
         }
 
         struct GenericIngEntry
@@ -117,6 +141,20 @@ namespace Recipes
                 p += tl;
             }
         };
+        if (!IsPtLang())
+        {
+            replaceAll("Caldeirao de Alquimia", "Alchemy Cauldron");
+            replaceAll("Caldeir\xC3\xA3o de Alquimia", "Alchemy Cauldron");
+            replaceAll("Mesa de Operacoes", "Operations Table");
+            replaceAll("Mesa de Opera\xC3\xA7\xC3\xB5""es", "Operations Table");
+            replaceAll("Conhecida desde o inicio", "Known from start");
+            replaceAll("Conhecida desde o in\xC3\xAD""cio", "Known from start");
+            replaceAll("Forja / Bigorna", "Forge / Anvil");
+            replaceAll("Panela Kuku", "Kuku Pot");
+            replaceAll("Bancada de Carpintaria", "Carpentry Bench");
+            replaceAll("Mesa de Encantamento", "Enchanting Table");
+            return text;
+        }
         replaceAll("Caldeirao de Alquimia", "Caldeir\xC3\xA3o de Alquimia");
         replaceAll("Mesa de Operacoes", "Mesa de Opera\xC3\xA7\xC3\xB5""es");
         replaceAll("Conhecida desde o inicio", "Conhecida desde o in\xC3\xAD""cio");
@@ -202,7 +240,9 @@ namespace Recipes
                     std::string part = seg.substr(sp, semi - sp);
                     while (!part.empty() && part.front() == ' ') part.erase(part.begin());
                     while (!part.empty() && part.back() == ' ') part.pop_back();
-                    if (!part.empty() && part.compare(0, 20, "Mesa de Encantamento") != 0)
+                    if (!part.empty() &&
+                        part.compare(0, 20, "Mesa de Encantamento") != 0 &&
+                        part.compare(0, 16, "Enchanting Table") != 0)
                     {
                         if (!out.empty()) out += " ; ";
                         out += part;
@@ -281,15 +321,22 @@ namespace Recipes
                     {
                         if (const GenericIngEntry* gi = FindGenericIngredient(ri.name))
                         {
-                            ri.name = gi->pt;
+                            ri.name = IsPtLang() ? gi->pt : gi->en;
                             ri.tagSpec = gi->tags;
                         }
                     }
                     else if (const Item* rItem = ItemDb::Find(ri.key))
                     {
-                        const std::string& pt = Checklist::PtBrName(ri.key);
-                        if (!pt.empty()) ri.name = pt;
-                        else if (!rItem->name.empty()) ri.name = rItem->name;
+                        if (IsPtLang())
+                        {
+                            const std::string& pt = Checklist::PtBrName(ri.key);
+                            if (!pt.empty()) ri.name = pt;
+                            else if (!rItem->name.empty()) ri.name = rItem->name;
+                        }
+                        else if (!rItem->name.empty())
+                        {
+                            ri.name = rItem->name;
+                        }
                     }
                     pr.ings.push_back(std::move(ri));
                 }
@@ -392,6 +439,7 @@ namespace Recipes
             if (rec.empty()) continue;
             Entry e;
             e.key = m.item->key;
+            e.stationMask = DetectStationMask(rec);
             e.parsed = Parse(rec);
             e.loRecipes = Lower(rec);
             e.recipes = std::move(rec);

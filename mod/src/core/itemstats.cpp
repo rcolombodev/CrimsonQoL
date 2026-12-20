@@ -309,8 +309,8 @@ namespace ml
         const std::vector<std::string>& ActiveSkills(const ItemCombatStats& stats)
         {
             const char* lang = Text::Language();
-            const bool isPtBr = (lang && _stricmp(lang, "pt-br") == 0);
-            return stats.Skills(isPtBr);
+            const bool isPt = (lang && _strnicmp(lang, "pt", 2) == 0);
+            return stats.Skills(isPt);
         }
     }
 }
