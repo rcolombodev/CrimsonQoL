@@ -25,6 +25,7 @@
 #include "../core/craftroute.h"
 #include "../core/itemdb.h"
 #include "../core/itemstats.h"
+#include "../core/creaturedb.h"
 #include "../core/log.h"
 #include "../core/mappins.h"
 #include "../core/openedchests.h"
@@ -3866,13 +3867,47 @@ namespace ml::gui
     static const char* ItemDisplayName(const Item* it)
     {
         if (!it) return "";
-        const char* lang = Text::Language();
-        if (lang && _stricmp(lang, "pt-br") == 0)
+        if (IsPtLang())
         {
             const std::string& pt = Checklist::PtBrName(it->key);
             if (!pt.empty()) return pt.c_str();
         }
         return it->Label();
+    }
+
+    static const std::string& SetDisplayName(const Checklist::ItemSetEntry& s)
+    {
+        if (IsPtLang() && !s.namePtBr.empty())
+            return s.namePtBr;
+        return s.setKey;
+    }
+
+    static const std::string& SetDisplayEffect(const Checklist::ItemSetEntry& s)
+    {
+        static const std::string kEmpty;
+        return IsPtLang() ? s.effectPtBr : kEmpty;
+    }
+
+    static std::string MountDisplayName(const Checklist::MountEntry& m)
+    {
+        if (IsPtLang() && !m.namePtBr.empty())
+            return m.namePtBr;
+        if (const Creature* cr = CreatureDb::ByCharacterKey(m.charKey); cr && !cr->name.empty())
+            return cr->name;
+        char buf[32];
+        snprintf(buf, sizeof buf, "Mount #%u", m.charKey);
+        return buf;
+    }
+
+    static std::string PetDisplayName(const Checklist::PetEntry& p)
+    {
+        if (IsPtLang() && !p.namePtBr.empty())
+            return p.namePtBr;
+        if (const Creature* cr = CreatureDb::ByCharacterKey(p.petKey); cr && !cr->name.empty())
+            return cr->name;
+        char buf[32];
+        snprintf(buf, sizeof buf, "Pet #%u", p.petKey);
+        return buf;
     }
 
     static const Checklist::ItemSetEntry* FindSetForItem(uint32_t itemKey)
@@ -7314,7 +7349,7 @@ namespace ml::gui
                         for (const auto& s : sets)
                         {
                             int ownCnt = 0, mTier = 0;
-                            bool qMatch = q.empty() || Contains(s.namePtBr, q) || Contains(s.setKey, q);
+                            bool qMatch = q.empty() || Contains(s.setKey, q) || (IsPtLang() && Contains(s.namePtBr, q));
                             for (uint32_t pk : s.itemKeys)
                             {
                                 if (Checklist::IsOwned(pk)) ++ownCnt;
@@ -7332,7 +7367,7 @@ namespace ml::gui
                         std::sort(s_cachedSetRows.begin(), s_cachedSetRows.end(), [&](const SetViewRow& a, const SetViewRow& b) {
                             if (s_sortMode == 2 && a.maxTier != b.maxTier) return a.maxTier > b.maxTier;
                             if (s_sortMode == 1 && a.pct != b.pct) return a.pct > b.pct;
-                            return _stricmp(a.set->namePtBr.c_str(), b.set->namePtBr.c_str()) < 0;
+                            return _stricmp(SetDisplayName(*a.set).c_str(), SetDisplayName(*b.set).c_str()) < 0;
                         });
                     }
                     const std::vector<SetViewRow>& srows = s_cachedSetRows;
@@ -7480,10 +7515,12 @@ namespace ml::gui
                                             sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f0.x + barW, f0.y + 2.0f * g_scale),
                                                                sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
 
+                                        const std::string& sDispName = SetDisplayName(*sr.set);
+                                        const std::string& sDispEff  = SetDisplayEffect(*sr.set);
                                         ImFont* sf = ImGui::GetFont();
                                         const float sfSz = ImGui::GetFontSize() * 0.90f;
                                         const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
-                                        const ImVec2 wrappedSz = sf->CalcTextSizeA(sfSz, wrapW, wrapW, sr.set->namePtBr.c_str());
+                                        const ImVec2 wrappedSz = sf->CalcTextSizeA(sfSz, wrapW, wrapW, sDispName.c_str());
                                         const float txtY = f0.y + 2.0f * g_scale + std::max(3.0f * g_scale, ((f1.y - f0.y - 2.0f * g_scale) - wrappedSz.y) * 0.5f);
                                         const float txtX = (wrappedSz.y <= sfSz * 1.35f)
                                             ? (f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
@@ -7491,16 +7528,16 @@ namespace ml::gui
                                         sdl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y + 2.0f), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
                                         sdl->AddText(sf, sfSz, ImVec2(txtX, txtY),
                                                      ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText),
-                                                     sr.set->namePtBr.c_str(), nullptr, wrapW);
+                                                     sDispName.c_str(), nullptr, wrapW);
                                         sdl->PopClipRect();
 
                                         if (hov && !anyPieceHov)
                                         {
                                             ImGui::BeginTooltip();
-                                            ImGui::TextColored(sDone ? kGood : kGold, "%s (%d/%d)", sr.set->namePtBr.c_str(), sr.ownedCnt, sr.totalCnt);
-                                            if (!sr.set->effectPtBr.empty())
+                                            ImGui::TextColored(sDone ? kGood : kGold, "%s (%d/%d)", sDispName.c_str(), sr.ownedCnt, sr.totalCnt);
+                                            if (!sDispEff.empty())
                                             {
-                                                const std::string eff = CleanGameKeyHints(sr.set->effectPtBr);
+                                                const std::string eff = CleanGameKeyHints(sDispEff);
                                                 ImGui::PushTextWrapPos(320.0f * g_scale);
                                                 ImGui::TextDisabled("%s", eff.c_str());
                                                 ImGui::PopTextWrapPos();
@@ -7567,14 +7604,15 @@ namespace ml::gui
                             const float setFontSize = ImGui::GetFontSize();
                             char setName[160];
                             bool setNameTrunc = false;
-                            FitCardLabelBuf(setFont, setFontSize, sr.set->namePtBr.c_str(), p1.x - tx0 - 12.0f * g_scale, setName, sizeof setName, &setNameTrunc);
+                            const std::string& rowSetName = SetDisplayName(*sr.set);
+                            FitCardLabelBuf(setFont, setFontSize, rowSetName.c_str(), p1.x - tx0 - 12.0f * g_scale, setName, sizeof setName, &setNameTrunc);
                             sdl->PushClipRect(ImVec2(tx0, p0.y + 2.0f * g_scale), ImVec2(p1.x - 8.0f * g_scale, p0.y + 31.0f * g_scale), true);
                             sdl->AddText(setFont, setFontSize, ImVec2(tx0, p0.y + 8.0f * g_scale), ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText), setName);
                             sdl->PopClipRect();
                             if (hov && setNameTrunc)
                             {
                                 ImGui::BeginTooltip();
-                                ImGui::TextUnformatted(sr.set->namePtBr.c_str());
+                                ImGui::TextUnformatted(rowSetName.c_str());
                                 ImGui::EndTooltip();
                             }
 
@@ -7607,11 +7645,12 @@ namespace ml::gui
                             }
 
                             const float rightInfoX = tx0 + 6 * (ts + tgap) + 12.0f * g_scale;
-                            if (!sr.set->effectPtBr.empty() && rightInfoX + 120 * g_scale < p1.x - 95 * g_scale)
+                            const std::string& rowSetEff = SetDisplayEffect(*sr.set);
+                            if (!rowSetEff.empty() && rightInfoX + 120 * g_scale < p1.x - 95 * g_scale)
                             {
                                 sdl->PushClipRect(ImVec2(rightInfoX, p0.y + 2.0f * g_scale),
                                                   ImVec2(p1.x - 92.0f * g_scale, p1.y - 2.0f * g_scale), true);
-                                const std::string rowEffect = CleanGameKeyHints(sr.set->effectPtBr);
+                                const std::string rowEffect = CleanGameKeyHints(rowSetEff);
                                 sdl->AddText(ImVec2(rightInfoX, ty0 + 14 * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), rowEffect.c_str());
                                 sdl->PopClipRect();
                             }
@@ -7675,18 +7714,21 @@ namespace ml::gui
 
                         if (inMountsMode)
                         {
+                            const bool isPt = IsPtLang();
                             const auto& mounts = Checklist::Mounts();
                             s_cachedEntRows.reserve(mounts.size());
                             for (const auto& m : mounts)
                             {
                                 const bool owned = Checklist::IsOwned(m.synthKey);
                                 if (s_onlyMissing && owned) continue;
-                                if (!q.empty() && !Contains(m.namePtBr, q) && !Contains(m.familyPtBr, q)) continue;
-                                s_cachedEntRows.push_back({ m.synthKey, m.namePtBr, m.familyPtBr, m.hasCoord, m.x, m.z });
+                                const std::string mName = MountDisplayName(m);
+                                if (!q.empty() && !Contains(mName, q) && !(isPt && (Contains(m.namePtBr, q) || Contains(m.familyPtBr, q)))) continue;
+                                s_cachedEntRows.push_back({ m.synthKey, mName, isPt ? m.familyPtBr : std::string(), m.hasCoord, m.x, m.z });
                             }
                         }
                         else
                         {
+                            const bool isPt = IsPtLang();
                             static const char* kCatKey[5] = { "", "dog", "cat", "bird", "other" };
                             const auto& pets = Checklist::Pets();
                             s_cachedEntRows.reserve(pets.size());
@@ -7695,11 +7737,15 @@ namespace ml::gui
                                 if (s_ccPetFilter > 0 && p.category != kCatKey[s_ccPetFilter]) continue;
                                 const bool owned = Checklist::IsOwned(p.synthKey);
                                 if (s_onlyMissing && owned) continue;
-                                if (!q.empty() && !Contains(p.namePtBr, q) && !Contains(p.regionPtBr, q) && !Contains(p.category, q)) continue;
-                                const char* catPt = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
+                                const std::string pName = PetDisplayName(p);
+                                if (!q.empty() && !Contains(pName, q) && !Contains(p.category, q) && !(isPt && (Contains(p.namePtBr, q) || Contains(p.regionPtBr, q)))) continue;
+                                const char* catLbl = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
                                 char subBuf[160];
-                                snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s", catPt, p.regionPtBr.c_str());
-                                s_cachedEntRows.push_back({ p.synthKey, p.namePtBr, subBuf, p.hasCoord, p.x, p.z });
+                                if (isPt && !p.regionPtBr.empty())
+                                    snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s", catLbl, p.regionPtBr.c_str());
+                                else
+                                    snprintf(subBuf, sizeof subBuf, "%s", catLbl);
+                                s_cachedEntRows.push_back({ p.synthKey, pName, subBuf, p.hasCoord, p.x, p.z });
                             }
                         }
                         std::sort(s_cachedEntRows.begin(), s_cachedEntRows.end(), [&](const EntRow& a, const EntRow& b) {
@@ -9181,8 +9227,10 @@ namespace ml::gui
                         s_ccDetailScroll = true;
                     }
 
+                    const std::string& selSetDispName = SetDisplayName(*selSet);
+                    const std::string& selSetDispEff  = SetDisplayEffect(*selSet);
                     ImGui::PushFont(g_fontHead);
-                    ImGui::TextColored(kGold, "%s", selSet->namePtBr.c_str());
+                    ImGui::TextColored(kGold, "%s", selSetDispName.c_str());
                     ImGui::PopFont();
                     ImGui::TextColored(ownCnt >= tot ? kGood : kTextDim, "%d / %d  (%.0f %%)", ownCnt, tot, frac * 100.0f);
 
@@ -9219,8 +9267,8 @@ namespace ml::gui
                                 if (!hasC) continue;
                                 const Item* pit = ItemDb::Find(pk);
                                 const uint32_t pid = MapPins::AddPin(px, py, pz, PinKind::Collectible, pk,
-                                                                     pit ? ItemDisplayName(pit) : selSet->namePtBr.c_str(),
-                                                                     selSet->namePtBr.c_str(), 4.0f);
+                                                                     pit ? ItemDisplayName(pit) : selSetDispName.c_str(),
+                                                                     selSetDispName.c_str(), 4.0f);
                                 if (pid)
                                 {
                                     ++pinnedCnt;
@@ -9263,9 +9311,9 @@ namespace ml::gui
                                 else if (Checklist::CoordsOf(pk, &sc) && IsAcquireCoord(sc)) { sx = sc.x; sy = sc.y; sz = sc.z; hasC = true; }
                                 if (!hasC) continue;
                                 const Item* pit = ItemDb::Find(pk);
-                                setStops.push_back({ pk, sx, sy, sz, pit ? std::string(ItemDisplayName(pit)) : selSet->namePtBr });
+                                setStops.push_back({ pk, sx, sy, sz, pit ? std::string(ItemDisplayName(pit)) : selSetDispName });
                             }
-                            StartChainRoute(selSet->namePtBr.c_str(), std::move(setStops), ls.playerX, ls.playerZ, ls.hasPos);
+                            StartChainRoute(selSetDispName.c_str(), std::move(setStops), ls.playerX, ls.playerZ, ls.hasPos);
                         }
                         ImGui::SameLine(0.0f, 8.0f * g_scale);
                         const ImVec4 goalSetFill(0.46f, 0.22f, 0.08f, 0.96f);
@@ -9288,10 +9336,10 @@ namespace ml::gui
                         ImGui::TextColored(kGold, "%s", s_setPinMsg.c_str());
 
                     ImGui::Spacing();
-                    if (!selSet->effectPtBr.empty())
+                    if (!selSetDispEff.empty())
                     {
                         Section(TR("Set bonuses & effects"));
-                        const std::string effectText = CleanGameKeyHints(selSet->effectPtBr, true);
+                        const std::string effectText = CleanGameKeyHints(selSetDispEff, true);
                         drawHighContrastCard(nullptr, kGold, effectText.c_str(), kText);
                     }
 
@@ -9398,12 +9446,15 @@ namespace ml::gui
                     const uint32_t ek = selMount ? selMount->synthKey : selPet->synthKey;
                     const bool owned = Checklist::IsOwned(ek);
                     const bool spoilHide = (opt.noSpoilers && !owned);
-                    const std::string& rawName = selMount ? selMount->namePtBr : selPet->namePtBr;
+                    const bool isPtMp = IsPtLang();
+                    const std::string rawName = selMount ? MountDisplayName(*selMount) : PetDisplayName(*selPet);
                     const char* dispName = spoilHide ? "???" : rawName.c_str();
-                    const std::string& rawDesc = selMount ? selMount->descPtBr : selPet->descPtBr;
+                    const std::string rawDesc = isPtMp ? (selMount ? selMount->descPtBr : selPet->descPtBr) : std::string();
                     const bool legendaryMount = selMount && Checklist::IsLegendaryMount(*selMount);
-                    const std::string& subLbl  = selMount ? selMount->familyPtBr
-                        : std::string((selPet->category == "dog") ? TR("Dogs") : (selPet->category == "cat") ? TR("Cats") : (selPet->category == "bird") ? TR("Birds") : TR("Others")) + "  \xC2\xB7  " + selPet->regionPtBr;
+                    const std::string subLbl = selMount
+                        ? (isPtMp ? selMount->familyPtBr : std::string())
+                        : (std::string((selPet->category == "dog") ? TR("Dogs") : (selPet->category == "cat") ? TR("Cats") : (selPet->category == "bird") ? TR("Birds") : TR("Others"))
+                           + (isPtMp && !selPet->regionPtBr.empty() ? ("  \xC2\xB7  " + selPet->regionPtBr) : std::string()));
 
                     const ImVec2 sc0 = ImGui::GetCursorScreenPos();
                     const float thumb = 94.0f * g_scale;
@@ -9419,7 +9470,7 @@ namespace ml::gui
                     ImGui::TextColored(kText, "%s", dispName);
                     ImGui::PopFont();
                     ImGui::TextColored(kGold, "%s", subLbl.c_str());
-                    if (selMount && !selMount->statsLine.empty() && !spoilHide)
+                    if (isPtMp && selMount && !selMount->statsLine.empty() && !spoilHide)
                         ImGui::TextColored(kTextDim, "%s", selMount->statsLine.c_str());
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
@@ -9457,7 +9508,7 @@ namespace ml::gui
                         ImGui::SetCursorScreenPos(ImVec2(st0.x, st1.y + 10 * g_scale));
                     }
 
-                    if (!spoilHide)
+                    if (!spoilHide && isPtMp)
                     {
                         if (selPet)
                         {
@@ -9725,7 +9776,7 @@ namespace ml::gui
                             dl->AddRectFilled(sb0, sb1, sHov ? IM_COL32(50, 42, 28, 235) : cardNeutralBg, 6.0f * g_scale);
                             dl->AddRect(sb0, sb1, sHov ? ImGui::ColorConvertFloat4ToU32(kGold) : cardHairlineHi, 6.0f * g_scale);
                             char sbTxt[128];
-                            snprintf(sbTxt, sizeof sbTxt, TR("Set piece: %s (%d/%d)"), itemSet->namePtBr.c_str(), setOwned, static_cast<int>(itemSet->itemKeys.size()));
+                            snprintf(sbTxt, sizeof sbTxt, TR("Set piece: %s (%d/%d)"), SetDisplayName(*itemSet).c_str(), setOwned, static_cast<int>(itemSet->itemKeys.size()));
                             const char* vLbl = TR("View Set");
                             const ImVec2 vsz = ImGui::CalcTextSize(vLbl);
                             const float rightTagW = vsz.x + 22 * g_scale;
@@ -10137,8 +10188,8 @@ namespace ml::gui
                                 {
                                     ImGui::TableNextRow();
                                     ImGui::TableSetColumnIndex(0); ImGui::TextDisabled("%s", TR("Sets"));
-                                    ImGui::TableSetColumnIndex(1); ImGui::TextWrapped("%s", sA ? sA->namePtBr.c_str() : "-");
-                                    ImGui::TableSetColumnIndex(2); ImGui::TextWrapped("%s", sB ? sB->namePtBr.c_str() : "-");
+                                    ImGui::TableSetColumnIndex(1); ImGui::TextWrapped("%s", sA ? SetDisplayName(*sA).c_str() : "-");
+                                    ImGui::TableSetColumnIndex(2); ImGui::TextWrapped("%s", sB ? SetDisplayName(*sB).c_str() : "-");
                                 }
                                 ImGui::EndTable();
                             }
@@ -10257,8 +10308,7 @@ namespace ml::gui
                                 { "Shop/Obj: ",             nullptr,              ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
                                 { "Gather: ",               nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
                             };
-                            const char* lang = Text::Language();
-                            const bool isPtBr = (lang && _stricmp(lang, "pt-br") == 0);
+                            const bool isPtBr = IsPtLang();
                             std::string bodyStr;
                             for (const SrcPrefix& sp : kSrcPrefixes)
                             {
@@ -14112,8 +14162,7 @@ namespace ml::gui
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
                 std::string source = rawSources.substr(0, rawSources.find('|'));
-                const char* tipLang = Text::Language();
-                if (tipLang && _stricmp(tipLang, "pt-br") == 0 && source.compare(0, 8, "Missao: ") == 0)
+                if (IsPtLang() && source.compare(0, 8, "Missao: ") == 0)
                     source = "Miss\xC3\xA3o: " + Checklist::TranslateQuestListPtBr(source.substr(8));
                 if (source.empty()) source = TR("Source not listed");
                 char sourceRaw[256];
@@ -14222,7 +14271,7 @@ namespace ml::gui
             if (!complete) continue;
             completedSets.insert(set.setKey);
             if (s_initialized && options.milestoneAlerts && s_previousSets.find(set.setKey) == s_previousSets.end())
-                newlyCompleted.push_back(set.namePtBr.empty() ? set.setKey : set.namePtBr);
+                newlyCompleted.push_back(SetDisplayName(set));
         }
 
         if (s_initialized && options.milestoneAlerts)

@@ -7,6 +7,7 @@
 
 #include "itemdb.h"
 #include "openedchests.h"
+#include "text.h"
 
 namespace ml::RadarCache
 {
@@ -82,20 +83,33 @@ namespace ml::RadarCache
             sn.isAcquire = IsAcquireSource(ce.source);
             sn.isChest = (ce.source == "Bau");
 
+            const char* lang = Text::Language();
+            const bool isPt = (lang && _strnicmp(lang, "pt", 2) == 0);
             if (const Item* it = ItemDb::Find(ce.key))
             {
                 sn.tier = std::clamp(it->tier, 0, 5);
                 sn.category = static_cast<int>(Checklist::CategoryOf(*it));
-                const std::string& pt = Checklist::PtBrName(ce.key);
-                sn.name = !pt.empty() ? pt : it->name;
+                if (isPt)
+                {
+                    const std::string& pt = Checklist::PtBrName(ce.key);
+                    sn.name = !pt.empty() ? pt : it->name;
+                }
+                else
+                {
+                    sn.name = it->name;
+                }
                 if (!sn.isChest && (it->klass == "chest" || it->klass == "container" || it->klass == "storage"))
                     sn.isChest = true;
             }
             else
             {
-                const std::string& pt = Checklist::PtBrName(ce.key);
-                if (!pt.empty()) sn.name = pt;
-                else
+                bool setPt = false;
+                if (isPt)
+                {
+                    const std::string& pt = Checklist::PtBrName(ce.key);
+                    if (!pt.empty()) { sn.name = pt; setPt = true; }
+                }
+                if (!setPt)
                 {
                     char buf[32];
                     std::snprintf(buf, sizeof buf, "#%u", ce.key);

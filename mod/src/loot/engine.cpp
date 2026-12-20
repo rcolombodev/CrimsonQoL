@@ -8754,7 +8754,9 @@ namespace ml::loot
                         const Item* sessIt = k.db ? k.db : (v.act == Action::Gather ? NodeYield(k) : (v.act == Action::Catch && k.species ? CatchItem(k.species) : nullptr));
                         const long long itemVal = (sessIt && sessIt->value > 0) ? sessIt->value : 0;
                         const uint32_t sKey = sessIt ? sessIt->key : 0;
-                        const char* sLbl = sessIt ? (!Checklist::PtBrName(sessIt->key).empty() ? Checklist::PtBrName(sessIt->key).c_str() : sessIt->Label()) : Label(k);
+                        const char* sessLang = Text::Language();
+                        const bool sessIsPt = (sessLang && _strnicmp(sessLang, "pt", 2) == 0);
+                        const char* sLbl = sessIt ? ((sessIsPt && !Checklist::PtBrName(sessIt->key).empty()) ? Checklist::PtBrName(sessIt->key).c_str() : sessIt->Label()) : Label(k);
                         std::lock_guard<std::mutex> lk(g_mu);
                         if (!g_sessStartMs) g_sessStartMs = now;
                         ++g_sessItems;

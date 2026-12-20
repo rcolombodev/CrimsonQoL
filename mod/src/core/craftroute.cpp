@@ -7,6 +7,7 @@
 #include "core/itemdb.h"
 #include "core/log.h"
 #include "core/mappins.h"
+#include "core/text.h"
 #include "loot/engine.h"
 #include "loot/events.h"
 
@@ -41,8 +42,12 @@ namespace CraftRoute
 
         std::string NameOf(uint32_t key)
         {
-            const std::string& pt = Checklist::PtBrName(key);
-            if (!pt.empty()) return pt;
+            const char* lang = Text::Language();
+            if (lang && _strnicmp(lang, "pt", 2) == 0)
+            {
+                const std::string& pt = Checklist::PtBrName(key);
+                if (!pt.empty()) return pt;
+            }
             if (const Item* it = ItemDb::Find(key)) return it->name;
             return std::string();
         }
