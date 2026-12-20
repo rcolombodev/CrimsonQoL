@@ -1,8 +1,10 @@
 #include "log.h"
 
 #include <Windows.h>
+#include <cctype>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 #include <deque>
 #include <mutex>
 
@@ -16,6 +18,10 @@ namespace ml::Log
     static FILE*                    g_file    = nullptr;
     static bool                     g_claimed = false;
     static constexpr size_t         kKeep     = 400;
+    static constexpr uint32_t       kFlushLines = 32;
+    static constexpr ULONGLONG      kFlushMs    = 1000;
+    static uint32_t                 g_unflushedLines = 0;
+    static ULONGLONG                g_lastFlushMs    = 0;
     // Where the log and its rotations go. Empty means the plugin's own
     // folder, which is bin64 for everybody who has not set LogFolder=1.
     static std::wstring             g_dir;
@@ -34,8 +40,39 @@ namespace ml::Log
         return b;
     }
 
+    static bool ContainsNoCase(const char* hay, const char* needle)
+    {
+        if (!hay || !needle || !*needle) return false;
+        const size_t nlen = std::strlen(needle);
+        for (const char* p = hay; *p; ++p)
+        {
+            size_t i = 0;
+            while (i < nlen && p[i] &&
+                   std::tolower(static_cast<unsigned char>(p[i])) ==
+                   std::tolower(static_cast<unsigned char>(needle[i])))
+            {
+                ++i;
+            }
+            if (i == nlen) return true;
+        }
+        return false;
+    }
+
+    static bool IsUrgent(const char* level, const char* msg)
+    {
+        return ContainsNoCase(level, "err") ||
+               ContainsNoCase(level, "fail") ||
+               ContainsNoCase(level, "exc") ||
+               ContainsNoCase(level, "fatal") ||
+               ContainsNoCase(level, "crash") ||
+               ContainsNoCase(msg, "error") ||
+               ContainsNoCase(msg, "fail") ||
+               ContainsNoCase(msg, "exception") ||
+               ContainsNoCase(msg, "crash");
+    }
+
     // Caller holds g_mu.
-    static void Append(const std::string& line)
+    static void Append(const std::string& line, bool immediate)
     {
         g_recent.push_back(line);
         if (g_recent.size() > kKeep) g_recent.pop_front();
@@ -43,7 +80,14 @@ namespace ml::Log
         {
             fputs(line.c_str(), g_file);
             fputc('\n', g_file);
-            fflush(g_file);
+            ++g_unflushedLines;
+            const ULONGLONG now = GetTickCount64();
+            if (immediate || g_unflushedLines >= kFlushLines || (now - g_lastFlushMs) >= kFlushMs)
+            {
+                fflush(g_file);
+                g_unflushedLines = 0;
+                g_lastFlushMs = now;
+            }
         }
         else
         {
@@ -61,8 +105,9 @@ namespace ml::Log
         va_end(ap);
 
         const std::string line = "[" + Stamp() + "] [" + level + "] " + msg;
+        const bool immediate = IsUrgent(level, msg);
         std::lock_guard<std::mutex> lk(g_mu);
-        Append(line);
+        Append(line, immediate);
     }
 
     bool TryWrite(const char* level, const char* fmt, ...)
@@ -74,9 +119,10 @@ namespace ml::Log
         va_end(ap);
 
         const std::string line = "[" + Stamp() + "] [" + level + "] " + msg;
+        const bool immediate = IsUrgent(level, msg);
         std::unique_lock<std::mutex> lk(g_mu, std::try_to_lock);
         if (!lk.owns_lock()) return false;
-        Append(line);
+        Append(line, immediate);
         return true;
     }
 
@@ -162,6 +208,8 @@ namespace ml::Log
         }
         g_pending.clear();
         fflush(g_file);
+        g_unflushedLines = 0;
+        g_lastFlushMs = GetTickCount64();
     }
 
     bool Claimed()
@@ -173,7 +221,14 @@ namespace ml::Log
     void Shutdown()
     {
         std::lock_guard<std::mutex> lk(g_mu);
-        if (g_file) { fclose(g_file); g_file = nullptr; }
+        if (g_file)
+        {
+            fflush(g_file);
+            fclose(g_file);
+            g_file = nullptr;
+            g_unflushedLines = 0;
+            g_lastFlushMs = 0;
+        }
     }
 
     void Snapshot(std::vector<std::string>& out, int maxLines)

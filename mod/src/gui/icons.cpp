@@ -80,6 +80,20 @@ namespace ml::gui
             uint64_t        retireFence = 0;
         };
 
+        struct RingAlloc
+        {
+            UINT64 offset = 0;
+            UINT64 size   = 0;
+            UINT64 fence  = 0;
+        };
+
+        static constexpr UINT64      kUploadRingBytes = 8ull * 1024ull * 1024ull;
+        static ID3D12Resource*       g_ringBuf    = nullptr;
+        static uint8_t*              g_ringMapped = nullptr;
+        static UINT64                g_ringHead   = 0;
+        static UINT64                g_ringTail   = 0;
+        static std::deque<RingAlloc> g_ringInFlight;
+
         static ID3D12Device*         g_dev        = nullptr;
         static ID3D12DescriptorHeap* g_srvHeap    = nullptr;
         static UINT                  g_firstSlot  = 0;
@@ -540,8 +554,115 @@ namespace ml::gui
             g_iconIndex.clear();
         }
 
+        static bool EnsureUploadRing()
+        {
+            if (g_ringBuf && g_ringMapped) return true;
+            if (!g_dev) return false;
+
+            D3D12_HEAP_PROPERTIES uploadHeap = {};
+            uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+
+            D3D12_RESOURCE_DESC bufDesc = {};
+            bufDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
+            bufDesc.Width            = kUploadRingBytes;
+            bufDesc.Height           = 1;
+            bufDesc.DepthOrArraySize = 1;
+            bufDesc.MipLevels        = 1;
+            bufDesc.Format           = DXGI_FORMAT_UNKNOWN;
+            bufDesc.SampleDesc.Count = 1;
+            bufDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+            if (FAILED(g_dev->CreateCommittedResource(
+                    &uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
+                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&g_ringBuf))))
+            {
+                g_ringBuf = nullptr;
+                return false;
+            }
+
+            void* mapped = nullptr;
+            D3D12_RANGE noRead{ 0, 0 };
+            if (FAILED(g_ringBuf->Map(0, &noRead, &mapped)) || !mapped)
+            {
+                g_ringBuf->Release();
+                g_ringBuf = nullptr;
+                return false;
+            }
+            g_ringMapped = static_cast<uint8_t*>(mapped);
+            g_ringHead   = 0;
+            g_ringTail   = 0;
+            g_ringInFlight.clear();
+            return true;
+        }
+
+        static void ReclaimRing(UINT64 completedFence)
+        {
+            while (!g_ringInFlight.empty() && g_ringInFlight.front().fence <= completedFence)
+                g_ringInFlight.pop_front();
+            if (g_ringInFlight.empty())
+            {
+                g_ringHead = 0;
+                g_ringTail = 0;
+            }
+            else
+            {
+                g_ringTail = g_ringInFlight.front().offset;
+            }
+        }
+
+        static bool AllocRing(UINT64 bytes, UINT64 align, UINT64 submitFence, UINT64& outOffset)
+        {
+            if (bytes == 0 || bytes > kUploadRingBytes) return false;
+            if (!EnsureUploadRing()) return false;
+
+            const UINT64 mask = align - 1;
+            if (g_ringInFlight.empty())
+            {
+                outOffset  = 0;
+                g_ringTail = 0;
+                g_ringHead = bytes;
+                g_ringInFlight.push_back(RingAlloc{ outOffset, bytes, submitFence });
+                return true;
+            }
+
+            const UINT64 alignedHead = (g_ringHead + mask) & ~mask;
+            if (g_ringHead >= g_ringTail)
+            {
+                if (alignedHead + bytes <= kUploadRingBytes)
+                {
+                    outOffset  = alignedHead;
+                    g_ringHead = alignedHead + bytes;
+                }
+                else if (bytes <= g_ringTail)
+                {
+                    outOffset  = 0;
+                    g_ringHead = bytes;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                if (alignedHead + bytes <= g_ringTail)
+                {
+                    outOffset  = alignedHead;
+                    g_ringHead = alignedHead + bytes;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            g_ringInFlight.push_back(RingAlloc{ outOffset, bytes, submitFence });
+            return true;
+        }
+
         static void ReclaimRetired(UINT64 completedFence)
         {
+            ReclaimRing(completedFence);
             size_t writeIdx = 0;
             for (size_t i = 0; i < g_retired.size(); ++i)
             {
@@ -646,6 +767,20 @@ namespace ml::gui
             if (r.res) r.res->Release();
         g_retired.clear();
 
+        if (g_ringBuf)
+        {
+            if (g_ringMapped)
+            {
+                g_ringBuf->Unmap(0, nullptr);
+                g_ringMapped = nullptr;
+            }
+            g_ringBuf->Release();
+            g_ringBuf = nullptr;
+        }
+        g_ringHead = 0;
+        g_ringTail = 0;
+        g_ringInFlight.clear();
+
         g_dev        = nullptr;
         g_srvHeap    = nullptr;
         g_slotCount  = 0;
@@ -742,51 +877,65 @@ namespace ml::gui
             }
 
             const UINT64 uploadBytes = static_cast<UINT64>(dec.alignedRowPitch) * dec.numRows;
-            D3D12_HEAP_PROPERTIES uploadHeap = {};
-            uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+            ID3D12Resource* srcRes   = nullptr;
+            UINT64          srcOff   = 0;
+            ID3D12Resource* fallback = nullptr;
 
-            D3D12_RESOURCE_DESC bufDesc = {};
-            bufDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
-            bufDesc.Width            = uploadBytes;
-            bufDesc.Height           = 1;
-            bufDesc.DepthOrArraySize = 1;
-            bufDesc.MipLevels        = 1;
-            bufDesc.Format           = DXGI_FORMAT_UNKNOWN;
-            bufDesc.SampleDesc.Count = 1;
-            bufDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-
-            ID3D12Resource* uploadBuf = nullptr;
-            if (FAILED(g_dev->CreateCommittedResource(
-                    &uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
-                    D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuf))))
+            if (AllocRing(uploadBytes, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT, nextSubmitFence, srcOff))
             {
-                tex->Release();
-                g_cache.erase(dec.key);
-                std::lock_guard<std::mutex> lk(g_workMu);
-                g_queuedKeys.erase(dec.key);
-                g_lastReqFrame.erase(dec.key);
-                continue;
+                std::memcpy(g_ringMapped + srcOff, dec.pixels.data(), static_cast<size_t>(uploadBytes));
+                srcRes = g_ringBuf;
             }
-
-            void* mapped = nullptr;
-            D3D12_RANGE noRead{ 0, 0 };
-            if (FAILED(uploadBuf->Map(0, &noRead, &mapped)) || !mapped)
+            else
             {
-                uploadBuf->Release();
-                tex->Release();
-                g_cache.erase(dec.key);
-                std::lock_guard<std::mutex> lk(g_workMu);
-                g_queuedKeys.erase(dec.key);
-                g_lastReqFrame.erase(dec.key);
-                continue;
+                // Safe fallback if icon exceeds free space in the ring buffer.
+                D3D12_HEAP_PROPERTIES uploadHeap = {};
+                uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+
+                D3D12_RESOURCE_DESC bufDesc = {};
+                bufDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
+                bufDesc.Width            = uploadBytes;
+                bufDesc.Height           = 1;
+                bufDesc.DepthOrArraySize = 1;
+                bufDesc.MipLevels        = 1;
+                bufDesc.Format           = DXGI_FORMAT_UNKNOWN;
+                bufDesc.SampleDesc.Count = 1;
+                bufDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+                if (FAILED(g_dev->CreateCommittedResource(
+                        &uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
+                        D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&fallback))))
+                {
+                    tex->Release();
+                    g_cache.erase(dec.key);
+                    std::lock_guard<std::mutex> lk(g_workMu);
+                    g_queuedKeys.erase(dec.key);
+                    g_lastReqFrame.erase(dec.key);
+                    continue;
+                }
+
+                void* mapped = nullptr;
+                D3D12_RANGE noRead{ 0, 0 };
+                if (FAILED(fallback->Map(0, &noRead, &mapped)) || !mapped)
+                {
+                    fallback->Release();
+                    tex->Release();
+                    g_cache.erase(dec.key);
+                    std::lock_guard<std::mutex> lk(g_workMu);
+                    g_queuedKeys.erase(dec.key);
+                    g_lastReqFrame.erase(dec.key);
+                    continue;
+                }
+                std::memcpy(mapped, dec.pixels.data(), static_cast<size_t>(uploadBytes));
+                fallback->Unmap(0, nullptr);
+                srcRes = fallback;
+                srcOff = 0;
             }
-            std::memcpy(mapped, dec.pixels.data(), static_cast<size_t>(uploadBytes));
-            uploadBuf->Unmap(0, nullptr);
 
             D3D12_TEXTURE_COPY_LOCATION srcLoc = {};
-            srcLoc.pResource                          = uploadBuf;
+            srcLoc.pResource                          = srcRes;
             srcLoc.Type                               = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-            srcLoc.PlacedFootprint.Offset             = 0;
+            srcLoc.PlacedFootprint.Offset             = srcOff;
             srcLoc.PlacedFootprint.Footprint.Format   = dec.format;
             srcLoc.PlacedFootprint.Footprint.Width    = dec.width;
             srcLoc.PlacedFootprint.Footprint.Height   = dec.height;
@@ -832,7 +981,8 @@ namespace ml::gui
                 g_lastReqFrame.erase(dec.key);
             }
 
-            g_retired.push_back(RetiredRes{ uploadBuf, nextSubmitFence });
+            if (fallback)
+                g_retired.push_back(RetiredRes{ fallback, nextSubmitFence });
         }
 
         if (!barriers.empty())
