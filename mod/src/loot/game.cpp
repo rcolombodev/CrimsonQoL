@@ -28,6 +28,7 @@ namespace ml::game
     static SigResult g_sigs[48];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
+    static SRWLOCK g_worldMapLock = SRWLOCK_INIT;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
     static std::atomic<uint8_t> g_sceneIdx{ 3 };
     static std::atomic<bool> g_worldMapKnown{ false }, g_worldMapOpen{ false };
@@ -640,6 +641,22 @@ namespace ml::game
             g_table3840 = true;
             g_f.itemTableGlobal    = GlobalFromManager(kRtti_ItemInfoManager);
             g_f.gimmickTableGlobal = GlobalFromManager(kRtti_GimmickInfoManager);
+            if (!g_f.itemTableGlobal)
+            {
+                const uintptr_t fb = mem::Game().base + 0x70ab170ull;
+                uintptr_t inst = 0;
+                if (mem::InImage(fb) && mem::Readable(fb, sizeof(uintptr_t)) &&
+                    (!mem::ReadPtr(fb, &inst) || inst == 0 || mem::Readable(inst, sizeof(uintptr_t))))
+                    g_f.itemTableGlobal = fb;
+            }
+            if (!g_f.gimmickTableGlobal)
+            {
+                const uintptr_t fb = mem::Game().base + 0x70ab198ull;
+                uintptr_t inst = 0;
+                if (mem::InImage(fb) && mem::Readable(fb, sizeof(uintptr_t)) &&
+                    (!mem::ReadPtr(fb, &inst) || inst == 0 || mem::Readable(inst, sizeof(uintptr_t))))
+                    g_f.gimmickTableGlobal = fb;
+            }
             LOG("[sig] tables use the 1.0.0.3840 layout: iteminfo +0x%llX, gimmickinfo +0x%llX",
                 static_cast<unsigned long long>(g_f.itemTableGlobal ? mem::Rva(g_f.itemTableGlobal) : 0),
                 static_cast<unsigned long long>(g_f.gimmickTableGlobal ? mem::Rva(g_f.gimmickTableGlobal) : 0));
@@ -805,7 +822,8 @@ namespace ml::game
         uint8_t b20 = 3;
         if (mem::Read8(root + 0x20, &b20) && b20 < 3)
             g_sceneIdx.store(b20, std::memory_order_relaxed);
-        g_worldMapRoot.store(root, std::memory_order_release);
+        AcquireSRWLockExclusive(&g_worldMapLock);
+        g_worldMapRoot.store(root, std::memory_order_relaxed);
         g_worldMapB30.store(b30, std::memory_order_relaxed);
         g_worldMapB54.store(b54, std::memory_order_relaxed);
         g_worldMapB34.store(b34, std::memory_order_relaxed);
@@ -817,7 +835,8 @@ namespace ml::game
         g_worldMapSpan.store(safeMapSpan, std::memory_order_relaxed);
         g_worldMapOriginX.store(safeMapOriginX, std::memory_order_relaxed);
         g_worldMapOriginZ.store(safeMapOriginZ, std::memory_order_relaxed);
-        g_worldMapKnown.store(true, std::memory_order_release);
+        g_worldMapKnown.store(true, std::memory_order_relaxed);
+        ReleaseSRWLockExclusive(&g_worldMapLock);
 
         // Keep a compact trace: state transitions are always logged, while
         // eased zoom is sampled at 0.05 increments so a wheel animation cannot
@@ -845,16 +864,19 @@ namespace ml::game
 
     void ForgetWorldMap(uintptr_t root)
     {
+        AcquireSRWLockExclusive(&g_worldMapLock);
         uintptr_t expected = root;
-        if (g_worldMapRoot.compare_exchange_strong(expected, 0, std::memory_order_acq_rel))
-            g_worldMapKnown.store(false, std::memory_order_release);
+        if (g_worldMapRoot.compare_exchange_strong(expected, 0, std::memory_order_relaxed))
+            g_worldMapKnown.store(false, std::memory_order_relaxed);
+        ReleaseSRWLockExclusive(&g_worldMapLock);
     }
 
     void ClearWorldMapSnapshot()
     {
-        g_worldMapRoot.store(0, std::memory_order_release);
+        AcquireSRWLockExclusive(&g_worldMapLock);
+        g_worldMapRoot.store(0, std::memory_order_relaxed);
         g_sceneIdx.store(3, std::memory_order_relaxed);
-        g_worldMapKnown.store(false, std::memory_order_release);
+        g_worldMapKnown.store(false, std::memory_order_relaxed);
         g_worldMapOpen.store(false, std::memory_order_relaxed);
         g_worldMapB30.store(0, std::memory_order_relaxed);
         g_worldMapB54.store(0, std::memory_order_relaxed);
@@ -867,16 +889,18 @@ namespace ml::game
         g_worldMapOriginX.store(0.0f, std::memory_order_relaxed);
         g_worldMapOriginZ.store(0.0f, std::memory_order_relaxed);
         g_worldMapHits.store(0, std::memory_order_relaxed);
+        ReleaseSRWLockExclusive(&g_worldMapLock);
     }
 
     WorldMapSnapshot ReadWorldMapSnapshot()
     {
         WorldMapSnapshot s;
+        AcquireSRWLockShared(&g_worldMapLock);
         s.hits = g_worldMapHits.load(std::memory_order_relaxed);
-        s.known = g_worldMapKnown.load(std::memory_order_acquire);
+        s.known = g_worldMapKnown.load(std::memory_order_relaxed);
         if (s.known)
         {
-            s.root = g_worldMapRoot.load(std::memory_order_acquire);
+            s.root = g_worldMapRoot.load(std::memory_order_relaxed);
             s.b34 = g_worldMapB34.load(std::memory_order_relaxed);
             s.b35 = g_worldMapB35.load(std::memory_order_relaxed);
             s.b30 = g_worldMapB30.load(std::memory_order_relaxed);
@@ -889,6 +913,7 @@ namespace ml::game
             s.mapOriginX = g_worldMapOriginX.load(std::memory_order_relaxed);
             s.mapOriginZ = g_worldMapOriginZ.load(std::memory_order_relaxed);
         }
+        ReleaseSRWLockShared(&g_worldMapLock);
         return s;
     }
 
@@ -1415,34 +1440,52 @@ namespace ml::game
                 LOG("[mgr] ClientActorManager vtables: %d%s", g_mgrVtN,
                     g_mgrVtN ? "" : " (class not found in image)");
             }
-            if (!g_mgrVtN) return 0;
-            // There is more than one of these in memory and the first found is
-            // not necessarily the live one. Playing as Damiane the mod latched
-            // a manager holding four entities while the world had hundreds, so
-            // the scan measured from an actor 1700 m from anything and the
-            // Nearby list stayed empty. Take the one actually holding a world.
-            uintptr_t slots[16]; const int n = mem::FindGlobalsHoldingVtable(g_mgrVt, g_mgrVtN, slots, 16);
-            if (!n) { static bool told = false; if (!told) { told = true; LOG("[mgr] not in memory yet; retrying"); } return 0; }
-            int bestN = -1;
-            char line[240]; int w = 0;
-            for (int i = 0; i < n; ++i)
+            if (!g_mgrVtN)
             {
-                uintptr_t inst = 0;
-                int held = 0;
-                if (mem::ReadPtr(slots[i], &inst) && inst && mem::Readable(inst, kOff_Mgr_ListsEnd))
-                    for (unsigned off = kOff_Mgr_ListsBegin; off + 16 <= kOff_Mgr_ListsEnd; off += 8)
+                uintptr_t p1 = 0, p2 = 0, inst = 0;
+                const uintptr_t root = mem::Game().base + 0x70aa5b0ull;
+                if (mem::InImage(root) && mem::ReadPtr(root, &p1) && p1 &&
+                    mem::ReadPtr(p1 + 0x20, &p2) && p2)
+                {
+                    const uintptr_t slot = p2 + 0x1150;
+                    if (mem::ReadPtr(slot, &inst) && inst && mem::Readable(inst, kOff_Mgr_ListsEnd))
                     {
-                        uint32_t count = 0, cap = 0; uintptr_t arr = 0;
-                        if (mem::Read32(inst + off, &count) && mem::Read32(inst + off + 4, &cap) &&
-                            mem::ReadPtr(inst + off + 8, &arr) && count && cap && count <= cap && cap <= 0x10000)
-                            held += static_cast<int>(count);
+                        g_mgrSlot = slot;
+                        LOG_OK("[mgr] ClientActorManager RTTI fallback resolved slot %p", reinterpret_cast<void*>(g_mgrSlot));
                     }
-                if (w < 200) w += snprintf(line + w, sizeof line - w, " +%llX:%d",
-                                           static_cast<unsigned long long>(mem::Rva(slots[i])), held);
-                if (bestN < 0 || held > bestN) { bestN = held; g_mgrSlot = slots[i]; }
+                }
+                if (!g_mgrSlot) return 0;
             }
-            LOG_OK("[mgr] %d ClientActorManager globals, entities in each:%s; using +0x%llX", n, w ? line : " none",
-                   static_cast<unsigned long long>(mem::Rva(g_mgrSlot)));
+            else
+            {
+                // There is more than one of these in memory and the first found is
+                // not necessarily the live one. Playing as Damiane the mod latched
+                // a manager holding four entities while the world had hundreds, so
+                // the scan measured from an actor 1700 m from anything and the
+                // Nearby list stayed empty. Take the one actually holding a world.
+                uintptr_t slots[16]; const int n = mem::FindGlobalsHoldingVtable(g_mgrVt, g_mgrVtN, slots, 16);
+                if (!n) { static bool told = false; if (!told) { told = true; LOG("[mgr] not in memory yet; retrying"); } return 0; }
+                int bestN = -1;
+                char line[240]; int w = 0;
+                for (int i = 0; i < n; ++i)
+                {
+                    uintptr_t inst = 0;
+                    int held = 0;
+                    if (mem::ReadPtr(slots[i], &inst) && inst && mem::Readable(inst, kOff_Mgr_ListsEnd))
+                        for (unsigned off = kOff_Mgr_ListsBegin; off + 16 <= kOff_Mgr_ListsEnd; off += 8)
+                        {
+                            uint32_t count = 0, cap = 0; uintptr_t arr = 0;
+                            if (mem::Read32(inst + off, &count) && mem::Read32(inst + off + 4, &cap) &&
+                                mem::ReadPtr(inst + off + 8, &arr) && count && cap && count <= cap && cap <= 0x10000)
+                                held += static_cast<int>(count);
+                        }
+                    if (w < 200) w += snprintf(line + w, sizeof line - w, " +%llX:%d",
+                                               static_cast<unsigned long long>(mem::Rva(slots[i])), held);
+                    if (bestN < 0 || held > bestN) { bestN = held; g_mgrSlot = slots[i]; }
+                }
+                LOG_OK("[mgr] %d ClientActorManager globals, entities in each:%s; using +0x%llX", n, w ? line : " none",
+                       static_cast<unsigned long long>(mem::Rva(g_mgrSlot)));
+            }
         }
         // The counts above are taken the moment the globals are found, which is
         // before the world exists: both candidates read zero and the pick was a

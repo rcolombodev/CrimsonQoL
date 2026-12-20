@@ -753,7 +753,7 @@ namespace ml::gui
         static bool enteredWorld = false;
         const loot::Status s = loot::GetStatus();
         const ULONGLONG now = GetTickCount64();
-        const bool inSession = IsPlayableSessionStatus(s) && s.sendAllowed;
+        const bool inSession = IsPlayableSessionStatus(s);
         if (!inSession)
         {
             readySince = 0;
@@ -8348,9 +8348,9 @@ namespace ml::gui
                                                                  IM_COL32(10, 11, 15, fBotA), IM_COL32(10, 11, 15, fBotA));
 
                                     // Layer 3: Item artwork & 9-slice filigree frame on top of obsidian/sigil/footer backdrop
-                                    const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 8 * g_scale);
+                                    const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 12 * g_scale);
                                     const float acx = (p0.x + p1.x) * 0.5f;
-                                    const float acy = p0.y + topPad + (tileH - footerH - topPad) * 0.5f;
+                                    const float acy = p0.y + topPad + (tileH - footerH - topPad - 4.0f * g_scale) * 0.5f;
                                     DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
                                                    ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
                                                    Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
@@ -8427,10 +8427,10 @@ namespace ml::gui
                                     const ImVec2 sz2 = line2[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2) : ImVec2(0, 0);
                                     const float lineStep = gfSz * 1.15f;
                                     const float totalTxtH = line2[0] ? (lineStep + sz2.y) : sz1.y;
-                                    const float txtY1 = f0.y + std::max(3.0f * g_scale, ((f1.y - f0.y) - totalTxtH) * 0.5f);
+                                    const float txtY1 = f0.y + ((f1.y - f0.y) - totalTxtH) * 0.5f - 4.0f * g_scale;
                                     const float cardCenterX = p0.x + tileW * 0.5f;
                                     const ImU32 nameCol = owned ? IM_COL32(203, 210, 220, 255) : IM_COL32(238, 228, 208, 248);
-                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
+                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y - 4.0f * g_scale), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
                                     if (line1[0])
                                         idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1);
                                     if (line2[0])

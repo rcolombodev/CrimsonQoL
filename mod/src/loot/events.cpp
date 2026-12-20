@@ -138,6 +138,37 @@ namespace ml::events
     // between sessions (0x0AA5 on 2.03.00). So it is found by class name. The
     // mod never sends it; it only wants the parser, which names the routine
     // every drop goes through. DROP.md.
+    struct DescMeta { uint16_t id; uint16_t size; uint32_t descRva; uint32_t vtableRva; const char* cls; };
+    static constexpr DescMeta kDescMeta[] = {
+        // v2.07.03: vtableRva left 0 (checkVtable = false; .tls$ static base before .CRT$XCU).
+        { 0x07F8, 0x1A, 0x6eee460u, 0u, "TrocTrDiscardItemReq" },
+        { 0x0821, 7,    0x6eefe40u, 0u, kDesc_Search },
+        { 0x0806, 0x0D, 0x6eeef10u, 0u, kDesc_PickUp },
+        { 0x0804, 8,    0x6eeedf0u, 0u, kDesc_Catch  },
+    };
+
+    static bool MatchDescMeta(uintptr_t ptr, const DescMeta& m, bool checkVtable)
+    {
+        if (!ptr || !mem::Readable(ptr, 0x20)) return false;
+        uint32_t metaId = 0;
+        uint16_t metaSize = 0;
+        if (!mem::Read32(ptr + 0x0C, &metaId) || metaId != m.id) return false;
+        if (!mem::Read16(ptr + kOff_Desc_Size, &metaSize) || metaSize != m.size) return false;
+        if (checkVtable)
+        {
+            uintptr_t vt = 0;
+            if (!mem::ReadPtr(ptr, &vt) || vt != mem::Game().base + m.vtableRva) return false;
+        }
+        return true;
+    }
+
+    static uintptr_t FallbackDescByRva(const DescMeta& m)
+    {
+        const uintptr_t ptr = mem::Game().base + m.descRva;
+        if (!mem::InImage(ptr) || !MatchDescMeta(ptr, m, false)) return 0;
+        return ptr;
+    }
+
     static void* LookupDesc(uintptr_t fn, uint32_t id, uint32_t mask);
     static void FindDiscard(uint32_t knownMask)
     {
@@ -151,13 +182,19 @@ namespace ml::events
                 void* d = LookupDesc(f.descLookup, id, mask);
                 if (!d) continue;
                 const char* n = mem::RttiName(reinterpret_cast<uintptr_t>(d));
-                if (n && strstr(n, "TrocTrDiscardItemReq"))
+                if ((n && strstr(n, "TrocTrDiscardItemReq")) ||
+                    (!n && MatchDescMeta(reinterpret_cast<uintptr_t>(d), kDescMeta[0], true)))
                 {
                     discard = reinterpret_cast<uintptr_t>(d);
-                    LOG("[drop] TrocTrDiscardItemReq is 0x%04X under mask 0x%08X", id, mask);
+                    LOG("[drop] TrocTrDiscardItemReq is 0x%04X under mask 0x%08X%s", id, mask, n ? "" : " (metadata fallback)");
                 }
             }
             if (discard) break;
+        }
+        if (!discard)
+        {
+            discard = FallbackDescByRva(kDescMeta[0]);
+            if (discard) LOG("[drop] TrocTrDiscardItemReq resolved via RVA fallback +0x%X", kDescMeta[0].descRva);
         }
         if (!discard) { LOG_ERR("[drop] no descriptor answers as TrocTrDiscardItemReq; Drop refused loot from bodies does nothing on this build"); return; }
         ml::loot::hooks::InstallDrop(discard, g_desc[0].ptr, g_desc[1].ptr);
@@ -232,25 +269,51 @@ namespace ml::events
         {
             void* d = LookupDesc(f.descLookup, id, mask);
             if (!d) continue;
-            const char* n = mem::RttiName(reinterpret_cast<uintptr_t>(d));
-            if (!n) continue;
+            const uintptr_t ptr = reinterpret_cast<uintptr_t>(d);
+            const char* n = mem::RttiName(ptr);
+            if (!n)
+            {
+                for (int i = 0; i < 3; ++i)
+                {
+                    const DescMeta& m = kDescMeta[i + 1];
+                    if (g_desc[i].ptr || !MatchDescMeta(ptr, m, true)) continue;
+                    g_desc[i].id = m.id;
+                    g_desc[i].size = m.size;
+                    g_desc[i].ptr = ptr;
+                    g_descMap.push_back({ m.id, m.size, m.cls });
+                    break;
+                }
+                continue;
+            }
             {
                 uint16_t sz = 0;
-                mem::Read16(reinterpret_cast<uintptr_t>(d) + kOff_Desc_Size, &sz);
+                mem::Read16(ptr + kOff_Desc_Size, &sz);
                 g_descMap.push_back({ static_cast<uint16_t>(id), sz, n });
             }
             for (auto& row : g_desc)
             {
                 if (row.ptr || !strstr(n, row.cls)) continue;
                 uint16_t size = 0;
-                mem::Read16(reinterpret_cast<uintptr_t>(d) + kOff_Desc_Size, &size);
+                mem::Read16(ptr + kOff_Desc_Size, &size);
                 if (row.id != static_cast<uint16_t>(id) || (size && size != row.size))
                     LOG("[desc] %s moved: 0x%04X/%u -> 0x%04X/%u", row.cls, row.id, row.size, id, size);
                 row.id = static_cast<uint16_t>(id);
                 if (size) row.size = size;
-                row.ptr = reinterpret_cast<uintptr_t>(d);
+                row.ptr = ptr;
                 break;
             }
+        }
+        for (int i = 0; i < 3; ++i)
+        {
+            if (g_desc[i].ptr) continue;
+            const DescMeta& m = kDescMeta[i + 1];
+            const uintptr_t fb = FallbackDescByRva(m);
+            if (!fb) continue;
+            g_desc[i].id = m.id;
+            g_desc[i].size = m.size;
+            g_desc[i].ptr = fb;
+            g_descMap.push_back({ m.id, m.size, m.cls });
+            LOG("[desc] %s resolved via RVA fallback +0x%X", m.cls, m.descRva);
         }
         LOG("[desc] %d event descriptors in this build.", static_cast<int>(g_descMap.size()));
         // The ones that could plausibly carry mining an uncracked vein, so

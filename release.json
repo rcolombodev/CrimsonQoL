@@ -1,6 +1,6 @@
 {
-  "name": "Master Looter",
-  "fileBase": "MasterLooter",
+  "name": "CrimsonQoL",
+  "fileBase": "CrimsonQoL",
   "version": {
     "header": "mod/src/version.h",
     "macro": "ML_VERSION"
@@ -31,13 +31,13 @@
     "private/nexus/nexus-description.bbcode",
     "README.md"
   ],
-  "github": "shin2344234/master-looter",
+  "github": "rcolombodev/CrimsonQoL",
   "nexus": {
     "game": "crimsondesert",
-    "page": "3402",
-    "modId": "38521561681226",
-    "dmmFileId": "7932777",
-    "manualFileId": "8015505"
+    "page": "",
+    "modId": "",
+    "dmmFileId": "",
+    "manualFileId": ""
   },
   "discord": {
     "channel": "1547305058922668072"

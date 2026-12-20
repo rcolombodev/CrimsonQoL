@@ -1366,10 +1366,24 @@ namespace ml::ui
                 }
                 const float cx = (gapLeftX + gapRightX) * 0.5f;
                 const float cy = (headerMin.y + headerMax.y) * 0.5f;
+                const ImVec2 gMin(cx - drawW * 0.5f, cy - drawH * 0.5f);
+                const ImVec2 gMax(cx + drawW * 0.5f, cy + drawH * 0.5f);
+                const float bev = std::max(0.75f, 0.9f * scale);
+
+                // Subtle recessed shadow + upper light aged-gold bevel (#E2C78A / #D4B475) for carved readability
+                const ImU32 shadowCol = IM_COL32(8, 9, 12, static_cast<int>(155.0f * alpha + 0.5f));
+                const ImU32 bevelCol  = IM_COL32(226, 199, 138, static_cast<int>(115.0f * alpha + 0.5f)); // #E2C78A
+                const ImU32 glazeCol  = IM_COL32(212, 180, 117, static_cast<int>(72.0f * alpha + 0.5f));  // #D4B475
                 dl->AddImage(glyphTex,
-                             ImVec2(cx - drawW * 0.5f, cy - drawH * 0.5f),
-                             ImVec2(cx + drawW * 0.5f, cy + drawH * 0.5f),
-                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
+                             ImVec2(gMin.x + bev * 0.6f, gMin.y + bev * 1.2f),
+                             ImVec2(gMax.x + bev * 0.6f, gMax.y + bev * 1.2f),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), shadowCol);
+                dl->AddImage(glyphTex,
+                             ImVec2(gMin.x - bev * 0.4f, gMin.y - bev),
+                             ImVec2(gMax.x - bev * 0.4f, gMax.y - bev),
+                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), bevelCol);
+                dl->AddImage(glyphTex, gMin, gMax, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
+                dl->AddImage(glyphTex, gMin, gMax, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), glazeCol);
             }
         }
 

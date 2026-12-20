@@ -9012,10 +9012,24 @@ namespace ml::loot
         Note("resolving game functions");
         const bool ok = game::ResolveAll();
         { std::lock_guard<std::mutex> lk(g_mu); g_status.resolved = ok; }
-        if (!ok) { Note("required signatures missing; looting disabled"); LOG_ERR("[loot] required signatures missing; the loot engine is disabled this session"); return 0; }
+        if (!ok)
+        {
+            Note("auto-loot signatures missing; auto-loot disabled (UI/map/storage active)");
+            LOG_ERR("[loot] auto-loot signatures missing (tls+desc/alloc_event/enqueue/desc_mask+queue); disabling auto-loot, keeping UI/map/radar/storage/capacity/compass active");
+        }
         const bool hooked = hooks::Install();
         { std::lock_guard<std::mutex> lk(g_mu); g_status.hooked = hooked; g_status.pump = hooks::PumpName(); }
-        if (!hooked) { Note("no game-thread pump; looting disabled"); return 0; }
+        if (!hooked)
+        {
+            Note("no game-thread pump; auto-loot disabled");
+            LOG_ERR("[loot] no game-thread pump; auto-loot disabled this session");
+        }
+        if (!ok || !hooked)
+        {
+            SetAuto(false);
+            hooks::PublishClassMultipliers(Settings::Snapshot().classMult);
+            return 0;
+        }
         DropLearnedFile();
         Note("waiting for the world");
         LOG_OK("[loot] engine ready; pump: %s", hooks::PumpName());

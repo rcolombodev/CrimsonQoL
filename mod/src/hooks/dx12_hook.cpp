@@ -30,6 +30,7 @@
 #include "../gui/icons.h"
 #include "../gui/menu.h"
 #include "../loot/farhook.h"
+#include "../loot/mem.h"
 
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -1790,9 +1791,8 @@ namespace ml::hooks
         // more is a read.
         for (int hop = 0; hop < 6 && (IsSystemOwner(owner) || owner[0] == '?'); ++hop)
         {
-            if (IsBadReadPtr(dest, 16)) break;
             uint8_t b[16];
-            memcpy(b, dest, sizeof b);
+            if (!mem::ReadBytes(reinterpret_cast<uintptr_t>(dest), b, sizeof b)) break;
             void* next = nullptr;
             if (!DetourTarget(b, dest, &next) || !next || next == dest) break;
             dest = next;
@@ -1822,18 +1822,16 @@ namespace ml::hooks
     // stubs the way DescribeDetour does. False when fn is not detoured.
     static bool DetourOwner(void* fn, char* out, size_t n)
     {
-        if (!fn || IsBadReadPtr(fn, 16)) return false;
         uint8_t b[16];
-        memcpy(b, fn, sizeof b);
+        if (!fn || !mem::ReadBytes(reinterpret_cast<uintptr_t>(fn), b, sizeof b)) return false;
         if (!ExistingDetour(b)) return false;
         void* dest = nullptr;
         if (!DetourTarget(b, fn, &dest) || !dest) { strncpy(out, "?", n); out[n - 1] = 0; return true; }
         OwningModule(dest, out, n);
         for (int hop = 0; hop < 6 && (IsSystemOwner(out) || out[0] == '?'); ++hop)
         {
-            if (IsBadReadPtr(dest, 16)) break;
             uint8_t c[16];
-            memcpy(c, dest, sizeof c);
+            if (!mem::ReadBytes(reinterpret_cast<uintptr_t>(dest), c, sizeof c)) break;
             void* next = nullptr;
             if (!DetourTarget(c, dest, &next) || !next) break;
             dest = next;
@@ -1883,9 +1881,8 @@ namespace ml::hooks
         uint8_t b[16] = {};
         char bytes[64] = "";
         const char* detour = nullptr;
-        if (addr && !IsBadReadPtr(addr, sizeof b))
+        if (addr && mem::ReadBytes(reinterpret_cast<uintptr_t>(addr), b, sizeof b))
         {
-            memcpy(b, addr, sizeof b);
             int w = 0;
             for (int i = 0; i < 8; ++i) w += snprintf(bytes + w, sizeof bytes - w, "%02X ", b[i]);
             detour = ExistingDetour(b);

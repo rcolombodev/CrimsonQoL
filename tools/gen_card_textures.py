@@ -1715,7 +1715,10 @@ def prepare_header_sprites():
     stone_src = next((p for p in stone_candidates if os.path.exists(p)), None)
     if stone_src:
         with Image.open(stone_src) as im:
-            rgba_im = Image.fromarray(np.asarray(im.convert("RGBA"), dtype=np.uint8), mode="RGBA")
+            rgba_im = im.convert("RGBA")
+            if rgba_im.height > 256:
+                new_w = max(1, round(rgba_im.width * (256.0 / rgba_im.height)))
+                rgba_im = rgba_im.resize((new_w, 256), Image.Resampling.LANCZOS)
         stone_out = os.path.join(ASSETS_DIR, "header_stone_tile.png")
         rgba_im.save(stone_out, optimize=True)
         print(f"Prepared {stone_out} ({rgba_im.size[0]}x{rgba_im.size[1]}) from {os.path.basename(stone_src)}")

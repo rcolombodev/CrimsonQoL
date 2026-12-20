@@ -22,7 +22,7 @@ namespace ml::sig
     // it from the RTTI vtable that also contains kSig_WorldMapUpdate, then use
     // this byte check before installing the hook. The RVA is a guarded fallback
     // for builds where runtime RTTI scanning cannot see the packed type record.
-    inline constexpr unsigned kRva_WorldMapScalarDtor = 0x0FD0280;
+    inline constexpr unsigned kRva_WorldMapScalarDtor = 0x0FECD80;
     inline constexpr const char* kSig_WorldMapScalarDtor =
         "48 89 5C 24 08 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? F6 C3 01 74 ?? E8 ?? ?? ?? ?? B9 0E 02 00 00";
 
@@ -231,7 +231,7 @@ namespace ml::sig
     // 1.0.0.3663 went back to the older tail, unique at +0x2DA26DA.
     inline constexpr const char* kSig_OwnCheckCaller3663 = "48 8B 89 20 01 00 00 E8 ?? ?? ?? ?? 84 C0 74 04 B3 02";
     // 1.0.0.3840 keeps the answer in a stack byte, `mov byte [rbp+0x68], 2`.
-    inline constexpr const char* kSig_OwnCheckCaller3840 = "48 8B 89 20 01 00 00 E8 ?? ?? ?? ?? 84 C0 74 06 C6 45 68 02";
+    inline constexpr const char* kSig_OwnCheckCaller3840 = "48 8B 89 20 01 00 00 E8 ?? ?? ?? ?? 84 C0 74 06 C6 45 ?? 02";
     inline constexpr unsigned    kOff_OwnCheckCaller_Call = 7;
     inline constexpr const char* kSig_OwnCheckBody =
         "55 41 54 41 55 41 56 41 57 48 8B EC 48 81 EC 80 00 00 00 49 8B ?? 4C 8B ?? 4C 8B ?? 0F B6 7D 50";
@@ -548,13 +548,6 @@ namespace ml::sig
     inline constexpr unsigned kOff_ItemLog_Count = 0x28;
 
     // --- Event body layout --------------------------------------------------
-    // Issue #32, build 2760: the inventory delete routine that
-    // TrocTrDeleteItemFromInventoryOnceTimer's handler calls. Reached by
-    // address for one verbose-log hook that says how the game answered a
-    // delete, which is what turned 0x73353994 into eErrNoInvalidInventory.
-    inline constexpr unsigned kRva_InvDelete   = 0x0FD169C0;
-    // Its first 38 bytes, so the hook is only ever placed on this build.
-    inline constexpr const char* kSig_InvDeletePrologue = "49 89 E3 49 89 5B 08 49 89 6B 10 49 89 73 18 49 89 7B 20 41 54 41 56 41 57 48 83 EC 70 4D 89 C7 49 89 D6 48 89 CD";
     inline constexpr unsigned kOff_Ev_One      = 0x30;
     inline constexpr unsigned kOff_Ev_Zero40   = 0x40;
     inline constexpr unsigned kOff_Ev_Zero48   = 0x48;
@@ -626,12 +619,12 @@ namespace ml::sig
     // hook checks live vtable pointer == Warehouse2 RTTI vtable).
     inline constexpr const char* kRtti_Warehouse2Root = ".?AVUIGamePlayControlRootWarehouse2@uiCommonScript@pa@@";
     inline constexpr const char* kSig_Warehouse2Update =
-        "48 83 EC 28 80 B9 01 04 00 00 00 74 3C C5 FA 10 81 F0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A 02 74 28 "
-        "48 8B 89 C0 03 00 00 48 8D 54 24 30 C5 FA 59";
-    inline constexpr unsigned kRva_Warehouse2ScalarDtor = 0x0F5B7F0;
+        "48 83 EC 28 80 B9 F1 03 00 00 00 74 3C C5 FA 10 81 E0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A 02 74 28 "
+        "48 8B 89 B0 03 00 00 48 8D 54 24 30 C5 FA 59";
+    inline constexpr unsigned kRva_Warehouse2ScalarDtor = 0xF7D3D0;
     inline constexpr const char* kSig_Warehouse2ScalarDtor =
         "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
-        "48 89 01 48 8B B9 10 05 00 00";
+        "48 89 01 48 8B B9 E8 04 00 00";
     inline constexpr unsigned kOff_Wh2_VisibleB9       = 0xB9;
     inline constexpr unsigned kOff_Wh2_OpenBA          = 0xBA; // focus/hover flag (flickers on scroll)
     inline constexpr unsigned kOff_Wh2_VisibleBD       = 0xBD; // UIGamePlayControlRoot OnShow/OnHide visible
@@ -643,10 +636,10 @@ namespace ml::sig
     inline constexpr unsigned kOff_Wh2_Mode409         = 0x409; // u8 0=Warehouse/Camp, 1..3=Vehicle, 4=Mercenary
     inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x410; // u64 opened remote storage container unique key
     inline constexpr const char* kSig_Warehouse2Open =
-        "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 50 48 8B F9 "
+        "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 60 48 8B F9 "
         "E8 ?? ?? ?? ?? 48 8B CF E8";
     inline constexpr const char* kSig_Warehouse2Close =
-        "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 66 C7 83 FA 04 00 00 00 00";
+        "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 66 C7 83 D2 04 00 00 00 00";
 
     // Player backpack slot lock & controller move paths:
     // 1) External container mode (+0x401 == 1):

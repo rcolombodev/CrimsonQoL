@@ -100,7 +100,7 @@ BEGIN
             VALUE "OriginalFilename", "CrimsonQoL.asi"
             VALUE "ProductName",      "CrimsonQoL"
             VALUE "ProductVersion",   ML_VERSION
-            VALUE "LegalCopyright",   "Copyright (c) 2026 Seth. MIT License."
+            VALUE "LegalCopyright",   "Copyright (c) 2026 Seth; Copyright (c) 2026 Kylin - @rcolombodev. MIT License."
         END
     END
     BLOCK "VarFileInfo"
