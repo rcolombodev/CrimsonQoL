@@ -1,6 +1,7 @@
 #include "text.h"
 
 #include <Windows.h>
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -18,6 +19,7 @@ namespace ml::Text
     static std::string            g_lang;
     static int                    g_rejected = 0;
     static bool                   g_fromFile = false;
+    static std::atomic<bool>      g_collectSeen{ false };
     static std::recursive_mutex   g_mu;
 
     // Kept in step with the RCDATA entries in resources.rc. Adding a
@@ -199,16 +201,17 @@ namespace ml::Text
         return nullptr;
     }
     int Seen() { std::lock_guard<std::recursive_mutex> lk(g_mu); return static_cast<int>(g_seen.size()); }
+    void SetCollectSeen(bool enabled) { g_collectSeen.store(enabled, std::memory_order_release); }
+    bool IsCollectingSeen() { return g_collectSeen.load(std::memory_order_acquire); }
 
     const char* Get(const char* english)
     {
         if (!english || !*english) return english;
         std::lock_guard<std::recursive_mutex> lk(g_mu);
-        // Remembering what the interface asks for is what makes the template
-        // complete; it costs one set insertion per string per session, since
-        // the same pointer is asked for every frame but the set already holds
-        // it after the first.
-        if (g_seen.size() < 4096) g_seen.insert(english);
+        // Only record seen strings when debug/template collection is enabled,
+        // avoiding std::set lookups/allocations under Text::g_mu during normal gameplay.
+        if (g_collectSeen.load(std::memory_order_relaxed) && g_seen.size() < 4096)
+            g_seen.insert(english);
         if (g_map.empty()) return english;
         auto it = g_map.find(english);
         return it == g_map.end() ? english : it->second.c_str();

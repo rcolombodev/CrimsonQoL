@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -122,6 +123,18 @@ namespace ml
             float y = 0.0f;
             float z = 0.0f;
         };
+
+        struct GridSnapshot
+        {
+            uint64_t version = 0;
+            uint32_t trackedKey = 0;
+            bool     coordsLoaded = false;
+            std::unordered_map<uint32_t, CheckEntryState> states;
+            std::unordered_map<uint32_t, ItemCoord>       coords;
+        };
+        // Refreshes out under a single lock only when Checklist::Version() changes
+        // (or coordinates haven't been loaded yet).
+        void FillGridSnapshot(GridSnapshot& out);
 
         struct ItemSetEntry
         {

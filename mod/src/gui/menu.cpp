@@ -15,6 +15,7 @@
 #include <ctime>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -1391,9 +1392,48 @@ namespace ml::gui
         }
         return r;
     }
-    static bool Contains(const std::string& hay, const std::string& needleLower)
+    static unsigned char FoldUtf8Char(std::string_view s, size_t& i)
     {
-        return needleLower.empty() || Lower(hay).find(needleLower) != std::string::npos;
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c == 0xC3 && i + 1 < s.size())
+        {
+            const unsigned char n = static_cast<unsigned char>(s[i + 1]);
+            unsigned char mapped = 0;
+            if ((n >= 0x80 && n <= 0x85) || (n >= 0xA0 && n <= 0xA5)) mapped = 'a';
+            else if (n == 0x87 || n == 0xA7) mapped = 'c';
+            else if ((n >= 0x88 && n <= 0x8B) || (n >= 0xA8 && n <= 0xAB)) mapped = 'e';
+            else if ((n >= 0x8C && n <= 0x8F) || (n >= 0xAC && n <= 0xAF)) mapped = 'i';
+            else if (n == 0x91 || n == 0xB1) mapped = 'n';
+            else if ((n >= 0x92 && n <= 0x96) || (n >= 0xB2 && n <= 0xB6)) mapped = 'o';
+            else if ((n >= 0x99 && n <= 0x9C) || (n >= 0xB9 && n <= 0xBC)) mapped = 'u';
+            else if (n == 0x9D || n == 0xBD || n == 0xBF) mapped = 'y';
+            if (mapped) { ++i; return mapped; }
+        }
+        return static_cast<unsigned char>(std::tolower(c));
+    }
+    static bool Contains(std::string_view hay, std::string_view needleLower)
+    {
+        if (needleLower.empty()) return true;
+        if (hay.empty()) return false;
+        const size_t hLen = hay.size();
+        const size_t nLen = needleLower.size();
+        for (size_t i = 0; i < hLen; ++i)
+        {
+            size_t hi = i;
+            size_t ni = 0;
+            bool matched = true;
+            while (ni < nLen)
+            {
+                if (hi >= hLen) { matched = false; break; }
+                const unsigned char hc = FoldUtf8Char(hay, hi);
+                const unsigned char nc = static_cast<unsigned char>(needleLower[ni]);
+                if (hc != nc) { matched = false; break; }
+                ++hi;
+                ++ni;
+            }
+            if (matched) return true;
+        }
+        return false;
     }
     // Where the last item ends, in the coordinates SameLine takes.
     static float ItemRight()
@@ -4676,31 +4716,63 @@ namespace ml::gui
         const int s_nearN = loot::CopyNearby(s_nearRows, loot::kNearbyRows);
         static std::unordered_map<uint32_t, int> s_nearIdxByKey;
         static std::vector<uint32_t> s_nearKeysSorted;
-        s_nearIdxByKey.clear();
-        s_nearKeysSorted.clear();
-        for (int i = 0; i < s_nearN; ++i)
+        static uint32_t s_prevNearKeys[loot::kNearbyRows] = {};
+        static int      s_prevNearN = -1;
+        static float    s_prevNearPx = 0.0f, s_prevNearPz = 0.0f;
+        static bool     s_prevNearHasPos = false;
+        static uint64_t s_prevNearChkVer = 0;
+        static uint64_t s_cachedNearSetStamp = 14695981039346656037ULL;
+        const uint64_t nearChkVer = Checklist::Version();
+        bool nearDirty = (s_prevNearN != s_nearN || s_prevNearHasPos != ls.hasPos || s_prevNearChkVer != nearChkVer);
+        if (!nearDirty && ls.hasPos)
         {
-            const uint32_t k = s_nearRows[i].itemKey;
-            if (!k) continue;
-            auto it = s_nearIdxByKey.find(k);
-            if (it == s_nearIdxByKey.end())
+            const float dx = ls.playerX - s_prevNearPx;
+            const float dz = ls.playerZ - s_prevNearPz;
+            if (dx * dx + dz * dz >= 4.0f) nearDirty = true;
+        }
+        if (!nearDirty)
+        {
+            for (int i = 0; i < s_nearN; ++i)
             {
-                s_nearIdxByKey.emplace(k, i);
-                s_nearKeysSorted.push_back(k);
-            }
-            else if (s_nearRows[i].dist < s_nearRows[it->second].dist)
-            {
-                it->second = i;
+                if (s_nearRows[i].itemKey != s_prevNearKeys[i]) { nearDirty = true; break; }
             }
         }
-        std::sort(s_nearKeysSorted.begin(), s_nearKeysSorted.end());
-        // Hash ONLY the set of nearby keys (not volatile live distances) so cards never jump around!
-        uint64_t nearSetStamp = 14695981039346656037ULL;
-        for (uint32_t k : s_nearKeysSorted)
+        if (nearDirty)
         {
-            nearSetStamp ^= k;
-            nearSetStamp *= 1099511628211ULL;
+            s_nearIdxByKey.clear();
+            s_nearKeysSorted.clear();
+            for (int i = 0; i < s_nearN; ++i)
+            {
+                const uint32_t k = s_nearRows[i].itemKey;
+                s_prevNearKeys[i] = k;
+                if (!k) continue;
+                auto it = s_nearIdxByKey.find(k);
+                if (it == s_nearIdxByKey.end())
+                {
+                    s_nearIdxByKey.emplace(k, i);
+                    s_nearKeysSorted.push_back(k);
+                }
+                else if (s_nearRows[i].dist < s_nearRows[it->second].dist)
+                {
+                    it->second = i;
+                }
+            }
+            std::sort(s_nearKeysSorted.begin(), s_nearKeysSorted.end());
+            // Hash ONLY the set of nearby keys (not volatile live distances) so cards never jump around!
+            uint64_t stamp = 14695981039346656037ULL;
+            for (uint32_t k : s_nearKeysSorted)
+            {
+                stamp ^= k;
+                stamp *= 1099511628211ULL;
+            }
+            s_cachedNearSetStamp = stamp;
+            s_prevNearN = s_nearN;
+            s_prevNearPx = ls.playerX;
+            s_prevNearPz = ls.playerZ;
+            s_prevNearHasPos = ls.hasPos;
+            s_prevNearChkVer = nearChkVer;
         }
+        const uint64_t nearSetStamp = s_cachedNearSetStamp;
         auto findNearByKey = [&](uint32_t key) -> const loot::Nearby* {
             const auto it = s_nearIdxByKey.find(key);
             return (it != s_nearIdxByKey.end()) ? &s_nearRows[it->second] : nullptr;
@@ -4816,7 +4888,15 @@ namespace ml::gui
             }
         }
 
-        const ChecklistStats stats = Checklist::ComputeStats();
+        static ChecklistStats s_ovCachedStats{};
+        static uint64_t s_ovCachedStatsVer = 0;
+        const uint64_t ovChkVer = Checklist::Version();
+        if (s_ovCachedStatsVer != ovChkVer)
+        {
+            s_ovCachedStats = Checklist::ComputeStats();
+            s_ovCachedStatsVer = ovChkVer;
+        }
+        const ChecklistStats& stats = s_ovCachedStats;
         const float allPct = stats.total > 0 ? static_cast<float>(stats.owned) / static_cast<float>(stats.total) : 0.0f;
 
         const float totalW = ImGui::GetContentRegionAvail().x;
@@ -8143,7 +8223,14 @@ namespace ml::gui
                     }
                 }
                 const std::vector<const Item*>& rows = s_cachedRows;
-                static std::unordered_map<std::string, int> s_duplicateNames;
+                struct DupNameHash
+                {
+                    using is_transparent = void;
+                    size_t operator()(std::string_view sv) const noexcept { return std::hash<std::string_view>{}(sv); }
+                    size_t operator()(const std::string& s) const noexcept { return std::hash<std::string_view>{}(s); }
+                    size_t operator()(const char* s) const noexcept { return std::hash<std::string_view>{}(s ? std::string_view(s) : std::string_view{}); }
+                };
+                static std::unordered_map<std::string, int, DupNameHash, std::equal_to<>> s_duplicateNames;
                 static size_t s_duplicateCatalogSize = 0;
                 static char   s_duplicateLanguage[32] = "";
                 const auto& duplicateCatalog = Checklist::Catalog();
@@ -8252,6 +8339,8 @@ namespace ml::gui
                         const float startX = baseX + std::max(outerPad, (availW - totalGridW) * 0.5f);
                         const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
+                        static Checklist::GridSnapshot s_gridSnap;
+                        Checklist::FillGridSnapshot(s_gridSnap);
                         ImGuiListClipper clipper;
                         clipper.Begin(totalRows, tileH + gap);
                         while (clipper.Step())
@@ -8263,18 +8352,19 @@ namespace ml::gui
                                     const int idx = r * cols + col;
                                     if (idx >= static_cast<int>(rows.size())) break;
                                     const Item* it = rows[idx];
-                                    const CheckEntryState es = Checklist::StateOf(it->key);
+                                    const auto stIt = s_gridSnap.states.find(it->key);
+                                    const CheckEntryState es = (stIt != s_gridSnap.states.end()) ? stIt->second : CheckEntryState{};
                                     const bool owned = es.IsOwned();
                                     const bool spoilHide = (opt.noSpoilers && !owned);
                                     const bool sel = (s_ccSelKey == it->key);
-                                    const bool isTrk = (Checklist::TrackedKey() == it->key);
+                                    const bool isTrk = (s_gridSnap.trackedKey == it->key);
                                     const loot::Nearby* nearHit = findNearByKey(it->key);
                                     const char* dispName = spoilHide ? "???" : ItemDisplayName(it);
                                     char cardNameBuf[192];
                                     const char* cardName = dispName;
                                     if (!spoilHide)
                                     {
-                                        const auto dupIt = s_duplicateNames.find(dispName);
+                                        const auto dupIt = s_duplicateNames.find(std::string_view(dispName));
                                         if (dupIt != s_duplicateNames.end() && dupIt->second > 1)
                                         {
                                             const size_t sep = it->stringKey.find_last_of('_');
@@ -8363,8 +8453,13 @@ namespace ml::gui
                                         idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
                                     // Layer 4a: Top-left/center badges (T1..T6, distance pill) rendered under the shattered glass when owned
-                                    Checklist::ItemCoord icGrid;
-                                    const bool hasStaticGrid = (!nearHit && ls.hasPos && !spoilHide && Checklist::CoordsOf(it->key, &icGrid));
+                                    bool hasStaticGrid = false;
+                                    const Checklist::ItemCoord* icGridPtr = nullptr;
+                                    if (!nearHit && ls.hasPos && !spoilHide)
+                                    {
+                                        const auto cIt = s_gridSnap.coords.find(it->key);
+                                        if (cIt != s_gridSnap.coords.end()) { hasStaticGrid = true; icGridPtr = &cIt->second; }
+                                    }
                                     const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
                                     const float topRowCenterY = bc.y;
                                     float tierBadgeRight = p0.x + 7.0f * g_scale;
@@ -8387,7 +8482,7 @@ namespace ml::gui
                                     {
                                         char distBuf[24];
                                         if (nearHit) FormatDist(nearHit->dist, distBuf, sizeof distBuf);
-                                        else         FormatDist(hypotf(icGrid.x - ls.playerX, icGrid.z - ls.playerZ), distBuf, sizeof distBuf);
+                                        else         FormatDist(hypotf(icGridPtr->x - ls.playerX, icGridPtr->z - ls.playerZ), distBuf, sizeof distBuf);
                                         const ImVec2 ds = ImGui::CalcTextSize(distBuf);
                                         const float icoSz = 9.0f * g_scale;
                                         const float distPillW = icoSz + ds.x + 13.0f * g_scale;
@@ -14077,7 +14172,15 @@ namespace ml::gui
         }
         if (Checklist::Catalog().empty()) return;
 
-        const ChecklistStats stats = Checklist::ComputeStats();
+        static ChecklistStats s_ovCachedStats{};
+        static uint64_t s_ovCachedStatsVer = 0;
+        const uint64_t ovChkVer = Checklist::Version();
+        if (s_ovCachedStatsVer != ovChkVer)
+        {
+            s_ovCachedStats = Checklist::ComputeStats();
+            s_ovCachedStatsVer = ovChkVer;
+        }
+        const ChecklistStats& stats = s_ovCachedStats;
         std::vector<bool> completedCategories(static_cast<size_t>(ChecklistCat::Count), false);
         for (int i = 0; i < static_cast<int>(ChecklistCat::Count); ++i)
             completedCategories[static_cast<size_t>(i)] = stats.catTotal[i] > 0 && stats.catOwned[i] >= stats.catTotal[i];
@@ -14635,7 +14738,15 @@ namespace ml::gui
             {
             ImGui::PushTextWrapPos(0.0f);
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            const ChecklistStats cs = Checklist::ComputeStats();
+            static ChecklistStats s_hdrCachedStats{};
+            static uint64_t s_hdrCachedStatsVer = 0;
+            const uint64_t hdrChkVer = Checklist::Version();
+            if (s_hdrCachedStatsVer != hdrChkVer)
+            {
+                s_hdrCachedStats = Checklist::ComputeStats();
+                s_hdrCachedStatsVer = hdrChkVer;
+            }
+            const ChecklistStats& cs = s_hdrCachedStats;
             const float pct = cs.total > 0 ? static_cast<float>(cs.owned) / static_cast<float>(cs.total) : 0.0f;
             RadarOptions opt = MapPins::GetOptions();
             bool optDirty = false;

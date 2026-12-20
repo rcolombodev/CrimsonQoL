@@ -55,6 +55,8 @@ namespace ml
         // since a string is only listed once it has been drawn.
         bool WriteTemplate();
         int  Seen();
+        void SetCollectSeen(bool enabled);
+        bool IsCollectingSeen();
     }
 }
 

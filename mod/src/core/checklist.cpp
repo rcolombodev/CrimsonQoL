@@ -1135,6 +1135,26 @@ namespace ml::Checklist
         return true;
     }
 
+    void FillGridSnapshot(GridSnapshot& out)
+    {
+        const uint64_t curVer = Version();
+        if (out.version == curVer && out.coordsLoaded) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        const uint64_t lockedVer = g_version.load(std::memory_order_acquire);
+        if (out.version != lockedVer)
+        {
+            out.states = g_states;
+            out.trackedKey = g_trackedKey;
+            out.version = lockedVer;
+        }
+        if (!out.coordsLoaded)
+        {
+            EnsureCoordsLocked();
+            out.coords = g_coords;
+            out.coordsLoaded = true;
+        }
+    }
+
     std::vector<CoordEntry> AllCoords()
     {
         std::lock_guard<std::mutex> lk(g_mu);
