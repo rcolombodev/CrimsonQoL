@@ -486,4 +486,107 @@ namespace ml::mem
         FindGlobalsImpl(vtables, n, nullptr, out, &found, maxOut);
         return found;
     }
+
+    bool IsWritableData(uintptr_t p)
+    {
+        const Module& m = Game();
+        if (!m.base || p < m.base || p >= m.base + m.size) return false;
+        const uintptr_t rva = p - m.base;
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        for (int si = 0; si < nt->FileHeader.NumberOfSections; ++si)
+        {
+            const DWORD va = sec[si].VirtualAddress;
+            const DWORD vs = sec[si].Misc.VirtualSize;
+            if (rva < va || rva >= static_cast<uintptr_t>(va) + vs) continue;
+            const DWORD ch = sec[si].Characteristics;
+            return (ch & IMAGE_SCN_MEM_WRITE) != 0 && (ch & IMAGE_SCN_MEM_EXECUTE) == 0;
+        }
+        return false;
+    }
+
+    uintptr_t FindStringInImage(const char* exactStr)
+    {
+        if (!exactStr || !exactStr[0]) return 0;
+        const Module& m = Game();
+        if (!m.base) return 0;
+        const size_t len = strlen(exactStr);
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        for (int si = 0; si < nt->FileHeader.NumberOfSections; ++si)
+        {
+            if (sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT && ReadableProtect(mbi.Protect) && rEnd > rp + len)
+                {
+                    const uint8_t* ptr = reinterpret_cast<const uint8_t*>(rp);
+                    const size_t avail = static_cast<size_t>(rEnd - rp);
+                    for (size_t i = 0; i + len < avail; ++i)
+                    {
+                        if (ptr[i] != static_cast<uint8_t>(exactStr[0])) continue;
+                        if (ptr[i + len] != 0) continue;
+                        if (i > 0 && ptr[i - 1] >= 32 && ptr[i - 1] < 127) continue;
+                        if (memcmp(ptr + i, exactStr, len) == 0)
+                            return rp + i;
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        return 0;
+    }
+
+    int FindVtablesBySlot(unsigned slotIndex, uintptr_t fnAddr, uintptr_t* out, int maxOut)
+    {
+        if (!fnAddr || !out || maxOut <= 0) return 0;
+        const Module& m = Game();
+        if (!m.base) return 0;
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        const uintptr_t slotOff = static_cast<uintptr_t>(slotIndex) * sizeof(uintptr_t);
+        int found = 0;
+        for (int si = 0; si < nt->FileHeader.NumberOfSections && found < maxOut; ++si)
+        {
+            if (sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e && found < maxOut;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT && ReadableProtect(mbi.Protect))
+                {
+                    for (uintptr_t p = (rp + 7) & ~7ull; p + sizeof(uintptr_t) <= rEnd && found < maxOut; p += 8)
+                    {
+                        uint64_t q = 0;
+                        if (!Read64(p, &q) || q != fnAddr) continue;
+                        if (p < b + slotOff) continue;
+                        const uintptr_t vt = p - slotOff;
+                        uintptr_t slot0 = 0;
+                        if (!InImage(vt) || !ReadPtr(vt, &slot0) || !InImage(slot0)) continue;
+                        if (std::find(out, out + found, vt) == out + found)
+                            out[found++] = vt;
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        return found;
+    }
 }

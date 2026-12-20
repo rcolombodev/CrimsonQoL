@@ -62,4 +62,10 @@ namespace ml::mem
     uintptr_t FindGlobalHoldingVtable(const uintptr_t* vtables, int n, long* candidates = nullptr);
     // Every global holding one of these vtables, not just the first.
     int FindGlobalsHoldingVtable(const uintptr_t* vtables, int n, uintptr_t* out, int maxOut);
+    // True when `p` falls inside a writable, non-executable PE section.
+    bool IsWritableData(uintptr_t p);
+    // Exact null-terminated ASCII string in a non-executable PE section.
+    uintptr_t FindStringInImage(const char* exactStr);
+    // Vtables in non-executable PE sections whose `slotIndex` entry equals `fnAddr`.
+    int FindVtablesBySlot(unsigned slotIndex, uintptr_t fnAddr, uintptr_t* out, int maxOut);
 }

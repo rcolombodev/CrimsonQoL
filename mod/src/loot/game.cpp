@@ -14,6 +14,7 @@
 #include "farhook.h"
 #include "hooks.h"
 #include "mem.h"
+#include "offsets_cache.h"
 #include "signatures.h"
 #include "../core/itemdb.h"
 #include "../core/log.h"
@@ -122,11 +123,23 @@ namespace ml::game
 
     static uintptr_t Scan(const char* name, const char* pattern, bool required)
     {
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get(name, &cachedRva))
+        {
+            const uintptr_t ca = mem::Game().base + cachedRva;
+            if (mem::InImage(ca) && mem::MatchAt(ca, pattern))
+            {
+                if (g_sigN < 48) g_sigs[g_sigN++] = { name, ca, 1u, required };
+                LOG("[sig] %-14s +0x%llX (cache)", name, static_cast<unsigned long long>(cachedRva));
+                return ca;
+            }
+        }
         size_t hits = 0;
         uintptr_t a = mem::FindUnique(pattern, &hits);
         char owner[MAX_PATH] = "";
         if (!a && !hits) a = FindUnderPatch(pattern, owner, sizeof owner);
         if (g_sigN < 48) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
+        if (a) offsets_cache::Set(name, mem::Rva(a));
         if (a && owner[0])
             LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
                 name, static_cast<unsigned long long>(mem::Rva(a)), owner);
@@ -385,6 +398,73 @@ namespace ml::game
         return 0;
     }
 
+    // Dynamic fallback for table globals when RTTI manager records are absent.
+    // Finds xrefs (`lea rax, [rip+str]`) to the surviving table name string
+    // ("iteminfo" / "gimmickinfo") and votes for the writable global loaded via
+    // `mov rcx, [rip+global]` in the preceding 0x60 bytes.
+    struct StrXrefVoteCtx
+    {
+        uintptr_t strAddr = 0;
+        uintptr_t exclude = 0;
+        std::vector<std::pair<uintptr_t, int>> votes;
+    };
+    static bool TableStrXrefVisit(uintptr_t hit, void* ctx)
+    {
+        auto* c = static_cast<StrXrefVoteCtx*>(ctx);
+        if (mem::RipAt(hit, 7) != c->strAddr) return false;
+        const uintptr_t winStart = hit > 0x60 ? hit - 0x60 : mem::Game().base;
+        std::vector<uintptr_t> seen;
+        for (uintptr_t p = winStart; p + 7 <= hit; ++p)
+        {
+            uint8_t b0 = 0, b1 = 0, b2 = 0;
+            if (!mem::Read8(p, &b0) || b0 != 0x48) continue;
+            if (!mem::Read8(p + 1, &b1) || b1 != 0x8B) continue;
+            if (!mem::Read8(p + 2, &b2) || b2 != 0x0D) continue;
+            const uintptr_t g = mem::RipAt(p, 7);
+            if (!g || g == c->exclude || !mem::IsWritableData(g)) continue;
+            if (std::find(seen.begin(), seen.end(), g) != seen.end()) continue;
+            seen.push_back(g);
+            bool found = false;
+            for (auto& kv : c->votes)
+                if (kv.first == g) { ++kv.second; found = true; break; }
+            if (!found) c->votes.emplace_back(g, 1);
+        }
+        return false; // visit all xrefs
+    }
+    static bool ValidateTableGlobalSlot(uintptr_t g)
+    {
+        if (!mem::InImage(g) || !mem::IsWritableData(g) || !mem::Readable(g, sizeof(uintptr_t))) return false;
+        uintptr_t inst = 0;
+        return !mem::ReadPtr(g, &inst) || inst == 0 || mem::Readable(inst, sizeof(uintptr_t));
+    }
+    static uintptr_t GlobalFromTableStringXref(const char* cacheKey, const char* tableName, uintptr_t excludeGlobal)
+    {
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get(cacheKey, &cachedRva))
+        {
+            const uintptr_t g = mem::Game().base + cachedRva;
+            if (g != excludeGlobal && ValidateTableGlobalSlot(g))
+            {
+                LOG("[sig] %s global +0x%llX (cache)", tableName, static_cast<unsigned long long>(cachedRva));
+                return g;
+            }
+        }
+        const uintptr_t strAddr = mem::FindStringInImage(tableName);
+        if (!strAddr) return 0;
+        StrXrefVoteCtx vc{ strAddr, excludeGlobal, {} };
+        mem::FindIf("48 8D 05 ?? ?? ?? ??", TableStrXrefVisit, &vc);
+        if (vc.votes.empty()) return 0;
+        std::sort(vc.votes.begin(), vc.votes.end(), [](const auto& a, const auto& b) {
+            return a.second > b.second;
+        });
+        const uintptr_t best = vc.votes[0].first;
+        if (!ValidateTableGlobalSlot(best)) return 0;
+        offsets_cache::Set(cacheKey, mem::Rva(best));
+        LOG("[sig] %s global +0x%llX resolved via string xref (%d votes)",
+            tableName, static_cast<unsigned long long>(mem::Rva(best)), vc.votes[0].second);
+        return best;
+    }
+
     static void HexOf(const uint8_t* b, size_t n, char* out, size_t outN)
     {
         out[0] = 0;
@@ -556,6 +636,7 @@ namespace ml::game
 
     bool ResolveAll()
     {
+        offsets_cache::Init();
         g_sigN = 0;
         g_f = Fns{};
         const uintptr_t tls = Scan("tls+desc", kSig_TlsDesc, true);
@@ -641,22 +722,12 @@ namespace ml::game
             g_table3840 = true;
             g_f.itemTableGlobal    = GlobalFromManager(kRtti_ItemInfoManager);
             g_f.gimmickTableGlobal = GlobalFromManager(kRtti_GimmickInfoManager);
-            if (!g_f.itemTableGlobal)
-            {
-                const uintptr_t fb = mem::Game().base + 0x70ab170ull;
-                uintptr_t inst = 0;
-                if (mem::InImage(fb) && mem::Readable(fb, sizeof(uintptr_t)) &&
-                    (!mem::ReadPtr(fb, &inst) || inst == 0 || mem::Readable(inst, sizeof(uintptr_t))))
-                    g_f.itemTableGlobal = fb;
-            }
             if (!g_f.gimmickTableGlobal)
-            {
-                const uintptr_t fb = mem::Game().base + 0x70ab198ull;
-                uintptr_t inst = 0;
-                if (mem::InImage(fb) && mem::Readable(fb, sizeof(uintptr_t)) &&
-                    (!mem::ReadPtr(fb, &inst) || inst == 0 || mem::Readable(inst, sizeof(uintptr_t))))
-                    g_f.gimmickTableGlobal = fb;
-            }
+                g_f.gimmickTableGlobal = GlobalFromTableStringXref("gimmick_table_global", kStr_GimmickInfoTable, 0);
+            if (!g_f.itemTableGlobal)
+                g_f.itemTableGlobal = GlobalFromTableStringXref("item_table_global", kStr_ItemInfoTable, g_f.gimmickTableGlobal);
+            if (g_f.gimmickTableGlobal) offsets_cache::Set("gimmick_table_global", mem::Rva(g_f.gimmickTableGlobal));
+            if (g_f.itemTableGlobal)    offsets_cache::Set("item_table_global", mem::Rva(g_f.itemTableGlobal));
             LOG("[sig] tables use the 1.0.0.3840 layout: iteminfo +0x%llX, gimmickinfo +0x%llX",
                 static_cast<unsigned long long>(g_f.itemTableGlobal ? mem::Rva(g_f.itemTableGlobal) : 0),
                 static_cast<unsigned long long>(g_f.gimmickTableGlobal ? mem::Rva(g_f.gimmickTableGlobal) : 0));
@@ -742,6 +813,7 @@ namespace ml::game
 
         g_requiredOk = g_f.tlsInit && g_f.allocEvent && g_f.enqueue && g_f.descMask && g_f.queue &&
                        (g_f.moveUpdate || g_f.areaSweepHit);
+        offsets_cache::Save();
         return g_requiredOk;
     }
 
@@ -1426,6 +1498,76 @@ namespace ml::game
     static uintptr_t g_mgrSlot = 0;
     static DWORD     g_mgrNextTry = 0;
 
+    struct MgrStrXrefCtx
+    {
+        uintptr_t strAddr = 0;
+        uintptr_t slot = 0;
+        uintptr_t root = 0;
+    };
+    static uintptr_t TryActorMgrChain(uintptr_t root)
+    {
+        uintptr_t p1 = 0, p2 = 0, inst = 0;
+        if (!mem::InImage(root) || !mem::IsWritableData(root)) return 0;
+        if (!mem::ReadPtr(root, &p1) || !p1 || !mem::ReadPtr(p1 + 0x20, &p2) || !p2) return 0;
+        const uintptr_t slot = p2 + 0x1150;
+        if (!mem::ReadPtr(slot, &inst) || !inst || !mem::Readable(inst, kOff_Mgr_ListsEnd)) return 0;
+        return slot;
+    }
+    static bool MgrStrXrefVisit(uintptr_t hit, void* ctx)
+    {
+        auto* c = static_cast<MgrStrXrefCtx*>(ctx);
+        if (mem::RipAt(hit, 7) != c->strAddr) return false;
+        const uintptr_t winStart = hit > 0x40 ? hit - 0x40 : mem::Game().base;
+        const uintptr_t winEnd   = hit + 0x120;
+        for (uintptr_t p = winStart; p + 7 <= winEnd; ++p)
+        {
+            uint8_t b0 = 0, b1 = 0, b2 = 0;
+            if (!mem::Read8(p, &b0) || b0 != 0x48) continue;
+            if (!mem::Read8(p + 1, &b1) || b1 != 0x8B) continue;
+            if (!mem::Read8(p + 2, &b2) || (b2 != 0x05 && b2 != 0x0D)) continue;
+            const uintptr_t root = mem::RipAt(p, 7);
+            const uintptr_t slot = TryActorMgrChain(root);
+            if (slot) { c->root = root; c->slot = slot; return true; }
+        }
+        return false;
+    }
+    static uintptr_t FindActorManagerRootSlotDynamic()
+    {
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get("actor_mgr_root", &cachedRva))
+        {
+            const uintptr_t root = mem::Game().base + cachedRva;
+            const uintptr_t slot = TryActorMgrChain(root);
+            if (slot)
+            {
+                LOG_OK("[mgr] ClientActorManager root +0x%llX (cache) resolved slot %p",
+                       static_cast<unsigned long long>(cachedRva), reinterpret_cast<void*>(slot));
+                return slot;
+            }
+        }
+        static const char* const kAnchors[] = {
+            "ClientActorManager::onLogoutActor_Detail",
+            "updateActorManager_LoginingOrLogoutingActor",
+        };
+        for (const char* anchor : kAnchors)
+        {
+            const uintptr_t strAddr = mem::FindStringInImage(anchor);
+            if (!strAddr) continue;
+            MgrStrXrefCtx mc{ strAddr, 0, 0 };
+            mem::FindIf("48 8D 15 ?? ?? ?? ??", MgrStrXrefVisit, &mc);
+            if (!mc.slot) mem::FindIf("48 8D 05 ?? ?? ?? ??", MgrStrXrefVisit, &mc);
+            if (mc.slot)
+            {
+                offsets_cache::Set("actor_mgr_root", mem::Rva(mc.root));
+                offsets_cache::Save();
+                LOG_OK("[mgr] ClientActorManager dynamic xref (%s) root +0x%llX -> slot %p",
+                       anchor, static_cast<unsigned long long>(mem::Rva(mc.root)), reinterpret_cast<void*>(mc.slot));
+                return mc.slot;
+            }
+        }
+        return 0;
+    }
+
     uintptr_t ActorManager()
     {
         if (!g_mgrSlot)
@@ -1442,18 +1584,7 @@ namespace ml::game
             }
             if (!g_mgrVtN)
             {
-                uintptr_t p1 = 0, p2 = 0, inst = 0;
-                const uintptr_t root = mem::Game().base + 0x70aa5b0ull;
-                if (mem::InImage(root) && mem::ReadPtr(root, &p1) && p1 &&
-                    mem::ReadPtr(p1 + 0x20, &p2) && p2)
-                {
-                    const uintptr_t slot = p2 + 0x1150;
-                    if (mem::ReadPtr(slot, &inst) && inst && mem::Readable(inst, kOff_Mgr_ListsEnd))
-                    {
-                        g_mgrSlot = slot;
-                        LOG_OK("[mgr] ClientActorManager RTTI fallback resolved slot %p", reinterpret_cast<void*>(g_mgrSlot));
-                    }
-                }
+                g_mgrSlot = FindActorManagerRootSlotDynamic();
                 if (!g_mgrSlot) return 0;
             }
             else

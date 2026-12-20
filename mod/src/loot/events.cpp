@@ -11,6 +11,7 @@
 #include "game.h"
 #include "hooks.h"
 #include "mem.h"
+#include "offsets_cache.h"
 #include "signatures.h"
 #include "../core/checklist.h"
 #include "../core/creaturedb.h"
@@ -138,14 +139,19 @@ namespace ml::events
     // between sessions (0x0AA5 on 2.03.00). So it is found by class name. The
     // mod never sends it; it only wants the parser, which names the routine
     // every drop goes through. DROP.md.
-    struct DescMeta { uint16_t id; uint16_t size; uint32_t descRva; uint32_t vtableRva; const char* cls; };
+    struct DescMeta { uint16_t id; uint16_t size; uint32_t vtableRva; const char* cacheKey; const char* cls; };
     static constexpr DescMeta kDescMeta[] = {
-        // v2.07.03: vtableRva left 0 (checkVtable = false; .tls$ static base before .CRT$XCU).
-        { 0x07F8, 0x1A, 0x6eee460u, 0u, "TrocTrDiscardItemReq" },
-        { 0x0821, 7,    0x6eefe40u, 0u, kDesc_Search },
-        { 0x0806, 0x0D, 0x6eeef10u, 0u, kDesc_PickUp },
-        { 0x0804, 8,    0x6eeedf0u, 0u, kDesc_Catch  },
+        // v2.07.03: resolved dynamically via RTTI first, then RegisterDescriptor
+        // invariants (mask 0x7FFFFFFE, size at +0x18, id at +0x0C, slot-2 parser).
+        { 0x07F8, 0x1A, 0u, "desc_discard", "TrocTrDiscardItemReq" },
+        { 0x0821, 7,    0u, "desc_search",  kDesc_Search },
+        { 0x0806, 0x0D, 0u, "desc_pickup",  kDesc_PickUp },
+        { 0x0804, 8,    0u, "desc_catch",   kDesc_Catch  },
     };
+    static constexpr uint32_t kDescMaskAll = 0x7FFFFFFEu;
+    static constexpr const char* kSig_RegisterDescriptorSite =
+        "44 0F B7 05 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? FF 05 ?? ?? ?? ?? "
+        "4C 8D 4D 20 48 89 45 20 48 8D 55 28 48 8D 05";
 
     static bool MatchDescMeta(uintptr_t ptr, const DescMeta& m, bool checkVtable)
     {
@@ -154,7 +160,7 @@ namespace ml::events
         uint16_t metaSize = 0;
         if (!mem::Read32(ptr + 0x0C, &metaId) || metaId != m.id) return false;
         if (!mem::Read16(ptr + kOff_Desc_Size, &metaSize) || metaSize != m.size) return false;
-        if (checkVtable)
+        if (checkVtable && m.vtableRva)
         {
             uintptr_t vt = 0;
             if (!mem::ReadPtr(ptr, &vt) || vt != mem::Game().base + m.vtableRva) return false;
@@ -162,11 +168,140 @@ namespace ml::events
         return true;
     }
 
-    static uintptr_t FallbackDescByRva(const DescMeta& m)
+    static uintptr_t ResolveParserFn(uintptr_t desc)
     {
-        const uintptr_t ptr = mem::Game().base + m.descRva;
-        if (!mem::InImage(ptr) || !MatchDescMeta(ptr, m, false)) return 0;
-        return ptr;
+        uintptr_t vt = 0, fn = 0;
+        if (!desc || !mem::ReadPtr(desc, &vt) || !mem::ReadPtr(vt + 0x10, &fn) || !fn) return 0;
+        if (!mem::InImage(fn)) return fn; // externally hooked slot 2; keep candidate
+        for (int hop = 0; hop < 4 && fn; ++hop)
+        {
+            uint8_t op = 0; uint32_t rel = 0;
+            if (!mem::Read8(fn, &op) || op != 0xE9 || !mem::Read32(fn + 1, &rel)) break;
+            const uintptr_t to = fn + 5 + static_cast<intptr_t>(static_cast<int32_t>(rel));
+            if (!mem::InImage(to)) break;
+            fn = to;
+        }
+        return fn;
+    }
+
+    static bool HasPacketParser(uintptr_t desc)
+    {
+        const uintptr_t fn = ResolveParserFn(desc);
+        if (!fn) return false;
+        if (!mem::InImage(fn)) return true;
+        for (int i = 0; i < 0x40; ++i)
+        {
+            uint8_t b[4] = {};
+            if (!mem::Read8(fn + i, &b[0]) || !mem::Read8(fn + i + 1, &b[1]) ||
+                !mem::Read8(fn + i + 2, &b[2]) || !mem::Read8(fn + i + 3, &b[3])) return false;
+            if ((b[0] == 0x49 || b[0] == 0x4D) && b[1] == 0x8B && (b[2] & 0xC7) == 0x40 && b[3] == 0x18)
+                return true;
+        }
+        return false;
+    }
+
+    static bool ParserCallsInvHolder(uintptr_t desc)
+    {
+        const uintptr_t holderFn = game::F().invHolder;
+        if (!holderFn) return true;
+        const uintptr_t fn = ResolveParserFn(desc);
+        if (!fn || !mem::InImage(fn)) return true;
+        for (unsigned i = 0; i + 5 <= 0x800; ++i)
+        {
+            uint8_t op = 0; uint32_t rel = 0;
+            if (!mem::Read8(fn + i, &op)) return false;
+            if (op != 0xE8 || !mem::Read32(fn + i + 1, &rel)) continue;
+            const uintptr_t to = fn + i + 5 + static_cast<intptr_t>(static_cast<int32_t>(rel));
+            if (to == holderFn) return true;
+        }
+        return false;
+    }
+
+    static bool g_regDescsScanned = false;
+    static std::vector<uintptr_t> g_regDescs;
+    static bool CollectRegDescVisit(uintptr_t hit, void*)
+    {
+        const uintptr_t desc = mem::RipAt(hit + 8, 7);
+        if (mem::InImage(desc) && mem::Readable(desc, 0x20))
+            g_regDescs.push_back(desc);
+        return false;
+    }
+    static void EnsureRegDescTable()
+    {
+        if (g_regDescsScanned) return;
+        g_regDescsScanned = true;
+        g_regDescs.clear();
+        mem::FindIf(kSig_RegisterDescriptorSite, CollectRegDescVisit, nullptr);
+        LOG("[desc] RegisterDescriptor table collected %zu entries", g_regDescs.size());
+    }
+
+    static uintptr_t FindDescByRegisterTable(const DescMeta& m, bool isDiscard, uint16_t* outId = nullptr)
+    {
+        auto matchesInvariant = [&](uintptr_t ptr, bool checkId, bool checkInv) -> bool
+        {
+            if (!ptr || !mem::InImage(ptr) || !mem::Readable(ptr, 0x20)) return false;
+            uint32_t mask = 0, did = 0;
+            uint16_t sz = 0;
+            if (!mem::Read32(ptr + 0x08, &mask) || mask != kDescMaskAll) return false;
+            if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || sz != m.size) return false;
+            if (checkId && (!mem::Read32(ptr + 0x0C, &did) || did != m.id)) return false;
+            if (!HasPacketParser(ptr)) return false;
+            if (checkInv && !ParserCallsInvHolder(ptr)) return false;
+            return true;
+        };
+
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get(m.cacheKey, &cachedRva))
+        {
+            const uintptr_t cp = mem::Game().base + cachedRva;
+            if (matchesInvariant(cp, !isDiscard, isDiscard))
+            {
+                if (outId)
+                {
+                    uint32_t did = m.id;
+                    mem::Read32(cp + 0x0C, &did);
+                    *outId = static_cast<uint16_t>(did);
+                }
+                LOG("[desc] %s +0x%llX (cache)", m.cls, static_cast<unsigned long long>(cachedRva));
+                return cp;
+            }
+        }
+
+        EnsureRegDescTable();
+        for (uintptr_t d : g_regDescs)
+        {
+            if (!matchesInvariant(d, true, isDiscard)) continue;
+            if (outId) *outId = m.id;
+            offsets_cache::Set(m.cacheKey, mem::Rva(d));
+            offsets_cache::Save();
+            LOG("[desc] %s resolved via RegisterDescriptor table +0x%llX",
+                m.cls, static_cast<unsigned long long>(mem::Rva(d)));
+            return d;
+        }
+        if (isDiscard)
+        {
+            // Fallback when discard id changes across patches: require unique size + InvHolder3840 parser.
+            uintptr_t unique = 0;
+            int hits = 0;
+            for (uintptr_t d : g_regDescs)
+            {
+                if (!matchesInvariant(d, false, true)) continue;
+                unique = d;
+                ++hits;
+            }
+            if (hits == 1 && unique)
+            {
+                uint32_t did = m.id;
+                mem::Read32(unique + 0x0C, &did);
+                if (outId) *outId = static_cast<uint16_t>(did);
+                offsets_cache::Set(m.cacheKey, mem::Rva(unique));
+                offsets_cache::Save();
+                LOG("[desc] %s resolved via RegisterDescriptor size+InvHolder +0x%llX (id 0x%04X)",
+                    m.cls, static_cast<unsigned long long>(mem::Rva(unique)), did);
+                return unique;
+            }
+        }
+        return 0;
     }
 
     static void* LookupDesc(uintptr_t fn, uint32_t id, uint32_t mask);
@@ -181,21 +316,22 @@ namespace ml::events
             {
                 void* d = LookupDesc(f.descLookup, id, mask);
                 if (!d) continue;
-                const char* n = mem::RttiName(reinterpret_cast<uintptr_t>(d));
+                const uintptr_t ptr = reinterpret_cast<uintptr_t>(d);
+                const char* n = mem::RttiName(ptr);
                 if ((n && strstr(n, "TrocTrDiscardItemReq")) ||
-                    (!n && MatchDescMeta(reinterpret_cast<uintptr_t>(d), kDescMeta[0], true)))
+                    (!n && MatchDescMeta(ptr, kDescMeta[0], kDescMeta[0].vtableRva != 0) &&
+                     HasPacketParser(ptr) && ParserCallsInvHolder(ptr)))
                 {
-                    discard = reinterpret_cast<uintptr_t>(d);
+                    discard = ptr;
+                    offsets_cache::Set(kDescMeta[0].cacheKey, mem::Rva(discard));
+                    offsets_cache::Save();
                     LOG("[drop] TrocTrDiscardItemReq is 0x%04X under mask 0x%08X%s", id, mask, n ? "" : " (metadata fallback)");
                 }
             }
             if (discard) break;
         }
         if (!discard)
-        {
-            discard = FallbackDescByRva(kDescMeta[0]);
-            if (discard) LOG("[drop] TrocTrDiscardItemReq resolved via RVA fallback +0x%X", kDescMeta[0].descRva);
-        }
+            discard = FindDescByRegisterTable(kDescMeta[0], true);
         if (!discard) { LOG_ERR("[drop] no descriptor answers as TrocTrDiscardItemReq; Drop refused loot from bodies does nothing on this build"); return; }
         ml::loot::hooks::InstallDrop(discard, g_desc[0].ptr, g_desc[1].ptr);
     }
@@ -276,11 +412,12 @@ namespace ml::events
                 for (int i = 0; i < 3; ++i)
                 {
                     const DescMeta& m = kDescMeta[i + 1];
-                    if (g_desc[i].ptr || !MatchDescMeta(ptr, m, true)) continue;
+                    if (g_desc[i].ptr || !MatchDescMeta(ptr, m, m.vtableRva != 0) || !HasPacketParser(ptr)) continue;
                     g_desc[i].id = m.id;
                     g_desc[i].size = m.size;
                     g_desc[i].ptr = ptr;
                     g_descMap.push_back({ m.id, m.size, m.cls });
+                    offsets_cache::Set(m.cacheKey, mem::Rva(ptr));
                     break;
                 }
                 continue;
@@ -307,14 +444,15 @@ namespace ml::events
         {
             if (g_desc[i].ptr) continue;
             const DescMeta& m = kDescMeta[i + 1];
-            const uintptr_t fb = FallbackDescByRva(m);
+            uint16_t foundId = m.id;
+            const uintptr_t fb = FindDescByRegisterTable(m, false, &foundId);
             if (!fb) continue;
-            g_desc[i].id = m.id;
+            g_desc[i].id = foundId;
             g_desc[i].size = m.size;
             g_desc[i].ptr = fb;
-            g_descMap.push_back({ m.id, m.size, m.cls });
-            LOG("[desc] %s resolved via RVA fallback +0x%X", m.cls, m.descRva);
+            g_descMap.push_back({ foundId, m.size, m.cls });
         }
+        offsets_cache::Save();
         LOG("[desc] %d event descriptors in this build.", static_cast<int>(g_descMap.size()));
         // The ones that could plausibly carry mining an uncracked vein, so
         // the names are in the log next to whatever the spy catches. Around 70

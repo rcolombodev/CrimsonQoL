@@ -18,11 +18,9 @@ namespace ml::sig
     inline constexpr const char* kSig_WorldMapUpdate =
         "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 20 57 41 54 41 55 41 56 41 57 "
         "48 81 EC F0 00 00 00 C5 F8 29 70 C8 C5 F8 29 78 B8";
-    // Slot 0 of that class's vtable is its scalar deleting destructor. Resolve
-    // it from the RTTI vtable that also contains kSig_WorldMapUpdate, then use
-    // this byte check before installing the hook. The RVA is a guarded fallback
-    // for builds where runtime RTTI scanning cannot see the packed type record.
-    inline constexpr unsigned kRva_WorldMapScalarDtor = 0x0FECD80;
+    // Slot 0 of that class's vtable is its scalar deleting destructor. Derive
+    // it dynamically from the vtable whose slot 36 matches kSig_WorldMapUpdate
+    // (RTTI first, then slot-36 scan) and verify with this byte signature.
     inline constexpr const char* kSig_WorldMapScalarDtor =
         "48 89 5C 24 08 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? F6 C3 01 74 ?? E8 ?? ?? ?? ?? B9 0E 02 00 00";
 
@@ -619,7 +617,6 @@ namespace ml::sig
     inline constexpr const char* kSig_Warehouse2Update =
         "48 83 EC ?? 80 B9 F1 03 00 00 00 74 ?? C5 FA 10 81 E0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A ?? 74 ?? "
         "48 8B 89 B0 03 00 00";
-    inline constexpr unsigned kRva_Warehouse2ScalarDtor = 0xF7D3D0;
     inline constexpr const char* kSig_Warehouse2ScalarDtor =
         "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
         "48 89 01 48 8B B9 E8 04 00 00";

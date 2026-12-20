@@ -76,6 +76,7 @@ add_library(MasterLooter SHARED
     src/gui/stack_link.cpp
     src/gui/storage_link.cpp
     src/loot/mem.cpp
+    src/loot/offsets_cache.cpp
     src/loot/game.cpp
     src/loot/events.cpp
     src/loot/hooks.cpp
@@ -91,7 +92,7 @@ set_source_files_properties(src/resources.rc PROPERTIES OBJECT_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/resource.h;${CMAKE_SOURCE_DIR}/assets/card_obsidian_bg.png;${CMAKE_SOURCE_DIR}/assets/card_filigree_frame.png;${CMAKE_SOURCE_DIR}/assets/card_shattered_glass.png;${CMAKE_SOURCE_DIR}/assets/sigil_weapon.png;${CMAKE_SOURCE_DIR}/assets/sigil_armor.png;${CMAKE_SOURCE_DIR}/assets/sigil_accessory.png;${CMAKE_SOURCE_DIR}/assets/sigil_lore.png;${CMAKE_SOURCE_DIR}/assets/sigil_mounts_pets.png;${CMAKE_SOURCE_DIR}/assets/sigil_housing.png;${CMAKE_SOURCE_DIR}/assets/sigil_cooking.png;${CMAKE_SOURCE_DIR}/assets/sigil_materials.png;${CMAKE_SOURCE_DIR}/assets/wide_banner_filigree.png;${CMAKE_SOURCE_DIR}/assets/medallion_gold.png;${CMAKE_SOURCE_DIR}/assets/thumb_frame_gold.png;${CMAKE_SOURCE_DIR}/assets/top_diamond_emblem.png;${CMAKE_SOURCE_DIR}/assets/win_baroque_corner.png;${CMAKE_SOURCE_DIR}/assets/btn_obsidian_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_emerald_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_square_obsidian.png;${CMAKE_SOURCE_DIR}/assets/header_stone_tile.png;${CMAKE_SOURCE_DIR}/assets/header_crimsonqol_glyphs.png;${CMAKE_SOURCE_DIR}/assets/btn_ruby_rect.png;${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemicons.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.questptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv;${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.inimeta;${ML_LANG_FILES}")
 
 target_include_directories(MasterLooter PRIVATE src ${minhook_SOURCE_DIR}/src/hde)
-target_link_libraries(MasterLooter PRIVATE imgui minhook d3d12 dxgi dwmapi imm32 comdlg32 xinput9_1_0 ntdll ole32 windowscodecs)
+target_link_libraries(MasterLooter PRIVATE imgui minhook d3d12 dxgi dwmapi imm32 comdlg32 xinput9_1_0 ntdll ole32 windowscodecs bcrypt)
 target_compile_definitions(MasterLooter PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 
 # Test switch, off for every real build. Forces the swapchain wrapper off no

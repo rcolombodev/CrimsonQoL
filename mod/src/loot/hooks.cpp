@@ -10,6 +10,7 @@
 #include "events.h"
 #include "game.h"
 #include "mem.h"
+#include "offsets_cache.h"
 #include "signatures.h"
 #include "../core/itemdb.h"
 #include "../core/log.h"
@@ -919,35 +920,65 @@ namespace ml::loot::hooks
     static void InstallWorldMapState()
     {
         size_t updateHits = 0;
-        const uintptr_t update = mem::FindUnique(ml::sig::kSig_WorldMapUpdate, &updateHits);
-        uintptr_t vtables[8] = {};
-        const int vtableCount = mem::FindVtablesByName(".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@", vtables, 8);
-        uintptr_t dtor = 0;
-        int matchingVtables = 0;
-        if (update && updateHits == 1)
+        uintptr_t update = 0, dtor = 0;
+        int vtableCount = 0, matchingVtables = 0;
+
+        uintptr_t cUpd = 0, cDtor = 0;
+        if (offsets_cache::Get("worldmap_update", &cUpd) && offsets_cache::Get("worldmap_dtor", &cDtor))
         {
-            for (int i = 0; i < vtableCount; ++i)
+            const uintptr_t u = mem::Game().base + cUpd;
+            const uintptr_t d = mem::Game().base + cDtor;
+            if (mem::InImage(u) && mem::InImage(d) &&
+                mem::MatchAt(u, ml::sig::kSig_WorldMapUpdate) &&
+                mem::MatchAt(d, ml::sig::kSig_WorldMapScalarDtor))
             {
-                uintptr_t slot36 = 0, slot0 = 0;
-                const bool hasSlot36 = mem::ReadPtr(vtables[i] + 36 * sizeof(uintptr_t), &slot36);
-                const bool hasSlot0 = mem::ReadPtr(vtables[i], &slot0);
-                LOG("[world map probe] RTTI table %p slot0 %p slot36 %p (update %p)",
-                    reinterpret_cast<void*>(vtables[i]), reinterpret_cast<void*>(slot0),
-                    reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
-                if (!hasSlot36 || slot36 != update) continue;
-                if (!hasSlot0 || !mem::InImage(slot0)) continue;
-                ++matchingVtables;
-                dtor = slot0;
+                update = u; dtor = d; updateHits = 1; matchingVtables = 1;
+                LOG("[world map] update +0x%llX dtor +0x%llX (cache)",
+                    static_cast<unsigned long long>(cUpd), static_cast<unsigned long long>(cDtor));
             }
         }
-        bool dynamicDtor = matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor);
-        if (!dynamicDtor)
+
+        if (!update || !dtor)
         {
-            dtor = mem::Game().base + ml::sig::kRva_WorldMapScalarDtor;
-            if (update && updateHits == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
-                LOG("[world map] RTTI vtable lookup returned %d matching tables (of %d); using signature-verified destructor RVA fallback", matchingVtables, vtableCount);
+            update = mem::FindUnique(ml::sig::kSig_WorldMapUpdate, &updateHits);
+            uintptr_t vtables[16] = {};
+            vtableCount = mem::FindVtablesByName(".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@", vtables, 8);
+            if (update && updateHits == 1)
+            {
+                auto probeVtables = [&](const uintptr_t* tbl, int count, const char* src)
+                {
+                    for (int i = 0; i < count; ++i)
+                    {
+                        uintptr_t slot36 = 0, slot0 = 0;
+                        const bool hasSlot36 = mem::ReadPtr(tbl[i] + 36 * sizeof(uintptr_t), &slot36);
+                        const bool hasSlot0 = mem::ReadPtr(tbl[i], &slot0);
+                        LOG("[world map probe] %s table %p slot0 %p slot36 %p (update %p)",
+                            src, reinterpret_cast<void*>(tbl[i]), reinterpret_cast<void*>(slot0),
+                            reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
+                        if (!hasSlot36 || slot36 != update) continue;
+                        if (!hasSlot0 || !mem::InImage(slot0)) continue;
+                        if (!mem::MatchAt(slot0, ml::sig::kSig_WorldMapScalarDtor)) continue;
+                        ++matchingVtables;
+                        dtor = slot0;
+                    }
+                };
+                probeVtables(vtables, vtableCount, "RTTI");
+                if (matchingVtables != 1)
+                {
+                    matchingVtables = 0;
+                    dtor = 0;
+                    const int slotVtCount = mem::FindVtablesBySlot(36, update, vtables, 16);
+                    probeVtables(vtables, slotVtCount, "slot36");
+                }
+            }
+            if (update && updateHits == 1 && matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
+            {
+                offsets_cache::Set("worldmap_update", mem::Rva(update));
+                offsets_cache::Set("worldmap_dtor", mem::Rva(dtor));
+                offsets_cache::Save();
+            }
         }
-        if (!update || updateHits != 1 || !mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
+        if (!update || updateHits != 1 || matchingVtables != 1 || !mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
         {
             LOG("[world map] state hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
                 static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
@@ -1043,39 +1074,77 @@ namespace ml::loot::hooks
     static void InstallWarehouseState()
     {
         size_t updateHits = 0, openHits = 0, closeHits = 0;
-        const uintptr_t update = mem::FindUnique(ml::sig::kSig_Warehouse2Update, &updateHits);
+        uintptr_t update = 0, dtor = 0, matchedVt = 0;
+        int vtableCount = 0, matchingVtables = 0;
         const uintptr_t openFn = mem::FindUnique(ml::sig::kSig_Warehouse2Open, &openHits);
         const uintptr_t closeFn = mem::FindUnique(ml::sig::kSig_Warehouse2Close, &closeHits);
-        uintptr_t vtables[8] = {};
-        const int vtableCount = mem::FindVtablesByName(ml::sig::kRtti_Warehouse2Root, vtables, 8);
-        uintptr_t dtor = 0;
-        uintptr_t matchedVt = 0;
-        int matchingVtables = 0;
-        if (update && updateHits == 1)
+
+        uintptr_t cUpd = 0, cDtor = 0, cVt = 0;
+        if (offsets_cache::Get("warehouse2_update", &cUpd) &&
+            offsets_cache::Get("warehouse2_dtor", &cDtor) &&
+            offsets_cache::Get("warehouse2_vt", &cVt))
         {
-            for (int i = 0; i < vtableCount; ++i)
+            const uintptr_t u = mem::Game().base + cUpd;
+            const uintptr_t d = mem::Game().base + cDtor;
+            const uintptr_t v = mem::Game().base + cVt;
+            uintptr_t slot0 = 0, slot36 = 0;
+            if (mem::InImage(u) && mem::InImage(d) && mem::InImage(v) &&
+                mem::ReadPtr(v, &slot0) && slot0 == d &&
+                mem::ReadPtr(v + 36 * sizeof(uintptr_t), &slot36) && slot36 == u &&
+                mem::MatchAt(u, ml::sig::kSig_Warehouse2Update) &&
+                mem::MatchAt(d, ml::sig::kSig_Warehouse2ScalarDtor))
             {
-                uintptr_t slot36 = 0, slot0 = 0;
-                const bool hasSlot36 = mem::ReadPtr(vtables[i] + 36 * sizeof(uintptr_t), &slot36);
-                const bool hasSlot0 = mem::ReadPtr(vtables[i], &slot0);
-                LOG("[storage probe] RTTI table %p slot0 %p slot36 %p (update %p)",
-                    reinterpret_cast<void*>(vtables[i]), reinterpret_cast<void*>(slot0),
-                    reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
-                if (!hasSlot36 || slot36 != update) continue;
-                if (!hasSlot0 || !mem::InImage(slot0)) continue;
-                ++matchingVtables;
-                dtor = slot0;
-                matchedVt = vtables[i];
+                update = u; dtor = d; matchedVt = v; updateHits = 1; matchingVtables = 1;
+                LOG("[storage] update +0x%llX dtor +0x%llX vt +0x%llX (cache)",
+                    static_cast<unsigned long long>(cUpd), static_cast<unsigned long long>(cDtor),
+                    static_cast<unsigned long long>(cVt));
             }
         }
-        bool dynamicDtor = matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor);
-        if (!dynamicDtor)
+
+        if (!update || !dtor || !matchedVt)
         {
-            dtor = mem::Game().base + ml::sig::kRva_Warehouse2ScalarDtor;
-            if (update && updateHits == 1 && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
-                LOG("[storage] RTTI vtable lookup returned %d matching tables (of %d); using signature-verified destructor RVA fallback", matchingVtables, vtableCount);
+            update = mem::FindUnique(ml::sig::kSig_Warehouse2Update, &updateHits);
+            uintptr_t vtables[16] = {};
+            vtableCount = mem::FindVtablesByName(ml::sig::kRtti_Warehouse2Root, vtables, 8);
+            if (update && updateHits == 1)
+            {
+                auto probeVtables = [&](const uintptr_t* tbl, int count, const char* src)
+                {
+                    for (int i = 0; i < count; ++i)
+                    {
+                        uintptr_t slot36 = 0, slot0 = 0;
+                        const bool hasSlot36 = mem::ReadPtr(tbl[i] + 36 * sizeof(uintptr_t), &slot36);
+                        const bool hasSlot0 = mem::ReadPtr(tbl[i], &slot0);
+                        LOG("[storage probe] %s table %p slot0 %p slot36 %p (update %p)",
+                            src, reinterpret_cast<void*>(tbl[i]), reinterpret_cast<void*>(slot0),
+                            reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
+                        if (!hasSlot36 || slot36 != update) continue;
+                        if (!hasSlot0 || !mem::InImage(slot0)) continue;
+                        if (!mem::MatchAt(slot0, ml::sig::kSig_Warehouse2ScalarDtor)) continue;
+                        ++matchingVtables;
+                        dtor = slot0;
+                        matchedVt = tbl[i];
+                    }
+                };
+                probeVtables(vtables, vtableCount, "RTTI");
+                if (matchingVtables != 1)
+                {
+                    matchingVtables = 0;
+                    dtor = 0;
+                    matchedVt = 0;
+                    const int slotVtCount = mem::FindVtablesBySlot(36, update, vtables, 16);
+                    probeVtables(vtables, slotVtCount, "slot36");
+                }
+            }
+            if (update && updateHits == 1 && matchingVtables == 1 && matchedVt && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
+            {
+                offsets_cache::Set("warehouse2_update", mem::Rva(update));
+                offsets_cache::Set("warehouse2_dtor", mem::Rva(dtor));
+                offsets_cache::Set("warehouse2_vt", mem::Rva(matchedVt));
+                offsets_cache::Save();
+            }
         }
-        if (!update || updateHits != 1 || !mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
+        if (!update || updateHits != 1 || matchingVtables != 1 || !matchedVt || !mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
         {
             LOG("[storage] warehouse hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
                 static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
