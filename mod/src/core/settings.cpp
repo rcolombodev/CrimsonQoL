@@ -127,6 +127,45 @@ namespace ml::Settings
     static int  Clamp(const std::string& v, int lo, int hi) { return std::clamp(atoi(v.c_str()), lo, hi); }
     static bool Flag(const std::string& v) { return atoi(v.c_str()) != 0; }
 
+    static const char* DetectWindowsLanguage()
+    {
+        const LANGID langId = GetUserDefaultUILanguage();
+        const WORD primary = PRIMARYLANGID(langId);
+        const WORD sub = SUBLANGID(langId);
+        switch (primary)
+        {
+            case LANG_PORTUGUESE:
+                return (sub == SUBLANG_PORTUGUESE_BRAZILIAN) ? "pt-br" : "pt-pt";
+            case LANG_SPANISH:
+                return (sub == SUBLANG_SPANISH || sub == SUBLANG_SPANISH_MODERN) ? "es" : "es-419";
+            case LANG_CHINESE:
+                return (sub == SUBLANG_CHINESE_TRADITIONAL || sub == SUBLANG_CHINESE_HONGKONG || sub == SUBLANG_CHINESE_MACAU) ? "zh-tw" : "zh-cn";
+            case LANG_BULGARIAN:  return "bg";
+            case LANG_CZECH:      return "cs";
+            case LANG_DANISH:     return "da";
+            case LANG_GERMAN:     return "de";
+            case LANG_GREEK:      return "el";
+            case LANG_FINNISH:    return "fi";
+            case LANG_FRENCH:     return "fr";
+            case LANG_HUNGARIAN:  return "hu";
+            case LANG_INDONESIAN: return "id";
+            case LANG_ITALIAN:    return "it";
+            case LANG_JAPANESE:   return "ja";
+            case LANG_KOREAN:     return "ko";
+            case LANG_NORWEGIAN:  return "nb";
+            case LANG_DUTCH:      return "nl";
+            case LANG_POLISH:     return "pl";
+            case LANG_ROMANIAN:   return "ro";
+            case LANG_RUSSIAN:    return "ru";
+            case LANG_SWEDISH:    return "sv";
+            case LANG_THAI:       return "th";
+            case LANG_TURKISH:    return "tr";
+            case LANG_UKRAINIAN:  return "uk";
+            case LANG_VIETNAMESE: return "vi";
+            default:              return "en";
+        }
+    }
+
     static void ApplyGeneral(Config& c, const std::string& k, const std::string& v)
     {
         if      (k == "Enabled")          c.enabled = Flag(v);
@@ -845,6 +884,8 @@ namespace ml::Settings
             else text.clear();
         }
         if (present) ParseInto(text, c);
+        if (!present || (c.language.empty() && text.find("\nLanguage=") == std::string::npos && text.rfind("Language=", 0) != 0))
+            c.language = DetectWindowsLanguage();
         migrated = Migrate(c, text, present);
         Clamp(c);
         g_cfg = c;

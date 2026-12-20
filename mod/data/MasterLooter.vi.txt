@@ -16,484 +16,66 @@
   bag full	  túi đồ đầy
  (first 250)	 (250 đầu tiên)
 %-18s %s (%zu hits)%s	%-18s %s (%zu lần khớp)%s
-%d classes	%d loại
-%d items, %d classes, %d tags	%d vật phẩm, %d loại, %d thẻ
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d dòng đã bị bỏ qua: các ký hiệu %%d hoặc %%s của dòng đó không khớp với bản tiếng Anh, dùng chúng sẽ in ra sai giá trị.
-%d matches%s	%d kết quả khớp%s
-%d objects within scan range, %d lootable now.	%d vật thể trong tầm quét, %d có thể loot ngay bây giờ.
-%d overrides	%d ghi đè
-%s (key %u, row %d, tier %d)	%s (mã %u, hàng %d, cấp %d)
-%s (never looted)	%s (chưa bao giờ được loot)
-%s, let go to keep it	%s, thả ra để giữ lại
-1 match%s	1 kết quả khớp%s
-3 of 3	3 trong 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" đã tồn tại. Ghi đè lên sẽ được hỏi xác nhận trước.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Xô giếng và những thứ tương tự không bao giờ bị loot, nhưng kích hoạt nó khiến trò chơi hiện ra tương tác để bạn tự tay dùng nó.
-Abyss and Kuku	Abyss và Kuku
-Abyss gear, Kuku pots and their parts.	Trang bị Abyss, bình Kuku và các bộ phận của chúng.
-Accessories	Phụ kiện
-allowed	được phép
-always	luôn
-always beats the class rule; never beats always	“luôn” thắng quy tắc theo loại; “không bao giờ” thắng “luôn”
-Ammunition	Đạn dược
-Arm mechanism containers too	Kích hoạt cả vật chứa thuộc cơ cấu
-Arm nodes ourselves	Tự kích hoạt điểm
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Kích hoạt xuyên qua tường. Hãy để phạm vi ngắn, nếu không bạn sẽ thu thập xuyên qua tường phòng bên cạnh. Quặng là ngoại lệ và luôn được vươn tới ở khoảng cách lên đến 25 m, vì một vỉa quặng mất vài giây để phản hồi, và nếu chỉ hỏi khi bạn đã đứng ngay trên nó thì nó mở ra quá muộn để còn hữu ích.
-Arming range	Phạm vi kích hoạt
-Auto-loot enabled	Tự động loot đang bật
-Auto-loot on / off	Bật/tắt tự động loot
-Backups	Sao lưu
-blank for English	để trống để dùng tiếng Anh
-Books and papers	Sách và giấy tờ
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Phần thưởng trùm, cổ vật, vật phẩm ký ức, túi tiền xu và rương phần thưởng.
-Break veins open rather than emptying them	Đập vỡ vỉa quặng thay vì rút cạn chúng
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Đập vỡ sẽ kích hoạt máy trạng thái riêng của trò chơi tại vỉa quặng: cú đánh trúng đích rồi mới đến khi vỡ, khiến điểm này đổ nội dung ra mặt đất và biến mất y hệt như dưới một cây cuốc chim. Rút cạn thì lấy quặng ra thẳng và bỏ qua hoàn toàn phần rơi ra. Không cách nào trong hai cách này được cộng thêm chỉ số Mining Yield Up của công cụ, vì trò chơi chỉ cấp chỉ số đó cho một cú đánh mà nó tính là của bạn, vậy nên hãy đặt phần thêm bên dưới để bù lại khoảng chênh lệch đó. Mỗi vỉa quặng chỉ bị đánh một lần rồi được để yên cho đến khi trò chơi hồi sinh nó.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Bướm, bọ cánh cứng, chuồn chuồn, ong, nhện, bọ cạp, ốc sên và những sinh vật nhỏ khác mà trò chơi xếp vào loại côn trùng. Loài được xác định từ bảng sinh vật; một sinh vật mà bảng đó không đặt tên được chỉ bị bắt khi mọi loại nó có thể thuộc về đều đang bật (một con biết bay có thể là cá, côn trùng hoặc chim).
-captured	đã chặn được
-Carcasses	Xác thú
-Carcasses and bodies	Xác thú và thi thể
-Bodies	Thi thể
-carcasses off	xác thú tắt
-bodies off	thi thể tắt
-Catching	Bắt
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Sinh vật bị bắt, còn sống hoặc nằm quanh đó; một sinh vật mà bảng có thể đặt tên sẽ theo quy tắc của loại nó. Cua, tôm và mực là hải sản thuộc mục Đồ ăn và thức uống.
-Class	Loại
-class %s	loại %s
-Classes	Loại
-Clear	Xóa
-Clear overrides	Xóa các ghi đè
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Xóa những gì phiên này đã suy ra từ túi đồ của bạn. Các điểm đã được bảng prefab đặt tên không bị ảnh hưởng.
-Close	Đóng
-container (off)	vật chứa (tắt)
-Containers	Vật chứa
-containers off	vật chứa tắt
-Controller	Tay cầm
-List price	Giá niêm yết
-Copy	Sao chép
-Copy path	Sao chép đường dẫn
-Copy to the clipboard.	Sao chép vào bộ nhớ tạm.
-corpse	xác
-corpse already searched	xác đã bị lục soát
-corpse: loot drops separately	xác: đồ rơi ra riêng
-creature	sinh vật
-Creatures	Sinh vật
-Crops	Cây trồng
-crops off	cây trồng tắt
-Damaged gear	Trang bị hư hỏng
-Dead zone around you	Vùng chết quanh bạn
-Decision	Quyết định
-default	mặc định
-DirectX 12 hooks	DirectX 12 hooks
-does not respond	không phản hồi
-Draw water from wells	Múc nước từ giếng
-Engine	Công cụ
-English	Tiếng Anh
-entity	entity
-entity %08X	entity %08X
-entity %08X, %d items across every store	entity %08X, %d vật phẩm trong tất cả kho chứa
-entity %08X, bag %d of %d slots, %d items across every store	entity %08X, túi đồ %d trong %d ô, %d vật phẩm trong tất cả kho chứa
-Event descriptors	Bộ mô tả sự kiện
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Mọi loại đá: mảnh quặng và mảnh đá dưới đất, vỉa, tảng đá lớn, đống đá vụn và đá mỏ. Một vỉa bị đập vỡ ngay tại chỗ và phần bên trong được nhặt lên từ dưới đất, đúng như cái cuốc chim của bạn vẫn làm và cũng là lý do đáng mang theo cuốc tốt hơn: thưởng sản lượng khai thác của công cụ áp dụng cho thứ rơi ra, không phải cho điểm. Mỗi vỉa bị đánh một lần rồi để yên cho tới khi trò chơi đưa nó trở lại. Việc với tới các vỉa bắt đầu từ xa hết mức mà quá trình quét nhìn thấy, vì chúng mất vài giây để trả lời trong khi một bụi cây chỉ mất một phần nhỏ của giây.\n\nĐá từng có công tắc riêng và cách chia đó chưa bao giờ đứng vững: trò chơi xếp phần lớn đá mỏ vào khai khoáng, nên tắt Đá thì nó vẫn cứ vào. Để giữ quặng và bỏ lại đá, hãy từ chối loại stone ở thẻ Loại. Điều đó bao gồm Đá, Đá Tinh, Đá Hoàn Mỹ và Nhũ Đá, và mọi tảng đá mà trò chơi nói là không chứa gì khác sẽ đứng nguyên, kể cả đá mỏ và nhũ đá. Một vỉa còn chứa quặng hoặc đá quý vẫn bị đập vỡ, vì từ chối đá không phải là từ chối thứ nằm bên cạnh nó. Ở nơi trò chơi hoàn toàn không mô tả một điểm, cần phải từ chối cả quặng, đá quý và đá thì điểm đó mới bị bỏ qua.
-Extra ore per vein	Quặng thêm cho mỗi vỉa
-failed	thất bại
-fast-travel artifact	vật phẩm dịch chuyển nhanh
-filter classes	lọc theo loại
-filter tags	lọc theo thẻ
-Filters	Bộ lọc
-Fish	Cá
-fish off	cá tắt
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Cá, và bất cứ thứ gì khác bạn bắt được dưới nước: cua, tôm, mực, sao biển và cá ngựa.
-Food and drink	Đồ ăn và thức uống
-Forget	Quên
-found	đã tìm thấy
-Furniture	Nội thất
-Furniture and decor	Nội thất và trang trí
-furniture node (off)	điểm nội thất (tắt)
-furniture off	nội thất tắt
-Game functions	Hàm trò chơi
-Game functions did not resolve; see Status.	Hàm trò chơi chưa được phân giải; xem mục Status.
-Game-thread pump	Bộ bơm luồng trò chơi
-gather node	điểm thu thập
-Gathering	Thu thập
-General	Chung
-Ground items	Vật phẩm trên mặt đất
-Groups	Nhóm
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Điểm thảo dược, hoa và nấm, cùng những thứ tương tự nằm dưới đất, kể cả hạt giống. Cây lương thực có công tắc riêng. Để giữ thảo dược và bỏ lại hạt giống, hoặc ngược lại, hãy từ chối loại ở thẻ Loại: herb và seed nằm riêng ở đó. Việc đó phân loại từng món một những thứ nằm dưới đất, và cũng với tới điểm ở bất cứ đâu trò chơi cho biết điểm đó chứa gì: từ chối herb thì một khóm thảo dược sẽ được để yên. Điểm cây cỏ là một tập hợp pha trộn, còn cho cả ngũ cốc và nguyên liệu chế tạo, và với những điểm trò chơi không mô tả thì công tắc này là cách kiểm soát duy nhất.
-hold two buttons (Escape cancels)	giữ hai nút (Escape để hủy)
-Household clutter and collectibles, most of it worthless.	Đồ đạc lặt vặt và vật sưu tầm trong nhà, hầu hết không có giá trị.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Mức độ đầy của túi đồ được đọc trực tiếp từ chính túi đồ, nên thông báo hiện ra ngay khi nó đầy, dù bạn có đang loot hay không. Nếu những con số đó có lúc không còn hợp lý, mod sẽ chuyển sang theo dõi điều gì xảy ra sau mỗi lần nhặt: ba lần liên tiếp không nhặt được gì sẽ bật thông báo, và một lần nhặt thành công sẽ tắt nó đi.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Tần suất đọc cảnh chơi. Việc quét chạy trên luồng riêng của nó; chỉ bước lấy kết quả cuối cùng mới tốn của trò chơi một phần nhỏ của mili giây.
-incomplete	chưa hoàn chỉnh
-Insects	Côn trùng
-insects off	côn trùng tắt
-installed	đã cài đặt
-Item	Vật phẩm
-Item database	Cơ sở dữ liệu vật phẩm
-Item table	Bảng vật phẩm
-Items	Vật phẩm
-Items lying in the world, including drops from enemies.	Vật phẩm nằm trong thế giới, kể cả đồ rơi ra từ kẻ địch.
-Items on the ground	Vật phẩm trên mặt đất
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Vật phẩm có thẻ nhiệm vụ được để yên, để vật phẩm câu đố và vật phẩm cốt truyện không bị tự động lấy. Nó đọc chính các thẻ của vật phẩm, nên bao gồm mọi thứ bạn nhặt và mọi điểm mà mod gọi tên được phần bên trong. Hai thứ nằm ngoài phạm vi đó. Một điểm mà nó không gọi tên được sẽ do công tắc của loại điểm đó quyết định, vì ở đấy không có vật phẩm nào để đọc thẻ. Và việc lột da một xác thú trả về chiến lợi phẩm mà mod không hề thấy thứ gì đã tới.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Nó dùng giá niêm yết của vật phẩm trong dữ liệu trò chơi, và cửa hàng trả ít hơn khi bạn bán. Vật phẩm không có giá niêm yết không bao giờ bị lọc theo tiêu chí này.
-Keys	Phím
-Keys and tools	Chìa khóa và công cụ
-Language	Ngôn ngữ
-learned from the game	học được từ trò chơi
-Load	Tải
-loaded	đã tải
-locked	đã khóa
-Log	Nhật ký
-Log: %ls	Nhật ký: %ls
-Loot	Loot
-Loot all	Loot tất cả
-Loot engine	Công cụ loot
-Loot engine not started.	Công cụ loot chưa khởi động.
-Loot everything in range now	Loot mọi thứ trong tầm ngay bây giờ
-Loot everything in range once	Loot mọi thứ trong tầm một lần
-loot: %s	loot: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s cho bản dựng trò chơi %s
-Materials	Nguyên liệu
-mechanism part	một phần cơ cấu
-Memory chips and puzzle parts	Chip ký ức và mảnh ghép câu đố
-Mine ore veins for you	Tự động khai thác vỉa quặng cho bạn
-Minimum list price (copper)	Giá niêm yết tối thiểu (đồng)
-missing	thiếu
-missing MasterLooter.items.tsv	thiếu MasterLooter.items.tsv
-mission object	vật thể nhiệm vụ
-Mounts and vehicles	Thú cưỡi và phương tiện
-name a new preset	đặt tên cho cấu hình mới
-Nearby	Xung quanh
-never	không bao giờ
-no	không
-no interaction node	không có điểm tương tác
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Các điểm mà bảng prefab không đặt tên được và chưa cho ra thứ gì trong phiên này. Tắt (mặc định) sẽ để chúng yên. Bật khiến mod thu thập chúng để tìm hiểu, nghĩa là một cây cỏ có thể bị lấy dù mục Cây cỏ đang tắt.
-none	không có
-not found yet	chưa tìm thấy
-not in item database	không có trong cơ sở dữ liệu vật phẩm
-not ready (node empty)	chưa sẵn sàng (điểm trống)
-not resolved yet	chưa được phân giải
-not started	chưa khởi động
-not yet	chưa
-nothing taken yet this session	chưa lấy gì trong phiên này
-Object	Vật thể
-object	vật thể
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Vật thể được liệt kê từ gần nhất, kèm quy tắc đã quyết định cho từng cái. Điểm trống hiển thị là chưa sẵn sàng cho đến khi trò chơi hoặc việc kích hoạt lấp đầy chúng. Những gì bạn đang mặc và mang theo không được liệt kê.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Vật thể gần hơn khoảng cách này được coi là trang bị của chính bạn. Đây là một lớp bảo hiểm; trang bị của bạn còn được nhận diện bằng những cách khác.
-Objects per burst press	Số vật thể mỗi lần bấm nhanh
-Objects per scan	Số vật thể mỗi lần quét
-on the player	trên người chơi
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Bật, một vỉa quặng được khai thác ngay tại chỗ và bạn không bao giờ phải vung cuốc chim. Tắt, vỉa quặng được để yên và chỉ những mảnh vụn bạn đánh rơi ra mới được nhặt. Cần kích hoạt, vì yêu cầu vỉa quặng mở ra chính là toàn bộ mấu chốt.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Một cú nhấp cho mỗi nhóm lớn. Bảng bên dưới vẫn đặt từng loại riêng lẻ; một nhóm hiện dấu gạch ngang khi chỉ một phần trong đó đang bật.
-Open and close this menu	Mở và đóng menu này
-Open folder	Mở thư mục
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Mở thư mục trong Explorer. Nhật ký được ghi lại mỗi lần khởi động và là thứ cần đính kèm khi báo lỗi.
-Ore and stone	Quặng và đá
-ore off	quặng tắt
-out of range	ngoài tầm
-Overlay	Lớp phủ
-Override	Ghi đè
-owned by someone (theft)	thuộc sở hữu người khác (trộm cắp)
-Ownership	Quyền sở hữu
-Ownership oracle	Bộ kiểm tra quyền sở hữu
-Pace	Nhịp độ
-part of a creature or a mechanism	một phần của sinh vật hoặc cơ cấu
-paused: %s	tạm dừng: %s
-pick up off	nhặt tắt
-Plants	Cây cỏ
-plants off	cây cỏ tắt
-Player	Người chơi
-Player equipment.	Trang bị của người chơi.
-Player not found in the scene yet.	Chưa tìm thấy người chơi trong cảnh chơi.
-Presets	Cấu hình
-press a key (Escape cancels)	nhấn một phím (Escape để hủy)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Mặc định được bảo vệ: một chip ký ức bắt đầu một cảnh ký ức khi được lấy, và một mảnh ghép câu đố làm hỏng câu đố của nó. Chỉ bật nếu bạn muốn chúng được tự động nhặt.
-protected item name	tên vật phẩm được bảo vệ
-Puts every setting and rule back to what it was at that moment.	Đưa mọi thiết lập và quy tắc trở lại đúng như tại thời điểm đó.
-puzzle or protected mechanism	câu đố hoặc cơ cấu được bảo vệ
-quest or memory trigger	nhiệm vụ hoặc điểm kích hoạt ký ức
-Ranges (metres)	Phạm vi (mét)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Chuột, sóc, chim, thằn lằn, ếch và kỳ giông: bất cứ thứ gì khác mà trò chơi cho nguyên con vào túi đồ.
-Reaching nodes	Vươn tới các điểm
-Rebind	Gán lại phím
-Recent loot	Đồ loot gần đây
-Refresh	Làm mới
-Reload now	Tải lại ngay
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Thay thế mọi thiết lập cùng mọi quy tắc loại, thẻ và vật phẩm bằng những gì cấu hình đó chứa, rồi ghi vào MasterLooter.ini. Không gì trong thiết lập hiện tại được giữ lại, nên hãy sao lưu trước nếu bạn muốn giữ chúng.
-Reset all tags	Đặt lại tất cả thẻ
-resolved	đã phân giải
-Retry the same object after (ms)	Thử lại cùng vật thể sau (ms)
-Route id	ID lộ trình
-Rule	Quy tắc
-Save now	Lưu ngay
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Đã lưu là \"%s\": tên cấu hình chỉ giữ chữ cái, chữ số, dấu cách, dấu gạch ngang và dấu gạch dưới.
-Say so on screen when the bag stops taking things	Báo trên màn hình khi túi đồ ngừng nhận thêm đồ
-scan %.1f ms	quét %.1f ms
-Scan radius	Bán kính quét
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Lượt quét %ld, sự kiện đã gửi %ld, tick bơm %ld, lỗi được chặn %ld, loại điểm đã học %d
-Scans per second	Số lượt quét mỗi giây
-search item name or key (3+ letters)	tìm theo tên hoặc mã vật phẩm (từ 3 ký tự trở lên)
-Sending events	Đang gửi sự kiện
-Set	Đặt
-Settings: %ls	Thiết lập: %ls
-Showing current overrides. Type to search all %d items.	Đang hiện các ghi đè hiện tại. Gõ để tìm trong tất cả %d vật phẩm.
-Showing the nearest %d of %d. The rest are further away.	Đang hiện %d gần nhất trong tổng số %d. Số còn lại ở xa hơn.
-Skip all	Bỏ qua tất cả
-Skip quest equipment	Bỏ qua trang bị nhiệm vụ
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Công cụ và trang bị được trò chơi đánh dấu là quan trọng mà không cửa hàng nào mua: bình phun phân bón và bình phun dầu bôi trơn, giáo Kuku, nhẫn và vòng cổ trinh sát. 251 món, gần như tất cả có giá niêm yết chỉ một đồng, và nhặt một món lên quá sớm có thể làm lệch thứ tự một bước nhiệm vụ.\n\nNó đọc cả hai dấu cùng lúc, nên món chỉ mang một trong hai thì không thuộc diện này. Bình Phun Đồng Ruộng không bán được nhưng không được đánh dấu quan trọng, và vẫn được nhặt.
-Skip items shops refuse to buy	Bỏ qua vật phẩm mà cửa hàng từ chối mua
-Skip quest items	Bỏ qua vật phẩm nhiệm vụ
-skip: %s	bỏ qua: %s
-Small animals	Động vật nhỏ
-small animals off	động vật nhỏ tắt
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Một số vật thể trong thế giới không mang tên vật phẩm có thể đọc được. Bật: vẫn lấy chúng. Tắt: để yên mọi thứ chưa xác định được.\n\nĐiều này chỉ áp dụng cho vật phẩm rơi rớt. Một vật nhặt được mà bảng điểm bảo chứng, chẳng hạn một đống tiền xu hay một chồng thỏi vàng, vẫn được nhặt dù tuỳ chọn này bật hay tắt: chính việc bảng nêu tên prefab mới là thứ nhận dạng nó, còn vật phẩm bên trong có tên hay không là chuyện khác. Công tắc phân loại của riêng nó vẫn có hiệu lực.
-someone is wearing this; taking it would copy it	có người đang mặc thứ này; lấy nó sẽ tạo ra một bản sao
-stack at one point (storage contents)	chồng tại một điểm (nội dung kho chứa)
-Status	Trạng thái
-Stop pets looting	Ngăn thú cưng nhặt đồ
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Bàn, ghế, giường, thảm, đèn, nến, tranh, chậu cây và những thứ còn lại của một căn phòng có nội thất, dù bạn nhặt từ sàn hay lấy từ chính điểm tương tác của nó. Hầu hết có giá niêm yết chỉ một hoặc hai đồng, nhưng thảm và giường sang trọng có thể lên tới hàng nghìn, nên hãy bật mục này trước khi trang trí một căn nhà. Rương và những thứ khác dùng để đựng đồ được xử lý bởi mục Vật chứa thay vào đó. Mặc định là tắt.
-Tag	Thẻ
-Tags	Thẻ
-tags, any of which can be set to never in the Tags tab:	thẻ, bất kỳ thẻ nào trong số này cũng có thể được đặt thành “không bao giờ” trong tab Thẻ:
-Take goods that belong to someone	Lấy hàng hóa thuộc về người khác
-Take goods that belong to someone, on / off	Bật/tắt lấy hàng hóa thuộc về người khác
-Take items the database cannot name	Lấy vật phẩm mà cơ sở dữ liệu không đặt tên được
-Pets and companions follow the filters	Thú cưng và đồng hành tuân theo bộ lọc
-Take owned goods on / off	Bật/tắt lấy tài sản của người khác
-take this one by hand, looting it can lock the quest	hãy tự tay lấy cái này, nhặt nó có thể khóa nhiệm vụ
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Công cụ quét xung quanh bạn và lấy những gì quy tắc cho phép. Tắt nghĩa là không có gì được lấy tự động; phím bấm nhanh vẫn hoạt động.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Trò chơi chỉ lấp đầy dữ liệu của một điểm khi nó nghĩ rằng bạn có thể chạm tới. Kích hoạt yêu cầu nó làm việc đó từ xa, và đó cũng là cách một vỉa quặng có thể được khai thác ngay tại chỗ. Vỉa quặng mất vài giây để phản hồi trong khi một bụi cây chỉ mất một phần nhỏ của giây đó.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Trò chơi xóa các vật thể đã lấy với một khoảng trễ. Điều này ngăn cùng một vật thể được gửi hai lần trong lúc nó biến mất.
-The game treats this as stealing and will put a bounty on you.	Trò chơi coi đây là hành vi trộm cắp và sẽ treo tiền thưởng truy nã bạn.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod không bao giờ vung cuốc chim. Nó kích hoạt chuỗi vỡ riêng của vỉa quặng, và trò chơi chỉ chạy qua một hàng rơi cho việc đó, trong khi một cú vung thật chạy qua hai hàng, nên phần thưởng của công cụ khai thác không trả gì khi mod tự khai thác. Tùy chọn này cộng lại số quặng còn thiếu qua đúng đường rơi mà trò chơi dùng, nên đó là quặng thật đổ ra mặt đất, không phải một vật phẩm được sao chép vào túi đồ bạn. Hãy đặt nó bằng số quặng công cụ của bạn trả khi khai thác tay trừ đi một: một cây khoan cho ba khi khai thác tay thì cần đặt 2 ở đây. Nó chỉ áp dụng cho một vỉa quặng do mod này đập vỡ, nên việc khai thác bằng tay không bị ảnh hưởng và hai khoản này không thể cộng dồn.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Phiên này: %ld đã nhặt, %ld đã thu thập, %ld đã bắt, %ld xác thú
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Gỗ và cành cây dưới đất, cùng các điểm cho ra chúng. Phần lớn trong số đó chứa gì được đọc ngay từ dữ liệu của trò chơi, nên từ chối loại wood ở thẻ Loại sẽ để cây đứng nguyên và cả gỗ nằm dưới gốc. Ở nơi trò chơi không nói gì về một điểm, công tắc này là cách kiểm soát duy nhất mà nó có.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Để một loài được yên, hãy đặt quy tắc cho vật phẩm mà nó biến thành về “không bao giờ” trong tab Vật phẩm: Item_Tench, Item_Ricefish, Item_Iguana. Mod đọc chính hàng dữ liệu của sinh vật đó trong bảng nhân vật của trò chơi, nên nó biết đang nhìn vào loài nào trước khi bắt bất cứ thứ gì. Một vài sinh vật khác thường vẫn phải đoán qua tên mô hình của chúng và chỉ bị bắt theo loại.
-Treasure and keepsakes	Kho báu và vật kỷ niệm
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Hai nút cùng lúc, không bao giờ một nút: từng nút đơn lẻ đã có tác dụng riêng trong trò chơi này. Mod chỉ đọc tay cầm, nên trò chơi vẫn nhận được cả hai nút. Hãy chọn một cặp không làm gì khi bấm cùng nhau, như hai nút vai, hoặc Back cùng một nút mặt trước.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Hai thứ chứa đồ. Rương, thùng và điểm chiến lợi phẩm mà bạn mở, vốn hiếm khi đáp lại sự kiện nhặt đồ. Và bất cứ thứ gì dưới đất có nhiệm vụ chứa đồ: chai, lọ, nồi đất, túi nước, bình hoa và những thùng chứa do bạn đặt xuống. Mặc định tắt, và tắt nghĩa là một kệ đầy đồ gốm vẫn nằm nguyên chỗ cũ. Hộp phần thưởng không thuộc diện này, vì chúng tự thân là chiến lợi phẩm và thuộc về Kho báu và vật kỷ niệm ở thẻ Loại.\n\nThứ lấy ra từ một cái rương không được đối chiếu với bộ lọc của bạn. Trò chơi giao toàn bộ phần bên trong trong một lần và mod không bao giờ thấy chúng như những đối tượng riêng, nên với chúng thì công tắc này là được tất cả hoặc không gì cả.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Chưa gán phím cho đến khi bạn thiết lập nó. Trò chơi gọi việc lấy tài sản của người khác là trộm cắp và sẽ treo tiền thưởng truy nã bạn vì việc đó, nên đây là công tắc bạn sẽ muốn bật trong chốc lát rồi tắt lại ngay, điều không hợp với một menu lắm.
-Unidentified nodes	Điểm chưa xác định
-unidentified nodes off	điểm chưa xác định tắt
-unidentified: could be a fish, a flying insect or a bird	chưa xác định: có thể là cá, côn trùng biết bay hoặc chim
-unidentified: could be an insect or a small animal	chưa xác định: có thể là côn trùng hoặc động vật nhỏ
-unnamed item	vật phẩm không tên
-Use this language	Dùng ngôn ngữ này
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Dùng chính kiểm tra Take or Steal của trò chơi; tài sản của người khác bị bỏ qua cho đến khi được quan sát một lần.
-using the player's own field	dùng trường dữ liệu riêng của người chơi
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Rau củ, trái cây và ngũ cốc: khoai lang, lúa mạch, bắp cải, táo, nho và những thực phẩm canh tác hoặc hái lượm khác, dù còn trên cây hay nằm rời rạc. Những thứ này từng thuộc mục Vật phẩm trên mặt đất, đó là lý do tắt Cây cỏ vẫn khiến một cánh đồng bị vét sạch: trong số 72 điểm thu hoạch của trò chơi, 44 là cây trồng và chỉ 28 là cây cỏ.
-Verbose log	Nhật ký chi tiết
-Verdict	Kết luận
-waiting	đang chờ
-waiting for the game to check an item	đang chờ trò chơi kiểm tra một vật phẩm
-waiting for the game to check ownership once	đang chờ trò chơi kiểm tra quyền sở hữu một lần
-Waiting for the world to load.	Đang chờ thế giới tải xong.
-Watch	Theo dõi
-Watch mode	Chế độ theo dõi
-Watch mode (menu stays up, you keep playing)	Chế độ theo dõi (menu vẫn hiện, bạn tiếp tục chơi)
-Watch mode: the game has your controls. %s to interact, %s to close.	Chế độ theo dõi: trò chơi đang nắm quyền điều khiển của bạn. %s để tương tác, %s để đóng.
-Weapons and armor	Vũ khí và giáp
-What enters the working list at all. The ranges below are clamped to it.	Quyết định thứ gì được đưa vào danh sách làm việc. Các phạm vi bên dưới bị giới hạn theo nó.
-What to collect	Thứ cần thu thập
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Tự quay tay quay cho bạn và lấy những gì kéo lên được, bằng cách kích hoạt đúng những chuyển đổi trạng thái mà trò chơi kích hoạt khi bạn giữ nút tương tác. Một cái giếng không tạo ra sự kiện loot nào cả, nên đây là phát lại một chuỗi đã ghi lại chứ không phải yêu cầu trò chơi làm gì. Mặc định là tắt, vì một cái giếng bị xử lý sai là một cái giếng đứng đó mà không còn xô.
-Wood	Gỗ
-wood off	gỗ tắt
-World (actor manager)	Thế giới (actor manager)
-worn by someone	đang được người khác mặc
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Trang bị đang mặc mà kẻ địch thả ra khi chết. Rẻ và nặng, nhưng có nhiều.
-worn or carried by you	bạn đang mặc hoặc mang theo
-list price %lld copper	giá niêm yết %lld đồng
-Wrap the swapchain	Bọc swapchain
-Write translation template	Ghi mẫu bản dịch
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Ghi MasterLooter.template.txt cạnh plugin, chứa mọi dòng menu đã hiển thị trong phiên này. Hãy mở hết các tab trước, vì một dòng chỉ xuất hiện sau khi đã được vẽ ra. Dịch phần bên phải của mỗi bản ghi, lưu thành MasterLooter.<language>.txt, rồi điền ngôn ngữ đó vào đây.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Ghi các thiết lập hiện tại vào \"%s\". Hãy tải nó lên, thay đổi những gì bạn muốn, rồi lưu lại.
-Writes the settings as they are now, named %s.	Ghi các thiết lập hiện tại, đặt tên là %s.
-yes	có
-your rules refuse all ore, jewels and stone	quy tắc của bạn từ chối quặng, đá quý và đá
-your rules refuse all stone	quy tắc của bạn từ chối mọi loại đá
-your rules refuse everything this node holds	quy tắc của bạn từ chối mọi thứ điểm này chứa
-part of a mechanism, not loose loot	một phần của cơ cấu, không phải chiến lợi phẩm rơi rớt
-yours, just out of your hand	của bạn, vừa rời khỏi tay bạn
-%d last time	%d lần trước
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Một phím hoặc tổ hợp tay cầm sẽ mở kho chứa đó từ bất cứ đâu, và bấm lại sẽ đóng nó. Phím của một kho chứa khác sẽ chuyển thẳng sang kho đó.
-a Master Looter key	một phím của Master Looter
-a Master Looter shortcut	một phím tắt của Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Một lúc sau khi vật phẩm vào túi đồ, Private Storage Master sẽ chuyển nó vào kho chứa đầu tiên bên dưới nhận nó, giống hệt thao tác bạn sẽ làm tại kho chứa đó. Chỉ những gì Master Looter nhặt được mới bị chuyển đi, không bao giờ là thứ bạn tự tay nhặt, và từ một thi thể hay xác thú thì chỉ những gì quy tắc vật phẩm của bạn cho phép. Không gì bị chuyển trong khi một kho chứa đang mở hoặc ngoài chế độ chơi tự do, chìa khóa, tài liệu, vật phẩm nhiệm vụ và bất cứ thứ gì trong danh sách Không bao giờ chuyển sẽ được giữ nguyên, và thứ không kho chứa nào nhận sẽ ở lại trong túi đồ.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Thú cưng nhặt bất cứ thứ gì nó thích và trò chơi không có công tắc nào cho việc đó. Bật: thú cưng được báo không trước khi nó với tới một vật phẩm rơi rớt mà quy tắc vật phẩm, thẻ, loại hoặc ngưỡng giá trị của bạn từ chối, và bất cứ thứ gì nó lấy từ một thi thể mà quy tắc vật phẩm, thẻ hoặc loại của bạn từ chối đều bị xóa khỏi túi đồ ngay khi vào, kèm một thông báo cho biết thứ gì đã mất. Vật phẩm nhiệm vụ và vật phẩm được bảo vệ không bao giờ bị xóa, và không thứ gì đã nằm sẵn trong túi bị đụng đến.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Không thứ gì bạn tự tay nhặt bị xóa, dù có thú cưng hay lính đánh thuê đi cùng hay không.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Một thú cưng hoặc bạn đồng hành lục soát một thi thể sẽ đặt những gì tìm được vào túi đồ của bạn. Bật, những vật phẩm đó sẽ vào kho chứa giống như cách những vật phẩm Master Looter tự nhặt vẫn vào, miễn là quy tắc vật phẩm của bạn cho phép chúng. Vật phẩm rơi rớt mà thú cưng nhặt được trò chơi báo cáo như thể chính bạn đã nhặt, nên những thứ đó vẫn ở lại trong túi đồ.
-a seed planted in your camp farm	một hạt giống được trồng trong nông trại tại trại của bạn
-Add	Thêm
-add an item: type 3+ letters of its name	thêm một vật phẩm: gõ từ 3 ký tự trở lên của tên vật phẩm đó
-also %s	cũng %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	một vỉa quặng, được để lại cho cuốc chim của bạn trong khi Tự động khai thác vỉa quặng cho bạn đang tắt
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Nhiều nhất một dòng mỗi giây, nêu tên từng kho chứa và có bao nhiêu món đã vào đó. Tắt, không gì được hiển thị và chỉ được ghi vào nhật ký.
-Click again to reset	Nhấp lại để đặt lại
-Detailed log	Nhật ký chi tiết
-Drop refused loot from bodies	Thả loot bị từ chối từ thi thể
-Each item goes to the first storage in this list that takes it.	Mỗi vật phẩm sẽ vào kho chứa đầu tiên trong danh sách này nhận nó.
-Empty: auto-store may move anything a storage takes.	Trống: tính năng Cất loot có thể chuyển bất cứ thứ gì mà một kho chứa nhận vào kho đó.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Kích thước của từng kho chứa và có bao nhiêu ô đang được dùng, được ghi vào PrivateStorageMaster.log. Đính kèm tệp đó khi báo cáo về kích thước.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Đối với các mod chỉnh dung lượng bằng JSON: kích thước kho chứa bên dưới bị bỏ qua và trò chơi, hoặc mod đó, sẽ quyết định.
-game size (%d)	kích thước của trò chơi (%d)
-Game window	Cửa sổ trò chơi
-hold a button, then press the one that opens it (Escape cancels)	giữ một nút, rồi nhấn nút mở nó (Escape để hủy)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Giữ một hoặc nhiều nút, rồi nhấn nút mở kho chứa đó. Nút vừa nhấn sẽ bị ẩn khỏi trò chơi trong khi các nút còn lại đang được giữ.
-Hold other keys back while Ctrl is down	Giữ các phím khác lại trong khi Ctrl đang được nhấn
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Có bao nhiêu ô kho chứa riêng đến từ các gói mở rộng bạn đã mua và từ cốt truyện. Tổng trên thanh trượt tính luôn cả những ô này, nên kích thước gốc là tổng đó trừ đi số ô này.
-item %u	vật phẩm %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Những vật phẩm mà tính năng Cất loot luôn để lại trong túi đồ. Mặc định là mọi loại tiền tệ: bạc, túi tiền xu, thỏi vàng, quỹ và vật tư trại, token và trái phiếu. Đặt lại về mặc định bên dưới sẽ khôi phục danh sách đó.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Các thiết lập của nó nằm trong PrivateStorageMaster.ini cạnh plugin. Thay đổi ở đây được lưu vào đó ngay lập tức.
-Last error	Lỗi gần nhất
-Leave every size alone	Để nguyên mọi kích thước
-left as the game has them	để nguyên như trò chơi đặt
-load a save to see it	tải một bản lưu để xem nó
-more matches; type more of the name	còn các kết quả khớp khác; gõ thêm phần tên
-Never move	Không bao giờ chuyển
-no item by that name that is not listed already	không có vật phẩm nào mang tên đó mà chưa có trong danh sách
-none seen	chưa thấy cái nào
-not found, bound keys also reach the game	không tìm thấy, các phím đã gán cũng vẫn đến được trò chơi
-Not on this game version: Private Storage Master could not find the move it needs.	Không có trên phiên bản trò chơi này: Private Storage Master không tìm thấy thao tác di chuyển mà nó cần.
-nothing	không có gì
-now %d of %d used	hiện dùng %d trong %d
-off, see the error below	tắt, xem lỗi bên dưới
-off, the mod is disabled	tắt, mod đang bị vô hiệu hóa
-on XInput slot %d	trên khe XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Bật, chỉ số lượng vừa mới vào được chuyển đi, nên thức ăn và thuốc bạn đã mang theo từ trước vẫn ở lại trong túi đồ. Tắt, cả chồng đồ sẽ được chuyển đi.
-Only move what was picked up	Chỉ chuyển những gì đã nhặt được
-Open now	Mở ngay
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	nhấn một phím, kèm Ctrl, Shift hoặc Alt nếu bạn muốn (Escape để hủy)
-Private Storage expansions	Mở rộng kho chứa riêng
-Private Storage Master %s for game build %s	Private Storage Master %s cho bản dựng trò chơi %s
-Private Storage Master did not hand over its defaults	Private Storage Master không trả về các giá trị mặc định của nó
-Private Storage Master did not hand over its store loot settings.	Private Storage Master không trả về các thiết lập Cất loot của nó.
-Private Storage Master on	Private Storage Master đang bật
-Private Storage Master refused the change	Private Storage Master từ chối thay đổi đó
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi cũng đang được cài đặt. Cả hai đều thay đổi cùng những phần của trò chơi; hãy gỡ bỏ mod đó.
-Put what Master Looter picks up into storage	Cất những gì Master Looter nhặt được vào kho chứa
-read from the save	đọc từ bản lưu
-Reload from the ini	Tải lại từ tệp ini
-Remove	Loại bỏ
-Reset to defaults	Đặt lại về mặc định
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Lục soát một thi thể hoặc một xác thú sẽ trao ra mọi thứ nó mang, và mod chỉ thấy được sau khi đã vào túi đồ. Bật: bất cứ thứ gì trong số đó mà quy tắc vật phẩm, thẻ, loại hoặc ngưỡng giá trị của bạn từ chối sẽ được đặt thẳng xuống đất bên cạnh bạn, qua đúng thao tác thả mà trò chơi dùng khi chính bạn thả một thứ gì đó, một đống cho mỗi chồng đồ. Điều này bao gồm cả những lần mod tự lục soát lẫn những thi thể mà một thú cưng hoặc bạn đồng hành lục soát, mà vật phẩm bị từ chối của chúng cũng sẽ rơi xuống bên cạnh bạn. Một thi thể bạn tự tay lục soát thì giữ nguyên những gì nó trả. Tiền, tài liệu, vật phẩm nhiệm vụ và vật phẩm được bảo vệ vẫn ở lại trong túi đồ.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Lục soát những người bạn giết, một lần cho mỗi thi thể. Động vật thuộc mục Xác thú. Thứ lục soát mang lại đến trước khi bộ lọc của bạn kịp thấy nó, giống như với xác thú, và Thả loot bị từ chối từ thi thể dưới mục Chung sẽ đặt lại xuống đất những gì bị từ chối.
-set	đã đặt
-set this launch	đã đặt cho lần khởi động này
-Settings file	Tệp thiết lập
-Show a notice when loot is stored	Hiện thông báo khi loot được cất vào kho
-Size changes take effect the next time the game starts.	Thay đổi kích thước có hiệu lực từ lần khởi động trò chơi kế tiếp.
-Sizes	Kích thước
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Lột da những con vật bạn giết, một lần cho mỗi xác. Con người thuộc mục Thi thể. Mod không bao giờ thấy thứ lột da mang lại trước khi nó đến, nên bộ lọc của bạn không thể ngăn nó đến. Để những gì bị từ chối được đặt lại xuống đất, hãy bật Thả loot bị từ chối từ thi thể dưới mục Chung.
-Some changes take effect the next time the game starts.	Một số thay đổi có hiệu lực từ lần khởi động trò chơi kế tiếp.
-Stop pets looting bodies	Ngăn thú cưng lục soát thi thể
-Stop pets picking up loose items	Ngăn thú cưng nhặt vật phẩm rơi rớt
-Storage	Kho chứa
-Storage keys	Phím kho chứa
-Storage sizes	Kích thước kho chứa
-Store loot	Cất loot
-Store what your pet loots from bodies	Cất những gì thú cưng của bạn lục soát được từ thi thể
-Storing loot needs a newer Private Storage Master.	Việc cất loot cần một bản Private Storage Master mới hơn.
-the size dump	bản kê dung lượng
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Trò chơi hỏi trước khi một thú cưng lấy một vật phẩm rơi rớt dưới đất, và cái này trả lời không. Thú cưng đi ngang qua nó và sau đó không có gì cần phải xóa. Việc lính đánh thuê có bị hỏi cùng câu hỏi đó hay không thì chưa được thử.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Trò chơi hỏi riêng trước khi một thú cưng lục soát một thi thể, và cái này trả lời không. Hãy bật một trong hai cái mà không bật cái kia nếu bạn muốn thú cưng lục soát xác nhưng không nhặt vật phẩm rơi rớt, hoặc ngược lại.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Các gán phím đã được mang sang từ PrivateStorageAnywhere.ini trong lần chạy đầu tiên.
-the key-block toggle	công tắc chặn phím
-The list is full at %d items.	Danh sách đã đầy ở %d vật phẩm.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Tổng số, đã bao gồm các ô từ gói mở rộng đã mua và từ cốt truyện. Đầu bên trái giữ nguyên kích thước của trò chơi.
-This chest holds one of each collectible, so its slots cannot be changed.	Rương này chứa một món của mỗi loại vật phẩm sưu tầm, nên số ô của nó không thể thay đổi.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Thẻ này cần một bản dựng Private Storage Master khớp với phiên bản Master Looter này.
-Turn that on and off	Bật rồi tắt nó lại
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Trong khi Ctrl, hoặc bất kỳ phím bổ trợ nào mà phím kho chứa của bạn dùng, đang được giữ, các phím khác bị giữ lại không cho tới trò chơi, để việc trượt tay khỏi một phím kho chứa không kích hoạt một kỹ năng. Di chuyển, Space, Tab, Enter, Escape, Alt+F4 và các phím mà trò chơi dùng cùng Ctrl (Z, Shift, +) vẫn được cho qua.
-working	đang hoạt động
-Write the size dump to the log	Ghi bản kê dung lượng vào nhật ký
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Ghi lại mọi lần nhấn phím, mở và đóng vào PrivateStorageMaster.log, và giữ lại 5 phiên gần nhất. Tắt, nhật ký chỉ giữ tóm tắt khởi động, lỗi và bản kê dung lượng, cùng hai phiên gần nhất.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Ghi lại mọi lần nhấn phím, mở và đóng vào PrivateStorageMaster.log. Tắt, nhật ký chỉ giữ tóm tắt khởi động, lỗi và bản kê dung lượng.
-your own camp farm (off)	nông trại riêng của bạn (tắt)
-%d of %d, the rest do not stack	%d trên %d, phần còn lại không xếp chồng
-%s %s for game build %s	%s %s cho bản dựng trò chơi %s
-%s refused the change: %s	%s đã từ chối thay đổi: %s
-Empty your big stacks before turning this down or off.	Hãy dọn trống các chồng đồ lớn của bạn trước khi giảm hoặc tắt mục này.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Giới hạn của mỗi vật phẩm có thể xếp chồng được nhân lên khi trò chơi khởi động. Thiết lập này được lưu vào tệp ini riêng của mod đó ngay khi bạn chọn nó.
-Item stacks: %s	Chồng vật phẩm: %s
-Items raised	Vật phẩm được nâng
-Largest limit	Giới hạn lớn nhất
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Giảm hệ số nhân không làm nhỏ lại một chồng bạn đã xếp sẵn. Một ô chứa nhiều hơn mức trò chơi hiện cho phép vẫn giữ nguyên những gì trong đó cho tới khi bạn lấy bớt ra, và bất cứ thứ gì vượt quá giới hạn mới đều có thể mất.
-Off	Tắt
-off	tắt
-Raising stack limits	Nâng giới hạn chồng đồ
-Restart the game for the multiplier you picked to take effect.	Khởi động lại trò chơi để hệ số nhân bạn chọn có hiệu lực.
-Saved	Đã lưu
-Stack multiplier	Hệ số nhân chồng đồ
-Stacks	Chồng đồ
-stacks are the size the game ships	các chồng đồ có kích thước như lúc trò chơi phát hành
-That mod did not hand over its stack settings.	Mod đó đã không trao lại các thiết lập chồng đồ của nó.
-This launch	Lần khởi động này
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Thẻ này cần Stack Master, hoặc một bản dựng Private Storage Master có nâng giới hạn chồng đồ.
-Why	Vì sao
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Hầu hết mọi thứ trò chơi cho phép bạn xếp chồng tới 100, nên ở x10 chúng chứa được 1000. Nó áp dụng cho mọi thứ có thể xếp chồng, và không bao giờ áp dụng cho thứ không xếp chồng được, như vũ khí và áo giáp, và những chồng đồ sâu nhất trong trò chơi dừng lại ở giới hạn mà mod đó báo cáo ở trên. Hệ số nhân được đọc khi trò chơi khởi động, nên phải khởi động lại trò chơi thì nó mới có hiệu lực.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Một số vật phẩm đã đạt tới chồng đồ lớn nhất mà mod đó cho phép, %d, và dừng lại ở đó.
-x%d, by %s	x%d, bởi %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s đã nhường chỗ cho một mod khác, nên việc thay đổi nó ở đây sẽ chẳng có tác dụng gì. Mod đó không phải là mod mà menu này có thể chạm tới, nên hãy đặt hệ số nhân trực tiếp ở đó.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s không phải là mod đặt kích thước chồng đồ, nên việc thay đổi nó ở đây sẽ chẳng có tác dụng gì. Thay vào đó, hãy đặt hệ số nhân ở %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Hệ số nhân lớn hơn có hiệu lực ngay khi bạn chọn nó. Hệ số nhỏ hơn phải chờ đến lần khởi động sau.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Hầu hết mọi thứ trò chơi cho phép bạn xếp chồng tới 100, nên ở x10 chúng chứa được 1000. Nó áp dụng cho mọi thứ có thể xếp chồng, và không bao giờ áp dụng cho thứ không xếp chồng được, như vũ khí và áo giáp, và những chồng đồ sâu nhất trong trò chơi dừng lại ở giới hạn mà mod đó báo cáo ở trên. Chọn hệ số nhân lớn hơn sẽ có hiệu lực ngay lập tức; hệ số nhỏ hơn phải chờ đến lần khởi động sau, vì một chồng đồ đã xếp thì không thể thu nhỏ xuống dưới mức đang có trong đó.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Đang chờ khởi động lại, hoặc chọn lại nó khi đang ở ngoài thế giới trong game và nó sẽ có hiệu lực ngay.
-you dropped this	bạn đã vứt bỏ
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Một sinh vật mà trò chơi không cho vật phẩm riêng, như một đàn đom đóm, được xét bởi công tắc này và thẻ Loại, nơi đàn đom đóm được tính là insect. Không quy tắc thẻ hay vật phẩm nào chạm tới được nó, vì không có vật phẩm nào để đối chiếu.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Từ Private Storage Master 1.1.4, Arrow cũng có sẵn trong danh sách, nên mũi tên bạn nhặt lại sẽ ở nguyên trong ống tên.
-a placed Field Pot or Bonfire	nồi dã chiến hoặc lửa trại đã đặt
-Watch mode: the game has your controls. %s to interact.	Chế độ theo dõi: trò chơi đang nắm quyền điều khiển của bạn. %s để tương tác.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Một phím riêng lẻ. Tổ hợp với Ctrl và Alt không bao giờ được đọc, vì các phím này im lặng khi đang giữ Ctrl hoặc Alt.
-a crafting station	một trạm chế tạo
-Dyes	Thuốc nhuộm
-dyes off	thuốc nhuộm tắt
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Cả 60 loại thuốc nhuộm, cả loại bạn đã biết lẫn loại chưa biết. Trò chơi cũng gắn thẻ nội thất cho mọi thuốc nhuộm, nhưng công tắc này mới là thứ quyết định chúng. Thuốc nhuộm trên kệ cửa hàng thuộc về chủ tiệm và được để nguyên, trừ khi Lấy hàng hóa thuộc về người khác đang bật. Mặc định tắt.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Chim chỉ đáp xuống khi máng ăn đầy ít nhất một phần trăm, nên nó giữ nguyên kích thước của trò chơi.
-Clear floors	Xóa ngưỡng
-Floor	Ngưỡng
-general	chung
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Vật phẩm thuộc loại này có giá niêm yết dưới số đồng này sẽ bị bỏ qua, thay cho Giá niêm yết tối thiểu ở thẻ Chung. Kéo, hoặc Ctrl+nhấp để gõ số. Ở 0, loại này theo thẻ Chung.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Tắt sẽ ẩn các thông báo mod hiện trên màn hình. Bốn thông báo vẫn hiện vì cần bạn chú ý: túi đầy, có công tắc riêng bên dưới; có mod loot khác được cài; menu đang ở chế độ Theo dõi; và thiết lập được đặt lại sau khi MasterLooter.ini biến mất.
-Show on-screen notices	Hiện thông báo trên màn hình
-a door, switch or other mechanism, not loot	một cánh cửa, công tắc hoặc cơ cấu khác, không phải chiến lợi phẩm
-machinery or a fixture, not loot	máy móc hoặc thiết bị cố định, không phải chiến lợi phẩm
-on a living creature	trên sinh vật còn sống
-Leave living creatures alone	Để yên sinh vật còn sống
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Bỏ qua mọi thứ gắn trên một sinh vật còn sống, ví dụ tế bào Abyss trên con cua đá. Lấy một cái sẽ giết sinh vật, nó không được tính cho thử thách và mất vật phẩm rơi riêng. Sinh vật đã chết không bị ảnh hưởng, và Xác thú vẫn lột da chúng. Bắt động vật nhỏ có công tắc riêng. Khi tắt, mod sẽ lấy chúng.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s đặt mỗi chồng đồ ở mức tối thiểu %d qua StackSize trong ini của nó, nên hệ số nhân không có tác dụng. Hãy đặt StackSize=0 ở đó để dùng nó.
-Clear multipliers	Xóa các hệ số nhân
-every stack at least %d, by %s	mỗi chồng đồ tối thiểu %d, bởi %s
-item name not loaded yet	tên vật phẩm chưa được tải
-item names unavailable	tên vật phẩm không khả dụng
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Quặng, ngọc, đá, gỗ, da thú, thảo dược, thuốc nhuộm, hàng hóa buôn bán và các nguyên liệu chế tác khác.
-part of the Reed Field quest, take it by hand	một phần của nhiệm vụ Reed Field, hãy nhặt bằng tay
 %d / %d collected (%.0f%%)	%d / %d đã thu thập (%.0f%%)
+%d classes	%d loại
 %d enemies / bosses	%d kẻ địch / trùm
 %d items	%d vật phẩm
 %d items shown	hiển thị %d vật phẩm
+%d items, %d classes, %d tags	%d vật phẩm, %d loại, %d thẻ
+%d last time	%d lần trước
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d dòng đã bị bỏ qua: các ký hiệu %%d hoặc %%s của dòng đó không khớp với bản tiếng Anh, dùng chúng sẽ in ra sai giá trị.
+%d matches%s	%d kết quả khớp%s
 %d missing piece(s) pinned on map!	Đã ghim %d mảnh còn thiếu trên bản đồ!
 %d node kinds learned this session.	Đã nhận diện %d loại điểm thu thập trong phiên này.
+%d objects within scan range, %d lootable now.	%d vật thể trong tầm quét, %d có thể loot ngay bây giờ.
 %d of %d	%d trên %d
+%d of %d, the rest do not stack	%d trên %d, phần còn lại không xếp chồng
+%d overrides	%d ghi đè
 %d personal milestones completed; first: %s	Đã hoàn thành %d cột mốc cá nhân; đầu tiên: %s
 %d recipes	%d công thức
 %lld copper	%lld đồng
+%s %s for game build %s	%s %s cho bản dựng trò chơi %s
+%s (key %u, row %d, tier %d)	%s (mã %u, hàng %d, cấp %d)
+%s (never looted)	%s (chưa bao giờ được loot)
 %s (Respawn ~%um %02us)	%s (Hồi sinh ~%up %02ug)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s đã nhường chỗ cho một mod khác, nên việc thay đổi nó ở đây sẽ chẳng có tác dụng gì. Mod đó không phải là mod mà menu này có thể chạm tới, nên hãy đặt hệ số nhân trực tiếp ở đó.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s không phải là mod đặt kích thước chồng đồ, nên việc thay đổi nó ở đây sẽ chẳng có tác dụng gì. Thay vào đó, hãy đặt hệ số nhân ở %s.
+%s refused the change: %s	%s đã từ chối thay đổi: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s đặt mỗi chồng đồ ở mức tối thiểu %d qua StackSize trong ini của nó, nên hệ số nhân không có tác dụng. Hãy đặt StackSize=0 ở đó để dùng nó.
 %s straight-line from you (%s)	%s đường thẳng từ bạn (%s)
 %s, %d rules, %s	%s, %d quy tắc, %s
+%s, let go to keep it	%s, thả ra để giữ lại
+1 match%s	1 kết quả khớp%s
 1x (off)	1x (tắt)
+3 of 3	3 trong 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" đã tồn tại. Ghi đè lên sẽ được hỏi xác nhận trước.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Bản sao lưu được ghi khi cài đặt hoặc dữ liệu bộ sưu tập khác với bản mới nhất. Bao gồm cài đặt, đánh dấu bộ sưu tập, ghim bản đồ, mục tiêu và tuyến đường đã lưu; mười hai bản gần nhất được giữ trong MasterLooter.backups cạnh plugin.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Bản sao lưu được ghi khi cài đặt hoặc bộ sưu tập khác bản mới nhất. Bao gồm cài đặt, đánh dấu, ghim, mục tiêu và tuyến đường; giữ mười hai bản gần nhất. Bản sao lưu, cấu hình mẫu và MasterLooter.ini nằm tại %s ngoài tầm trình quản lý mod, và MasterLooter.ini bị thiếu sẽ được khôi phục ở lần chạy sau.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Hệ số nhân lớn hơn có hiệu lực ngay khi bạn chọn nó. Hệ số nhỏ hơn phải chờ đến lần khởi động sau.
+a crafting station	một trạm chế tạo
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Một sinh vật mà trò chơi không cho vật phẩm riêng, như một đàn đom đóm, được xét bởi công tắc này và thẻ Loại, nơi đàn đom đóm được tính là insect. Không quy tắc thẻ hay vật phẩm nào chạm tới được nó, vì không có vật phẩm nào để đối chiếu.
+a door, switch or other mechanism, not loot	một cánh cửa, công tắc hoặc cơ cấu khác, không phải chiến lợi phẩm
 A floor set for a class on the Classes tab takes the place of this one for that class.	Mức tối thiểu đặt cho một lớp ở thẻ Lớp vật phẩm sẽ thay thế mức này cho lớp đó.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Một phím hoặc tổ hợp tay cầm sẽ mở kho chứa đó từ bất cứ đâu, và bấm lại sẽ đóng nó. Phím của một kho chứa khác sẽ chuyển thẳng sang kho đó.
+a Master Looter key	một phím của Master Looter
+a Master Looter shortcut	một phím tắt của Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Thú cưng nhặt bất cứ thứ gì nó thích và trò chơi không có công tắc nào cho việc đó. Bật: thú cưng được báo không trước khi nó với tới một vật phẩm rơi rớt mà quy tắc vật phẩm, thẻ, loại hoặc ngưỡng giá trị của bạn từ chối, và bất cứ thứ gì nó lấy từ một thi thể mà quy tắc vật phẩm, thẻ hoặc loại của bạn từ chối đều bị xóa khỏi túi đồ ngay khi vào, kèm một thông báo cho biết thứ gì đã mất. Vật phẩm nhiệm vụ và vật phẩm được bảo vệ không bao giờ bị xóa, và không thứ gì đã nằm sẵn trong túi bị đụng đến.
+a placed Field Pot or Bonfire	nồi dã chiến hoặc lửa trại đã đặt
 a reason this build of Master Looter does not know	lý do mà bản dựng Master Looter này không rõ
 a sea creature you can ride, never caught	sinh vật biển có thể cưỡi, chưa từng bắt được
+a seed planted in your camp farm	một hạt giống được trồng trong nông trại tại trại của bạn
 a trap, not loot	bẫy, không phải chiến lợi phẩm
+Abyss and Kuku	Abyss và Kuku
 Abyss Gear	Trang bị Vực Sâu
+Abyss gear, Kuku pots and their parts.	Trang bị Abyss, bình Kuku và các bộ phận của chúng.
 abyss-gear	trang-bi-vuc-sau
 Accent colors	Màu nhấn
 Accepts any matching item of this category	Chấp nhận mọi vật phẩm phù hợp thuộc danh mục này
+Accessories	Phụ kiện
 ACTIVE	ĐANG BẬT
 Active time	Thời gian hoạt động
+Add	Thêm
+add an item: type 3+ letters of its name	thêm một vật phẩm: gõ từ 3 ký tự trở lên của tên vật phẩm đó
 Add Stop Here	Thêm điểm dừng tại đây
 Add to goals	Thêm vào mục tiêu
 Add to my collection	Thêm vào bộ sưu tập
@@ -506,17 +88,29 @@ All categories	Tất cả danh mục
 All missing pieces are already in Goals.	Tất cả mảnh còn thiếu đã nằm trong Mục tiêu.
 All rarities	Tất cả độ hiếm
 All sources	Tất cả nguồn
+allowed	được phép
 Already in goals	Đã có trong mục tiêu
+also %s	cũng %s
 Always	Luôn luôn
+always	luôn
+always beats the class rule; never beats always	“luôn” thắng quy tắc theo loại; “không bao giờ” thắng “luôn”
 Always loot Tier+	Luôn nhặt Bậc+
 Amethyst	Thạch anh tím
+Ammunition	Đạn dược
+an ore vein, left to your pickaxe while Mine ore veins for you is off	một vỉa quặng, được để lại cho cuốc chim của bạn trong khi Tự động khai thác vỉa quặng cho bạn đang tắt
 another mod is changing stack limits instead	một mod khác đang thay đổi giới hạn chồng
+Arm mechanism containers too	Kích hoạt cả vật chứa thuộc cơ cấu
+Arm nodes ourselves	Tự kích hoạt điểm
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Kích hoạt xuyên qua tường. Hãy để phạm vi ngắn, nếu không bạn sẽ thu thập xuyên qua tường phòng bên cạnh. Quặng là ngoại lệ và luôn được vươn tới ở khoảng cách lên đến 25 m, vì một vỉa quặng mất vài giây để phản hồi, và nếu chỉ hỏi khi bạn đã đứng ngay trên nó thì nó mở ra quá muộn để còn hữu ích.
+Arming range	Phạm vi kích hoạt
 ATK	CÔNG
 Attack Reagent	Thuốc thử Tấn công
 Attributes	Thuộc tính
 Auto-GPS	Tự động GPS
 Auto-Loot	Tự động nhặt
+Auto-loot enabled	Tự động loot đang bật
 Auto-loot missing goal ingredients	Tự động nhặt nguyên liệu mục tiêu còn thiếu
+Auto-loot on / off	Bật/tắt tự động loot
 Auto-Loot: OFF	Tự động nhặt: TẮT
 Auto-Loot: ON	Tự động nhặt: BẬT
 Auto-Loot: PAUSED	Tự động nhặt: TẠM DỪNG
@@ -526,25 +120,40 @@ Automation	Tự động hóa
 Azure steel	Thép thiên thanh
 Back to item	Quay lại vật phẩm
 backpack packaged	ba lô đóng gói
+Backups	Sao lưu
 Bag	Túi đồ
 Bag FULL	Túi ĐẦY
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Túi: %lld  |  Rương: %lld  |  Tổng: %lld
 Balanced	Cân bằng
 Birds	Chim
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Chim chỉ đáp xuống khi máng ăn đầy ít nhất một phần trăm, nên nó giữ nguyên kích thước của trò chơi.
 Blacksmith	Thợ rèn
 Blacksmith / crafting location	Thợ rèn / nơi chế tạo
+blank for English	để trống để dùng tiếng Anh
+Bodies	Thi thể
+bodies off	thi thể tắt
+Books and papers	Sách và giấy tờ
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Phần thưởng trùm, cổ vật, vật phẩm ký ức, túi tiền xu và rương phần thưởng.
 Bottom Left	Dưới trái
 Bottom Right	Dưới phải
 Brass	Đồng thau
+Break veins open rather than emptying them	Đập vỡ vỉa quặng thay vì rút cạn chúng
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Bướm, bọ cánh cứng, chuồn chuồn, ong, nhện, bọ cạp, ốc sên và những sinh vật nhỏ khác mà trò chơi xếp vào loại côn trùng. Loài được xác định từ bảng sinh vật; một sinh vật mà bảng đó không đặt tên được chỉ bị bắt khi mọi loại nó có thể thuộc về đều đang bật (một con biết bay có thể là cá, côn trùng hoặc chim).
 By name	Theo tên
 By tier	Theo bậc
 Can craft now:	Có thể chế tạo ngay:
+captured	đã chặn được
+Carcasses	Xác thú
+Carcasses and bodies	Xác thú và thi thể
+carcasses off	xác thú tắt
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Túi: %d / %d ô (%.0f%%)  |  Loại: %zu  |  Số lượng: %lld  |  Giá ước tính: %lld đồng
 Catalog location	Vị trí theo danh mục
 Catalyst	Chất xúc tác
 catalyst	chất xúc tác
+Catching	Bắt
 Category	Danh mục
 Cats	Mèo
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Sinh vật bị bắt, còn sống hoặc nằm quanh đó; một sinh vật mà bảng có thể đặt tên sẽ theo quy tắc của loại nó. Cua, tôm và mực là hải sản thuộc mục Đồ ăn và thức uống.
 Center	Giữa
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Thay đổi ngay cửa sổ bộ sưu tập, chữ và nút bấm. Độ phân giải game không đổi.
 Changes the highlight colors while keeping the dark background and item tier colors.	Đổi màu nổi bật nhưng giữ nguyên nền tối và màu bậc vật phẩm.
@@ -558,19 +167,30 @@ Circuit name...	Tên hành trình...
 Circuit saved!	Đã lưu hành trình!
 Clam	Nghêu
 clam	nghêu
+Class	Loại
+class %s	loại %s
+Classes	Loại
 Classes & Item Groups	Lớp & Nhóm Vật phẩm
+Clear	Xóa
 Clear all goals	Xóa tất cả mục tiêu
 Clear Auto Pins	Xóa ghim tự động
 Clear comparison	Xóa so sánh
 Clear Filters	Xóa bộ lọc
+Clear floors	Xóa ngưỡng
+Clear multipliers	Xóa các hệ số nhân
 Clear opened chests	Xóa rương đã mở
+Clear overrides	Xóa các ghi đè
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Xóa những gì phiên này đã suy ra từ túi đồ của bạn. Các điểm đã được bảng prefab đặt tên không bị ảnh hưởng.
+Click again to reset	Nhấp lại để đặt lại
 Click to set game destination	Nhấp để đặt điểm đến trong game
 Click to view details	Nhấp để xem chi tiết
+Close	Đóng
 closed	đóng
 Closer to you	Gần bạn hơn
 Closest first	Gần nhất trước
 Collectible	Đồ sưu tầm
 Collection	Bộ sưu tập
+Collection Mastery	Tinh thông bộ sưu tập
 Collection route completed!	Đã hoàn thành tuyến đường bộ sưu tập!
 Collections progress	Tiến độ bộ sưu tập
 Collector & Tier Rules	Quy tắc Sưu tầm & Bậc
@@ -582,11 +202,21 @@ Compare equipment	So sánh trang bị
 Comparing (Base)	Đang so sánh (Gốc)
 Complete Armor Sets	Bộ giáp hoàn chỉnh
 Completed Sets	Bộ đã hoàn thành
+container (off)	vật chứa (tắt)
+Containers	Vật chứa
+containers off	vật chứa tắt
 Context Pauses	Tạm dừng theo ngữ cảnh
+Controller	Tay cầm
 Copper/hour (list price)	Đồng/giờ (giá niêm yết)
+Copy	Sao chép
 Copy missing list	Sao chép danh sách thiếu
+Copy path	Sao chép đường dẫn
+Copy to the clipboard.	Sao chép vào bộ nhớ tạm.
+corpse	xác
+corpse already searched	xác đã bị lục soát
+corpse: loot drops separately	xác: đồ rơi ra riêng
 Craft	Chế tạo
-Craft Lucrativo	Chế tạo sinh lời
+Profitable Craft	Chế tạo sinh lời
 Craftable Gear	Trang bị chế tạo được
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Chế tạo còn thiếu: %d/%d  |  NL sẵn sàng: %d/%zu  |  Giá NL ước tính: %lld đồng
 Crafting	Chế tạo
@@ -594,7 +224,10 @@ Crafting / Blueprints	Chế tạo / Bản vẽ
 Crafting station	Trạm chế tạo
 Crafting Tree	Cây chế tạo
 Creature	Sinh vật
+creature	sinh vật
+Creatures	Sinh vật
 Crimson and gold	Đỏ thẫm và vàng
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s đã chuyển sang đây từ \"%s\", giờ không còn phím.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s mở menu này nên không thể làm việc đó.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: có bản sao thứ hai của plugin và chưa khởi chạy. Nhật ký ghi tên cả hai tệp; hãy xóa một.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: đã cài mod nhặt đồ khác (%s). Tắt mod này không dừng mod kia; hãy gỡ một trong hai.
@@ -610,50 +243,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu ở chế độ xem, game giữ chuột. %s để dùng.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: đập quặng đã tắt trong phiên này, khởi động lại để khôi phục
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: lấy đồ có chủ, game tính là trộm cắp
+Crops	Cây trồng
+crops off	cây trồng tắt
 Custom	Tùy chỉnh
 Custom Circuit	Hành trình tùy chỉnh
 cycle	chu kỳ
+Damaged gear	Trang bị hư hỏng
+Dead zone around you	Vùng chết quanh bạn
+Decision	Quyết định
 Decrease interface size	Thu nhỏ giao diện
 DEF	THỦ
+default	mặc định
 Defense Reagent	Thuốc thử Phòng thủ
 Delete	Xóa
+Detailed log	Nhật ký chi tiết
 Detected nearby in the world	Phát hiện gần đây trong thế giới
+DirectX 12 hooks	DirectX 12 hooks
 Distance (m)	Khoảng cách (m)
+does not respond	không phản hồi
 Dogs	Chó
 Drag to pan, wheel to zoom	Kéo để di chuyển, cuộn để thu phóng
+Draw water from wells	Múc nước từ giếng
 Drop Bestiary	Sách quái & rơi đồ
+Drop refused loot from bodies	Thả loot bị từ chối từ thi thể
 Drop source	Nguồn rơi đồ
 Dropped in world	Rơi trong thế giới
 Drops	Vật phẩm rơi
 Durability	Độ bền
+Dyes	Thuốc nhuộm
+dyes off	thuốc nhuộm tắt
+Each item goes to the first storage in this list that takes it.	Mỗi vật phẩm sẽ vào kho chứa đầu tiên trong danh sách này nhận nó.
 Effect	Hiệu ứng
+Empty your big stacks before turning this down or off.	Hãy dọn trống các chồng đồ lớn của bạn trước khi giảm hoặc tắt mục này.
+Empty: auto-store may move anything a storage takes.	Trống: tính năng Cất loot có thể chuyển bất cứ thứ gì mà một kho chứa nhận vào kho đó.
 Enable or restrict categories collected automatically in the world.	Bật hoặc giới hạn các danh mục tự động thu thập trong thế giới.
+Engine	Công cụ
+English	Tiếng Anh
 Enhancement	Cường hóa
 Enter through the portal to open CrimsonQoL.	Đi qua cổng để mở CrimsonQoL.
+entity	entity
+entity %08X	entity %08X
+entity %08X, %d items across every store	entity %08X, %d vật phẩm trong tất cả kho chứa
+entity %08X, bag %d of %d slots, %d items across every store	entity %08X, túi đồ %d trong %d ô, %d vật phẩm trong tất cả kho chứa
 Esfolar	Lột da
 Estimated at list price	Ước tính theo giá niêm yết
+Event descriptors	Bộ mô tả sự kiện
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Mọi loại đá: mảnh quặng và mảnh đá dưới đất, vỉa, tảng đá lớn, đống đá vụn và đá mỏ. Một vỉa bị đập vỡ ngay tại chỗ và phần bên trong được nhặt lên từ dưới đất, đúng như cái cuốc chim của bạn vẫn làm và cũng là lý do đáng mang theo cuốc tốt hơn: thưởng sản lượng khai thác của công cụ áp dụng cho thứ rơi ra, không phải cho điểm. Mỗi vỉa bị đánh một lần rồi để yên cho tới khi trò chơi đưa nó trở lại. Việc với tới các vỉa bắt đầu từ xa hết mức mà quá trình quét nhìn thấy, vì chúng mất vài giây để trả lời trong khi một bụi cây chỉ mất một phần nhỏ của giây.\n\nĐá từng có công tắc riêng và cách chia đó chưa bao giờ đứng vững: trò chơi xếp phần lớn đá mỏ vào khai khoáng, nên tắt Đá thì nó vẫn cứ vào. Để giữ quặng và bỏ lại đá, hãy từ chối loại stone ở thẻ Loại. Điều đó bao gồm Đá, Đá Tinh, Đá Hoàn Mỹ và Nhũ Đá, và mọi tảng đá mà trò chơi nói là không chứa gì khác sẽ đứng nguyên, kể cả đá mỏ và nhũ đá. Một vỉa còn chứa quặng hoặc đá quý vẫn bị đập vỡ, vì từ chối đá không phải là từ chối thứ nằm bên cạnh nó. Ở nơi trò chơi hoàn toàn không mô tả một điểm, cần phải từ chối cả quặng, đá quý và đá thì điểm đó mới bị bỏ qua.
+every stack at least %d, by %s	mỗi chồng đồ tối thiểu %d, bởi %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Giới hạn của mỗi vật phẩm có thể xếp chồng được nhân lên khi trò chơi khởi động. Thiết lập này được lưu vào tệp ini riêng của mod đó ngay khi bạn chọn nó.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Kích thước của từng kho chứa và có bao nhiêu ô đang được dùng, được ghi vào PrivateStorageMaster.log. Đính kèm tệp đó khi báo cáo về kích thước.
 everything in range	mọi thứ trong phạm vi
 Everything needed is in the bag	Mọi thứ cần thiết đã có trong túi
 Expand sub-recipes (raw materials)	Mở rộng công thức con (nguyên liệu thô)
 Expedition location from catalog	Vị trí thám hiểm từ danh mục
 Export one-file backup	Xuất bản sao lưu một tệp
+Extra ore per vein	Quặng thêm cho mỗi vỉa
+failed	thất bại
 Fast Farm	Farm nhanh
+fast-travel artifact	vật phẩm dịch chuyển nhanh
 Favorite food	Món ăn yêu thích
+filter classes	lọc theo loại
+filter tags	lọc theo thẻ
+Filters	Bộ lọc
 Filters & Safety	Bộ lọc & An toàn
 First found	Tìm thấy lần đầu
+Fish	Cá
 fish legendary-fish	ca ca-huyen-thoai
+fish off	cá tắt
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Cá, và bất cứ thứ gì khác bạn bắt được dưới nước: cua, tôm, mực, sao biển và cá ngựa.
+Floor	Ngưỡng
 Flower Pot	Chậu hoa
 flower-pot	chau-hoa
 Follow	Theo dõi
+Food and drink	Đồ ăn và thức uống
+Forget	Quên
+found	đã tìm thấy
 Frame pins	Khung ghim
 Fruit	Trái cây
 fruit	trái cây
 Full Set Crafting Economy	Kinh tế chế tạo trọn bộ
+Furniture	Nội thất
+Furniture and decor	Nội thất và trang trí
+furniture node (off)	điểm nội thất (tắt)
+furniture off	nội thất tắt
 Furtar	Ăn trộm
+Game functions	Hàm trò chơi
+Game functions did not resolve; see Status.	Hàm trò chơi chưa được phân giải; xem mục Status.
 Game map detected; native scale unavailable	Đã phát hiện bản đồ game; không có tỉ lệ gốc
 Game map zoom: %.2fx	Thu phóng bản đồ game: %.2fx
+game size (%d)	kích thước của trò chơi (%d)
+Game window	Cửa sổ trò chơi
+Game-thread pump	Bộ bơm luồng trò chơi
 Gather Multipliers	Hệ số thu thập
 Gather node	Điểm thu thập
+gather node	điểm thu thập
+Gathering	Thu thập
+General	Chung
+general	chung
 Go there	Đến đó
 GO THERE -> %.0fm	ĐẾN ĐÓ -> %.0fm
 GOAL	MỤC TIÊU
@@ -665,6 +351,8 @@ GPS set to nearest Shop.	Đã đặt GPS tới Cửa hàng gần nhất.
 Grain	Ngũ cốc
 grain	ngũ cốc
 Grid	Lưới
+Ground items	Vật phẩm trên mặt đất
+Groups	Nhóm
 Guide	Hướng dẫn
 Guide missing material	Dẫn đường nguyên liệu thiếu
 Guide on map	Dẫn đường trên bản đồ
@@ -672,10 +360,18 @@ Heading there	Đang đi tới đó
 Heading to	Đang hướng tới
 Health Reagent	Thuốc thử Sinh lực
 herb	thảo mộc
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Điểm thảo dược, hoa và nấm, cùng những thứ tương tự nằm dưới đất, kể cả hạt giống. Cây lương thực có công tắc riêng. Để giữ thảo dược và bỏ lại hạt giống, hoặc ngược lại, hãy từ chối loại ở thẻ Loại: herb và seed nằm riêng ở đó. Việc đó phân loại từng món một những thứ nằm dưới đất, và cũng với tới điểm ở bất cứ đâu trò chơi cho biết điểm đó chứa gì: từ chối herb thì một khóm thảo dược sẽ được để yên. Điểm cây cỏ là một tập hợp pha trộn, còn cho cả ngũ cốc và nguyên liệu chế tạo, và với những điểm trò chơi không mô tả thì công tắc này là cách kiểm soát duy nhất.
 Hide already collected	Ẩn đồ đã thu thập
 Hide tags	Ẩn thẻ
 History	Lịch sử
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	giữ một nút, rồi nhấn nút mở nó (Escape để hủy)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Giữ một hoặc nhiều nút, rồi nhấn nút mở kho chứa đó. Nút vừa nhấn sẽ bị ẩn khỏi trò chơi trong khi các nút còn lại đang được giữ.
+Hold other keys back while Ctrl is down	Giữ các phím khác lại trong khi Ctrl đang được nhấn
+hold two buttons (Escape cancels)	giữ hai nút (Escape để hủy)
+Household clutter and collectibles, most of it worthless.	Đồ đạc lặt vặt và vật sưu tầm trong nhà, hầu hết không có giá trị.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Có bao nhiêu ô kho chứa riêng đến từ các gói mở rộng bạn đã mua và từ cốt truyện. Tổng trên thanh trượt tính luôn cả những ô này, nên kích thước gốc là tổng đó trừ đi số ô này.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Tần suất đọc cảnh chơi. Việc quét chạy trên luồng riêng của nó; chỉ bước lấy kết quả cuối cùng mới tốn của trò chơi một phần nhỏ của mili giây.
 How to obtain	Cách nhận
 How to obtain (Direct)	Cách nhận (Trực tiếp)
 Icon size	Kích thước biểu tượng
@@ -686,30 +382,75 @@ In chest	Trong rương
 In chest / container	Trong rương / vật chứa
 In your collection	Trong bộ sưu tập của bạn
 INACTIVE	TẮT
+incomplete	chưa hoàn chỉnh
 Increase interface size	Phóng to giao diện
+Insects	Côn trùng
+insects off	côn trùng tắt
 Inspect item	Kiểm tra vật phẩm
+installed	đã cài đặt
 Inventory Overview	Tổng quan túi đồ
 it could not find where the game reads its item table	không tìm thấy nơi game đọc bảng vật phẩm
 it is the one changing stack limits	đây là mod thay đổi giới hạn chồng
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Nó dùng giá niêm yết của vật phẩm trong dữ liệu trò chơi, và cửa hàng trả ít hơn khi bạn bán. Vật phẩm không có giá niêm yết không bao giờ bị lọc theo tiêu chí này.
+Item	Vật phẩm
+item %u	vật phẩm %u
+Item database	Cơ sở dữ liệu vật phẩm
+item name not loaded yet	tên vật phẩm chưa được tải
+item names unavailable	tên vật phẩm không khả dụng
+Item stacks: %s	Chồng vật phẩm: %s
+Item table	Bảng vật phẩm
+Items	Vật phẩm
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Những vật phẩm mà tính năng Cất loot luôn để lại trong túi đồ. Mặc định là mọi loại tiền tệ: bạc, túi tiền xu, thỏi vàng, quỹ và vật tư trại, token và trái phiếu. Đặt lại về mặc định bên dưới sẽ khôi phục danh sách đó.
 Items detected in the world around you right now.	Vật phẩm phát hiện xung quanh bạn ngay lúc này.
+Items lying in the world, including drops from enemies.	Vật phẩm nằm trong thế giới, kể cả đồ rơi ra từ kẻ địch.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Vật phẩm thuộc loại này có giá niêm yết dưới số đồng này sẽ bị bỏ qua, thay cho Giá niêm yết tối thiểu ở thẻ Chung. Kéo, hoặc Ctrl+nhấp để gõ số. Ở 0, loại này theo thẻ Chung.
+Items on the ground	Vật phẩm trên mặt đất
+Items raised	Vật phẩm được nâng
 Items/hour	Vật phẩm/giờ
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Thẻ chi tiết hiện ở đây: nơi tìm, chỉ số và nút ghim hoặc dẫn đường thẳng tới đó.
 its hook could not be installed	không thể cài hook của nó
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Các thiết lập của nó nằm trong PrivateStorageMaster.ini cạnh plugin. Thay đổi ở đây được lưu vào đó ngay lập tức.
 Jade	Ngọc bích
 Jewel	Đá quý
 jewel	đá quý
 Keyboard & Mouse Shortcuts	Phím tắt Bàn phím & Chuột
+Keys	Phím
+Keys and tools	Chìa khóa và công cụ
 Kuku Pot Sealed Item	Vật phẩm phong ấn Bình Kuku
 kuku-pot-item	vat-pham-binh-kuku
+Language	Ngôn ngữ
+Largest limit	Giới hạn lớn nhất
+Last error	Lỗi gần nhất
+learned from the game	học được từ trò chơi
+Leave every size alone	Để nguyên mọi kích thước
+Leave living creatures alone	Để yên sinh vật còn sống
+left as the game has them	để nguyên như trò chơi đặt
 Legendary mounts	Thú cưỡi huyền thoại
 List	Danh sách
+List price	Giá niêm yết
+list price %lld copper	giá niêm yết %lld đồng
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Ước tính giá niêm yết: giá niêm yết sản phẩm trừ giá nguyên liệu. Cửa hàng mua lại thấp hơn giá niêm yết.
+Load	Tải
+load a save to see it	tải một bản lưu để xem nó
 Load Circuit	Tải hành trình
+loaded	đã tải
 Loading databases...	Đang tải cơ sở dữ liệu...
 Loading item data...	Đang tải dữ liệu vật phẩm...
 Location report copied to clipboard.	Đã sao chép báo cáo vị trí vào khay nhớ tạm.
+locked	đã khóa
+Log	Nhật ký
+Log: %ls	Nhật ký: %ls
+Loot	Loot
+Loot all	Loot tất cả
+Loot engine	Công cụ loot
+Loot engine not started.	Công cụ loot chưa khởi động.
+Loot everything in range now	Loot mọi thứ trong tầm ngay bây giờ
+Loot everything in range once	Loot mọi thứ trong tầm một lần
 Loot sources from %s (%d):	Nguồn rơi từ %s (%d):
+loot: %s	loot: %s
 looted	đã nhặt
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Giảm hệ số nhân không làm nhỏ lại một chồng bạn đã xếp sẵn. Một ô chứa nhiều hơn mức trò chơi hiện cho phép vẫn giữ nguyên những gì trong đó cho tới khi bạn lấy bớt ra, và bất cứ thứ gì vượt quá giới hạn mới đều có thể mất.
+machinery or a fixture, not loot	máy móc hoặc thiết bị cố định, không phải chiến lợi phẩm
 Map	Bản đồ
 Map & Pins Behavior	Hành vi Bản đồ & Ghim
 Map coordinates	Tọa độ bản đồ
@@ -726,22 +467,37 @@ Mark Chest##rad	Đánh dấu rương##rad
 Mark nearby chest opened	Đánh dấu rương gần đây đã mở
 Marked chest as opened: %s	Đã đánh dấu rương đã mở: %s
 markers	điểm đánh dấu
+Master Looter v%s for game build %s	Master Looter v%s cho bản dựng trò chơi %s
+Materials	Nguyên liệu
 Maximum map icons	Số biểu tượng bản đồ tối đa
 Meat	Thịt
 meat	thịt
+mechanism part	một phần cơ cấu
 Medicinal Herb	Thảo dược
+Memory chips and puzzle parts	Chip ký ức và mảnh ghép câu đố
+Mine ore veins for you	Tự động khai thác vỉa quặng cho bạn
+Minimum list price (copper)	Giá niêm yết tối thiểu (đồng)
 Missing	Còn thiếu
+missing	thiếu
 Missing gear list price: %lld copper (Craft delta: %+lld)	Giá niêm yết trang bị thiếu: %lld đồng (Chênh lệch chế tạo: %+lld)
+missing MasterLooter.items.tsv	thiếu MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Đã sao chép danh sách nguyên liệu thiếu vào khay nhớ tạm!
 Missing raw materials	Thiếu nguyên liệu thô
+mission object	vật thể nhiệm vụ
 more	thêm
+more matches; type more of the name	còn các kết quả khớp khác; gõ thêm phần tên
 Most profitable	Sinh lời nhất
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Hầu hết mọi thứ trò chơi cho phép bạn xếp chồng tới 100, nên ở x10 chúng chứa được 1000. Nó áp dụng cho mọi thứ có thể xếp chồng, và không bao giờ áp dụng cho thứ không xếp chồng được, như vũ khí và áo giáp, và những chồng đồ sâu nhất trong trò chơi dừng lại ở giới hạn mà mod đó báo cáo ở trên. Chọn hệ số nhân lớn hơn sẽ có hiệu lực ngay lập tức; hệ số nhỏ hơn phải chờ đến lần khởi động sau, vì một chồng đồ đã xếp thì không thể thu nhỏ xuống dưới mức đang có trong đó.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Hầu hết mọi thứ trò chơi cho phép bạn xếp chồng tới 100, nên ở x10 chúng chứa được 1000. Nó áp dụng cho mọi thứ có thể xếp chồng, và không bao giờ áp dụng cho thứ không xếp chồng được, như vũ khí và áo giáp, và những chồng đồ sâu nhất trong trò chơi dừng lại ở giới hạn mà mod đó báo cáo ở trên. Hệ số nhân được đọc khi trò chơi khởi động, nên phải khởi động lại trò chơi thì nó mới có hiệu lực.
+Mounts and vehicles	Thú cưỡi và phương tiện
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Hệ số được lưu ngay; khởi động lại game một lần để kích hoạt hook thu thập mới.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Nhân lượng rơi từ điểm thu thập và mạch quặng qua Tự động nhặt (không áp dụng nhặt tay hoặc xác).
 Mushroom	Nấm
 mushroom	nấm
 My Bag & Storages	Túi & Kho của tôi
 My collection	Bộ sưu tập của tôi
+name a new preset	đặt tên cho cấu hình mới
+Nearby	Xung quanh
 Nearby Items	Vật phẩm gần đây
 Nearby only	Chỉ gần đây
 Nearby: %d  |  Missing nearby: %d	Gần đây: %d  |  Thiếu gần đây: %d
@@ -749,15 +505,20 @@ Nearest Blacksmith	Thợ rèn gần nhất
 Nearest Blacksmith pinned on map!	Đã ghim Thợ rèn gần nhất lên bản đồ!
 Nearest Shop	Cửa hàng gần nhất
 Never	Không bao giờ
+never	không bao giờ
+Never move	Không bao giờ chuyển
 NEW	MỚI
 New collection discoveries	Khám phá bộ sưu tập mới
 NEW COLLECTION PIECE!	MẢNH BỘ SƯU TẬP MỚI!
 New found	Mới tìm thấy
 Next missing nearby	Đồ thiếu tiếp theo gần đây
 Next Stop	Điểm dừng tiếp theo
+no	không
 No Blacksmith coordinates indexed.	Chưa có tọa độ Thợ rèn nào.
 No exact map location	Không có vị trí bản đồ chính xác
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Chưa ghim mục tiêu nào. Nhấp \"Ghim mục tiêu\" trên vật phẩm để theo dõi và cộng dồn nguyên liệu.
+no interaction node	không có điểm tương tác
+no item by that name that is not listed already	không có vật phẩm nào mang tên đó mà chưa có trong danh sách
 No item overrides yet. Search by Portuguese or English name to set one.	Chưa có ngoại lệ vật phẩm. Tìm bằng tên tiếng Bồ Đào Nha hoặc tiếng Anh để đặt.
 No items skipped by filters yet this session.	Chưa có vật phẩm nào bị bộ lọc bỏ qua trong phiên này.
 No known location for the missing materials	Không có vị trí đã biết cho nguyên liệu thiếu
@@ -775,31 +536,82 @@ No Shop coordinates indexed.	Chưa có tọa độ Cửa hàng nào.
 No source listed	Không ghi nguồn
 No uncollected stops with coordinates found for route.	Không tìm thấy điểm dừng chưa thu thập có tọa độ cho tuyến đường.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Điểm thu thập được đặt tên theo prefab; mục thiếu trong bảng được nhận diện ở lần thu hoạch đầu. Số loại thay đổi giữa các phiên nên không lưu sau khi thoát.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Các điểm mà bảng prefab không đặt tên được và chưa cho ra thứ gì trong phiên này. Tắt (mặc định) sẽ để chúng yên. Bật khiến mod thu thập chúng để tìm hiểu, nghĩa là một cây cỏ có thể bị lấy dù mục Cây cỏ đang tắt.
+none	không có
 none saved yet	chưa lưu gì
+none seen	chưa thấy cái nào
 Normal mounts	Thú cưỡi thường
 North##rad	Bắc##rad
 Not found yet	Chưa tìm thấy
+not found yet	chưa tìm thấy
+not found, bound keys also reach the game	không tìm thấy, các phím đã gán cũng vẫn đến được trò chơi
+not in item database	không có trong cơ sở dữ liệu vật phẩm
+Not on this game version: Private Storage Master could not find the move it needs.	Không có trên phiên bản trò chơi này: Private Storage Master không tìm thấy thao tác di chuyển mà nó cần.
+not ready (node empty)	chưa sẵn sàng (điểm trống)
+not resolved yet	chưa được phân giải
+not started	chưa khởi động
+not yet	chưa
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Chưa sở hữu trong bộ sưu tập này. Khoảng cách là đường thẳng; bản đồ game sẽ tính lộ trình.
 Note (optional)	Ghi chú (tùy chọn)
+nothing	không có gì
 Nothing looted yet this session.	Chưa nhặt được gì trong phiên này.
 Nothing profitable matches the current filters.	Không có mục sinh lời nào khớp bộ lọc hiện tại.
+nothing taken yet this session	chưa lấy gì trong phiên này
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Không thứ gì bạn tự tay nhặt bị xóa, dù có thú cưng hay lính đánh thuê đi cùng hay không.
 Notify when a collection category or set is completed	Thông báo khi hoàn thành danh mục hoặc bộ
+now %d of %d used	hiện dùng %d trong %d
 NPCs & Rewards	NPC & Phần thưởng
+Object	Vật thể
+object	vật thể
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Vật thể được liệt kê từ gần nhất, kèm quy tắc đã quyết định cho từng cái. Điểm trống hiển thị là chưa sẵn sàng cho đến khi trò chơi hoặc việc kích hoạt lấp đầy chúng. Những gì bạn đang mặc và mang theo không được liệt kê.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Vật thể gần hơn khoảng cách này được coi là trang bị của chính bạn. Đây là một lớp bảo hiểm; trang bị của bạn còn được nhận diện bằng những cách khác.
+Objects per burst press	Số vật thể mỗi lần bấm nhanh
+Objects per scan	Số vật thể mỗi lần quét
+Off	Tắt
+off	tắt
+off, see the error below	tắt, xem lỗi bên dưới
+off, the mod is disabled	tắt, mod đang bị vô hiệu hóa
+on a living creature	trên sinh vật còn sống
+on the player	trên người chơi
+on XInput slot %d	trên khe XInput %d
 On-screen notices	Thông báo trên màn hình
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Một cú nhấp cho mỗi nhóm lớn. Bảng bên dưới vẫn đặt từng loại riêng lẻ; một nhóm hiện dấu gạch ngang khi chỉ một phần trong đó đang bật.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Một phím riêng lẻ. Tổ hợp với Ctrl và Alt không bao giờ được đọc, vì các phím này im lặng khi đang giữ Ctrl hoặc Alt.
 Only missing	Chỉ đồ thiếu
 Only missing drops	Chỉ đồ rơi thiếu
+Only move what was picked up	Chỉ chuyển những gì đã nhặt được
 open	mở
 Open an enemy in the Drop Bestiary:	Mở một kẻ địch trong Sách quái & rơi đồ:
+Open and close this menu	Mở và đóng menu này
+Open folder	Mở thư mục
+Open now	Mở ngay
 Opened chests tracked: %d	Rương đã mở được theo dõi: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Mở thư mục trong Explorer. Nhật ký được ghi lại mỗi lần khởi động và là thứ cần đính kèm khi báo lỗi.
+Ore and stone	Quặng và đá
+ore off	quặng tắt
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Quặng, ngọc, đá, gỗ, da thú, thảo dược, thuốc nhuộm, hàng hóa buôn bán và các nguyên liệu chế tác khác.
 Other sources	Nguồn khác
 Others	Khác
+out of range	ngoài tầm
+Overlay	Lớp phủ
+Override	Ghi đè
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Ghi đè bộ lọc lớp/giá trị cho vật phẩm từ bậc này trở lên (nhiệm vụ, trộm cắp và quy tắc Không bao giờ vẫn được bảo vệ).
 Overview	Tổng quan
+owned by someone (theft)	thuộc sở hữu người khác (trộm cắp)
+Ownership	Quyền sở hữu
+Ownership oracle	Bộ kiểm tra quyền sở hữu
+Pace	Nhịp độ
 Pack	Gói
+part of a creature or a mechanism	một phần của sinh vật hoặc cơ cấu
+part of a mechanism, not loose loot	một phần của cơ cấu, không phải chiến lợi phẩm rơi rớt
+part of the Reed Field quest, take it by hand	một phần của nhiệm vụ Reed Field, hãy nhặt bằng tay
 Pause at camp or house	Tạm dừng ở trại hoặc nhà
 Pause while mounted	Tạm dừng khi đang cưỡi
+paused: %s	tạm dừng: %s
 Personal milestone completed: %s	Hoàn thành cột mốc cá nhân: %s
+Pets and companions follow the filters	Thú cưng và đồng hành tuân theo bộ lọc
 pick one	chọn một
+pick up off	nhặt tắt
 Pieces in this set	Các mảnh trong bộ này
 Pin at Player	Ghim tại người chơi
 Pin closest missing	Ghim đồ thiếu gần nhất
@@ -816,15 +628,35 @@ Pinned in goals	Đã ghim trong mục tiêu
 Pinned in overlay (in-game map offline or no coordinates)	Đã ghim trên lớp phủ (bản đồ game ngoại tuyến hoặc thiếu tọa độ)
 Pinned on World Map (known location)!	Đã ghim trên Bản đồ Thế giới (vị trí đã biết)!
 Plan Full Set	Lên kế hoạch trọn bộ
+Plants	Cây cỏ
+plants off	cây cỏ tắt
+Player	Người chơi
+Player equipment.	Trang bị của người chơi.
+Player not found in the scene yet.	Chưa tìm thấy người chơi trong cảnh chơi.
 Player: %.1f, %.1f, %.1f	Người chơi: %.1f, %.1f, %.1f
 Popup Corner	Góc thông báo
 Portable backup imported and restored.	Đã nhập và khôi phục bản sao lưu di động.
 Preset applied: Balanced	Đã áp dụng mẫu: Cân bằng
 Preset applied: Fast Farm	Đã áp dụng mẫu: Farm nhanh
 Preset applied: Safe	Đã áp dụng mẫu: An toàn
+Presets	Cấu hình
+press a key (Escape cancels)	nhấn một phím (Escape để hủy)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	nhấn một phím, kèm Ctrl, Shift hoặc Alt nếu bạn muốn (Escape để hủy)
+Private Storage expansions	Mở rộng kho chứa riêng
+Private Storage Master %s for game build %s	Private Storage Master %s cho bản dựng trò chơi %s
+Private Storage Master did not hand over its defaults	Private Storage Master không trả về các giá trị mặc định của nó
+Private Storage Master did not hand over its store loot settings.	Private Storage Master không trả về các thiết lập Cất loot của nó.
+Private Storage Master on	Private Storage Master đang bật
+Private Storage Master refused the change	Private Storage Master từ chối thay đổi đó
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi cũng đang được cài đặt. Cả hai đều thay đổi cùng những phần của trò chơi; hãy gỡ bỏ mod đó.
 Profitable crafts	Công thức sinh lời
 Profitable only	Chỉ mục sinh lời
 Progress by collection. Select a row to browse its items.	Tiến độ theo bộ sưu tập. Chọn một dòng để xem vật phẩm.
+protected item name	tên vật phẩm được bảo vệ
+Put what Master Looter picks up into storage	Cất những gì Master Looter nhặt được vào kho chứa
+Puts every setting and rule back to what it was at that moment.	Đưa mọi thiết lập và quy tắc trở lại đúng như tại thời điểm đó.
+quest or memory trigger	nhiệm vụ hoặc điểm kích hoạt ký ức
 Quests	Nhiệm vụ
 Quick Actions	Thao tác nhanh
 Quick Presets	Mẫu nhanh
@@ -836,77 +668,130 @@ Radar offset X	Độ lệch X radar
 Radar offset Y	Độ lệch Y radar
 Radar range	Phạm vi radar
 Radar size	Kích thước radar
+Raising stack limits	Nâng giới hạn chồng đồ
+Ranges (metres)	Phạm vi (mét)
 Rates appear after the first few seconds of the session.	Tốc độ hiển thị sau vài giây đầu của phiên.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Chuột, sóc, chim, thằn lằn, ếch và kỳ giông: bất cứ thứ gì khác mà trò chơi cho nguyên con vào túi đồ.
 Raw object path: %s	Đường dẫn đối tượng thô: %s
+Reaching nodes	Vươn tới các điểm
+read from the save	đọc từ bản lưu
 READY	SẴN SÀNG
 Ready to craft	Sẵn sàng chế tạo
 reagent	thuốc thử
+Rebind	Gán lại phím
+Recent loot	Đồ loot gần đây
 Recenter	Về giữa
 Recover lost item	Khôi phục vật phẩm mất
 Recovery NPC (after obtaining/losing)	NPC khôi phục (sau khi nhận/mất)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Phân tách đệ quy nguyên liệu trung gian xuống nguyên liệu thô có thể thu thập.
+Refresh	Làm mới
 Region not included in catalog	Khu vực không có trong danh mục
+Reload from the ini	Tải lại từ tệp ini
+Reload now	Tải lại ngay
+Remove	Loại bỏ
 Remove / Toggle	Gỡ / Chuyển đổi
 Remove from goals	Xóa khỏi mục tiêu
 Remove goal	Xóa mục tiêu
 Replace current settings and collection?	Thay thế cài đặt và bộ sưu tập hiện tại?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Thay thế mọi thiết lập cùng mọi quy tắc loại, thẻ và vật phẩm bằng những gì cấu hình đó chứa, rồi ghi vào MasterLooter.ini. Không gì trong thiết lập hiện tại được giữ lại, nên hãy sao lưu trước nếu bạn muốn giữ chúng.
 Report wrong location	Báo cáo sai vị trí
 Req. Level	Cấp y/c
 Research location from catalog	Tra cứu vị trí từ danh mục
+Reset all tags	Đặt lại tất cả thẻ
 Reset stats	Đặt lại thống kê
+Reset to defaults	Đặt lại về mặc định
+resolved	đã phân giải
 Resource	Tài nguyên
+Restart the game for the multiplier you picked to take effect.	Khởi động lại trò chơi để hệ số nhân bạn chọn có hiệu lực.
+Retry the same object after (ms)	Thử lại cùng vật thể sau (ms)
 Right-click to set GPS	Nhấp phải để đặt GPS
 RMB	Chuột phải
 Rotate with character	Xoay theo nhân vật
 Route	Tuyến đường
 Route %zu/%zu: %s	Tuyến %zu/%zu: %s
+Route id	ID lộ trình
 Route stop %zu/%zu: %s	Điểm dừng %zu/%zu: %s
 Route: Active Category	Tuyến: Danh mục hiện tại
 Route: Pinned Goals	Tuyến: Mục tiêu đã ghim
 Routes & Navigation	Tuyến đường & Dẫn đường
+Rule	Quy tắc
 Rule Audit: Recently Skipped	Kiểm tra quy tắc: Vừa bỏ qua
 Safe	An toàn
 same as gathering	giống thu thập
-Saque de inimigos	Chiến lợi phẩm kẻ địch
+Enemy Drops	Chiến lợi phẩm địch
 Save Circuit	Lưu hành trình
 Save filter	Lưu bộ lọc
+Save now	Lưu ngay
+Saved	Đã lưu
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Đã lưu là \"%s\": tên cấu hình chỉ giữ chữ cái, chữ số, dấu cách, dấu gạch ngang và dấu gạch dưới.
 Saved map filters	Bộ lọc bản đồ đã lưu
 Saved Pins (%d)	Ghim đã lưu (%d)
+Say so on screen when the bag stops taking things	Báo trên màn hình khi túi đồ ngừng nhận thêm đồ
+scan %.1f ms	quét %.1f ms
+Scan radius	Bán kính quét
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Lượt quét %ld, sự kiện đã gửi %ld, tick bơm %ld, lỗi được chặn %ld, loại điểm đã học %d
+Scans per second	Số lượt quét mỗi giây
 Seafood	Hải sản
 seafood clam shellfish	hai-san ngheu so
 Search	Tìm kiếm
 Search boss, enemy or drop item...	Tìm trùm, kẻ địch hoặc đồ rơi...
 Search by name, class or tag...	Tìm theo tên, lớp hoặc thẻ...
 Search craftable item...	Tìm vật phẩm chế tạo được...
+search item name or key (3+ letters)	tìm theo tên hoặc mã vật phẩm (từ 3 ký tự trở lên)
 Search owned items in bag or chests...	Tìm vật phẩm đang có trong túi hoặc rương...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Lục soát những người bạn giết, một lần cho mỗi thi thể. Động vật thuộc mục Xác thú. Thứ lục soát mang lại đến trước khi bộ lọc của bạn kịp thấy nó, giống như với xác thú, và Thả loot bị từ chối từ thi thể dưới mục Chung sẽ đặt lại xuống đất những gì bị từ chối.
 seaweed algae	rong-bien tao
 Secondary stats	Chỉ số phụ
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Đồ bán trong túi: %d món  |  Giá ước tính: %lld đồng
+Sending events	Đang gửi sự kiện
 Session Farm & Yield	Phiên Farm & Sản lượng
+Set	Đặt
+set	đã đặt
 Set bonuses & effects	Hiệu ứng & chỉ số bộ
 SET PIECE	MẢNH BỘ
 Set piece: %s (%d/%d)	Mảnh bộ: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Đã lên kế hoạch bộ: thêm %d mảnh thiếu vào Mục tiêu!
+set this launch	đã đặt cho lần khởi động này
 Sets	Bộ trang bị
 Settings	Cài đặt
 settings and collection	cài đặt và bộ sưu tập
+Settings file	Tệp thiết lập
 settings only	chỉ cài đặt
+Settings: %ls	Thiết lập: %ls
 Shift+Click any item to update comparison.	Shift+Nhấp vào vật phẩm bất kỳ để cập nhật so sánh.
 Shop / Object	Cửa hàng / Vật thể
 Shop / Vendor	Cửa hàng / Thương nhân
 Shop location from catalog	Vị trí cửa hàng từ danh mục
 Shops	Cửa hàng
 Shortcut Tips	Mẹo phím tắt
+Show a notice when loot is stored	Hiện thông báo khi loot được cất vào kho
 Show a popup when a new collection item is found	Hiện thông báo khi tìm thấy vật phẩm sưu tầm mới
 Show Blacksmiths	Hiện Thợ rèn
+Show on-screen notices	Hiện thông báo trên màn hình
 Show Shops	Hiện Cửa hàng
 Show static map items	Hiện vật phẩm tĩnh trên bản đồ
 Show tags	Hiện thẻ
+Showing current overrides. Type to search all %d items.	Đang hiện các ghi đè hiện tại. Gõ để tìm trong tất cả %d vật phẩm.
+Showing the nearest %d of %d. The rest are further away.	Đang hiện %d gần nhất trong tổng số %d. Số còn lại ở xa hơn.
 Side-by-Side Comparison	So sánh song song
 Silence all categories	Tắt tiếng mọi danh mục
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Từ Private Storage Master 1.1.4, Arrow cũng có sẵn trong danh sách, nên mũi tên bạn nhặt lại sẽ ở nguyên trong ống tên.
+Size changes take effect the next time the game starts.	Thay đổi kích thước có hiệu lực từ lần khởi động trò chơi kế tiếp.
+Sizes	Kích thước
 Skills / Passives / Effects	Kỹ năng / Nội tại / Hiệu ứng
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Lột da những con vật bạn giết, một lần cho mỗi xác. Con người thuộc mục Thi thể. Mod không bao giờ thấy thứ lột da mang lại trước khi nó đến, nên bộ lọc của bạn không thể ngăn nó đến. Để những gì bị từ chối được đặt lại xuống đất, hãy bật Thả loot bị từ chối từ thi thể dưới mục Chung.
+Skip all	Bỏ qua tất cả
+Skip items shops refuse to buy	Bỏ qua vật phẩm mà cửa hàng từ chối mua
 Skip loose Tier 1 gear	Bỏ qua trang bị Bậc 1 rời
+Skip quest equipment	Bỏ qua trang bị nhiệm vụ
+Skip quest items	Bỏ qua vật phẩm nhiệm vụ
+skip: %s	bỏ qua: %s
+Small animals	Động vật nhỏ
+small animals off	động vật nhỏ tắt
 Sockets	Lỗ khảm
+Some changes take effect the next time the game starts.	Một số thay đổi có hiệu lực từ lần khởi động trò chơi kế tiếp.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Một số vật phẩm đã đạt tới chồng đồ lớn nhất mà mod đó cho phép, %d, và dừng lại ở đó.
+someone is wearing this; taking it would copy it	có người đang mặc thứ này; lấy nó sẽ tạo ra một bản sao
 Sort by total profit	Sắp xếp theo tổng lợi nhuận
 Source	Nguồn
 Source lists may be summarized; +N means more entries were omitted.	Danh sách nguồn có thể được tóm tắt; +N nghĩa là còn mục bị ẩn.
@@ -916,23 +801,61 @@ Source:	Nguồn:
 Species rules can be set on the Advanced -> Items tab.	Quy tắc loài có thể đặt ở thẻ Nâng cao -> Vật phẩm.
 Spirit Reagent	Thuốc thử Tinh thần
 Spoilers	Tiết lộ
+stack at one point (storage contents)	chồng tại một điểm (nội dung kho chứa)
+Stack multiplier	Hệ số nhân chồng đồ
+Stacks	Chồng đồ
+stacks are the size the game ships	các chồng đồ có kích thước như lúc trò chơi phát hành
 Stamina Reagent	Thuốc thử Thể lực
 Start GPS Route	Bắt đầu tuyến GPS
+Status	Trạng thái
 Steel	Thép
 Stop	Dừng
+Stop pets looting	Ngăn thú cưng nhặt đồ
+Stop pets looting bodies	Ngăn thú cưng lục soát thi thể
+Stop pets picking up loose items	Ngăn thú cưng nhặt vật phẩm rơi rớt
 Stop Route	Dừng tuyến
+Storage	Kho chứa
+Storage keys	Phím kho chứa
+Storage sizes	Kích thước kho chứa
+Store loot	Cất loot
+Store what your pet loots from bodies	Cất những gì thú cưng của bạn lục soát được từ thi thể
+Storing loot needs a newer Private Storage Master.	Việc cất loot cần một bản Private Storage Master mới hơn.
 Subcategory	Danh mục con
 Swap items	Đổi vật phẩm
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Bàn, ghế, giường, thảm, đèn, nến, tranh, chậu cây và những thứ còn lại của một căn phòng có nội thất, dù bạn nhặt từ sàn hay lấy từ chính điểm tương tác của nó. Hầu hết có giá niêm yết chỉ một hoặc hai đồng, nhưng thảm và giường sang trọng có thể lên tới hàng nghìn, nên hãy bật mục này trước khi trang trí một căn nhà. Rương và những thứ khác dùng để đựng đồ được xử lý bởi mục Vật chứa thay vào đó. Mặc định là tắt.
 Tactical Compass	La bàn chiến thuật
 Tactical Radar & Compass	Radar & La bàn chiến thuật
+Tag	Thẻ
+Tags	Thẻ
+tags, any of which can be set to never in the Tags tab:	thẻ, bất kỳ thẻ nào trong số này cũng có thể được đặt thành “không bao giờ” trong tab Thẻ:
+Take goods that belong to someone	Lấy hàng hóa thuộc về người khác
+Take goods that belong to someone, on / off	Bật/tắt lấy hàng hóa thuộc về người khác
+Take items the database cannot name	Lấy vật phẩm mà cơ sở dữ liệu không đặt tên được
+Take owned goods on / off	Bật/tắt lấy tài sản của người khác
+take this one by hand, looting it can lock the quest	hãy tự tay lấy cái này, nhặt nó có thể khóa nhiệm vụ
 Target	Mục tiêu
+That mod did not hand over its stack settings.	Mod đó đã không trao lại các thiết lập chồng đồ của nó.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Cả 60 loại thuốc nhuộm, cả loại bạn đã biết lẫn loại chưa biết. Trò chơi cũng gắn thẻ nội thất cho mọi thuốc nhuộm, nhưng công tắc này mới là thứ quyết định chúng. Thuốc nhuộm trên kệ cửa hàng thuộc về chủ tiệm và được để nguyên, trừ khi Lấy hàng hóa thuộc về người khác đang bật. Mặc định tắt.
 The catalog does not include a confirmed way to obtain this item.	Danh mục không có cách chắc chắn để nhận vật phẩm này.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Danh mục có liệt kê cách nhận nhưng không có tọa độ chính xác để đặt điểm đánh dấu.
 The collection could not be saved before export.	Không thể lưu bộ sưu tập trước khi xuất.
 the game had already read its item table	game đã đọc bảng vật phẩm rồi
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Trò chơi xóa các vật thể đã lấy với một khoảng trễ. Điều này ngăn cùng một vật thể được gửi hai lần trong lúc nó biến mất.
+The game treats this as stealing and will put a bounty on you.	Trò chơi coi đây là hành vi trộm cắp và sẽ treo tiền thưởng truy nã bạn.
 The in-game map calculates the route distance after you mark the destination.	Bản đồ trong game sẽ tính khoảng cách sau khi bạn đánh dấu điểm đến.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Các gán phím đã được mang sang từ PrivateStorageAnywhere.ini trong lần chạy đầu tiên.
+the key-block toggle	công tắc chặn phím
+The list is full at %d items.	Danh sách đã đầy ở %d vật phẩm.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod không bao giờ vung cuốc chim. Nó kích hoạt chuỗi vỡ riêng của vỉa quặng, và trò chơi chỉ chạy qua một hàng rơi cho việc đó, trong khi một cú vung thật chạy qua hai hàng, nên phần thưởng của công cụ khai thác không trả gì khi mod tự khai thác. Tùy chọn này cộng lại số quặng còn thiếu qua đúng đường rơi mà trò chơi dùng, nên đó là quặng thật đổ ra mặt đất, không phải một vật phẩm được sao chép vào túi đồ bạn. Hãy đặt nó bằng số quặng công cụ của bạn trả khi khai thác tay trừ đi một: một cây khoan cho ba khi khai thác tay thì cần đặt 2 ở đây. Nó chỉ áp dụng cho một vỉa quặng do mod này đập vỡ, nên việc khai thác bằng tay không bị ảnh hưởng và hai khoản này không thể cộng dồn.
 the multiplier is 1, so nothing is changed	hệ số là 1 nên không có gì thay đổi
+the size dump	bản kê dung lượng
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Tổng số, đã bao gồm các ô từ gói mở rộng đã mua và từ cốt truyện. Đầu bên trái giữ nguyên kích thước của trò chơi.
+This chest holds one of each collectible, so its slots cannot be changed.	Rương này chứa một món của mỗi loại vật phẩm sưu tầm, nên số ô của nó không thể thay đổi.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Tệp này không phải bản sao lưu CrimsonQoL hợp lệ hoặc không thể khôi phục.
+This launch	Lần khởi động này
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Phiên này: %ld đã nhặt, %ld đã thu thập, %ld đã bắt, %ld xác thú
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Thẻ này cần một bản dựng Private Storage Master khớp với phiên bản Master Looter này.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Thẻ này cần Stack Master, hoặc một bản dựng Private Storage Master có nâng giới hạn chồng đồ.
 Tier	Bậc
 tier 1 gear skipped	đã bỏ qua trang bị bậc 1
 Tier 2+ (Green)	Bậc 2+ (Xanh lá)
@@ -942,7 +865,9 @@ Tier 4 (Epic)	Bậc 4 (Sử thi)
 Tier 4+ (Purple)	Bậc 4+ (Tím)
 Tier 5 (Gold)	Bậc 5 (Vàng)
 Tier 5 (Legendary)	Bậc 5 (Huyền thoại)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Gỗ và cành cây dưới đất, cùng các điểm cho ra chúng. Phần lớn trong số đó chứa gì được đọc ngay từ dữ liệu của trò chơi, nên từ chối loại wood ở thẻ Loại sẽ để cây đứng nguyên và cả gỗ nằm dưới gốc. Ở nơi trò chơi không nói gì về một điểm, công tắc này là cách kiểm soát duy nhất mà nó có.
 Tip	Mẹo
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Để một loài được yên, hãy đặt quy tắc cho vật phẩm mà nó biến thành về “không bao giờ” trong tab Vật phẩm: Item_Tench, Item_Ricefish, Item_Iguana. Mod đọc chính hàng dữ liệu của sinh vật đó trong bảng nhân vật của trò chơi, nên nó biết đang nhìn vào loài nào trước khi bắt bất cứ thứ gì. Một vài sinh vật khác thường vẫn phải đoán qua tên mô hình của chúng và chỉ bị bắt theo loại.
 Top Left	Trên trái
 Top Right	Trên phải
 Total	Tổng
@@ -950,26 +875,258 @@ Total materials needed	Tổng nguyên liệu cần
 Track on top bar	Theo dõi trên thanh trên
 Track Route (Auto-GPS)	Theo dõi tuyến (Tự động GPS)
 Tracker HUD	HUD Theo dõi
+Treasure and keepsakes	Kho báu và vật kỷ niệm
 Trust items	Tin tưởng vật phẩm
+Turn that on and off	Bật rồi tắt nó lại
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Hai nút cùng lúc, không bao giờ một nút: từng nút đơn lẻ đã có tác dụng riêng trong trò chơi này. Mod chỉ đọc tay cầm, nên trò chơi vẫn nhận được cả hai nút. Hãy chọn một cặp không làm gì khi bấm cùng nhau, như hai nút vai, hoặc Back cùng một nút mặt trước.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Hai thứ chứa đồ. Rương, thùng và điểm chiến lợi phẩm mà bạn mở, vốn hiếm khi đáp lại sự kiện nhặt đồ. Và bất cứ thứ gì dưới đất có nhiệm vụ chứa đồ: chai, lọ, nồi đất, túi nước, bình hoa và những thùng chứa do bạn đặt xuống. Mặc định tắt, và tắt nghĩa là một kệ đầy đồ gốm vẫn nằm nguyên chỗ cũ. Hộp phần thưởng không thuộc diện này, vì chúng tự thân là chiến lợi phẩm và thuộc về Kho báu và vật kỷ niệm ở thẻ Loại.\n\nThứ lấy ra từ một cái rương không được đối chiếu với bộ lọc của bạn. Trò chơi giao toàn bộ phần bên trong trong một lần và mod không bao giờ thấy chúng như những đối tượng riêng, nên với chúng thì công tắc này là được tất cả hoặc không gì cả.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Chưa gán phím cho đến khi bạn thiết lập nó. Trò chơi gọi việc lấy tài sản của người khác là trộm cắp và sẽ treo tiền thưởng truy nã bạn vì việc đó, nên đây là công tắc bạn sẽ muốn bật trong chốc lát rồi tắt lại ngay, điều không hợp với một menu lắm.
 Unfollow	Bỏ theo dõi
+Unidentified nodes	Điểm chưa xác định
+unidentified nodes off	điểm chưa xác định tắt
 Unidentified object	Vật thể chưa xác định
+unidentified: could be a fish, a flying insect or a bird	chưa xác định: có thể là cá, côn trùng biết bay hoặc chim
+unidentified: could be an insect or a small animal	chưa xác định: có thể là côn trùng hoặc động vật nhỏ
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Loại: %zu  |  Số lượng: %lld  |  Giá ước tính: %lld đồng
 unit	cái
 Unknown	Không rõ
 Unmark owned	Bỏ đánh dấu đã có
+unnamed item	vật phẩm không tên
 Untrack	Bỏ theo dõi
 Use filter	Dùng bộ lọc
+Use this language	Dùng ngôn ngữ này
 Used in Recipes	Dùng trong công thức
+using the player's own field	dùng trường dữ liệu riêng của người chơi
 Vegetable	Rau củ
 vegetable	rau củ
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Rau củ, trái cây và ngũ cốc: khoai lang, lúa mạch, bắp cải, táo, nho và những thực phẩm canh tác hoặc hái lượm khác, dù còn trên cây hay nằm rời rạc. Những thứ này từng thuộc mục Vật phẩm trên mặt đất, đó là lý do tắt Cây cỏ vẫn khiến một cánh đồng bị vét sạch: trong số 72 điểm thu hoạch của trò chơi, 44 là cây trồng và chỉ 28 là cây cỏ.
+Verbose log	Nhật ký chi tiết
+Verdict	Kết luận
 View Set	Xem bộ
+waiting	đang chờ
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Đang chờ khởi động lại, hoặc chọn lại nó khi đang ở ngoài thế giới trong game và nó sẽ có hiệu lực ngay.
 waiting for map update hook (hits %llu)	đang chờ hook cập nhật bản đồ (hits %llu)
 Waiting for player coordinates in world...	Đang chờ tọa độ người chơi trong thế giới...
+waiting for the game to check an item	đang chờ trò chơi kiểm tra một vật phẩm
+waiting for the game to check ownership once	đang chờ trò chơi kiểm tra quyền sở hữu một lần
+Waiting for the world to load.	Đang chờ thế giới tải xong.
+Watch	Theo dõi
+Watch mode	Chế độ theo dõi
+Watch mode (menu stays up, you keep playing)	Chế độ theo dõi (menu vẫn hiện, bạn tiếp tục chơi)
+Watch mode: the game has your controls. %s to interact, %s to close.	Chế độ theo dõi: trò chơi đang nắm quyền điều khiển của bạn. %s để tương tác, %s để đóng.
+Watch mode: the game has your controls. %s to interact.	Chế độ theo dõi: trò chơi đang nắm quyền điều khiển của bạn. %s để tương tác.
+Weapons and armor	Vũ khí và giáp
+What enters the working list at all. The ranges below are clamped to it.	Quyết định thứ gì được đưa vào danh sách làm việc. Các phạm vi bên dưới bị giới hạn theo nó.
+What to collect	Thứ cần thu thập
 Where to get it	Nơi kiếm
+Why	Vì sao
 Window size	Kích thước cửa sổ
+Wood	Gỗ
+wood off	gỗ tắt
+working	đang hoạt động
 World & Collectibles	Thế giới & Đồ sưu tầm
+World (actor manager)	Thế giới (actor manager)
 World activities	Hoạt động thế giới
 World map state	Trạng thái bản đồ thế giới
 Worn / Drop	Hỏng / Rơi
+worn by someone	đang được người khác mặc
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Trang bị đang mặc mà kẻ địch thả ra khi chết. Rẻ và nặng, nhưng có nhiều.
+worn or carried by you	bạn đang mặc hoặc mang theo
+Wrap the swapchain	Bọc swapchain
+Write the size dump to the log	Ghi bản kê dung lượng vào nhật ký
+Write translation template	Ghi mẫu bản dịch
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Ghi MasterLooter.template.txt cạnh plugin, chứa mọi dòng menu đã hiển thị trong phiên này. Hãy mở hết các tab trước, vì một dòng chỉ xuất hiện sau khi đã được vẽ ra. Dịch phần bên phải của mỗi bản ghi, lưu thành MasterLooter.<language>.txt, rồi điền ngôn ngữ đó vào đây.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Ghi các thiết lập hiện tại vào \"%s\". Hãy tải nó lên, thay đổi những gì bạn muốn, rồi lưu lại.
+Writes the settings as they are now, named %s.	Ghi các thiết lập hiện tại, đặt tên là %s.
+x%d, by %s	x%d, bởi %s
 Yaw##rad	Hướng nhìn##rad
+yes	có
+you dropped this	bạn đã vứt bỏ
+your own camp farm (off)	nông trại riêng của bạn (tắt)
+your rules refuse all ore, jewels and stone	quy tắc của bạn từ chối quặng, đá quý và đá
+your rules refuse all stone	quy tắc của bạn từ chối mọi loại đá
+your rules refuse everything this node holds	quy tắc của bạn từ chối mọi thứ điểm này chứa
+yours, just out of your hand	của bạn, vừa rời khỏi tay bạn
 Zoom	Thu phóng
+N	B
+NE	ĐB
+E	Đ
+SE	ĐN
+S	N
+SW	TN
+W	T
+NW	TB
+Profit	Lợi nhuận
+silver	bạc
+copper	đồng
+Recipe teaches	Công thức dạy
+Blueprint required (crimsondesert.gg)	Cần bản vẽ (crimsondesert.gg)
+Blueprint	Bản vẽ
+Quest	Nhiệm vụ
+Chest / Box	Rương / Hộp
+Steal	Trộm
+Skinning	Lột da
+Gather	Thu thập
+Capture	Bắt giữ
+Fishing / Capture	Câu cá / Bắt giữ
+World object	Vật thể thế giới
+Map location	Vị trí bản đồ
+World drop	Rơi trong thế giới
+Expedition	Thám hiểm
+Research	Nghiên cứu
+Trust (NPC)	Tin cậy (NPC)
+Recover	Thu hồi
+Starting gear	Trang bị khởi đầu
+World gather	Thu thập thế giới
+Threat (Target)	Đe dọa (Mục tiêu)
+Gift / Reward	Quà / Phần thưởng
+Minigame	Minigame
+Help / Event	Trợ giúp / Sự kiện
+Pickpocket / Trade	Móc túi / Giao dịch
+TO FIND	CẦN TÌM
+JOURNAL	NHẬT KÝ
+GEAR	TRANG BỊ
+LORE	TRI THỨC
+MOUNTS & PETS	THÚ CƯỠI & THÚ CƯNG
+HOUSING	NHÀ Ở
+COOKING	NẤU ĂN
+ABYSS	VỰC THẲM
+SHIPS & WAGONS	THUYỀN & XE
+KEYS	CHÌA KHÓA
+ABYSS GEAR	TRANG BỊ VỰC THẲM
+WORLD & MATERIALS	THẾ GIỚI & NGUYÊN LIỆU
+Armor	Giáp
+Weapons	Vũ khí
+Shields	Khiên
+Damaged	Hư hại
+Recipes	Công thức
+Books	Sách
+Letters & Notes	Thư & ghi chú
+Posters	Áp phích
+Treasure Maps	Bản đồ kho báu
+Mounts	Thú cưỡi
+Pets	Thú cưng
+Equipment	Trang bị
+Feed	Thức ăn
+Decorations	Trang trí
+Lighting & Dyes	Đèn & thuốc nhuộm
+Blueprints	Bản thiết kế
+Dishes	Món ăn
+Drinks	Đồ uống
+Elixirs & Potions	Linh dược & thuốc
+Cooking Recipes	Công thức nấu ăn
+Abyss Artifacts	Cổ vật vực thẳm
+Sealed Artifacts	Cổ vật phong ấn
+Abyss Relics	Di vật vực thẳm
+Ship Parts	Linh kiện tàu
+Wagons & Cannons	Xe & đại bác
+Vehicle Plans	Bản vẽ phương tiện
+Tokens & Keepsakes	Huy hiệu & kỷ vật
+Treasures	Kho báu
+Reactor Cores	Lõi lò phản ứng
+Abyss Blueprints	Bản vẽ vực thẳm
+Ore, Stone & Wood	Quặng, đá & gỗ
+Herbs & Crops	Thảo mộc & nông sản
+Fish & Insects	Cá & côn trùng
+Trade & Trophies	Giao thương & chiến lợi phẩm
+Common	Thường
+Uncommon	Khá
+Rare	Hiếm
+Epic	Sử thi
+Legendary	Huyền thoại
+Campfire / Kitchen	Lửa trại / Bếp
+mat.	nl.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

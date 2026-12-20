@@ -15,484 +15,66 @@
   bag full	  tas vol
  (first 250)	 (eerste 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu treffers)%s
-%d classes	%d klassen
-%d items, %d classes, %d tags	%d items, %d klassen, %d labels
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d regel(s) genegeerd: hun %%d- of %%s-plaatshouders kwamen niet overeen met het Engels, en gebruik ervan zou de verkeerde waarden weergeven.
-%d matches%s	%d resultaten%s
-%d objects within scan range, %d lootable now.	%d objecten binnen scanbereik, %d nu te looten.
-%d overrides	%d uitzonderingen
-%s (key %u, row %d, tier %d)	%s (sleutel %u, rij %d, niveau %d)
-%s (never looted)	%s (nooit geloot)
-%s, let go to keep it	%s, laat los om te bevestigen
-1 match%s	1 resultaat%s
-3 of 3	3 van 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" bestaat al. Overschrijven vraagt eerst om bevestiging.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Een putemmer en dergelijke worden nooit geloot, maar door er een te activeren biedt het spel de interactie aan, zodat je hem zelf kunt gebruiken.
-Abyss and Kuku	Abyss en Kuku
-Abyss gear, Kuku pots and their parts.	Abyss-uitrusting, Kuku-potten en hun onderdelen.
-Accessories	Accessoires
-allowed	toegestaan
-always	altijd
-always beats the class rule; never beats always	altijd wint van de klasseregel; nooit wint van altijd
-Ammunition	Munitie
-Arm mechanism containers too	Ook mechanismecontainers activeren
-Arm nodes ourselves	Punten zelf activeren
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Activeren negeert muren. Houd het bereik kort, anders verzamel je door de muur van de volgende kamer heen. Erts is de uitzondering en wordt altijd tot 25 m geactiveerd, omdat een ader seconden nodig heeft om te reageren; pas vragen zodra je erbovenop staat, betekent dat hij te laat opengaat om nog nuttig te zijn.
-Arming range	Activeringsbereik
-Auto-loot enabled	Automatisch looten ingeschakeld
-Auto-loot on / off	Automatisch looten aan/uit
-Backups	Back-ups
-blank for English	leeg voor Engels
-Books and papers	Boeken en papieren
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Boss-beloningen, artefacten, geheugenvoorwerpen, geldbuidels en beloningskisten.
-Break veins open rather than emptying them	Aders openbreken in plaats van leegmaken
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Openbreken stuurt de eigen toestandsmachine van het spel bij de ader aan: eerst de zwaai die raakt, dan de breuk, zodat het punt zijn inhoud op de grond stort en verdwijnt zoals bij een pikhouweel. Leegmaken haalt het erts in plaats daarvan meteen eruit en slaat de drop volledig over. Geen van beide routes geeft de Mijnbouwopbrengst-bonus van je gereedschap, die het spel alleen toekent aan een zwaai die het als van jou beschouwt; stel daarom het extra bedrag hieronder in om het verschil goed te maken. Elke ader wordt één keer geraakt en daarna met rust gelaten tot het spel hem laat terugkeren.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Vlinders, kevers, libellen, bijen, spinnen, schorpioenen, slakken en de andere kleine dingen die het spel als insecten classificeert. Soorten komen uit de schepseltabel; een schepsel dat de tabel niet kan benoemen wordt alleen gevangen als elke categorie waartoe het zou kunnen behoren aan staat (een vlieger kan een vis, een insect of een vogel zijn).
-captured	gevangen
-Carcasses	Kadavers
-Carcasses and bodies	Kadavers en lichamen
-Bodies	Lichamen
-carcasses off	kadavers uit
-bodies off	lichamen uit
-Catching	Vangen
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Gevangen schepsels, levend of rondliggend; een schepsel dat de tabel kan benoemen volgt zijn klasseregel. Krabben, garnalen en inktvis vallen onder zeevruchten bij Eten en drinken.
-Class	Klasse
-class %s	klasse %s
-Classes	Klassen
-Clear	Wissen
-Clear overrides	Uitzonderingen wissen
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Wist wat deze sessie uit je tas heeft afgeleid. Punten die door de prefabtabel worden benoemd, blijven ongewijzigd.
-Close	Sluiten
-container (off)	container (uit)
-Containers	Containers
-containers off	containers uit
-Controller	Controller
-List price	Catalogusprijs
-Copy	Kopiëren
-Copy path	Pad kopiëren
-Copy to the clipboard.	Kopiëren naar het klembord.
-corpse	lijk
-corpse already searched	lijk al doorzocht
-corpse: loot drops separately	lijk: loot valt apart
-creature	schepsel
-Creatures	Schepsels
-Crops	Gewassen
-crops off	gewassen uit
-Damaged gear	Beschadigde uitrusting
-Dead zone around you	Dode zone om je heen
-Decision	Beslissing
-default	standaard
-DirectX 12 hooks	DirectX 12-hooks
-does not respond	reageert niet
-Draw water from wells	Water uit putten halen
-Engine	Engine
-English	Engels
-entity	entiteit
-entity %08X	entiteit %08X
-entity %08X, %d items across every store	entiteit %08X, %d items in alle opslagplaatsen
-entity %08X, bag %d of %d slots, %d items across every store	entiteit %08X, tas %d van %d vakjes, %d items in alle opslagplaatsen
-Event descriptors	Gebeurtenisdescriptors
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Elke steen: erts- en steenbrokken op de grond, aders, rotsblokken, puinhopen en groevesteen. Een ader wordt gebroken waar hij staat en de inhoud wordt van de vloer opgeraapt, precies wat je houweel doet en wat een betere houweel de moeite waard maakt: de mijnbouwopbrengst-bonus van het gereedschap geldt voor wat valt, niet voor het punt. Elke ader wordt één keer geraakt en daarna met rust gelaten tot het spel hem terugbrengt. Het aanspreken van aders begint zo ver weg als de scan kan zien, want zij hebben seconden nodig om te antwoorden waar een struik een fractie nodig heeft.\n\nSteen had vroeger een eigen schakelaar en de scheiding hield nooit stand: het spel plaatst het meeste groevesteen onder mijnbouw, dus Steen uitzetten liet het toch binnenkomen. Om het erts te houden en de steen te laten liggen, weiger je de klasse stone op het tabblad Klassen. Dat dekt Steen, Fijne steen, Vlekkeloze steen en Stalactiet, en elke rots waarvan het spel zegt dat er verder niets in zit blijft dan staan, de mijnrotsen en de stalactieten inbegrepen. Een ader die ook erts of een edelsteen bevat wordt nog steeds gebroken, want de steen weigeren is niet weigeren wat ernaast ligt. Waar het spel een punt helemaal niet beschrijft, moeten erts, edelstenen en steen alle drie geweigerd zijn voordat dat punt wordt overgeslagen.
-Extra ore per vein	Extra erts per ader
-failed	mislukt
-fast-travel artifact	snelreisartefact
-filter classes	klassen filteren
-filter tags	labels filteren
-Filters	Filters
-Fish	Vis
-fish off	vis uit
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Vis, en al het andere dat je in het water vangt: krabben, garnalen, inktvis, zeesterren en zeepaardjes.
-Food and drink	Eten en drinken
-Forget	Vergeten
-found	gevonden
-Furniture	Meubels
-Furniture and decor	Meubels en decoratie
-furniture node (off)	meubelpunt (uit)
-furniture off	meubels uit
-Game functions	Spelfuncties
-Game functions did not resolve; see Status.	Spelfuncties zijn niet opgelost; zie Status.
-Game-thread pump	Spelthread-verwerking
-gather node	verzamelpunt
-Gathering	Verzamelen
-General	Algemeen
-Ground items	Voorwerpen op de grond
-Groups	Groepen
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Kruiden-, bloemen- en paddenstoelenpunten, en dezelfde die op de grond liggen, zaden inbegrepen. Voedselgewassen hebben hun eigen schakelaar. Om de kruiden te houden en de zaden te laten liggen, of andersom, weiger je de klasse op het tabblad Klassen: herb en seed staan daar apart. Dat sorteert stuk voor stuk wat op de grond ligt, en het bereikt ook het punt overal waar het spel zegt wat het punt bevat: weiger herb en een kruidenveldje blijft ongemoeid. Plantpunten zijn een gemengd gezelschap en leveren ook graan en ambachtsmateriaal, en voor de punten die het spel niet beschrijft is deze schakelaar de enige controle.
-hold two buttons (Escape cancels)	houd twee knoppen ingedrukt (Escape annuleert)
-Household clutter and collectibles, most of it worthless.	Huishoudelijke rommel en verzamelobjecten, het meeste waardeloos.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Hoe vol de tas is, wordt uit de tas zelf gelezen, dus de melding verschijnt op het moment dat hij vol raakt, of je nu aan het looten bent of niet. Als die cijfers ooit geen zin meer maken, valt de mod terug op het observeren van wat er na een oppak gebeurt: drie op een rij die niets opleveren tonen de melding, en één die wel aankomt heft hem weer op.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Hoe vaak de scene wordt uitgelezen. De scan draait op zijn eigen thread; alleen het uiteindelijke meenemen kost het spel een fractie van een milliseconde.
-incomplete	onvolledig
-Insects	Insecten
-insects off	insecten uit
-installed	geïnstalleerd
-Item	Item
-Item database	Itemdatabase
-Item table	Itemtabel
-Items	Items
-Items lying in the world, including drops from enemies.	Voorwerpen die in de wereld liggen, inclusief drops van vijanden.
-Items on the ground	Items op de grond
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Items met het label missie worden met rust gelaten, zodat puzzel- en verhaalvoorwerpen niet automatisch worden meegenomen. Het leest de eigen labels van het item, dus het dekt alles wat je oppakt en elk punt waarvan de mod de inhoud kan benoemen. Twee dingen vallen erbuiten. Over een punt dat hij niet kan benoemen beslist de schakelaar van zijn soort, want daar is geen item om een label van af te lezen. En het villen van een kadaver keert uit zonder dat de mod ooit ziet wat er binnenkwam.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Het gebruikt de catalogusprijs van het voorwerp uit de spelgegevens, en een winkel betaalt minder als je verkoopt. Items zonder catalogusprijs worden er nooit door gefilterd.
-Keys	Toetsen
-Keys and tools	Sleutels en gereedschap
-Language	Taal
-learned from the game	geleerd van het spel
-Load	Laden
-loaded	geladen
-locked	vergrendeld
-Log	Logboek
-Log: %ls	Logboek: %ls
-Loot	Loot
-Loot all	Alles looten
-Loot engine	Lootengine
-Loot engine not started.	Lootengine niet gestart.
-Loot everything in range now	Nu alles binnen bereik looten
-Loot everything in range once	Eenmalig alles binnen bereik looten
-loot: %s	loot: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s voor spelversie %s
-Materials	Materialen
-mechanism part	mechanismeonderdeel
-Memory chips and puzzle parts	Geheugenchips en puzzelstukken
-Mine ore veins for you	Ertsaders voor je delven
-Minimum list price (copper)	Minimale catalogusprijs (koper)
-missing	ontbreekt
-missing MasterLooter.items.tsv	MasterLooter.items.tsv ontbreekt
-mission object	missievoorwerp
-Mounts and vehicles	Rijdieren en voertuigen
-name a new preset	geef een nieuwe voorinstelling een naam
-Nearby	Dichtbij
-never	nooit
-no	nee
-no interaction node	geen interactiepunt
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punten die de prefabtabel niet benoemt en die deze sessie nog niets hebben opgeleverd. Uit (de standaard) laat ze met rust. Aan laat de mod ze verzamelen om erachter te komen, wat betekent dat een plant kan worden meegenomen terwijl Planten uit staat.
-none	geen
-not found yet	nog niet gevonden
-not in item database	niet in de itemdatabase
-not ready (node empty)	nog niet klaar (punt leeg)
-not resolved yet	nog niet opgelost
-not started	niet gestart
-not yet	nog niet
-nothing taken yet this session	nog niets meegenomen deze sessie
-Object	Object
-object	object
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objecten worden van dichtbij naar ver weg vermeld, met de regel die elk ervan heeft bepaald. Lege punten worden gelezen als nog niet klaar totdat het spel of activering ze vult. Wat je draagt en bij je hebt, wordt weggelaten.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objecten die dichterbij zijn dan dit worden behandeld als je eigen uitrusting. Een vangnet; je uitrusting wordt ook op andere manieren herkend.
-Objects per burst press	Objecten per snelle druk
-Objects per scan	Objecten per scan
-on the player	op de speler
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Aan wordt een ader ter plekke ontgonnen en zwaai je nooit een pikhouweel. Uit worden aders met rust gelaten en worden alleen de brokken die je losslaat opgepakt. Vereist activering, want de ader vragen om open te gaan is de hele truc.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Eén klik per familie. De tabel hieronder stelt nog steeds individuele klassen in; een groep toont een streepje wanneer slechts een deel ervan aan staat.
-Open and close this menu	Dit menu openen en sluiten
-Open folder	Map openen
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Opent de map in Verkenner. Het logboek wordt bij elke start opnieuw geschreven en is wat je bij een melding moet bijvoegen.
-Ore and stone	Erts en steen
-ore off	erts uit
-out of range	buiten bereik
-Overlay	Overlay
-Override	Uitzondering
-owned by someone (theft)	eigendom van iemand (diefstal)
-Ownership	Eigendom
-Ownership oracle	Eigendomsorakel
-Pace	Tempo
-part of a creature or a mechanism	onderdeel van een schepsel of mechanisme
-paused: %s	gepauzeerd: %s
-pick up off	oppakken uit
-Plants	Planten
-plants off	planten uit
-Player	Speler
-Player equipment.	Uitrusting van de speler.
-Player not found in the scene yet.	Speler nog niet gevonden in de scene.
-Presets	Voorinstellingen
-press a key (Escape cancels)	druk op een toets (Escape annuleert)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Standaard beschermd: een geheugenchip start een geheugenscène zodra hij wordt meegenomen, en een puzzelstuk verbreekt zijn puzzel. Zet dit alleen aan als je ze automatisch wilt laten meenemen.
-protected item name	naam van beschermd item
-Puts every setting and rule back to what it was at that moment.	Zet alle instellingen en regels terug naar wat ze op dat moment waren.
-puzzle or protected mechanism	puzzel of beschermd mechanisme
-quest or memory trigger	missie- of geheugentrigger
-Ranges (metres)	Bereiken (meter)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Ratten, eekhoorns, vogels, hagedissen, kikkers en salamanders: al het andere dat het spel in zijn geheel in de tas stopt.
-Reaching nodes	Punten bereiken
-Rebind	Opnieuw toewijzen
-Recent loot	Recente loot
-Refresh	Vernieuwen
-Reload now	Nu herladen
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Vervangt alle instellingen en elke klasse-, label- en itemregel door wat de voorinstelling bevat, en schrijft dit naar MasterLooter.ini. Niets van de huidige instellingen blijft bewaard, dus maak eerst een back-up als je ze wilt behouden.
-Reset all tags	Alle labels resetten
-resolved	opgelost
-Retry the same object after (ms)	Zelfde object opnieuw proberen na (ms)
-Route id	Route-id
-Rule	Regel
-Save now	Nu opslaan
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Opgeslagen als \"%s\": een naam voor een voorinstelling behoudt letters, cijfers, spaties, streepjes en underscores.
-Say so on screen when the bag stops taking things	Toon dit op het scherm wanneer de tas niets meer opneemt
-scan %.1f ms	scan %.1f ms
-Scan radius	Scanradius
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scans %ld, gebeurtenissen verzonden %ld, pompticks %ld, afgevangen fouten %ld, puntsoorten geleerd %d
-Scans per second	Scans per seconde
-search item name or key (3+ letters)	zoek itemnaam of sleutel (3+ letters)
-Sending events	Gebeurtenissen verzenden
-Set	Instellen
-Settings: %ls	Instellingen: %ls
-Showing current overrides. Type to search all %d items.	Huidige uitzonderingen worden getoond. Typ om alle %d items te doorzoeken.
-Showing the nearest %d of %d. The rest are further away.	De dichtstbijzijnde %d van %d worden getoond. De rest is verder weg.
-Skip all	Alles overslaan
-Skip quest equipment	Questuitrusting overslaan
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Gereedschap en uitrusting die het spel als belangrijk markeert en die geen winkel koopt: de mest- en smeermiddelsproeiers, de Kuku-speren, de verkennersringen en -kettingen. 251 voorwerpen, bijna allemaal met een catalogusprijs van één koper, en er een te vroeg van de grond oppakken kan een queststap uit de volgorde halen.\n\nHet leest de twee markeringen samen, dus een voorwerp met er maar één is niet gedekt. De veldsproeier is onverkoopbaar en niet als belangrijk gemarkeerd, en komt nog steeds binnen.
-Skip items shops refuse to buy	Items overslaan die winkels weigeren op te kopen
-Skip quest items	Missie-items overslaan
-skip: %s	overslaan: %s
-Small animals	Kleine dieren
-small animals off	kleine dieren uit
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Sommige objecten in de wereld hebben geen leesbare itemnaam. Aan: pak ze toch mee. Uit: laat alles wat niet geïdentificeerd is liggen.\n\nDit geldt alleen voor losse voorwerpen. Een oppakbaar object waar de puntentabel voor instaat, zoals een hoopje munten of een stapel goudstaven, wordt hoe dan ook opgepakt: dat de tabel de prefab benoemt is wat het identificeert, en of het voorwerp erin een naam heeft is een aparte kwestie. De eigen categorieschakelaar geldt nog steeds.
-someone is wearing this; taking it would copy it	iemand draagt dit; het meenemen zou het kopiëren
-stack at one point (storage contents)	stapel op één punt (opslaginhoud)
-Status	Status
-Stop pets looting	Huisdieren beletten te plunderen
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Tafels, stoelen, bedden, tapijten, lampen, kaarsen, schilderijen, potten en de rest van een ingerichte kamer, of je ze nu van de vloer oppakt of uit hun eigen interactiepunt haalt. Het meeste heeft een catalogusprijs van een koperstuk of twee, maar de tapijten en luxe bedden lopen op tot duizenden, dus zet dit aan voordat je een huis inricht. Kisten en andere dingen die iets bevatten, vallen in plaats daarvan onder Containers. Standaard uit.
-Tag	Label
-Tags	Labels
-tags, any of which can be set to never in the Tags tab:	labels, elk daarvan kan op nooit worden gezet in het tabblad Labels:
-Take goods that belong to someone	Goederen meenemen die van iemand anders zijn
-Take goods that belong to someone, on / off	Goederen van iemand anders meenemen aan/uit
-Take items the database cannot name	Items meenemen die de database niet kan benoemen
-Pets and companions follow the filters	Huisdieren en metgezellen volgen de filters
-Take owned goods on / off	Eigendom van anderen meenemen aan/uit
-take this one by hand, looting it can lock the quest	pak deze met de hand, hem plunderen kan de missie blokkeren
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	De engine scant je omgeving en neemt mee wat de regels toestaan. Uit betekent dat er niets automatisch wordt meegenomen; de sneltoets voor direct looten werkt nog steeds.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Het spel vult de gegevens van een punt pas wanneer het denkt dat je het kunt bereiken. Activeren vraagt het spel dit op afstand te doen, wat ook een ertsader in staat stelt om ter plekke ontgonnen te worden. Aders hebben meerdere seconden nodig om te reageren waar een struik een fractie daarvan nodig heeft.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Het spel verwijdert meegenomen objecten met vertraging. Dit voorkomt dat hetzelfde object twee keer wordt verzonden terwijl het vervaagt.
-The game treats this as stealing and will put a bounty on you.	Het spel ziet dit als diefstal en zet een premie op je hoofd.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	De mod zwaait nooit een pikhouweel. Hij stuurt de eigen breeksequentie van de ader aan, en het spel doorloopt daarvoor één droprij waar een echte zwaai er twee doorloopt, dus de bonus van je mijnbouwgereedschap levert niets op wanneer de mod het delven doet. Dit voegt het ontbrekende erts terug toe via hetzelfde droppad dat het spel gebruikt, dus het is echt erts dat op de grond valt, geen item dat naar je tas wordt gekopieerd. Stel het in op wat je gereedschap met de hand oplevert min één: een boor die met de hand drie geeft, wil hier 2. Dit geldt alleen voor een ader die deze mod heeft opengebroken, dus met de hand delven blijft onaangetast en de twee kunnen niet stapelen.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Deze sessie: %ld opgepakt, %ld verzameld, %ld gevangen, %ld kadavers
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Hout en takken op de grond, en de punten die ze opleveren. Wat de meeste ervan bevatten wordt uit de spelgegevens zelf gelezen, dus het weigeren van de klasse wood op het tabblad Klassen laat de bomen staan en ook het hout eronder. Waar het spel niets over een punt zegt, is deze schakelaar de enige controle die hij heeft.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Om één soort met rust te laten, zet wat hij wordt op nooit in het tabblad Items: Item_Tench, Item_Ricefish, Item_Iguana. De mod leest de eigen rij van het schepsel in de personagetabel van het spel, dus hij weet naar welke soort hij kijkt voordat hij iets vangt. Een paar ongewone schepsels vallen nog steeds terug op raden aan de hand van hun modelnaam en worden alleen op categorie gevangen.
-Treasure and keepsakes	Schatten en aandenkens
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Twee knoppen tegelijk, nooit één: elke afzonderlijke knop doet al iets in dit spel. De mod leest alleen de controller uit, dus het spel ziet nog steeds beide knoppen. Kies een combinatie die samen niets doet, zoals de twee schouderknoppen, of Back en een frontknop.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Twee dingen die dingen bevatten. De kisten, kratten en buitpunten die je opent, die zelden op de plundergebeurtenis reageren. En alles op de grond waarvan het de taak is iets te bevatten: flessen, potten, aardewerken kruiken, waterzakken, vazen en de opbergkisten die je neerzet. Standaard uit, en uit betekent dat een plank vol aardewerk blijft staan waar hij staat. Beloningskisten vallen er niet onder, want die zijn buit op zichzelf en horen bij Schatten en aandenkens op het tabblad Klassen.\n\nWat er uit een kist komt wordt niet tegen je filters gehouden. Het spel geeft de inhoud in één keer af en de mod ziet die nooit als voorwerpen, dus daarvoor is deze schakelaar alles of niets.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Niet toegewezen totdat je hem instelt. Het spel noemt het meenemen van andermans bezit stelen en zet er een premie op je hoofd voor, dus dit is een schakelaar die je even aan en dan weer uit wilt zetten, wat slecht past bij een menu.
-Unidentified nodes	Niet-geïdentificeerde punten
-unidentified nodes off	niet-geïdentificeerde punten uit
-unidentified: could be a fish, a flying insect or a bird	niet geïdentificeerd: kan een vis, vliegend insect of vogel zijn
-unidentified: could be an insect or a small animal	niet geïdentificeerd: kan een insect of klein dier zijn
-unnamed item	naamloos item
-Use this language	Gebruik deze taal
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Gebruikt de eigen Nemen-of-Stelen-controle van het spel; eigendom van anderen wordt overgeslagen totdat dit één keer is waargenomen.
-using the player's own field	met behulp van het eigen veld van de speler
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Groenten, fruit en graan: zoete aardappel, gerst, kool, appels, druiven en de rest van het verbouwde en verzamelde voedsel, aan de plant of los liggend. Deze vielen vroeger onder Voorwerpen op de grond, wat verklaart waarom Planten uitzetten toch een veld leegmaakte: van de 72 verzamelpunten in het spel zijn er 44 gewas en slechts 28 plant.
-Verbose log	Uitgebreid logboek
-Verdict	Oordeel
-waiting	wachten
-waiting for the game to check an item	wachten tot het spel een item controleert
-waiting for the game to check ownership once	wachten tot het spel eigendom één keer controleert
-Waiting for the world to load.	Wachten tot de wereld laadt.
-Watch	Kijken
-Watch mode	Kijkmodus
-Watch mode (menu stays up, you keep playing)	Kijkmodus (menu blijft open, je blijft spelen)
-Watch mode: the game has your controls. %s to interact, %s to close.	Kijkmodus: het spel heeft je besturing. %s om te interageren, %s om te sluiten.
-Weapons and armor	Wapens en pantser
-What enters the working list at all. The ranges below are clamped to it.	Wat er überhaupt in de werklijst terechtkomt. De bereiken hieronder worden hierdoor begrensd.
-What to collect	Wat te verzamelen
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Draait de hendel voor je en neemt mee wat naar boven komt, door dezelfde toestandsovergangen aan te sturen die het spel aanstuurt wanneer je de interactieknop ingedrukt houdt. Een put geeft helemaal geen lootgebeurtenis af, dus dit is een herhaling van een vastgelegde reeks in plaats van dat er iets aan het spel wordt gevraagd. Standaard uit, want een put die verkeerd gaat, is een put die zonder emmer blijft staan.
-Wood	Hout
-wood off	hout uit
-World (actor manager)	Wereld (actormanager)
-worn by someone	gedragen door iemand
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Gedragen uitrusting die vijanden laten vallen als ze sterven. Goedkoop en zwaar, maar in overvloed.
-worn or carried by you	door jou gedragen of vastgehouden
-list price %lld copper	catalogusprijs %lld koper
-Wrap the swapchain	De swapchain wrappen
-Write translation template	Vertaalsjabloon schrijven
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Schrijft MasterLooter.template.txt naast de plugin, met elke regel die het menu deze sessie heeft getoond. Open eerst elk tabblad, want een regel verschijnt pas nadat hij getekend is. Vertaal de rechterkant van elk record, sla het op als MasterLooter.<language>.txt en vul die taal hier in.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Schrijft de huidige instellingen naar \"%s\". Laad het, wijzig wat je wilt en sla het weer op.
-Writes the settings as they are now, named %s.	Schrijft de huidige instellingen, genaamd %s.
-yes	ja
-your rules refuse all ore, jewels and stone	je regels weigeren erts, edelstenen en steen allemaal
-your rules refuse all stone	je regels weigeren alle steen
-your rules refuse everything this node holds	je regels weigeren alles wat dit punt bevat
-part of a mechanism, not loose loot	onderdeel van een mechanisme, geen los buit
-yours, just out of your hand	van jou, net uit je hand
-%d last time	%d vorige keer
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Een toets of controllercombinatie opent die opslagplaats vanaf overal, en sluit hem weer. De toets van een andere opslagplaats schakelt er direct naartoe.
-a Master Looter key	een Master Looter-toets
-a Master Looter shortcut	een Master Looter-sneltoets
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Een moment nadat een voorwerp in de tas terechtkomt, verplaatst Private Storage Master het naar de eerste opslagplaats hieronder die het accepteert, dezelfde verplaatsing die je zelf bij de opslagplaats zou doen. Alleen wat Master Looter heeft opgepakt wordt verplaatst, nooit wat je met de hand hebt opgepakt, en van een lichaam of een kadaver alleen wat je itemregels toestaan. Er wordt niets verplaatst terwijl een opslagplaats open is of buiten vrij spelen, sleutels, documenten, missie-items en alles op de lijst Nooit verplaatsen blijven liggen, en wat geen enkele opslagplaats accepteert, blijft in de tas.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Een huisdier pakt op wat het wil en het spel heeft daar geen schakelaar voor. Aan: tegen een huisdier wordt nee gezegd voordat het naar een los voorwerp op de grond reikt dat je itemregels, labels, klassen of waardedrempel weigeren, en wat het ook van een lichaam meeneemt dat je itemregels, labels of klassen weigeren, wordt uit de inventaris verwijderd zodra het binnenkomt, met een melding die zegt wat er weg is. Missie-items en beschermde items worden nooit verwijderd, en niets wat al in je tas zit wordt aangeraakt.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Niets wat je zelf oppakt wordt ooit verwijderd, of er nu een huisdier of een huurling bij je is of niet.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Een huisdier of metgezel dat een lichaam plundert, stopt wat het vond in je tas. Aan gaan die items naar de opslagplaats op dezelfde manier als Master Looters eigen oppakken, zolang je itemregels ze toestaan. Losse voorwerpen die een huisdier oppakt, worden door het spel gemeld als je eigen oppakken, dus die blijven in de tas.
-a seed planted in your camp farm	een zaadje geplant op je kampboerderij
-Add	Toevoegen
-add an item: type 3+ letters of its name	voeg een item toe: typ 3+ letters van de naam
-also %s	ook %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	een ertsader, overgelaten aan je pikhouweel zolang Ertsaders voor je delven uit staat
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Hooguit één regel per seconde, die elke opslagplaats noemt en hoeveel erin gingen. Uit wordt niets getoond en gaat het alleen naar het logboek.
-Click again to reset	Klik nogmaals om te resetten
-Detailed log	Gedetailleerd logboek
-Drop refused loot from bodies	Geweigerde loot van lichamen laten vallen
-Each item goes to the first storage in this list that takes it.	Elk item gaat naar de eerste opslagplaats in deze lijst die het accepteert.
-Empty: auto-store may move anything a storage takes.	Leeg: automatisch opslaan kan alles verplaatsen wat een opslagplaats accepteert.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	De grootte van elke opslagplaats en hoeveel vakjes in gebruik zijn, geschreven naar PrivateStorageMaster.log. Voeg dit bij een groottemelding.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Voor JSON-capaciteitsmods: de opslaggroottes hieronder worden genegeerd en het spel, of die mod, beslist.
-game size (%d)	spelgrootte (%d)
-Game window	Spelvenster
-hold a button, then press the one that opens it (Escape cancels)	houd een knop ingedrukt, druk dan op degene die het opent (Escape annuleert)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Houd één of meer knoppen ingedrukt, druk dan op degene die de opslagplaats opent. De ingedrukte knop wordt voor het spel verborgen zolang de andere worden vastgehouden.
-Hold other keys back while Ctrl is down	Houd andere toetsen tegen terwijl Ctrl wordt ingedrukt
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Hoeveel Persoonlijke opslag-vakjes afkomstig zijn van gekochte uitbreidingen en van het verhaal. Het totaal van de schuifregelaar telt ze mee, dus de basisgrootte is het totaal min deze.
-item %u	item %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Items die automatisch opslaan altijd in de tas laat. De standaard is elke valuta: zilver, muntbuidels, goudstaven, kampfondsen en voorraden, munten en obligaties. Terugzetten naar standaard hieronder zet die lijst terug.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	De instellingen ervan staan in PrivateStorageMaster.ini naast de plugin. Wijzigingen hier worden daar direct opgeslagen.
-Last error	Laatste fout
-Leave every size alone	Laat alle groottes ongewijzigd
-left as the game has them	gelaten zoals het spel ze heeft
-load a save to see it	laad een save om het te zien
-more matches; type more of the name	meer resultaten; typ meer van de naam
-Never move	Nooit verplaatsen
-no item by that name that is not listed already	geen item met die naam dat niet al vermeld is
-none seen	geen gezien
-not found, bound keys also reach the game	niet gevonden, gebonden toetsen bereiken ook het spel
-Not on this game version: Private Storage Master could not find the move it needs.	Niet op deze spelversie: Private Storage Master kon de beweging die hij nodig heeft niet vinden.
-nothing	niets
-now %d of %d used	nu %d van %d gebruikt
-off, see the error below	uit, zie de fout hieronder
-off, the mod is disabled	uit, de mod is uitgeschakeld
-on XInput slot %d	op XInput-slot %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Aan wordt alleen de hoeveelheid die net is aangekomen verplaatst, dus eten en drankjes die je al bij je had blijven in de tas. Uit gaat de hele stapel.
-Only move what was picked up	Verplaats alleen wat is opgepakt
-Open now	Nu openen
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	druk op een toets, eventueel met Ctrl, Shift of Alt (Escape annuleert)
-Private Storage expansions	Persoonlijke opslag-uitbreidingen
-Private Storage Master %s for game build %s	Private Storage Master %s voor spelversie %s
-Private Storage Master did not hand over its defaults	Private Storage Master heeft zijn standaardwaarden niet doorgegeven
-Private Storage Master did not hand over its store loot settings.	Private Storage Master heeft zijn instellingen voor het opslaan van loot niet doorgegeven.
-Private Storage Master on	Private Storage Master aan
-Private Storage Master refused the change	Private Storage Master heeft de wijziging geweigerd
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi is ook geïnstalleerd. Beide veranderen dezelfde delen van het spel; verwijder die.
-Put what Master Looter picks up into storage	Wat Master Looter oppakt in opslag zetten
-read from the save	gelezen uit de save
-Reload from the ini	Herladen vanuit de ini
-Remove	Verwijderen
-Reset to defaults	Terugzetten naar standaard
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Het doorzoeken van een lichaam of een kadaver draagt alles over wat het bevat, en de mod ziet het pas zodra het in de tas zit. Aan: wat daarvan je itemregels, labels, klassen of waardedrempel weigeren, wordt direct terug op de grond naast je gelegd, via dezelfde drop die het spel gebruikt wanneer je zelf iets laat vallen, één stapel per stack. Dit geldt voor de eigen doorzoekingen van de mod en de lichamen die een huisdier of metgezel plundert, waarvan de geweigerde items ook naast je terechtkomen. Een lichaam dat je zelf doorzoekt, houdt wat het uitbetaalde. Geld, documenten, missie-items en beschermde items blijven in de tas.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Het doorzoeken van de mensen die je doodt, eenmaal per lichaam. Dieren vallen onder Kadavers. Wat een doorzoeking oplevert, komt binnen voordat je filters het zien, net als bij een kadaver, en Geweigerde loot van lichamen laten vallen onder Algemeen legt terug wat zij weigeren.
-set	ingesteld
-set this launch	ingesteld bij deze start
-Settings file	Instellingenbestand
-Show a notice when loot is stored	Toon een melding wanneer loot wordt opgeslagen
-Size changes take effect the next time the game starts.	Groottewijzigingen worden actief de volgende keer dat het spel start.
-Sizes	Groottes
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Het villen van de dieren die je doodt, eenmaal per kadaver. Mensen vallen onder Lichamen. De mod ziet nooit wat villen oplevert voordat het aankomt, dus je filters kunnen niet voorkomen dat het binnenkomt. Om wat zij weigeren terug op de grond te laten leggen, zet je Geweigerde loot van lichamen laten vallen onder Algemeen aan.
-Some changes take effect the next time the game starts.	Sommige wijzigingen worden actief de volgende keer dat het spel start.
-Stop pets looting bodies	Huisdieren beletten lichamen te plunderen
-Stop pets picking up loose items	Huisdieren beletten losse voorwerpen op te pakken
-Storage	Opslag
-Storage keys	Opslagtoetsen
-Storage sizes	Opslaggroottes
-Store loot	Loot opslaan
-Store what your pet loots from bodies	Sla op wat je huisdier van lichamen plundert
-Storing loot needs a newer Private Storage Master.	Loot opslaan vereist een nieuwere Private Storage Master.
-the size dump	de groottedump
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Het spel vraagt het voordat een huisdier een voorwerp meeneemt dat op de grond ligt, en dit antwoordt nee. Het huisdier loopt eraan voorbij en er hoeft daarna niets te worden verwijderd. Of een huurling dezelfde vraag stelt, is niet getest.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Het spel vraagt apart voordat een huisdier een lichaam plundert, en dit antwoordt nee. Zet er één van de twee aan en de andere niet als je wilt dat een huisdier lijken plundert maar geen losse voorwerpen oppakt, of andersom.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	De toetsbindingen zijn overgenomen uit PrivateStorageAnywhere.ini bij de eerste keer opstarten.
-the key-block toggle	de toetsblokkeerschakelaar
-The list is full at %d items.	De lijst is vol bij %d items.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Het totaal, inclusief gekochte uitbreidingen en verhaalvakjes. Het linkeruiteinde behoudt de grootte van het spel.
-This chest holds one of each collectible, so its slots cannot be changed.	Deze kist bevat er één van elk verzamelobject, dus de vakjes ervan kunnen niet worden gewijzigd.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Dit tabblad heeft een build van Private Storage Master nodig die overeenkomt met deze versie van Master Looter.
-Turn that on and off	Zet dit aan en uit
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Terwijl Ctrl, of een andere modifier die je opslagtoetsen gebruiken, wordt vastgehouden, worden andere toetsen tegengehouden voor het spel, zodat uitglijden van een opslagtoets geen vaardigheid activeert. Beweging, spatie, Tab, Enter, Escape, Alt+F4 en de toetsen die het spel met Ctrl gebruikt (Z, Shift, +) komen nog steeds door.
-working	werkt
-Write the size dump to the log	Schrijf de groottedump naar het logboek
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Schrijft elke toetsaanslag, elk openen en sluiten naar PrivateStorageMaster.log, en bewaart de laatste 5 sessies. Uit bewaart het logboek de opstartsamenvatting, fouten en de groottedump, en de laatste twee sessies.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Schrijft elke toetsaanslag, elk openen en sluiten naar PrivateStorageMaster.log. Uit bewaart het logboek de opstartsamenvatting, fouten en de groottedump.
-your own camp farm (off)	je eigen kampboerderij (uit)
-%d of %d, the rest do not stack	%d van %d, de rest stapelt niet.
-%s %s for game build %s	%s %s voor spelversie %s
-%s refused the change: %s	%s heeft de wijziging geweigerd: %s
-Empty your big stacks before turning this down or off.	Maak je grote stapels leeg voordat je dit verlaagt of uitzet.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	De limiet van elk stapelbaar voorwerp wordt vermenigvuldigd wanneer het spel start. De instelling wordt in de eigen ini van die mod opgeslagen zodra je hem kiest.
-Item stacks: %s	Voorwerpstapels: %s
-Items raised	Verhoogde voorwerpen
-Largest limit	Grootste limiet
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Het verlagen van de vermenigvuldigingsfactor laat een stapel die je al hebt opgebouwd niet krimpen. Een vakje met meer dan het spel nu toestaat, behoudt de inhoud totdat je er iets uithaalt, en alles boven de nieuwe limiet kan verloren gaan.
-Off	Uit
-off	uit
-Raising stack limits	Stapellimieten verhogen
-Restart the game for the multiplier you picked to take effect.	Start het spel opnieuw op om de gekozen vermenigvuldigingsfactor te laten gelden.
-Saved	Opgeslagen
-Stack multiplier	Stapelvermenigvuldiger
-Stacks	Stapels
-stacks are the size the game ships	de stapels hebben de grootte waarmee het spel wordt uitgeleverd
-That mod did not hand over its stack settings.	Die mod heeft zijn stapelinstellingen niet doorgegeven.
-This launch	Deze sessie
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Dit tabblad heeft Stack Master nodig, of een build van Private Storage Master die stapellimieten verhoogt.
-Why	Waarom
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	De meeste dingen mag je in het spel tot 100 stapelen, dus bij x10 passen er 1000 in. Dit geldt voor alles wat stapelt, en nooit voor wat dat niet doet, zoals wapens en harnassen, en de diepste stapels in het spel stoppen bij de limiet die door die mod hierboven wordt gemeld. De vermenigvuldigingsfactor wordt gelezen wanneer het spel start, dus het spel moet opnieuw worden gestart voordat die te zien is.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Sommige voorwerpen bereikten de grootste stapel die door die mod wordt toegestaan, %d, en stopten daar.
-x%d, by %s	x%d, door %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s is opzijgegaan voor een andere mod, dus dit hier aanpassen zou niets doen. Die mod is er geen die dit menu kan bereiken, dus stel de vermenigvuldigingsfactor daar rechtstreeks in.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s is niet de mod die stapelgroottes instelt, dus dit hier aanpassen zou niets doen. Stel in plaats daarvan de vermenigvuldigingsfactor in %s in.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Een grotere vermenigvuldigingsfactor gaat meteen in zodra je die kiest. Een kleinere wacht tot de volgende start.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	De meeste dingen mag je in het spel tot 100 stapelen, dus bij x10 passen er 1000 in. Dit geldt voor alles wat stapelt, en nooit voor wat dat niet doet, zoals wapens en harnassen, en de diepste stapels in het spel stoppen bij de limiet die door die mod hierboven wordt gemeld. Het kiezen van een grotere vermenigvuldigingsfactor gaat meteen in; een kleinere wacht tot de volgende start, omdat een al opgebouwde stapel niet kleiner kan worden dan wat erin zit.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Wacht op een herstart, of kies hem opnieuw buiten in de wereld en hij gaat meteen in.
-you dropped this	door jou laten vallen
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Een wezen dat het spel geen eigen item geeft, zoals een vuurvliegjeskolonie, wordt beoordeeld door deze schakelaar en door het tabblad Klassen, waar een vuurvliegjeskolonie als insect telt. Geen label- of itemregel kan het bereiken, omdat er geen item is om de regel aan te toetsen.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Sinds Private Storage Master 1.1.4 staat Arrow er standaard ook op, dus pijlen die je weer opraapt blijven in de pijlkoker.
-a placed Field Pot or Bonfire	een geplaatste veldpot of een kampvuur
-Watch mode: the game has your controls. %s to interact.	Kijkmodus: het spel heeft je besturing. %s om te interageren.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Eén toets op zichzelf. Combinaties met Ctrl en Alt worden nooit gelezen, omdat deze toetsen stil blijven zolang Ctrl of Alt is ingedrukt.
-a crafting station	een werkstation
-Dyes	Verfstoffen
-dyes off	verfstoffen uit
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 verfstoffen, zowel die je al kent als die je nog niet kent. Het spel markeert elke verfstof ook als meubel, maar deze schakelaar beslist erover. Verfstoffen op een winkelplank zijn van de winkelier en blijven staan, tenzij Goederen meenemen die van iemand anders zijn aan staat. Standaard uit.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Vogels landen alleen zolang de voederplaats voor minstens één procent gevuld is, dus die houdt de grootte uit het spel.
-Clear floors	Drempels wissen
-Floor	Drempel
-general	algemeen
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Voorwerpen van deze klasse met een catalogusprijs onder zoveel koper worden overgeslagen, in plaats van volgens Minimale catalogusprijs op het tabblad Algemeen. Sleep, of Ctrl+klik om een getal in te typen. Bij 0 volgt de klasse het tabblad Algemeen.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Uit verbergt de meldingen die de mod op het scherm toont. Vier verschijnen toch omdat ze je aandacht nodig hebben: tas vol, met een eigen schakelaar hieronder; een andere loot-mod geïnstalleerd; het menu in Kijken-modus; en instellingen teruggezet nadat MasterLooter.ini verdwenen was.
-Show on-screen notices	Meldingen op het scherm tonen
-a door, switch or other mechanism, not loot	een deur, schakelaar of ander mechanisme, geen buit
-machinery or a fixture, not loot	machinerie of een vast onderdeel, geen buit
-on a living creature	op een levend wezen
-Leave living creatures alone	Levende wezens met rust laten
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Slaat alles over wat vastzit aan een wezen dat nog leeft, zoals de Abyss-cellen op een steenkrab. Wie er een neemt, doodt het wezen, dat dan niet meetelt voor een uitdaging en zijn eigen buit verliest. Dode wezens worden niet geraakt, en Kadavers vilt ze nog steeds. Het vangen van kleine dieren heeft een eigen schakelaar. Uit laat de mod ze nemen.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s zet elke stapel via StackSize in zijn ini op minstens %d, dus de vermenigvuldiger doet niets. Zet daar StackSize=0 om hem te gebruiken.
-Clear multipliers	Vermenigvuldigers wissen
-every stack at least %d, by %s	elke stapel minstens %d, door %s
-item name not loaded yet	itemnaam nog niet geladen
-item names unavailable	itemnamen niet beschikbaar
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erts, edelstenen, steen, hout, huiden, kruiden, kleurstoffen, handelswaar en ander ambachtsmateriaal.
-part of the Reed Field quest, take it by hand	onderdeel van de Reed Field-quest, pak het met de hand
 %d / %d collected (%.0f%%)	%d / %d verzameld (%.0f%%)
+%d classes	%d klassen
 %d enemies / bosses	%d vijanden / bazen
 %d items	%d voorwerpen
 %d items shown	%d voorwerpen getoond
+%d items, %d classes, %d tags	%d items, %d klassen, %d labels
+%d last time	%d vorige keer
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d regel(s) genegeerd: hun %%d- of %%s-plaatshouders kwamen niet overeen met het Engels, en gebruik ervan zou de verkeerde waarden weergeven.
+%d matches%s	%d resultaten%s
 %d missing piece(s) pinned on map!	%d ontbrekend(e) stuk(ken) op de kaart gepind!
 %d node kinds learned this session.	%d soorten knooppunten geleerd in deze sessie.
+%d objects within scan range, %d lootable now.	%d objecten binnen scanbereik, %d nu te looten.
 %d of %d	%d van %d
+%d of %d, the rest do not stack	%d van %d, de rest stapelt niet.
+%d overrides	%d uitzonderingen
 %d personal milestones completed; first: %s	%d persoonlijke mijlpalen voltooid; eerste: %s
 %d recipes	%d recepten
 %lld copper	%lld koper
+%s %s for game build %s	%s %s voor spelversie %s
+%s (key %u, row %d, tier %d)	%s (sleutel %u, rij %d, niveau %d)
+%s (never looted)	%s (nooit geloot)
 %s (Respawn ~%um %02us)	%s (Respawn ~%um %02us)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s is opzijgegaan voor een andere mod, dus dit hier aanpassen zou niets doen. Die mod is er geen die dit menu kan bereiken, dus stel de vermenigvuldigingsfactor daar rechtstreeks in.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s is niet de mod die stapelgroottes instelt, dus dit hier aanpassen zou niets doen. Stel in plaats daarvan de vermenigvuldigingsfactor in %s in.
+%s refused the change: %s	%s heeft de wijziging geweigerd: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s zet elke stapel via StackSize in zijn ini op minstens %d, dus de vermenigvuldiger doet niets. Zet daar StackSize=0 om hem te gebruiken.
 %s straight-line from you (%s)	%s hemelsbreed van jou (%s)
 %s, %d rules, %s	%s, %d regels, %s
+%s, let go to keep it	%s, laat los om te bevestigen
+1 match%s	1 resultaat%s
 1x (off)	1x (uit)
+3 of 3	3 van 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" bestaat al. Overschrijven vraagt eerst om bevestiging.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Er wordt een back-up gemaakt wanneer instellingen of collectiegegevens afwijken van de nieuwste. Deze bevat je instellingen, collectiemarkeringen, kaartpinnen, doelen en opgeslagen routes; de laatste twaalf worden bewaard in MasterLooter.backups naast de plugin.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Er wordt een back-up gemaakt wanneer instellingen of collectiegegevens afwijken van de nieuwste. Deze bevat instellingen, collectiemarkeringen, kaartpinnen, doelen en opgeslagen routes; de laatste twaalf worden bewaard. Back-ups, presets en een kopie van MasterLooter.ini staan in %s, buiten bereik van een modmanager, en een ontbrekend MasterLooter.ini wordt bij de volgende start hersteld.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Een grotere vermenigvuldigingsfactor gaat meteen in zodra je die kiest. Een kleinere wacht tot de volgende start.
+a crafting station	een werkstation
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Een wezen dat het spel geen eigen item geeft, zoals een vuurvliegjeskolonie, wordt beoordeeld door deze schakelaar en door het tabblad Klassen, waar een vuurvliegjeskolonie als insect telt. Geen label- of itemregel kan het bereiken, omdat er geen item is om de regel aan te toetsen.
+a door, switch or other mechanism, not loot	een deur, schakelaar of ander mechanisme, geen buit
 A floor set for a class on the Classes tab takes the place of this one for that class.	Een minimumwaarde voor een klasse op het tabblad Klassen vervangt deze voor die klasse.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Een toets of controllercombinatie opent die opslagplaats vanaf overal, en sluit hem weer. De toets van een andere opslagplaats schakelt er direct naartoe.
+a Master Looter key	een Master Looter-toets
+a Master Looter shortcut	een Master Looter-sneltoets
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Een huisdier pakt op wat het wil en het spel heeft daar geen schakelaar voor. Aan: tegen een huisdier wordt nee gezegd voordat het naar een los voorwerp op de grond reikt dat je itemregels, labels, klassen of waardedrempel weigeren, en wat het ook van een lichaam meeneemt dat je itemregels, labels of klassen weigeren, wordt uit de inventaris verwijderd zodra het binnenkomt, met een melding die zegt wat er weg is. Missie-items en beschermde items worden nooit verwijderd, en niets wat al in je tas zit wordt aangeraakt.
+a placed Field Pot or Bonfire	een geplaatste veldpot of een kampvuur
 a reason this build of Master Looter does not know	een reden die deze versie van Master Looter niet kent
 a sea creature you can ride, never caught	een zeedier waarop je kunt rijden, nooit gevangen
+a seed planted in your camp farm	een zaadje geplant op je kampboerderij
 a trap, not loot	een val, geen buit
+Abyss and Kuku	Abyss en Kuku
 Abyss Gear	Afgronduitrusting
+Abyss gear, Kuku pots and their parts.	Abyss-uitrusting, Kuku-potten en hun onderdelen.
 abyss-gear	afgronduitrusting
 Accent colors	Accentkleuren
 Accepts any matching item of this category	Accepteert elk overeenkomend voorwerp uit deze categorie
+Accessories	Accessoires
 ACTIVE	ACTIEF
 Active time	Actieve tijd
+Add	Toevoegen
+add an item: type 3+ letters of its name	voeg een item toe: typ 3+ letters van de naam
 Add Stop Here	Stop hier toevoegen
 Add to goals	Toevoegen aan doelen
 Add to my collection	Toevoegen aan mijn collectie
@@ -505,17 +87,29 @@ All categories	Alle categorieën
 All missing pieces are already in Goals.	Alle ontbrekende stukken staan al in Doelen.
 All rarities	Alle zeldzaamheden
 All sources	Alle bronnen
+allowed	toegestaan
 Already in goals	Al in doelen
+also %s	ook %s
 Always	Altijd
+always	altijd
+always beats the class rule; never beats always	altijd wint van de klasseregel; nooit wint van altijd
 Always loot Tier+	Altijd buit vanaf Rang+
 Amethyst	Amethist
+Ammunition	Munitie
+an ore vein, left to your pickaxe while Mine ore veins for you is off	een ertsader, overgelaten aan je pikhouweel zolang Ertsaders voor je delven uit staat
 another mod is changing stack limits instead	een andere mod past stapellimieten aan
+Arm mechanism containers too	Ook mechanismecontainers activeren
+Arm nodes ourselves	Punten zelf activeren
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Activeren negeert muren. Houd het bereik kort, anders verzamel je door de muur van de volgende kamer heen. Erts is de uitzondering en wordt altijd tot 25 m geactiveerd, omdat een ader seconden nodig heeft om te reageren; pas vragen zodra je erbovenop staat, betekent dat hij te laat opengaat om nog nuttig te zijn.
+Arming range	Activeringsbereik
 ATK	AAN
 Attack Reagent	Aanvalsreagens
 Attributes	Eigenschappen
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Buit
+Auto-loot enabled	Automatisch looten ingeschakeld
 Auto-loot missing goal ingredients	Ontbrekende doelingrediënten automatisch oprapen
+Auto-loot on / off	Automatisch looten aan/uit
 Auto-Loot: OFF	Auto-Buit: UIT
 Auto-Loot: ON	Auto-Buit: AAN
 Auto-Loot: PAUSED	Auto-Buit: GEPAUZEERD
@@ -525,25 +119,40 @@ Automation	Automatisering
 Azure steel	Azuurstaal
 Back to item	Terug naar voorwerp
 backpack packaged	rugzak verpakt
+Backups	Back-ups
 Bag	Tas
 Bag FULL	Tas VOL
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Tas: %lld  |  Kist: %lld  |  Totaal: %lld
 Balanced	Gebalanceerd
 Birds	Vogels
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Vogels landen alleen zolang de voederplaats voor minstens één procent gevuld is, dus die houdt de grootte uit het spel.
 Blacksmith	Smid
 Blacksmith / crafting location	Smid / maaklocatie
+blank for English	leeg voor Engels
+Bodies	Lichamen
+bodies off	lichamen uit
+Books and papers	Boeken en papieren
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Boss-beloningen, artefacten, geheugenvoorwerpen, geldbuidels en beloningskisten.
 Bottom Left	Linksonder
 Bottom Right	Rechtsonder
 Brass	Messing
+Break veins open rather than emptying them	Aders openbreken in plaats van leegmaken
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Vlinders, kevers, libellen, bijen, spinnen, schorpioenen, slakken en de andere kleine dingen die het spel als insecten classificeert. Soorten komen uit de schepseltabel; een schepsel dat de tabel niet kan benoemen wordt alleen gevangen als elke categorie waartoe het zou kunnen behoren aan staat (een vlieger kan een vis, een insect of een vogel zijn).
 By name	Op naam
 By tier	Op rang
 Can craft now:	Nu te maken:
+captured	gevangen
+Carcasses	Kadavers
+Carcasses and bodies	Kadavers en lichamen
+carcasses off	kadavers uit
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Tas: %d / %d vakken (%.0f%%)  |  Uniek: %zu  |  Eenheden: %lld  |  Gesch. waarde: %lld koper
 Catalog location	Cataloguslocatie
 Catalyst	Katalysator
 catalyst	katalysator
+Catching	Vangen
 Category	Categorie
 Cats	Katten
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Gevangen schepsels, levend of rondliggend; een schepsel dat de tabel kan benoemen volgt zijn klasseregel. Krabben, garnalen en inktvis vallen onder zeevruchten bij Eten en drinken.
 Center	Midden
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Past het collectievenster, de tekst en de knoppen direct aan. De spelresolutie blijft gelijk.
 Changes the highlight colors while keeping the dark background and item tier colors.	Past de accentkleuren aan met behoud van de donkere achtergrond en rangenkleuren.
@@ -557,19 +166,30 @@ Circuit name...	Circuitnaam...
 Circuit saved!	Circuit opgeslagen!
 Clam	Mossel
 clam	mossel
+Class	Klasse
+class %s	klasse %s
+Classes	Klassen
 Classes & Item Groups	Klassen & Voorwerpgroepen
+Clear	Wissen
 Clear all goals	Alle doelen wissen
 Clear Auto Pins	Auto-pinnen wissen
 Clear comparison	Vergelijking wissen
 Clear Filters	Filters wissen
+Clear floors	Drempels wissen
+Clear multipliers	Vermenigvuldigers wissen
 Clear opened chests	Geopende kisten wissen
+Clear overrides	Uitzonderingen wissen
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Wist wat deze sessie uit je tas heeft afgeleid. Punten die door de prefabtabel worden benoemd, blijven ongewijzigd.
+Click again to reset	Klik nogmaals om te resetten
 Click to set game destination	Klik om spelbestemming in te stellen
 Click to view details	Klik voor details
+Close	Sluiten
 closed	gesloten
 Closer to you	Dichter bij jou
 Closest first	Dichtstbijzijnde eerst
 Collectible	Verzamelobject
 Collection	Collectie
+Collection Mastery	Verzamelmeesterschap
 Collection route completed!	Collectieroute voltooid!
 Collections progress	Collectievoortgang
 Collector & Tier Rules	Verzamelaar- & Rangregels
@@ -581,11 +201,21 @@ Compare equipment	Uitrusting vergelijken
 Comparing (Base)	Vergelijken (Basis)
 Complete Armor Sets	Volledige pantsersets
 Completed Sets	Voltooide sets
+container (off)	container (uit)
+Containers	Containers
+containers off	containers uit
 Context Pauses	Contextpauzes
+Controller	Controller
 Copper/hour (list price)	Koper/uur (catalogusprijs)
+Copy	Kopiëren
 Copy missing list	Ontbrekende lijst kopiëren
+Copy path	Pad kopiëren
+Copy to the clipboard.	Kopiëren naar het klembord.
+corpse	lijk
+corpse already searched	lijk al doorzocht
+corpse: loot drops separately	lijk: loot valt apart
 Craft	Maak
-Craft Lucrativo	Winstgevend maken
+Profitable Craft	Winstgevend maken
 Craftable Gear	Maakbare uitrusting
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Maakbaar ontbrekend: %d/%d  |  Mat. gereed: %d/%zu  |  Gesch. mat.waarde: %lld koper
 Crafting	Maken
@@ -593,7 +223,10 @@ Crafting / Blueprints	Maken / Blauwdrukken
 Crafting station	Werkbank
 Crafting Tree	Maakboom
 Creature	Wezen
+creature	schepsel
+Creatures	Schepsels
 Crimson and gold	Karmozijn en goud
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s hierheen verplaatst vanaf \"%s\", die nu geen toets heeft.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s opent dit menu en kan dat dus niet ook doen.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: er is een tweede kopie van de plugin geïnstalleerd en niet gestart. Het logboek noemt beide bestanden; verwijder er een.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: er is een andere buitmod (%s) geïnstalleerd. Deze uitschakelen stopt die niet; verwijder er een.
@@ -609,50 +242,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu in kijkmodus, het spel behoudt je muis. %s om te gebruiken.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: erts delven is uitgeschakeld voor deze sessie, herstart om te herstellen
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: andermans spullen pakken, het spel noemt dit stelen
+Crops	Gewassen
+crops off	gewassen uit
 Custom	Aangepast
 Custom Circuit	Aangepast circuit
 cycle	cyclus
+Damaged gear	Beschadigde uitrusting
+Dead zone around you	Dode zone om je heen
+Decision	Beslissing
 Decrease interface size	Interfacegrootte verkleinen
 DEF	VER
+default	standaard
 Defense Reagent	Verdedigingsreagens
 Delete	Verwijderen
+Detailed log	Gedetailleerd logboek
 Detected nearby in the world	In de buurt gedetecteerd
+DirectX 12 hooks	DirectX 12-hooks
 Distance (m)	Afstand (m)
+does not respond	reageert niet
 Dogs	Honden
 Drag to pan, wheel to zoom	Sleep om te verschuiven, scroll om te zoomen
+Draw water from wells	Water uit putten halen
 Drop Bestiary	Buitbestiarium
+Drop refused loot from bodies	Geweigerde loot van lichamen laten vallen
 Drop source	Buitbron
 Dropped in world	In de wereld gevallen
 Drops	Buit
 Durability	Duurzaamheid
+Dyes	Verfstoffen
+dyes off	verfstoffen uit
+Each item goes to the first storage in this list that takes it.	Elk item gaat naar de eerste opslagplaats in deze lijst die het accepteert.
 Effect	Effect
+Empty your big stacks before turning this down or off.	Maak je grote stapels leeg voordat je dit verlaagt of uitzet.
+Empty: auto-store may move anything a storage takes.	Leeg: automatisch opslaan kan alles verplaatsen wat een opslagplaats accepteert.
 Enable or restrict categories collected automatically in the world.	Schakel categorieën in of uit die automatisch in de wereld worden verzameld.
+Engine	Engine
+English	Engels
 Enhancement	Verbetering
 Enter through the portal to open CrimsonQoL.	Ga door het portaal om CrimsonQoL te openen.
+entity	entiteit
+entity %08X	entiteit %08X
+entity %08X, %d items across every store	entiteit %08X, %d items in alle opslagplaatsen
+entity %08X, bag %d of %d slots, %d items across every store	entiteit %08X, tas %d van %d vakjes, %d items in alle opslagplaatsen
 Esfolar	Villen
 Estimated at list price	Geschat op catalogusprijs
+Event descriptors	Gebeurtenisdescriptors
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Elke steen: erts- en steenbrokken op de grond, aders, rotsblokken, puinhopen en groevesteen. Een ader wordt gebroken waar hij staat en de inhoud wordt van de vloer opgeraapt, precies wat je houweel doet en wat een betere houweel de moeite waard maakt: de mijnbouwopbrengst-bonus van het gereedschap geldt voor wat valt, niet voor het punt. Elke ader wordt één keer geraakt en daarna met rust gelaten tot het spel hem terugbrengt. Het aanspreken van aders begint zo ver weg als de scan kan zien, want zij hebben seconden nodig om te antwoorden waar een struik een fractie nodig heeft.\n\nSteen had vroeger een eigen schakelaar en de scheiding hield nooit stand: het spel plaatst het meeste groevesteen onder mijnbouw, dus Steen uitzetten liet het toch binnenkomen. Om het erts te houden en de steen te laten liggen, weiger je de klasse stone op het tabblad Klassen. Dat dekt Steen, Fijne steen, Vlekkeloze steen en Stalactiet, en elke rots waarvan het spel zegt dat er verder niets in zit blijft dan staan, de mijnrotsen en de stalactieten inbegrepen. Een ader die ook erts of een edelsteen bevat wordt nog steeds gebroken, want de steen weigeren is niet weigeren wat ernaast ligt. Waar het spel een punt helemaal niet beschrijft, moeten erts, edelstenen en steen alle drie geweigerd zijn voordat dat punt wordt overgeslagen.
+every stack at least %d, by %s	elke stapel minstens %d, door %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	De limiet van elk stapelbaar voorwerp wordt vermenigvuldigd wanneer het spel start. De instelling wordt in de eigen ini van die mod opgeslagen zodra je hem kiest.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	De grootte van elke opslagplaats en hoeveel vakjes in gebruik zijn, geschreven naar PrivateStorageMaster.log. Voeg dit bij een groottemelding.
 everything in range	alles binnen bereik
 Everything needed is in the bag	Alles wat nodig is zit in de tas
 Expand sub-recipes (raw materials)	Subrecepten uitvouwen (grondstoffen)
 Expedition location from catalog	Expeditielocatie uit catalogus
 Export one-file backup	Back-up naar één bestand exporteren
+Extra ore per vein	Extra erts per ader
+failed	mislukt
 Fast Farm	Snel farmen
+fast-travel artifact	snelreisartefact
 Favorite food	Favoriet voedsel
+filter classes	klassen filteren
+filter tags	labels filteren
+Filters	Filters
 Filters & Safety	Filters & Veiligheid
 First found	Eerst gevonden
+Fish	Vis
 fish legendary-fish	vis legendarische-vis
+fish off	vis uit
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Vis, en al het andere dat je in het water vangt: krabben, garnalen, inktvis, zeesterren en zeepaardjes.
+Floor	Drempel
 Flower Pot	Bloempot
 flower-pot	bloempot
 Follow	Volgen
+Food and drink	Eten en drinken
+Forget	Vergeten
+found	gevonden
 Frame pins	Pinnen omkaderen
 Fruit	Fruit
 fruit	fruit
 Full Set Crafting Economy	Economie volledige set maken
+Furniture	Meubels
+Furniture and decor	Meubels en decoratie
+furniture node (off)	meubelpunt (uit)
+furniture off	meubels uit
 Furtar	Stelen
+Game functions	Spelfuncties
+Game functions did not resolve; see Status.	Spelfuncties zijn niet opgelost; zie Status.
 Game map detected; native scale unavailable	Spelkaart gedetecteerd; oorspronkelijke schaal niet beschikbaar
 Game map zoom: %.2fx	Spelkaart zoom: %.2fx
+game size (%d)	spelgrootte (%d)
+Game window	Spelvenster
+Game-thread pump	Spelthread-verwerking
 Gather Multipliers	Verzamelvermenigvuldigers
 Gather node	Verzamelpunt
+gather node	verzamelpunt
+Gathering	Verzamelen
+General	Algemeen
+general	algemeen
 Go there	Ga daarheen
 GO THERE -> %.0fm	GA DAARHEEN -> %.0fm
 GOAL	DOEL
@@ -664,6 +350,8 @@ GPS set to nearest Shop.	GPS ingesteld op dichtstbijzijnde Winkel.
 Grain	Graan
 grain	graan
 Grid	Raster
+Ground items	Voorwerpen op de grond
+Groups	Groepen
 Guide	Gids
 Guide missing material	Gids ontbrekend materiaal
 Guide on map	Gids op kaart
@@ -671,10 +359,18 @@ Heading there	Onderweg
 Heading to	Op weg naar
 Health Reagent	Gezondheidsreagens
 herb	kruid
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Kruiden-, bloemen- en paddenstoelenpunten, en dezelfde die op de grond liggen, zaden inbegrepen. Voedselgewassen hebben hun eigen schakelaar. Om de kruiden te houden en de zaden te laten liggen, of andersom, weiger je de klasse op het tabblad Klassen: herb en seed staan daar apart. Dat sorteert stuk voor stuk wat op de grond ligt, en het bereikt ook het punt overal waar het spel zegt wat het punt bevat: weiger herb en een kruidenveldje blijft ongemoeid. Plantpunten zijn een gemengd gezelschap en leveren ook graan en ambachtsmateriaal, en voor de punten die het spel niet beschrijft is deze schakelaar de enige controle.
 Hide already collected	Reeds verzamelde verbergen
 Hide tags	Labels verbergen
 History	Geschiedenis
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	houd een knop ingedrukt, druk dan op degene die het opent (Escape annuleert)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Houd één of meer knoppen ingedrukt, druk dan op degene die de opslagplaats opent. De ingedrukte knop wordt voor het spel verborgen zolang de andere worden vastgehouden.
+Hold other keys back while Ctrl is down	Houd andere toetsen tegen terwijl Ctrl wordt ingedrukt
+hold two buttons (Escape cancels)	houd twee knoppen ingedrukt (Escape annuleert)
+Household clutter and collectibles, most of it worthless.	Huishoudelijke rommel en verzamelobjecten, het meeste waardeloos.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Hoeveel Persoonlijke opslag-vakjes afkomstig zijn van gekochte uitbreidingen en van het verhaal. Het totaal van de schuifregelaar telt ze mee, dus de basisgrootte is het totaal min deze.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Hoe vaak de scene wordt uitgelezen. De scan draait op zijn eigen thread; alleen het uiteindelijke meenemen kost het spel een fractie van een milliseconde.
 How to obtain	Hoe te verkrijgen
 How to obtain (Direct)	Hoe te verkrijgen (Direct)
 Icon size	Pictogramgrootte
@@ -685,30 +381,75 @@ In chest	In kist
 In chest / container	In kist / container
 In your collection	In jouw collectie
 INACTIVE	INACTIEF
+incomplete	onvolledig
 Increase interface size	Interfacegrootte vergroten
+Insects	Insecten
+insects off	insecten uit
 Inspect item	Voorwerp inspecteren
+installed	geïnstalleerd
 Inventory Overview	Inventarisoverzicht
 it could not find where the game reads its item table	kon niet vinden waar het spel zijn voorwerpentabel leest
 it is the one changing stack limits	deze past de stapellimieten aan
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Het gebruikt de catalogusprijs van het voorwerp uit de spelgegevens, en een winkel betaalt minder als je verkoopt. Items zonder catalogusprijs worden er nooit door gefilterd.
+Item	Item
+item %u	item %u
+Item database	Itemdatabase
+item name not loaded yet	itemnaam nog niet geladen
+item names unavailable	itemnamen niet beschikbaar
+Item stacks: %s	Voorwerpstapels: %s
+Item table	Itemtabel
+Items	Items
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Items die automatisch opslaan altijd in de tas laat. De standaard is elke valuta: zilver, muntbuidels, goudstaven, kampfondsen en voorraden, munten en obligaties. Terugzetten naar standaard hieronder zet die lijst terug.
 Items detected in the world around you right now.	Voorwerpen die nu om je heen in de wereld zijn gedetecteerd.
+Items lying in the world, including drops from enemies.	Voorwerpen die in de wereld liggen, inclusief drops van vijanden.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Voorwerpen van deze klasse met een catalogusprijs onder zoveel koper worden overgeslagen, in plaats van volgens Minimale catalogusprijs op het tabblad Algemeen. Sleep, of Ctrl+klik om een getal in te typen. Bij 0 volgt de klasse het tabblad Algemeen.
+Items on the ground	Items op de grond
+Items raised	Verhoogde voorwerpen
 Items/hour	Voorwerpen/uur
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	De detailkaart verschijnt hier: vindplaats, statistieken en een knop om vast te pinnen of erheen te navigeren.
 its hook could not be installed	de hook kon niet worden geïnstalleerd
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	De instellingen ervan staan in PrivateStorageMaster.ini naast de plugin. Wijzigingen hier worden daar direct opgeslagen.
 Jade	Jade
 Jewel	Juweel
 jewel	juweel
 Keyboard & Mouse Shortcuts	Toetsenbord- & Muissneltoetsen
+Keys	Toetsen
+Keys and tools	Sleutels en gereedschap
 Kuku Pot Sealed Item	Verzegeld Kuku-potvoorwerp
 kuku-pot-item	kuku-pot-voorwerp
+Language	Taal
+Largest limit	Grootste limiet
+Last error	Laatste fout
+learned from the game	geleerd van het spel
+Leave every size alone	Laat alle groottes ongewijzigd
+Leave living creatures alone	Levende wezens met rust laten
+left as the game has them	gelaten zoals het spel ze heeft
 Legendary mounts	Legendarische rijdieren
 List	Lijst
+List price	Catalogusprijs
+list price %lld copper	catalogusprijs %lld koper
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Schatting catalogusprijs: catalogusprijs van het product min de catalogusprijs van de ingrediënten. Winkels betalen minder dan de catalogusprijs.
+Load	Laden
+load a save to see it	laad een save om het te zien
 Load Circuit	Circuit laden
+loaded	geladen
 Loading databases...	Databases laden...
 Loading item data...	Voorwerpgegevens laden...
 Location report copied to clipboard.	Locatierapport naar klembord gekopieerd.
+locked	vergrendeld
+Log	Logboek
+Log: %ls	Logboek: %ls
+Loot	Loot
+Loot all	Alles looten
+Loot engine	Lootengine
+Loot engine not started.	Lootengine niet gestart.
+Loot everything in range now	Nu alles binnen bereik looten
+Loot everything in range once	Eenmalig alles binnen bereik looten
 Loot sources from %s (%d):	Buitbronnen van %s (%d):
+loot: %s	loot: %s
 looted	geraapt
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Het verlagen van de vermenigvuldigingsfactor laat een stapel die je al hebt opgebouwd niet krimpen. Een vakje met meer dan het spel nu toestaat, behoudt de inhoud totdat je er iets uithaalt, en alles boven de nieuwe limiet kan verloren gaan.
+machinery or a fixture, not loot	machinerie of een vast onderdeel, geen buit
 Map	Kaart
 Map & Pins Behavior	Kaart- & Pingedrag
 Map coordinates	Kaartcoördinaten
@@ -725,22 +466,37 @@ Mark Chest##rad	Markeer kist##rad
 Mark nearby chest opened	Nabije kist als geopend markeren
 Marked chest as opened: %s	Kist gemarkeerd als geopend: %s
 markers	markeringen
+Master Looter v%s for game build %s	Master Looter v%s voor spelversie %s
+Materials	Materialen
 Maximum map icons	Maximaal aantal kaartpictogrammen
 Meat	Vlees
 meat	vlees
+mechanism part	mechanismeonderdeel
 Medicinal Herb	Geneeskrachtig kruid
+Memory chips and puzzle parts	Geheugenchips en puzzelstukken
+Mine ore veins for you	Ertsaders voor je delven
+Minimum list price (copper)	Minimale catalogusprijs (koper)
 Missing	Ontbreekt
+missing	ontbreekt
 Missing gear list price: %lld copper (Craft delta: %+lld)	Catalogusprijs ontbrekende uitrusting: %lld koper (Maakverschil: %+lld)
+missing MasterLooter.items.tsv	MasterLooter.items.tsv ontbreekt
 Missing materials list copied to clipboard!	Lijst met ontbrekende materialen naar klembord gekopieerd!
 Missing raw materials	Ontbrekende grondstoffen
+mission object	missievoorwerp
 more	meer
+more matches; type more of the name	meer resultaten; typ meer van de naam
 Most profitable	Meest winstgevend
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	De meeste dingen mag je in het spel tot 100 stapelen, dus bij x10 passen er 1000 in. Dit geldt voor alles wat stapelt, en nooit voor wat dat niet doet, zoals wapens en harnassen, en de diepste stapels in het spel stoppen bij de limiet die door die mod hierboven wordt gemeld. Het kiezen van een grotere vermenigvuldigingsfactor gaat meteen in; een kleinere wacht tot de volgende start, omdat een al opgebouwde stapel niet kleiner kan worden dan wat erin zit.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	De meeste dingen mag je in het spel tot 100 stapelen, dus bij x10 passen er 1000 in. Dit geldt voor alles wat stapelt, en nooit voor wat dat niet doet, zoals wapens en harnassen, en de diepste stapels in het spel stoppen bij de limiet die door die mod hierboven wordt gemeld. De vermenigvuldigingsfactor wordt gelezen wanneer het spel start, dus het spel moet opnieuw worden gestart voordat die te zien is.
+Mounts and vehicles	Rijdieren en voertuigen
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Vermenigvuldigers worden direct opgeslagen; herstart het spel eenmaal om nieuwe verzamelhooks te activeren.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Vermenigvuldigt buit van verzamelpunten en aders via Auto-Buit (nooit handmatig verzamelen of lichamen).
 Mushroom	Paddenstoel
 mushroom	paddenstoel
 My Bag & Storages	Mijn tas & opslag
 My collection	Mijn collectie
+name a new preset	geef een nieuwe voorinstelling een naam
+Nearby	Dichtbij
 Nearby Items	Voorwerpen in de buurt
 Nearby only	Alleen in de buurt
 Nearby: %d  |  Missing nearby: %d	In de buurt: %d  |  Ontbrekend in de buurt: %d
@@ -748,15 +504,20 @@ Nearest Blacksmith	Dichtstbijzijnde Smid
 Nearest Blacksmith pinned on map!	Dichtstbijzijnde Smid op kaart gepind!
 Nearest Shop	Dichtstbijzijnde Winkel
 Never	Nooit
+never	nooit
+Never move	Nooit verplaatsen
 NEW	NIEUW
 New collection discoveries	Nieuwe collectie-ontdekkingen
 NEW COLLECTION PIECE!	NIEUW COLLECTIESTUK!
 New found	Nieuw gevonden
 Next missing nearby	Volgende ontbrekende in de buurt
 Next Stop	Volgende stop
+no	nee
 No Blacksmith coordinates indexed.	Geen Smid-coördinaten geïndexeerd.
 No exact map location	Geen exacte kaartlocatie
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Nog geen doelen gepind. Klik op \"Doel pinnen\" bij een voorwerp om het te volgen en materialen op te tellen.
+no interaction node	geen interactiepunt
+no item by that name that is not listed already	geen item met die naam dat niet al vermeld is
 No item overrides yet. Search by Portuguese or English name to set one.	Nog geen voorwerpuitzonderingen. Zoek op Portugese of Engelse naam om er een in te stellen.
 No items skipped by filters yet this session.	Nog geen voorwerpen overgeslagen door filters in deze sessie.
 No known location for the missing materials	Geen bekende locatie voor ontbrekende materialen
@@ -774,31 +535,82 @@ No Shop coordinates indexed.	Geen Winkel-coördinaten geïndexeerd.
 No source listed	Geen bron vermeld
 No uncollected stops with coordinates found for route.	Geen niet-verzamelde stops met coördinaten gevonden voor de route.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Knooppunten worden vernoemd naar hun prefab; wat in de tabel ontbreekt wordt geïdentificeerd bij de eerste opbrengst. Het typenummer verandert per sessie, dus niets wordt onthouden na afsluiten.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punten die de prefabtabel niet benoemt en die deze sessie nog niets hebben opgeleverd. Uit (de standaard) laat ze met rust. Aan laat de mod ze verzamelen om erachter te komen, wat betekent dat een plant kan worden meegenomen terwijl Planten uit staat.
+none	geen
 none saved yet	nog niets opgeslagen
+none seen	geen gezien
 Normal mounts	Normale rijdieren
 North##rad	Noord##rad
 Not found yet	Nog niet gevonden
+not found yet	nog niet gevonden
+not found, bound keys also reach the game	niet gevonden, gebonden toetsen bereiken ook het spel
+not in item database	niet in de itemdatabase
+Not on this game version: Private Storage Master could not find the move it needs.	Niet op deze spelversie: Private Storage Master kon de beweging die hij nodig heeft niet vinden.
+not ready (node empty)	nog niet klaar (punt leeg)
+not resolved yet	nog niet opgelost
+not started	niet gestart
+not yet	nog niet
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Nog niet verkregen in deze collectie. Afstanden zijn hemelsbreed; de spelkaart berekent de route.
 Note (optional)	Notitie (optioneel)
+nothing	niets
 Nothing looted yet this session.	Nog niets geraapt in deze sessie.
 Nothing profitable matches the current filters.	Niets winstgevends komt overeen met de huidige filters.
+nothing taken yet this session	nog niets meegenomen deze sessie
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Niets wat je zelf oppakt wordt ooit verwijderd, of er nu een huisdier of een huurling bij je is of niet.
 Notify when a collection category or set is completed	Melden wanneer een collectiecategorie of set is voltooid
+now %d of %d used	nu %d van %d gebruikt
 NPCs & Rewards	NPC's & Beloningen
+Object	Object
+object	object
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objecten worden van dichtbij naar ver weg vermeld, met de regel die elk ervan heeft bepaald. Lege punten worden gelezen als nog niet klaar totdat het spel of activering ze vult. Wat je draagt en bij je hebt, wordt weggelaten.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objecten die dichterbij zijn dan dit worden behandeld als je eigen uitrusting. Een vangnet; je uitrusting wordt ook op andere manieren herkend.
+Objects per burst press	Objecten per snelle druk
+Objects per scan	Objecten per scan
+Off	Uit
+off	uit
+off, see the error below	uit, zie de fout hieronder
+off, the mod is disabled	uit, de mod is uitgeschakeld
+on a living creature	op een levend wezen
+on the player	op de speler
+on XInput slot %d	op XInput-slot %d
 On-screen notices	Meldingen op scherm
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Eén klik per familie. De tabel hieronder stelt nog steeds individuele klassen in; een groep toont een streepje wanneer slechts een deel ervan aan staat.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Eén toets op zichzelf. Combinaties met Ctrl en Alt worden nooit gelezen, omdat deze toetsen stil blijven zolang Ctrl of Alt is ingedrukt.
 Only missing	Alleen ontbrekend
 Only missing drops	Alleen ontbrekende buit
+Only move what was picked up	Verplaats alleen wat is opgepakt
 open	open
 Open an enemy in the Drop Bestiary:	Open een vijand in het Buitbestiarium:
+Open and close this menu	Dit menu openen en sluiten
+Open folder	Map openen
+Open now	Nu openen
 Opened chests tracked: %d	Geopende kisten bijgehouden: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Opent de map in Verkenner. Het logboek wordt bij elke start opnieuw geschreven en is wat je bij een melding moet bijvoegen.
+Ore and stone	Erts en steen
+ore off	erts uit
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Erts, edelstenen, steen, hout, huiden, kruiden, kleurstoffen, handelswaar en ander ambachtsmateriaal.
 Other sources	Andere bronnen
 Others	Overige
+out of range	buiten bereik
+Overlay	Overlay
+Override	Uitzondering
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Negeert klasse-/waardefilters voor voorwerpen van deze rang of hoger (missies, diefstal en expliciete Nooit-regels blijven beschermd).
 Overview	Overzicht
+owned by someone (theft)	eigendom van iemand (diefstal)
+Ownership	Eigendom
+Ownership oracle	Eigendomsorakel
+Pace	Tempo
 Pack	Pakket
+part of a creature or a mechanism	onderdeel van een schepsel of mechanisme
+part of a mechanism, not loose loot	onderdeel van een mechanisme, geen los buit
+part of the Reed Field quest, take it by hand	onderdeel van de Reed Field-quest, pak het met de hand
 Pause at camp or house	Pauzeren in kamp of huis
 Pause while mounted	Pauzeren te paard
+paused: %s	gepauzeerd: %s
 Personal milestone completed: %s	Persoonlijke mijlpaal voltooid: %s
+Pets and companions follow the filters	Huisdieren en metgezellen volgen de filters
 pick one	kies er een
+pick up off	oppakken uit
 Pieces in this set	Stukken in deze set
 Pin at Player	Pin bij speler
 Pin closest missing	Pin dichtstbijzijnde ontbrekende
@@ -815,15 +627,35 @@ Pinned in goals	Gepind in doelen
 Pinned in overlay (in-game map offline or no coordinates)	Gepind in overlay (spelkaart offline of geen coördinaten)
 Pinned on World Map (known location)!	Gepind op Wereldkaart (bekende locatie)!
 Plan Full Set	Volledige set plannen
+Plants	Planten
+plants off	planten uit
+Player	Speler
+Player equipment.	Uitrusting van de speler.
+Player not found in the scene yet.	Speler nog niet gevonden in de scene.
 Player: %.1f, %.1f, %.1f	Speler: %.1f, %.1f, %.1f
 Popup Corner	Pop-uphoek
 Portable backup imported and restored.	Draagbare back-up geïmporteerd en hersteld.
 Preset applied: Balanced	Preset toegepast: Gebalanceerd
 Preset applied: Fast Farm	Preset toegepast: Snel farmen
 Preset applied: Safe	Preset toegepast: Veilig
+Presets	Voorinstellingen
+press a key (Escape cancels)	druk op een toets (Escape annuleert)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	druk op een toets, eventueel met Ctrl, Shift of Alt (Escape annuleert)
+Private Storage expansions	Persoonlijke opslag-uitbreidingen
+Private Storage Master %s for game build %s	Private Storage Master %s voor spelversie %s
+Private Storage Master did not hand over its defaults	Private Storage Master heeft zijn standaardwaarden niet doorgegeven
+Private Storage Master did not hand over its store loot settings.	Private Storage Master heeft zijn instellingen voor het opslaan van loot niet doorgegeven.
+Private Storage Master on	Private Storage Master aan
+Private Storage Master refused the change	Private Storage Master heeft de wijziging geweigerd
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi is ook geïnstalleerd. Beide veranderen dezelfde delen van het spel; verwijder die.
 Profitable crafts	Winstgevende recepten
 Profitable only	Alleen winstgevend
 Progress by collection. Select a row to browse its items.	Voortgang per collectie. Selecteer een rij om voorwerpen te bekijken.
+protected item name	naam van beschermd item
+Put what Master Looter picks up into storage	Wat Master Looter oppakt in opslag zetten
+Puts every setting and rule back to what it was at that moment.	Zet alle instellingen en regels terug naar wat ze op dat moment waren.
+quest or memory trigger	missie- of geheugentrigger
 Quests	Missies
 Quick Actions	Snelle acties
 Quick Presets	Snelle presets
@@ -835,77 +667,130 @@ Radar offset X	Radar-verschuiving X
 Radar offset Y	Radar-verschuiving Y
 Radar range	Radarbereik
 Radar size	Radargrootte
+Raising stack limits	Stapellimieten verhogen
+Ranges (metres)	Bereiken (meter)
 Rates appear after the first few seconds of the session.	Tarieven verschijnen na de eerste seconden van de sessie.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Ratten, eekhoorns, vogels, hagedissen, kikkers en salamanders: al het andere dat het spel in zijn geheel in de tas stopt.
 Raw object path: %s	Ruw objectpad: %s
+Reaching nodes	Punten bereiken
+read from the save	gelezen uit de save
 READY	GEREED
 Ready to craft	Klaar om te maken
 reagent	reagens
+Rebind	Opnieuw toewijzen
+Recent loot	Recente loot
 Recenter	Centreren
 Recover lost item	Verloren voorwerp herstellen
 Recovery NPC (after obtaining/losing)	Herstel-NPC (na verkrijgen/verliezen)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Splitst tussenmaterialen recursief op tot ruwe verzamelbare ingrediënten.
+Refresh	Vernieuwen
 Region not included in catalog	Regio niet opgenomen in catalogus
+Reload from the ini	Herladen vanuit de ini
+Reload now	Nu herladen
+Remove	Verwijderen
 Remove / Toggle	Verwijderen / Wisselen
 Remove from goals	Verwijderen uit doelen
 Remove goal	Doel verwijderen
 Replace current settings and collection?	Huidige instellingen en collectie vervangen?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Vervangt alle instellingen en elke klasse-, label- en itemregel door wat de voorinstelling bevat, en schrijft dit naar MasterLooter.ini. Niets van de huidige instellingen blijft bewaard, dus maak eerst een back-up als je ze wilt behouden.
 Report wrong location	Foutieve locatie melden
 Req. Level	Vereist niv.
 Research location from catalog	Onderzoekslocatie uit catalogus
+Reset all tags	Alle labels resetten
 Reset stats	Statistieken resetten
+Reset to defaults	Terugzetten naar standaard
+resolved	opgelost
 Resource	Grondstof
+Restart the game for the multiplier you picked to take effect.	Start het spel opnieuw op om de gekozen vermenigvuldigingsfactor te laten gelden.
+Retry the same object after (ms)	Zelfde object opnieuw proberen na (ms)
 Right-click to set GPS	Rechtsklik om GPS in te stellen
 RMB	Rechtermuisknop
 Rotate with character	Meedraaien met personage
 Route	Route
 Route %zu/%zu: %s	Route %zu/%zu: %s
+Route id	Route-id
 Route stop %zu/%zu: %s	Routestop %zu/%zu: %s
 Route: Active Category	Route: Actieve categorie
 Route: Pinned Goals	Route: Gepinde doelen
 Routes & Navigation	Routes & Navigatie
+Rule	Regel
 Rule Audit: Recently Skipped	Regelcontrole: Recent overgeslagen
 Safe	Veilig
 same as gathering	hetzelfde als verzamelen
-Saque de inimigos	Vijandbuit
+Enemy Drops	Vijandbuit
 Save Circuit	Circuit opslaan
 Save filter	Filter opslaan
+Save now	Nu opslaan
+Saved	Opgeslagen
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Opgeslagen als \"%s\": een naam voor een voorinstelling behoudt letters, cijfers, spaties, streepjes en underscores.
 Saved map filters	Opgeslagen kaartfilters
 Saved Pins (%d)	Opgeslagen pinnen (%d)
+Say so on screen when the bag stops taking things	Toon dit op het scherm wanneer de tas niets meer opneemt
+scan %.1f ms	scan %.1f ms
+Scan radius	Scanradius
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scans %ld, gebeurtenissen verzonden %ld, pompticks %ld, afgevangen fouten %ld, puntsoorten geleerd %d
+Scans per second	Scans per seconde
 Seafood	Zeevruchten
 seafood clam shellfish	zeevruchten mossel schelpdier
 Search	Zoeken
 Search boss, enemy or drop item...	Zoek baas, vijand of buit...
 Search by name, class or tag...	Zoek op naam, klasse of label...
 Search craftable item...	Zoek maakbaar voorwerp...
+search item name or key (3+ letters)	zoek itemnaam of sleutel (3+ letters)
 Search owned items in bag or chests...	Zoek eigen voorwerpen in tas of kisten...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Het doorzoeken van de mensen die je doodt, eenmaal per lichaam. Dieren vallen onder Kadavers. Wat een doorzoeking oplevert, komt binnen voordat je filters het zien, net als bij een kadaver, en Geweigerde loot van lichamen laten vallen onder Algemeen legt terug wat zij weigeren.
 seaweed algae	zeewier algen
 Secondary stats	Secundaire statistieken
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Verkoopkandidaten in tas: %d voorwerp(en)  |  Gesch. waarde: %lld koper
+Sending events	Gebeurtenissen verzenden
 Session Farm & Yield	Sessie Farm & Opbrengst
+Set	Instellen
+set	ingesteld
 Set bonuses & effects	Setbonussen & effecten
 SET PIECE	SETSTUK
 Set piece: %s (%d/%d)	Setstuk: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set gepland: %d ontbrekend(e) stuk(ken) toegevoegd aan Doelen!
+set this launch	ingesteld bij deze start
 Sets	Sets
 Settings	Instellingen
 settings and collection	instellingen en collectie
+Settings file	Instellingenbestand
 settings only	alleen instellingen
+Settings: %ls	Instellingen: %ls
 Shift+Click any item to update comparison.	Shift+Klik op een voorwerp om de vergelijking bij te werken.
 Shop / Object	Winkel / Object
 Shop / Vendor	Winkel / Handelaar
 Shop location from catalog	Winkellocatie uit catalogus
 Shops	Winkels
 Shortcut Tips	Sneltoetstips
+Show a notice when loot is stored	Toon een melding wanneer loot wordt opgeslagen
 Show a popup when a new collection item is found	Toon een pop-up bij een nieuw collectievoorwerp
 Show Blacksmiths	Smeden tonen
+Show on-screen notices	Meldingen op het scherm tonen
 Show Shops	Winkels tonen
 Show static map items	Statische kaartvoorwerpen tonen
 Show tags	Labels tonen
+Showing current overrides. Type to search all %d items.	Huidige uitzonderingen worden getoond. Typ om alle %d items te doorzoeken.
+Showing the nearest %d of %d. The rest are further away.	De dichtstbijzijnde %d van %d worden getoond. De rest is verder weg.
 Side-by-Side Comparison	Vergelijking naast elkaar
 Silence all categories	Alle categorieën dempen
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Sinds Private Storage Master 1.1.4 staat Arrow er standaard ook op, dus pijlen die je weer opraapt blijven in de pijlkoker.
+Size changes take effect the next time the game starts.	Groottewijzigingen worden actief de volgende keer dat het spel start.
+Sizes	Groottes
 Skills / Passives / Effects	Vaardigheden / Passieven / Effecten
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Het villen van de dieren die je doodt, eenmaal per kadaver. Mensen vallen onder Lichamen. De mod ziet nooit wat villen oplevert voordat het aankomt, dus je filters kunnen niet voorkomen dat het binnenkomt. Om wat zij weigeren terug op de grond te laten leggen, zet je Geweigerde loot van lichamen laten vallen onder Algemeen aan.
+Skip all	Alles overslaan
+Skip items shops refuse to buy	Items overslaan die winkels weigeren op te kopen
 Skip loose Tier 1 gear	Losse Rang 1-uitrusting overslaan
+Skip quest equipment	Questuitrusting overslaan
+Skip quest items	Missie-items overslaan
+skip: %s	overslaan: %s
+Small animals	Kleine dieren
+small animals off	kleine dieren uit
 Sockets	Fittings
+Some changes take effect the next time the game starts.	Sommige wijzigingen worden actief de volgende keer dat het spel start.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Sommige voorwerpen bereikten de grootste stapel die door die mod wordt toegestaan, %d, en stopten daar.
+someone is wearing this; taking it would copy it	iemand draagt dit; het meenemen zou het kopiëren
 Sort by total profit	Sorteren op totale winst
 Source	Bron
 Source lists may be summarized; +N means more entries were omitted.	Bronlijsten kunnen worden ingekort; +N betekent meer weggelaten vermeldingen.
@@ -915,23 +800,61 @@ Source:	Bron:
 Species rules can be set on the Advanced -> Items tab.	Soortregels kunnen worden ingesteld op Geavanceerd -> Voorwerpen.
 Spirit Reagent	Geestreagens
 Spoilers	Spoilers
+stack at one point (storage contents)	stapel op één punt (opslaginhoud)
+Stack multiplier	Stapelvermenigvuldiger
+Stacks	Stapels
+stacks are the size the game ships	de stapels hebben de grootte waarmee het spel wordt uitgeleverd
 Stamina Reagent	Uithoudingsreagens
 Start GPS Route	GPS-route starten
+Status	Status
 Steel	Staal
 Stop	Stop
+Stop pets looting	Huisdieren beletten te plunderen
+Stop pets looting bodies	Huisdieren beletten lichamen te plunderen
+Stop pets picking up loose items	Huisdieren beletten losse voorwerpen op te pakken
 Stop Route	Route stoppen
+Storage	Opslag
+Storage keys	Opslagtoetsen
+Storage sizes	Opslaggroottes
+Store loot	Loot opslaan
+Store what your pet loots from bodies	Sla op wat je huisdier van lichamen plundert
+Storing loot needs a newer Private Storage Master.	Loot opslaan vereist een nieuwere Private Storage Master.
 Subcategory	Subcategorie
 Swap items	Voorwerpen wisselen
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Tafels, stoelen, bedden, tapijten, lampen, kaarsen, schilderijen, potten en de rest van een ingerichte kamer, of je ze nu van de vloer oppakt of uit hun eigen interactiepunt haalt. Het meeste heeft een catalogusprijs van een koperstuk of twee, maar de tapijten en luxe bedden lopen op tot duizenden, dus zet dit aan voordat je een huis inricht. Kisten en andere dingen die iets bevatten, vallen in plaats daarvan onder Containers. Standaard uit.
 Tactical Compass	Tactisch kompas
 Tactical Radar & Compass	Tactische radar & kompas
+Tag	Label
+Tags	Labels
+tags, any of which can be set to never in the Tags tab:	labels, elk daarvan kan op nooit worden gezet in het tabblad Labels:
+Take goods that belong to someone	Goederen meenemen die van iemand anders zijn
+Take goods that belong to someone, on / off	Goederen van iemand anders meenemen aan/uit
+Take items the database cannot name	Items meenemen die de database niet kan benoemen
+Take owned goods on / off	Eigendom van anderen meenemen aan/uit
+take this one by hand, looting it can lock the quest	pak deze met de hand, hem plunderen kan de missie blokkeren
 Target	Doelwit
+That mod did not hand over its stack settings.	Die mod heeft zijn stapelinstellingen niet doorgegeven.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 verfstoffen, zowel die je al kent als die je nog niet kent. Het spel markeert elke verfstof ook als meubel, maar deze schakelaar beslist erover. Verfstoffen op een winkelplank zijn van de winkelier en blijven staan, tenzij Goederen meenemen die van iemand anders zijn aan staat. Standaard uit.
 The catalog does not include a confirmed way to obtain this item.	De catalogus bevat geen bevestigde manier om dit voorwerp te verkrijgen.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	De catalogus vermeldt een manier om dit voorwerp te verkrijgen, maar zonder exacte coördinaten voor een routemarkering.
 The collection could not be saved before export.	De collectie kon niet worden opgeslagen vóór export.
 the game had already read its item table	het spel had zijn voorwerpentabel al gelezen
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Het spel verwijdert meegenomen objecten met vertraging. Dit voorkomt dat hetzelfde object twee keer wordt verzonden terwijl het vervaagt.
+The game treats this as stealing and will put a bounty on you.	Het spel ziet dit als diefstal en zet een premie op je hoofd.
 The in-game map calculates the route distance after you mark the destination.	De spelkaart berekent de routeafstand nadat je de bestemming hebt gemarkeerd.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	De toetsbindingen zijn overgenomen uit PrivateStorageAnywhere.ini bij de eerste keer opstarten.
+the key-block toggle	de toetsblokkeerschakelaar
+The list is full at %d items.	De lijst is vol bij %d items.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	De mod zwaait nooit een pikhouweel. Hij stuurt de eigen breeksequentie van de ader aan, en het spel doorloopt daarvoor één droprij waar een echte zwaai er twee doorloopt, dus de bonus van je mijnbouwgereedschap levert niets op wanneer de mod het delven doet. Dit voegt het ontbrekende erts terug toe via hetzelfde droppad dat het spel gebruikt, dus het is echt erts dat op de grond valt, geen item dat naar je tas wordt gekopieerd. Stel het in op wat je gereedschap met de hand oplevert min één: een boor die met de hand drie geeft, wil hier 2. Dit geldt alleen voor een ader die deze mod heeft opengebroken, dus met de hand delven blijft onaangetast en de twee kunnen niet stapelen.
 the multiplier is 1, so nothing is changed	de vermenigvuldiger is 1, dus er wordt niets gewijzigd
+the size dump	de groottedump
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Het totaal, inclusief gekochte uitbreidingen en verhaalvakjes. Het linkeruiteinde behoudt de grootte van het spel.
+This chest holds one of each collectible, so its slots cannot be changed.	Deze kist bevat er één van elk verzamelobject, dus de vakjes ervan kunnen niet worden gewijzigd.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Dit bestand is geen geldige CrimsonQoL-back-up of kon niet worden hersteld.
+This launch	Deze sessie
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Deze sessie: %ld opgepakt, %ld verzameld, %ld gevangen, %ld kadavers
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Dit tabblad heeft een build van Private Storage Master nodig die overeenkomt met deze versie van Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Dit tabblad heeft Stack Master nodig, of een build van Private Storage Master die stapellimieten verhoogt.
 Tier	Rang
 tier 1 gear skipped	rang 1-uitrusting overgeslagen
 Tier 2+ (Green)	Rang 2+ (Groen)
@@ -941,7 +864,9 @@ Tier 4 (Epic)	Rang 4 (Episch)
 Tier 4+ (Purple)	Rang 4+ (Paars)
 Tier 5 (Gold)	Rang 5 (Goud)
 Tier 5 (Legendary)	Rang 5 (Legendarisch)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Hout en takken op de grond, en de punten die ze opleveren. Wat de meeste ervan bevatten wordt uit de spelgegevens zelf gelezen, dus het weigeren van de klasse wood op het tabblad Klassen laat de bomen staan en ook het hout eronder. Waar het spel niets over een punt zegt, is deze schakelaar de enige controle die hij heeft.
 Tip	Tip
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Om één soort met rust te laten, zet wat hij wordt op nooit in het tabblad Items: Item_Tench, Item_Ricefish, Item_Iguana. De mod leest de eigen rij van het schepsel in de personagetabel van het spel, dus hij weet naar welke soort hij kijkt voordat hij iets vangt. Een paar ongewone schepsels vallen nog steeds terug op raden aan de hand van hun modelnaam en worden alleen op categorie gevangen.
 Top Left	Linksboven
 Top Right	Rechtsboven
 Total	Totaal
@@ -949,26 +874,258 @@ Total materials needed	Totaal benodigde materialen
 Track on top bar	Volgen op bovenbalk
 Track Route (Auto-GPS)	Route volgen (Auto-GPS)
 Tracker HUD	Tracker-HUD
+Treasure and keepsakes	Schatten en aandenkens
 Trust items	Voorwerpen vertrouwen
+Turn that on and off	Zet dit aan en uit
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Twee knoppen tegelijk, nooit één: elke afzonderlijke knop doet al iets in dit spel. De mod leest alleen de controller uit, dus het spel ziet nog steeds beide knoppen. Kies een combinatie die samen niets doet, zoals de twee schouderknoppen, of Back en een frontknop.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Twee dingen die dingen bevatten. De kisten, kratten en buitpunten die je opent, die zelden op de plundergebeurtenis reageren. En alles op de grond waarvan het de taak is iets te bevatten: flessen, potten, aardewerken kruiken, waterzakken, vazen en de opbergkisten die je neerzet. Standaard uit, en uit betekent dat een plank vol aardewerk blijft staan waar hij staat. Beloningskisten vallen er niet onder, want die zijn buit op zichzelf en horen bij Schatten en aandenkens op het tabblad Klassen.\n\nWat er uit een kist komt wordt niet tegen je filters gehouden. Het spel geeft de inhoud in één keer af en de mod ziet die nooit als voorwerpen, dus daarvoor is deze schakelaar alles of niets.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Niet toegewezen totdat je hem instelt. Het spel noemt het meenemen van andermans bezit stelen en zet er een premie op je hoofd voor, dus dit is een schakelaar die je even aan en dan weer uit wilt zetten, wat slecht past bij een menu.
 Unfollow	Ontvolgen
+Unidentified nodes	Niet-geïdentificeerde punten
+unidentified nodes off	niet-geïdentificeerde punten uit
 Unidentified object	Onbekend object
+unidentified: could be a fish, a flying insect or a bird	niet geïdentificeerd: kan een vis, vliegend insect of vogel zijn
+unidentified: could be an insect or a small animal	niet geïdentificeerd: kan een insect of klein dier zijn
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unieke voorwerpen: %zu  |  Eenheden: %lld  |  Gesch. waarde: %lld koper
 unit	stuk
 Unknown	Onbekend
 Unmark owned	Bezit opheffen
+unnamed item	naamloos item
 Untrack	Niet meer volgen
 Use filter	Filter gebruiken
+Use this language	Gebruik deze taal
 Used in Recipes	Gebruikt in recepten
+using the player's own field	met behulp van het eigen veld van de speler
 Vegetable	Groente
 vegetable	groente
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Groenten, fruit en graan: zoete aardappel, gerst, kool, appels, druiven en de rest van het verbouwde en verzamelde voedsel, aan de plant of los liggend. Deze vielen vroeger onder Voorwerpen op de grond, wat verklaart waarom Planten uitzetten toch een veld leegmaakte: van de 72 verzamelpunten in het spel zijn er 44 gewas en slechts 28 plant.
+Verbose log	Uitgebreid logboek
+Verdict	Oordeel
 View Set	Set bekijken
+waiting	wachten
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Wacht op een herstart, of kies hem opnieuw buiten in de wereld en hij gaat meteen in.
 waiting for map update hook (hits %llu)	wachten op kaartupdate-hook (hits %llu)
 Waiting for player coordinates in world...	Wachten op spelercoördinaten in de wereld...
+waiting for the game to check an item	wachten tot het spel een item controleert
+waiting for the game to check ownership once	wachten tot het spel eigendom één keer controleert
+Waiting for the world to load.	Wachten tot de wereld laadt.
+Watch	Kijken
+Watch mode	Kijkmodus
+Watch mode (menu stays up, you keep playing)	Kijkmodus (menu blijft open, je blijft spelen)
+Watch mode: the game has your controls. %s to interact, %s to close.	Kijkmodus: het spel heeft je besturing. %s om te interageren, %s om te sluiten.
+Watch mode: the game has your controls. %s to interact.	Kijkmodus: het spel heeft je besturing. %s om te interageren.
+Weapons and armor	Wapens en pantser
+What enters the working list at all. The ranges below are clamped to it.	Wat er überhaupt in de werklijst terechtkomt. De bereiken hieronder worden hierdoor begrensd.
+What to collect	Wat te verzamelen
 Where to get it	Waar te vinden
+Why	Waarom
 Window size	Venstergrootte
+Wood	Hout
+wood off	hout uit
+working	werkt
 World & Collectibles	Wereld & Verzamelobjecten
+World (actor manager)	Wereld (actormanager)
 World activities	Wereldactiviteiten
 World map state	Status wereldkaart
 Worn / Drop	Gedragen / Buit
+worn by someone	gedragen door iemand
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Gedragen uitrusting die vijanden laten vallen als ze sterven. Goedkoop en zwaar, maar in overvloed.
+worn or carried by you	door jou gedragen of vastgehouden
+Wrap the swapchain	De swapchain wrappen
+Write the size dump to the log	Schrijf de groottedump naar het logboek
+Write translation template	Vertaalsjabloon schrijven
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Schrijft MasterLooter.template.txt naast de plugin, met elke regel die het menu deze sessie heeft getoond. Open eerst elk tabblad, want een regel verschijnt pas nadat hij getekend is. Vertaal de rechterkant van elk record, sla het op als MasterLooter.<language>.txt en vul die taal hier in.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Schrijft de huidige instellingen naar \"%s\". Laad het, wijzig wat je wilt en sla het weer op.
+Writes the settings as they are now, named %s.	Schrijft de huidige instellingen, genaamd %s.
+x%d, by %s	x%d, door %s
 Yaw##rad	Richting##rad
+yes	ja
+you dropped this	door jou laten vallen
+your own camp farm (off)	je eigen kampboerderij (uit)
+your rules refuse all ore, jewels and stone	je regels weigeren erts, edelstenen en steen allemaal
+your rules refuse all stone	je regels weigeren alle steen
+your rules refuse everything this node holds	je regels weigeren alles wat dit punt bevat
+yours, just out of your hand	van jou, net uit je hand
 Zoom	Zoom
+N	N
+NE	NO
+E	O
+SE	ZO
+S	Z
+SW	ZW
+W	W
+NW	NW
+Profit	Winst
+silver	zilver
+copper	koper
+Recipe teaches	Recept leert
+Blueprint required (crimsondesert.gg)	Blauwdruk vereist (crimsondesert.gg)
+Blueprint	Blauwdruk
+Quest	Missie
+Chest / Box	Kist / Doos
+Steal	Stelen
+Skinning	Villen
+Gather	Verzamelen
+Capture	Vangen
+Fishing / Capture	Vissen / Vangen
+World object	Wereldobject
+Map location	Kaartlocatie
+World drop	Wereldbuit
+Expedition	Expeditie
+Research	Onderzoek
+Trust (NPC)	Vertrouwen (NPC)
+Recover	Herstellen
+Starting gear	Startuitrusting
+World gather	Wereldverzameling
+Threat (Target)	Dreiging (Doel)
+Gift / Reward	Geschenk / Beloning
+Minigame	Minigame
+Help / Event	Hulp / Gebeurtenis
+Pickpocket / Trade	Zakkenrollen / Handel
+TO FIND	TE VINDEN
+JOURNAL	DAGBOEK
+GEAR	UITRUSTING
+LORE	KENNIS
+MOUNTS & PETS	RIJDIEREN & HUISDIEREN
+HOUSING	WONEN
+COOKING	KOKEN
+ABYSS	AFGROND
+SHIPS & WAGONS	SCHEPEN & WAGENS
+KEYS	SLEUTELS
+ABYSS GEAR	AFGRONDUITRUSTING
+WORLD & MATERIALS	WERELD & MATERIALEN
+Armor	Pantser
+Weapons	Wapens
+Shields	Schilden
+Damaged	Beschadigd
+Recipes	Recepten
+Books	Boeken
+Letters & Notes	Brieven & notities
+Posters	Posters
+Treasure Maps	Schatkaarten
+Mounts	Rijdieren
+Pets	Huisdieren
+Equipment	Uitrusting
+Feed	Voer
+Decorations	Decoraties
+Lighting & Dyes	Verlichting & verf
+Blueprints	Blauwdrukken
+Dishes	Gerechten
+Drinks	Dranken
+Elixirs & Potions	Elixers & drankjes
+Cooking Recipes	Kookrecepten
+Abyss Artifacts	Afgrondsartefacten
+Sealed Artifacts	Verzegelde artefacten
+Abyss Relics	Afgrondsrelieken
+Ship Parts	Scheepsonderdelen
+Wagons & Cannons	Wagens & kanonnen
+Vehicle Plans	Voertuigplannen
+Tokens & Keepsakes	Munten & aandenkens
+Treasures	Schatten
+Reactor Cores	Reactorkernen
+Abyss Blueprints	Afgrondsblauwdrukken
+Ore, Stone & Wood	Erts, steen & hout
+Herbs & Crops	Kruiden & gewassen
+Fish & Insects	Vissen & insecten
+Trade & Trophies	Handel & trofeeën
+Common	Gewoon
+Uncommon	Ongewoon
+Rare	Zeldzaam
+Epic	Episch
+Legendary	Legendarisch
+Campfire / Kitchen	Kampvuur / Keuken
+mat.	mat.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

@@ -13,487 +13,70 @@
 # Salveaza ca MasterLooter.ro.txt langa MasterLooter.asi pentru a suprascrie
 # copia inclusa in plugin, apoi seteaza Language=ro in MasterLooter.ini sau
 # scrie limba in meniul General, Language.
+
   bag full	  inventar plin
  (first 250)	 (primele 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu potriviri)%s
-%d classes	%d clase
-%d items, %d classes, %d tags	%d obiecte, %d clase, %d etichete
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d linie(linii) ignorată(e): substituenții %%d sau %%s nu corespund celor din engleză, iar folosirea lor ar afișa valori greșite.
-%d matches%s	%d rezultate%s
-%d objects within scan range, %d lootable now.	%d obiecte în raza de scanare, %d pot fi luate acum.
-%d overrides	%d excepții
-%s (key %u, row %d, tier %d)	%s (cheie %u, rând %d, nivel %d)
-%s (never looted)	%s (niciodată luat)
-%s, let go to keep it	%s, eliberează pentru a păstra
-1 match%s	1 rezultat%s
-3 of 3	3 din 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" există deja. Suprascrierea cere confirmare mai întâi.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Găleata unei fântâni și altele asemenea nu sunt niciodată luate, dar activarea uneia face ca jocul să ofere interacțiunea, ca s-o poți folosi manual.
-Abyss and Kuku	Abyss și Kuku
-Abyss gear, Kuku pots and their parts.	Echipament Abyss, oale Kuku și piesele lor.
-Accessories	Accesorii
-allowed	permis
-always	întotdeauna
-always beats the class rule; never beats always	întotdeauna bate regula clasei; niciodată bate întotdeauna
-Ammunition	Muniție
-Arm mechanism containers too	Activează și recipientele mecanismelor
-Arm nodes ourselves	Activare automată a punctelor
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Activarea ignoră pereții. Ține raza mică, altfel vei recolta prin peretele camerei alăturate. Minereul este excepția și este întotdeauna vizat de la până la 25 m, pentru că un zăcământ are nevoie de câteva secunde ca să răspundă, iar dacă întrebi abia când ești deasupra lui, se deschide prea târziu ca să mai fie de folos.
-Arming range	Raza de activare
-Auto-loot enabled	Loot automat activat
-Auto-loot on / off	Activare/dezactivare loot automat
-Backups	Copii de rezervă
-blank for English	gol pentru engleză
-Books and papers	Cărți și hârtii
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Recompense de la șefi, artefacte, obiecte de memorie, pungi cu monede și cufere de recompensă.
-Break veins open rather than emptying them	Sparge zăcămintele în loc să le golești
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Spargerea acționează chiar mecanismul de stări al jocului la zăcământ: mai întâi lovitura, apoi ruptura, astfel încât punctul își varsă conținutul pe jos și dispare exact ca sub un târnăcop. Golirea, în schimb, scoate minereul direct și sare complet peste vărsare. Niciuna dintre cele două metode nu primește bonusul Mining Yield Up al uneltei tale, pe care jocul îl acordă doar unei lovituri pe care o consideră a ta, așa că setează valoarea suplimentară de mai jos ca să compensezi diferența. Fiecare zăcământ este lovit o singură dată și apoi lăsat în pace până când jocul îl regenerează.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Fluturi, gândaci, libelule, albine, păianjeni, scorpioni, melci și celelalte viețuitoare mici pe care jocul le clasifică drept insecte. Speciile provin din tabelul de creaturi; o creatură pe care tabelul nu o poate numi este prinsă doar când sunt activate toate categoriile din care ar putea face parte (o viețuitoare zburătoare ar putea fi pește, insectă sau pasăre).
-captured	capturat
-Carcasses	Carcase
-Carcasses and bodies	Carcase și cadavre umane
-Bodies	Cadavre umane
-carcasses off	carcase dezactivate
-bodies off	cadavre umane oprit
-Catching	Capturare
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Creaturi capturabile, vii sau căzute prin preajmă; o creatură pe care tabelul o poate numi urmează regula clasei sale. Crabii, creveții și calamarii sunt fructe de mare, la Alimente și băuturi.
-Class	Clasă
-class %s	clasa %s
-Classes	Clase
-Clear	Șterge
-Clear overrides	Șterge excepțiile
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Șterge ce a dedus această sesiune din inventarul tău. Punctele numite din tabelul de prefab-uri nu sunt afectate.
-Close	Închide
-container (off)	recipient (dezactivat)
-Containers	Recipiente
-containers off	recipiente dezactivate
-Controller	Controler
-List price	Preț de listă
-Copy	Copiază
-Copy path	Copiază calea
-Copy to the clipboard.	Copiază în clipboard.
-corpse	cadavru
-corpse already searched	cadavru deja scotocit
-corpse: loot drops separately	cadavru: prada cade separat
-creature	creatură
-Creatures	Creaturi
-Crops	Culturi
-crops off	culturi dezactivate
-Damaged gear	Echipament deteriorat
-Dead zone around you	Zonă moartă în jurul tău
-Decision	Decizie
-default	implicit
-DirectX 12 hooks	Hook-uri DirectX 12
-does not respond	nu răspunde
-Draw water from wells	Scoate apă din fântâni
-Engine	Motor
-English	Engleză
-entity	entitate
-entity %08X	entitate %08X
-entity %08X, %d items across every store	entitate %08X, %d obiecte în toate depozitele
-entity %08X, bag %d of %d slots, %d items across every store	entitate %08X, inventar %d din %d sloturi, %d obiecte în toate depozitele
-Event descriptors	Descriptori de evenimente
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Orice rocă: bucăți de minereu și de piatră de pe jos, zăcăminte, bolovani, grămezi de moloz și piatră de carieră. Un zăcământ este spart acolo unde stă, iar conținutul lui este ridicat de pe jos, exact ce face târnăcopul tău și ce face să merite să porți unul mai bun: bonusul de randament minier al uneltei se aplică la ce cade, nu la punct. Fiecare zăcământ este lovit o dată și apoi lăsat în pace până când jocul îl aduce înapoi. Solicitarea zăcămintelor începe de la fel de departe pe cât vede scanarea, fiindcă ele au nevoie de secunde ca să răspundă, acolo unde un tufiș are nevoie de o fracțiune.\n\nPiatra a avut cândva un comutator al ei și împărțirea nu a ținut niciodată: jocul încadrează cea mai mare parte a pietrei de carieră la minerit, așa că oprirea Pietrei o lăsa să sosească oricum. Ca să păstrezi minereul și să lași piatra, refuză clasa stone în fila Clase. Asta acoperă Piatră, Piatră Fină, Piatră Impecabilă și Stalactită, iar orice rocă despre care jocul spune că nu conține altceva rămâne atunci în picioare, inclusiv rocile de mină și stalactitele. Un zăcământ care conține și minereu sau o gemă este spart în continuare, fiindcă a refuza piatra nu înseamnă a refuza ce stă lângă ea. Acolo unde jocul nu descrie deloc un punct, este nevoie ca minereul, gemele și piatra să fie toate refuzate înainte ca acela să fie ocolit.
-Extra ore per vein	Minereu suplimentar per zăcământ
-failed	eșuat
-fast-travel artifact	artefact de călătorie rapidă
-filter classes	filtrează clase
-filter tags	filtrează etichete
-Filters	Filtre
-Fish	Pești
-fish off	pești dezactivați
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Pești și orice altceva prinzi în apă: crabi, creveți, calamari, stele de mare și căluți de mare.
-Food and drink	Alimente și băuturi
-Forget	Uită
-found	găsit
-Furniture	Mobilier
-Furniture and decor	Mobilier și decorațiuni
-furniture node (off)	punct de mobilier (dezactivat)
-furniture off	mobilier dezactivat
-Game functions	Funcții ale jocului
-Game functions did not resolve; see Status.	Funcțiile jocului nu au fost rezolvate; vezi Status.
-Game-thread pump	Pompa thread-ului de joc
-gather node	punct de recoltare
-Gathering	Recoltare
-General	General
-Ground items	Obiecte de pe jos
-Groups	Grupuri
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Puncte de ierburi, flori și ciuperci, și aceleași lucruri căzute pe jos, semințele incluse. Culturile de hrană au comutatorul lor. Ca să păstrezi ierburile și să lași semințele, sau invers, refuză clasa în fila Clase: herb și seed sunt separate acolo. Asta sortează obiect cu obiect ce se află pe jos și ajunge și la punct oriunde jocul spune ce conține punctul: refuză herb și un petic de ierburi rămâne neatins. Punctele de plante sunt un amestec pestriț și dau și cereale și materiale de meșteșug, iar pentru cele pe care jocul nu le descrie acest comutator este singurul control.
-hold two buttons (Escape cancels)	ține apăsate două butoane (Escape anulează)
-Household clutter and collectibles, most of it worthless.	Vechituri de uz casnic și obiecte de colecție, majoritatea fără valoare.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Cât de plin este inventarul se citește direct din inventar, deci avertizarea apare chiar în clipa în care se umple, indiferent dacă faci loot sau nu. Dacă acele numere încetează vreodată să aibă sens, modul trece la observarea a ce se întâmplă după o colectare: trei la rând care nu ajung nicăieri declanșează avertizarea, iar una reușită o șterge.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Cât de des este citită scena. Scanarea rulează pe propriul thread; doar preluarea finală costă jocul o fracțiune de milisecundă.
-incomplete	incomplet
-Insects	Insecte
-insects off	insecte dezactivate
-installed	instalat
-Item	Obiect
-Item database	Baza de date de obiecte
-Item table	Tabelul de obiecte
-Items	Obiecte
-Items lying in the world, including drops from enemies.	Obiecte aflate în lume, inclusiv cele lăsate de inamici.
-Items on the ground	Obiecte de pe jos
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Obiectele etichetate ca misiune sunt lăsate în pace, astfel încât obiectele de puzzle și cele de poveste să nu fie luate automat. Citește etichetele proprii ale obiectului, deci acoperă tot ce ridici și fiecare punct al cărui conținut modul îl poate numi. Două lucruri rămân pe dinafară. Un punct pe care nu îl poate numi este decis de comutatorul tipului său, fiindcă acolo nu există niciun obiect de pe care să citești o etichetă. Iar jupuirea unei carcase plătește fără ca modul să vadă vreodată ce a sosit.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Se folosește prețul de listă al obiectului din datele jocului, iar un magazin plătește mai puțin când vinzi. Obiectele fără preț de listă nu sunt niciodată filtrate după el.
-Keys	Taste
-Keys and tools	Chei și unelte
-Language	Limbă
-learned from the game	învățat din joc
-Load	Încarcă
-loaded	încărcat
-locked	blocat
-Log	Jurnal
-Log: %ls	Jurnal: %ls
-Loot	Loot
-Loot all	Ia tot
-Loot engine	Motorul de loot
-Loot engine not started.	Motorul de loot nu a pornit.
-Loot everything in range now	Culege tot din raza de acțiune acum
-Loot everything in range once	Culege tot din raza de acțiune o dată
-loot: %s	ia: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s pentru versiunea de joc %s
-Materials	Materiale
-mechanism part	piesă de mecanism
-Memory chips and puzzle parts	Cipuri de memorie și piese de puzzle
-Mine ore veins for you	Minează zăcămintele pentru tine
-Minimum list price (copper)	Preț de listă minim (aramă)
-missing	lipsă
-missing MasterLooter.items.tsv	lipsește MasterLooter.items.tsv
-mission object	obiect de misiune
-Mounts and vehicles	Monturi și vehicule
-name a new preset	denumește o presetare nouă
-Nearby	În apropiere
-never	niciodată
-no	nu
-no interaction node	punct fără interacțiune
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Puncte pe care tabelul de prefab-uri nu le numește și care nu au oferit încă nimic în această sesiune. Dezactivat (implicit) le lasă în pace. Activat face modul să le recolteze ca să afle ce sunt, ceea ce înseamnă că o plantă poate fi luată chiar dacă Plante este dezactivat.
-none	niciunul
-not found yet	încă negăsit
-not in item database	nu e în baza de date de obiecte
-not ready (node empty)	nepregătit (punct gol)
-not resolved yet	încă nerezolvat
-not started	nepornit
-not yet	încă nu
-nothing taken yet this session	nimic luat încă în această sesiune
-Object	Obiect
-object	obiect
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Obiectele sunt listate începând cu cele mai apropiate, împreună cu regula care a decis fiecare caz. Punctele goale apar ca nepregătite până când jocul sau activarea le umple. Ce porți și cari nu apare în listă.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Obiectele mai apropiate decât atât sunt tratate ca fiind propriul tău echipament. E o plasă de siguranță; echipamentul tău este recunoscut și prin alte metode.
-Objects per burst press	Obiecte per apăsare rapidă
-Objects per scan	Obiecte per scanare
-on the player	pe jucător
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Activat, un zăcământ este recoltat exact acolo unde se află și nu ridici niciodată târnăcopul. Dezactivat, zăcămintele sunt lăsate în pace și doar bucățile desprinse de tine sunt ridicate. Necesită activare, pentru că a cere zăcământului să se deschidă este toată șmecheria.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Un singur clic per familie. Tabelul de mai jos tot mai setează clase individuale; un grup arată o linie când doar o parte din el e activată.
-Open and close this menu	Deschide și închide acest meniu
-Open folder	Deschide folderul
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Deschide folderul în Explorer. Jurnalul este rescris la fiecare pornire și este ceea ce trebuie atașat la un raport.
-Ore and stone	Minereu și piatră
-ore off	minereu dezactivat
-out of range	în afara razei
-Overlay	Suprapunere
-Override	Excepție
-owned by someone (theft)	aparține cuiva (furt)
-Ownership	Proprietate
-Ownership oracle	Verificator de proprietate
-Pace	Ritm
-part of a creature or a mechanism	parte a unei creaturi sau a unui mecanism
-paused: %s	pauzat: %s
-pick up off	ridicare dezactivată
-Plants	Plante
-plants off	plante dezactivate
-Player	Jucător
-Player equipment.	Echipamentul jucătorului.
-Player not found in the scene yet.	Jucătorul nu a fost găsit încă în scenă.
-Presets	Presetări
-press a key (Escape cancels)	apasă o tastă (Escape anulează)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Protejate implicit: un cip de memorie pornește o scenă de amintire când este luat, iar o piesă de puzzle strică puzzle-ul respectiv. Activează doar dacă vrei să fie luate automat.
-protected item name	nume de obiect protejat
-Puts every setting and rule back to what it was at that moment.	Readuce toate setările și regulile la ce erau în acel moment.
-puzzle or protected mechanism	puzzle sau mecanism protejat
-quest or memory trigger	declanșator de misiune sau amintire
-Ranges (metres)	Distanțe (metri)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Șobolani, veverițe, păsări, șopârle, broaște și salamandre: orice altceva pune jocul întreg în inventar.
-Reaching nodes	Ajungerea la puncte
-Rebind	Reatribuie
-Recent loot	Pradă recentă
-Refresh	Reîmprospătează
-Reload now	Reîncarcă acum
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Înlocuiește fiecare setare și fiecare regulă de clasă, etichetă și obiect cu ce conține presetarea, și le scrie în MasterLooter.ini. Nimic din setările curente nu este păstrat, așa că fă-ți o copie de rezervă mai întâi dacă vrei să le păstrezi.
-Reset all tags	Resetează toate etichetele
-resolved	rezolvat
-Retry the same object after (ms)	Reîncearcă același obiect după (ms)
-Route id	ID de rută
-Rule	Regulă
-Save now	Salvează acum
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Salvat ca \"%s\": numele unei presetări păstrează litere, cifre, spații, cratime și underscore-uri.
-Say so on screen when the bag stops taking things	Afișează pe ecran când inventarul nu mai primește obiecte
-scan %.1f ms	scanare %.1f ms
-Scan radius	Raza de scanare
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scanări %ld, evenimente trimise %ld, tick-uri de pompă %ld, erori gestionate %ld, tipuri de puncte identificate %d
-Scans per second	Scanări pe secundă
-search item name or key (3+ letters)	caută nume sau cheie de obiect (3+ litere)
-Sending events	Trimitere evenimente
-Set	Setează
-Settings: %ls	Setări: %ls
-Showing current overrides. Type to search all %d items.	Se afișează excepțiile curente. Scrie pentru a căuta printre toate cele %d obiecte.
-Showing the nearest %d of %d. The rest are further away.	Se afișează cele mai apropiate %d din %d. Restul sunt mai departe.
-Skip all	Ignoră tot
-Skip quest equipment	Sari peste echipamentul de misiune
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Unelte și echipament pe care jocul le marchează ca importante și pe care niciun magazin nu le cumpără: pulverizatoarele de îngrășământ și de lubrifiant, sulițele Kuku, inelele și colierele de cercetaș. 251 de obiecte, aproape toate cu prețul de listă de un singur aramă, iar ridicarea unuia de pe jos prea devreme poate scoate din ordine un pas de misiune.\n\nCitește cele două marcaje împreună, așa că un obiect care poartă doar unul dintre ele nu este acoperit. Pulverizatorul de câmp nu se poate vinde și nu este marcat ca important, și intră în continuare.
-Skip items shops refuse to buy	Ignoră obiectele pe care magazinele refuză să le cumpere
-Skip quest items	Ignoră obiectele de misiune
-skip: %s	ignoră: %s
-Small animals	Animale mici
-small animals off	animale mici dezactivate
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Unele obiecte din lume nu au un nume de obiect lizibil. Activat: ia-le oricum. Dezactivat: lasă tot ce e neidentificat.\n\nAcest lucru se aplică doar obiectelor răzlețe. Un obiect de ridicat pentru care tabelul de puncte garantează, precum o grămadă de monede sau un teanc de lingouri de aur, este luat oricum ar fi setat acest lucru: faptul că tabelul numește prefabul este ceea ce îl identifică, iar dacă obiectul dinăuntru are nume este o chestiune separată. Propriul său comutator de categorie se aplică în continuare.
-someone is wearing this; taking it would copy it	cineva poartă asta; luarea ei ar crea o copie
-stack at one point (storage contents)	grămadă într-un singur punct (conținut de depozitare)
-Status	Stare
-Stop pets looting	Împiedică animalele să jefuiască
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Mese, scaune, paturi, covoare, lămpi, lumânări, tablouri, oale și restul unei camere mobilate, fie că ridici un obiect de pe jos, fie că-l iei din propriul lui punct de interacțiune. Majoritatea au prețul de listă de una-două monede de aramă, dar covoarele și paturile de lux ajung la mii, așa că activează asta înainte să mobilezi o casă. Cuferele și celelalte lucruri care conțin ceva răspund la Recipiente în loc de asta. Dezactivat implicit.
-Tag	Etichetă
-Tags	Etichete
-tags, any of which can be set to never in the Tags tab:	etichete, oricare dintre ele poate fi setată la niciodată în fila Etichete:
-Take goods that belong to someone	Ia bunuri care aparțin cuiva
-Take goods that belong to someone, on / off	Activare/dezactivare luare bunuri ale altcuiva
-Take items the database cannot name	Ia obiecte pe care baza de date nu le poate numi
-Pets and companions follow the filters	Animalele și însoțitorii respectă filtrele
-Take owned goods on / off	Activare/dezactivare luare bunuri deținute
-take this one by hand, looting it can lock the quest	ia-l pe acesta manual, jefuirea lui poate bloca misiunea
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Motorul scanează în jurul tău și ia ce permit regulile. Dezactivat înseamnă că nimic nu este luat automat; tasta de recoltare rapidă tot funcționează.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Jocul completează datele unui punct doar când consideră că poți ajunge la el. Activarea îi cere să facă asta de la distanță, ceea ce e și ce permite unui zăcământ de minereu să fie recoltat exact acolo unde se află. Zăcămintele au nevoie de câteva secunde ca să răspundă, față de fracțiunea de secundă a unui tufiș.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Jocul elimină obiectele luate cu o întârziere. Asta oprește trimiterea aceluiași obiect de două ori cât timp acesta dispare treptat.
-The game treats this as stealing and will put a bounty on you.	Jocul tratează asta ca furt și îți va pune recompensă pe cap.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Modul nu ridică niciodată un târnăcop. El acționează secvența proprie de spargere a zăcământului, iar jocul parcurge un singur rând de cădere pentru asta, unde o lovitură reală parcurge două, deci bonusul uneltei tale de minerit nu dă nimic când modul face mineritul. Asta adaugă minereul lipsă înapoi prin aceeași cale de cădere pe care o folosește jocul, deci este minereu real vărsat pe jos, nu un obiect copiat în inventarul tău. Setează-o la ce oferă unealta ta manual minus unu: un burghiu care dă trei manual vrea 2 aici. Se aplică doar unui zăcământ spart de acest mod, deci mineritul manual rămâne neatins și cele două nu se pot acumula.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Această sesiune: %ld ridicate, %ld recoltate, %ld capturate, %ld carcase
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Lemn și crengi de pe jos, și punctele care le dau. Ce conțin cele mai multe dintre ele este citit chiar din datele jocului, așa că refuzarea clasei wood în fila Clase lasă copacii în picioare și, la fel, lemnul de sub ei. Acolo unde jocul nu spune nimic despre un punct, acest comutator este singurul control pe care îl are.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Ca să lași o specie în pace, setează la niciodată obiectul în care se transformă, în fila Obiecte: Item_Tench, Item_Ricefish, Item_Iguana. Modul citește rândul propriu al creaturii din tabelul de personaje al jocului, deci știe ce specie observă înainte să prindă ceva. Câteva creaturi neobișnuite tot recurg la ghicire după numele modelului și sunt prinse doar după categorie.
-Treasure and keepsakes	Comori și suveniruri
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Două butoane deodată, niciodată unul singur: fiecare buton face deja ceva în acest joc. Modul doar citește controllerul, deci jocul tot vede ambele butoane. Alege o pereche care nu face nimic împreună, cum ar fi cele două butoane din spate, sau Back și un buton frontal.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Două lucruri care conțin lucruri. Cuferele, lăzile și punctele de pradă pe care le deschizi și care rareori răspund la evenimentul de jefuire. Și orice de pe jos a cărui treabă este să conțină ceva: sticle, borcane, oale de lut, burdufuri, vaze și lăzile de depozitare pe care le așezi tu. Oprit din start, iar oprit înseamnă că un raft de ceramică rămâne unde este. Cutiile de recompensă nu intră aici, fiindcă acelea sunt pradă în sine și țin de Comori și suveniruri din fila Clase.\n\nCe iese dintr-un cufăr nu este verificat față de filtrele tale. Jocul predă conținutul dintr-o singură mișcare, iar modul nu îl vede niciodată ca obiecte, așa că pentru acelea acest comutator este totul sau nimic.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Neasignat până îl setezi. Jocul numește furt luarea bunurilor deținute și îți pune recompensă pe cap pentru asta, deci acesta e comutatorul pe care vrei să-l activezi pentru o clipă și să-l dezactivezi la loc, ceva ce se potrivește prost cu un meniu.
-Unidentified nodes	Puncte neidentificate
-unidentified nodes off	puncte neidentificate dezactivate
-unidentified: could be a fish, a flying insect or a bird	neidentificat: ar putea fi pește, insectă zburătoare sau pasăre
-unidentified: could be an insect or a small animal	neidentificat: ar putea fi insectă sau animal mic
-unnamed item	obiect fără nume
-Use this language	Folosește această limbă
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Folosește propria verificare a jocului de tip Ia sau Fură; bunurile deținute sunt ignorate până când aceasta a fost observată o dată.
-using the player's own field	folosind câmpul propriu al jucătorului
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Legume, fructe și cereale: cartof dulce, orz, varză, mere, struguri și restul hranei cultivate sau culese, fie pe plantă, fie căzută pe jos. Acestea răspundeau înainte la Obiecte de pe jos, de-aia dezactivarea lui Plante tot golea un câmp: din cele 72 de socluri de colectare din joc, 44 sunt culturi și doar 28 sunt plante.
-Verbose log	Jurnal detaliat
-Verdict	Verdict
-waiting	așteaptă
-waiting for the game to check an item	așteaptă ca jocul să verifice un obiect
-waiting for the game to check ownership once	așteaptă ca jocul să verifice proprietatea o dată
-Waiting for the world to load.	Se așteaptă încărcarea lumii.
-Watch	Observă
-Watch mode	Mod observare
-Watch mode (menu stays up, you keep playing)	Mod observare (meniul rămâne deschis, tu continui să joci)
-Watch mode: the game has your controls. %s to interact, %s to close.	Mod observare: jocul are controalele tale. %s pentru a interacționa, %s pentru a închide.
-Weapons and armor	Arme și armuri
-What enters the working list at all. The ranges below are clamped to it.	Ce ajunge deloc în lista de lucru. Distanțele de mai jos sunt limitate la aceasta.
-What to collect	Ce să colectezi
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Învârte manivela pentru tine și ia ce iese, acționând aceleași tranziții de stare pe care le acționează jocul când ții apăsat butonul de interacțiune. O fântână nu generează niciun eveniment de loot, deci asta este o redare a unei secvențe capturate, nu o cerere adresată jocului. Dezactivat implicit, pentru că o fântână greșită rămâne fără găleata ei.
-Wood	Lemn
-wood off	lemn dezactivat
-World (actor manager)	Lume (administrator de actori)
-worn by someone	purtat de cineva
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Echipament purtat pe care inamicii îl lasă când mor. Ieftin și greu, dar din abundență.
-worn or carried by you	purtat sau cărat de tine
-list price %lld copper	preț de listă %lld aramă
-Wrap the swapchain	Încapsulează swapchain-ul
-Write translation template	Scrie șablonul de traducere
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Scrie MasterLooter.template.txt lângă plugin, conținând fiecare linie afișată de meniu în această sesiune. Deschide mai întâi fiecare filă, pentru că o linie apare doar după ce a fost desenată. Tradu partea dreaptă a fiecărei înregistrări, salveaz-o ca MasterLooter.<language>.txt și pune acea limbă aici.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Scrie setările așa cum sunt acum în \"%s\". Încarc-o, schimbă ce vrei, apoi salveaz-o la loc.
-Writes the settings as they are now, named %s.	Scrie setările așa cum sunt acum, denumite %s.
-yes	da
-your rules refuse all ore, jewels and stone	regulile tale refuză minereul, gemele și piatra
-your rules refuse all stone	regulile tale refuză toată piatra
-your rules refuse everything this node holds	regulile tale refuză tot ce conține acest punct
-part of a mechanism, not loose loot	parte dintr-un mecanism, nu pradă răzleață
-yours, just out of your hand	al tău, tocmai scăpat din mână
-%d last time	%d ultima dată
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	O combinație de tastă sau de controler deschide acel depozit de oriunde, și tot ea îl închide la loc. Tasta altui depozit trece direct la el.
-a Master Looter key	o tastă din Master Looter
-a Master Looter shortcut	o comandă rapidă din Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	La puțin timp după ce un obiect ajunge în inventar, Private Storage Master îl mută în primul depozit de mai jos care îl acceptă, aceeași mutare pe care ai face-o tu la depozit. Se mută doar ce a ridicat Master Looter, niciodată ce ai ridicat tu cu mâna, iar de la un cadavru sau o carcasă doar ce permit regulile tale de obiecte. Nimic nu se mută cât timp un depozit este deschis sau în afara jocului liber, cheile, documentele, obiectele de misiune și orice se află pe lista de nemutat rămân pe loc, iar ce niciun depozit nu acceptă rămâne în inventar.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Un animal jefuiește ce îi place și jocul nu are niciun comutator pentru asta. Pornit: animalului i se spune nu înainte să întindă laba spre un obiect liber pe care regulile tale de obiecte, etichetele, clasele sau pragul de valoare îl refuză, iar ce ia de la un cadavru și regulile tale de obiecte, etichetele sau clasele refuză este șters din inventar imediat ce ajunge, cu un mesaj care spune ce a dispărut. Obiectele de misiune și cele protejate nu sunt niciodată șterse, iar nimic din ce se află deja în inventarul tău nu este atins.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nimic din ce ridici tu însuți nu este șters vreodată, fie că ai sau nu un animal ori un mercenar cu tine.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Un animal sau un însoțitor care jefuiește un cadavru pune ce a găsit în inventarul tău. Pornit, acele obiecte merg în depozit la fel ca ridicările proprii ale lui Master Looter, atât timp cât regulile tale de obiecte le permit. Obiectele libere pe care le ridică un animal sunt raportate de joc ca fiind propriile tale ridicări, așa că acelea rămân în inventar.
-a seed planted in your camp farm	o sămânță plantată în ferma ta de tabără
-Add	Adaugă
-add an item: type 3+ letters of its name	adaugă un obiect: scrie 3+ litere din numele lui
-also %s	de asemenea %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	un zăcământ de minereu, lăsat pentru târnăcopul tău cât timp Minează zăcămintele pentru tine este dezactivat
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Cel mult o linie pe secundă, numind fiecare depozit și câte au intrat în el. Dezactivat, nu se afișează nimic și merge doar în jurnal.
-Click again to reset	Apasă din nou pentru resetare
-Detailed log	Jurnal detaliat
-Drop refused loot from bodies	Aruncă înapoi pe jos prada refuzată de la cadavre
-Each item goes to the first storage in this list that takes it.	Fiecare obiect merge la primul depozit din această listă care îl acceptă.
-Empty: auto-store may move anything a storage takes.	Gol: depozitarea automată poate muta orice acceptă un depozit.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Dimensiunea fiecărui depozit și câte sloturi sunt folosite, scrise în PrivateStorageMaster.log. Atașează-l la un raport de dimensiune.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Pentru mod-uri de capacitate JSON: dimensiunile de depozit de mai jos sunt ignorate și jocul, sau acel mod, decide.
-game size (%d)	dimensiunea jocului (%d)
-Game window	Fereastra jocului
-hold a button, then press the one that opens it (Escape cancels)	ține apăsat un buton, apoi apasă pe cel care îl deschide (Escape anulează)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Ține apăsate unul sau mai multe butoane, apoi apasă pe cel care deschide depozitul. Butonul apăsat este ascuns de joc cât timp celelalte sunt ținute.
-Hold other keys back while Ctrl is down	Blochează celelalte taste cât timp Ctrl este apăsat
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Câte sloturi de Depozit Privat provin din expansiuni cumpărate și din poveste. Totalul cursorului le numără, așa că dimensiunea de bază este totalul minus acestea.
-item %u	obiect %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Obiecte pe care depozitarea automată le lasă mereu în inventar. Implicit este orice monedă: argint, pungi cu monede, lingouri de aur, fonduri și provizii de tabără, jetoane și obligațiuni. Resetează la implicit de mai jos aduce înapoi acea listă.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Setările sale trăiesc în PrivateStorageMaster.ini, lângă plugin. Schimbările de aici sunt salvate acolo imediat.
-Last error	Ultima eroare
-Leave every size alone	Nu atinge nicio dimensiune
-left as the game has them	așa cum le are jocul
-load a save to see it	încarcă o salvare ca s-o vezi
-more matches; type more of the name	mai multe rezultate; scrie mai mult din nume
-Never move	Nu muta niciodată
-no item by that name that is not listed already	niciun obiect cu acel nume care să nu fie deja listat
-none seen	niciunul văzut
-not found, bound keys also reach the game	negăsit, tastele atribuite ajung și ele la joc
-Not on this game version: Private Storage Master could not find the move it needs.	Nu în această versiune a jocului: Private Storage Master nu a putut găsi mutarea de care are nevoie.
-nothing	nimic
-now %d of %d used	acum %d din %d folosite
-off, see the error below	dezactivat, vezi eroarea de mai jos
-off, the mod is disabled	oprit, modul este dezactivat
-on XInput slot %d	pe slotul XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Pornit, se mută doar cantitatea care tocmai a sosit, așa că mâncarea și poțiunile pe care le purtai deja rămân în inventar. Dezactivat, pleacă tot teancul.
-Only move what was picked up	Mută doar ce a fost ridicat
-Open now	Deschide acum
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	apasă o tastă, cu Ctrl, Shift sau Alt dacă vrei (Escape anulează)
-Private Storage expansions	Expansiuni de Depozit Privat
-Private Storage Master %s for game build %s	Private Storage Master %s pentru versiunea de joc %s
-Private Storage Master did not hand over its defaults	Private Storage Master nu a predat valorile implicite
-Private Storage Master did not hand over its store loot settings.	Private Storage Master nu a predat setările sale de depozitare a prăzii.
-Private Storage Master on	Private Storage Master pornit
-Private Storage Master refused the change	Private Storage Master a refuzat schimbarea
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi este de asemenea instalat. Cele două schimbă aceleași părți ale jocului; elimină-l pe acela.
-Put what Master Looter picks up into storage	Pune în depozit ce ridică Master Looter
-read from the save	citit din salvare
-Reload from the ini	Reîncarcă din ini
-Remove	Elimină
-Reset to defaults	Resetează la implicit
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Percheziționarea unui cadavru sau a unei carcase predă tot ce conține, iar modul îl vede abia după ce ajunge în inventar. Pornit: ce refuză regulile tale de obiecte, etichetele, clasele sau pragul de valoare este pus înapoi pe jos lângă tine, prin aceeași cădere pe care o folosește jocul când arunci ceva tu însuți, o grămadă per teanc. Acoperă atât percheziționările proprii ale modului, cât și cadavrele pe care le jefuiește un animal sau un însoțitor, ale căror obiecte refuzate cad tot lângă tine. Un cadavru pe care îl percheziționezi tu însuți păstrează ce a plătit. Banii, documentele, obiectele de misiune și cele protejate rămân în inventar.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Percheziționarea oamenilor pe care îi ucizi, o dată per cadavru. Animalele intră la Carcase. Ce aduce o percheziție ajunge înainte ca filtrele tale s-o vadă, la fel ca la o carcasă, iar Aruncă înapoi pe jos prada refuzată de la cadavre, din General, pune înapoi pe jos ce refuză.
-set	setează
-set this launch	setează pentru această pornire
-Settings file	Fișier de setări
-Show a notice when loot is stored	Afișează un mesaj când prada este depozitată
-Size changes take effect the next time the game starts.	Schimbările de dimensiune au efect abia la următoarea pornire a jocului.
-Sizes	Dimensiuni
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Jupuirea animalelor pe care le ucizi, o dată per carcasă. Oamenii intră la Cadavre umane. Modul nu vede niciodată ce aduce jupuirea înainte să ajungă, așa că filtrele tale nu o pot opri să sosească. Ca să pui înapoi pe jos ce refuză, activează Aruncă înapoi pe jos prada refuzată de la cadavre, din General.
-Some changes take effect the next time the game starts.	Unele schimbări au efect abia la următoarea pornire a jocului.
-Stop pets looting bodies	Împiedică animalele să jefuiască cadavre
-Stop pets picking up loose items	Împiedică animalele să ridice obiecte libere
-Storage	Depozit
-Storage keys	Taste de depozit
-Storage sizes	Dimensiuni de depozit
-Store loot	Depozitează prada
-Store what your pet loots from bodies	Depozitează ce jefuiește animalul tău de la cadavre
-Storing loot needs a newer Private Storage Master.	Depozitarea prăzii are nevoie de un Private Storage Master mai nou.
-the size dump	raportul de dimensiuni
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Jocul întreabă înainte ca un animal să ia un obiect aflat pe jos, și asta răspunde nu. Animalul trece pe lângă el și nu mai trebuie șters nimic după aceea. Dacă un mercenar pune aceeași întrebare nu a fost testat.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Jocul întreabă separat înainte ca un animal să jefuiască un cadavru, și asta răspunde nu. Activează una din cele două și nu pe cealaltă dacă vrei ca un animal să dezbrace cadavre dar să nu adune obiecte libere, sau invers.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Atribuirile de taste au fost preluate din PrivateStorageAnywhere.ini la prima rulare.
-the key-block toggle	comutatorul de blocare a tastelor
-The list is full at %d items.	Lista este plină la %d obiecte.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalul, incluzând expansiunile cumpărate și sloturile din poveste. Capătul din stânga păstrează dimensiunea jocului.
-This chest holds one of each collectible, so its slots cannot be changed.	Acest cufăr ține câte unul din fiecare obiect de colecție, așa că sloturile lui nu pot fi schimbate.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Această filă are nevoie de o versiune de Private Storage Master care se potrivește cu această versiune de Master Looter.
-Turn that on and off	Pornește și oprește asta
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Cât timp Ctrl, sau orice modificator pe care îl folosesc tastele tale de depozit, este ținut apăsat, celelalte taste sunt blocate de la joc, așa că o alunecare de pe o tastă de depozit nu declanșează o abilitate. Mișcarea, Space, Tab, Enter, Escape, Alt+F4 și tastele pe care jocul le folosește cu Ctrl (Z, Shift, +) tot ajung la joc.
-working	funcționează
-Write the size dump to the log	Scrie raportul de dimensiuni în jurnal
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Scrie fiecare apăsare de tastă, deschidere și închidere în PrivateStorageMaster.log, și păstrează ultimele 5 sesiuni. Dezactivat, jurnalul păstrează rezumatul de pornire, erorile și raportul de dimensiuni, și ultimele două sesiuni.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Scrie fiecare apăsare de tastă, deschidere și închidere în PrivateStorageMaster.log. Dezactivat, jurnalul păstrează rezumatul de pornire, erorile și raportul de dimensiuni.
-your own camp farm (off)	ferma ta proprie de tabără (dezactivat)
-%d of %d, the rest do not stack	%d din %d, restul nu se adună în teanc
-%s %s for game build %s	%s %s pentru versiunea de joc %s
-%s refused the change: %s	%s a refuzat schimbarea: %s
-Empty your big stacks before turning this down or off.	Golește-ți teancurile mari înainte să reduci asta sau s-o dezactivezi.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limita fiecărui obiect care se adună în teanc este multiplicată când pornește jocul. Setarea este salvată în ini-ul propriu al acelui mod imediat ce o alegi.
-Item stacks: %s	Teancuri de obiecte: %s
-Items raised	Obiecte ridicate
-Largest limit	Cea mai mare limită
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Reducerea multiplicatorului nu micșorează un teanc pe care l-ai construit deja. Un slot care conține mai mult decât permite acum jocul păstrează ce are până scoți ceva din el, iar tot ce depășește noua limită se poate pierde.
-Off	Dezactivat
-off	dezactivat
-Raising stack limits	Creșterea limitelor de teanc
-Restart the game for the multiplier you picked to take effect.	Repornește jocul ca multiplicatorul ales de tine să intre în vigoare.
-Saved	Salvat
-Stack multiplier	Multiplicator de teanc
-Stacks	Teancuri
-stacks are the size the game ships	teancurile au mărimea cu care a fost lansat jocul
-That mod did not hand over its stack settings.	Modul acela nu și-a predat setările de teanc.
-This launch	Această pornire
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Această filă are nevoie de Stack Master, sau de o versiune de Private Storage Master care crește limitele de teanc.
-Why	De ce
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Majoritatea lucrurilor le poți aduna în teancuri de 100 în joc, așa că la x10 încap 1000. Se aplică la tot ce se adună în teanc, și niciodată la ce nu se adună, cum ar fi armele și armura, iar cele mai adânci teancuri din joc se opresc la limita pe care modul acela o raportează mai sus. Multiplicatorul este citit când pornește jocul, așa că jocul trebuie repornit ca să se vadă.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Unele obiecte au ajuns la cel mai mare teanc pe care îl permite modul acela, %d, și s-au oprit acolo.
-x%d, by %s	x%d, de la %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s s-a dat la o parte pentru alt mod, deci modificarea lui aici nu ar face nimic. Acel mod nu este unul pe care acest meniu îl poate accesa, deci setează multiplicatorul direct în el.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s nu este modul care stabilește dimensiunile teancurilor, deci modificarea lui aici nu ar face nimic. În schimb, setează multiplicatorul în %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Un multiplicator mai mare are efect imediat ce este ales. Unul mai mic așteaptă următoarea pornire.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Majoritatea lucrurilor le poți aduna în teancuri de 100 în joc, așa că la x10 încap 1000. Se aplică la tot ce se adună în teanc, și niciodată la ce nu se adună, cum ar fi armele și armura, iar cele mai adânci teancuri din joc se opresc la limita pe care modul acela o raportează mai sus. Alegerea unui multiplicator mai mare are efect imediat; unul mai mic așteaptă următoarea pornire, pentru că un teanc deja format nu poate fi micșorat sub ce conține.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Așteaptă o repornire, sau alege-l din nou afară în lume și intră în vigoare imediat.
-you dropped this	l-ai aruncat tu
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	O creatură căreia jocul nu îi dă un obiect propriu, cum ar fi o colonie de licurici, este judecată de acest comutator și de fila Clase, unde o colonie de licurici contează ca insect. Nicio regulă de etichetă sau obiect nu o poate atinge, pentru că nu există niciun obiect cu care să fie comparată.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	De la Private Storage Master 1.1.4 și Arrow este implicit pe listă, așa că săgețile pe care le aduni înapoi rămân în tolbă.
-a placed Field Pot or Bonfire	o oală de câmp sau un foc de tabără amplasat
-Watch mode: the game has your controls. %s to interact.	Mod observare: jocul are controalele tale. %s pentru a interacționa.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	O singură tastă. Combinațiile cu Ctrl și Alt nu sunt citite niciodată, pentru că aceste taste tac cât timp Ctrl sau Alt e apăsat.
-a crafting station	o stație de meșteșugărit
-Dyes	Vopsele
-dyes off	vopsele dezactivate
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Toate cele 60 de vopsele, și cele pe care le cunoști deja, și cele pe care nu le cunoști. Jocul marchează fiecare vopsea și ca mobilier, dar despre ele decide acest comutator. Vopselele de pe raftul unui magazin aparțin negustorului și rămân pe loc, cu excepția cazului în care Ia bunuri care aparțin cuiva este activat. Dezactivat implicit.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Păsările aterizează doar cât timp hrănitoarea este plină în proporție de cel puțin un procent, așa că își păstrează dimensiunea din joc.
-Clear floors	Șterge pragurile
-Floor	Prag
-general	general
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Obiectele din această clasă cu prețul de listă sub atâția bani de aramă sunt sărite, în locul Prețului de listă minim din fila General. Trage, sau Ctrl+clic pentru a scrie un număr. La 0 clasa urmează fila General.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Dezactivat ascunde notificările pe care modul le afișează pe ecran. Patru apar totuși, pentru că au nevoie de tine: geanta plină, care are propriul comutator mai jos; alt mod de loot instalat; meniul în modul Observă; și setări puse la loc după ce MasterLooter.ini a dispărut.
-Show on-screen notices	Afișează notificări pe ecran
-a door, switch or other mechanism, not loot	o ușă, un întrerupător sau alt mecanism, nu pradă
-machinery or a fixture, not loot	utilaje sau o instalație, nu pradă
-on a living creature	pe o creatură vie
-Leave living creatures alone	Lasă creaturile vii în pace
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Ignoră tot ce este atașat de o creatură încă vie, de exemplu celulele Abyss de pe un crab de piatră. Dacă iei una, creatura moare, nu mai contează pentru o provocare și își pierde prada proprie. Creaturile moarte nu sunt afectate, iar Carcase le jupoaie în continuare. Prinderea animalelor mici are un comutator propriu. Dezactivat, modul le poate lua.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s setează fiecare teanc la cel puțin %d prin StackSize din ini-ul său, deci multiplicatorul nu face nimic. Setează acolo StackSize=0 ca să-l folosești.
-Clear multipliers	Șterge multiplicatorii
-every stack at least %d, by %s	fiecare teanc cel puțin %d, de la %s
-item name not loaded yet	numele obiectului nu e încărcat încă
-item names unavailable	numele obiectelor nu sunt disponibile
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Minereu, pietre prețioase, piatră, lemn, piei, plante, coloranți, mărfuri și alte materiale de meșteșug.
-part of the Reed Field quest, take it by hand	parte din misiunea Reed Field, ia-l cu mâna
 %d / %d collected (%.0f%%)	%d / %d colectate (%.0f%%)
+%d classes	%d clase
 %d enemies / bosses	%d inamici / boși
 %d items	%d obiecte
 %d items shown	%d obiecte afișate
+%d items, %d classes, %d tags	%d obiecte, %d clase, %d etichete
+%d last time	%d ultima dată
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d linie(linii) ignorată(e): substituenții %%d sau %%s nu corespund celor din engleză, iar folosirea lor ar afișa valori greșite.
+%d matches%s	%d rezultate%s
 %d missing piece(s) pinned on map!	%d piesă/piese lipsă marcate pe hartă!
 %d node kinds learned this session.	%d tipuri de noduri învățate în această sesiune.
+%d objects within scan range, %d lootable now.	%d obiecte în raza de scanare, %d pot fi luate acum.
 %d of %d	%d din %d
+%d of %d, the rest do not stack	%d din %d, restul nu se adună în teanc
+%d overrides	%d excepții
 %d personal milestones completed; first: %s	%d etape personale finalizate; prima: %s
 %d recipes	%d rețete
 %lld copper	%lld cupru
+%s %s for game build %s	%s %s pentru versiunea de joc %s
+%s (key %u, row %d, tier %d)	%s (cheie %u, rând %d, nivel %d)
+%s (never looted)	%s (niciodată luat)
 %s (Respawn ~%um %02us)	%s (Reapariție ~%um %02us)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s s-a dat la o parte pentru alt mod, deci modificarea lui aici nu ar face nimic. Acel mod nu este unul pe care acest meniu îl poate accesa, deci setează multiplicatorul direct în el.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s nu este modul care stabilește dimensiunile teancurilor, deci modificarea lui aici nu ar face nimic. În schimb, setează multiplicatorul în %s.
+%s refused the change: %s	%s a refuzat schimbarea: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s setează fiecare teanc la cel puțin %d prin StackSize din ini-ul său, deci multiplicatorul nu face nimic. Setează acolo StackSize=0 ca să-l folosești.
 %s straight-line from you (%s)	%s în linie dreaptă de la tine (%s)
 %s, %d rules, %s	%s, %d reguli, %s
+%s, let go to keep it	%s, eliberează pentru a păstra
+1 match%s	1 rezultat%s
 1x (off)	1x (oprit)
+3 of 3	3 din 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" există deja. Suprascrierea cere confirmare mai întâi.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	O copie de rezervă este creată când setările sau datele colecției diferă de ultima. Include setările, marcajele colecției, pinii de pe hartă, obiectivele și rutele salvate; ultimele douăsprezece sunt păstrate în MasterLooter.backups lângă plugin.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	O copie de rezervă este creată când setările sau colecția diferă de ultima. Include setările, marcajele, pinii, obiectivele și rutele; ultimele douăsprezece sunt păstrate. Copiile, presetările și MasterLooter.ini sunt în %s, unde un mod manager nu le poate atinge, iar un MasterLooter.ini lipsă este restaurat la următoarea pornire.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Un multiplicator mai mare are efect imediat ce este ales. Unul mai mic așteaptă următoarea pornire.
+a crafting station	o stație de meșteșugărit
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	O creatură căreia jocul nu îi dă un obiect propriu, cum ar fi o colonie de licurici, este judecată de acest comutator și de fila Clase, unde o colonie de licurici contează ca insect. Nicio regulă de etichetă sau obiect nu o poate atinge, pentru că nu există niciun obiect cu care să fie comparată.
+a door, switch or other mechanism, not loot	o ușă, un întrerupător sau alt mecanism, nu pradă
 A floor set for a class on the Classes tab takes the place of this one for that class.	Un prag setat pentru o clasă în fila Clase îl înlocuiește pe acesta pentru acea clasă.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	O combinație de tastă sau de controler deschide acel depozit de oriunde, și tot ea îl închide la loc. Tasta altui depozit trece direct la el.
+a Master Looter key	o tastă din Master Looter
+a Master Looter shortcut	o comandă rapidă din Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Un animal jefuiește ce îi place și jocul nu are niciun comutator pentru asta. Pornit: animalului i se spune nu înainte să întindă laba spre un obiect liber pe care regulile tale de obiecte, etichetele, clasele sau pragul de valoare îl refuză, iar ce ia de la un cadavru și regulile tale de obiecte, etichetele sau clasele refuză este șters din inventar imediat ce ajunge, cu un mesaj care spune ce a dispărut. Obiectele de misiune și cele protejate nu sunt niciodată șterse, iar nimic din ce se află deja în inventarul tău nu este atins.
+a placed Field Pot or Bonfire	o oală de câmp sau un foc de tabără amplasat
 a reason this build of Master Looter does not know	un motiv necunoscut acestei versiuni de Master Looter
 a sea creature you can ride, never caught	o creatură marină pe care o poți călări, niciodată prinsă
+a seed planted in your camp farm	o sămânță plantată în ferma ta de tabără
 a trap, not loot	o capcană, nu pradă
+Abyss and Kuku	Abyss și Kuku
 Abyss Gear	Echipament al Abisului
+Abyss gear, Kuku pots and their parts.	Echipament Abyss, oale Kuku și piesele lor.
 abyss-gear	echipament-abis
 Accent colors	Culori de accent
 Accepts any matching item of this category	Acceptă orice obiect potrivit din această categorie
+Accessories	Accesorii
 ACTIVE	ACTIV
 Active time	Timp activ
+Add	Adaugă
+add an item: type 3+ letters of its name	adaugă un obiect: scrie 3+ litere din numele lui
 Add Stop Here	Adaugă oprire aici
 Add to goals	Adaugă la obiective
 Add to my collection	Adaugă în colecția mea
@@ -506,17 +89,29 @@ All categories	Toate categoriile
 All missing pieces are already in Goals.	Toate piesele lipsă sunt deja în Obiective.
 All rarities	Toate raritățile
 All sources	Toate sursele
+allowed	permis
 Already in goals	Deja în obiective
+also %s	de asemenea %s
 Always	Întotdeauna
+always	întotdeauna
+always beats the class rule; never beats always	întotdeauna bate regula clasei; niciodată bate întotdeauna
 Always loot Tier+	Colectează mereu Nivel+
 Amethyst	Ametist
+Ammunition	Muniție
+an ore vein, left to your pickaxe while Mine ore veins for you is off	un zăcământ de minereu, lăsat pentru târnăcopul tău cât timp Minează zăcămintele pentru tine este dezactivat
 another mod is changing stack limits instead	alt mod modifică limitele de stivă
+Arm mechanism containers too	Activează și recipientele mecanismelor
+Arm nodes ourselves	Activare automată a punctelor
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Activarea ignoră pereții. Ține raza mică, altfel vei recolta prin peretele camerei alăturate. Minereul este excepția și este întotdeauna vizat de la până la 25 m, pentru că un zăcământ are nevoie de câteva secunde ca să răspundă, iar dacă întrebi abia când ești deasupra lui, se deschide prea târziu ca să mai fie de folos.
+Arming range	Raza de activare
 ATK	ATC
 Attack Reagent	Reactiv de atac
 Attributes	Atribute
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Pradă
+Auto-loot enabled	Loot automat activat
 Auto-loot missing goal ingredients	Colectează automat ingredientele lipsă
+Auto-loot on / off	Activare/dezactivare loot automat
 Auto-Loot: OFF	Auto-Pradă: OPRIT
 Auto-Loot: ON	Auto-Pradă: PORNIT
 Auto-Loot: PAUSED	Auto-Pradă: ÎN PAUZĂ
@@ -526,25 +121,40 @@ Automation	Automatizare
 Azure steel	Oțel azuriu
 Back to item	Înapoi la obiect
 backpack packaged	rucsac împachetat
+Backups	Copii de rezervă
 Bag	Geantă
 Bag FULL	Geantă PLINĂ
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Geantă: %lld  |  Cufăr: %lld  |  Total: %lld
 Balanced	Echilibrat
 Birds	Păsări
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Păsările aterizează doar cât timp hrănitoarea este plină în proporție de cel puțin un procent, așa că își păstrează dimensiunea din joc.
 Blacksmith	Fierar
 Blacksmith / crafting location	Fierar / locație de meșteșug
+blank for English	gol pentru engleză
+Bodies	Cadavre umane
+bodies off	cadavre umane oprit
+Books and papers	Cărți și hârtii
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Recompense de la șefi, artefacte, obiecte de memorie, pungi cu monede și cufere de recompensă.
 Bottom Left	Stânga jos
 Bottom Right	Dreapta jos
 Brass	Alamă
+Break veins open rather than emptying them	Sparge zăcămintele în loc să le golești
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Fluturi, gândaci, libelule, albine, păianjeni, scorpioni, melci și celelalte viețuitoare mici pe care jocul le clasifică drept insecte. Speciile provin din tabelul de creaturi; o creatură pe care tabelul nu o poate numi este prinsă doar când sunt activate toate categoriile din care ar putea face parte (o viețuitoare zburătoare ar putea fi pește, insectă sau pasăre).
 By name	După nume
 By tier	După nivel
 Can craft now:	Se poate crea acum:
+captured	capturat
+Carcasses	Carcase
+Carcasses and bodies	Carcase și cadavre umane
+carcasses off	carcase dezactivate
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Geantă: %d / %d locuri (%.0f%%)  |  Unice: %zu  |  Unități: %lld  |  Val. est.: %lld cupru
 Catalog location	Locație din catalog
 Catalyst	Catalizator
 catalyst	catalizator
+Catching	Capturare
 Category	Categorie
 Cats	Pisici
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Creaturi capturabile, vii sau căzute prin preajmă; o creatură pe care tabelul o poate numi urmează regula clasei sale. Crabii, creveții și calamarii sunt fructe de mare, la Alimente și băuturi.
 Center	Centru
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Modifică imediat fereastra colecției, textul și controalele. Rezoluția jocului nu se schimbă.
 Changes the highlight colors while keeping the dark background and item tier colors.	Schimbă culorile de evidențiere păstrând fundalul întunecat și culorile nivelurilor.
@@ -558,19 +168,30 @@ Circuit name...	Nume circuit...
 Circuit saved!	Circuit salvat!
 Clam	Scoică
 clam	scoică
+Class	Clasă
+class %s	clasa %s
+Classes	Clase
 Classes & Item Groups	Clase și Grupuri de Obiecte
+Clear	Șterge
 Clear all goals	Șterge toate obiectivele
 Clear Auto Pins	Șterge pinii automați
 Clear comparison	Șterge comparația
 Clear Filters	Șterge filtrele
+Clear floors	Șterge pragurile
+Clear multipliers	Șterge multiplicatorii
 Clear opened chests	Șterge cuferele deschise
+Clear overrides	Șterge excepțiile
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Șterge ce a dedus această sesiune din inventarul tău. Punctele numite din tabelul de prefab-uri nu sunt afectate.
+Click again to reset	Apasă din nou pentru resetare
 Click to set game destination	Click pentru a seta destinația în joc
 Click to view details	Click pentru detalii
+Close	Închide
 closed	închis
 Closer to you	Mai aproape de tine
 Closest first	Cele mai apropiate primele
 Collectible	De colecție
 Collection	Colecție
+Collection Mastery	Măiestria colecției
 Collection route completed!	Ruta colecției finalizată!
 Collections progress	Progres colecții
 Collector & Tier Rules	Reguli Colecționar și Nivel
@@ -582,11 +203,21 @@ Compare equipment	Compară echipamentul
 Comparing (Base)	Comparare (Bază)
 Complete Armor Sets	Seturi complete de armură
 Completed Sets	Seturi completate
+container (off)	recipient (dezactivat)
+Containers	Recipiente
+containers off	recipiente dezactivate
 Context Pauses	Pauze contextuale
+Controller	Controler
 Copper/hour (list price)	Cupru/oră (preț de listă)
+Copy	Copiază
 Copy missing list	Copiază lista lipsă
+Copy path	Copiază calea
+Copy to the clipboard.	Copiază în clipboard.
+corpse	cadavru
+corpse already searched	cadavru deja scotocit
+corpse: loot drops separately	cadavru: prada cade separat
 Craft	Creează
-Craft Lucrativo	Meșteșug profitabil
+Profitable Craft	Meșteșug profitabil
 Craftable Gear	Echipament fabricabil
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Fabricabile lipsă: %d/%d  |  Mat. gata: %d/%zu  |  Val. mat. est.: %lld cupru
 Crafting	Meșteșug
@@ -594,7 +225,10 @@ Crafting / Blueprints	Meșteșug / Schițe
 Crafting station	Stație de meșteșug
 Crafting Tree	Arbore de meșteșug
 Creature	Creatură
+creature	creatură
+Creatures	Creaturi
 Crimson and gold	Stacojiu și auriu
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s mutat aici de la \"%s\", care nu mai are tastă.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s deschide acest meniu, deci nu poate face și asta.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: o a doua copie a pluginului este instalată și nu a fost pornită. Jurnalul indică ambele fișiere; ștergeți una.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: alt mod de pradă, %s, este instalat. Oprirea acestuia nu îl oprește; eliminați unul dintre ele.
@@ -610,50 +244,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: meniu în mod de vizualizare, jocul păstrează mouse-ul. %s pentru utilizare.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: spargerea minereului este oprită în această sesiune, reporniți pentru a o restaura
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: luarea bunurilor altora, jocul consideră asta furt
+Crops	Culturi
+crops off	culturi dezactivate
 Custom	Personalizat
 Custom Circuit	Circuit personalizat
 cycle	ciclu
+Damaged gear	Echipament deteriorat
+Dead zone around you	Zonă moartă în jurul tău
+Decision	Decizie
 Decrease interface size	Micșorează interfața
 DEF	APĂ
+default	implicit
 Defense Reagent	Reactiv de apărare
 Delete	Șterge
+Detailed log	Jurnal detaliat
 Detected nearby in the world	Detectat în apropiere în lume
+DirectX 12 hooks	Hook-uri DirectX 12
 Distance (m)	Distanță (m)
+does not respond	nu răspunde
 Dogs	Câini
 Drag to pan, wheel to zoom	Trage pentru a muta, rotița pentru zoom
+Draw water from wells	Scoate apă din fântâni
 Drop Bestiary	Bestiarul prăzii
+Drop refused loot from bodies	Aruncă înapoi pe jos prada refuzată de la cadavre
 Drop source	Sursa prăzii
 Dropped in world	Aruncat în lume
 Drops	Pradă
 Durability	Durabilitate
+Dyes	Vopsele
+dyes off	vopsele dezactivate
+Each item goes to the first storage in this list that takes it.	Fiecare obiect merge la primul depozit din această listă care îl acceptă.
 Effect	Efect
+Empty your big stacks before turning this down or off.	Golește-ți teancurile mari înainte să reduci asta sau s-o dezactivezi.
+Empty: auto-store may move anything a storage takes.	Gol: depozitarea automată poate muta orice acceptă un depozit.
 Enable or restrict categories collected automatically in the world.	Activează sau restricționează categoriile colectate automat în lume.
+Engine	Motor
+English	Engleză
 Enhancement	Îmbunătățire
 Enter through the portal to open CrimsonQoL.	Intră prin portal pentru a deschide CrimsonQoL.
+entity	entitate
+entity %08X	entitate %08X
+entity %08X, %d items across every store	entitate %08X, %d obiecte în toate depozitele
+entity %08X, bag %d of %d slots, %d items across every store	entitate %08X, inventar %d din %d sloturi, %d obiecte în toate depozitele
 Esfolar	Jupuiește
 Estimated at list price	Estimat la preț de listă
+Event descriptors	Descriptori de evenimente
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Orice rocă: bucăți de minereu și de piatră de pe jos, zăcăminte, bolovani, grămezi de moloz și piatră de carieră. Un zăcământ este spart acolo unde stă, iar conținutul lui este ridicat de pe jos, exact ce face târnăcopul tău și ce face să merite să porți unul mai bun: bonusul de randament minier al uneltei se aplică la ce cade, nu la punct. Fiecare zăcământ este lovit o dată și apoi lăsat în pace până când jocul îl aduce înapoi. Solicitarea zăcămintelor începe de la fel de departe pe cât vede scanarea, fiindcă ele au nevoie de secunde ca să răspundă, acolo unde un tufiș are nevoie de o fracțiune.\n\nPiatra a avut cândva un comutator al ei și împărțirea nu a ținut niciodată: jocul încadrează cea mai mare parte a pietrei de carieră la minerit, așa că oprirea Pietrei o lăsa să sosească oricum. Ca să păstrezi minereul și să lași piatra, refuză clasa stone în fila Clase. Asta acoperă Piatră, Piatră Fină, Piatră Impecabilă și Stalactită, iar orice rocă despre care jocul spune că nu conține altceva rămâne atunci în picioare, inclusiv rocile de mină și stalactitele. Un zăcământ care conține și minereu sau o gemă este spart în continuare, fiindcă a refuza piatra nu înseamnă a refuza ce stă lângă ea. Acolo unde jocul nu descrie deloc un punct, este nevoie ca minereul, gemele și piatra să fie toate refuzate înainte ca acela să fie ocolit.
+every stack at least %d, by %s	fiecare teanc cel puțin %d, de la %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limita fiecărui obiect care se adună în teanc este multiplicată când pornește jocul. Setarea este salvată în ini-ul propriu al acelui mod imediat ce o alegi.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Dimensiunea fiecărui depozit și câte sloturi sunt folosite, scrise în PrivateStorageMaster.log. Atașează-l la un raport de dimensiune.
 everything in range	tot din rază
 Everything needed is in the bag	Tot ce trebuie este în geantă
 Expand sub-recipes (raw materials)	Extinde sub-rețetele (materii prime)
 Expedition location from catalog	Locație expediție din catalog
 Export one-file backup	Exportă copie într-un fișier
+Extra ore per vein	Minereu suplimentar per zăcământ
+failed	eșuat
 Fast Farm	Farm rapid
+fast-travel artifact	artefact de călătorie rapidă
 Favorite food	Mâncare preferată
+filter classes	filtrează clase
+filter tags	filtrează etichete
+Filters	Filtre
 Filters & Safety	Filtre și Siguranță
 First found	Găsit prima dată
+Fish	Pești
 fish legendary-fish	peste peste-legendar
+fish off	pești dezactivați
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Pești și orice altceva prinzi în apă: crabi, creveți, calamari, stele de mare și căluți de mare.
+Floor	Prag
 Flower Pot	Ghiveci cu flori
 flower-pot	ghiveci-flori
 Follow	Urmărește
+Food and drink	Alimente și băuturi
+Forget	Uită
+found	găsit
 Frame pins	Încadrează pinii
 Fruit	Fruct
 fruit	fruct
 Full Set Crafting Economy	Economia creării setului complet
+Furniture	Mobilier
+Furniture and decor	Mobilier și decorațiuni
+furniture node (off)	punct de mobilier (dezactivat)
+furniture off	mobilier dezactivat
 Furtar	Fură
+Game functions	Funcții ale jocului
+Game functions did not resolve; see Status.	Funcțiile jocului nu au fost rezolvate; vezi Status.
 Game map detected; native scale unavailable	Hartă de joc detectată; scara nativă indisponibilă
 Game map zoom: %.2fx	Zoom hartă joc: %.2fx
+game size (%d)	dimensiunea jocului (%d)
+Game window	Fereastra jocului
+Game-thread pump	Pompa thread-ului de joc
 Gather Multipliers	Multiplicatori de colectare
 Gather node	Nod de colectare
+gather node	punct de recoltare
+Gathering	Recoltare
+General	General
+general	general
 Go there	Mergi acolo
 GO THERE -> %.0fm	MERGI ACOLO -> %.0fm
 GOAL	OBIECTIV
@@ -665,6 +352,8 @@ GPS set to nearest Shop.	GPS setat la cel mai apropiat Magazin.
 Grain	Cereale
 grain	cereale
 Grid	Grilă
+Ground items	Obiecte de pe jos
+Groups	Grupuri
 Guide	Ghid
 Guide missing material	Ghidează materialul lipsă
 Guide on map	Ghidează pe hartă
@@ -672,10 +361,18 @@ Heading there	În drum
 Heading to	Spre
 Health Reagent	Reactiv de sănătate
 herb	plantă
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Puncte de ierburi, flori și ciuperci, și aceleași lucruri căzute pe jos, semințele incluse. Culturile de hrană au comutatorul lor. Ca să păstrezi ierburile și să lași semințele, sau invers, refuză clasa în fila Clase: herb și seed sunt separate acolo. Asta sortează obiect cu obiect ce se află pe jos și ajunge și la punct oriunde jocul spune ce conține punctul: refuză herb și un petic de ierburi rămâne neatins. Punctele de plante sunt un amestec pestriț și dau și cereale și materiale de meșteșug, iar pentru cele pe care jocul nu le descrie acest comutator este singurul control.
 Hide already collected	Ascunde deja colectate
 Hide tags	Ascunde etichete
 History	Istoric
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	ține apăsat un buton, apoi apasă pe cel care îl deschide (Escape anulează)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Ține apăsate unul sau mai multe butoane, apoi apasă pe cel care deschide depozitul. Butonul apăsat este ascuns de joc cât timp celelalte sunt ținute.
+Hold other keys back while Ctrl is down	Blochează celelalte taste cât timp Ctrl este apăsat
+hold two buttons (Escape cancels)	ține apăsate două butoane (Escape anulează)
+Household clutter and collectibles, most of it worthless.	Vechituri de uz casnic și obiecte de colecție, majoritatea fără valoare.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Câte sloturi de Depozit Privat provin din expansiuni cumpărate și din poveste. Totalul cursorului le numără, așa că dimensiunea de bază este totalul minus acestea.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Cât de des este citită scena. Scanarea rulează pe propriul thread; doar preluarea finală costă jocul o fracțiune de milisecundă.
 How to obtain	Cum se obține
 How to obtain (Direct)	Cum se obține (Direct)
 Icon size	Dimensiune iconițe
@@ -686,30 +383,75 @@ In chest	În cufăr
 In chest / container	În cufăr / recipient
 In your collection	În colecția ta
 INACTIVE	INACTIV
+incomplete	incomplet
 Increase interface size	Mărește interfața
+Insects	Insecte
+insects off	insecte dezactivate
 Inspect item	Inspectează obiectul
+installed	instalat
 Inventory Overview	Prezentare inventar
 it could not find where the game reads its item table	nu a putut găsi unde citește jocul tabelul de obiecte
 it is the one changing stack limits	acesta modifică limitele de stivă
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Se folosește prețul de listă al obiectului din datele jocului, iar un magazin plătește mai puțin când vinzi. Obiectele fără preț de listă nu sunt niciodată filtrate după el.
+Item	Obiect
+item %u	obiect %u
+Item database	Baza de date de obiecte
+item name not loaded yet	numele obiectului nu e încărcat încă
+item names unavailable	numele obiectelor nu sunt disponibile
+Item stacks: %s	Teancuri de obiecte: %s
+Item table	Tabelul de obiecte
+Items	Obiecte
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Obiecte pe care depozitarea automată le lasă mereu în inventar. Implicit este orice monedă: argint, pungi cu monede, lingouri de aur, fonduri și provizii de tabără, jetoane și obligațiuni. Resetează la implicit de mai jos aduce înapoi acea listă.
 Items detected in the world around you right now.	Obiecte detectate în lume în jurul tău acum.
+Items lying in the world, including drops from enemies.	Obiecte aflate în lume, inclusiv cele lăsate de inamici.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Obiectele din această clasă cu prețul de listă sub atâția bani de aramă sunt sărite, în locul Prețului de listă minim din fila General. Trage, sau Ctrl+clic pentru a scrie un număr. La 0 clasa urmează fila General.
+Items on the ground	Obiecte de pe jos
+Items raised	Obiecte ridicate
 Items/hour	Obiecte/oră
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Cardul de detalii apare aici: unde îl găsești, statistici și un buton pentru a-l fixa sau naviga direct.
 its hook could not be installed	hook-ul său nu a putut fi instalat
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Setările sale trăiesc în PrivateStorageMaster.ini, lângă plugin. Schimbările de aici sunt salvate acolo imediat.
 Jade	Jad
 Jewel	Bijuterie
 jewel	bijuterie
 Keyboard & Mouse Shortcuts	Scurtături tastatură și mouse
+Keys	Taste
+Keys and tools	Chei și unelte
 Kuku Pot Sealed Item	Obiect sigilat din oala Kuku
 kuku-pot-item	obiect-oala-kuku
+Language	Limbă
+Largest limit	Cea mai mare limită
+Last error	Ultima eroare
+learned from the game	învățat din joc
+Leave every size alone	Nu atinge nicio dimensiune
+Leave living creatures alone	Lasă creaturile vii în pace
+left as the game has them	așa cum le are jocul
 Legendary mounts	Monturi legendare
 List	Listă
+List price	Preț de listă
+list price %lld copper	preț de listă %lld aramă
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Estimare la preț de listă: prețul de listă al produsului minus prețul ingredientelor. Magazinele plătesc mai puțin decât prețul de listă.
+Load	Încarcă
+load a save to see it	încarcă o salvare ca s-o vezi
 Load Circuit	Încarcă circuit
+loaded	încărcat
 Loading databases...	Se încarcă bazele de date...
 Loading item data...	Se încarcă datele obiectelor...
 Location report copied to clipboard.	Raportul locației copiat în clipboard.
+locked	blocat
+Log	Jurnal
+Log: %ls	Jurnal: %ls
+Loot	Loot
+Loot all	Ia tot
+Loot engine	Motorul de loot
+Loot engine not started.	Motorul de loot nu a pornit.
+Loot everything in range now	Culege tot din raza de acțiune acum
+Loot everything in range once	Culege tot din raza de acțiune o dată
 Loot sources from %s (%d):	Surse de pradă de la %s (%d):
+loot: %s	ia: %s
 looted	colectate
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Reducerea multiplicatorului nu micșorează un teanc pe care l-ai construit deja. Un slot care conține mai mult decât permite acum jocul păstrează ce are până scoți ceva din el, iar tot ce depășește noua limită se poate pierde.
+machinery or a fixture, not loot	utilaje sau o instalație, nu pradă
 Map	Hartă
 Map & Pins Behavior	Comportament Hartă și Pini
 Map coordinates	Coordonate hartă
@@ -726,22 +468,37 @@ Mark Chest##rad	Marchează cufăr##rad
 Mark nearby chest opened	Marchează cufărul apropiat deschis
 Marked chest as opened: %s	Cufăr marcat ca deschis: %s
 markers	marcaje
+Master Looter v%s for game build %s	Master Looter v%s pentru versiunea de joc %s
+Materials	Materiale
 Maximum map icons	Număr maxim iconițe hartă
 Meat	Carne
 meat	carne
+mechanism part	piesă de mecanism
 Medicinal Herb	Plantă medicinală
+Memory chips and puzzle parts	Cipuri de memorie și piese de puzzle
+Mine ore veins for you	Minează zăcămintele pentru tine
+Minimum list price (copper)	Preț de listă minim (aramă)
 Missing	Lipsă
+missing	lipsă
 Missing gear list price: %lld copper (Craft delta: %+lld)	Preț listă echipament lipsă: %lld cupru (Delta creare: %+lld)
+missing MasterLooter.items.tsv	lipsește MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Lista materialelor lipsă copiată în clipboard!
 Missing raw materials	Materii prime lipsă
+mission object	obiect de misiune
 more	mai mult
+more matches; type more of the name	mai multe rezultate; scrie mai mult din nume
 Most profitable	Cele mai profitabile
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Majoritatea lucrurilor le poți aduna în teancuri de 100 în joc, așa că la x10 încap 1000. Se aplică la tot ce se adună în teanc, și niciodată la ce nu se adună, cum ar fi armele și armura, iar cele mai adânci teancuri din joc se opresc la limita pe care modul acela o raportează mai sus. Alegerea unui multiplicator mai mare are efect imediat; unul mai mic așteaptă următoarea pornire, pentru că un teanc deja format nu poate fi micșorat sub ce conține.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Majoritatea lucrurilor le poți aduna în teancuri de 100 în joc, așa că la x10 încap 1000. Se aplică la tot ce se adună în teanc, și niciodată la ce nu se adună, cum ar fi armele și armura, iar cele mai adânci teancuri din joc se opresc la limita pe care modul acela o raportează mai sus. Multiplicatorul este citit când pornește jocul, așa că jocul trebuie repornit ca să se vadă.
+Mounts and vehicles	Monturi și vehicule
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplicatorii sunt salvați imediat; reporniți jocul o dată pentru activarea noilor hook-uri.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multiplică prada din noduri și vene prelucrate de Auto-Pradă prin contorul jocului (niciodată cules manual sau corpuri).
 Mushroom	Ciupercă
 mushroom	ciupercă
 My Bag & Storages	Geanta și Depozitele mele
 My collection	Colecția mea
+name a new preset	denumește o presetare nouă
+Nearby	În apropiere
 Nearby Items	Obiecte în apropiere
 Nearby only	Doar în apropiere
 Nearby: %d  |  Missing nearby: %d	În apropiere: %d  |  Lipsă în apropiere: %d
@@ -749,15 +506,20 @@ Nearest Blacksmith	Cel mai apropiat Fierar
 Nearest Blacksmith pinned on map!	Cel mai apropiat Fierar marcat pe hartă!
 Nearest Shop	Cel mai apropiat Magazin
 Never	Niciodată
+never	niciodată
+Never move	Nu muta niciodată
 NEW	NOU
 New collection discoveries	Descoperiri noi în colecție
 NEW COLLECTION PIECE!	PIESĂ NOUĂ DE COLECȚIE!
 New found	Noi găsite
 Next missing nearby	Următorul lipsă aproape
 Next Stop	Următoarea oprire
+no	nu
 No Blacksmith coordinates indexed.	Nicio coordonată de Fierar indexată.
 No exact map location	Fără locație exactă pe hartă
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Niciun obiectiv fixat încă. Click pe \"Fixează obiectiv\" pe orice obiect pentru a-l urmări și a însuma materialele.
+no interaction node	punct fără interacțiune
+no item by that name that is not listed already	niciun obiect cu acel nume care să nu fie deja listat
 No item overrides yet. Search by Portuguese or English name to set one.	Nicio excepție încă. Caută după nume portughez sau englez pentru a seta una.
 No items skipped by filters yet this session.	Niciun obiect omis de filtre în această sesiune.
 No known location for the missing materials	Nicio locație cunoscută pentru materialele lipsă
@@ -775,31 +537,82 @@ No Shop coordinates indexed.	Nicio coordonată de Magazin indexată.
 No source listed	Nicio sursă listată
 No uncollected stops with coordinates found for route.	Nu s-au găsit opriri necolectate cu coordonate pentru rută.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Nodurile sunt numite după prefab; ce lipsește din tabel este identificat la prima recoltare. Numărul de tip se schimbă între sesiuni, deci nimic nu se reține la ieșire.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Puncte pe care tabelul de prefab-uri nu le numește și care nu au oferit încă nimic în această sesiune. Dezactivat (implicit) le lasă în pace. Activat face modul să le recolteze ca să afle ce sunt, ceea ce înseamnă că o plantă poate fi luată chiar dacă Plante este dezactivat.
+none	niciunul
 none saved yet	nimic salvat încă
+none seen	niciunul văzut
 Normal mounts	Monturi normale
 North##rad	Nord##rad
 Not found yet	Negăsit încă
+not found yet	încă negăsit
+not found, bound keys also reach the game	negăsit, tastele atribuite ajung și ele la joc
+not in item database	nu e în baza de date de obiecte
+Not on this game version: Private Storage Master could not find the move it needs.	Nu în această versiune a jocului: Private Storage Master nu a putut găsi mutarea de care are nevoie.
+not ready (node empty)	nepregătit (punct gol)
+not resolved yet	încă nerezolvat
+not started	nepornit
+not yet	încă nu
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Neobținut încă în această colecție. Distanțele sunt în linie dreaptă; harta jocului calculează ruta.
 Note (optional)	Notă (opțional)
+nothing	nimic
 Nothing looted yet this session.	Nimic colectat în această sesiune.
 Nothing profitable matches the current filters.	Nimic profitabil nu corespunde filtrelor curente.
+nothing taken yet this session	nimic luat încă în această sesiune
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nimic din ce ridici tu însuți nu este șters vreodată, fie că ai sau nu un animal ori un mercenar cu tine.
 Notify when a collection category or set is completed	Notifică la completarea unei categorii sau a unui set
+now %d of %d used	acum %d din %d folosite
 NPCs & Rewards	NPC-uri și Recompense
+Object	Obiect
+object	obiect
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Obiectele sunt listate începând cu cele mai apropiate, împreună cu regula care a decis fiecare caz. Punctele goale apar ca nepregătite până când jocul sau activarea le umple. Ce porți și cari nu apare în listă.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Obiectele mai apropiate decât atât sunt tratate ca fiind propriul tău echipament. E o plasă de siguranță; echipamentul tău este recunoscut și prin alte metode.
+Objects per burst press	Obiecte per apăsare rapidă
+Objects per scan	Obiecte per scanare
+Off	Dezactivat
+off	dezactivat
+off, see the error below	dezactivat, vezi eroarea de mai jos
+off, the mod is disabled	oprit, modul este dezactivat
+on a living creature	pe o creatură vie
+on the player	pe jucător
+on XInput slot %d	pe slotul XInput %d
 On-screen notices	Notificări pe ecran
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Un singur clic per familie. Tabelul de mai jos tot mai setează clase individuale; un grup arată o linie când doar o parte din el e activată.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	O singură tastă. Combinațiile cu Ctrl și Alt nu sunt citite niciodată, pentru că aceste taste tac cât timp Ctrl sau Alt e apăsat.
 Only missing	Doar lipsă
 Only missing drops	Doar prăzi lipsă
+Only move what was picked up	Mută doar ce a fost ridicat
 open	deschis
 Open an enemy in the Drop Bestiary:	Deschide un inamic în Bestiarul prăzii:
+Open and close this menu	Deschide și închide acest meniu
+Open folder	Deschide folderul
+Open now	Deschide acum
 Opened chests tracked: %d	Cufere deschise urmărite: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Deschide folderul în Explorer. Jurnalul este rescris la fiecare pornire și este ceea ce trebuie atașat la un raport.
+Ore and stone	Minereu și piatră
+ore off	minereu dezactivat
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Minereu, pietre prețioase, piatră, lemn, piei, plante, coloranți, mărfuri și alte materiale de meșteșug.
 Other sources	Alte surse
 Others	Altele
+out of range	în afara razei
+Overlay	Suprapunere
+Override	Excepție
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Suprascrie filtrele de clasă/valoare pentru obiecte de acest nivel sau mai mare (misiunile, furtul și regulile Niciodată rămân protejate).
 Overview	Prezentare generală
+owned by someone (theft)	aparține cuiva (furt)
+Ownership	Proprietate
+Ownership oracle	Verificator de proprietate
+Pace	Ritm
 Pack	Pachet
+part of a creature or a mechanism	parte a unei creaturi sau a unui mecanism
+part of a mechanism, not loose loot	parte dintr-un mecanism, nu pradă răzleață
+part of the Reed Field quest, take it by hand	parte din misiunea Reed Field, ia-l cu mâna
 Pause at camp or house	Pauză în tabără sau casă
 Pause while mounted	Pauză călare
+paused: %s	pauzat: %s
 Personal milestone completed: %s	Etapă personală finalizată: %s
+Pets and companions follow the filters	Animalele și însoțitorii respectă filtrele
 pick one	alege una
+pick up off	ridicare dezactivată
 Pieces in this set	Piese în acest set
 Pin at Player	Pin la jucător
 Pin closest missing	Pin la cel mai apropiat lipsă
@@ -816,15 +629,35 @@ Pinned in goals	Fixat în obiective
 Pinned in overlay (in-game map offline or no coordinates)	Fixat în suprapunere (harta jocului offline sau fără coordonate)
 Pinned on World Map (known location)!	Marcat pe Harta Lumii (locație cunoscută)!
 Plan Full Set	Planifică setul complet
+Plants	Plante
+plants off	plante dezactivate
+Player	Jucător
+Player equipment.	Echipamentul jucătorului.
+Player not found in the scene yet.	Jucătorul nu a fost găsit încă în scenă.
 Player: %.1f, %.1f, %.1f	Jucător: %.1f, %.1f, %.1f
 Popup Corner	Colț notificări
 Portable backup imported and restored.	Copia portabilă a fost importată și restaurată.
 Preset applied: Balanced	Preset aplicat: Echilibrat
 Preset applied: Fast Farm	Preset aplicat: Farm rapid
 Preset applied: Safe	Preset aplicat: Sigur
+Presets	Presetări
+press a key (Escape cancels)	apasă o tastă (Escape anulează)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	apasă o tastă, cu Ctrl, Shift sau Alt dacă vrei (Escape anulează)
+Private Storage expansions	Expansiuni de Depozit Privat
+Private Storage Master %s for game build %s	Private Storage Master %s pentru versiunea de joc %s
+Private Storage Master did not hand over its defaults	Private Storage Master nu a predat valorile implicite
+Private Storage Master did not hand over its store loot settings.	Private Storage Master nu a predat setările sale de depozitare a prăzii.
+Private Storage Master on	Private Storage Master pornit
+Private Storage Master refused the change	Private Storage Master a refuzat schimbarea
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi este de asemenea instalat. Cele două schimbă aceleași părți ale jocului; elimină-l pe acela.
 Profitable crafts	Meșteșuguri profitabile
 Profitable only	Doar profitabile
 Progress by collection. Select a row to browse its items.	Progres pe colecție. Selectează un rând pentru a răsfoi obiectele.
+protected item name	nume de obiect protejat
+Put what Master Looter picks up into storage	Pune în depozit ce ridică Master Looter
+Puts every setting and rule back to what it was at that moment.	Readuce toate setările și regulile la ce erau în acel moment.
+quest or memory trigger	declanșator de misiune sau amintire
 Quests	Misiuni
 Quick Actions	Acțiuni rapide
 Quick Presets	Presetări rapide
@@ -836,77 +669,130 @@ Radar offset X	Decalaj X radar
 Radar offset Y	Decalaj Y radar
 Radar range	Rază radar
 Radar size	Dimensiune radar
+Raising stack limits	Creșterea limitelor de teanc
+Ranges (metres)	Distanțe (metri)
 Rates appear after the first few seconds of the session.	Ratele apar după primele secunde ale sesiunii.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Șobolani, veverițe, păsări, șopârle, broaște și salamandre: orice altceva pune jocul întreg în inventar.
 Raw object path: %s	Cale brută obiect: %s
+Reaching nodes	Ajungerea la puncte
+read from the save	citit din salvare
 READY	GATA
 Ready to craft	Gata de creat
 reagent	reactiv
+Rebind	Reatribuie
+Recent loot	Pradă recentă
 Recenter	Recentrează
 Recover lost item	Recuperează obiectul pierdut
 Recovery NPC (after obtaining/losing)	NPC recuperare (după obținere/pierdere)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Descompune recursiv materialele intermediare până la ingredientele brute colectabile.
+Refresh	Reîmprospătează
 Region not included in catalog	Regiune neinclusă în catalog
+Reload from the ini	Reîncarcă din ini
+Reload now	Reîncarcă acum
+Remove	Elimină
 Remove / Toggle	Elimină / Comută
 Remove from goals	Elimină din obiective
 Remove goal	Elimină obiectiv
 Replace current settings and collection?	Înlocuiești setările și colecția curente?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Înlocuiește fiecare setare și fiecare regulă de clasă, etichetă și obiect cu ce conține presetarea, și le scrie în MasterLooter.ini. Nimic din setările curente nu este păstrat, așa că fă-ți o copie de rezervă mai întâi dacă vrei să le păstrezi.
 Report wrong location	Raportează locație greșită
 Req. Level	Niv. req.
 Research location from catalog	Caută locația în catalog
+Reset all tags	Resetează toate etichetele
 Reset stats	Resetează statisticile
+Reset to defaults	Resetează la implicit
+resolved	rezolvat
 Resource	Resursă
+Restart the game for the multiplier you picked to take effect.	Repornește jocul ca multiplicatorul ales de tine să intre în vigoare.
+Retry the same object after (ms)	Reîncearcă același obiect după (ms)
 Right-click to set GPS	Click dreapta pentru GPS
 RMB	Click dreapta
 Rotate with character	Rotește cu personajul
 Route	Rută
 Route %zu/%zu: %s	Rută %zu/%zu: %s
+Route id	ID de rută
 Route stop %zu/%zu: %s	Oprire rută %zu/%zu: %s
 Route: Active Category	Rută: Categorie activă
 Route: Pinned Goals	Rută: Obiective fixate
 Routes & Navigation	Rute și Navigație
+Rule	Regulă
 Rule Audit: Recently Skipped	Audit reguli: Omise recent
 Safe	Sigur
 same as gathering	la fel ca colectarea
-Saque de inimigos	Pradă de la inamici
+Enemy Drops	Pradă de la inamici
 Save Circuit	Salvează circuit
 Save filter	Salvează filtrul
+Save now	Salvează acum
+Saved	Salvat
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Salvat ca \"%s\": numele unei presetări păstrează litere, cifre, spații, cratime și underscore-uri.
 Saved map filters	Filtre hartă salvate
 Saved Pins (%d)	Pini salvați (%d)
+Say so on screen when the bag stops taking things	Afișează pe ecran când inventarul nu mai primește obiecte
+scan %.1f ms	scanare %.1f ms
+Scan radius	Raza de scanare
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scanări %ld, evenimente trimise %ld, tick-uri de pompă %ld, erori gestionate %ld, tipuri de puncte identificate %d
+Scans per second	Scanări pe secundă
 Seafood	Fructe de mare
 seafood clam shellfish	fructe-de-mare scoica crustaceu
 Search	Caută
 Search boss, enemy or drop item...	Caută boss, inamic sau pradă...
 Search by name, class or tag...	Caută după nume, clasă sau etichetă...
 Search craftable item...	Caută obiect fabricabil...
+search item name or key (3+ letters)	caută nume sau cheie de obiect (3+ litere)
 Search owned items in bag or chests...	Caută obiecte deținute în geantă sau cufere...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Percheziționarea oamenilor pe care îi ucizi, o dată per cadavru. Animalele intră la Carcase. Ce aduce o percheziție ajunge înainte ca filtrele tale s-o vadă, la fel ca la o carcasă, iar Aruncă înapoi pe jos prada refuzată de la cadavre, din General, pune înapoi pe jos ce refuză.
 seaweed algae	alge-marine alge
 Secondary stats	Statistici secundare
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	De vândut în geantă: %d obiect(e)  |  Val. listă est.: %lld cupru
+Sending events	Trimitere evenimente
 Session Farm & Yield	Sesiune Farm și Randament
+Set	Setează
+set	setează
 Set bonuses & effects	Bonusuri și efecte set
 SET PIECE	PIESĂ DE SET
 Set piece: %s (%d/%d)	Piesă de set: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set planificat: %d piese lipsă adăugate la Obiective!
+set this launch	setează pentru această pornire
 Sets	Seturi
 Settings	Setări
 settings and collection	setări și colecție
+Settings file	Fișier de setări
 settings only	doar setări
+Settings: %ls	Setări: %ls
 Shift+Click any item to update comparison.	Shift+Click pe orice obiect pentru a actualiza comparația.
 Shop / Object	Magazin / Obiect
 Shop / Vendor	Magazin / Negustor
 Shop location from catalog	Locație magazin din catalog
 Shops	Magazine
 Shortcut Tips	Sfaturi scurtături
+Show a notice when loot is stored	Afișează un mesaj când prada este depozitată
 Show a popup when a new collection item is found	Arată un popup când este găsit un nou obiect de colecție
 Show Blacksmiths	Arată Fierarii
+Show on-screen notices	Afișează notificări pe ecran
 Show Shops	Arată Magazinele
 Show static map items	Arată obiectele statice pe hartă
 Show tags	Arată etichete
+Showing current overrides. Type to search all %d items.	Se afișează excepțiile curente. Scrie pentru a căuta printre toate cele %d obiecte.
+Showing the nearest %d of %d. The rest are further away.	Se afișează cele mai apropiate %d din %d. Restul sunt mai departe.
 Side-by-Side Comparison	Comparație alăturată
 Silence all categories	Oprește sunetul tuturor categoriilor
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	De la Private Storage Master 1.1.4 și Arrow este implicit pe listă, așa că săgețile pe care le aduni înapoi rămân în tolbă.
+Size changes take effect the next time the game starts.	Schimbările de dimensiune au efect abia la următoarea pornire a jocului.
+Sizes	Dimensiuni
 Skills / Passives / Effects	Abilități / Pasive / Efecte
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Jupuirea animalelor pe care le ucizi, o dată per carcasă. Oamenii intră la Cadavre umane. Modul nu vede niciodată ce aduce jupuirea înainte să ajungă, așa că filtrele tale nu o pot opri să sosească. Ca să pui înapoi pe jos ce refuză, activează Aruncă înapoi pe jos prada refuzată de la cadavre, din General.
+Skip all	Ignoră tot
+Skip items shops refuse to buy	Ignoră obiectele pe care magazinele refuză să le cumpere
 Skip loose Tier 1 gear	Sari echipamentul Nivel 1
+Skip quest equipment	Sari peste echipamentul de misiune
+Skip quest items	Ignoră obiectele de misiune
+skip: %s	ignoră: %s
+Small animals	Animale mici
+small animals off	animale mici dezactivate
 Sockets	Sloturi
+Some changes take effect the next time the game starts.	Unele schimbări au efect abia la următoarea pornire a jocului.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Unele obiecte au ajuns la cel mai mare teanc pe care îl permite modul acela, %d, și s-au oprit acolo.
+someone is wearing this; taking it would copy it	cineva poartă asta; luarea ei ar crea o copie
 Sort by total profit	Sortează după profit total
 Source	Sursă
 Source lists may be summarized; +N means more entries were omitted.	Listele de surse pot fi rezumate; +N înseamnă mai multe intrări omise.
@@ -916,23 +802,61 @@ Source:	Sursă:
 Species rules can be set on the Advanced -> Items tab.	Regulile speciilor pot fi setate în fila Avansat -> Obiecte.
 Spirit Reagent	Reactiv de spirit
 Spoilers	Spoilere
+stack at one point (storage contents)	grămadă într-un singur punct (conținut de depozitare)
+Stack multiplier	Multiplicator de teanc
+Stacks	Teancuri
+stacks are the size the game ships	teancurile au mărimea cu care a fost lansat jocul
 Stamina Reagent	Reactiv de vigoare
 Start GPS Route	Pornește ruta GPS
+Status	Stare
 Steel	Oțel
 Stop	Stop
+Stop pets looting	Împiedică animalele să jefuiască
+Stop pets looting bodies	Împiedică animalele să jefuiască cadavre
+Stop pets picking up loose items	Împiedică animalele să ridice obiecte libere
 Stop Route	Oprește ruta
+Storage	Depozit
+Storage keys	Taste de depozit
+Storage sizes	Dimensiuni de depozit
+Store loot	Depozitează prada
+Store what your pet loots from bodies	Depozitează ce jefuiește animalul tău de la cadavre
+Storing loot needs a newer Private Storage Master.	Depozitarea prăzii are nevoie de un Private Storage Master mai nou.
 Subcategory	Subcategorie
 Swap items	Schimbă obiectele
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Mese, scaune, paturi, covoare, lămpi, lumânări, tablouri, oale și restul unei camere mobilate, fie că ridici un obiect de pe jos, fie că-l iei din propriul lui punct de interacțiune. Majoritatea au prețul de listă de una-două monede de aramă, dar covoarele și paturile de lux ajung la mii, așa că activează asta înainte să mobilezi o casă. Cuferele și celelalte lucruri care conțin ceva răspund la Recipiente în loc de asta. Dezactivat implicit.
 Tactical Compass	Busolă tactică
 Tactical Radar & Compass	Radar și Busolă tactică
+Tag	Etichetă
+Tags	Etichete
+tags, any of which can be set to never in the Tags tab:	etichete, oricare dintre ele poate fi setată la niciodată în fila Etichete:
+Take goods that belong to someone	Ia bunuri care aparțin cuiva
+Take goods that belong to someone, on / off	Activare/dezactivare luare bunuri ale altcuiva
+Take items the database cannot name	Ia obiecte pe care baza de date nu le poate numi
+Take owned goods on / off	Activare/dezactivare luare bunuri deținute
+take this one by hand, looting it can lock the quest	ia-l pe acesta manual, jefuirea lui poate bloca misiunea
 Target	Țintă
+That mod did not hand over its stack settings.	Modul acela nu și-a predat setările de teanc.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Toate cele 60 de vopsele, și cele pe care le cunoști deja, și cele pe care nu le cunoști. Jocul marchează fiecare vopsea și ca mobilier, dar despre ele decide acest comutator. Vopselele de pe raftul unui magazin aparțin negustorului și rămân pe loc, cu excepția cazului în care Ia bunuri care aparțin cuiva este activat. Dezactivat implicit.
 The catalog does not include a confirmed way to obtain this item.	Catalogul nu include o metodă confirmată de a obține acest obiect.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Catalogul indică o metodă de obținere, dar fără coordonate exacte pentru un marcaj.
 The collection could not be saved before export.	Colecția nu a putut fi salvată înainte de export.
 the game had already read its item table	jocul citise deja tabelul de obiecte
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Jocul elimină obiectele luate cu o întârziere. Asta oprește trimiterea aceluiași obiect de două ori cât timp acesta dispare treptat.
+The game treats this as stealing and will put a bounty on you.	Jocul tratează asta ca furt și îți va pune recompensă pe cap.
 The in-game map calculates the route distance after you mark the destination.	Harta jocului calculează distanța rutei după ce marchezi destinația.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Atribuirile de taste au fost preluate din PrivateStorageAnywhere.ini la prima rulare.
+the key-block toggle	comutatorul de blocare a tastelor
+The list is full at %d items.	Lista este plină la %d obiecte.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Modul nu ridică niciodată un târnăcop. El acționează secvența proprie de spargere a zăcământului, iar jocul parcurge un singur rând de cădere pentru asta, unde o lovitură reală parcurge două, deci bonusul uneltei tale de minerit nu dă nimic când modul face mineritul. Asta adaugă minereul lipsă înapoi prin aceeași cale de cădere pe care o folosește jocul, deci este minereu real vărsat pe jos, nu un obiect copiat în inventarul tău. Setează-o la ce oferă unealta ta manual minus unu: un burghiu care dă trei manual vrea 2 aici. Se aplică doar unui zăcământ spart de acest mod, deci mineritul manual rămâne neatins și cele două nu se pot acumula.
 the multiplier is 1, so nothing is changed	multiplicatorul este 1, deci nimic nu s-a schimbat
+the size dump	raportul de dimensiuni
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalul, incluzând expansiunile cumpărate și sloturile din poveste. Capătul din stânga păstrează dimensiunea jocului.
+This chest holds one of each collectible, so its slots cannot be changed.	Acest cufăr ține câte unul din fiecare obiect de colecție, așa că sloturile lui nu pot fi schimbate.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Acest fișier nu este o copie CrimsonQoL validă sau nu a putut fi restaurat.
+This launch	Această pornire
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Această sesiune: %ld ridicate, %ld recoltate, %ld capturate, %ld carcase
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Această filă are nevoie de o versiune de Private Storage Master care se potrivește cu această versiune de Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Această filă are nevoie de Stack Master, sau de o versiune de Private Storage Master care crește limitele de teanc.
 Tier	Nivel
 tier 1 gear skipped	echipament nivel 1 omis
 Tier 2+ (Green)	Nivel 2+ (Verde)
@@ -942,7 +866,9 @@ Tier 4 (Epic)	Nivel 4 (Epic)
 Tier 4+ (Purple)	Nivel 4+ (Violet)
 Tier 5 (Gold)	Nivel 5 (Auriu)
 Tier 5 (Legendary)	Nivel 5 (Legendar)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Lemn și crengi de pe jos, și punctele care le dau. Ce conțin cele mai multe dintre ele este citit chiar din datele jocului, așa că refuzarea clasei wood în fila Clase lasă copacii în picioare și, la fel, lemnul de sub ei. Acolo unde jocul nu spune nimic despre un punct, acest comutator este singurul control pe care îl are.
 Tip	Sfat
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Ca să lași o specie în pace, setează la niciodată obiectul în care se transformă, în fila Obiecte: Item_Tench, Item_Ricefish, Item_Iguana. Modul citește rândul propriu al creaturii din tabelul de personaje al jocului, deci știe ce specie observă înainte să prindă ceva. Câteva creaturi neobișnuite tot recurg la ghicire după numele modelului și sunt prinse doar după categorie.
 Top Left	Stânga sus
 Top Right	Dreapta sus
 Total	Total
@@ -950,26 +876,258 @@ Total materials needed	Total materiale necesare
 Track on top bar	Urmărește pe bara de sus
 Track Route (Auto-GPS)	Urmărește ruta (Auto-GPS)
 Tracker HUD	HUD Urmărire
+Treasure and keepsakes	Comori și suveniruri
 Trust items	Încredere obiecte
+Turn that on and off	Pornește și oprește asta
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Două butoane deodată, niciodată unul singur: fiecare buton face deja ceva în acest joc. Modul doar citește controllerul, deci jocul tot vede ambele butoane. Alege o pereche care nu face nimic împreună, cum ar fi cele două butoane din spate, sau Back și un buton frontal.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Două lucruri care conțin lucruri. Cuferele, lăzile și punctele de pradă pe care le deschizi și care rareori răspund la evenimentul de jefuire. Și orice de pe jos a cărui treabă este să conțină ceva: sticle, borcane, oale de lut, burdufuri, vaze și lăzile de depozitare pe care le așezi tu. Oprit din start, iar oprit înseamnă că un raft de ceramică rămâne unde este. Cutiile de recompensă nu intră aici, fiindcă acelea sunt pradă în sine și țin de Comori și suveniruri din fila Clase.\n\nCe iese dintr-un cufăr nu este verificat față de filtrele tale. Jocul predă conținutul dintr-o singură mișcare, iar modul nu îl vede niciodată ca obiecte, așa că pentru acelea acest comutator este totul sau nimic.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Neasignat până îl setezi. Jocul numește furt luarea bunurilor deținute și îți pune recompensă pe cap pentru asta, deci acesta e comutatorul pe care vrei să-l activezi pentru o clipă și să-l dezactivezi la loc, ceva ce se potrivește prost cu un meniu.
 Unfollow	Nu mai urmări
+Unidentified nodes	Puncte neidentificate
+unidentified nodes off	puncte neidentificate dezactivate
 Unidentified object	Obiect neidentificat
+unidentified: could be a fish, a flying insect or a bird	neidentificat: ar putea fi pește, insectă zburătoare sau pasăre
+unidentified: could be an insect or a small animal	neidentificat: ar putea fi insectă sau animal mic
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unice: %zu  |  Unități: %lld  |  Val. est.: %lld cupru
 unit	buc.
 Unknown	Necunoscut
 Unmark owned	Demarchează deținut
+unnamed item	obiect fără nume
 Untrack	Nu mai urmări
 Use filter	Folosește filtrul
+Use this language	Folosește această limbă
 Used in Recipes	Folosit în rețete
+using the player's own field	folosind câmpul propriu al jucătorului
 Vegetable	Legumă
 vegetable	legumă
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Legume, fructe și cereale: cartof dulce, orz, varză, mere, struguri și restul hranei cultivate sau culese, fie pe plantă, fie căzută pe jos. Acestea răspundeau înainte la Obiecte de pe jos, de-aia dezactivarea lui Plante tot golea un câmp: din cele 72 de socluri de colectare din joc, 44 sunt culturi și doar 28 sunt plante.
+Verbose log	Jurnal detaliat
+Verdict	Verdict
 View Set	Vezi setul
+waiting	așteaptă
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Așteaptă o repornire, sau alege-l din nou afară în lume și intră în vigoare imediat.
 waiting for map update hook (hits %llu)	se așteaptă hook-ul hărții (hits %llu)
 Waiting for player coordinates in world...	Se așteaptă coordonatele jucătorului în lume...
+waiting for the game to check an item	așteaptă ca jocul să verifice un obiect
+waiting for the game to check ownership once	așteaptă ca jocul să verifice proprietatea o dată
+Waiting for the world to load.	Se așteaptă încărcarea lumii.
+Watch	Observă
+Watch mode	Mod observare
+Watch mode (menu stays up, you keep playing)	Mod observare (meniul rămâne deschis, tu continui să joci)
+Watch mode: the game has your controls. %s to interact, %s to close.	Mod observare: jocul are controalele tale. %s pentru a interacționa, %s pentru a închide.
+Watch mode: the game has your controls. %s to interact.	Mod observare: jocul are controalele tale. %s pentru a interacționa.
+Weapons and armor	Arme și armuri
+What enters the working list at all. The ranges below are clamped to it.	Ce ajunge deloc în lista de lucru. Distanțele de mai jos sunt limitate la aceasta.
+What to collect	Ce să colectezi
 Where to get it	De unde se obține
+Why	De ce
 Window size	Dimensiune fereastră
+Wood	Lemn
+wood off	lemn dezactivat
+working	funcționează
 World & Collectibles	Lume și Colecționabile
+World (actor manager)	Lume (administrator de actori)
 World activities	Activități în lume
 World map state	Stare hartă lume
 Worn / Drop	Uzat / Pradă
+worn by someone	purtat de cineva
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Echipament purtat pe care inamicii îl lasă când mor. Ieftin și greu, dar din abundență.
+worn or carried by you	purtat sau cărat de tine
+Wrap the swapchain	Încapsulează swapchain-ul
+Write the size dump to the log	Scrie raportul de dimensiuni în jurnal
+Write translation template	Scrie șablonul de traducere
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Scrie MasterLooter.template.txt lângă plugin, conținând fiecare linie afișată de meniu în această sesiune. Deschide mai întâi fiecare filă, pentru că o linie apare doar după ce a fost desenată. Tradu partea dreaptă a fiecărei înregistrări, salveaz-o ca MasterLooter.<language>.txt și pune acea limbă aici.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Scrie setările așa cum sunt acum în \"%s\". Încarc-o, schimbă ce vrei, apoi salveaz-o la loc.
+Writes the settings as they are now, named %s.	Scrie setările așa cum sunt acum, denumite %s.
+x%d, by %s	x%d, de la %s
 Yaw##rad	Direcție##rad
+yes	da
+you dropped this	l-ai aruncat tu
+your own camp farm (off)	ferma ta proprie de tabără (dezactivat)
+your rules refuse all ore, jewels and stone	regulile tale refuză minereul, gemele și piatra
+your rules refuse all stone	regulile tale refuză toată piatra
+your rules refuse everything this node holds	regulile tale refuză tot ce conține acest punct
+yours, just out of your hand	al tău, tocmai scăpat din mână
 Zoom	Zoom
+N	N
+NE	NE
+E	E
+SE	SE
+S	S
+SW	SV
+W	V
+NW	NV
+Profit	Profit
+silver	argint
+copper	cupru
+Recipe teaches	Rețeta învață
+Blueprint required (crimsondesert.gg)	Plan necesar (crimsondesert.gg)
+Blueprint	Plan
+Quest	Misiune
+Chest / Box	Cufăr / Cutie
+Steal	Furt
+Skinning	Jupuire
+Gather	Culegere
+Capture	Capturare
+Fishing / Capture	Pescuit / Capturare
+World object	Obiect din lume
+Map location	Locație pe hartă
+World drop	Pradă din lume
+Expedition	Expediție
+Research	Cercetare
+Trust (NPC)	Încredere (NPC)
+Recover	Recuperare
+Starting gear	Echipament inițial
+World gather	Culegere din lume
+Threat (Target)	Amenințare (Țintă)
+Gift / Reward	Cadou / Recompensă
+Minigame	Minijoc
+Help / Event	Ajutor / Eveniment
+Pickpocket / Trade	Furt din buzunare / Comerț
+TO FIND	DE GĂSIT
+JOURNAL	JURNAL
+GEAR	ECHIPAMENT
+LORE	CUNOAȘTERE
+MOUNTS & PETS	CALARET & ANIMALE
+HOUSING	LOCUINȚĂ
+COOKING	GĂTIT
+ABYSS	ABIS
+SHIPS & WAGONS	NAVE & CĂRUȚE
+KEYS	CHEI
+ABYSS GEAR	ECHIP. DIN ABIS
+WORLD & MATERIALS	LUME & MATERIALE
+Armor	Armură
+Weapons	Arme
+Shields	Scuturi
+Damaged	Deteriorat
+Recipes	Rețete
+Books	Cărți
+Letters & Notes	Scrisori & note
+Posters	Afișe
+Treasure Maps	Hărți de comori
+Mounts	Călărețe
+Pets	Animale
+Equipment	Echipament
+Feed	Hrană
+Decorations	Decorațiuni
+Lighting & Dyes	Iluminat & vopsele
+Blueprints	Planuri
+Dishes	Mâncăruri
+Drinks	Băuturi
+Elixirs & Potions	Elixire & poțiuni
+Cooking Recipes	Rețete culinare
+Abyss Artifacts	Artefacte din abis
+Sealed Artifacts	Artefacte sigilate
+Abyss Relics	Relicve din abis
+Ship Parts	Piese de navă
+Wagons & Cannons	Căruțe & tunuri
+Vehicle Plans	Planuri de vehicule
+Tokens & Keepsakes	Jetoane & amintiri
+Treasures	Comori
+Reactor Cores	Nuclee de reactor
+Abyss Blueprints	Planuri din abis
+Ore, Stone & Wood	Minereu, piatră & lemn
+Herbs & Crops	Ierburi & recolte
+Fish & Insects	Pești & insecte
+Trade & Trophies	Comerț & trofee
+Common	Comun
+Uncommon	Neobișnuit
+Rare	Rar
+Epic	Epic
+Legendary	Legendar
+Campfire / Kitchen	Foc de tabără / Bucătărie
+mat.	mat.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

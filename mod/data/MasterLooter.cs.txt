@@ -15,484 +15,66 @@
   bag full	  batoh plný
  (first 250)	 (prvních 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu zásahů)%s
-%d classes	%d tříd
-%d items, %d classes, %d tags	%d předmětů, %d tříd, %d štítků
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d řádků bylo ignorováno: jejich zástupné symboly %%d nebo %%s neodpovídaly anglickému originálu, a jejich použití by vypsalo nesprávné hodnoty.
-%d matches%s	%d výsledků%s
-%d objects within scan range, %d lootable now.	%d objektů v dosahu skenování, %d lze nyní lootovat.
-%d overrides	%d výjimek
-%s (key %u, row %d, tier %d)	%s (klíč %u, řádek %d, úroveň %d)
-%s (never looted)	%s (nikdy nelootováno)
-%s, let go to keep it	%s, uvolněním tlačítek to uložíš
-1 match%s	1 výsledek%s
-3 of 3	3 ze 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" už existuje. Přepsání se nejprve zeptá na potvrzení.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Kbelík od studny a podobné věci se nikdy nelootují, ale jejich aktivace donutí hru nabídnout interakci, takže je můžeš použít ručně.
-Abyss and Kuku	Abyss a Kuku
-Abyss gear, Kuku pots and their parts.	Vybavení Abyss, hrnce Kuku a jejich součásti.
-Accessories	Doplňky
-allowed	povoleno
-always	vždy
-always beats the class rule; never beats always	vždy má přednost před pravidlem třídy; nikdy má přednost i před vždy
-Ammunition	Munice
-Arm mechanism containers too	Aktivovat i kontejnery s mechanismem
-Arm nodes ourselves	Aktivovat uzly automaticky
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivace ignoruje zdi. Nastav ji krátkou, jinak budeš sbírat i skrz zeď vedlejší místnosti. Ruda je výjimkou a vždy se aktivuje až do 25 m, protože žíle trvá několik sekund, než odpoví, a když se zeptáš, až u ní stojíš, otevře se pozdě na to, aby to bylo k něčemu.
-Arming range	Dosah aktivace
-Auto-loot enabled	Auto-loot zapnut
-Auto-loot on / off	Auto-loot zapnuto / vypnuto
-Backups	Zálohy
-blank for English	prázdné pro angličtinu
-Books and papers	Knihy a papíry
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Odměny za bosse, artefakty, vzpomínkové předměty, měšce s mincemi a truhly s odměnami.
-Break veins open rather than emptying them	Rozbíjet žíly místo jejich vyprazdňování
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Rozbití spouští vlastní stavový automat hry na žíle: dopad úderu a poté rozlomení, takže uzel vysype svůj obsah na zem a zmizí přesně tak, jako pod krumpáčem. Vyprázdnění naproti tomu vytáhne rudu rovnou ven a celé vysypání přeskočí. Žádná z cest nevyplácí bonus Mining Yield Up tvého nástroje, protože ten hra přiznává jen úderu, který počítá jako tvůj vlastní, takže si rozdíl doplň v nastavení níže. Každá žíla je udeřena jednou a pak ponechána, dokud ji hra znovu nevytvoří.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Motýli, brouci, vážky, včely, pavouci, štíři, šneci a další drobné tvory, které hra řadí mezi hmyz. Druhy pocházejí z tabulky tvorů; tvora, kterého tabulka nedokáže pojmenovat, mod uloví jen tehdy, když jsou zapnuté všechny kategorie, do kterých by mohl patřit (létající tvor může být ryba, hmyz nebo pták).
-captured	zachyceno
-Carcasses	Zdechliny
-Carcasses and bodies	Zdechliny a těla
-Bodies	Těla
-carcasses off	zdechliny vypnuty
-bodies off	těla vyp.
-Catching	Chytání
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Ulovení tvorové, živí i ležící kolem; tvor, kterého tabulka dokáže pojmenovat, se řídí pravidlem své třídy. Krabi, krevety a olihně jsou plody moře, spadající pod Jídlo a pití.
-Class	Třída
-class %s	třída %s
-Classes	Třídy
-Clear	Vymazat
-Clear overrides	Vymazat výjimky
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Vymaže, co tato relace zjistila z tvého batohu. Uzly pojmenované podle tabulky prefabů zůstanou beze změny.
-Close	Zavřít
-container (off)	kontejner (vypnuto)
-Containers	Kontejnery
-containers off	kontejnery vypnuty
-Controller	Ovladač
-List price	Ceníková cena
-Copy	Kopírovat
-Copy path	Kopírovat cestu
-Copy to the clipboard.	Zkopírovat do schránky.
-corpse	mrtvola
-corpse already searched	mrtvola už prohledána
-corpse: loot drops separately	mrtvola: loot padá zvlášť
-creature	tvor
-Creatures	Tvorové
-Crops	Plodiny
-crops off	plodiny vypnuty
-Damaged gear	Poškozené vybavení
-Dead zone around you	Mrtvá zóna kolem tebe
-Decision	Rozhodnutí
-default	výchozí
-DirectX 12 hooks	DirectX 12 hooks
-does not respond	neodpovídá
-Draw water from wells	Čerpat vodu ze studní
-Engine	Engine
-English	Angličtina
-entity	entity
-entity %08X	entity %08X
-entity %08X, %d items across every store	entity %08X, %d předmětů napříč všemi úložišti
-entity %08X, bag %d of %d slots, %d items across every store	entity %08X, batoh %d z %d slotů, %d předmětů napříč všemi úložišti
-Event descriptors	Popisovače událostí
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Každý kámen: kusy rudy a kamene na zemi, žíly, balvany, hromady sutě a lomový kámen. Žíla se rozbije tam, kde stojí, a její obsah se sebere ze země, což je přesně to, co dělá tvůj krumpáč, a proč se vyplatí nosit lepší: bonus k výtěžnosti těžby z nástroje platí pro to, co vypadne, ne pro uzel. Každá žíla se udeří jednou a pak se nechá být, dokud ji hra nevrátí. Sahání po žílách začíná tak daleko, kam sken dohlédne, protože odpovídají v sekundách tam, kde keř odpoví ve zlomku.\n\nKámen míval vlastní přepínač a to rozdělení nikdy nedrželo: hra vede většinu lomového kamene pod hornictvím, takže vypnutí Kamene ho stejně nechávalo přicházet. Chceš-li si nechat rudu a kámen nechat ležet, odmítni třídu stone v záložce Třídy. To pokrývá Kámen, Jemný kámen, Bezchybný kámen a Krápník, a každá skála, o které hra říká, že neobsahuje nic jiného, pak zůstane stát, důlní skály a krápníky včetně. Žíla, která obsahuje i rudu nebo drahokam, se stále rozbíjí, protože odmítnout kámen neznamená odmítnout to, co leží vedle. Tam, kde hra uzel vůbec nepopisuje, je potřeba, aby ruda, drahokamy i kámen byly odmítnuty všechny, než se ten uzel přeskočí.
-Extra ore per vein	Extra ruda na žílu
-failed	selhalo
-fast-travel artifact	artefakt rychlého cestování
-filter classes	filtrovat třídy
-filter tags	filtrovat štítky
-Filters	Filtry
-Fish	Ryby
-fish off	ryby vypnuty
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ryby a cokoli dalšího, co ulovíš ve vodě: krabi, krevety, olihně, hvězdice a mořští koníci.
-Food and drink	Jídlo a pití
-Forget	Zapomenout
-found	nalezeno
-Furniture	Nábytek
-Furniture and decor	Nábytek a dekorace
-furniture node (off)	uzel nábytku (vypnuto)
-furniture off	nábytek vypnut
-Game functions	Herní funkce
-Game functions did not resolve; see Status.	Herní funkce se nepodařilo najít; viz Status.
-Game-thread pump	Pumpa herního vlákna
-gather node	sběrný uzel
-Gathering	Sbírání
-General	Obecné
-Ground items	Předměty na zemi
-Groups	Skupiny
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Uzly bylin, květin a hub a totéž ležící na zemi, semena včetně. Potravinové plodiny mají vlastní přepínač. Chceš-li si nechat byliny a semena nechat ležet, nebo naopak, odmítni třídu v záložce Třídy: herb a seed jsou tam zvlášť. To třídí kus po kuse to, co leží na zemi, a dosáhne to i na uzel všude tam, kde hra řekne, co uzel obsahuje: odmítni herb a záhon bylin zůstane nedotčený. Rostlinné uzly jsou různorodá směs a dávají i obilí a řemeslný materiál, a pro ty, které hra nepopisuje, je tento přepínač jediným ovládáním.
-hold two buttons (Escape cancels)	podrž dvě tlačítka (Escape zruší)
-Household clutter and collectibles, most of it worthless.	Domácí harampádí a sběratelské předměty, většinou bezcenné.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Naplněnost batohu se čte přímo z něj, takže se upozornění objeví ve chvíli, kdy se zaplní, ať už zrovna lootuješ nebo ne. Pokud tahle čísla někdy přestanou dávat smysl, mod se přepne na sledování toho, co se stane po sebrání: tři po sobě jdoucí pokusy, které nikam nedorazí, upozornění vyvolají, a jeden úspěšný ho zase zruší.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Jak často se čte scéna. Sken běží na vlastním vlákně; hru stojí jen závěrečné zpracování, a to zlomek milisekundy.
-incomplete	neúplné
-Insects	Hmyz
-insects off	hmyz vypnut
-installed	nainstalováno
-Item	Předmět
-Item database	Databáze předmětů
-Item table	Tabulka předmětů
-Items	Předměty
-Items lying in the world, including drops from enemies.	Předměty ležící ve světě, včetně dropů od nepřátel.
-Items on the ground	Předměty ležící na zemi
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Předměty označené jako questovní se nechávají být, aby se předměty z hádanek a z příběhu nebraly automaticky. Čte vlastní štítky předmětu, takže pokrývá vše, co sebereš, a každý uzel, jehož obsah umí mod pojmenovat. Dvě věci zůstávají mimo. O uzlu, který pojmenovat neumí, rozhoduje přepínač jeho druhu, protože tam není žádný předmět, ze kterého by se štítek dal přečíst. A stažení zdechliny vyplatí, aniž by mod kdy viděl, co přišlo.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Bere se ceníková cena předmětu z dat hry a obchod při prodeji zaplatí méně. Předměty bez ceníkové ceny tímto nikdy nejsou filtrovány.
-Keys	Klávesy
-Keys and tools	Klíče a nástroje
-Language	Jazyk
-learned from the game	zjištěno ze hry
-Load	Načíst
-loaded	načteno
-locked	zamčeno
-Log	Log
-Log: %ls	Log: %ls
-Loot	Loot
-Loot all	Lootovat vše
-Loot engine	Loot engine
-Loot engine not started.	Loot engine nebyl spuštěn.
-Loot everything in range now	Lootovat vše v dosahu hned
-Loot everything in range once	Lootovat vše v dosahu jednou
-loot: %s	loot: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s pro herní build %s
-Materials	Materiály
-mechanism part	část mechanismu
-Memory chips and puzzle parts	Paměťové čipy a části hádanek
-Mine ore veins for you	Těžit rudné žíly za tebe
-Minimum list price (copper)	Minimální ceníková cena (měďáky)
-missing	chybí
-missing MasterLooter.items.tsv	chybí MasterLooter.items.tsv
-mission object	misijní objekt
-Mounts and vehicles	Jízdní zvířata a vozidla
-name a new preset	pojmenuj nový preset
-Nearby	Okolí
-never	nikdy
-no	ne
-no interaction node	uzel bez interakce
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Uzly, které tabulka prefabů nepojmenovává a které v této relaci ještě nic nevydaly. Vypnuto (výchozí) je ponechá být. Zapnuto donutí mod je nasbírat, aby zjistil, co jsou zač, což znamená, že rostlinu lze vzít i s vypnutými Rostlinami.
-none	žádné
-not found yet	zatím nenalezeno
-not in item database	není v databázi předmětů
-not ready (node empty)	není připraveno (uzel prázdný)
-not resolved yet	zatím nenalezeno
-not started	nespuštěno
-not yet	ještě ne
-nothing taken yet this session	v této relaci zatím nic vzato
-Object	Objekt
-object	objekt
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objekty jsou seřazené od nejbližšího, s pravidlem, které o každém rozhodlo. Prázdné uzly se zobrazují jako nepřipravené, dokud je hra nebo aktivace nenaplní. To, co máš na sobě a co neseš, je vynecháno.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objekty blíž než tohle jsou považovány za tvé vlastní vybavení. Je to pojistka; tvé vybavení mod pozná i jinými způsoby.
-Objects per burst press	Objektů na jedno stisknutí
-Objects per scan	Objektů na sken
-on the player	na hráči
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Zapnuto: žíla se vytěží tam, kde stojí, a ty nikdy nezvedneš krumpáč. Vypnuto: žíly zůstávají netknuté a sbírají se jen kusy, které sám vyrazíš. Vyžaduje aktivaci, protože přimět žílu, aby se otevřela, je celý trik.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Jedno kliknutí na celou rodinu. Tabulka níže pořád nastavuje jednotlivé třídy; skupina zobrazuje pomlčku, když je zapnutá jen její část.
-Open and close this menu	Otevřít a zavřít toto menu
-Open folder	Otevřít složku
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Otevře složku v Průzkumníkovi. Log se přepisuje při každém spuštění a je to to, co přiložit k hlášení.
-Ore and stone	Ruda a kámen
-ore off	ruda vypnuta
-out of range	mimo dosah
-Overlay	Overlay
-Override	Výjimka
-owned by someone (theft)	patří někomu (krádež)
-Ownership	Vlastnictví
-Ownership oracle	Orákulum vlastnictví
-Pace	Tempo
-part of a creature or a mechanism	část tvora nebo mechanismu
-paused: %s	pozastaveno: %s
-pick up off	sebrání vypnuto
-Plants	Rostliny
-plants off	rostliny vypnuty
-Player	Hráč
-Player equipment.	Vybavení hráče.
-Player not found in the scene yet.	Hráč ve scéně zatím nenalezen.
-Presets	Presety
-press a key (Escape cancels)	stiskni klávesu (Escape zruší)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Ve výchozím stavu chráněno: paměťový čip po sebrání spustí vzpomínkovou scénu a část hádanky rozbije svou hádanku. Zapni jen tehdy, pokud je chceš brát automaticky.
-protected item name	název chráněného předmětu
-Puts every setting and rule back to what it was at that moment.	Vrátí každé nastavení a pravidlo do stavu, v jakém bylo v ten moment.
-puzzle or protected mechanism	hádanka nebo chráněný mechanismus
-quest or memory trigger	questovní nebo vzpomínkový spouštěč
-Ranges (metres)	Dosahy (metry)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Krysy, veverky, ptáci, ještěrky, žáby a mloci: cokoli dalšího, co hra dá do batohu celé.
-Reaching nodes	Dosah k uzlům
-Rebind	Přenastavit
-Recent loot	Nedávný loot
-Refresh	Obnovit
-Reload now	Načíst znovu
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Nahradí každé nastavení a každé pravidlo třídy, štítku i předmětu tím, co obsahuje preset, a zapíše to do MasterLooter.ini. Ze současného nastavení se nic neuchová, takže si ho nejdřív zazálohuj, pokud ho chceš.
-Reset all tags	Resetovat všechny štítky
-resolved	nalezeno
-Retry the same object after (ms)	Zkusit stejný objekt znovu po (ms)
-Route id	ID trasy
-Rule	Pravidlo
-Save now	Uložit teď
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Uloženo jako \"%s\": název presetu si ponechává písmena, číslice, mezery, pomlčky a podtržítka.
-Say so on screen when the bag stops taking things	Ukázat na obrazovce, když batoh přestane brát věci
-scan %.1f ms	sken %.1f ms
-Scan radius	Poloměr skenování
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Skenů %ld, odeslaných událostí %ld, tiků pumpy %ld, ošetřených chyb %ld, zjištěných druhů uzlů %d
-Scans per second	Skenů za sekundu
-search item name or key (3+ letters)	hledej název předmětu nebo klíč (3+ písmena)
-Sending events	Odesílání událostí
-Set	Nastavit
-Settings: %ls	Nastavení: %ls
-Showing current overrides. Type to search all %d items.	Zobrazují se aktuální výjimky. Piš pro hledání ve všech %d předmětech.
-Showing the nearest %d of %d. The rest are further away.	Zobrazeno %d nejbližších z %d. Zbytek je dál.
-Skip all	Přeskočit vše
-Skip quest equipment	Přeskakovat questové vybavení
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Nástroje a vybavení, které hra označuje jako důležité a žádný obchod je nekoupí: rozprašovače hnojiva a maziva, kuku oštěpy, zvědské prsteny a náhrdelníky. 251 předmětů, téměř všechny s ceníkovou cenou jediný měďák, a sebrat jeden ze země příliš brzy může rozhodit krok questu.\n\nČte se obojí označení dohromady, takže předmět jen s jedním z nich pokrytý není. Polní rozprašovač je neprodejný a není označen jako důležitý, a stále se sbírá.
-Skip items shops refuse to buy	Přeskočit předměty, které obchody odmítají koupit
-Skip quest items	Přeskočit questovní předměty
-skip: %s	přeskočit: %s
-Small animals	Malá zvířata
-small animals off	malá zvířata vypnuta
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Některé objekty ve světě nenesou čitelný název předmětu. Zapnuto: vzít je i tak. Vypnuto: nechat vše neidentifikované být.\n\nTýká se to pouze volně ležících předmětů. Sebratelný předmět, za který ručí tabulka bodů, například hromádka mincí nebo stoh zlatých cihel, se sebere bez ohledu na toto nastavení: identifikuje ho to, že tabulka pojmenovává prefab, a zda má předmět uvnitř jméno, je samostatná otázka. Jeho vlastní přepínač kategorie stále platí.
-someone is wearing this; taking it would copy it	někdo to má na sobě; vzít to by to zkopírovalo
-stack at one point (storage contents)	hromada na jednom místě (obsah úložiště)
-Status	Stav
-Stop pets looting	Zabránit mazlíčkům ve sbírání
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Stoly, židle, postele, koberce, lampy, svíčky, obrazy, hrnce a zbytek zařízené místnosti, ať už to seberes z podlahy nebo to vezmeš z vlastního interakčního uzlu. Většina toho má ceníkovou cenu měďák nebo dva, ale koberce a luxusní postele se šplhají do tisíců, takže tohle zapni, než si zařídíš dům. Truhly a další věci, které něco obsahují, spadají místo toho pod Kontejnery. Ve výchozím stavu vypnuto.
-Tag	Štítek
-Tags	Štítky
-tags, any of which can be set to never in the Tags tab:	štítky, z nichž kterýkoli lze v záložce Štítky nastavit na nikdy:
-Take goods that belong to someone	Brát věci, které někomu patří
-Take goods that belong to someone, on / off	Brát věci, které někomu patří, zapnuto / vypnuto
-Take items the database cannot name	Brát předměty, které databáze nedokáže pojmenovat
-Pets and companions follow the filters	Mazlíčci a společníci se řídí filtry
-Take owned goods on / off	Brát vlastněné věci zapnuto / vypnuto
-take this one by hand, looting it can lock the quest	vezmi tenhle rukou, sebrání může zablokovat quest
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Engine skenuje okolí a bere, co pravidla dovolí. Vypnuto znamená, že se nic nebere automaticky; klávesa pro jednorázové sebrání pořád funguje.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Hra naplní data uzlu jen tehdy, když si myslí, že na něj dosáhneš. Aktivace ji požádá, aby to udělala na dálku, a totéž umožňuje vytěžit rudnou žílu tam, kde stojí. Žílám trvá odpověď několik sekund, zatímco keři zlomek vteřiny.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Hra odstraňuje vzaté objekty se zpožděním. Tohle brání tomu, aby byl stejný objekt odeslán dvakrát, zatímco mizí.
-The game treats this as stealing and will put a bounty on you.	Hra tohle považuje za krádež a dá na tebe odměnu.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod nikdy nezvedne krumpáč. Spouští vlastní sekvenci rozbití žíly, a hra si u toho projde jeden řádek výsypu, zatímco u skutečného úderu projde dva, takže bonus tvého těžebního nástroje nevyplatí nic, když těží mod. Tohle chybějící rudu doplní zpátky přes tu samou cestu výsypu, kterou používá hra, takže jde o skutečnou rudu vysypanou na zem, ne o předmět zkopírovaný do batohu. Nastav to na to, co ti nástroj vyplácí ručně, minus jedna: vrtačka, která ručně dává tři, tu chce 2. Platí to jen pro žílu, kterou rozbil mod, takže ruční těžba zůstává nedotčená a obě se nemohou sčítat.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Tato relace: %ld sebráno, %ld nasbíráno, %ld uloveno, %ld zdechlin
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Dřevo a větve na zemi a uzly, které je dávají. To, co většina z nich obsahuje, se čte přímo z herních dat, takže odmítnutí třídy wood v záložce Třídy nechá stromy stát a stejně tak dřevo pod nimi. Tam, kde hra o uzlu neříká nic, je tento přepínač jediné ovládání, které má.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Aby jeden druh zůstal netknutý, nastav, čím se stává, na nikdy v záložce Předměty: Item_Tench, Item_Ricefish, Item_Iguana. Mod čte vlastní řádek tvora v herní tabulce postav, takže ví, na jaký druh se dívá, ještě než něco uloví. Několik neobvyklých tvorů se stále spoléhá na odhad podle názvu modelu a loví se jen podle kategorie.
-Treasure and keepsakes	Poklady a suvenýry
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dvě tlačítka najednou, nikdy jedno: každé jednotlivé tlačítko už v této hře něco dělá. Mod jen čte ovladač, takže hra pořád vidí obě tlačítka. Vyber dvojici, která dohromady nic nedělá, například obě ramenní tlačítka, nebo Back a jedno z čelních tlačítek.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dvě věci, které něco obsahují. Truhly, bedny a uzly s kořistí, které otevíráš a které na událost sbírání odpovídají jen zřídka. A cokoli na zemi, jehož úkolem je něco obsahovat: lahve, sklenice, hliněné hrnce, měchy na vodu, vázy a bedny na zásoby, které sám postavíš. Ve výchozím stavu vypnuto, a vypnuto znamená, že police plná keramiky zůstane tam, kde je. Truhly s odměnou sem nepatří, protože ty jsou kořistí samy o sobě a spadají pod Poklady a suvenýry v záložce Třídy.\n\nTo, co vyjde z truhly, se proti tvým filtrům neprověřuje. Hra předá obsah najednou a mod ho nikdy nevidí jako objekty, takže pro ty je tento přepínač všechno nebo nic.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Nepřiřazeno, dokud si to nenastavíš. Hra považuje braní vlastněných věcí za krádež a dá za to na tebe odměnu, takže tohle je přepínač, který chceš na chvíli zapnout a zase vypnout, což se do menu moc nehodí.
-Unidentified nodes	Neidentifikované uzly
-unidentified nodes off	neidentifikované uzly vypnuty
-unidentified: could be a fish, a flying insect or a bird	neidentifikováno: může to být ryba, létající hmyz nebo pták
-unidentified: could be an insect or a small animal	neidentifikováno: může to být hmyz nebo malé zvíře
-unnamed item	nepojmenovaný předmět
-Use this language	Použít tento jazyk
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Používá vlastní kontrolu hry \"Take or Steal\"; vlastněné věci se přeskakují, dokud nebyla aspoň jednou pozorována.
-using the player's own field	pomocí hráčova vlastního pole
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Zelenina, ovoce a obilí: batáty, ječmen, zelí, jablka, hrozny a zbytek pěstované i sbírané potravy, ať už na rostlině nebo volně ležící. Tohle dřív spadalo pod Předměty na zemi, a proto vypnutí Rostlin pořád vyprázdnilo pole: ze 72 sběrných slotů ve hře je 44 plodin a jen 28 rostlin.
-Verbose log	Podrobný log
-Verdict	Verdikt
-waiting	čeká se
-waiting for the game to check an item	čeká se, až hra zkontroluje předmět
-waiting for the game to check ownership once	čeká se, až hra jednou zkontroluje vlastnictví
-Waiting for the world to load.	Čeká se na načtení světa.
-Watch	Sledování
-Watch mode	Režim sledování
-Watch mode (menu stays up, you keep playing)	Režim sledování (menu zůstává otevřené, ty dál hraješ)
-Watch mode: the game has your controls. %s to interact, %s to close.	Režim sledování: hra má tvé ovládání. %s pro interakci, %s pro zavření.
-Weapons and armor	Zbraně a zbroj
-What enters the working list at all. The ranges below are clamped to it.	Co se vůbec dostane do pracovního seznamu. Rozsahy níže jsou tímhle omezené.
-What to collect	Co sbírat
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Otočí klikou za tebe a vezme, co vytáhne, tím, že spouští stejné přechody stavu, jaké spouští hra, když držíš tlačítko interakce. Studna nevyvolává vůbec žádnou loot událost, takže jde o přehrání zachycené sekvence, ne o to, že by se hra o něco žádala. Ve výchozím stavu vypnuto, protože studna, kterou to pokazí, je studna, co zůstane stát bez kbelíku.
-Wood	Dřevo
-wood off	dřevo vypnuto
-World (actor manager)	Svět (actor manager)
-worn by someone	nošeno někým
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Nošené vybavení, které nepřátelé upustí, když zemřou. Levné a těžké, ale je ho hodně.
-worn or carried by you	nošeno nebo neseno tebou
-list price %lld copper	ceníková cena %lld měďáků
-Wrap the swapchain	Zabalit swapchain
-Write translation template	Zapsat překladovou šablonu
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Zapíše MasterLooter.template.txt vedle pluginu, obsahující každý řádek, který menu v této relaci zobrazilo. Nejdřív otevři všechny záložky, protože řádek se objeví, až jakmile je vykreslen. Přelož pravou stranu každého záznamu, ulož to jako MasterLooter.<jazyk>.txt a ten jazyk zadej sem.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Zapíše nastavení tak, jak je teď, do \"%s\". Načti ho, změň, co chceš, a pak ho zase ulož.
-Writes the settings as they are now, named %s.	Zapíše nastavení tak, jak je teď, pod názvem %s.
-yes	ano
-your rules refuse all ore, jewels and stone	tvá pravidla odmítají rudu, drahokamy i kámen
-your rules refuse all stone	tvá pravidla odmítají veškerý kámen
-your rules refuse everything this node holds	tvá pravidla odmítají vše, co tento uzel obsahuje
-part of a mechanism, not loose loot	součást mechanismu, ne volná kořist
-yours, just out of your hand	tvoje, právě ti to vypadlo z ruky
-%d last time	%d naposledy
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Klávesa nebo kombinace na ovladači otevře dané úložiště odkudkoli a znovu ho zavře. Klávesa jiného úložiště na něj přepne rovnou.
-a Master Looter key	klávesa Master Looteru
-a Master Looter shortcut	klávesová zkratka Master Looteru
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Chvíli poté, co předmět dorazí do batohu, ho Private Storage Master přesune do prvního úložiště níže, které ho přijme, stejný přesun, jaký bys udělal ty sám u úložiště. Přesouvá se jen to, co sebral Master Looter, nikdy to, co jsi sebral rukou, a z těla nebo mršiny jen to, co tvá pravidla předmětů dovolují. Nic se nepřesouvá, dokud je úložiště otevřené nebo mimo volnou hru, klíče, dokumenty, questovní předměty a vše na seznamu Nikdy nepřesouvat zůstávají na místě, a to, co žádné úložiště nepřijme, zůstává v batohu.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Mazlíček sbírá, co se mu zlíbí, a hra na to nemá žádný přepínač. Zapnuto: mazlíčkovi se řekne ne, než sáhne po volném předmětu na zemi, který tvá pravidla předmětů, štítky, třídy nebo hranice hodnoty odmítají, a cokoli vezme z těla, co tvá pravidla předmětů, štítky nebo třídy odmítají, se smaže z inventáře hned, jak tam dorazí, s hlášením, co zmizelo. Questovní a chráněné předměty se nemažou nikdy a ničeho, co už v tašce máš, se to nedotkne.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nic, co sebereš sám, se nikdy nesmaže, ať už je venku mazlíček, nebo žoldák.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Mazlíček nebo společník, který vyplení tělo, dá to, co našel, do tvého batohu. Zapnuto, tyto předměty jdou do úložiště stejně jako vlastní úlovky Master Looteru, pokud je tvá pravidla předmětů dovolují. Volné předměty, které mazlíček sebere, hra hlásí jako tvé vlastní úlovky, takže ty zůstávají v batohu.
-a seed planted in your camp farm	semeno zaseté na tvé táborové farmě
-Add	Přidat
-add an item: type 3+ letters of its name	přidej předmět: napiš 3+ písmena jeho názvu
-also %s	také %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	rudná žíla, ponechaná tvému krumpáči, dokud je Těžit rudné žíly za tebe vypnuto
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Nejvýše jeden řádek za sekundu, jmenující každé úložiště a kolik do něj šlo. Vypnuto, nic se nezobrazí a jde to jen do logu.
-Click again to reset	Klikni znovu pro reset
-Detailed log	Podrobný log
-Drop refused loot from bodies	Upustit odmítnutý loot z těl
-Each item goes to the first storage in this list that takes it.	Každý předmět jde do prvního úložiště v tomto seznamu, které ho přijme.
-Empty: auto-store may move anything a storage takes.	Prázdné: automatické ukládání může přesunout cokoli, co úložiště přijme.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Velikost každého úložiště a kolik slotů se používá, zapsáno do PrivateStorageMaster.log. Přilož ho k hlášení o velikosti.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Pro JSON mody kapacity: velikosti úložišť níže jsou ignorovány a rozhoduje hra, nebo ten mod.
-game size (%d)	velikost hry (%d)
-Game window	Okno hry
-hold a button, then press the one that opens it (Escape cancels)	podrž tlačítko, pak stiskni to, které ho otevře (Escape zruší)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Podrž jedno nebo více tlačítek, pak stiskni to, které otevře úložiště. Stisknuté tlačítko je před hrou skryté, dokud jsou ostatní držená.
-Hold other keys back while Ctrl is down	Zadržet ostatní klávesy, dokud je Ctrl stisknutý
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Kolik slotů Osobního úložiště pochází z koupených rozšíření a z příběhu. Celkový počet na posuvníku je počítá, takže základní velikost je celek mínus tyto.
-item %u	předmět %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Předměty, které automatické ukládání vždy nechává v batohu. Výchozí je každá měna: stříbro, měšce s mincemi, zlaté cihly, táborové fondy a zásoby, žetony a dluhopisy. Obnovit výchozí níže vrátí tento seznam.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Jeho nastavení žijí v PrivateStorageMaster.ini vedle pluginu. Změny zde se tam ukládají okamžitě.
-Last error	Poslední chyba
-Leave every size alone	Ponechat všechny velikosti beze změny
-left as the game has them	ponechané tak, jak je má hra
-load a save to see it	načti uloženou hru, abys to viděl
-more matches; type more of the name	další shody; napiš víc z názvu
-Never move	Nikdy nepřesouvat
-no item by that name that is not listed already	žádný předmět s tímto názvem, který by už nebyl v seznamu
-none seen	žádné nezaznamenáno
-not found, bound keys also reach the game	nenalezeno, přiřazené klávesy se dostanou i ke hře
-Not on this game version: Private Storage Master could not find the move it needs.	Ne na této verzi hry: Private Storage Master nenašel pohyb, který potřebuje.
-nothing	nic
-now %d of %d used	nyní %d z %d použito
-off, see the error below	vypnuto, viz chyba níže
-off, the mod is disabled	vypnuto, mod je deaktivován
-on XInput slot %d	na XInput slotu %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Zapnuto, přesune se jen množství, které právě dorazilo, takže jídlo a lektvary, které jsi už nosil, zůstanou v batohu. Vypnuto, jde celá hromádka.
-Only move what was picked up	Přesouvat jen to, co bylo sebráno
-Open now	Otevřít teď
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	stiskni klávesu, případně s Ctrl, Shift nebo Alt (Escape zruší)
-Private Storage expansions	Rozšíření Osobního úložiště
-Private Storage Master %s for game build %s	Private Storage Master %s pro herní build %s
-Private Storage Master did not hand over its defaults	Private Storage Master nepředal své výchozí hodnoty
-Private Storage Master did not hand over its store loot settings.	Private Storage Master nepředal svá nastavení pro ukládání lootu.
-Private Storage Master on	Private Storage Master zapnutý
-Private Storage Master refused the change	Private Storage Master odmítl změnu
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi je také nainstalován. Oba mění stejné části hry; odstraň ten druhý.
-Put what Master Looter picks up into storage	Ukládat to, co Master Looter sebere, do úložiště
-read from the save	přečteno z uložené hry
-Reload from the ini	Znovu načíst z ini
-Remove	Odebrat
-Reset to defaults	Obnovit výchozí
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Prohledání těla nebo mršiny předá vše, co obsahuje, a mod to uvidí, až to bude v batohu. Zapnuto: to z toho, co tvá pravidla předmětů, štítky, třídy nebo hranice hodnoty odmítají, se položí rovnou zpátky na zem vedle tebe, stejným upuštěním, jaké hra používá, když upustíš něco sám, jedna hromádka na hromadu. Pokrývá to vlastní prohledávání modu i těla, která vyplení mazlíček nebo společník, jejichž odmítnuté předměty přistanou vedle tebe také. Tělo, které prohledáš sám, si nechá, co vyplatilo. Peníze, dokumenty, questovní předměty a chráněné předměty zůstávají v batohu.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Prohledávání lidí, které zabiješ, jednou na tělo. Zvířata jsou pod Mršiny. Co prohledání vynese, dorazí dřív, než to tvé filtry uvidí, stejně jako u mršiny, a Upustit odmítnutý loot z těl v Obecné položí zpátky to, co odmítají.
-set	nastaveno
-set this launch	nastaveno při tomto spuštění
-Settings file	Soubor nastavení
-Show a notice when loot is stored	Zobrazit hlášení, když je loot uložen
-Size changes take effect the next time the game starts.	Změny velikosti se projeví při příštím spuštění hry.
-Sizes	Velikosti
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Stahování zvířat, která zabiješ, jednou na mršinu. Lidé jsou pod Těla. Mod nikdy nevidí, co stahování vynese, dřív, než to dorazí, takže tvé filtry to nemohou zastavit. Aby se to, co odmítají, položilo zpátky na zem, zapni Upustit odmítnutý loot z těl v Obecné.
-Some changes take effect the next time the game starts.	Některé změny se projeví při příštím spuštění hry.
-Stop pets looting bodies	Zabránit mazlíčkům plenit těla
-Stop pets picking up loose items	Zabránit mazlíčkům sbírat volné předměty
-Storage	Úložiště
-Storage keys	Klávesy úložiště
-Storage sizes	Velikosti úložišť
-Store loot	Ukládat loot
-Store what your pet loots from bodies	Ukládat to, co tvůj mazlíček vyplení z těl
-Storing loot needs a newer Private Storage Master.	Ukládání lootu vyžaduje novější Private Storage Master.
-the size dump	výpis velikostí
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Hra se zeptá, než mazlíček vezme předmět ležící na zemi, a tohle odpoví ne. Mazlíček ho mine a nic se pak nemusí mazat. Jestli žoldnéř klade stejnou otázku, nebylo testováno.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Hra se zeptá zvlášť, než mazlíček vyplení tělo, a tohle odpoví ne. Zapni jedno ze dvou a ne druhé, pokud chceš, aby mazlíček obíral mrtvoly, ale nesbíral volné předměty, nebo naopak.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Přiřazení kláves byla převzata z PrivateStorageAnywhere.ini při prvním spuštění.
-the key-block toggle	přepínač blokování kláves
-The list is full at %d items.	Seznam je plný při %d předmětech.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Celkový počet, včetně koupených rozšíření a slotů z příběhu. Levý konec ponechává velikost hry.
-This chest holds one of each collectible, so its slots cannot be changed.	Tato truhla obsahuje jeden kus od každého sběratelského předmětu, takže její sloty nelze změnit.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Tato záložka potřebuje verzi Private Storage Master, která odpovídá této verzi Master Looteru.
-Turn that on and off	Zapni a vypni to
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Dokud je držen Ctrl, nebo jakýkoli modifikátor, který tvé klávesy úložiště používají, ostatní klávesy jsou zadrženy před hrou, takže sklouznutí z klávesy úložiště nespustí dovednost. Pohyb, mezerník, Tab, Enter, Escape, Alt+F4 a klávesy, které hra používá s Ctrl (Z, Shift, +), stále projdou.
-working	funguje
-Write the size dump to the log	Zapsat výpis velikostí do logu
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Zapisuje každý stisk klávesy, otevření a zavření do PrivateStorageMaster.log a uchovává posledních 5 relací. Vypnuto, log uchovává souhrn při spuštění, chyby a výpis velikostí, a poslední dvě relace.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Zapisuje každý stisk klávesy, otevření a zavření do PrivateStorageMaster.log. Vypnuto, log uchovává souhrn při spuštění, chyby a výpis velikostí.
-your own camp farm (off)	tvá vlastní táborová farma (vypnuto)
-%d of %d, the rest do not stack	%d z %d, zbytek se nehromadí.
-%s %s for game build %s	%s %s pro herní build %s
-%s refused the change: %s	%s odmítl změnu: %s
-Empty your big stacks before turning this down or off.	Vyprázdni své velké hromady, než tohle snížíš nebo vypneš.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limit každého předmětu, který se dá hromadit, se při startu hry vynásobí. Nastavení se uloží do vlastního ini souboru toho modu, jakmile ho vybereš.
-Item stacks: %s	Hromady předmětů: %s
-Items raised	Zvýšené předměty
-Largest limit	Největší limit
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Snížení násobitele nezmenší hromadu, kterou už máš postavenou. Slot, který obsahuje víc, než teď hra dovoluje, si podrží svůj obsah, dokud z něj něco nevezmeš, a cokoli nad nový limit může být ztraceno.
-Off	Vypnuto
-off	vypnuto
-Raising stack limits	Zvyšování limitů hromad
-Restart the game for the multiplier you picked to take effect.	Restartuj hru, aby se projevil násobitel, který jsi vybral.
-Saved	Uloženo
-Stack multiplier	Násobitel hromad
-Stacks	Hromady
-stacks are the size the game ships	hromady mají výchozí velikost hry
-That mod did not hand over its stack settings.	Ten mod nepředal svá nastavení hromad.
-This launch	Toto spuštění
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Tato záložka potřebuje Stack Master nebo verzi Private Storage Master, která zvyšuje limity hromad.
-Why	Proč
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	U většiny věcí ti hra dovolí hromadu 100 kusů, takže při x10 pojme 1000. Platí pro všechno, co se dá hromadit, a nikdy pro to, co ne, jako zbraně a brnění, a nejhlubší hromady ve hře se zastaví na limitu, který ten mod hlásí výše. Násobitel se načte při startu hry, takže hru je nutné restartovat, než se projeví.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Některé předměty dosáhly největší hromady, kterou ten mod dovoluje, %d, a zastavily se tam.
-x%d, by %s	x%d, od %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ustoupil jinému modu, takže změna zde by nic neudělala. Ten mod není takový, na který toto menu dosáhne, takže nastav násobitel přímo v něm.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s není mod, který nastavuje velikosti hromad, takže změna zde by nic neudělala. Nastav násobitel místo toho v %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Větší násobitel se projeví okamžitě, jakmile ho zvolíš. Menší počká na další spuštění.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	U většiny věcí ti hra dovolí hromadu 100 kusů, takže při x10 pojme 1000. Platí pro všechno, co se dá hromadit, a nikdy pro to, co ne, jako zbraně a brnění, a nejhlubší hromady ve hře se zastaví na limitu, který ten mod hlásí výše. Volba většího násobitele se projeví okamžitě; menší počká na další spuštění, protože už nahromaděnou hromadu nelze zmenšit pod to, co v ní je.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Čeká na restart, nebo ho zvol znovu venku ve světě a projeví se okamžitě.
-you dropped this	zahozeno tebou
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Tvora, kterému hra nedává žádný vlastní předmět, například kolonii světlušek, posuzuje tento přepínač a karta Třídy, kde se kolonie světlušek počítá jako insect. Žádné pravidlo štítku ani předmětu na něj nedosáhne, protože není předmět, podle kterého by se dalo posoudit.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Od Private Storage Master 1.1.4 je na něm ve výchozím stavu i Arrow, takže šípy, které znovu sebereš, zůstanou v toulci.
-a placed Field Pot or Bonfire	postavený polní kotlík nebo táborák
-Watch mode: the game has your controls. %s to interact.	Režim sledování: hra má tvé ovládání. %s pro interakci.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Jedna samostatná klávesa. Kombinace s Ctrl a Alt se nikdy nenačtou, protože tyto klávesy mlčí, dokud je Ctrl nebo Alt stisknutý.
-a crafting station	výrobní stanoviště
-Dyes	Barviva
-dyes off	barviva vypnuta
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Všech 60 barviv, ta, která už znáš, i ta, která ještě ne. Hra každé barvivo označuje také jako nábytek, ale rozhoduje o nich tento přepínač. Barviva v regálu obchodu patří obchodníkovi a zůstanou na místě, pokud není zapnuto Brát věci, které někomu patří. Ve výchozím stavu vypnuto.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Ptáci přistávají jen tehdy, když je krmítko plné aspoň z jednoho procenta, proto si ponechává velikost ze hry.
-Clear floors	Vymazat prahy
-Floor	Práh
-general	obecný
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Předměty této třídy s ceníkovou cenou nižší než tolik měďáků se přeskočí, místo podle Minimální ceníkové ceny na kartě Obecné. Táhni, nebo Ctrl+klikni a zadej číslo. Při 0 se třída řídí kartou Obecné.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Vypnuto skryje upozornění, která mod zobrazuje na obrazovce. Čtyři se zobrazí i tak, protože vyžadují pozornost: plný batoh, který má vlastní přepínač níže; nainstalovaný jiný lootovací mod; menu v režimu Sledování; a nastavení obnovené poté, co zmizel MasterLooter.ini.
-Show on-screen notices	Zobrazovat upozornění na obrazovce
-a door, switch or other mechanism, not loot	dveře, spínač nebo jiný mechanismus, ne kořist
-machinery or a fixture, not loot	stroje nebo vybavení, ne kořist
-on a living creature	na živém tvorovi
-Leave living creatures alone	Nechat živé tvory na pokoji
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Přeskočí vše, co je připojeno k tvorovi, který je ještě naživu, například buňky Abyssu na kamenném krabovi. Vzetí takové buňky tvora zabije, takže se pak nezapočítá do výzvy a přijde o vlastní kořist. Mrtvých tvorů se to netýká a Zdechliny je stále stahují z kůže. Chytání malých zvířat má vlastní přepínač. Vypnuto dovolí modu je brát.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s nastavuje každou hromadu alespoň na %d pomocí StackSize ve svém ini, takže násobitel nic nedělá. Nastavte tam StackSize=0, abyste ho mohli použít.
-Clear multipliers	Vymazat násobitele
-every stack at least %d, by %s	každá hromada alespoň %d, od %s
-item name not loaded yet	název předmětu ještě není načten
-item names unavailable	názvy předmětů nejsou k dispozici
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Ruda, drahokamy, kámen, dřevo, kůže, byliny, barviva, obchodní zboží a další materiál na výrobu.
-part of the Reed Field quest, take it by hand	součást úkolu Reed Field, vezměte to ručně
 %d / %d collected (%.0f%%)	%d / %d sebráno (%.0f%%)
+%d classes	%d tříd
 %d enemies / bosses	%d nepřátel / bossů
 %d items	%d předmětů
 %d items shown	zobrazeno %d předmětů
+%d items, %d classes, %d tags	%d předmětů, %d tříd, %d štítků
+%d last time	%d naposledy
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d řádků bylo ignorováno: jejich zástupné symboly %%d nebo %%s neodpovídaly anglickému originálu, a jejich použití by vypsalo nesprávné hodnoty.
+%d matches%s	%d výsledků%s
 %d missing piece(s) pinned on map!	%d chybějící(ch) kus(ů) označeno na mapě!
 %d node kinds learned this session.	V této relaci zjištěno %d druhů zdrojů.
+%d objects within scan range, %d lootable now.	%d objektů v dosahu skenování, %d lze nyní lootovat.
 %d of %d	%d z %d
+%d of %d, the rest do not stack	%d z %d, zbytek se nehromadí.
+%d overrides	%d výjimek
 %d personal milestones completed; first: %s	Dokončeno %d osobních milníků; první: %s
 %d recipes	%d receptů
 %lld copper	%lld mědi
+%s %s for game build %s	%s %s pro herní build %s
+%s (key %u, row %d, tier %d)	%s (klíč %u, řádek %d, úroveň %d)
+%s (never looted)	%s (nikdy nelootováno)
 %s (Respawn ~%um %02us)	%s (Obnovení ~%um %02us)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ustoupil jinému modu, takže změna zde by nic neudělala. Ten mod není takový, na který toto menu dosáhne, takže nastav násobitel přímo v něm.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s není mod, který nastavuje velikosti hromad, takže změna zde by nic neudělala. Nastav násobitel místo toho v %s.
+%s refused the change: %s	%s odmítl změnu: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s nastavuje každou hromadu alespoň na %d pomocí StackSize ve svém ini, takže násobitel nic nedělá. Nastavte tam StackSize=0, abyste ho mohli použít.
 %s straight-line from you (%s)	%s vzdušnou čarou od vás (%s)
 %s, %d rules, %s	%s, %d pravidel, %s
+%s, let go to keep it	%s, uvolněním tlačítek to uložíš
+1 match%s	1 výsledek%s
 1x (off)	1x (vyp.)
+3 of 3	3 ze 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" už existuje. Přepsání se nejprve zeptá na potvrzení.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Záloha se zapíše, když se nastavení nebo data kolekce liší od nejnovější. Obsahuje nastavení, značky kolekce, špendlíky mapy, cíle a uložené trasy; posledních dvanáct je uloženo v MasterLooter.backups vedle pluginu.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Záloha se zapíše, když se nastavení nebo kolekce liší od nejnovější. Obsahuje nastavení, značky, špendlíky, cíle a trasy; posledních dvanáct se uchovává. Zálohy, předvolby a kopie MasterLooter.ini jsou v %s mimo dosah správce modů a chybějící MasterLooter.ini se při příštím spuštění obnoví.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Větší násobitel se projeví okamžitě, jakmile ho zvolíš. Menší počká na další spuštění.
+a crafting station	výrobní stanoviště
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Tvora, kterému hra nedává žádný vlastní předmět, například kolonii světlušek, posuzuje tento přepínač a karta Třídy, kde se kolonie světlušek počítá jako insect. Žádné pravidlo štítku ani předmětu na něj nedosáhne, protože není předmět, podle kterého by se dalo posoudit.
+a door, switch or other mechanism, not loot	dveře, spínač nebo jiný mechanismus, ne kořist
 A floor set for a class on the Classes tab takes the place of this one for that class.	Minimum nastavené pro třídu na kartě Třídy nahrazuje toto minimum pro danou třídu.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Klávesa nebo kombinace na ovladači otevře dané úložiště odkudkoli a znovu ho zavře. Klávesa jiného úložiště na něj přepne rovnou.
+a Master Looter key	klávesa Master Looteru
+a Master Looter shortcut	klávesová zkratka Master Looteru
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Mazlíček sbírá, co se mu zlíbí, a hra na to nemá žádný přepínač. Zapnuto: mazlíčkovi se řekne ne, než sáhne po volném předmětu na zemi, který tvá pravidla předmětů, štítky, třídy nebo hranice hodnoty odmítají, a cokoli vezme z těla, co tvá pravidla předmětů, štítky nebo třídy odmítají, se smaže z inventáře hned, jak tam dorazí, s hlášením, co zmizelo. Questovní a chráněné předměty se nemažou nikdy a ničeho, co už v tašce máš, se to nedotkne.
+a placed Field Pot or Bonfire	postavený polní kotlík nebo táborák
 a reason this build of Master Looter does not know	důvod, který tato verze Master Looter nezná
 a sea creature you can ride, never caught	mořský tvor, na kterém lze jezdit, nikdy nechycen
+a seed planted in your camp farm	semeno zaseté na tvé táborové farmě
 a trap, not loot	past, ne kořist
+Abyss and Kuku	Abyss a Kuku
 Abyss Gear	Výbava Propasti
+Abyss gear, Kuku pots and their parts.	Vybavení Abyss, hrnce Kuku a jejich součásti.
 abyss-gear	vybava-propasti
 Accent colors	Barvy zvýraznění
 Accepts any matching item of this category	Přijímá jakýkoli odpovídající předmět této kategorie
+Accessories	Doplňky
 ACTIVE	AKTIVNÍ
 Active time	Aktivní čas
+Add	Přidat
+add an item: type 3+ letters of its name	přidej předmět: napiš 3+ písmena jeho názvu
 Add Stop Here	Přidat zastávku zde
 Add to goals	Přidat k cílům
 Add to my collection	Přidat do mé kolekce
@@ -505,17 +87,29 @@ All categories	Všechny kategorie
 All missing pieces are already in Goals.	Všechny chybějící kusy už jsou v Cílích.
 All rarities	Všechny vzácnosti
 All sources	Všechny zdroje
+allowed	povoleno
 Already in goals	Již v cílích
+also %s	také %s
 Always	Vždy
+always	vždy
+always beats the class rule; never beats always	vždy má přednost před pravidlem třídy; nikdy má přednost i před vždy
 Always loot Tier+	Vždy sbírat Úroveň+
 Amethyst	Ametyst
+Ammunition	Munice
+an ore vein, left to your pickaxe while Mine ore veins for you is off	rudná žíla, ponechaná tvému krumpáči, dokud je Těžit rudné žíly za tebe vypnuto
 another mod is changing stack limits instead	jiný mod mění limity štosů
+Arm mechanism containers too	Aktivovat i kontejnery s mechanismem
+Arm nodes ourselves	Aktivovat uzly automaticky
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivace ignoruje zdi. Nastav ji krátkou, jinak budeš sbírat i skrz zeď vedlejší místnosti. Ruda je výjimkou a vždy se aktivuje až do 25 m, protože žíle trvá několik sekund, než odpoví, a když se zeptáš, až u ní stojíš, otevře se pozdě na to, aby to bylo k něčemu.
+Arming range	Dosah aktivace
 ATK	ÚTK
 Attack Reagent	Útočná reagencie
 Attributes	Atributy
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Sběr
+Auto-loot enabled	Auto-loot zapnut
 Auto-loot missing goal ingredients	Automaticky sbírat chybějící suroviny cílů
+Auto-loot on / off	Auto-loot zapnuto / vypnuto
 Auto-Loot: OFF	Auto-Sběr: VYP.
 Auto-Loot: ON	Auto-Sběr: ZAP.
 Auto-Loot: PAUSED	Auto-Sběr: POZASTAVENO
@@ -525,25 +119,40 @@ Automation	Automatizace
 Azure steel	Azurová ocel
 Back to item	Zpět k předmětu
 backpack packaged	batoh zabalený
+Backups	Zálohy
 Bag	Batoh
 Bag FULL	Batoh PLNÝ
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Batoh: %lld  |  Truhla: %lld  |  Celkem: %lld
 Balanced	Vyvážený
 Birds	Ptáci
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Ptáci přistávají jen tehdy, když je krmítko plné aspoň z jednoho procenta, proto si ponechává velikost ze hry.
 Blacksmith	Kovář
 Blacksmith / crafting location	Kovář / místo výroby
+blank for English	prázdné pro angličtinu
+Bodies	Těla
+bodies off	těla vyp.
+Books and papers	Knihy a papíry
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Odměny za bosse, artefakty, vzpomínkové předměty, měšce s mincemi a truhly s odměnami.
 Bottom Left	Vlevo dole
 Bottom Right	Vpravo dole
 Brass	Mosaz
+Break veins open rather than emptying them	Rozbíjet žíly místo jejich vyprazdňování
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Motýli, brouci, vážky, včely, pavouci, štíři, šneci a další drobné tvory, které hra řadí mezi hmyz. Druhy pocházejí z tabulky tvorů; tvora, kterého tabulka nedokáže pojmenovat, mod uloví jen tehdy, když jsou zapnuté všechny kategorie, do kterých by mohl patřit (létající tvor může být ryba, hmyz nebo pták).
 By name	Podle názvu
 By tier	Podle úrovně
 Can craft now:	Lze vyrobit:
+captured	zachyceno
+Carcasses	Zdechliny
+Carcasses and bodies	Zdechliny a těla
+carcasses off	zdechliny vypnuty
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Batoh: %d / %d míst (%.0f%%)  |  Unikátní: %zu  |  Kusů: %lld  |  Odhad. hodnota: %lld mědi
 Catalog location	Poloha z katalogu
 Catalyst	Katalyzátor
 catalyst	katalyzátor
+Catching	Chytání
 Category	Kategorie
 Cats	Kočky
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Ulovení tvorové, živí i ležící kolem; tvor, kterého tabulka dokáže pojmenovat, se řídí pravidlem své třídy. Krabi, krevety a olihně jsou plody moře, spadající pod Jídlo a pití.
 Center	Střed
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Okamžitě změní velikost okna kolekce, textu a ovládacích prvků. Rozlišení hry zůstane stejné.
 Changes the highlight colors while keeping the dark background and item tier colors.	Změní barvy zvýraznění při zachování tmavého pozadí a barev úrovní.
@@ -557,19 +166,30 @@ Circuit name...	Název okruhu...
 Circuit saved!	Okruh uložen!
 Clam	Škeble
 clam	škeble
+Class	Třída
+class %s	třída %s
+Classes	Třídy
 Classes & Item Groups	Třídy a Skupiny předmětů
+Clear	Vymazat
 Clear all goals	Vymazat všechny cíle
 Clear Auto Pins	Vymazat auto-špendlíky
 Clear comparison	Vymazat srovnání
 Clear Filters	Vymazat filtry
+Clear floors	Vymazat prahy
+Clear multipliers	Vymazat násobitele
 Clear opened chests	Vymazat otevřené truhly
+Clear overrides	Vymazat výjimky
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Vymaže, co tato relace zjistila z tvého batohu. Uzly pojmenované podle tabulky prefabů zůstanou beze změny.
+Click again to reset	Klikni znovu pro reset
 Click to set game destination	Kliknutím nastavíte cíl ve hře
 Click to view details	Klikněte pro detaily
+Close	Zavřít
 closed	zavřeno
 Closer to you	Blíže k vám
 Closest first	Nejbližší první
 Collectible	Sběratelský
 Collection	Kolekce
+Collection Mastery	Mistrovství sbírky
 Collection route completed!	Trasa kolekce dokončena!
 Collections progress	Postup kolekcí
 Collector & Tier Rules	Pravidla Sběratele a Úrovně
@@ -581,11 +201,21 @@ Compare equipment	Porovnat výbavu
 Comparing (Base)	Porovnávání (Základ)
 Complete Armor Sets	Kompletní sady zbroje
 Completed Sets	Dokončené sady
+container (off)	kontejner (vypnuto)
+Containers	Kontejnery
+containers off	kontejnery vypnuty
 Context Pauses	Kontextové pauzy
+Controller	Ovladač
 Copper/hour (list price)	Měď/hod (ceníková cena)
+Copy	Kopírovat
 Copy missing list	Kopírovat seznam chybějících
+Copy path	Kopírovat cestu
+Copy to the clipboard.	Zkopírovat do schránky.
+corpse	mrtvola
+corpse already searched	mrtvola už prohledána
+corpse: loot drops separately	mrtvola: loot padá zvlášť
 Craft	Vyrobit
-Craft Lucrativo	Výnosná výroba
+Profitable Craft	Výnosná výroba
 Craftable Gear	Vyrobitelná výbava
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Chybí vyrobit: %d/%d  |  Mat. připraven: %d/%zu  |  Odhad. cena mat.: %lld mědi
 Crafting	Výroba
@@ -593,7 +223,10 @@ Crafting / Blueprints	Výroba / Návody
 Crafting station	Výrobní stanice
 Crafting Tree	Strom výroby
 Creature	Tvor
+creature	tvor
+Creatures	Tvorové
 Crimson and gold	Karmínová a zlatá
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s přesunuto sem z \"%s\", který nyní nemá klávesu.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s otevírá toto menu, takže nemůže dělat i tamto.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: je nainstalována druhá kopie pluginu a nebyla spuštěna. Záznam uvádí oba soubory; jeden smažte.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: je nainstalován jiný mod pro kořist, %s. Vypnutí tohoto jej nezastaví; odstraňte jeden z nich.
@@ -609,50 +242,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu v režimu náhledu, hra drží myš. %s pro použití.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: těžba rudy je v této relaci vypnuta, pro obnovení restartujte
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: braní cizích věcí, hra to bere jako krádež
+Crops	Plodiny
+crops off	plodiny vypnuty
 Custom	Vlastní
 Custom Circuit	Vlastní okruh
 cycle	cyklus
+Damaged gear	Poškozené vybavení
+Dead zone around you	Mrtvá zóna kolem tebe
+Decision	Rozhodnutí
 Decrease interface size	Zmenšit rozhraní
 DEF	OBR
+default	výchozí
 Defense Reagent	Obranná reagencie
 Delete	Smazat
+Detailed log	Podrobný log
 Detected nearby in the world	Zjištěno poblíž ve světě
+DirectX 12 hooks	DirectX 12 hooks
 Distance (m)	Vzdálenost (m)
+does not respond	neodpovídá
 Dogs	Psi
 Drag to pan, wheel to zoom	Tažením posunete, kolečkem přiblížíte
+Draw water from wells	Čerpat vodu ze studní
 Drop Bestiary	Bestiář kořisti
+Drop refused loot from bodies	Upustit odmítnutý loot z těl
 Drop source	Zdroj kořisti
 Dropped in world	Upuštěno ve světě
 Drops	Kořist
 Durability	Odolnost
+Dyes	Barviva
+dyes off	barviva vypnuta
+Each item goes to the first storage in this list that takes it.	Každý předmět jde do prvního úložiště v tomto seznamu, které ho přijme.
 Effect	Efekt
+Empty your big stacks before turning this down or off.	Vyprázdni své velké hromady, než tohle snížíš nebo vypneš.
+Empty: auto-store may move anything a storage takes.	Prázdné: automatické ukládání může přesunout cokoli, co úložiště přijme.
 Enable or restrict categories collected automatically in the world.	Povolte nebo omezte kategorie sbírané automaticky ve světě.
+Engine	Engine
+English	Angličtina
 Enhancement	Vylepšení
 Enter through the portal to open CrimsonQoL.	Vstupte portálem pro otevření CrimsonQoL.
+entity	entity
+entity %08X	entity %08X
+entity %08X, %d items across every store	entity %08X, %d předmětů napříč všemi úložišti
+entity %08X, bag %d of %d slots, %d items across every store	entity %08X, batoh %d z %d slotů, %d předmětů napříč všemi úložišti
 Esfolar	Stáhnout z kůže
 Estimated at list price	Odhad podle ceníku
+Event descriptors	Popisovače událostí
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Každý kámen: kusy rudy a kamene na zemi, žíly, balvany, hromady sutě a lomový kámen. Žíla se rozbije tam, kde stojí, a její obsah se sebere ze země, což je přesně to, co dělá tvůj krumpáč, a proč se vyplatí nosit lepší: bonus k výtěžnosti těžby z nástroje platí pro to, co vypadne, ne pro uzel. Každá žíla se udeří jednou a pak se nechá být, dokud ji hra nevrátí. Sahání po žílách začíná tak daleko, kam sken dohlédne, protože odpovídají v sekundách tam, kde keř odpoví ve zlomku.\n\nKámen míval vlastní přepínač a to rozdělení nikdy nedrželo: hra vede většinu lomového kamene pod hornictvím, takže vypnutí Kamene ho stejně nechávalo přicházet. Chceš-li si nechat rudu a kámen nechat ležet, odmítni třídu stone v záložce Třídy. To pokrývá Kámen, Jemný kámen, Bezchybný kámen a Krápník, a každá skála, o které hra říká, že neobsahuje nic jiného, pak zůstane stát, důlní skály a krápníky včetně. Žíla, která obsahuje i rudu nebo drahokam, se stále rozbíjí, protože odmítnout kámen neznamená odmítnout to, co leží vedle. Tam, kde hra uzel vůbec nepopisuje, je potřeba, aby ruda, drahokamy i kámen byly odmítnuty všechny, než se ten uzel přeskočí.
+every stack at least %d, by %s	každá hromada alespoň %d, od %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limit každého předmětu, který se dá hromadit, se při startu hry vynásobí. Nastavení se uloží do vlastního ini souboru toho modu, jakmile ho vybereš.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Velikost každého úložiště a kolik slotů se používá, zapsáno do PrivateStorageMaster.log. Přilož ho k hlášení o velikosti.
 everything in range	vše v dosahu
 Everything needed is in the bag	Vše potřebné je v batohu
 Expand sub-recipes (raw materials)	Rozbalit podrecepty (suroviny)
 Expedition location from catalog	Poloha výpravy z katalogu
 Export one-file backup	Exportovat zálohu do souboru
+Extra ore per vein	Extra ruda na žílu
+failed	selhalo
 Fast Farm	Rychlá farma
+fast-travel artifact	artefakt rychlého cestování
 Favorite food	Oblíbené jídlo
+filter classes	filtrovat třídy
+filter tags	filtrovat štítky
+Filters	Filtry
 Filters & Safety	Filtry a Bezpečnost
 First found	Poprvé nalezeno
+Fish	Ryby
 fish legendary-fish	ryba legendarni-ryba
+fish off	ryby vypnuty
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ryby a cokoli dalšího, co ulovíš ve vodě: krabi, krevety, olihně, hvězdice a mořští koníci.
+Floor	Práh
 Flower Pot	Květináč
 flower-pot	kvetinac
 Follow	Sledovat
+Food and drink	Jídlo a pití
+Forget	Zapomenout
+found	nalezeno
 Frame pins	Rámeček špendlíků
 Fruit	Ovoce
 fruit	ovoce
 Full Set Crafting Economy	Ekonomika výroby celé sady
+Furniture	Nábytek
+Furniture and decor	Nábytek a dekorace
+furniture node (off)	uzel nábytku (vypnuto)
+furniture off	nábytek vypnut
 Furtar	Krást
+Game functions	Herní funkce
+Game functions did not resolve; see Status.	Herní funkce se nepodařilo najít; viz Status.
 Game map detected; native scale unavailable	Detekována mapa hry; nativní měřítko nedostupné
 Game map zoom: %.2fx	Přiblížení mapy hry: %.2fx
+game size (%d)	velikost hry (%d)
+Game window	Okno hry
+Game-thread pump	Pumpa herního vlákna
 Gather Multipliers	Násobiče sběru
 Gather node	Zdroj sběru
+gather node	sběrný uzel
+Gathering	Sbírání
+General	Obecné
+general	obecný
 Go there	Jít tam
 GO THERE -> %.0fm	JÍT TAM -> %.0fm
 GOAL	CÍL
@@ -664,6 +350,8 @@ GPS set to nearest Shop.	GPS nastaveno na nejbližší Obchod.
 Grain	Obilí
 grain	obilí
 Grid	Mřížka
+Ground items	Předměty na zemi
+Groups	Skupiny
 Guide	Průvodce
 Guide missing material	Najít chybějící materiál
 Guide on map	Navést na mapě
@@ -671,10 +359,18 @@ Heading there	Na cestě
 Heading to	Směřuji k
 Health Reagent	Reagencie zdraví
 herb	bylina
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Uzly bylin, květin a hub a totéž ležící na zemi, semena včetně. Potravinové plodiny mají vlastní přepínač. Chceš-li si nechat byliny a semena nechat ležet, nebo naopak, odmítni třídu v záložce Třídy: herb a seed jsou tam zvlášť. To třídí kus po kuse to, co leží na zemi, a dosáhne to i na uzel všude tam, kde hra řekne, co uzel obsahuje: odmítni herb a záhon bylin zůstane nedotčený. Rostlinné uzly jsou různorodá směs a dávají i obilí a řemeslný materiál, a pro ty, které hra nepopisuje, je tento přepínač jediným ovládáním.
 Hide already collected	Skrýt již sebrané
 Hide tags	Skrýt štítky
 History	Historie
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	podrž tlačítko, pak stiskni to, které ho otevře (Escape zruší)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Podrž jedno nebo více tlačítek, pak stiskni to, které otevře úložiště. Stisknuté tlačítko je před hrou skryté, dokud jsou ostatní držená.
+Hold other keys back while Ctrl is down	Zadržet ostatní klávesy, dokud je Ctrl stisknutý
+hold two buttons (Escape cancels)	podrž dvě tlačítka (Escape zruší)
+Household clutter and collectibles, most of it worthless.	Domácí harampádí a sběratelské předměty, většinou bezcenné.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Kolik slotů Osobního úložiště pochází z koupených rozšíření a z příběhu. Celkový počet na posuvníku je počítá, takže základní velikost je celek mínus tyto.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Jak často se čte scéna. Sken běží na vlastním vlákně; hru stojí jen závěrečné zpracování, a to zlomek milisekundy.
 How to obtain	Jak získat
 How to obtain (Direct)	Jak získat (Přímo)
 Icon size	Velikost ikon
@@ -685,30 +381,75 @@ In chest	V truhle
 In chest / container	V truhle / nádobě
 In your collection	Ve vaší kolekci
 INACTIVE	NEAKTIVNÍ
+incomplete	neúplné
 Increase interface size	Zvětšit rozhraní
+Insects	Hmyz
+insects off	hmyz vypnut
 Inspect item	Prohlédnout předmět
+installed	nainstalováno
 Inventory Overview	Přehled inventáře
 it could not find where the game reads its item table	nepodařilo se najít, kde hra čte tabulku předmětů
 it is the one changing stack limits	toto mění limity štosů
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Bere se ceníková cena předmětu z dat hry a obchod při prodeji zaplatí méně. Předměty bez ceníkové ceny tímto nikdy nejsou filtrovány.
+Item	Předmět
+item %u	předmět %u
+Item database	Databáze předmětů
+item name not loaded yet	název předmětu ještě není načten
+item names unavailable	názvy předmětů nejsou k dispozici
+Item stacks: %s	Hromady předmětů: %s
+Item table	Tabulka předmětů
+Items	Předměty
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Předměty, které automatické ukládání vždy nechává v batohu. Výchozí je každá měna: stříbro, měšce s mincemi, zlaté cihly, táborové fondy a zásoby, žetony a dluhopisy. Obnovit výchozí níže vrátí tento seznam.
 Items detected in the world around you right now.	Předměty zjištěné právě teď kolem vás.
+Items lying in the world, including drops from enemies.	Předměty ležící ve světě, včetně dropů od nepřátel.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Předměty této třídy s ceníkovou cenou nižší než tolik měďáků se přeskočí, místo podle Minimální ceníkové ceny na kartě Obecné. Táhni, nebo Ctrl+klikni a zadej číslo. Při 0 se třída řídí kartou Obecné.
+Items on the ground	Předměty ležící na zemi
+Items raised	Zvýšené předměty
 Items/hour	Předmětů/hod
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Zde se zobrazí karta detailů: kde najít, statistiky a tlačítko pro připnutí nebo navigaci.
 its hook could not be installed	jeho hook se nepodařilo nainstalovat
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Jeho nastavení žijí v PrivateStorageMaster.ini vedle pluginu. Změny zde se tam ukládají okamžitě.
 Jade	Nefrit
 Jewel	Klenot
 jewel	klenot
 Keyboard & Mouse Shortcuts	Klávesové a myšové zkratky
+Keys	Klávesy
+Keys and tools	Klíče a nástroje
 Kuku Pot Sealed Item	Zapečetěný předmět nádoby Kuku
 kuku-pot-item	predmet-nadoby-kuku
+Language	Jazyk
+Largest limit	Největší limit
+Last error	Poslední chyba
+learned from the game	zjištěno ze hry
+Leave every size alone	Ponechat všechny velikosti beze změny
+Leave living creatures alone	Nechat živé tvory na pokoji
+left as the game has them	ponechané tak, jak je má hra
 Legendary mounts	Legendární oři
 List	Seznam
+List price	Ceníková cena
+list price %lld copper	ceníková cena %lld měďáků
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Odhad ceníkové ceny: ceníková cena výrobku minus cena surovin. Obchody platí méně než ceníkovou cenu.
+Load	Načíst
+load a save to see it	načti uloženou hru, abys to viděl
 Load Circuit	Načíst okruh
+loaded	načteno
 Loading databases...	Načítání databází...
 Loading item data...	Načítání dat předmětů...
 Location report copied to clipboard.	Zpráva o poloze zkopírována do schránky.
+locked	zamčeno
+Log	Log
+Log: %ls	Log: %ls
+Loot	Loot
+Loot all	Lootovat vše
+Loot engine	Loot engine
+Loot engine not started.	Loot engine nebyl spuštěn.
+Loot everything in range now	Lootovat vše v dosahu hned
+Loot everything in range once	Lootovat vše v dosahu jednou
 Loot sources from %s (%d):	Zdroje kořisti z %s (%d):
+loot: %s	loot: %s
 looted	sebráno
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Snížení násobitele nezmenší hromadu, kterou už máš postavenou. Slot, který obsahuje víc, než teď hra dovoluje, si podrží svůj obsah, dokud z něj něco nevezmeš, a cokoli nad nový limit může být ztraceno.
+machinery or a fixture, not loot	stroje nebo vybavení, ne kořist
 Map	Mapa
 Map & Pins Behavior	Chování mapy a špendlíků
 Map coordinates	Souřadnice mapy
@@ -725,22 +466,37 @@ Mark Chest##rad	Označit truhlu##rad
 Mark nearby chest opened	Označit blízkou truhlu otevřenou
 Marked chest as opened: %s	Truhla označena jako otevřená: %s
 markers	značky
+Master Looter v%s for game build %s	Master Looter v%s pro herní build %s
+Materials	Materiály
 Maximum map icons	Maximum ikon mapy
 Meat	Maso
 meat	maso
+mechanism part	část mechanismu
 Medicinal Herb	Léčivá bylina
+Memory chips and puzzle parts	Paměťové čipy a části hádanek
+Mine ore veins for you	Těžit rudné žíly za tebe
+Minimum list price (copper)	Minimální ceníková cena (měďáky)
 Missing	Chybí
+missing	chybí
 Missing gear list price: %lld copper (Craft delta: %+lld)	Ceníková cena chybějící výbavy: %lld mědi (Rozdíl výroby: %+lld)
+missing MasterLooter.items.tsv	chybí MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Seznam chybějících materiálů zkopírován do schránky!
 Missing raw materials	Chybějící suroviny
+mission object	misijní objekt
 more	další
+more matches; type more of the name	další shody; napiš víc z názvu
 Most profitable	Nejvýnosnější
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	U většiny věcí ti hra dovolí hromadu 100 kusů, takže při x10 pojme 1000. Platí pro všechno, co se dá hromadit, a nikdy pro to, co ne, jako zbraně a brnění, a nejhlubší hromady ve hře se zastaví na limitu, který ten mod hlásí výše. Volba většího násobitele se projeví okamžitě; menší počká na další spuštění, protože už nahromaděnou hromadu nelze zmenšit pod to, co v ní je.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	U většiny věcí ti hra dovolí hromadu 100 kusů, takže při x10 pojme 1000. Platí pro všechno, co se dá hromadit, a nikdy pro to, co ne, jako zbraně a brnění, a nejhlubší hromady ve hře se zastaví na limitu, který ten mod hlásí výše. Násobitel se načte při startu hry, takže hru je nutné restartovat, než se projeví.
+Mounts and vehicles	Jízdní zvířata a vozidla
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Násobiče se ukládají ihned; pro aktivaci nových hooků sběru hru jednou restartujte.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Násobí kořist ze zdrojů a žil zpracovaných Auto-Sběrem (nikdy ruční sběr ani těla).
 Mushroom	Houba
 mushroom	houba
 My Bag & Storages	Můj batoh a sklady
 My collection	Moje kolekce
+name a new preset	pojmenuj nový preset
+Nearby	Okolí
 Nearby Items	Předměty poblíž
 Nearby only	Pouze poblíž
 Nearby: %d  |  Missing nearby: %d	Poblíž: %d  |  Chybí poblíž: %d
@@ -748,15 +504,20 @@ Nearest Blacksmith	Nejbližší Kovář
 Nearest Blacksmith pinned on map!	Nejbližší Kovář označen na mapě!
 Nearest Shop	Nejbližší Obchod
 Never	Nikdy
+never	nikdy
+Never move	Nikdy nepřesouvat
 NEW	NOVÉ
 New collection discoveries	Nové objevy kolekce
 NEW COLLECTION PIECE!	NOVÝ KUS KOLEKCE!
 New found	Nově nalezeno
 Next missing nearby	Další chybějící poblíž
 Next Stop	Další zastávka
+no	ne
 No Blacksmith coordinates indexed.	Žádné indexované souřadnice Kováře.
 No exact map location	Žádná přesná poloha na mapě
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Žádné připnuté cíle. Klikněte na \"Připnout cíl\" u předmětu pro sledování a součet surovin.
+no interaction node	uzel bez interakce
+no item by that name that is not listed already	žádný předmět s tímto názvem, který by už nebyl v seznamu
 No item overrides yet. Search by Portuguese or English name to set one.	Zatím žádné výjimky předmětů. Hledejte podle portugalského nebo anglického názvu.
 No items skipped by filters yet this session.	V této relaci filtry zatím nic nepřeskočily.
 No known location for the missing materials	Žádné známé místo pro chybějící materiály
@@ -774,31 +535,82 @@ No Shop coordinates indexed.	Žádné indexované souřadnice Obchodu.
 No source listed	Zdroj neuveden
 No uncollected stops with coordinates found for route.	Pro trasu nebyly nalezeny žádné nesebrané zastávky se souřadnicemi.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Zdroje se jmenují podle prefabu; co chybí v tabulce, určí se při prvním sběru. Číslo typu se mezi relacemi mění, takže se po ukončení nic nepamatuje.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Uzly, které tabulka prefabů nepojmenovává a které v této relaci ještě nic nevydaly. Vypnuto (výchozí) je ponechá být. Zapnuto donutí mod je nasbírat, aby zjistil, co jsou zač, což znamená, že rostlinu lze vzít i s vypnutými Rostlinami.
+none	žádné
 none saved yet	zatím nic uloženo
+none seen	žádné nezaznamenáno
 Normal mounts	Běžní oři
 North##rad	Sever##rad
 Not found yet	Zatím nenalezeno
+not found yet	zatím nenalezeno
+not found, bound keys also reach the game	nenalezeno, přiřazené klávesy se dostanou i ke hře
+not in item database	není v databázi předmětů
+Not on this game version: Private Storage Master could not find the move it needs.	Ne na této verzi hry: Private Storage Master nenašel pohyb, který potřebuje.
+not ready (node empty)	není připraveno (uzel prázdný)
+not resolved yet	zatím nenalezeno
+not started	nespuštěno
+not yet	ještě ne
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	V této kolekci zatím nezískáno. Vzdálenosti jsou vzdušnou čarou; trasu počítá mapa hry.
 Note (optional)	Poznámka (volitelné)
+nothing	nic
 Nothing looted yet this session.	V této relaci zatím nebylo nic sebráno.
 Nothing profitable matches the current filters.	Aktuálním filtrům neodpovídá nic výnosného.
+nothing taken yet this session	v této relaci zatím nic vzato
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nic, co sebereš sám, se nikdy nesmaže, ať už je venku mazlíček, nebo žoldák.
 Notify when a collection category or set is completed	Upozornit po dokončení kategorie kolekce nebo sady
+now %d of %d used	nyní %d z %d použito
 NPCs & Rewards	NPC a Odměny
+Object	Objekt
+object	objekt
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objekty jsou seřazené od nejbližšího, s pravidlem, které o každém rozhodlo. Prázdné uzly se zobrazují jako nepřipravené, dokud je hra nebo aktivace nenaplní. To, co máš na sobě a co neseš, je vynecháno.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objekty blíž než tohle jsou považovány za tvé vlastní vybavení. Je to pojistka; tvé vybavení mod pozná i jinými způsoby.
+Objects per burst press	Objektů na jedno stisknutí
+Objects per scan	Objektů na sken
+Off	Vypnuto
+off	vypnuto
+off, see the error below	vypnuto, viz chyba níže
+off, the mod is disabled	vypnuto, mod je deaktivován
+on a living creature	na živém tvorovi
+on the player	na hráči
+on XInput slot %d	na XInput slotu %d
 On-screen notices	Oznámení na obrazovce
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Jedno kliknutí na celou rodinu. Tabulka níže pořád nastavuje jednotlivé třídy; skupina zobrazuje pomlčku, když je zapnutá jen její část.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Jedna samostatná klávesa. Kombinace s Ctrl a Alt se nikdy nenačtou, protože tyto klávesy mlčí, dokud je Ctrl nebo Alt stisknutý.
 Only missing	Pouze chybějící
 Only missing drops	Pouze chybějící kořist
+Only move what was picked up	Přesouvat jen to, co bylo sebráno
 open	otevřeno
 Open an enemy in the Drop Bestiary:	Otevřete nepřítele v Bestiáři kořisti:
+Open and close this menu	Otevřít a zavřít toto menu
+Open folder	Otevřít složku
+Open now	Otevřít teď
 Opened chests tracked: %d	Sledované otevřené truhly: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Otevře složku v Průzkumníkovi. Log se přepisuje při každém spuštění a je to to, co přiložit k hlášení.
+Ore and stone	Ruda a kámen
+ore off	ruda vypnuta
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Ruda, drahokamy, kámen, dřevo, kůže, byliny, barviva, obchodní zboží a další materiál na výrobu.
 Other sources	Jiné zdroje
 Others	Ostatní
+out of range	mimo dosah
+Overlay	Overlay
+Override	Výjimka
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Přepíše filtry třídy/hodnoty pro předměty této úrovně nebo vyšší (úkoly, krádeže a explicitní pravidla Nikdy zůstávají chráněny).
 Overview	Přehled
+owned by someone (theft)	patří někomu (krádež)
+Ownership	Vlastnictví
+Ownership oracle	Orákulum vlastnictví
+Pace	Tempo
 Pack	Balíček
+part of a creature or a mechanism	část tvora nebo mechanismu
+part of a mechanism, not loose loot	součást mechanismu, ne volná kořist
+part of the Reed Field quest, take it by hand	součást úkolu Reed Field, vezměte to ručně
 Pause at camp or house	Pozastavit v táboře nebo domě
 Pause while mounted	Pozastavit v sedle
+paused: %s	pozastaveno: %s
 Personal milestone completed: %s	Osobní milník dokončen: %s
+Pets and companions follow the filters	Mazlíčci a společníci se řídí filtry
 pick one	vyberte jeden
+pick up off	sebrání vypnuto
 Pieces in this set	Kusy v této sadě
 Pin at Player	Špendlík u hráče
 Pin closest missing	Špendlík na nejbližší chybějící
@@ -815,15 +627,35 @@ Pinned in goals	Připnuto v cílích
 Pinned in overlay (in-game map offline or no coordinates)	Připnuto v překrytí (mapa hry offline nebo bez souřadnic)
 Pinned on World Map (known location)!	Připnuto na Mapu světa (známá poloha)!
 Plan Full Set	Naplánovat celou sadu
+Plants	Rostliny
+plants off	rostliny vypnuty
+Player	Hráč
+Player equipment.	Vybavení hráče.
+Player not found in the scene yet.	Hráč ve scéně zatím nenalezen.
 Player: %.1f, %.1f, %.1f	Hráč: %.1f, %.1f, %.1f
 Popup Corner	Roh oznámení
 Portable backup imported and restored.	Přenosná záloha importována a obnovena.
 Preset applied: Balanced	Použita předvolba: Vyvážený
 Preset applied: Fast Farm	Použita předvolba: Rychlá farma
 Preset applied: Safe	Použita předvolba: Bezpečný
+Presets	Presety
+press a key (Escape cancels)	stiskni klávesu (Escape zruší)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	stiskni klávesu, případně s Ctrl, Shift nebo Alt (Escape zruší)
+Private Storage expansions	Rozšíření Osobního úložiště
+Private Storage Master %s for game build %s	Private Storage Master %s pro herní build %s
+Private Storage Master did not hand over its defaults	Private Storage Master nepředal své výchozí hodnoty
+Private Storage Master did not hand over its store loot settings.	Private Storage Master nepředal svá nastavení pro ukládání lootu.
+Private Storage Master on	Private Storage Master zapnutý
+Private Storage Master refused the change	Private Storage Master odmítl změnu
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi je také nainstalován. Oba mění stejné části hry; odstraň ten druhý.
 Profitable crafts	Výnosné recepty
 Profitable only	Pouze výnosné
 Progress by collection. Select a row to browse its items.	Postup podle kolekce. Vyberte řádek pro prohlížení předmětů.
+protected item name	název chráněného předmětu
+Put what Master Looter picks up into storage	Ukládat to, co Master Looter sebere, do úložiště
+Puts every setting and rule back to what it was at that moment.	Vrátí každé nastavení a pravidlo do stavu, v jakém bylo v ten moment.
+quest or memory trigger	questovní nebo vzpomínkový spouštěč
 Quests	Úkoly
 Quick Actions	Rychlé akce
 Quick Presets	Rychlé předvolby
@@ -835,77 +667,130 @@ Radar offset X	Posun X radaru
 Radar offset Y	Posun Y radaru
 Radar range	Dosah radaru
 Radar size	Velikost radaru
+Raising stack limits	Zvyšování limitů hromad
+Ranges (metres)	Dosahy (metry)
 Rates appear after the first few seconds of the session.	Sazby se zobrazí po prvních několika sekundách relace.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Krysy, veverky, ptáci, ještěrky, žáby a mloci: cokoli dalšího, co hra dá do batohu celé.
 Raw object path: %s	Hrubá cesta objektu: %s
+Reaching nodes	Dosah k uzlům
+read from the save	přečteno z uložené hry
 READY	PŘIPRAVENO
 Ready to craft	Připraveno k výrobě
 reagent	reagencie
+Rebind	Přenastavit
+Recent loot	Nedávný loot
 Recenter	Vycentrovat
 Recover lost item	Obnovit ztracený předmět
 Recovery NPC (after obtaining/losing)	NPC obnovení (po získání/ztrátě)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Rekurzivně rozkládá meziprodukty až na surové sbíratelné přísady.
+Refresh	Obnovit
 Region not included in catalog	Region není zahrnut v katalogu
+Reload from the ini	Znovu načíst z ini
+Reload now	Načíst znovu
+Remove	Odebrat
 Remove / Toggle	Odebrat / Přepnout
 Remove from goals	Odebrat z cílů
 Remove goal	Odebrat cíl
 Replace current settings and collection?	Nahradit aktuální nastavení a kolekci?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Nahradí každé nastavení a každé pravidlo třídy, štítku i předmětu tím, co obsahuje preset, a zapíše to do MasterLooter.ini. Ze současného nastavení se nic neuchová, takže si ho nejdřív zazálohuj, pokud ho chceš.
 Report wrong location	Nahlásit chybnou polohu
 Req. Level	Pož. úroveň
 Research location from catalog	Vyhledat polohu v katalogu
+Reset all tags	Resetovat všechny štítky
 Reset stats	Resetovat statistiky
+Reset to defaults	Obnovit výchozí
+resolved	nalezeno
 Resource	Surovina
+Restart the game for the multiplier you picked to take effect.	Restartuj hru, aby se projevil násobitel, který jsi vybral.
+Retry the same object after (ms)	Zkusit stejný objekt znovu po (ms)
 Right-click to set GPS	Pravým kliknutím nastavíte GPS
 RMB	PKM
 Rotate with character	Otáčet s postavou
 Route	Trasa
 Route %zu/%zu: %s	Trasa %zu/%zu: %s
+Route id	ID trasy
 Route stop %zu/%zu: %s	Zastávka trasy %zu/%zu: %s
 Route: Active Category	Trasa: Aktivní kategorie
 Route: Pinned Goals	Trasa: Připnuté cíle
 Routes & Navigation	Trasy a Navigace
+Rule	Pravidlo
 Rule Audit: Recently Skipped	Audit pravidel: Nedávno přeskočené
 Safe	Bezpečný
 same as gathering	stejně jako sběr
-Saque de inimigos	Kořist nepřátel
+Enemy Drops	Kořist z nepřátel
 Save Circuit	Uložit okruh
 Save filter	Uložit filtr
+Save now	Uložit teď
+Saved	Uloženo
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Uloženo jako \"%s\": název presetu si ponechává písmena, číslice, mezery, pomlčky a podtržítka.
 Saved map filters	Uložené filtry mapy
 Saved Pins (%d)	Uložené špendlíky (%d)
+Say so on screen when the bag stops taking things	Ukázat na obrazovce, když batoh přestane brát věci
+scan %.1f ms	sken %.1f ms
+Scan radius	Poloměr skenování
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Skenů %ld, odeslaných událostí %ld, tiků pumpy %ld, ošetřených chyb %ld, zjištěných druhů uzlů %d
+Scans per second	Skenů za sekundu
 Seafood	Mořské plody
 seafood clam shellfish	morske-plody skeble mkkys
 Search	Hledat
 Search boss, enemy or drop item...	Hledat bosse, nepřítele nebo kořist...
 Search by name, class or tag...	Hledat podle názvu, třídy nebo štítku...
 Search craftable item...	Hledat vyrobitelný předmět...
+search item name or key (3+ letters)	hledej název předmětu nebo klíč (3+ písmena)
 Search owned items in bag or chests...	Hledat vlastněné předměty v batohu nebo truhlách...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Prohledávání lidí, které zabiješ, jednou na tělo. Zvířata jsou pod Mršiny. Co prohledání vynese, dorazí dřív, než to tvé filtry uvidí, stejně jako u mršiny, a Upustit odmítnutý loot z těl v Obecné položí zpátky to, co odmítají.
 seaweed algae	morske-rasy rasy
 Secondary stats	Vedlejší statistiky
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	K prodeji v batohu: %d ks  |  Odhad. cena: %lld mědi
+Sending events	Odesílání událostí
 Session Farm & Yield	Relace Farmy a Výnos
+Set	Nastavit
+set	nastaveno
 Set bonuses & effects	Bonusy a efekty sady
 SET PIECE	KUS SADY
 Set piece: %s (%d/%d)	Kus sady: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Sada naplánována: %d chybějících kusů přidáno k Cílům!
+set this launch	nastaveno při tomto spuštění
 Sets	Sady
 Settings	Nastavení
 settings and collection	nastavení a kolekce
+Settings file	Soubor nastavení
 settings only	pouze nastavení
+Settings: %ls	Nastavení: %ls
 Shift+Click any item to update comparison.	Shift+Klik na předmět pro aktualizaci porovnání.
 Shop / Object	Obchod / Objekt
 Shop / Vendor	Obchod / Prodejce
 Shop location from catalog	Poloha obchodu z katalogu
 Shops	Obchody
 Shortcut Tips	Tipy na zkratky
+Show a notice when loot is stored	Zobrazit hlášení, když je loot uložen
 Show a popup when a new collection item is found	Zobrazit okno při nalezení nového předmětu kolekce
 Show Blacksmiths	Zobrazit Kováře
+Show on-screen notices	Zobrazovat upozornění na obrazovce
 Show Shops	Zobrazit Obchody
 Show static map items	Zobrazit statické předměty na mapě
 Show tags	Zobrazit štítky
+Showing current overrides. Type to search all %d items.	Zobrazují se aktuální výjimky. Piš pro hledání ve všech %d předmětech.
+Showing the nearest %d of %d. The rest are further away.	Zobrazeno %d nejbližších z %d. Zbytek je dál.
 Side-by-Side Comparison	Porovnání vedle sebe
 Silence all categories	Ztišit všechny kategorie
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Od Private Storage Master 1.1.4 je na něm ve výchozím stavu i Arrow, takže šípy, které znovu sebereš, zůstanou v toulci.
+Size changes take effect the next time the game starts.	Změny velikosti se projeví při příštím spuštění hry.
+Sizes	Velikosti
 Skills / Passives / Effects	Dovednosti / Pasivy / Efekty
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Stahování zvířat, která zabiješ, jednou na mršinu. Lidé jsou pod Těla. Mod nikdy nevidí, co stahování vynese, dřív, než to dorazí, takže tvé filtry to nemohou zastavit. Aby se to, co odmítají, položilo zpátky na zem, zapni Upustit odmítnutý loot z těl v Obecné.
+Skip all	Přeskočit vše
+Skip items shops refuse to buy	Přeskočit předměty, které obchody odmítají koupit
 Skip loose Tier 1 gear	Přeskočit volnou výbavu Úrovně 1
+Skip quest equipment	Přeskakovat questové vybavení
+Skip quest items	Přeskočit questovní předměty
+skip: %s	přeskočit: %s
+Small animals	Malá zvířata
+small animals off	malá zvířata vypnuta
 Sockets	Sloty
+Some changes take effect the next time the game starts.	Některé změny se projeví při příštím spuštění hry.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Některé předměty dosáhly největší hromady, kterou ten mod dovoluje, %d, a zastavily se tam.
+someone is wearing this; taking it would copy it	někdo to má na sobě; vzít to by to zkopírovalo
 Sort by total profit	Seřadit podle celkového zisku
 Source	Zdroj
 Source lists may be summarized; +N means more entries were omitted.	Seznamy zdrojů mohou být zkráceny; +N znamená vynechané položky.
@@ -915,23 +800,61 @@ Source:	Zdroj:
 Species rules can be set on the Advanced -> Items tab.	Pravidla druhů lze nastavit na kartě Pokročilé -> Předměty.
 Spirit Reagent	Reagencie ducha
 Spoilers	Spoilery
+stack at one point (storage contents)	hromada na jednom místě (obsah úložiště)
+Stack multiplier	Násobitel hromad
+Stacks	Hromady
+stacks are the size the game ships	hromady mají výchozí velikost hry
 Stamina Reagent	Reagencie výdrže
 Start GPS Route	Spustit trasu GPS
+Status	Stav
 Steel	Ocel
 Stop	Stop
+Stop pets looting	Zabránit mazlíčkům ve sbírání
+Stop pets looting bodies	Zabránit mazlíčkům plenit těla
+Stop pets picking up loose items	Zabránit mazlíčkům sbírat volné předměty
 Stop Route	Zastavit trasu
+Storage	Úložiště
+Storage keys	Klávesy úložiště
+Storage sizes	Velikosti úložišť
+Store loot	Ukládat loot
+Store what your pet loots from bodies	Ukládat to, co tvůj mazlíček vyplení z těl
+Storing loot needs a newer Private Storage Master.	Ukládání lootu vyžaduje novější Private Storage Master.
 Subcategory	Podkategorie
 Swap items	Vyměnit předměty
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Stoly, židle, postele, koberce, lampy, svíčky, obrazy, hrnce a zbytek zařízené místnosti, ať už to seberes z podlahy nebo to vezmeš z vlastního interakčního uzlu. Většina toho má ceníkovou cenu měďák nebo dva, ale koberce a luxusní postele se šplhají do tisíců, takže tohle zapni, než si zařídíš dům. Truhly a další věci, které něco obsahují, spadají místo toho pod Kontejnery. Ve výchozím stavu vypnuto.
 Tactical Compass	Taktický kompas
 Tactical Radar & Compass	Taktický radar a kompas
+Tag	Štítek
+Tags	Štítky
+tags, any of which can be set to never in the Tags tab:	štítky, z nichž kterýkoli lze v záložce Štítky nastavit na nikdy:
+Take goods that belong to someone	Brát věci, které někomu patří
+Take goods that belong to someone, on / off	Brát věci, které někomu patří, zapnuto / vypnuto
+Take items the database cannot name	Brát předměty, které databáze nedokáže pojmenovat
+Take owned goods on / off	Brát vlastněné věci zapnuto / vypnuto
+take this one by hand, looting it can lock the quest	vezmi tenhle rukou, sebrání může zablokovat quest
 Target	Cíl
+That mod did not hand over its stack settings.	Ten mod nepředal svá nastavení hromad.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Všech 60 barviv, ta, která už znáš, i ta, která ještě ne. Hra každé barvivo označuje také jako nábytek, ale rozhoduje o nich tento přepínač. Barviva v regálu obchodu patří obchodníkovi a zůstanou na místě, pokud není zapnuto Brát věci, které někomu patří. Ve výchozím stavu vypnuto.
 The catalog does not include a confirmed way to obtain this item.	Katalog neobsahuje potvrzený způsob získání tohoto předmětu.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog uvádí způsob získání tohoto předmětu, ale bez přesných souřadnic pro značku trasy.
 The collection could not be saved before export.	Kolekci se nepodařilo před exportem uložit.
 the game had already read its item table	hra již načetla svou tabulku předmětů
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Hra odstraňuje vzaté objekty se zpožděním. Tohle brání tomu, aby byl stejný objekt odeslán dvakrát, zatímco mizí.
+The game treats this as stealing and will put a bounty on you.	Hra tohle považuje za krádež a dá na tebe odměnu.
 The in-game map calculates the route distance after you mark the destination.	Herní mapa vypočítá vzdálenost trasy po označení cíle.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Přiřazení kláves byla převzata z PrivateStorageAnywhere.ini při prvním spuštění.
+the key-block toggle	přepínač blokování kláves
+The list is full at %d items.	Seznam je plný při %d předmětech.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod nikdy nezvedne krumpáč. Spouští vlastní sekvenci rozbití žíly, a hra si u toho projde jeden řádek výsypu, zatímco u skutečného úderu projde dva, takže bonus tvého těžebního nástroje nevyplatí nic, když těží mod. Tohle chybějící rudu doplní zpátky přes tu samou cestu výsypu, kterou používá hra, takže jde o skutečnou rudu vysypanou na zem, ne o předmět zkopírovaný do batohu. Nastav to na to, co ti nástroj vyplácí ručně, minus jedna: vrtačka, která ručně dává tři, tu chce 2. Platí to jen pro žílu, kterou rozbil mod, takže ruční těžba zůstává nedotčená a obě se nemohou sčítat.
 the multiplier is 1, so nothing is changed	násobič je 1, takže se nic nemění
+the size dump	výpis velikostí
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Celkový počet, včetně koupených rozšíření a slotů z příběhu. Levý konec ponechává velikost hry.
+This chest holds one of each collectible, so its slots cannot be changed.	Tato truhla obsahuje jeden kus od každého sběratelského předmětu, takže její sloty nelze změnit.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Tento soubor není platná záloha CrimsonQoL nebo jej nelze obnovit.
+This launch	Toto spuštění
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Tato relace: %ld sebráno, %ld nasbíráno, %ld uloveno, %ld zdechlin
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Tato záložka potřebuje verzi Private Storage Master, která odpovídá této verzi Master Looteru.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Tato záložka potřebuje Stack Master nebo verzi Private Storage Master, která zvyšuje limity hromad.
 Tier	Úroveň
 tier 1 gear skipped	výbava úrovně 1 přeskočena
 Tier 2+ (Green)	Úroveň 2+ (Zelená)
@@ -941,7 +864,9 @@ Tier 4 (Epic)	Úroveň 4 (Epická)
 Tier 4+ (Purple)	Úroveň 4+ (Fialová)
 Tier 5 (Gold)	Úroveň 5 (Zlatá)
 Tier 5 (Legendary)	Úroveň 5 (Legendární)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Dřevo a větve na zemi a uzly, které je dávají. To, co většina z nich obsahuje, se čte přímo z herních dat, takže odmítnutí třídy wood v záložce Třídy nechá stromy stát a stejně tak dřevo pod nimi. Tam, kde hra o uzlu neříká nic, je tento přepínač jediné ovládání, které má.
 Tip	Tip
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Aby jeden druh zůstal netknutý, nastav, čím se stává, na nikdy v záložce Předměty: Item_Tench, Item_Ricefish, Item_Iguana. Mod čte vlastní řádek tvora v herní tabulce postav, takže ví, na jaký druh se dívá, ještě než něco uloví. Několik neobvyklých tvorů se stále spoléhá na odhad podle názvu modelu a loví se jen podle kategorie.
 Top Left	Vlevo nahoře
 Top Right	Vpravo nahoře
 Total	Celkem
@@ -949,26 +874,258 @@ Total materials needed	Celkem potřeba materiálů
 Track on top bar	Sledovat na horní liště
 Track Route (Auto-GPS)	Sledovat trasu (Auto-GPS)
 Tracker HUD	HUD Sledování
+Treasure and keepsakes	Poklady a suvenýry
 Trust items	Důvěřovat předmětům
+Turn that on and off	Zapni a vypni to
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dvě tlačítka najednou, nikdy jedno: každé jednotlivé tlačítko už v této hře něco dělá. Mod jen čte ovladač, takže hra pořád vidí obě tlačítka. Vyber dvojici, která dohromady nic nedělá, například obě ramenní tlačítka, nebo Back a jedno z čelních tlačítek.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dvě věci, které něco obsahují. Truhly, bedny a uzly s kořistí, které otevíráš a které na událost sbírání odpovídají jen zřídka. A cokoli na zemi, jehož úkolem je něco obsahovat: lahve, sklenice, hliněné hrnce, měchy na vodu, vázy a bedny na zásoby, které sám postavíš. Ve výchozím stavu vypnuto, a vypnuto znamená, že police plná keramiky zůstane tam, kde je. Truhly s odměnou sem nepatří, protože ty jsou kořistí samy o sobě a spadají pod Poklady a suvenýry v záložce Třídy.\n\nTo, co vyjde z truhly, se proti tvým filtrům neprověřuje. Hra předá obsah najednou a mod ho nikdy nevidí jako objekty, takže pro ty je tento přepínač všechno nebo nic.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Nepřiřazeno, dokud si to nenastavíš. Hra považuje braní vlastněných věcí za krádež a dá za to na tebe odměnu, takže tohle je přepínač, který chceš na chvíli zapnout a zase vypnout, což se do menu moc nehodí.
 Unfollow	Přestat sledovat
+Unidentified nodes	Neidentifikované uzly
+unidentified nodes off	neidentifikované uzly vypnuty
 Unidentified object	Neidentifikovaný objekt
+unidentified: could be a fish, a flying insect or a bird	neidentifikováno: může to být ryba, létající hmyz nebo pták
+unidentified: could be an insect or a small animal	neidentifikováno: může to být hmyz nebo malé zvíře
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unikátní: %zu  |  Kusů: %lld  |  Odhad. hodnota: %lld mědi
 unit	ks
 Unknown	Neznámé
 Unmark owned	Zrušit vlastnictví
+unnamed item	nepojmenovaný předmět
 Untrack	Přestat sledovat
 Use filter	Použít filtr
+Use this language	Použít tento jazyk
 Used in Recipes	Použito v receptech
+using the player's own field	pomocí hráčova vlastního pole
 Vegetable	Zelenina
 vegetable	zelenina
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Zelenina, ovoce a obilí: batáty, ječmen, zelí, jablka, hrozny a zbytek pěstované i sbírané potravy, ať už na rostlině nebo volně ležící. Tohle dřív spadalo pod Předměty na zemi, a proto vypnutí Rostlin pořád vyprázdnilo pole: ze 72 sběrných slotů ve hře je 44 plodin a jen 28 rostlin.
+Verbose log	Podrobný log
+Verdict	Verdikt
 View Set	Zobrazit sadu
+waiting	čeká se
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Čeká na restart, nebo ho zvol znovu venku ve světě a projeví se okamžitě.
 waiting for map update hook (hits %llu)	čekání na hook aktualizace mapy (hits %llu)
 Waiting for player coordinates in world...	Čekání na souřadnice hráče ve světě...
+waiting for the game to check an item	čeká se, až hra zkontroluje předmět
+waiting for the game to check ownership once	čeká se, až hra jednou zkontroluje vlastnictví
+Waiting for the world to load.	Čeká se na načtení světa.
+Watch	Sledování
+Watch mode	Režim sledování
+Watch mode (menu stays up, you keep playing)	Režim sledování (menu zůstává otevřené, ty dál hraješ)
+Watch mode: the game has your controls. %s to interact, %s to close.	Režim sledování: hra má tvé ovládání. %s pro interakci, %s pro zavření.
+Watch mode: the game has your controls. %s to interact.	Režim sledování: hra má tvé ovládání. %s pro interakci.
+Weapons and armor	Zbraně a zbroj
+What enters the working list at all. The ranges below are clamped to it.	Co se vůbec dostane do pracovního seznamu. Rozsahy níže jsou tímhle omezené.
+What to collect	Co sbírat
 Where to get it	Kde získat
+Why	Proč
 Window size	Velikost okna
+Wood	Dřevo
+wood off	dřevo vypnuto
+working	funguje
 World & Collectibles	Svět a Sběratelství
+World (actor manager)	Svět (actor manager)
 World activities	Aktivity ve světě
 World map state	Stav mapy světa
 Worn / Drop	Opotřebené / Kořist
+worn by someone	nošeno někým
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Nošené vybavení, které nepřátelé upustí, když zemřou. Levné a těžké, ale je ho hodně.
+worn or carried by you	nošeno nebo neseno tebou
+Wrap the swapchain	Zabalit swapchain
+Write the size dump to the log	Zapsat výpis velikostí do logu
+Write translation template	Zapsat překladovou šablonu
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Zapíše MasterLooter.template.txt vedle pluginu, obsahující každý řádek, který menu v této relaci zobrazilo. Nejdřív otevři všechny záložky, protože řádek se objeví, až jakmile je vykreslen. Přelož pravou stranu každého záznamu, ulož to jako MasterLooter.<jazyk>.txt a ten jazyk zadej sem.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Zapíše nastavení tak, jak je teď, do \"%s\". Načti ho, změň, co chceš, a pak ho zase ulož.
+Writes the settings as they are now, named %s.	Zapíše nastavení tak, jak je teď, pod názvem %s.
+x%d, by %s	x%d, od %s
 Yaw##rad	Směr##rad
+yes	ano
+you dropped this	zahozeno tebou
+your own camp farm (off)	tvá vlastní táborová farma (vypnuto)
+your rules refuse all ore, jewels and stone	tvá pravidla odmítají rudu, drahokamy i kámen
+your rules refuse all stone	tvá pravidla odmítají veškerý kámen
+your rules refuse everything this node holds	tvá pravidla odmítají vše, co tento uzel obsahuje
+yours, just out of your hand	tvoje, právě ti to vypadlo z ruky
 Zoom	Přiblížení
+N	S
+NE	SV
+E	V
+SE	JV
+S	J
+SW	JZ
+W	Z
+NW	SZ
+Profit	Zisk
+silver	stříbro
+copper	měď
+Recipe teaches	Recept učí
+Blueprint required (crimsondesert.gg)	Vyžaduje plánek (crimsondesert.gg)
+Blueprint	Plánek
+Quest	Úkol
+Chest / Box	Truhla / Bedna
+Steal	Krádež
+Skinning	Stahování z kůže
+Gather	Sběr
+Capture	Chytání
+Fishing / Capture	Rybaření / Chytání
+World object	Objekt ve světě
+Map location	Místo na mapě
+World drop	Kořist ve světě
+Expedition	Expedice
+Research	Výzkum
+Trust (NPC)	Důvěra (NPC)
+Recover	Obnovit
+Starting gear	Počáteční výbava
+World gather	Sběr ve světě
+Threat (Target)	Hrozba (Cíl)
+Gift / Reward	Dar / Odměna
+Minigame	Minihra
+Help / Event	Pomoc / Událost
+Pickpocket / Trade	Kapsářství / Obchod
+TO FIND	K NALEZENÍ
+JOURNAL	DENÍK
+GEAR	VÝBAVA
+LORE	PŘÍBĚH
+MOUNTS & PETS	JEZDECTVÍ A MAZLÍČCI
+HOUSING	BYDLENÍ
+COOKING	VAŘENÍ
+ABYSS	PROPAST
+SHIPS & WAGONS	LODĚ A VOZY
+KEYS	KLÍČE
+ABYSS GEAR	VÝBAVA PROPASTI
+WORLD & MATERIALS	SVĚT A MATERIÁLY
+Armor	Zbroj
+Weapons	Zbraně
+Shields	Štíty
+Damaged	Poškozené
+Recipes	Recepty
+Books	Knihy
+Letters & Notes	Dopisy a poznámky
+Posters	Plakáty
+Treasure Maps	Mapy pokladů
+Mounts	Jízdní zvířata
+Pets	Mazlíčci
+Equipment	Vybavení
+Feed	Krmivo
+Decorations	Dekorace
+Lighting & Dyes	Osvětlení a barviva
+Blueprints	Nákresy
+Dishes	Pokrmy
+Drinks	Nápoje
+Elixirs & Potions	Elixíry a lektvary
+Cooking Recipes	Recepty vaření
+Abyss Artifacts	Artefakty propasti
+Sealed Artifacts	Zapečetěné artefakty
+Abyss Relics	Relikvie propasti
+Ship Parts	Části lodí
+Wagons & Cannons	Vozy a děla
+Vehicle Plans	Plány vozidel
+Tokens & Keepsakes	Žetony a památky
+Treasures	Poklady
+Reactor Cores	Jádra reaktoru
+Abyss Blueprints	Nákresy propasti
+Ore, Stone & Wood	Ruda, kámen a dřevo
+Herbs & Crops	Byliny a plodiny
+Fish & Insects	Ryby a hmyz
+Trade & Trophies	Obchod a trofeje
+Common	Běžný
+Uncommon	Neobvyklý
+Rare	Vzácný
+Epic	Epický
+Legendary	Legendární
+Campfire / Kitchen	Ohniště / Kuchyně
+mat.	mat.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

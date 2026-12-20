@@ -16,484 +16,66 @@
   bag full	  tasken er fuld
  (first 250)	 (de første 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu forekomster)%s
-%d classes	%d klasser
-%d items, %d classes, %d tags	%d genstande, %d klasser, %d mærker
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d linje(r) blev ignoreret: deres %%d- eller %%s-pladsholdere passede ikke med den engelske tekst, og at bruge dem ville vise forkerte værdier.
-%d matches%s	%d resultater%s
-%d objects within scan range, %d lootable now.	%d genstande inden for scanningsrækkevidde, %d klar til at blive lootet nu.
-%d overrides	%d tilsidesættelser
-%s (key %u, row %d, tier %d)	%s (nøgle %u, række %d, niveau %d)
-%s (never looted)	%s (aldrig lootet)
-%s, let go to keep it	%s, slip for at beholde den
-1 match%s	1 resultat%s
-3 of 3	3 af 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" findes allerede. At gemme over det spørger først.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	En brøndspand og lignende bliver aldrig lootet, men at aktivere en får spillet til at tilbyde sin interaktion, så du selv kan bruge den.
-Abyss and Kuku	Abyss og Kuku
-Abyss gear, Kuku pots and their parts.	Abyss-udstyr, Kuku-krukker og deres dele.
-Accessories	Tilbehør
-allowed	tilladt
-always	altid
-always beats the class rule; never beats always	altid slår klassereglen; aldrig slår altid
-Ammunition	Ammunition
-Arm mechanism containers too	Aktivér også mekanismebeholdere
-Arm nodes ourselves	Aktivér punkter selv
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivering ignorerer vægge. Hold den kort, ellers indsamler du gennem væggen til næste rum. Malm er undtagelsen og forsøges altid op til 25 m væk, fordi en åre tager sekunder om at svare, og først at spørge, når du står oven på den, betyder, at den åbner for sent til at være til nogen nytte.
-Arming range	Aktiveringsrækkevidde
-Auto-loot enabled	Automatisk loot aktiveret
-Auto-loot on / off	Automatisk loot til/fra
-Backups	Sikkerhedskopier
-blank for English	tomt for engelsk
-Books and papers	Bøger og papirer
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Bossbelønninger, artefakter, hukommelsesgenstande, møntpunge og belønningskister.
-Break veins open rather than emptying them	Bryd årer op i stedet for at tømme dem
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	At bryde driver spillets egen tilstandsmaskine ved åren: slaget rammer, og så følger bruddet, så punktet spilder sit indhold på jorden og forsvinder præcis som under en hakke. At tømme løfter i stedet malmen lige ud og springer faldet helt over. Ingen af de to metoder udløser din værktøjs Mining Yield Up, som spillet kun giver et slag, det regner for dit eget, så sæt ekstraydelsen nedenfor for at opveje forskellen. Hver åre rammes én gang og lades derefter i fred, indtil spillet genskaber den.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Sommerfugle, biller, guldsmede, bier, edderkopper, skorpioner, snegle og de andre små ting, spillet registrerer som insekter. Arter kommer fra skabningstabellen; en skabning, tabellen ikke kan navngive, fanges kun, når alle kategorier, den kunne tilhøre, er slået til (noget flyvende kunne være en fisk, et insekt eller en fugl).
-captured	fanget
-Carcasses	Kadavere
-Carcasses and bodies	Kadavere og lig
-Bodies	Lig
-carcasses off	kadavere fra
-bodies off	lig fra
-Catching	Fangst
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Fangede skabninger, levende eller liggende omkring; en skabning, tabellen kan navngive, følger sin klasseregel. Krabber, rejer og blæksprutter er fisk og skaldyr under Mad og drikke.
-Class	Klasse
-class %s	klasse %s
-Classes	Klasser
-Clear	Ryd
-Clear overrides	Ryd tilsidesættelser
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Rydder, hvad denne session har regnet ud fra din taske. Punkter navngivet af prefab-tabellen påvirkes ikke.
-Close	Luk
-container (off)	beholder (fra)
-Containers	Beholdere
-containers off	beholdere fra
-Controller	Controller
-List price	Listepris
-Copy	Kopiér
-Copy path	Kopiér sti
-Copy to the clipboard.	Kopiér til udklipsholderen.
-corpse	lig
-corpse already searched	lig allerede ransaget
-corpse: loot drops separately	lig: loot falder separat
-creature	skabning
-Creatures	Skabninger
-Crops	Afgrøder
-crops off	afgrøder fra
-Damaged gear	Beskadiget udstyr
-Dead zone around you	Dødzone omkring dig
-Decision	Beslutning
-default	standard
-DirectX 12 hooks	DirectX 12-hooks
-does not respond	svarer ikke
-Draw water from wells	Hent vand fra brønde
-Engine	Motor
-English	Engelsk
-entity	entity
-entity %08X	entity %08X
-entity %08X, %d items across every store	entity %08X, %d genstande på tværs af alle lagre
-entity %08X, bag %d of %d slots, %d items across every store	entity %08X, taske %d af %d pladser, %d genstande på tværs af alle lagre
-Event descriptors	Hændelsesdeskriptorer
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Enhver sten: malm- og stenstykker på jorden, årer, klippeblokke, grusbunker og brudsten. En åre brydes, hvor den står, og indholdet samles op fra gulvet, hvilket er præcis, hvad din hakke gør, og hvad der gør en bedre hakke værd at bære: værktøjets bonus til mineudbytte gælder det, der falder, ikke punktet. Hver åre rammes én gang og lades derefter i fred, indtil spillet bringer den tilbage. Rækken efter årer begynder så langt ude, som scanningen kan se, for de er sekunder om at svare, hvor en busk er et brøkdel af et sekund om det.\n\nSten havde engang sin egen kontakt, og opdelingen holdt aldrig: spillet fører det meste brudsten under minedrift, så at slå Sten fra lod den komme ind alligevel. For at beholde malmen og lade stenen ligge skal du afvise klassen stone under fanen Klasser. Det dækker Sten, Fin sten, Fejlfri sten og Drypsten, og enhver klippe, som spillet siger ikke indeholder andet, bliver da stående, minestenene og drypstenene medregnet. En åre, der også indeholder malm eller en ædelsten, brydes stadig, for at afvise stenen er ikke at afvise det, der ligger ved siden af. Hvor spillet slet ikke beskriver et punkt, kræver det, at malm, ædelsten og sten alle er afvist, før netop det springes over.
-Extra ore per vein	Ekstra malm pr. åre
-failed	mislykkedes
-fast-travel artifact	hurtigrejseartefakt
-filter classes	filtrér klasser
-filter tags	filtrér mærker
-Filters	Filtre
-Fish	Fisk
-fish off	fisk fra
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Fisk, og hvad du ellers fanger i vandet: krabber, rejer, blæksprutter, søstjerner og søheste.
-Food and drink	Mad og drikke
-Forget	Glem
-found	fundet
-Furniture	Møbler
-Furniture and decor	Møbler og pynt
-furniture node (off)	møbelpunkt (fra)
-furniture off	møbler fra
-Game functions	Spilfunktioner
-Game functions did not resolve; see Status.	Spilfunktioner blev ikke løst; se Status.
-Game-thread pump	Spiltrådpumpe
-gather node	indsamlingspunkt
-Gathering	Indsamling
-General	Generelt
-Ground items	Genstande på jorden
-Groups	Grupper
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Urte-, blomster- og svampepunkter, og de samme liggende på jorden, frø medregnet. Madafgrøder har deres egen kontakt. For at beholde urterne og lade frøene ligge, eller omvendt, skal du afvise klassen under fanen Klasser: herb og seed står adskilt der. Det sorterer genstand for genstand, hvad der ligger på jorden, og det når også punktet overalt, hvor spillet siger, hvad punktet indeholder: afvis herb, og en urteplet lades i fred. Plantepunkter er en blandet flok og giver også korn og håndværksmaterialer, og for dem, spillet ikke beskriver, er denne kontakt den eneste styring.
-hold two buttons (Escape cancels)	hold to knapper nede (Escape annullerer)
-Household clutter and collectibles, most of it worthless.	Husholdningsrod og samlerobjekter, det meste værdiløst.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Hvor fuld tasken er, læses fra tasken selv, så beskeden dukker op i det øjeblik, den fyldes op, uanset om du er ved at loote eller ej. Hvis de tal nogensinde holder op med at give mening, falder moddet tilbage på at holde øje med, hvad der sker efter en opsamling: tre i træk, der ikke rammer noget, udløser beskeden, og en, der lander, rydder den.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Hvor ofte scenen læses. Scanningen kører i sin egen tråd; kun selve resultatet koster spillet en brøkdel af et millisekund.
-incomplete	ufuldstændig
-Insects	Insekter
-insects off	insekter fra
-installed	installeret
-Item	Genstand
-Item database	Genstandsdatabase
-Item table	Genstandstabel
-Items	Genstande
-Items lying in the world, including drops from enemies.	Genstande, der ligger i verdenen, inklusive drops fra fjender.
-Items on the ground	Genstande på jorden
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Genstande mærket quest lades i fred, så gåde- og historiegenstande ikke tages automatisk. Den læser genstandens egne mærkater, så den dækker alt, hvad du samler op, og hvert punkt, hvis indhold modet kan navngive. To ting falder udenfor. Et punkt, den ikke kan navngive, afgøres af kontakten for dets slags, for der er ingen genstand at læse et mærkat af. Og at flå et kadaver betaler ud, uden at modet nogensinde ser, hvad der kom ind.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Den bruger genstandens listepris fra spillets data, og en butik betaler mindre, når du sælger. Genstande uden listepris filtreres aldrig efter den.
-Keys	Taster
-Keys and tools	Nøgler og værktøj
-Language	Sprog
-learned from the game	lært fra spillet
-Load	Indlæs
-loaded	indlæst
-locked	låst
-Log	Log
-Log: %ls	Log: %ls
-Loot	Loot
-Loot all	Loot alt
-Loot engine	Loot-motor
-Loot engine not started.	Loot-motoren er ikke startet.
-Loot everything in range now	Loot alt inden for rækkevidde nu
-Loot everything in range once	Loot alt inden for rækkevidde én gang
-loot: %s	loot: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s til spilbuild %s
-Materials	Materialer
-mechanism part	mekanismedel
-Memory chips and puzzle parts	Hukommelseschips og gådedele
-Mine ore veins for you	Miner malmårer for dig
-Minimum list price (copper)	Minimum listepris (kobber)
-missing	mangler
-missing MasterLooter.items.tsv	MasterLooter.items.tsv mangler
-mission object	missionsgenstand
-Mounts and vehicles	Ridedyr og køretøjer
-name a new preset	navngiv en ny forudindstilling
-Nearby	I nærheden
-never	aldrig
-no	nej
-no interaction node	intet interaktionspunkt
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punkter, prefab-tabellen ikke navngiver, og som ikke har givet noget endnu i denne session. Fra (standard) lader dem være i fred. Til får moddet til at indsamle dem for at finde ud af det, hvilket betyder, at en plante kan blive taget, selv om Planter er fra.
-none	ingen
-not found yet	endnu ikke fundet
-not in item database	ikke i genstandsdatabasen
-not ready (node empty)	ikke klar (punkt tomt)
-not resolved yet	endnu ikke løst
-not started	ikke startet
-not yet	endnu ikke
-nothing taken yet this session	intet taget endnu i denne session
-Object	Objekt
-object	objekt
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objekter listes nærmest først, med reglen, der afgjorde hver enkelt. Tomme punkter vises som ikke klar, indtil spillet eller aktivering fylder dem. Det, du har på og bærer, er udeladt.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objekter tættere på end dette behandles som dit eget udstyr. Et sikkerhedsnet; dit udstyr genkendes også på andre måder.
-Objects per burst press	Objekter pr. hurtigtryk
-Objects per scan	Objekter pr. scanning
-on the player	på spilleren
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Til høstes en åre, hvor den står, og du svinger aldrig en hakke. Fra lades årer i fred, og kun de stykker, du slår løs, samles op. Kræver aktivering, da det er selve tricket at bede åren om at åbne sig.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Ét klik pr. familie. Tabellen nedenfor sætter stadig enkelte klasser; en gruppe viser en streg, når kun en del af den er til.
-Open and close this menu	Åbn og luk denne menu
-Open folder	Åbn mappe
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Åbner mappen i Stifinder. Loggen skrives forfra ved hver opstart og er det, du skal vedhæfte til en rapport.
-Ore and stone	Malm og sten
-ore off	malm fra
-out of range	uden for rækkevidde
-Overlay	Overlay
-Override	Tilsidesættelse
-owned by someone (theft)	ejet af nogen (tyveri)
-Ownership	Ejerskab
-Ownership oracle	Ejerskabsorakel
-Pace	Tempo
-part of a creature or a mechanism	del af en skabning eller en mekanisme
-paused: %s	sat på pause: %s
-pick up off	opsamling fra
-Plants	Planter
-plants off	planter fra
-Player	Spiller
-Player equipment.	Spillerens udstyr.
-Player not found in the scene yet.	Spilleren er endnu ikke fundet i scenen.
-Presets	Forudindstillinger
-press a key (Escape cancels)	tryk på en tast (Escape annullerer)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Beskyttet som standard: en hukommelseschip starter en hukommelsesscene, når den tages, og en gådedel ødelægger sin gåde. Slå kun til, hvis du vil have dem taget automatisk.
-protected item name	beskyttet genstandsnavn
-Puts every setting and rule back to what it was at that moment.	Sætter alle indstillinger og regler tilbage til, hvad de var på det tidspunkt.
-puzzle or protected mechanism	gåde eller beskyttet mekanisme
-quest or memory trigger	quest- eller hukommelsesudløser
-Ranges (metres)	Afstande (meter)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Rotter, egern, fugle, firben, frøer og salamandre: alt andet, spillet lægger helt i tasken.
-Reaching nodes	Rækkevidde til punkter
-Rebind	Omtildel
-Recent loot	Seneste loot
-Refresh	Opdatér
-Reload now	Genindlæs nu
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Erstatter alle indstillinger og alle klasse-, mærke- og genstandsregler med det, forudindstillingen indeholder, og skriver det til MasterLooter.ini. Intet af de nuværende indstillinger beholdes, så sikkerhedskopiér dem først, hvis du vil have dem.
-Reset all tags	Nulstil alle mærker
-resolved	løst
-Retry the same object after (ms)	Prøv samme objekt igen efter (ms)
-Route id	Rute-id
-Rule	Regel
-Save now	Gem nu
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Gemt som \"%s\": et forudindstillingsnavn beholder bogstaver, tal, mellemrum, bindestreger og understregninger.
-Say so on screen when the bag stops taking things	Vis det på skærmen, når tasken holder op med at tage imod ting
-scan %.1f ms	scanning %.1f ms
-Scan radius	Scanningsradius
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scanninger %ld, hændelser sendt %ld, pumpetick %ld, afværgede fejl %ld, punkttyper lært %d
-Scans per second	Scanninger pr. sekund
-search item name or key (3+ letters)	søg genstandsnavn eller nøgle (3+ bogstaver)
-Sending events	Sender hændelser
-Set	Sæt
-Settings: %ls	Indstillinger: %ls
-Showing current overrides. Type to search all %d items.	Viser nuværende tilsidesættelser. Skriv for at søge blandt alle %d genstande.
-Showing the nearest %d of %d. The rest are further away.	Viser de nærmeste %d af %d. Resten er længere væk.
-Skip all	Spring alt over
-Skip quest equipment	Spring questudstyr over
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Værktøj og udstyr, spillet markerer som vigtigt, og som ingen butik vil købe: gødnings- og smøresprøjterne, Kuku-spydene, spejderringene og -halskæderne. 251 genstande, næsten alle med en listepris på en enkelt kobber, og at samle en op fra gulvet for tidligt kan bringe et questtrin ud af rækkefølge.\n\nDen læser de to mærker sammen, så en genstand med kun det ene er ikke dækket. Markspøjten kan ikke sælges og er ikke markeret som vigtig, og kommer stadig ind.
-Skip items shops refuse to buy	Spring genstande over, som butikker nægter at købe
-Skip quest items	Spring questgenstande over
-skip: %s	spring over: %s
-Small animals	Smådyr
-small animals off	smådyr fra
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Nogle verdensobjekter har intet læsbart genstandsnavn. Til: tag dem alligevel. Fra: lad alt uidentificeret være.\n\nDette gælder kun løse genstande. En opsamling, som punkttabellen indestår for, såsom en bunke mønter eller en stak guldbarrer, bliver taget uanset denne indstilling: det, at tabellen navngiver prefabben, er det, der identificerer den, og om genstanden indeni har et navn er et separat spørgsmål. Dens egen kategorikontakt gælder stadig.
-someone is wearing this; taking it would copy it	nogen har dette på; at tage det ville kopiere det
-stack at one point (storage contents)	stak på ét sted (lagerindhold)
-Status	Status
-Stop pets looting	Forhindr kæledyr i at plyndre
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Borde, stole, senge, tæpper, lamper, lys, malerier, krukker og resten af et møbleret rum, uanset om du samler dem op fra gulvet eller tager dem fra deres eget interaktionspunkt. Det meste har en listepris på en kobbermønt eller to, men tæpperne og luksussengene løber op i tusinder, så slå dette til, før du møblerer et hus. Kister og andre ting, der rummer noget, hører i stedet under Beholdere. Fra som standard.
-Tag	Mærke
-Tags	Mærker
-tags, any of which can be set to never in the Tags tab:	mærker, som hver især kan sættes til aldrig under fanen Mærker:
-Take goods that belong to someone	Tag varer, der tilhører nogen
-Take goods that belong to someone, on / off	Tag varer, der tilhører nogen, til/fra
-Take items the database cannot name	Tag genstande, databasen ikke kan navngive
-Pets and companions follow the filters	Kæledyr og ledsagere følger filtrene
-Take owned goods on / off	Tag ejede varer til/fra
-take this one by hand, looting it can lock the quest	tag denne med hånden, at plyndre den kan låse questen
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Motoren scanner omkring dig og tager, hvad reglerne tillader. Fra betyder, at intet tages automatisk; genvejstasten virker stadig.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Spillet fylder et punkts data ud, kun når det tror, du kan nå det. Aktivering beder det gøre det på afstand, hvilket også er det, der gør det muligt at høste en malmåre, hvor den står. Årer tager adskillige sekunder om at svare, hvor en busk tager en brøkdel af ét.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Spillet fjerner tagne objekter med en forsinkelse. Dette forhindrer, at det samme objekt sendes to gange, mens det falmer.
-The game treats this as stealing and will put a bounty on you.	Spillet betragter dette som tyveri og sætter en dusør på dig.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Moddet svinger aldrig en hakke. Det driver årens egen bruds-sekvens, og spillet gennemgår én droprække for det, hvor et rigtigt slag gennemgår to, så din mineværktøjs bonus giver ingenting, når moddet står for mineringen. Dette lægger den manglende malm tilbage gennem samme droprute, spillet selv bruger, så det er rigtig malm spildt på jorden, ikke en genstand kopieret ind i din taske. Sæt den til det, dit værktøj giver i hånden minus én: en bor, der giver tre i hånden, skal have 2 her. Det gælder kun en åre, dette mod har brudt, så minering i hånden er upåvirket, og de to kan ikke lægges sammen.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Denne session: %ld samlet op, %ld indsamlet, %ld fanget, %ld kadavere
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Tømmer og grene på jorden, og de punkter, der giver dem. Hvad de fleste af dem indeholder, læses ud af spillets egne data, så at afvise klassen wood under fanen Klasser lader træerne stå og ligeledes tømmeret under dem. Hvor spillet intet siger om et punkt, er denne kontakt den eneste styring, det har.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	For at lade én art være i fred, sæt det, den bliver til, til aldrig under fanen Genstande: Item_Tench, Item_Ricefish, Item_Iguana. Moddet læser skabningens egen række i spillets karaktertabel, så det ved, hvilken art det kigger på, før det fanger noget. Nogle få usædvanlige skabninger falder stadig tilbage på at gætte ud fra deres modelnavn og fanges kun efter kategori.
-Treasure and keepsakes	Skatte og minder
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	To knapper på én gang, aldrig én: hver eneste knap gør allerede noget i dette spil. Moddet læser kun controlleren, så spillet ser stadig begge knapper. Vælg et par, der ikke gør noget sammen, som de to skulderknapper, eller Back og en frontknap.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	To ting, der indeholder ting. De kister, kasser og byttepunkter, du åbner, og som sjældent svarer på plyndringsbegivenheden. Og alt på jorden, hvis opgave det er at indeholde noget: flasker, krukker, lerpotter, vandsække, vaser og de opbevaringskasser, du stiller. Slået fra som standard, og fra betyder, at en hylde med lertøj bliver stående, hvor den står. Belønningskister er ikke omfattet, for de er bytte i sig selv og hører til Skatte og minder under fanen Klasser.\n\nDet, der kommer ud af en kiste, holdes ikke op mod dine filtre. Spillet afleverer indholdet i ét stykke, og modet ser det aldrig som genstande, så for dem er denne kontakt alt eller intet.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Ubundet, indtil du sætter den. Spillet kalder det tyveri at tage ejede varer og sætter en dusør på dig for det, så dette er en kontakt, du vil have til et øjeblik og fra igen, hvilket passer dårligt til en menu.
-Unidentified nodes	Uidentificerede punkter
-unidentified nodes off	uidentificerede punkter fra
-unidentified: could be a fish, a flying insect or a bird	uidentificeret: kunne være en fisk, et flyvende insekt eller en fugl
-unidentified: could be an insect or a small animal	uidentificeret: kunne være et insekt eller et smådyr
-unnamed item	unavngiven genstand
-Use this language	Brug dette sprog
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Bruger spillets eget Tag eller Stjæl-tjek; ejede varer springes over, indtil det er observeret én gang.
-using the player's own field	ved brug af spillerens eget felt
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Grøntsager, frugt og korn: sød kartoffel, byg, kål, æbler, druer og resten af den dyrkede og indsamlede mad, på planten eller liggende løst. Disse hørte tidligere under Genstande på jorden, hvilket er grunden til, at det stadig tømte en mark at slå Planter fra: af de 72 indsamlingssokler i spillet er 44 afgrøder og kun 28 planter.
-Verbose log	Detaljeret log
-Verdict	Afgørelse
-waiting	venter
-waiting for the game to check an item	venter på, at spillet tjekker en genstand
-waiting for the game to check ownership once	venter på, at spillet tjekker ejerskab én gang
-Waiting for the world to load.	Venter på, at verdenen indlæses.
-Watch	Overvåg
-Watch mode	Overvågningstilstand
-Watch mode (menu stays up, you keep playing)	Overvågningstilstand (menuen bliver oppe, du bliver ved med at spille)
-Watch mode: the game has your controls. %s to interact, %s to close.	Overvågningstilstand: spillet har dine kontroller. %s for at interagere, %s for at lukke.
-Weapons and armor	Våben og rustning
-What enters the working list at all. The ranges below are clamped to it.	Hvad der overhovedet kommer på arbejdslisten. Afstandene nedenfor er begrænset af den.
-What to collect	Hvad der skal indsamles
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Drejer håndtaget for dig og tager det, der kommer op, ved at drive de samme tilstandsovergange, spillet driver, når du holder interaktionsknappen nede. En brønd udløser slet ingen loot-hændelse, så dette er en genafspilning af en indfanget sekvens frem for at spillet bliver bedt om noget. Fra som standard, fordi en brønd, det går galt for, er en brønd, der står tilbage uden sin spand.
-Wood	Træ
-wood off	træ fra
-World (actor manager)	Verden (actor manager)
-worn by someone	båret af nogen
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Udstyr, fjender bar, og som de dropper, når de dør. Billigt og tungt, men rigeligt.
-worn or carried by you	båret eller medbragt af dig
-list price %lld copper	listepris %lld kobber
-Wrap the swapchain	Indpak swapchain'et
-Write translation template	Skriv oversættelsesskabelon
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Skriver MasterLooter.template.txt ved siden af plugin'et med alle linjer, menuen har vist i denne session. Åbn alle faner først, da en linje kun vises, når den er blevet tegnet. Oversæt højresiden af hver post, gem den som MasterLooter.<language>.txt, og angiv det sprog her.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Skriver indstillingerne, som de er nu, ind i \"%s\". Indlæs den, ret hvad du vil, og gem den så igen.
-Writes the settings as they are now, named %s.	Skriver indstillingerne, som de er nu, med navnet %s.
-yes	ja
-your rules refuse all ore, jewels and stone	dine regler afviser malm, ædelsten og sten alle sammen
-your rules refuse all stone	dine regler afviser al sten
-your rules refuse everything this node holds	dine regler afviser alt, hvad dette punkt indeholder
-part of a mechanism, not loose loot	del af en mekanisme, ikke løst bytte
-yours, just out of your hand	din, lige ude af din hånd
-%d last time	%d sidst
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	En tast eller controllerkombination åbner det lager hvor som helst fra, og lukker det igen. Et andet lagers tast skifter direkte til det.
-a Master Looter key	en Master Looter-tast
-a Master Looter shortcut	en Master Looter-genvej
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Et øjeblik efter en genstand lander i tasken, flytter Private Storage Master den til det første lager nedenfor, der tager imod den, det samme træk, du selv ville gøre ved lageret. Kun det, Master Looter har samlet op, flyttes, aldrig det, du har samlet op med hånden, og fra et lig eller et kadaver kun det, dine genstandsregler tillader. Intet flyttes, mens et lager er åbent eller uden for fri leg, nøgler, dokumenter, questgenstande og alt på listen Flyt aldrig bliver liggende, og det, intet lager tager imod, bliver i tasken.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Et kæledyr samler op, hvad det har lyst til, og spillet har ingen kontakt til det. Til: et kæledyr bliver sagt nej til, før det rækker ud efter en løs genstand på jorden, som dine genstandsregler, mærkater, klasser eller værdigrænse afviser, og hvad det end tager fra et lig, som dine genstandsregler, mærkater eller klasser afviser, slettes fra inventaret, så snart det lander, med en meddelelse, der fortæller, hvad der gik. Questgenstande og beskyttede genstande slettes aldrig, og intet, der allerede ligger i din taske, røres.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Intet, du selv samler op, bliver nogensinde slettet, uanset om et kæledyr eller en lejesoldat er ude.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Et kæledyr eller en ledsager, der plyndrer et lig, lægger det, det fandt, i din taske. Til går de genstande til lager på samme måde som Master Looters egne opsamlinger, så længe dine genstandsregler tillader dem. Løse genstande, et kæledyr samler op, meldes af spillet som dine egne opsamlinger, så de bliver i tasken.
-a seed planted in your camp farm	et frø plantet på din lejrgård
-Add	Tilføj
-add an item: type 3+ letters of its name	tilføj en genstand: skriv 3+ bogstaver af dens navn
-also %s	også %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	en malmåre, overladt til din hakke, mens Miner malmårer for dig er fra
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Højst én linje i sekundet, der navngiver hvert lager og hvor mange der gik i det. Fra vises intet, og det går kun til loggen.
-Click again to reset	Klik igen for at nulstille
-Detailed log	Detaljeret log
-Drop refused loot from bodies	Smid afvist loot fra lig
-Each item goes to the first storage in this list that takes it.	Hver genstand går til det første lager på denne liste, der tager imod den.
-Empty: auto-store may move anything a storage takes.	Tomt: automatisk lagring kan flytte alt, et lager tager imod.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Størrelsen på hvert lager og hvor mange pladser der er i brug, skrevet til PrivateStorageMaster.log. Vedhæft den til en størrelsesrapport.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	For JSON-kapacitetsmods: lagerstørrelserne nedenfor ignoreres, og spillet, eller det mod, bestemmer.
-game size (%d)	spilstørrelse (%d)
-Game window	Spilvindue
-hold a button, then press the one that opens it (Escape cancels)	hold en knap nede, tryk derefter på den, der åbner det (Escape annullerer)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Hold en eller flere knapper nede, tryk derefter på den, der åbner lageret. Den trykkede knap skjules for spillet, mens de andre holdes nede.
-Hold other keys back while Ctrl is down	Hold andre taster tilbage, mens Ctrl er nede
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Hvor mange pladser til Personligt lager kommer fra udvidelser, du har købt, og fra historien. Skyderens total tæller dem med, så grundstørrelsen er totalen minus disse.
-item %u	genstand %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Genstande, automatisk lagring altid lader blive i tasken. Standarden er enhver valuta: sølv, møntpunge, guldbarrer, lejrmidler og forsyninger, mærker og obligationer. Nulstil til standard nedenfor sætter den liste tilbage.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Dets indstillinger findes i PrivateStorageMaster.ini ved siden af pluginet. Ændringer her gemmes der med det samme.
-Last error	Sidste fejl
-Leave every size alone	Lad alle størrelser være
-left as the game has them	efterladt som spillet har dem
-load a save to see it	indlæs en gemt fil for at se det
-more matches; type more of the name	flere resultater; skriv mere af navnet
-Never move	Flyt aldrig
-no item by that name that is not listed already	ingen genstand med det navn, der ikke allerede er på listen
-none seen	ingen set
-not found, bound keys also reach the game	ikke fundet, bundne taster når også spillet
-Not on this game version: Private Storage Master could not find the move it needs.	Ikke på denne spilversion: Private Storage Master kunne ikke finde det træk, den skal bruge.
-nothing	intet
-now %d of %d used	nu %d af %d brugt
-off, see the error below	fra, se fejlen nedenfor
-off, the mod is disabled	fra, moddet er deaktiveret
-on XInput slot %d	på XInput-plads %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Til flyttes kun den mængde, der lige er ankommet, så mad og eliksirer, du allerede bar, bliver i tasken. Fra går hele stakken.
-Only move what was picked up	Flyt kun det, der blev samlet op
-Open now	Åbn nu
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	tryk på en tast, med Ctrl, Shift eller Alt hvis du vil (Escape annullerer)
-Private Storage expansions	Personligt lager-udvidelser
-Private Storage Master %s for game build %s	Private Storage Master %s til spilbuild %s
-Private Storage Master did not hand over its defaults	Private Storage Master afleverede ikke sine standardværdier
-Private Storage Master did not hand over its store loot settings.	Private Storage Master afleverede ikke sine indstillinger for lagring af loot.
-Private Storage Master on	Private Storage Master til
-Private Storage Master refused the change	Private Storage Master afviste ændringen
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi er også installeret. De to ændrer de samme dele af spillet; fjern den.
-Put what Master Looter picks up into storage	Læg det, Master Looter samler op, i lager
-read from the save	læst fra den gemte fil
-Reload from the ini	Genindlæs fra ini'en
-Remove	Fjern
-Reset to defaults	Nulstil til standard
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	At gennemsøge et lig eller et kadaver afleverer alt, det rummer, og moddet ser det først, når det er i tasken. Til: hvad af det, dine genstandsregler, mærkater, klasser eller værdigrænse afviser, lægges direkte tilbage på jorden ved siden af dig, gennem samme fald, spillet bruger, når du selv taber noget, én bunke pr. stak. Det dækker moddets egne gennemsøgninger og de lig, et kæledyr eller en ledsager plyndrer, hvis afviste genstande også lander ved siden af dig. Et lig, du selv gennemsøger, beholder, hvad det gav. Penge, dokumenter, questgenstande og beskyttede genstande bliver i tasken.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Gennemsøgning af de mennesker, du dræber, én gang pr. lig. Dyr hører under Kadavere. Hvad en gennemsøgning giver, ankommer, før dine filtre ser det, ligesom med et kadaver, og Smid afvist loot fra lig under Generelt lægger det, de afviser, tilbage.
-set	sat
-set this launch	sat ved denne opstart
-Settings file	Indstillingsfil
-Show a notice when loot is stored	Vis en meddelelse, når loot bliver lagret
-Size changes take effect the next time the game starts.	Størrelsesændringer træder i kraft, næste gang spillet starter.
-Sizes	Størrelser
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Flåning af de dyr, du dræber, én gang pr. kadaver. Mennesker hører under Lig. Moddet ser aldrig, hvad flåning giver, før det lander, så dine filtre kan ikke stoppe det i at ankomme. For at få det, de afviser, lagt tilbage på jorden, så slå Smid afvist loot fra lig under Generelt til.
-Some changes take effect the next time the game starts.	Nogle ændringer træder i kraft, næste gang spillet starter.
-Stop pets looting bodies	Forhindr kæledyr i at plyndre lig
-Stop pets picking up loose items	Forhindr kæledyr i at samle løse genstande op
-Storage	Lager
-Storage keys	Lagertaster
-Storage sizes	Lagerstørrelser
-Store loot	Lagr loot
-Store what your pet loots from bodies	Lagr det, dit kæledyr plyndrer fra lig
-Storing loot needs a newer Private Storage Master.	Lagring af loot kræver en nyere Private Storage Master.
-the size dump	størrelsesdumpet
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Spillet spørger, før et kæledyr tager en genstand, der ligger på jorden, og dette svarer nej. Kæledyret går forbi den, og intet skal slettes bagefter. Om en lejesvend stiller det samme spørgsmål, er ikke testet.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Spillet spørger separat, før et kæledyr plyndrer et lig, og dette svarer nej. Slå én af de to til og ikke den anden, hvis du vil have et kæledyr til at plyndre lig, men ikke samle løse genstande op, eller omvendt.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Tastebindingerne blev overført fra PrivateStorageAnywhere.ini ved første kørsel.
-the key-block toggle	kontakten til tasteblokering
-The list is full at %d items.	Listen er fuld ved %d genstande.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalen, købte udvidelser og historiepladser inklusive. Venstre ende bevarer spillets størrelse.
-This chest holds one of each collectible, so its slots cannot be changed.	Denne kiste rummer ét af hver samleobjekt, så dens pladser kan ikke ændres.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Denne fane kræver en build af Private Storage Master, der matcher denne version af Master Looter.
-Turn that on and off	Slå det til og fra
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Mens Ctrl, eller enhver modifikator, dine lagertaster bruger, holdes nede, holdes andre taster tilbage fra spillet, så et glip fra en lagertast ikke udløser en evne. Bevægelse, mellemrum, Tab, Enter, Escape, Alt+F4 og de taster, spillet bruger med Ctrl (Z, Shift, +), går stadig igennem.
-working	fungerer
-Write the size dump to the log	Skriv størrelsesdumpet til loggen
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Skriver hvert tastetryk, hver åbning og lukning til PrivateStorageMaster.log, og gemmer de sidste 5 sessioner. Fra gemmer loggen opstartsresuméet, fejl og størrelsesdumpet, samt de sidste to sessioner.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Skriver hvert tastetryk, hver åbning og lukning til PrivateStorageMaster.log. Fra gemmer loggen opstartsresuméet, fejl og størrelsesdumpet.
-your own camp farm (off)	din egen lejrgård (fra)
-%d of %d, the rest do not stack	%d af %d, resten stakker ikke.
-%s %s for game build %s	%s %s til spilbuild %s
-%s refused the change: %s	%s afviste ændringen: %s
-Empty your big stacks before turning this down or off.	Tøm dine store stakke, før du sætter dette ned eller slår det fra.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Grænsen for hver genstand, der kan stakkes, ganges op, når spillet starter. Indstillingen gemmes i det mods egen ini-fil, så snart du vælger den.
-Item stacks: %s	Genstandsstakke: %s
-Items raised	Genstande hævet
-Largest limit	Største grænse
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	At sænke multiplikatoren skrumper ikke en stak, du allerede har bygget. En plads, der indeholder mere, end spillet nu tillader, beholder det, den har, indtil du tager noget ud, og alt over den nye grænse kan gå tabt.
-Off	Fra
-off	fra
-Raising stack limits	Hæver stakgrænser
-Restart the game for the multiplier you picked to take effect.	Genstart spillet, så multiplikatoren, du valgte, træder i kraft.
-Saved	Gemt
-Stack multiplier	Stakmultiplikator
-Stacks	Stakke
-stacks are the size the game ships	stakkene har den størrelse, spillet leveres med
-That mod did not hand over its stack settings.	Det mod afleverede ikke sine stakindstillinger.
-This launch	Denne opstart
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Denne fane kræver Stack Master, eller en build af Private Storage Master, der hæver stakgrænser.
-Why	Hvorfor
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	De fleste ting kan du stable 100 af i spillet, så ved x10 rummer de 1000. Det gælder for alt, der kan stakkes, og aldrig for det, der ikke kan, som våben og rustning, og de dybeste stakke i spillet stopper ved den grænse, det mod rapporterer ovenfor. Multiplikatoren læses, når spillet starter, så spillet skal genstartes, før den vises.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Nogle genstande nåede den største stak, det mod tillader, %d, og stoppede der.
-x%d, by %s	x%d, af %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s har trådt til side for en anden mod, så det ville ikke gøre noget at ændre det her. Den mod er ikke en, denne menu kan nå, så indstil multiplikatoren direkte i den.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s er ikke den mod, der sætter stakstørrelser, så det ville ikke gøre noget at ændre det her. Indstil i stedet multiplikatoren i %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	En større multiplikator træder i kraft, så snart du vælger den. En mindre venter til næste opstart.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	De fleste ting kan du stable 100 af i spillet, så ved x10 rummer de 1000. Det gælder for alt, der kan stakkes, og aldrig for det, der ikke kan, som våben og rustning, og de dybeste stakke i spillet stopper ved den grænse, det mod rapporterer ovenfor. At vælge en større multiplikator træder i kraft med det samme; en mindre venter til næste opstart, fordi en stak, der allerede er bygget op, ikke kan gøres mindre end det, den indeholder.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Venter på en genstart, eller vælg den igen ude i verden, så træder den i kraft med det samme.
-you dropped this	du smed det
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Et væsen, som spillet ikke giver sin egen genstand, såsom en ildfluekoloni, bedømmes af denne kontakt og af fanen Klasser, hvor en ildfluekoloni tæller som insect. Ingen mærkat- eller genstandsregel kan nå det, fordi der ikke er nogen genstand at holde reglen op imod.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Siden Private Storage Master 1.1.4 er Arrow også på den som standard, så pile, du samler op igen, bliver i koggeret.
-a placed Field Pot or Bonfire	en opstillet feltgryde eller et bål
-Watch mode: the game has your controls. %s to interact.	Overvågningstilstand: spillet har dine kontroller. %s for at interagere.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Én tast alene. Kombinationer med Ctrl og Alt bliver aldrig læst, fordi disse taster er tavse, mens Ctrl eller Alt holdes nede.
-a crafting station	en håndværksstation
-Dyes	Farvestoffer
-dyes off	farvestoffer fra
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 farvestoffer, både dem du allerede kender og dem du ikke kender. Spillet mærker hvert farvestof som møbel også, men det er denne kontakt, der bestemmer over dem. Farvestoffer på en butikshylde tilhører købmanden og bliver stående, medmindre Tag varer, der tilhører nogen er slået til. Fra som standard.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Fugle lander kun, mens foderbrættet er mindst én procent fyldt, så det beholder spillets størrelse.
-Clear floors	Ryd grænser
-Floor	Grænse
-general	generel
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Genstande i denne klasse med en listepris under så mange kobber springes over i stedet for Minimum listepris på fanen Generelt. Træk, eller Ctrl+klik for at skrive et tal. Ved 0 følger klassen fanen Generelt.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Fra skjuler de beskeder, modden viser på skærmen. Fire vises stadig, fordi de kræver din opmærksomhed: fuld taske, som har sin egen kontakt nedenfor; en anden loot-mod er installeret; menuen er i Overvåg-tilstand; og indstillinger lagt tilbage, efter at MasterLooter.ini forsvandt.
-Show on-screen notices	Vis beskeder på skærmen
-a door, switch or other mechanism, not loot	en dør, kontakt eller anden mekanisme, ikke bytte
-machinery or a fixture, not loot	maskineri eller inventar, ikke bytte
-on a living creature	på et levende væsen
-Leave living creatures alone	Lad levende væsner være
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Springer alt over, der sidder på et væsen, som stadig lever, for eksempel Abyss-cellerne på en stenkrabbe. Tager man en, dør væsnet, og så tæller det ikke med i en udfordring og mister sit eget bytte. Døde væsner er ikke berørt, og Kadavere flår dem stadig. Fangst af smådyr har sin egen kontakt. Slået fra lader modden tage dem.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s sætter hver stak til mindst %d via StackSize i sin ini, så multiplikatoren gør ingenting. Sæt StackSize=0 der for at bruge den.
-Clear multipliers	Ryd multiplikatorer
-every stack at least %d, by %s	hver stak mindst %d, af %s
-item name not loaded yet	genstandens navn er ikke indlæst endnu
-item names unavailable	genstandsnavne er ikke tilgængelige
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malm, ædelsten, sten, tømmer, huder, urter, farvestoffer, handelsvarer og andet håndværksmateriale.
-part of the Reed Field quest, take it by hand	del af Reed Field-questen, tag den i hånden
 %d / %d collected (%.0f%%)	%d / %d samlet (%.0f%%)
+%d classes	%d klasser
 %d enemies / bosses	%d fjender / bosser
 %d items	%d genstande
 %d items shown	%d genstande vist
+%d items, %d classes, %d tags	%d genstande, %d klasser, %d mærker
+%d last time	%d sidst
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d linje(r) blev ignoreret: deres %%d- eller %%s-pladsholdere passede ikke med den engelske tekst, og at bruge dem ville vise forkerte værdier.
+%d matches%s	%d resultater%s
 %d missing piece(s) pinned on map!	%d manglende del(e) fastgjort på kortet!
 %d node kinds learned this session.	%d nodetyper lært i denne session.
+%d objects within scan range, %d lootable now.	%d genstande inden for scanningsrækkevidde, %d klar til at blive lootet nu.
 %d of %d	%d af %d
+%d of %d, the rest do not stack	%d af %d, resten stakker ikke.
+%d overrides	%d tilsidesættelser
 %d personal milestones completed; first: %s	%d personlige milepæle fuldført; første: %s
 %d recipes	%d opskrifter
 %lld copper	%lld kobber
+%s %s for game build %s	%s %s til spilbuild %s
+%s (key %u, row %d, tier %d)	%s (nøgle %u, række %d, niveau %d)
+%s (never looted)	%s (aldrig lootet)
 %s (Respawn ~%um %02us)	%s (Genopstår ~%um %02us)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s har trådt til side for en anden mod, så det ville ikke gøre noget at ændre det her. Den mod er ikke en, denne menu kan nå, så indstil multiplikatoren direkte i den.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s er ikke den mod, der sætter stakstørrelser, så det ville ikke gøre noget at ændre det her. Indstil i stedet multiplikatoren i %s.
+%s refused the change: %s	%s afviste ændringen: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s sætter hver stak til mindst %d via StackSize i sin ini, så multiplikatoren gør ingenting. Sæt StackSize=0 der for at bruge den.
 %s straight-line from you (%s)	%s i lige linje fra dig (%s)
 %s, %d rules, %s	%s, %d regler, %s
+%s, let go to keep it	%s, slip for at beholde den
+1 match%s	1 resultat%s
 1x (off)	1x (fra)
+3 of 3	3 af 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" findes allerede. At gemme over det spørger først.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	En sikkerhedskopi gemmes, når indstillinger eller samlingsdata adskiller sig fra den nyeste. Den indeholder indstillinger, samlingsmærker, kortnåle, mål og gemte ruter; de sidste tolv gemmes i MasterLooter.backups ved siden af pluginnet.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	En sikkerhedskopi gemmes, når indstillinger eller samling adskiller sig fra den nyeste. Indeholder indstillinger, mærker, nåle, mål og ruter; de sidste tolv gemmes. Kopier, forudindstillinger og MasterLooter.ini er i %s uden for mod-managers rækkevidde, og en manglende MasterLooter.ini gendannes ved næste start.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	En større multiplikator træder i kraft, så snart du vælger den. En mindre venter til næste opstart.
+a crafting station	en håndværksstation
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Et væsen, som spillet ikke giver sin egen genstand, såsom en ildfluekoloni, bedømmes af denne kontakt og af fanen Klasser, hvor en ildfluekoloni tæller som insect. Ingen mærkat- eller genstandsregel kan nå det, fordi der ikke er nogen genstand at holde reglen op imod.
+a door, switch or other mechanism, not loot	en dør, kontakt eller anden mekanisme, ikke bytte
 A floor set for a class on the Classes tab takes the place of this one for that class.	En grænse sat for en klasse på fanen Klasser erstatter denne for den klasse.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	En tast eller controllerkombination åbner det lager hvor som helst fra, og lukker det igen. Et andet lagers tast skifter direkte til det.
+a Master Looter key	en Master Looter-tast
+a Master Looter shortcut	en Master Looter-genvej
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Et kæledyr samler op, hvad det har lyst til, og spillet har ingen kontakt til det. Til: et kæledyr bliver sagt nej til, før det rækker ud efter en løs genstand på jorden, som dine genstandsregler, mærkater, klasser eller værdigrænse afviser, og hvad det end tager fra et lig, som dine genstandsregler, mærkater eller klasser afviser, slettes fra inventaret, så snart det lander, med en meddelelse, der fortæller, hvad der gik. Questgenstande og beskyttede genstande slettes aldrig, og intet, der allerede ligger i din taske, røres.
+a placed Field Pot or Bonfire	en opstillet feltgryde eller et bål
 a reason this build of Master Looter does not know	en årsag, som denne version af Master Looter ikke kender
 a sea creature you can ride, never caught	et havdyr du kan ride på, aldrig fanget
+a seed planted in your camp farm	et frø plantet på din lejrgård
 a trap, not loot	en fælde, ikke bytte
+Abyss and Kuku	Abyss og Kuku
 Abyss Gear	Afgrundsudstyr
+Abyss gear, Kuku pots and their parts.	Abyss-udstyr, Kuku-krukker og deres dele.
 abyss-gear	afgrundsudstyr
 Accent colors	Accentfarver
 Accepts any matching item of this category	Accepterer enhver matchende genstand i denne kategori
+Accessories	Tilbehør
 ACTIVE	AKTIV
 Active time	Aktiv tid
+Add	Tilføj
+add an item: type 3+ letters of its name	tilføj en genstand: skriv 3+ bogstaver af dens navn
 Add Stop Here	Tilføj stop her
 Add to goals	Tilføj til mål
 Add to my collection	Tilføj til min samling
@@ -506,17 +88,29 @@ All categories	Alle kategorier
 All missing pieces are already in Goals.	Alle manglende dele er allerede i Mål.
 All rarities	Alle sjældenheder
 All sources	Alle kilder
+allowed	tilladt
 Already in goals	Allerede i mål
+also %s	også %s
 Always	Altid
+always	altid
+always beats the class rule; never beats always	altid slår klassereglen; aldrig slår altid
 Always loot Tier+	Saml altid Niveau+
 Amethyst	Ametyst
+Ammunition	Ammunition
+an ore vein, left to your pickaxe while Mine ore veins for you is off	en malmåre, overladt til din hakke, mens Miner malmårer for dig er fra
 another mod is changing stack limits instead	en anden mod ændrer stabelgrænser i stedet
+Arm mechanism containers too	Aktivér også mekanismebeholdere
+Arm nodes ourselves	Aktivér punkter selv
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktivering ignorerer vægge. Hold den kort, ellers indsamler du gennem væggen til næste rum. Malm er undtagelsen og forsøges altid op til 25 m væk, fordi en åre tager sekunder om at svare, og først at spørge, når du står oven på den, betyder, at den åbner for sent til at være til nogen nytte.
+Arming range	Aktiveringsrækkevidde
 ATK	ANG
 Attack Reagent	Angrebsreagens
 Attributes	Egenskaber
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Bytte
+Auto-loot enabled	Automatisk loot aktiveret
 Auto-loot missing goal ingredients	Saml manglende målingredienser automatisk
+Auto-loot on / off	Automatisk loot til/fra
 Auto-Loot: OFF	Auto-Bytte: FRA
 Auto-Loot: ON	Auto-Bytte: TIL
 Auto-Loot: PAUSED	Auto-Bytte: PAUSE
@@ -526,25 +120,40 @@ Automation	Automatisering
 Azure steel	Azurblåt stål
 Back to item	Tilbage til genstand
 backpack packaged	rygsæk pakket
+Backups	Sikkerhedskopier
 Bag	Taske
 Bag FULL	Taske FULD
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Taske: %lld  |  Kiste: %lld  |  Total: %lld
 Balanced	Balanceret
 Birds	Fugle
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Fugle lander kun, mens foderbrættet er mindst én procent fyldt, så det beholder spillets størrelse.
 Blacksmith	Smed
 Blacksmith / crafting location	Smed / fremstillingssted
+blank for English	tomt for engelsk
+Bodies	Lig
+bodies off	lig fra
+Books and papers	Bøger og papirer
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Bossbelønninger, artefakter, hukommelsesgenstande, møntpunge og belønningskister.
 Bottom Left	Nederst til venstre
 Bottom Right	Nederst til højre
 Brass	Messing
+Break veins open rather than emptying them	Bryd årer op i stedet for at tømme dem
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Sommerfugle, biller, guldsmede, bier, edderkopper, skorpioner, snegle og de andre små ting, spillet registrerer som insekter. Arter kommer fra skabningstabellen; en skabning, tabellen ikke kan navngive, fanges kun, når alle kategorier, den kunne tilhøre, er slået til (noget flyvende kunne være en fisk, et insekt eller en fugl).
 By name	Efter navn
 By tier	Efter niveau
 Can craft now:	Kan fremstilles nu:
+captured	fanget
+Carcasses	Kadavere
+Carcasses and bodies	Kadavere og lig
+carcasses off	kadavere fra
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Taske: %d / %d pladser (%.0f%%)  |  Unikke: %zu  |  Enheder: %lld  |  Est. værdi: %lld kobber
 Catalog location	Katalogplacering
 Catalyst	Katalysator
 catalyst	katalysator
+Catching	Fangst
 Category	Kategori
 Cats	Katte
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Fangede skabninger, levende eller liggende omkring; en skabning, tabellen kan navngive, følger sin klasseregel. Krabber, rejer og blæksprutter er fisk og skaldyr under Mad og drikke.
 Center	Center
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Ændrer samlingsvinduet, tekst og knapper med det samme. Spillets opløsning ændres ikke.
 Changes the highlight colors while keeping the dark background and item tier colors.	Ændrer fremhævningsfarver, mens den mørke baggrund og niveaufarver bevares.
@@ -558,19 +167,30 @@ Circuit name...	Kredsløbsnavn...
 Circuit saved!	Kredsløb gemt!
 Clam	Musling
 clam	musling
+Class	Klasse
+class %s	klasse %s
+Classes	Klasser
 Classes & Item Groups	Klasser & Genstandsgrupper
+Clear	Ryd
 Clear all goals	Ryd alle mål
 Clear Auto Pins	Ryd auto-nåle
 Clear comparison	Ryd sammenligning
 Clear Filters	Ryd filtre
+Clear floors	Ryd grænser
+Clear multipliers	Ryd multiplikatorer
 Clear opened chests	Ryd åbnede kister
+Clear overrides	Ryd tilsidesættelser
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Rydder, hvad denne session har regnet ud fra din taske. Punkter navngivet af prefab-tabellen påvirkes ikke.
+Click again to reset	Klik igen for at nulstille
 Click to set game destination	Klik for at sætte spildestination
 Click to view details	Klik for detaljer
+Close	Luk
 closed	lukket
 Closer to you	Tættere på dig
 Closest first	Nærmeste først
 Collectible	Samlerobjekt
 Collection	Samling
+Collection Mastery	Samlingsmesterskab
 Collection route completed!	Samlingsrute fuldført!
 Collections progress	Samlingsfremskridt
 Collector & Tier Rules	Samler- & Niveauregler
@@ -582,11 +202,21 @@ Compare equipment	Sammenlign udstyr
 Comparing (Base)	Sammenligner (Basis)
 Complete Armor Sets	Komplette rustningssæt
 Completed Sets	Fuldførte sæt
+container (off)	beholder (fra)
+Containers	Beholdere
+containers off	beholdere fra
 Context Pauses	Kontekstpauser
+Controller	Controller
 Copper/hour (list price)	Kobber/time (listepris)
+Copy	Kopiér
 Copy missing list	Kopiér manglende liste
+Copy path	Kopiér sti
+Copy to the clipboard.	Kopiér til udklipsholderen.
+corpse	lig
+corpse already searched	lig allerede ransaget
+corpse: loot drops separately	lig: loot falder separat
 Craft	Fremstil
-Craft Lucrativo	Rentabel fremstilling
+Profitable Craft	Lønsomt håndværk
 Craftable Gear	Fremstilleligt udstyr
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Mangler at fremstille: %d/%d  |  Mat. klar: %d/%zu  |  Est. mat.værdi: %lld kobber
 Crafting	Fremstilling
@@ -594,7 +224,10 @@ Crafting / Blueprints	Fremstilling / Tegninger
 Crafting station	Fremstillingsstation
 Crafting Tree	Fremstillingstræ
 Creature	Væsen
+creature	skabning
+Creatures	Skabninger
 Crimson and gold	Karmoisin og guld
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s flyttet hertil fra \"%s\", som nu ikke har nogen tast.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s åbner denne menu, så den kan ikke også gøre det.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: en anden kopi af pluginnet er installeret og blev ikke startet. Loggen nævner begge filer; slet den ene.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: en anden bytte-mod (%s) er installeret. At slå denne fra stopper ikke den anden; fjern en af dem.
@@ -610,50 +243,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu i visningstilstand, spillet beholder din mus. %s for at bruge.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: malmbrydning er slået fra i denne session, genstart for at gendanne
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: tager andres ejendele, spillet kalder det tyveri
+Crops	Afgrøder
+crops off	afgrøder fra
 Custom	Tilpasset
 Custom Circuit	Tilpasset kredsløb
 cycle	cyklus
+Damaged gear	Beskadiget udstyr
+Dead zone around you	Dødzone omkring dig
+Decision	Beslutning
 Decrease interface size	Formindsk grænseflade
 DEF	FOR
+default	standard
 Defense Reagent	Forsvarsreagens
 Delete	Slet
+Detailed log	Detaljeret log
 Detected nearby in the world	Opdaget i nærheden i verden
+DirectX 12 hooks	DirectX 12-hooks
 Distance (m)	Afstand (m)
+does not respond	svarer ikke
 Dogs	Hunde
 Drag to pan, wheel to zoom	Træk for at panorere, hjul for at zoome
+Draw water from wells	Hent vand fra brønde
 Drop Bestiary	Byttebestiarium
+Drop refused loot from bodies	Smid afvist loot fra lig
 Drop source	Byttekilde
 Dropped in world	Tabt i verden
 Drops	Bytte
 Durability	Holdbarhed
+Dyes	Farvestoffer
+dyes off	farvestoffer fra
+Each item goes to the first storage in this list that takes it.	Hver genstand går til det første lager på denne liste, der tager imod den.
 Effect	Effekt
+Empty your big stacks before turning this down or off.	Tøm dine store stakke, før du sætter dette ned eller slår det fra.
+Empty: auto-store may move anything a storage takes.	Tomt: automatisk lagring kan flytte alt, et lager tager imod.
 Enable or restrict categories collected automatically in the world.	Aktivér eller begræns kategorier, der samles automatisk i verden.
+Engine	Motor
+English	Engelsk
 Enhancement	Forbedring
 Enter through the portal to open CrimsonQoL.	Gå ind gennem portalen for at åbne CrimsonQoL.
+entity	entity
+entity %08X	entity %08X
+entity %08X, %d items across every store	entity %08X, %d genstande på tværs af alle lagre
+entity %08X, bag %d of %d slots, %d items across every store	entity %08X, taske %d af %d pladser, %d genstande på tværs af alle lagre
 Esfolar	Flå
 Estimated at list price	Estimeret til listepris
+Event descriptors	Hændelsesdeskriptorer
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Enhver sten: malm- og stenstykker på jorden, årer, klippeblokke, grusbunker og brudsten. En åre brydes, hvor den står, og indholdet samles op fra gulvet, hvilket er præcis, hvad din hakke gør, og hvad der gør en bedre hakke værd at bære: værktøjets bonus til mineudbytte gælder det, der falder, ikke punktet. Hver åre rammes én gang og lades derefter i fred, indtil spillet bringer den tilbage. Rækken efter årer begynder så langt ude, som scanningen kan se, for de er sekunder om at svare, hvor en busk er et brøkdel af et sekund om det.\n\nSten havde engang sin egen kontakt, og opdelingen holdt aldrig: spillet fører det meste brudsten under minedrift, så at slå Sten fra lod den komme ind alligevel. For at beholde malmen og lade stenen ligge skal du afvise klassen stone under fanen Klasser. Det dækker Sten, Fin sten, Fejlfri sten og Drypsten, og enhver klippe, som spillet siger ikke indeholder andet, bliver da stående, minestenene og drypstenene medregnet. En åre, der også indeholder malm eller en ædelsten, brydes stadig, for at afvise stenen er ikke at afvise det, der ligger ved siden af. Hvor spillet slet ikke beskriver et punkt, kræver det, at malm, ædelsten og sten alle er afvist, før netop det springes over.
+every stack at least %d, by %s	hver stak mindst %d, af %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Grænsen for hver genstand, der kan stakkes, ganges op, når spillet starter. Indstillingen gemmes i det mods egen ini-fil, så snart du vælger den.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Størrelsen på hvert lager og hvor mange pladser der er i brug, skrevet til PrivateStorageMaster.log. Vedhæft den til en størrelsesrapport.
 everything in range	alt inden for rækkevidde
 Everything needed is in the bag	Alt det nødvendige er i tasken
 Expand sub-recipes (raw materials)	Udvid underopskrifter (råvarer)
 Expedition location from catalog	Ekspeditionssted fra katalog
 Export one-file backup	Eksportér enkeltfils-backup
+Extra ore per vein	Ekstra malm pr. åre
+failed	mislykkedes
 Fast Farm	Hurtig farm
+fast-travel artifact	hurtigrejseartefakt
 Favorite food	Favoritmad
+filter classes	filtrér klasser
+filter tags	filtrér mærker
+Filters	Filtre
 Filters & Safety	Filtre & Sikkerhed
 First found	Først fundet
+Fish	Fisk
 fish legendary-fish	fisk legendarisk-fisk
+fish off	fisk fra
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Fisk, og hvad du ellers fanger i vandet: krabber, rejer, blæksprutter, søstjerner og søheste.
+Floor	Grænse
 Flower Pot	Urtepotte
 flower-pot	urtepotte
 Follow	Følg
+Food and drink	Mad og drikke
+Forget	Glem
+found	fundet
 Frame pins	Indram nåle
 Fruit	Frugt
 fruit	frugt
 Full Set Crafting Economy	Økonomi for fuldt sæt
+Furniture	Møbler
+Furniture and decor	Møbler og pynt
+furniture node (off)	møbelpunkt (fra)
+furniture off	møbler fra
 Furtar	Stjæle
+Game functions	Spilfunktioner
+Game functions did not resolve; see Status.	Spilfunktioner blev ikke løst; se Status.
 Game map detected; native scale unavailable	Spilkort fundet; oprindelig skala utilgængelig
 Game map zoom: %.2fx	Spilkort-zoom: %.2fx
+game size (%d)	spilstørrelse (%d)
+Game window	Spilvindue
+Game-thread pump	Spiltrådpumpe
 Gather Multipliers	Samlingsmultiplikatorer
 Gather node	Samlingspunkt
+gather node	indsamlingspunkt
+Gathering	Indsamling
+General	Generelt
+general	generel
 Go there	Gå derhen
 GO THERE -> %.0fm	GÅ DERHEN -> %.0fm
 GOAL	MÅL
@@ -665,6 +351,8 @@ GPS set to nearest Shop.	GPS sat til nærmeste Butik.
 Grain	Korn
 grain	korn
 Grid	Gitter
+Ground items	Genstande på jorden
+Groups	Grupper
 Guide	Guide
 Guide missing material	Vis manglende materiale
 Guide on map	Vis på kort
@@ -672,10 +360,18 @@ Heading there	På vej derhen
 Heading to	På vej mod
 Health Reagent	Helbredsreagens
 herb	urt
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Urte-, blomster- og svampepunkter, og de samme liggende på jorden, frø medregnet. Madafgrøder har deres egen kontakt. For at beholde urterne og lade frøene ligge, eller omvendt, skal du afvise klassen under fanen Klasser: herb og seed står adskilt der. Det sorterer genstand for genstand, hvad der ligger på jorden, og det når også punktet overalt, hvor spillet siger, hvad punktet indeholder: afvis herb, og en urteplet lades i fred. Plantepunkter er en blandet flok og giver også korn og håndværksmaterialer, og for dem, spillet ikke beskriver, er denne kontakt den eneste styring.
 Hide already collected	Skjul allerede samlede
 Hide tags	Skjul tags
 History	Historik
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	hold en knap nede, tryk derefter på den, der åbner det (Escape annullerer)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Hold en eller flere knapper nede, tryk derefter på den, der åbner lageret. Den trykkede knap skjules for spillet, mens de andre holdes nede.
+Hold other keys back while Ctrl is down	Hold andre taster tilbage, mens Ctrl er nede
+hold two buttons (Escape cancels)	hold to knapper nede (Escape annullerer)
+Household clutter and collectibles, most of it worthless.	Husholdningsrod og samlerobjekter, det meste værdiløst.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Hvor mange pladser til Personligt lager kommer fra udvidelser, du har købt, og fra historien. Skyderens total tæller dem med, så grundstørrelsen er totalen minus disse.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Hvor ofte scenen læses. Scanningen kører i sin egen tråd; kun selve resultatet koster spillet en brøkdel af et millisekund.
 How to obtain	Hvordan man får
 How to obtain (Direct)	Hvordan man får (Direkte)
 Icon size	Ikonstørrelse
@@ -686,30 +382,75 @@ In chest	I kiste
 In chest / container	I kiste / beholder
 In your collection	I din samling
 INACTIVE	INAKTIV
+incomplete	ufuldstændig
 Increase interface size	Forstør grænseflade
+Insects	Insekter
+insects off	insekter fra
 Inspect item	Inspicér genstand
+installed	installeret
 Inventory Overview	Lageroversigt
 it could not find where the game reads its item table	kunne ikke finde hvor spillet læser sin genstandstabel
 it is the one changing stack limits	det er denne der ændrer stabelgrænser
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Den bruger genstandens listepris fra spillets data, og en butik betaler mindre, når du sælger. Genstande uden listepris filtreres aldrig efter den.
+Item	Genstand
+item %u	genstand %u
+Item database	Genstandsdatabase
+item name not loaded yet	genstandens navn er ikke indlæst endnu
+item names unavailable	genstandsnavne er ikke tilgængelige
+Item stacks: %s	Genstandsstakke: %s
+Item table	Genstandstabel
+Items	Genstande
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Genstande, automatisk lagring altid lader blive i tasken. Standarden er enhver valuta: sølv, møntpunge, guldbarrer, lejrmidler og forsyninger, mærker og obligationer. Nulstil til standard nedenfor sætter den liste tilbage.
 Items detected in the world around you right now.	Genstande opdaget i verden omkring dig lige nu.
+Items lying in the world, including drops from enemies.	Genstande, der ligger i verdenen, inklusive drops fra fjender.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Genstande i denne klasse med en listepris under så mange kobber springes over i stedet for Minimum listepris på fanen Generelt. Træk, eller Ctrl+klik for at skrive et tal. Ved 0 følger klassen fanen Generelt.
+Items on the ground	Genstande på jorden
+Items raised	Genstande hævet
 Items/hour	Genstande/time
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Detaljekortet vises her: hvor den findes, statistik og en knap til at fastgøre eller navigere dertil.
 its hook could not be installed	dens hook kunne ikke installeres
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Dets indstillinger findes i PrivateStorageMaster.ini ved siden af pluginet. Ændringer her gemmes der med det samme.
 Jade	Jade
 Jewel	Juvel
 jewel	juvel
 Keyboard & Mouse Shortcuts	Tastatur- & Musegenveje
+Keys	Taster
+Keys and tools	Nøgler og værktøj
 Kuku Pot Sealed Item	Forseglet Kuku-krukkegenstand
 kuku-pot-item	kuku-krukkegenstand
+Language	Sprog
+Largest limit	Største grænse
+Last error	Sidste fejl
+learned from the game	lært fra spillet
+Leave every size alone	Lad alle størrelser være
+Leave living creatures alone	Lad levende væsner være
+left as the game has them	efterladt som spillet har dem
 Legendary mounts	Legendariske ridedyr
 List	Liste
+List price	Listepris
+list price %lld copper	listepris %lld kobber
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Listeprisestimat: produktets listepris minus ingrediensernes listepris. Butikker betaler mindre end listeprisen.
+Load	Indlæs
+load a save to see it	indlæs en gemt fil for at se det
 Load Circuit	Indlæs kredsløb
+loaded	indlæst
 Loading databases...	Indlæser databaser...
 Loading item data...	Indlæser genstandsdata...
 Location report copied to clipboard.	Placeringsrapport kopieret til udklipsholder.
+locked	låst
+Log	Log
+Log: %ls	Log: %ls
+Loot	Loot
+Loot all	Loot alt
+Loot engine	Loot-motor
+Loot engine not started.	Loot-motoren er ikke startet.
+Loot everything in range now	Loot alt inden for rækkevidde nu
+Loot everything in range once	Loot alt inden for rækkevidde én gang
 Loot sources from %s (%d):	Byttekilder fra %s (%d):
+loot: %s	loot: %s
 looted	samlet
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	At sænke multiplikatoren skrumper ikke en stak, du allerede har bygget. En plads, der indeholder mere, end spillet nu tillader, beholder det, den har, indtil du tager noget ud, og alt over den nye grænse kan gå tabt.
+machinery or a fixture, not loot	maskineri eller inventar, ikke bytte
 Map	Kort
 Map & Pins Behavior	Kort- & Nåleadfærd
 Map coordinates	Kortkoordinater
@@ -726,22 +467,37 @@ Mark Chest##rad	Markér kiste##rad
 Mark nearby chest opened	Markér nærliggende kiste åbnet
 Marked chest as opened: %s	Kiste markeret som åbnet: %s
 markers	markører
+Master Looter v%s for game build %s	Master Looter v%s til spilbuild %s
+Materials	Materialer
 Maximum map icons	Maks. kortikoner
 Meat	Kød
 meat	kød
+mechanism part	mekanismedel
 Medicinal Herb	Lægeurt
+Memory chips and puzzle parts	Hukommelseschips og gådedele
+Mine ore veins for you	Miner malmårer for dig
+Minimum list price (copper)	Minimum listepris (kobber)
 Missing	Mangler
+missing	mangler
 Missing gear list price: %lld copper (Craft delta: %+lld)	Listepris manglende udstyr: %lld kobber (Fremstillingsforskel: %+lld)
+missing MasterLooter.items.tsv	MasterLooter.items.tsv mangler
 Missing materials list copied to clipboard!	Liste over manglende materialer kopieret til udklipsholder!
 Missing raw materials	Manglende råvarer
+mission object	missionsgenstand
 more	mere
+more matches; type more of the name	flere resultater; skriv mere af navnet
 Most profitable	Mest rentable
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	De fleste ting kan du stable 100 af i spillet, så ved x10 rummer de 1000. Det gælder for alt, der kan stakkes, og aldrig for det, der ikke kan, som våben og rustning, og de dybeste stakke i spillet stopper ved den grænse, det mod rapporterer ovenfor. At vælge en større multiplikator træder i kraft med det samme; en mindre venter til næste opstart, fordi en stak, der allerede er bygget op, ikke kan gøres mindre end det, den indeholder.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	De fleste ting kan du stable 100 af i spillet, så ved x10 rummer de 1000. Det gælder for alt, der kan stakkes, og aldrig for det, der ikke kan, som våben og rustning, og de dybeste stakke i spillet stopper ved den grænse, det mod rapporterer ovenfor. Multiplikatoren læses, når spillet starter, så spillet skal genstartes, før den vises.
+Mounts and vehicles	Ridedyr og køretøjer
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Multiplikatorer gemmes straks; genstart spillet én gang for at aktivere nye samlingshooks.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Multiplicerer bytte fra punkter og årer via Auto-Bytte (aldrig håndplukning eller kroppe).
 Mushroom	Svamp
 mushroom	svamp
 My Bag & Storages	Min taske & lagre
 My collection	Min samling
+name a new preset	navngiv en ny forudindstilling
+Nearby	I nærheden
 Nearby Items	Genstande i nærheden
 Nearby only	Kun i nærheden
 Nearby: %d  |  Missing nearby: %d	I nærheden: %d  |  Mangler i nærheden: %d
@@ -749,15 +505,20 @@ Nearest Blacksmith	Nærmeste Smed
 Nearest Blacksmith pinned on map!	Nærmeste Smed fastgjort på kortet!
 Nearest Shop	Nærmeste Butik
 Never	Aldrig
+never	aldrig
+Never move	Flyt aldrig
 NEW	NY
 New collection discoveries	Nye samlingsfund
 NEW COLLECTION PIECE!	NY SAMLINGSDEL!
 New found	Nyfundne
 Next missing nearby	Næste manglende i nærheden
 Next Stop	Næste stop
+no	nej
 No Blacksmith coordinates indexed.	Ingen Smed-koordinater indekseret.
 No exact map location	Ingen nøjagtig kortplacering
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Ingen mål fastgjort endnu. Klik på \"Fastgør mål\" på en genstand for at spore den og summere materialer.
+no interaction node	intet interaktionspunkt
+no item by that name that is not listed already	ingen genstand med det navn, der ikke allerede er på listen
 No item overrides yet. Search by Portuguese or English name to set one.	Ingen genstandsundtagelser endnu. Søg på portugisisk eller engelsk navn for at sætte en.
 No items skipped by filters yet this session.	Ingen genstande sprunget over af filtre i denne session.
 No known location for the missing materials	Ingen kendt placering for manglende materialer
@@ -775,31 +536,82 @@ No Shop coordinates indexed.	Ingen Butik-koordinater indekseret.
 No source listed	Ingen kilde angivet
 No uncollected stops with coordinates found for route.	Ingen uafhentede stop med koordinater fundet til ruten.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Noder navngives efter deres prefab; det som mangler i tabellen identificeres ved første høst. Typenummeret ændres mellem sessioner, så intet huskes efter afslutning.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punkter, prefab-tabellen ikke navngiver, og som ikke har givet noget endnu i denne session. Fra (standard) lader dem være i fred. Til får moddet til at indsamle dem for at finde ud af det, hvilket betyder, at en plante kan blive taget, selv om Planter er fra.
+none	ingen
 none saved yet	intet gemt endnu
+none seen	ingen set
 Normal mounts	Normale ridedyr
 North##rad	Nord##rad
 Not found yet	Ikke fundet endnu
+not found yet	endnu ikke fundet
+not found, bound keys also reach the game	ikke fundet, bundne taster når også spillet
+not in item database	ikke i genstandsdatabasen
+Not on this game version: Private Storage Master could not find the move it needs.	Ikke på denne spilversion: Private Storage Master kunne ikke finde det træk, den skal bruge.
+not ready (node empty)	ikke klar (punkt tomt)
+not resolved yet	endnu ikke løst
+not started	ikke startet
+not yet	endnu ikke
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Endnu ikke opnået i denne samling. Afstande er i lige linje; spilkortet beregner ruten.
 Note (optional)	Note (valgfri)
+nothing	intet
 Nothing looted yet this session.	Intet samlet endnu i denne session.
 Nothing profitable matches the current filters.	Intet rentabelt matcher de aktuelle filtre.
+nothing taken yet this session	intet taget endnu i denne session
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Intet, du selv samler op, bliver nogensinde slettet, uanset om et kæledyr eller en lejesoldat er ude.
 Notify when a collection category or set is completed	Giv besked når en samlingskategori eller et sæt er fuldført
+now %d of %d used	nu %d af %d brugt
 NPCs & Rewards	NPC'er & Belønninger
+Object	Objekt
+object	objekt
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objekter listes nærmest først, med reglen, der afgjorde hver enkelt. Tomme punkter vises som ikke klar, indtil spillet eller aktivering fylder dem. Det, du har på og bærer, er udeladt.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objekter tættere på end dette behandles som dit eget udstyr. Et sikkerhedsnet; dit udstyr genkendes også på andre måder.
+Objects per burst press	Objekter pr. hurtigtryk
+Objects per scan	Objekter pr. scanning
+Off	Fra
+off	fra
+off, see the error below	fra, se fejlen nedenfor
+off, the mod is disabled	fra, moddet er deaktiveret
+on a living creature	på et levende væsen
+on the player	på spilleren
+on XInput slot %d	på XInput-plads %d
 On-screen notices	Meddelelser på skærmen
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Ét klik pr. familie. Tabellen nedenfor sætter stadig enkelte klasser; en gruppe viser en streg, når kun en del af den er til.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Én tast alene. Kombinationer med Ctrl og Alt bliver aldrig læst, fordi disse taster er tavse, mens Ctrl eller Alt holdes nede.
 Only missing	Kun manglende
 Only missing drops	Kun manglende bytte
+Only move what was picked up	Flyt kun det, der blev samlet op
 open	åben
 Open an enemy in the Drop Bestiary:	Åbn en fjende i Byttebestiariet:
+Open and close this menu	Åbn og luk denne menu
+Open folder	Åbn mappe
+Open now	Åbn nu
 Opened chests tracked: %d	Sporede åbnede kister: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Åbner mappen i Stifinder. Loggen skrives forfra ved hver opstart og er det, du skal vedhæfte til en rapport.
+Ore and stone	Malm og sten
+ore off	malm fra
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Malm, ædelsten, sten, tømmer, huder, urter, farvestoffer, handelsvarer og andet håndværksmateriale.
 Other sources	Andre kilder
 Others	Andre
+out of range	uden for rækkevidde
+Overlay	Overlay
+Override	Tilsidesættelse
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Tilsidesætter klasse-/værdifiltre for genstande af dette niveau eller højere (opgaver, tyveri og Aldrig-regler forbliver beskyttet).
 Overview	Oversigt
+owned by someone (theft)	ejet af nogen (tyveri)
+Ownership	Ejerskab
+Ownership oracle	Ejerskabsorakel
+Pace	Tempo
 Pack	Pakke
+part of a creature or a mechanism	del af en skabning eller en mekanisme
+part of a mechanism, not loose loot	del af en mekanisme, ikke løst bytte
+part of the Reed Field quest, take it by hand	del af Reed Field-questen, tag den i hånden
 Pause at camp or house	Pause i lejr eller hus
 Pause while mounted	Pause til hest
+paused: %s	sat på pause: %s
 Personal milestone completed: %s	Personlig milepæl fuldført: %s
+Pets and companions follow the filters	Kæledyr og ledsagere følger filtrene
 pick one	vælg én
+pick up off	opsamling fra
 Pieces in this set	Dele i dette sæt
 Pin at Player	Fastgør ved spiller
 Pin closest missing	Fastgør nærmeste manglende
@@ -816,15 +628,35 @@ Pinned in goals	Fastgjort i mål
 Pinned in overlay (in-game map offline or no coordinates)	Fastgjort i overlejring (spilkort offline eller ingen koordinater)
 Pinned on World Map (known location)!	Fastgjort på verdenskortet (kendt sted)!
 Plan Full Set	Planlæg fuldt sæt
+Plants	Planter
+plants off	planter fra
+Player	Spiller
+Player equipment.	Spillerens udstyr.
+Player not found in the scene yet.	Spilleren er endnu ikke fundet i scenen.
 Player: %.1f, %.1f, %.1f	Spiller: %.1f, %.1f, %.1f
 Popup Corner	Popup-hjørne
 Portable backup imported and restored.	Bærbar backup importeret og gendannet.
 Preset applied: Balanced	Forudindstilling anvendt: Balanceret
 Preset applied: Fast Farm	Forudindstilling anvendt: Hurtig farm
 Preset applied: Safe	Forudindstilling anvendt: Sikker
+Presets	Forudindstillinger
+press a key (Escape cancels)	tryk på en tast (Escape annullerer)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	tryk på en tast, med Ctrl, Shift eller Alt hvis du vil (Escape annullerer)
+Private Storage expansions	Personligt lager-udvidelser
+Private Storage Master %s for game build %s	Private Storage Master %s til spilbuild %s
+Private Storage Master did not hand over its defaults	Private Storage Master afleverede ikke sine standardværdier
+Private Storage Master did not hand over its store loot settings.	Private Storage Master afleverede ikke sine indstillinger for lagring af loot.
+Private Storage Master on	Private Storage Master til
+Private Storage Master refused the change	Private Storage Master afviste ændringen
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi er også installeret. De to ændrer de samme dele af spillet; fjern den.
 Profitable crafts	Rentable opskrifter
 Profitable only	Kun rentable
 Progress by collection. Select a row to browse its items.	Fremskridt pr. samling. Vælg en række for at gennemse genstande.
+protected item name	beskyttet genstandsnavn
+Put what Master Looter picks up into storage	Læg det, Master Looter samler op, i lager
+Puts every setting and rule back to what it was at that moment.	Sætter alle indstillinger og regler tilbage til, hvad de var på det tidspunkt.
+quest or memory trigger	quest- eller hukommelsesudløser
 Quests	Opgaver
 Quick Actions	Hurtige handlinger
 Quick Presets	Hurtige forudindstillinger
@@ -836,77 +668,130 @@ Radar offset X	Radar X-forskydning
 Radar offset Y	Radar Y-forskydning
 Radar range	Radarrækkevidde
 Radar size	Radarstørrelse
+Raising stack limits	Hæver stakgrænser
+Ranges (metres)	Afstande (meter)
 Rates appear after the first few seconds of the session.	Rater vises efter sessionens første sekunder.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Rotter, egern, fugle, firben, frøer og salamandre: alt andet, spillet lægger helt i tasken.
 Raw object path: %s	Rå objektsti: %s
+Reaching nodes	Rækkevidde til punkter
+read from the save	læst fra den gemte fil
 READY	KLAR
 Ready to craft	Klar til fremstilling
 reagent	reagens
+Rebind	Omtildel
+Recent loot	Seneste loot
 Recenter	Centrér
 Recover lost item	Gendan tabt genstand
 Recovery NPC (after obtaining/losing)	Gendannelses-NPC (efter opnåelse/tab)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Opdeler mellemprodukter rekursivt til råvarer, der kan samles.
+Refresh	Opdatér
 Region not included in catalog	Region ikke inkluderet i katalog
+Reload from the ini	Genindlæs fra ini'en
+Reload now	Genindlæs nu
+Remove	Fjern
 Remove / Toggle	Fjern / Skift
 Remove from goals	Fjern fra mål
 Remove goal	Fjern mål
 Replace current settings and collection?	Erstat nuværende indstillinger og samling?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Erstatter alle indstillinger og alle klasse-, mærke- og genstandsregler med det, forudindstillingen indeholder, og skriver det til MasterLooter.ini. Intet af de nuværende indstillinger beholdes, så sikkerhedskopiér dem først, hvis du vil have dem.
 Report wrong location	Rapportér forkert placering
 Req. Level	Krævet niv.
 Research location from catalog	Søg placering i katalog
+Reset all tags	Nulstil alle mærker
 Reset stats	Nulstil statistik
+Reset to defaults	Nulstil til standard
+resolved	løst
 Resource	Ressource
+Restart the game for the multiplier you picked to take effect.	Genstart spillet, så multiplikatoren, du valgte, træder i kraft.
+Retry the same object after (ms)	Prøv samme objekt igen efter (ms)
 Right-click to set GPS	Højreklik for at sætte GPS
 RMB	Højreklik
 Rotate with character	Rotér med karakter
 Route	Rute
 Route %zu/%zu: %s	Rute %zu/%zu: %s
+Route id	Rute-id
 Route stop %zu/%zu: %s	Rutestop %zu/%zu: %s
 Route: Active Category	Rute: Aktiv kategori
 Route: Pinned Goals	Rute: Fastgjorte mål
 Routes & Navigation	Ruter & Navigation
+Rule	Regel
 Rule Audit: Recently Skipped	Regelkontrol: Nyligt sprunget over
 Safe	Sikker
 same as gathering	samme som indsamling
-Saque de inimigos	Fjendebytte
+Enemy Drops	Bytte fra fjender
 Save Circuit	Gem kredsløb
 Save filter	Gem filter
+Save now	Gem nu
+Saved	Gemt
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Gemt som \"%s\": et forudindstillingsnavn beholder bogstaver, tal, mellemrum, bindestreger og understregninger.
 Saved map filters	Gemte kortfiltre
 Saved Pins (%d)	Gemte nåle (%d)
+Say so on screen when the bag stops taking things	Vis det på skærmen, når tasken holder op med at tage imod ting
+scan %.1f ms	scanning %.1f ms
+Scan radius	Scanningsradius
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Scanninger %ld, hændelser sendt %ld, pumpetick %ld, afværgede fejl %ld, punkttyper lært %d
+Scans per second	Scanninger pr. sekund
 Seafood	Skaldyr
 seafood clam shellfish	skaldyr musling skaldyr
 Search	Søg
 Search boss, enemy or drop item...	Søg boss, fjende eller bytte...
 Search by name, class or tag...	Søg efter navn, klasse eller tag...
 Search craftable item...	Søg fremstillelig genstand...
+search item name or key (3+ letters)	søg genstandsnavn eller nøgle (3+ bogstaver)
 Search owned items in bag or chests...	Søg ejede genstande i taske eller kister...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Gennemsøgning af de mennesker, du dræber, én gang pr. lig. Dyr hører under Kadavere. Hvad en gennemsøgning giver, ankommer, før dine filtre ser det, ligesom med et kadaver, og Smid afvist loot fra lig under Generelt lægger det, de afviser, tilbage.
 seaweed algae	tang alger
 Secondary stats	Sekundære statistikker
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Til salg i tasken: %d genstand(e)  |  Est. værdi: %lld kobber
+Sending events	Sender hændelser
 Session Farm & Yield	Session Farm & Udbytte
+Set	Sæt
+set	sat
 Set bonuses & effects	Sætbonusser & effekter
 SET PIECE	SÆTDEL
 Set piece: %s (%d/%d)	Sætdel: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Sæt planlagt: %d manglende del(e) tilføjet til Mål!
+set this launch	sat ved denne opstart
 Sets	Sæt
 Settings	Indstillinger
 settings and collection	indstillinger og samling
+Settings file	Indstillingsfil
 settings only	kun indstillinger
+Settings: %ls	Indstillinger: %ls
 Shift+Click any item to update comparison.	Shift+Klik på en genstand for at opdatere sammenligning.
 Shop / Object	Butik / Objekt
 Shop / Vendor	Butik / Forhandler
 Shop location from catalog	Butiksplacering fra katalog
 Shops	Butikker
 Shortcut Tips	Genvejstips
+Show a notice when loot is stored	Vis en meddelelse, når loot bliver lagret
 Show a popup when a new collection item is found	Vis popup når en ny samlingsgenstand findes
 Show Blacksmiths	Vis Smede
+Show on-screen notices	Vis beskeder på skærmen
 Show Shops	Vis Butikker
 Show static map items	Vis statiske kortgenstande
 Show tags	Vis tags
+Showing current overrides. Type to search all %d items.	Viser nuværende tilsidesættelser. Skriv for at søge blandt alle %d genstande.
+Showing the nearest %d of %d. The rest are further away.	Viser de nærmeste %d af %d. Resten er længere væk.
 Side-by-Side Comparison	Side-om-side sammenligning
 Silence all categories	Slå lyd fra for alle kategorier
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Siden Private Storage Master 1.1.4 er Arrow også på den som standard, så pile, du samler op igen, bliver i koggeret.
+Size changes take effect the next time the game starts.	Størrelsesændringer træder i kraft, næste gang spillet starter.
+Sizes	Størrelser
 Skills / Passives / Effects	Færdigheder / Passive / Effekter
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Flåning af de dyr, du dræber, én gang pr. kadaver. Mennesker hører under Lig. Moddet ser aldrig, hvad flåning giver, før det lander, så dine filtre kan ikke stoppe det i at ankomme. For at få det, de afviser, lagt tilbage på jorden, så slå Smid afvist loot fra lig under Generelt til.
+Skip all	Spring alt over
+Skip items shops refuse to buy	Spring genstande over, som butikker nægter at købe
 Skip loose Tier 1 gear	Spring løst Niveau 1-udstyr over
+Skip quest equipment	Spring questudstyr over
+Skip quest items	Spring questgenstande over
+skip: %s	spring over: %s
+Small animals	Smådyr
+small animals off	smådyr fra
 Sockets	Fatninger
+Some changes take effect the next time the game starts.	Nogle ændringer træder i kraft, næste gang spillet starter.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Nogle genstande nåede den største stak, det mod tillader, %d, og stoppede der.
+someone is wearing this; taking it would copy it	nogen har dette på; at tage det ville kopiere det
 Sort by total profit	Sortér efter samlet profit
 Source	Kilde
 Source lists may be summarized; +N means more entries were omitted.	Kildelister kan være opsummeret; +N betyder flere udeladte poster.
@@ -916,23 +801,61 @@ Source:	Kilde:
 Species rules can be set on the Advanced -> Items tab.	Artsregler kan sættes på fanen Avanceret -> Genstande.
 Spirit Reagent	Åndereagens
 Spoilers	Spoilere
+stack at one point (storage contents)	stak på ét sted (lagerindhold)
+Stack multiplier	Stakmultiplikator
+Stacks	Stakke
+stacks are the size the game ships	stakkene har den størrelse, spillet leveres med
 Stamina Reagent	Udholdenhedsreagens
 Start GPS Route	Start GPS-rute
+Status	Status
 Steel	Stål
 Stop	Stop
+Stop pets looting	Forhindr kæledyr i at plyndre
+Stop pets looting bodies	Forhindr kæledyr i at plyndre lig
+Stop pets picking up loose items	Forhindr kæledyr i at samle løse genstande op
 Stop Route	Stop rute
+Storage	Lager
+Storage keys	Lagertaster
+Storage sizes	Lagerstørrelser
+Store loot	Lagr loot
+Store what your pet loots from bodies	Lagr det, dit kæledyr plyndrer fra lig
+Storing loot needs a newer Private Storage Master.	Lagring af loot kræver en nyere Private Storage Master.
 Subcategory	Underkategori
 Swap items	Byt genstande
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Borde, stole, senge, tæpper, lamper, lys, malerier, krukker og resten af et møbleret rum, uanset om du samler dem op fra gulvet eller tager dem fra deres eget interaktionspunkt. Det meste har en listepris på en kobbermønt eller to, men tæpperne og luksussengene løber op i tusinder, så slå dette til, før du møblerer et hus. Kister og andre ting, der rummer noget, hører i stedet under Beholdere. Fra som standard.
 Tactical Compass	Taktisk kompas
 Tactical Radar & Compass	Taktisk radar & kompas
+Tag	Mærke
+Tags	Mærker
+tags, any of which can be set to never in the Tags tab:	mærker, som hver især kan sættes til aldrig under fanen Mærker:
+Take goods that belong to someone	Tag varer, der tilhører nogen
+Take goods that belong to someone, on / off	Tag varer, der tilhører nogen, til/fra
+Take items the database cannot name	Tag genstande, databasen ikke kan navngive
+Take owned goods on / off	Tag ejede varer til/fra
+take this one by hand, looting it can lock the quest	tag denne med hånden, at plyndre den kan låse questen
 Target	Mål
+That mod did not hand over its stack settings.	Det mod afleverede ikke sine stakindstillinger.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Alle 60 farvestoffer, både dem du allerede kender og dem du ikke kender. Spillet mærker hvert farvestof som møbel også, men det er denne kontakt, der bestemmer over dem. Farvestoffer på en butikshylde tilhører købmanden og bliver stående, medmindre Tag varer, der tilhører nogen er slået til. Fra som standard.
 The catalog does not include a confirmed way to obtain this item.	Kataloget indeholder ingen bekræftet måde at få denne genstand på.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Kataloget viser en måde at få genstanden på, men uden nøjagtige koordinater til en rutemarkør.
 The collection could not be saved before export.	Samlingen kunne ikke gemmes før eksport.
 the game had already read its item table	spillet havde allerede læst sin genstandstabel
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Spillet fjerner tagne objekter med en forsinkelse. Dette forhindrer, at det samme objekt sendes to gange, mens det falmer.
+The game treats this as stealing and will put a bounty on you.	Spillet betragter dette som tyveri og sætter en dusør på dig.
 The in-game map calculates the route distance after you mark the destination.	Spilkortet beregner ruteafstanden, når du har markeret destinationen.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Tastebindingerne blev overført fra PrivateStorageAnywhere.ini ved første kørsel.
+the key-block toggle	kontakten til tasteblokering
+The list is full at %d items.	Listen er fuld ved %d genstande.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Moddet svinger aldrig en hakke. Det driver årens egen bruds-sekvens, og spillet gennemgår én droprække for det, hvor et rigtigt slag gennemgår to, så din mineværktøjs bonus giver ingenting, når moddet står for mineringen. Dette lægger den manglende malm tilbage gennem samme droprute, spillet selv bruger, så det er rigtig malm spildt på jorden, ikke en genstand kopieret ind i din taske. Sæt den til det, dit værktøj giver i hånden minus én: en bor, der giver tre i hånden, skal have 2 her. Det gælder kun en åre, dette mod har brudt, så minering i hånden er upåvirket, og de to kan ikke lægges sammen.
 the multiplier is 1, so nothing is changed	multiplikatoren er 1, så intet ændres
+the size dump	størrelsesdumpet
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalen, købte udvidelser og historiepladser inklusive. Venstre ende bevarer spillets størrelse.
+This chest holds one of each collectible, so its slots cannot be changed.	Denne kiste rummer ét af hver samleobjekt, så dens pladser kan ikke ændres.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Denne fil er ikke en gyldig CrimsonQoL-backup, eller kunne ikke gendannes.
+This launch	Denne opstart
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Denne session: %ld samlet op, %ld indsamlet, %ld fanget, %ld kadavere
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Denne fane kræver en build af Private Storage Master, der matcher denne version af Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Denne fane kræver Stack Master, eller en build af Private Storage Master, der hæver stakgrænser.
 Tier	Niveau
 tier 1 gear skipped	niveau 1-udstyr sprunget over
 Tier 2+ (Green)	Niveau 2+ (Grøn)
@@ -942,7 +865,9 @@ Tier 4 (Epic)	Niveau 4 (Episk)
 Tier 4+ (Purple)	Niveau 4+ (Lilla)
 Tier 5 (Gold)	Niveau 5 (Guld)
 Tier 5 (Legendary)	Niveau 5 (Legendarisk)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Tømmer og grene på jorden, og de punkter, der giver dem. Hvad de fleste af dem indeholder, læses ud af spillets egne data, så at afvise klassen wood under fanen Klasser lader træerne stå og ligeledes tømmeret under dem. Hvor spillet intet siger om et punkt, er denne kontakt den eneste styring, det har.
 Tip	Tip
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	For at lade én art være i fred, sæt det, den bliver til, til aldrig under fanen Genstande: Item_Tench, Item_Ricefish, Item_Iguana. Moddet læser skabningens egen række i spillets karaktertabel, så det ved, hvilken art det kigger på, før det fanger noget. Nogle få usædvanlige skabninger falder stadig tilbage på at gætte ud fra deres modelnavn og fanges kun efter kategori.
 Top Left	Øverst til venstre
 Top Right	Øverst til højre
 Total	Total
@@ -950,26 +875,258 @@ Total materials needed	Materialer i alt nødvendige
 Track on top bar	Spor på øverste bjælke
 Track Route (Auto-GPS)	Spor rute (Auto-GPS)
 Tracker HUD	Sporings-HUD
+Treasure and keepsakes	Skatte og minder
 Trust items	Stol på genstande
+Turn that on and off	Slå det til og fra
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	To knapper på én gang, aldrig én: hver eneste knap gør allerede noget i dette spil. Moddet læser kun controlleren, så spillet ser stadig begge knapper. Vælg et par, der ikke gør noget sammen, som de to skulderknapper, eller Back og en frontknap.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	To ting, der indeholder ting. De kister, kasser og byttepunkter, du åbner, og som sjældent svarer på plyndringsbegivenheden. Og alt på jorden, hvis opgave det er at indeholde noget: flasker, krukker, lerpotter, vandsække, vaser og de opbevaringskasser, du stiller. Slået fra som standard, og fra betyder, at en hylde med lertøj bliver stående, hvor den står. Belønningskister er ikke omfattet, for de er bytte i sig selv og hører til Skatte og minder under fanen Klasser.\n\nDet, der kommer ud af en kiste, holdes ikke op mod dine filtre. Spillet afleverer indholdet i ét stykke, og modet ser det aldrig som genstande, så for dem er denne kontakt alt eller intet.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Ubundet, indtil du sætter den. Spillet kalder det tyveri at tage ejede varer og sætter en dusør på dig for det, så dette er en kontakt, du vil have til et øjeblik og fra igen, hvilket passer dårligt til en menu.
 Unfollow	Følg ikke længere
+Unidentified nodes	Uidentificerede punkter
+unidentified nodes off	uidentificerede punkter fra
 Unidentified object	Uidentificeret objekt
+unidentified: could be a fish, a flying insect or a bird	uidentificeret: kunne være en fisk, et flyvende insekt eller en fugl
+unidentified: could be an insect or a small animal	uidentificeret: kunne være et insekt eller et smådyr
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unikke: %zu  |  Enheder: %lld  |  Est. værdi: %lld kobber
 unit	stk
 Unknown	Ukendt
 Unmark owned	Fjern ejet-markering
+unnamed item	unavngiven genstand
 Untrack	Fjern sporing
 Use filter	Brug filter
+Use this language	Brug dette sprog
 Used in Recipes	Brugt i opskrifter
+using the player's own field	ved brug af spillerens eget felt
 Vegetable	Grøntsag
 vegetable	grøntsag
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Grøntsager, frugt og korn: sød kartoffel, byg, kål, æbler, druer og resten af den dyrkede og indsamlede mad, på planten eller liggende løst. Disse hørte tidligere under Genstande på jorden, hvilket er grunden til, at det stadig tømte en mark at slå Planter fra: af de 72 indsamlingssokler i spillet er 44 afgrøder og kun 28 planter.
+Verbose log	Detaljeret log
+Verdict	Afgørelse
 View Set	Vis sæt
+waiting	venter
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Venter på en genstart, eller vælg den igen ude i verden, så træder den i kraft med det samme.
 waiting for map update hook (hits %llu)	venter på kortopdateringshook (hits %llu)
 Waiting for player coordinates in world...	Venter på spillerkoordinater i verden...
+waiting for the game to check an item	venter på, at spillet tjekker en genstand
+waiting for the game to check ownership once	venter på, at spillet tjekker ejerskab én gang
+Waiting for the world to load.	Venter på, at verdenen indlæses.
+Watch	Overvåg
+Watch mode	Overvågningstilstand
+Watch mode (menu stays up, you keep playing)	Overvågningstilstand (menuen bliver oppe, du bliver ved med at spille)
+Watch mode: the game has your controls. %s to interact, %s to close.	Overvågningstilstand: spillet har dine kontroller. %s for at interagere, %s for at lukke.
+Watch mode: the game has your controls. %s to interact.	Overvågningstilstand: spillet har dine kontroller. %s for at interagere.
+Weapons and armor	Våben og rustning
+What enters the working list at all. The ranges below are clamped to it.	Hvad der overhovedet kommer på arbejdslisten. Afstandene nedenfor er begrænset af den.
+What to collect	Hvad der skal indsamles
 Where to get it	Hvor man får det
+Why	Hvorfor
 Window size	Vinduesstørrelse
+Wood	Træ
+wood off	træ fra
+working	fungerer
 World & Collectibles	Verden & Samlerobjekter
+World (actor manager)	Verden (actor manager)
 World activities	Verdensaktiviteter
 World map state	Verdenskortets tilstand
 Worn / Drop	Slidt / Bytte
+worn by someone	båret af nogen
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Udstyr, fjender bar, og som de dropper, når de dør. Billigt og tungt, men rigeligt.
+worn or carried by you	båret eller medbragt af dig
+Wrap the swapchain	Indpak swapchain'et
+Write the size dump to the log	Skriv størrelsesdumpet til loggen
+Write translation template	Skriv oversættelsesskabelon
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Skriver MasterLooter.template.txt ved siden af plugin'et med alle linjer, menuen har vist i denne session. Åbn alle faner først, da en linje kun vises, når den er blevet tegnet. Oversæt højresiden af hver post, gem den som MasterLooter.<language>.txt, og angiv det sprog her.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Skriver indstillingerne, som de er nu, ind i \"%s\". Indlæs den, ret hvad du vil, og gem den så igen.
+Writes the settings as they are now, named %s.	Skriver indstillingerne, som de er nu, med navnet %s.
+x%d, by %s	x%d, af %s
 Yaw##rad	Retning##rad
+yes	ja
+you dropped this	du smed det
+your own camp farm (off)	din egen lejrgård (fra)
+your rules refuse all ore, jewels and stone	dine regler afviser malm, ædelsten og sten alle sammen
+your rules refuse all stone	dine regler afviser al sten
+your rules refuse everything this node holds	dine regler afviser alt, hvad dette punkt indeholder
+yours, just out of your hand	din, lige ude af din hånd
 Zoom	Zoom
+N	N
+NE	NØ
+E	Ø
+SE	SØ
+S	S
+SW	SV
+W	V
+NW	NV
+Profit	Fortjeneste
+silver	sølv
+copper	kobber
+Recipe teaches	Opskrift lærer
+Blueprint required (crimsondesert.gg)	Tegning påkrævet (crimsondesert.gg)
+Blueprint	Tegning
+Quest	Opgave
+Chest / Box	Kiste / Kasse
+Steal	Stjæl
+Skinning	Flåning
+Gather	Indsaml
+Capture	Fangst
+Fishing / Capture	Fiskeri / Fangst
+World object	Verdensobjekt
+Map location	Kortplacering
+World drop	Verdensbytte
+Expedition	Ekspedition
+Research	Forskning
+Trust (NPC)	Tillid (NPC)
+Recover	Gendan
+Starting gear	Startudstyr
+World gather	Verdensindsamling
+Threat (Target)	Trussel (Mål)
+Gift / Reward	Gave / Belønning
+Minigame	Minispil
+Help / Event	Hjælp / Begivenhed
+Pickpocket / Trade	Lommetyveri / Handel
+TO FIND	AT FINDE
+JOURNAL	DAGBOG
+GEAR	UDSTYR
+LORE	VIDEN
+MOUNTS & PETS	RIDEDYR & KÆLEDYR
+HOUSING	BOLIG
+COOKING	MADLAVNING
+ABYSS	AFGRUND
+SHIPS & WAGONS	SKIBE & VOGNE
+KEYS	NØGLER
+ABYSS GEAR	AFGRUNDSUDSTYR
+WORLD & MATERIALS	VERDEN & MATERIALER
+Armor	Rustning
+Weapons	Våben
+Shields	Skjolde
+Damaged	Beskadiget
+Recipes	Opskrifter
+Books	Bøger
+Letters & Notes	Breve & noter
+Posters	Plakater
+Treasure Maps	Skattekort
+Mounts	Ridedyr
+Pets	Kæledyr
+Equipment	Udstyr
+Feed	Foder
+Decorations	Dekorationer
+Lighting & Dyes	Belysning & farver
+Blueprints	Tegninger
+Dishes	Retter
+Drinks	Drikkevarer
+Elixirs & Potions	Eliksirer & brygge
+Cooking Recipes	Madopskrifter
+Abyss Artifacts	Afgrundsartefakter
+Sealed Artifacts	Forseglede artefakter
+Abyss Relics	Afgrundsrelikvier
+Ship Parts	Skibsdele
+Wagons & Cannons	Vogne & kanoner
+Vehicle Plans	Køretøjsplaner
+Tokens & Keepsakes	Poletter & minder
+Treasures	Skatte
+Reactor Cores	Reaktorkerner
+Abyss Blueprints	Afgrundstegninger
+Ore, Stone & Wood	Malm, sten & træ
+Herbs & Crops	Urter & afgrøder
+Fish & Insects	Fisk & insekter
+Trade & Trophies	Handel & trofæer
+Common	Almindelig
+Uncommon	Ualmindelig
+Rare	Sjælden
+Epic	Episk
+Legendary	Legendarisk
+Campfire / Kitchen	Bål / Køkken
+mat.	mat.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

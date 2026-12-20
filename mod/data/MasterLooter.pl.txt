@@ -15,487 +15,70 @@
 #
 # Plik o tej nazwie umieszczony obok MasterLooter.asi zastępuje wbudowaną
 # kopię.
+
   bag full	  torba pełna
  (first 250)	 (pierwsze 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu trafień)%s
-%d classes	%d klas
-%d items, %d classes, %d tags	%d przedmiotów, %d klas, %d etykiet
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d wiersz(y) zignorowano: znaczniki %%d lub %%s nie zgadzają się z oryginałem angielskim, a ich użycie wyświetliłoby błędne wartości.
-%d matches%s	%d wyników%s
-%d objects within scan range, %d lootable now.	%d obiektów w zasięgu skanowania, %d do zdobycia teraz.
-%d overrides	%d nadpisań
-%s (key %u, row %d, tier %d)	%s (klucz %u, wiersz %d, poziom %d)
-%s (never looted)	%s (nigdy nie zebrano)
-%s, let go to keep it	%s, puść, aby zachować
-1 match%s	1 wynik%s
-3 of 3	3 z 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" już istnieje. Nadpisanie wymaga potwierdzenia.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Wiadro studni i tym podobne nigdy nie są zbierane, ale aktywowanie takiego obiektu sprawia, że gra oferuje interakcję, dzięki czemu możesz go użyć ręcznie.
-Abyss and Kuku	Abyss i Kuku
-Abyss gear, Kuku pots and their parts.	Ekwipunek Abyss, dzbany Kuku i ich części.
-Accessories	Akcesoria
-allowed	dozwolone
-always	zawsze
-always beats the class rule; never beats always	„zawsze” bije regułę klasy; „nigdy” bije „zawsze”
-Ammunition	Amunicja
-Arm mechanism containers too	Aktywuj też mechanizmy pojemników
-Arm nodes ourselves	Aktywuj punkty samodzielnie
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktywacja ignoruje ściany. Ustaw krótki zasięg, bo inaczej zbierzesz coś przez ścianę sąsiedniego pomieszczenia. Ruda jest wyjątkiem i zawsze jest sięgana z odległości do 25 m, ponieważ żyła odpowiada dopiero po kilku sekundach, a pytanie o nią dopiero, gdy już przy niej stoisz, sprawia, że otwiera się za późno, by miało to sens.
-Arming range	Zasięg aktywacji
-Auto-loot enabled	Automatyczne zbieranie włączone
-Auto-loot on / off	Automatyczne zbieranie wł. / wył.
-Backups	Kopie zapasowe
-blank for English	puste dla angielskiego
-Books and papers	Książki i dokumenty
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Nagrody za bossów, artefakty, przedmioty pamięci, sakiewki z monetami i skrzynie z nagrodami.
-Break veins open rather than emptying them	Rozbijaj żyły zamiast je opróżniać
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Rozbicie uruchamia własną maszynę stanów gry przy żyle: najpierw trafienie, potem pęknięcie, więc punkt wysypuje swoją zawartość na ziemię i znika dokładnie tak, jak pod kilofem. Opróżnianie zamiast tego wyciąga rudę wprost, całkowicie pomijając upuszczenie. Żadna z tych metod nie uwzględnia bonusu Zwiększone wydobycie z twojego narzędzia, który gra przyznaje tylko uderzeniu uznanemu za twoje, więc ustaw poniższy dodatek, aby zrównoważyć różnicę. Każda żyła jest trafiana raz, a potem zostawiana w spokoju, dopóki gra jej nie odnowi.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Motyle, chrząszcze, ważki, pszczoły, pająki, skorpiony, ślimaki i inne drobne stworzenia, które gra klasyfikuje jako owady. Gatunki pochodzą z tabeli stworzeń; stworzenie, którego tabela nie potrafi nazwać, jest łapane tylko wtedy, gdy włączone są wszystkie kategorie, do których mogłoby należeć (coś latającego może być rybą, owadem albo ptakiem).
-captured	przechwycono
-Carcasses	Padlina
-Carcasses and bodies	Padlina i ciała
-Bodies	Ciała
-carcasses off	padlina wyłączona
-bodies off	ciała wył.
-Catching	Łapanie
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Złapane stworzenia, żywe lub leżące w pobliżu; stworzenie, które tabela potrafi nazwać, podlega regule swojej klasy. Kraby, krewetki i kałamarnice to owoce morza w kategorii Jedzenie i napoje.
-Class	Klasa
-class %s	klasa %s
-Classes	Klasy
-Clear	Wyczyść
-Clear overrides	Wyczyść nadpisania
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Czyści to, co ta sesja ustaliła na podstawie twojej torby. Punkty nazwane przez tabelę prefabów pozostają bez zmian.
-Close	Zamknij
-container (off)	pojemnik (wyłączony)
-Containers	Pojemniki
-containers off	pojemniki wyłączone
-Controller	Kontroler
-List price	Cena katalogowa
-Copy	Kopiuj
-Copy path	Kopiuj ścieżkę
-Copy to the clipboard.	Kopiuje do schowka.
-corpse	zwłoki
-corpse already searched	zwłoki już przeszukane
-corpse: loot drops separately	zwłoki: łup spada osobno
-creature	stworzenie
-Creatures	Stworzenia
-Crops	Uprawy
-crops off	uprawy wyłączone
-Damaged gear	Uszkodzony ekwipunek
-Dead zone around you	Martwa strefa wokół ciebie
-Decision	Decyzja
-default	domyślne
-DirectX 12 hooks	Haki DirectX 12
-does not respond	nie odpowiada
-Draw water from wells	Czerp wodę ze studni
-Engine	Silnik
-English	Angielski
-entity	encja
-entity %08X	encja %08X
-entity %08X, %d items across every store	encja %08X, %d przedmiotów we wszystkich magazynach
-entity %08X, bag %d of %d slots, %d items across every store	encja %08X, torba %d z %d miejsc, %d przedmiotów we wszystkich magazynach
-Event descriptors	Deskryptory zdarzeń
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Każda skała: bryły rudy i kamienia na ziemi, żyły, głazy, hałdy gruzu i kamień z kamieniołomu. Żyła zostaje rozbita tam, gdzie stoi, a jej zawartość podniesiona z ziemi, czyli dokładnie to, co robi twój kilof, i to, co sprawia, że lepszy kilof warto nosić: premia do wydobycia z narzędzia dotyczy tego, co wypada, a nie punktu. Każda żyła jest uderzana raz i zostawiana w spokoju, dopóki gra jej nie przywróci. Sięganie po żyły zaczyna się tak daleko, jak sięga skan, bo odpowiadają one w sekundy tam, gdzie krzak potrzebuje ułamka sekundy.\n\nKamień miał kiedyś własny przełącznik i ten podział nigdy się nie utrzymał: gra zapisuje większość kamienia z kamieniołomu pod górnictwem, więc wyłączenie Kamienia i tak pozwalało mu przychodzić. Aby zachować rudę i zostawić kamień, odrzuć klasę stone w zakładce Klasy. Obejmuje to Kamień, Kamień wysokiej jakości, Nieskazitelny kamień i Stalaktyt, a każda skała, o której gra mówi, że nie zawiera nic więcej, zostaje wtedy na miejscu, łącznie ze skałami kopalnianymi i stalaktytami. Żyła zawierająca także rudę lub klejnot nadal zostaje rozbita, bo odrzucenie kamienia nie jest odrzuceniem tego, co leży obok. Tam, gdzie gra w ogóle nie opisuje punktu, potrzeba, by ruda, klejnoty i kamień były odrzucone wszystkie, zanim ten zostanie pominięty.
-Extra ore per vein	Dodatkowa ruda z żyły
-failed	niepowodzenie
-fast-travel artifact	artefakt szybkiej podróży
-filter classes	filtruj klasy
-filter tags	filtruj etykiety
-Filters	Filtry
-Fish	Ryby
-fish off	ryby wyłączone
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ryby i wszystko inne, co złowisz w wodzie: kraby, krewetki, kałamarnice, rozgwiazdy i konie morskie.
-Food and drink	Jedzenie i napoje
-Forget	Zapomnij
-found	znaleziono
-Furniture	Meble
-Furniture and decor	Meble i dekoracje
-furniture node (off)	punkt mebla (wyłączony)
-furniture off	meble wyłączone
-Game functions	Funkcje gry
-Game functions did not resolve; see Status.	Funkcje gry nie zostały rozpoznane; zobacz Status.
-Game-thread pump	Przetwarzanie w wątku gry
-gather node	punkt zbierania
-Gathering	Zbieranie
-General	Ogólne
-Ground items	Przedmioty na ziemi
-Groups	Grupy
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Punkty ziół, kwiatów i grzybów oraz te same rzeczy leżące na ziemi, z nasionami włącznie. Uprawy jadalne mają własny przełącznik. Aby zachować zioła i zostawić nasiona, albo odwrotnie, odrzuć klasę w zakładce Klasy: herb i seed są tam osobno. To sortuje przedmiot po przedmiocie to, co leży na ziemi, i sięga także punktu wszędzie tam, gdzie gra mówi, co punkt zawiera: odrzuć herb, a kępa ziół zostanie nietknięta. Punkty roślinne to mieszane towarzystwo i dają również zboże oraz materiały rzemieślnicze, a dla tych, których gra nie opisuje, ten przełącznik jest jedyną kontrolą.
-hold two buttons (Escape cancels)	przytrzymaj dwa przyciski (Escape anuluje)
-Household clutter and collectibles, most of it worthless.	Domowe drobiazgi i przedmioty kolekcjonerskie, w większości bezwartościowe.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Zapełnienie torby jest odczytywane bezpośrednio z niej samej, więc powiadomienie pojawia się w chwili jej zapełnienia, niezależnie od tego, czy akurat zbierasz łup. Jeśli te liczby kiedykolwiek przestaną mieć sens, mod zaczyna obserwować, co dzieje się po podniesieniu przedmiotu: trzy próby z rzędu, które nic nie dają, wywołują powiadomienie, a jedna udana je usuwa.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Jak często odczytywana jest scena. Skanowanie działa we własnym wątku; grę kosztuje tylko ostateczne przetworzenie wyniku, czyli ułamek milisekundy.
-incomplete	niekompletne
-Insects	Owady
-insects off	owady wyłączone
-installed	zainstalowano
-Item	Przedmiot
-Item database	Baza danych przedmiotów
-Item table	Tabela przedmiotów
-Items	Przedmioty
-Items lying in the world, including drops from enemies.	Przedmioty leżące w świecie gry, w tym te upuszczane przez wrogów.
-Items on the ground	Przedmioty na ziemi
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Przedmioty oznaczone jako zadaniowe są zostawiane w spokoju, żeby przedmioty z zagadek i z fabuły nie były zabierane automatycznie. Czyta własne znaczniki przedmiotu, więc obejmuje wszystko, co podnosisz, i każdy punkt, którego zawartość mod potrafi nazwać. Dwie rzeczy zostają poza tym. O punkcie, którego nie potrafi nazwać, decyduje przełącznik jego rodzaju, bo nie ma tam przedmiotu, z którego dałoby się odczytać znacznik. A oprawianie padliny wypłaca, zanim mod w ogóle zobaczy, co przyszło.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Liczy się cena katalogowa przedmiotu z danych gry, a sklep przy sprzedaży płaci mniej. Przedmioty bez ceny katalogowej nigdy nie są przez to filtrowane.
-Keys	Klawisze
-Keys and tools	Klucze i narzędzia
-Language	Język
-learned from the game	rozpoznano na podstawie gry
-Load	Wczytaj
-loaded	wczytano
-locked	zablokowane
-Log	Dziennik
-Log: %ls	Dziennik: %ls
-Loot	Łup
-Loot all	Zbierz wszystko
-Loot engine	Silnik zbierania
-Loot engine not started.	Silnik zbierania nie został uruchomiony.
-Loot everything in range now	Zbierz teraz wszystko w zasięgu
-Loot everything in range once	Zbierz raz wszystko w zasięgu
-loot: %s	łup: %s
-Looting	Zbieranie
-Master Looter v%s for game build %s	Master Looter v%s dla wersji gry %s
-Materials	Materiały
-mechanism part	część mechanizmu
-Memory chips and puzzle parts	Chipy pamięci i elementy łamigłówek
-Mine ore veins for you	Wydobywaj żyły rudy za ciebie
-Minimum list price (copper)	Minimalna cena katalogowa (miedziaki)
-missing	brak
-missing MasterLooter.items.tsv	brak pliku MasterLooter.items.tsv
-mission object	obiekt misji
-Mounts and vehicles	Wierzchowce i pojazdy
-name a new preset	nazwij nowy profil
-Nearby	W pobliżu
-never	nigdy
-no	nie
-no interaction node	brak punktu interakcji
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punkty, których tabela prefabów nie nazywa i które w tej sesji jeszcze niczego nie wydały. Wyłączone (domyślnie) zostawia je w spokoju. Włączone sprawia, że mod je zbiera, by sprawdzić, co to jest, co oznacza, że roślina może zostać zebrana, nawet gdy Rośliny są wyłączone.
-none	brak
-not found yet	jeszcze nie znaleziono
-not in item database	nie ma w bazie danych przedmiotów
-not ready (node empty)	niegotowe (punkt pusty)
-not resolved yet	jeszcze nie rozpoznano
-not started	nie uruchomiono
-not yet	jeszcze nie
-nothing taken yet this session	w tej sesji jeszcze niczego nie zebrano
-Object	Obiekt
-object	obiekt
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Obiekty są wymienione od najbliższego, wraz z regułą, która o każdym z nich zadecydowała. Puste punkty są odczytywane jako niegotowe, dopóki gra lub aktywacja ich nie wypełni. To, co masz na sobie i przy sobie, jest pomijane.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Obiekty bliższe niż ta wartość są traktowane jako twój własny ekwipunek. To siatka bezpieczeństwa; twój sprzęt jest też rozpoznawany innymi sposobami.
-Objects per burst press	Obiektów na jedno naciśnięcie
-Objects per scan	Obiektów na skanowanie
-on the player	na graczu
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Włączone: żyła jest wydobywana tam, gdzie stoi, i nigdy nie zamachujesz się kilofem. Wyłączone: żyły są zostawiane w spokoju, a zbierane są tylko odłamki, które sam wykruszysz. Wymaga aktywacji, bo cała sztuczka polega na poproszeniu żyły, by się otworzyła.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Jedno kliknięcie na całą rodzinę. Poniższa tabela nadal ustawia pojedyncze klasy; grupa pokazuje myślnik, gdy włączona jest tylko jej część.
-Open and close this menu	Otwórz i zamknij to menu
-Open folder	Otwórz folder
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Otwiera folder w Eksploratorze. Dziennik jest nadpisywany przy każdym uruchomieniu i to właśnie jego należy dołączyć do zgłoszenia.
-Ore and stone	Ruda i kamień
-ore off	ruda wyłączona
-out of range	poza zasięgiem
-Overlay	Nakładka
-Override	Nadpisanie
-owned by someone (theft)	należy do kogoś (kradzież)
-Ownership	Własność
-Ownership oracle	Weryfikator własności
-Pace	Tempo
-part of a creature or a mechanism	część stworzenia lub mechanizmu
-paused: %s	wstrzymano: %s
-pick up off	podnoszenie wyłączone
-Plants	Rośliny
-plants off	rośliny wyłączone
-Player	Gracz
-Player equipment.	Ekwipunek gracza.
-Player not found in the scene yet.	Gracz nie został jeszcze znaleziony w scenie.
-Presets	Profile
-press a key (Escape cancels)	naciśnij klawisz (Escape anuluje)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Domyślnie chronione: chip pamięci uruchamia scenę wspomnień po podniesieniu, a element łamigłówki niszczy tę łamigłówkę. Włącz tylko wtedy, gdy chcesz, by były zbierane automatycznie.
-protected item name	nazwa chronionego przedmiotu
-Puts every setting and rule back to what it was at that moment.	Przywraca wszystkie ustawienia i reguły do stanu z tamtej chwili.
-puzzle or protected mechanism	łamigłówka lub chroniony mechanizm
-quest or memory trigger	wyzwalacz zadania lub wspomnienia
-Ranges (metres)	Zasięgi (metry)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Szczury, wiewiórki, ptaki, jaszczurki, żaby i salamandry: wszystko inne, co gra wkłada do torby w całości.
-Reaching nodes	Sięganie po punkty
-Rebind	Zmień przypisanie
-Recent loot	Ostatni łup
-Refresh	Odśwież
-Reload now	Wczytaj ponownie teraz
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Zastępuje wszystkie ustawienia oraz wszystkie reguły klas, etykiet i przedmiotów tym, co zawiera profil, i zapisuje to w MasterLooter.ini. Nic z bieżących ustawień nie zostaje zachowane, więc jeśli chcesz je zachować, zrób najpierw ich kopię.
-Reset all tags	Zresetuj wszystkie etykiety
-resolved	rozpoznano
-Retry the same object after (ms)	Ponów ten sam obiekt po (ms)
-Route id	Id trasy
-Rule	Reguła
-Save now	Zapisz teraz
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Zapisano jako \"%s\": nazwa profilu może zawierać litery, cyfry, spacje, myślniki i podkreślenia.
-Say so on screen when the bag stops taking things	Pokaż na ekranie, gdy torba przestaje przyjmować przedmioty
-scan %.1f ms	skanowanie %.1f ms
-Scan radius	Promień skanowania
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Skanowań: %ld, wysłanych zdarzeń: %ld, cykli przetwarzania: %ld, zabezpieczonych błędów: %ld, rozpoznanych rodzajów punktów: %d
-Scans per second	Skanowań na sekundę
-search item name or key (3+ letters)	szukaj nazwy lub klucza przedmiotu (3+ litery)
-Sending events	Wysyłanie zdarzeń
-Set	Ustaw
-Settings: %ls	Ustawienia: %ls
-Showing current overrides. Type to search all %d items.	Wyświetlono bieżące nadpisania. Wpisz tekst, aby przeszukać wszystkie %d przedmiotów.
-Showing the nearest %d of %d. The rest are further away.	Wyświetlono %d najbliższych z %d. Reszta jest dalej.
-Skip all	Pomiń wszystko
-Skip quest equipment	Pomijaj ekwipunek zadaniowy
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Narzędzia i ekwipunek, które gra oznacza jako ważne i których żaden sklep nie kupi: opryskiwacze nawozu i smaru, włócznie Kuku, pierścienie i naszyjniki zwiadowcy. 251 przedmiotów, prawie wszystkie o cenie katalogowej jednej miedziówki, a podniesienie jednego z ziemi za wcześnie może zaburzyć krok zadania.\n\nCzyta oba oznaczenia razem, więc przedmiot z tylko jednym z nich nie jest objęty. Opryskiwacz polowy jest niesprzedawalny i nie jest oznaczony jako ważny, i nadal trafia do torby.
-Skip items shops refuse to buy	Pomijaj przedmioty, których nie kupują sklepy
-Skip quest items	Pomijaj przedmioty zadaniowe
-skip: %s	pomiń: %s
-Small animals	Małe zwierzęta
-small animals off	małe zwierzęta wyłączone
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Niektóre obiekty świata nie mają czytelnej nazwy przedmiotu. Włączone: zbieraj je mimo to. Wyłączone: zostaw wszystko nierozpoznane.\n\nDotyczy to tylko przedmiotów leżących luzem. Przedmiot do podniesienia, za który ręczy tabela punktów, taki jak stosik monet czy sterta sztabek złota, zostanie podniesiony niezależnie od tego ustawienia: identyfikuje go to, że tabela nazywa prefab, a to, czy przedmiot w środku ma nazwę, to osobna sprawa. Jego własny przełącznik kategorii nadal obowiązuje.
-someone is wearing this; taking it would copy it	ktoś to nosi; zabranie tego stworzyłoby kopię
-stack at one point (storage contents)	stos w jednym miejscu (zawartość magazynu)
-Status	Stan
-Stop pets looting	Powstrzymaj zwierzęta przed zbieraniem
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Stoły, krzesła, łóżka, dywany, lampy, świece, obrazy, wazony i reszta umeblowanego pomieszczenia, niezależnie od tego, czy podnosisz coś z podłogi, czy bierzesz je z jego własnego punktu interakcji. Większość ma cenę katalogową miedziaka lub dwóch, ale dywany i luksusowe łóżka sięgają tysięcy, więc włącz to przed umeblowaniem domu. Skrzynie i inne rzeczy, które coś przechowują, podlegają zamiast tego kategorii Pojemniki. Domyślnie wyłączone.
-Tag	Etykieta
-Tags	Etykiety
-tags, any of which can be set to never in the Tags tab:	etykiety, z których każdą można ustawić na „nigdy” w zakładce Etykiety:
-Take goods that belong to someone	Zbieraj rzeczy należące do kogoś
-Take goods that belong to someone, on / off	Zbieranie rzeczy należących do kogoś wł. / wył.
-Take items the database cannot name	Zbieraj przedmioty, których baza danych nie potrafi nazwać
-Pets and companions follow the filters	Zwierzęta i towarzysze przestrzegają filtrów
-Take owned goods on / off	Zbieranie cudzego mienia wł. / wył.
-take this one by hand, looting it can lock the quest	weź to ręcznie, zebranie tego może zablokować zadanie
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Silnik skanuje otoczenie i zbiera to, na co pozwalają reguły. Wyłączone oznacza, że nic nie jest zbierane automatycznie; klawisz szybkiego zbierania nadal działa.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Gra wypełnia dane punktu tylko wtedy, gdy uzna, że możesz go dosięgnąć. Aktywacja prosi ją, by zrobiła to z oddali, co pozwala też wydobyć żyłę rudy tam, gdzie stoi. Żyły odpowiadają po kilku sekundach, podczas gdy krzew potrzebuje na to ułamka sekundy.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Gra usuwa zebrane obiekty z opóźnieniem. To zapobiega dwukrotnemu wysłaniu tego samego obiektu, zanim zniknie.
-The game treats this as stealing and will put a bounty on you.	Gra traktuje to jako kradzież i nałoży na ciebie nagrodę.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod nigdy nie zamachuje się kilofem. Uruchamia własną sekwencję pęknięcia żyły, a gra przechodzi wtedy przez jeden wiersz upuszczenia, podczas gdy prawdziwy zamach przechodzi przez dwa, więc bonus twojego narzędzia górniczego nic nie daje, gdy to mod wydobywa rudę. Ta opcja dokłada brakującą rudę tą samą ścieżką upuszczania, której używa gra, więc jest to prawdziwa ruda wysypana na ziemię, a nie przedmiot skopiowany do twojej torby. Ustaw ją na to, co twoje narzędzie daje ręcznie, minus jeden: wiertło, które ręcznie daje trzy, chce tutaj 2. Dotyczy to tylko żyły rozbitej przez ten mod, więc wydobycie ręczne pozostaje nietknięte i oba bonusy nie mogą się sumować.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	W tej sesji: podniesiono %ld, zebrano %ld, złapano %ld, padlina: %ld
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Drewno i gałęzie na ziemi oraz punkty, które je dają. To, co zawiera większość z nich, jest odczytywane z samych danych gry, więc odrzucenie klasy wood w zakładce Klasy zostawia drzewa na miejscu, a także drewno pod nimi. Tam, gdzie gra nic nie mówi o punkcie, ten przełącznik jest jedyną kontrolą, jaką ma.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Aby zostawić jeden gatunek w spokoju, ustaw na „nigdy” to, w co się zamienia, w zakładce Przedmioty: Item_Tench, Item_Ricefish, Item_Iguana. Mod odczytuje własny wiersz stworzenia w tabeli postaci gry, więc wie, na jaki gatunek patrzy, zanim cokolwiek złapie. Kilka nietypowych stworzeń nadal opiera się na domysłach z nazwy modelu i jest łapanych tylko według kategorii.
-Treasure and keepsakes	Skarby i pamiątki
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dwa przyciski naraz, nigdy jeden: każdy pojedynczy przycisk już coś robi w tej grze. Mod tylko odczytuje pad, więc gra nadal widzi oba przyciski. Wybierz parę, która razem nic nie robi, na przykład oba przyciski na barkach albo Back i jeden z przycisków twarzy.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dwie rzeczy, które coś w sobie mieszczą. Skrzynie, kufry i punkty łupu, które otwierasz, a które rzadko odpowiadają na zdarzenie zbierania. Oraz wszystko na ziemi, czego zadaniem jest coś mieścić: butelki, słoje, gliniane garnki, bukłaki, wazony i skrzynie na zapasy, które sam stawiasz. Domyślnie wyłączone, a wyłączone znaczy, że półka pełna ceramiki zostaje tam, gdzie stoi. Skrzynie z nagrodami nie są tym objęte, bo to łup sam w sobie i należy do Skarby i pamiątki w zakładce Klasy.\n\nTego, co wychodzi ze skrzyni, nie sprawdza się względem twoich filtrów. Gra wydaje zawartość za jednym razem, a mod nigdy nie widzi jej jako obiektów, więc dla nich ten przełącznik działa na zasadzie wszystko albo nic.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Nieprzypisane, dopóki go nie ustawisz. Gra nazywa zabieranie cudzego mienia kradzieżą i nakłada za to na ciebie nagrodę, więc to przełącznik, który chcesz włączyć na chwilę i zaraz wyłączyć, co słabo pasuje do menu.
-Unidentified nodes	Nierozpoznane punkty
-unidentified nodes off	nierozpoznane punkty wyłączone
-unidentified: could be a fish, a flying insect or a bird	nierozpoznane: może być rybą, latającym owadem albo ptakiem
-unidentified: could be an insect or a small animal	nierozpoznane: może być owadem albo małym zwierzęciem
-unnamed item	przedmiot bez nazwy
-Use this language	Użyj tego języka
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Wykorzystuje własne sprawdzenie gry Zabierz lub Ukradnij; cudze mienie jest pomijane, dopóki nie zostanie raz zaobserwowane.
-using the player's own field	wykorzystując własne pole gracza
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Warzywa, owoce i zboża: bataty, jęczmień, kapusta, jabłka, winogrona i reszta uprawianej oraz zbieranej żywności, zarówno na roślinie, jak i luzem na ziemi. Kiedyś podlegały kategorii Przedmioty na ziemi, dlatego wyłączenie Roślin nadal opróżniało pole: z 72 gniazd zbierania w grze 44 to uprawy, a tylko 28 to rośliny.
-Verbose log	Szczegółowy dziennik
-Verdict	Werdykt
-waiting	oczekiwanie
-waiting for the game to check an item	czekanie, aż gra sprawdzi przedmiot
-waiting for the game to check ownership once	czekanie, aż gra raz sprawdzi własność
-Waiting for the world to load.	Oczekiwanie na wczytanie świata.
-Watch	Obserwuj
-Watch mode	Tryb obserwacji
-Watch mode (menu stays up, you keep playing)	Tryb obserwacji (menu pozostaje otwarte, ty grasz dalej)
-Watch mode: the game has your controls. %s to interact, %s to close.	Tryb obserwacji: gra ma kontrolę nad sterowaniem. %s, aby wejść w interakcję, %s, aby zamknąć.
-Weapons and armor	Broń i zbroja
-What enters the working list at all. The ranges below are clamped to it.	Decyduje o tym, co w ogóle trafia na listę roboczą. Poniższe zasięgi są do niej ograniczone.
-What to collect	Co zbierać
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Kręci korbą za ciebie i zbiera to, co się pojawi, uruchamiając te same przejścia stanów, które gra uruchamia, gdy trzymasz przycisk interakcji. Studnia w ogóle nie generuje zdarzenia zbierania, więc jest to odtworzenie zarejestrowanej sekwencji, a nie proszenie gry o cokolwiek. Domyślnie wyłączone, ponieważ studnia potraktowana błędnie zostaje bez wiadra.
-Wood	Drewno
-wood off	drewno wyłączone
-World (actor manager)	Świat (menedżer aktorów)
-worn by someone	noszone przez kogoś
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Noszony ekwipunek, który wrogowie upuszczają, gdy giną. Tani i ciężki, ale liczny.
-worn or carried by you	noszone lub przenoszone przez ciebie
-list price %lld copper	cena katalogowa %lld miedziaków
-Wrap the swapchain	Opakuj swapchain
-Write translation template	Zapisz szablon tłumaczenia
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Zapisuje MasterLooter.template.txt obok wtyczki, zawierający każdy wiersz, który menu pokazało w tej sesji. Otwórz najpierw wszystkie zakładki, bo wiersz pojawia się dopiero po narysowaniu. Przetłumacz prawą stronę każdego wpisu, zapisz plik jako MasterLooter.<language>.txt i wpisz ten język tutaj.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Zapisuje ustawienia w obecnym stanie do \"%s\". Wczytaj go, zmień, co chcesz, a potem zapisz ponownie.
-Writes the settings as they are now, named %s.	Zapisuje ustawienia w obecnym stanie pod nazwą %s.
-yes	tak
-your rules refuse all ore, jewels and stone	twoje reguły odrzucają rudę, klejnoty i kamień
-your rules refuse all stone	twoje reguły odrzucają cały kamień
-your rules refuse everything this node holds	twoje reguły odrzucają wszystko, co zawiera ten punkt
-part of a mechanism, not loose loot	część mechanizmu, nie luźny łup
-yours, just out of your hand	twoje, właśnie wypuszczone z ręki
-%d last time	%d ostatnim razem
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Kombinacja klawiszy lub kontrolera otwiera ten magazyn z dowolnego miejsca i zamyka go ponownie. Klawisz innego magazynu przełącza od razu na niego.
-a Master Looter key	klawisz Master Looter
-a Master Looter shortcut	skrót Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Chwilę po tym, jak przedmiot trafi do torby, Private Storage Master przenosi go do pierwszego magazynu poniżej, który go przyjmuje, dokładnie tak, jak zrobiłbyś to sam przy tym magazynie. Przenoszone jest tylko to, co podniósł Master Looter, nigdy to, co podniosłeś ręcznie, a z ciała lub padliny tylko to, na co pozwalają twoje reguły przedmiotów. Nic się nie przenosi, gdy magazyn jest otwarty lub poza swobodną rozgrywką; klucze, dokumenty, przedmioty zadaniowe i wszystko z listy Nigdy nie przenoś zostają na miejscu, a to, czego nie przyjmie żaden magazyn, zostaje w torbie.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Zwierzę zbiera, co mu się podoba, a gra nie ma na to żadnego przełącznika. Włączone: zwierzę słyszy odmowę, zanim sięgnie po luźny przedmiot, który twoje reguły przedmiotów, znaczniki, klasy albo próg wartości odrzucają, a to, co weźmie z ciała, a co twoje reguły przedmiotów, znaczniki albo klasy odrzucają, zostaje usunięte z ekwipunku zaraz po trafieniu do niego, z komunikatem mówiącym, co zniknęło. Przedmioty zadaniowe i chronione nie są usuwane nigdy, a nic, co już leży w twojej torbie, nie zostaje ruszone.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nic, co podniesiesz sam, nigdy nie zostanie usunięte, niezależnie od tego, czy towarzyszy ci zwierzę lub najemnik.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Zwierzę lub towarzysz, który złupi ciało, kładzie to, co znalazł, do twojej torby. Włączone, te przedmioty trafiają do magazynu tak samo jak własne znaleziska Master Looter, o ile pozwalają na to twoje reguły przedmiotów. Luźne przedmioty, które podniesie zwierzę, gra zgłasza jako twoje własne znaleziska, więc te zostają w torbie.
-a seed planted in your camp farm	nasiono zasadzone na twoim polu w obozie
-Add	Dodaj
-add an item: type 3+ letters of its name	dodaj przedmiot: wpisz 3 lub więcej liter jego nazwy
-also %s	także %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	żyła rudy, zostawiona twojemu kilofowi, dopóki Wydobywaj żyły rudy za ciebie jest wyłączone
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Najwyżej jedna linia na sekundę, nazywająca każdy magazyn i ile do niego trafiło. Wyłączone, nic nie jest pokazywane i trafia to tylko do dziennika.
-Click again to reset	Kliknij ponownie, aby zresetować
-Detailed log	Szczegółowy dziennik
-Drop refused loot from bodies	Upuszczaj odrzucony łup z ciał
-Each item goes to the first storage in this list that takes it.	Każdy przedmiot trafia do pierwszego magazynu na tej liście, który go przyjmuje.
-Empty: auto-store may move anything a storage takes.	Puste: automatyczne magazynowanie może przenieść wszystko, co przyjmuje magazyn.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Rozmiar każdego magazynu i liczba zajętych miejsc, zapisywane do PrivateStorageMaster.log. Dołącz go do zgłoszenia dotyczącego rozmiaru.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Dla modów pojemności JSON: poniższe rozmiary magazynów są ignorowane, a decyduje gra albo ten mod.
-game size (%d)	rozmiar gry (%d)
-Game window	Okno gry
-hold a button, then press the one that opens it (Escape cancels)	przytrzymaj przycisk, potem naciśnij ten, który go otwiera (Escape anuluje)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Przytrzymaj jeden lub więcej przycisków, potem naciśnij ten, który otwiera magazyn. Naciśnięty przycisk jest ukrywany przed grą, dopóki pozostałe są przytrzymane.
-Hold other keys back while Ctrl is down	Powstrzymuj inne klawisze, dopóki Ctrl jest wciśnięty
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Ile miejsc w Prywatnym magazynie pochodzi z kupionych rozszerzeń i z fabuły. Suma na suwaku je uwzględnia, więc rozmiar bazowy to suma pomniejszona o nie.
-item %u	przedmiot %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Przedmioty, które automatyczne magazynowanie zawsze zostawia w torbie. Domyślnie to każda waluta: srebro, sakiewki monet, sztabki złota, fundusze i zapasy obozu, żetony i obligacje. Przywróć wartości domyślne poniżej przywraca tę listę.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Jego ustawienia znajdują się w PrivateStorageMaster.ini obok wtyczki. Zmiany tutaj są tam zapisywane od razu.
-Last error	Ostatni błąd
-Leave every size alone	Zostaw każdy rozmiar bez zmian
-left as the game has them	pozostawione takie, jak ma je gra
-load a save to see it	wczytaj zapis, aby to zobaczyć
-more matches; type more of the name	więcej dopasowań; wpisz więcej liter nazwy
-Never move	Nigdy nie przenoś
-no item by that name that is not listed already	brak przedmiotu o tej nazwie, który nie jest już na liście
-none seen	jeszcze nie widziano
-not found, bound keys also reach the game	nie znaleziono, przypisane klawisze docierają też do gry
-Not on this game version: Private Storage Master could not find the move it needs.	Nie na tej wersji gry: Private Storage Master nie znalazł potrzebnego przeniesienia.
-nothing	nic
-now %d of %d used	teraz użyte %d z %d
-off, see the error below	wyłączone, zobacz błąd poniżej
-off, the mod is disabled	wyłączone, mod jest wyłączony
-on XInput slot %d	na slocie XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Włączone, przenoszona jest tylko ilość, która właśnie przybyła, więc jedzenie i mikstury, które już miałeś, zostają w torbie. Wyłączone, przenosi się cały stos.
-Only move what was picked up	Przenoś tylko to, co zostało podniesione
-Open now	Otwórz teraz
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	naciśnij klawisz, z Ctrl, Shift lub Alt, jeśli chcesz (Escape anuluje)
-Private Storage expansions	Rozszerzenia Prywatnego magazynu
-Private Storage Master %s for game build %s	Private Storage Master %s dla wersji gry %s
-Private Storage Master did not hand over its defaults	Private Storage Master nie przekazał swoich wartości domyślnych
-Private Storage Master did not hand over its store loot settings.	Private Storage Master nie przekazał swoich ustawień magazynowania łupu.
-Private Storage Master on	Private Storage Master włączony
-Private Storage Master refused the change	Private Storage Master odrzucił zmianę
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	Zainstalowano też PrivateStorageAnywhere.asi. Oba zmieniają te same części gry; usuń tamten.
-Put what Master Looter picks up into storage	Umieszczaj w magazynie to, co podnosi Master Looter
-read from the save	odczytane z zapisu
-Reload from the ini	Wczytaj ponownie z pliku ini
-Remove	Usuń
-Reset to defaults	Przywróć wartości domyślne
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Przeszukanie ciała lub padliny oddaje wszystko, co posiada, a mod widzi to dopiero, gdy trafi do torby. Włączone: to, co z tego odrzucają twoje reguły przedmiotów, znaczniki, klasy albo próg wartości, jest od razu odkładane z powrotem na ziemię obok ciebie, tym samym upuszczeniem, którego gra używa, gdy sam coś upuszczasz, jedna kupka na każdy stos. Obejmuje to zarówno przeszukania samego moda, jak i ciała, które łupi zwierzę lub towarzysz, których odrzucone przedmioty również lądują obok ciebie. Ciało, które przeszukasz sam, zachowuje to, co dało. Pieniądze, dokumenty, przedmioty zadaniowe i chronione przedmioty zostają w torbie.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Przeszukiwanie zabitych przez ciebie ludzi, raz na ciało. Zwierzęta podlegają pod Truchła. To, co daje przeszukanie, dociera, zanim zobaczą to twoje filtry, tak samo jak przy truchle, a Upuszczaj odrzucony łup z ciał w Ogólnych odkłada z powrotem to, co odrzucają.
-set	ustawione
-set this launch	ustawione na to uruchomienie
-Settings file	Plik ustawień
-Show a notice when loot is stored	Pokaż powiadomienie, gdy łup zostanie zmagazynowany
-Size changes take effect the next time the game starts.	Zmiany rozmiaru zaczynają obowiązywać przy następnym uruchomieniu gry.
-Sizes	Rozmiary
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Oprawianie zabitych przez ciebie zwierząt, raz na truchło. Ludzie podlegają pod Ciała. Mod nigdy nie widzi tego, co daje oprawianie, zanim to dotrze, więc twoje filtry nie mogą powstrzymać tego przed przybyciem. Aby to, co odrzucają, trafiało z powrotem na ziemię, włącz Upuszczaj odrzucony łup z ciał w Ogólnych.
-Some changes take effect the next time the game starts.	Niektóre zmiany zaczynają obowiązywać przy następnym uruchomieniu gry.
-Stop pets looting bodies	Powstrzymaj zwierzęta przed łupieniem ciał
-Stop pets picking up loose items	Powstrzymaj zwierzęta przed podnoszeniem luźnych przedmiotów
-Storage	Magazyn
-Storage keys	Klawisze magazynu
-Storage sizes	Rozmiary magazynów
-Store loot	Magazynuj łup
-Store what your pet loots from bodies	Magazynuj to, co twoje zwierzę złupi z ciał
-Storing loot needs a newer Private Storage Master.	Magazynowanie łupu wymaga nowszego Private Storage Master.
-the size dump	zrzut rozmiarów
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Gra pyta, zanim zwierzę weźmie przedmiot leżący na ziemi, a to odpowiada nie. Zwierzę mija go, więc później nie trzeba niczego usuwać. Czy najemnikowi zadawane jest to samo pytanie, nie zostało sprawdzone.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Gra pyta osobno, zanim zwierzę złupi ciało, a to odpowiada nie. Włącz jedno z dwóch, a nie drugie, jeśli chcesz, żeby zwierzę obdzierało zwłoki, ale nie zbierało luźnych przedmiotów, albo odwrotnie.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Przypisania klawiszy zostały przeniesione z PrivateStorageAnywhere.ini przy pierwszym uruchomieniu.
-the key-block toggle	przełącznik blokady klawiszy
-The list is full at %d items.	Lista jest pełna przy %d przedmiotach.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Suma, wliczając kupione rozszerzenia i miejsca fabularne. Lewy koniec zachowuje rozmiar gry.
-This chest holds one of each collectible, so its slots cannot be changed.	Ta skrzynia zawiera po jednym egzemplarzu każdego kolekcjonerskiego przedmiotu, więc liczby jej miejsc nie można zmienić.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Ta zakładka wymaga wersji Private Storage Master, która pasuje do tej wersji Master Looter.
-Turn that on and off	Włącz to i wyłącz
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Dopóki Ctrl, lub jakikolwiek modyfikator, którego używają twoje klawisze magazynu, jest wciśnięty, inne klawisze są powstrzymywane przed dotarciem do gry, więc zsunięcie się z klawisza magazynu nie uruchamia umiejętności. Ruch, spacja, Tab, Enter, Escape, Alt+F4 oraz klawisze, których gra używa z Ctrl (Z, Shift, +), nadal docierają.
-working	działa
-Write the size dump to the log	Zapisz zrzut rozmiarów do dziennika
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Zapisuje każde naciśnięcie klawisza, otwarcie i zamknięcie do PrivateStorageMaster.log i zachowuje ostatnie 5 sesji. Wyłączone, dziennik zachowuje podsumowanie uruchomienia, błędy i zrzut rozmiarów oraz ostatnie dwie sesje.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Zapisuje każde naciśnięcie klawisza, otwarcie i zamknięcie do PrivateStorageMaster.log. Wyłączone, dziennik zachowuje podsumowanie uruchomienia, błędy i zrzut rozmiarów.
-your own camp farm (off)	twoje własne pole w obozie (wyłączone)
-%d of %d, the rest do not stack	%d z %d, reszta nie łączy się w stos
-%s %s for game build %s	%s %s dla wersji gry %s
-%s refused the change: %s	%s odrzucił zmianę: %s
-Empty your big stacks before turning this down or off.	Opróżnij swoje duże stosy, zanim to obniżysz lub wyłączysz.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limit każdego przedmiotu, który tworzy stos, jest mnożony przy starcie gry. Ustawienie zapisuje się we własnym ini tego moda, gdy tylko je wybierzesz.
-Item stacks: %s	Stosy przedmiotów: %s
-Items raised	Podniesione przedmioty
-Largest limit	Największy limit
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Obniżenie mnożnika nie zmniejsza stosu, który już zbudowałeś. Slot zawierający więcej, niż teraz pozwala gra, zachowuje to, co w nim jest, dopóki czegoś z niego nie zabierzesz, a wszystko ponad nowy limit może zostać utracone.
-Off	Wyłączone
-off	wyłączone
-Raising stack limits	Podnoszenie limitów stosu
-Restart the game for the multiplier you picked to take effect.	Zrestartuj grę, aby wybrany mnożnik zaczął obowiązywać.
-Saved	Zapisano
-Stack multiplier	Mnożnik stosu
-Stacks	Stosy
-stacks are the size the game ships	stosy mają rozmiar, z jakim wydano grę
-That mod did not hand over its stack settings.	Ten mod nie przekazał swoich ustawień stosu.
-This launch	To uruchomienie
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Ta zakładka wymaga Stack Master lub wersji Private Storage Master, która podnosi limity stosu.
-Why	Dlaczego
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Większość rzeczy gra pozwala ci ułożyć w stos do 100 sztuk, więc przy x10 mieści się ich 1000. Dotyczy wszystkiego, co tworzy stos, a nigdy tego, co go nie tworzy, jak broń i zbroja, a najgłębsze stosy w grze zatrzymują się na limicie, który ten mod podaje powyżej. Mnożnik jest odczytywany przy starcie gry, więc grę trzeba zrestartować, żeby zaczął obowiązywać.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Niektóre przedmioty osiągnęły największy stos, na jaki pozwala ten mod, %d, i tam się zatrzymały.
-x%d, by %s	x%d, od %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ustąpił miejsca innemu modowi, więc zmiana tego tutaj nic by nie dała. Ten mod nie jest tym, do którego to menu ma dostęp, więc ustaw mnożnik bezpośrednio w nim.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s nie jest modem ustawiającym rozmiary stosów, więc zmiana tego tutaj nic by nie dała. Zamiast tego ustaw mnożnik w %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Większy mnożnik zaczyna działać od razu, gdy go wybierzesz. Mniejszy czeka do następnego uruchomienia.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Większość rzeczy gra pozwala ci ułożyć w stos do 100 sztuk, więc przy x10 mieści się ich 1000. Dotyczy wszystkiego, co tworzy stos, a nigdy tego, co go nie tworzy, jak broń i zbroja, a najgłębsze stosy w grze zatrzymują się na limicie, który ten mod podaje powyżej. Wybranie większego mnożnika zaczyna działać od razu; mniejszy czeka do następnego uruchomienia, ponieważ już zbudowanego stosu nie da się zmniejszyć poniżej tego, co w nim jest.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Czeka na restart, albo wybierz go ponownie w świecie gry, a zacznie działać od razu.
-you dropped this	wyrzucone przez ciebie
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Stworzenie, któremu gra nie daje własnego przedmiotu, na przykład kolonię świetlików, ocenia ten przełącznik i karta Klasy, gdzie kolonia świetlików liczy się jako insect. Żadna reguła znacznika ani przedmiotu go nie dosięgnie, bo nie ma przedmiotu, z którym można by ją porównać.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Od Private Storage Master 1.1.4 domyślnie jest na niej też Arrow, więc strzały, które podniesiesz z powrotem, zostają w kołczanie.
-a placed Field Pot or Bonfire	postawiony kocioł polowy lub ognisko
-Watch mode: the game has your controls. %s to interact.	Tryb obserwacji: gra ma kontrolę nad sterowaniem. %s, aby wejść w interakcję.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Jeden klawisz osobno. Kombinacje z Ctrl i Alt nigdy nie są odczytywane, bo te klawisze milczą, gdy wciśnięty jest Ctrl lub Alt.
-a crafting station	stanowisko rzemieślnicze
-Dyes	Barwniki
-dyes off	barwniki wyłączone
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Wszystkie 60 barwników, zarówno te, które już znasz, jak i te, których nie znasz. Gra oznacza każdy barwnik również jako mebel, ale o nich decyduje ten przełącznik. Barwniki na półce w sklepie należą do sklepikarza i zostają na miejscu, chyba że włączone jest Zbieraj rzeczy należące do kogoś. Domyślnie wyłączone.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Ptaki lądują tylko wtedy, gdy karmnik jest zapełniony co najmniej w jednym procencie, dlatego zachowuje rozmiar z gry.
-Clear floors	Wyczyść progi
-Floor	Próg
-general	ogólny
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Przedmioty tej klasy o cenie katalogowej niższej niż tyle miedziaków są pomijane, zamiast według Minimalnej ceny katalogowej z karty Ogólne. Przeciągnij albo Ctrl+kliknij, aby wpisać liczbę. Przy 0 klasa stosuje się do karty Ogólne.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Wyłączone ukrywa powiadomienia, które mod pokazuje na ekranie. Cztery i tak się pojawiają, bo wymagają uwagi: pełna torba, która ma własny przełącznik poniżej; zainstalowany inny mod do zbierania; menu w trybie Obserwuj; oraz ustawienia przywrócone po zniknięciu MasterLooter.ini.
-Show on-screen notices	Pokazuj powiadomienia na ekranie
-a door, switch or other mechanism, not loot	drzwi, przełącznik lub inny mechanizm, nie łup
-machinery or a fixture, not loot	maszyneria lub wyposażenie, nie łup
-on a living creature	na żywej istocie
-Leave living creatures alone	Zostaw żywe istoty w spokoju
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Pomija wszystko, co jest przytwierdzone do wciąż żywej istoty, na przykład komórki Abyss na kamiennym krabie. Zabranie jednej zabija istotę, która potem nie liczy się do wyzwania i traci własny łup. Martwe istoty nie są objęte, a Padlina nadal je oprawia. Łapanie małych zwierząt ma osobny przełącznik. Po wyłączeniu mod je zabiera.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s ustawia każdy stos na co najmniej %d przez StackSize w swoim ini, więc mnożnik nic nie robi. Ustaw tam StackSize=0, żeby go używać.
-Clear multipliers	Wyczyść mnożniki
-every stack at least %d, by %s	każdy stos co najmniej %d, przez %s
-item name not loaded yet	nazwa przedmiotu nie została jeszcze wczytana
-item names unavailable	nazwy przedmiotów są niedostępne
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Ruda, klejnoty, kamień, drewno, skóry, zioła, barwniki, towary handlowe i inne materiały rzemieślnicze.
-part of the Reed Field quest, take it by hand	część zadania Reed Field, weź to ręcznie
 %d / %d collected (%.0f%%)	%d / %d zebrano (%.0f%%)
+%d classes	%d klas
 %d enemies / bosses	%d wrogów / bossów
 %d items	%d przedmiotów
 %d items shown	wyświetlono %d przedmiotów
+%d items, %d classes, %d tags	%d przedmiotów, %d klas, %d etykiet
+%d last time	%d ostatnim razem
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d wiersz(y) zignorowano: znaczniki %%d lub %%s nie zgadzają się z oryginałem angielskim, a ich użycie wyświetliłoby błędne wartości.
+%d matches%s	%d wyników%s
 %d missing piece(s) pinned on map!	Przypięto %d brakujących elementów na mapie!
 %d node kinds learned this session.	Poznano %d typów złóż w tej sesji.
+%d objects within scan range, %d lootable now.	%d obiektów w zasięgu skanowania, %d do zdobycia teraz.
 %d of %d	%d z %d
+%d of %d, the rest do not stack	%d z %d, reszta nie łączy się w stos
+%d overrides	%d nadpisań
 %d personal milestones completed; first: %s	Ukończono %d osobistych kamieni milowych; pierwszy: %s
 %d recipes	%d przepisów
 %lld copper	%lld miedzi
+%s %s for game build %s	%s %s dla wersji gry %s
+%s (key %u, row %d, tier %d)	%s (klucz %u, wiersz %d, poziom %d)
+%s (never looted)	%s (nigdy nie zebrano)
 %s (Respawn ~%um %02us)	%s (Odrodzenie ~%um %02us)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ustąpił miejsca innemu modowi, więc zmiana tego tutaj nic by nie dała. Ten mod nie jest tym, do którego to menu ma dostęp, więc ustaw mnożnik bezpośrednio w nim.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s nie jest modem ustawiającym rozmiary stosów, więc zmiana tego tutaj nic by nie dała. Zamiast tego ustaw mnożnik w %s.
+%s refused the change: %s	%s odrzucił zmianę: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s ustawia każdy stos na co najmniej %d przez StackSize w swoim ini, więc mnożnik nic nie robi. Ustaw tam StackSize=0, żeby go używać.
 %s straight-line from you (%s)	%s w linii prostej od ciebie (%s)
 %s, %d rules, %s	%s, %d reguł, %s
+%s, let go to keep it	%s, puść, aby zachować
+1 match%s	1 wynik%s
 1x (off)	1x (wył.)
+3 of 3	3 z 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" już istnieje. Nadpisanie wymaga potwierdzenia.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Kopia zapasowa jest tworzona, gdy ustawienia lub dane kolekcji różnią się od najnowszej. Zawiera ustawienia, oznaczenia kolekcji, pinezki mapy, cele i zapisane trasy; ostatnie dwanaście jest przechowywanych w MasterLooter.backups obok wtyczki.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Kopia zapasowa jest tworzona, gdy ustawienia lub kolekcja różnią się od najnowszej. Zawiera ustawienia, oznaczenia, pinezki, cele i trasy; ostatnie dwanaście są zachowywane. Kopie, presety i kopia MasterLooter.ini są w %s, poza zasięgiem menedżera modów, a brakujący MasterLooter.ini jest przywracany przy następnym uruchomieniu.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Większy mnożnik zaczyna działać od razu, gdy go wybierzesz. Mniejszy czeka do następnego uruchomienia.
+a crafting station	stanowisko rzemieślnicze
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Stworzenie, któremu gra nie daje własnego przedmiotu, na przykład kolonię świetlików, ocenia ten przełącznik i karta Klasy, gdzie kolonia świetlików liczy się jako insect. Żadna reguła znacznika ani przedmiotu go nie dosięgnie, bo nie ma przedmiotu, z którym można by ją porównać.
+a door, switch or other mechanism, not loot	drzwi, przełącznik lub inny mechanizm, nie łup
 A floor set for a class on the Classes tab takes the place of this one for that class.	Próg ustawiony dla klasy na karcie Klasy zastępuje ten próg dla tej klasy.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Kombinacja klawiszy lub kontrolera otwiera ten magazyn z dowolnego miejsca i zamyka go ponownie. Klawisz innego magazynu przełącza od razu na niego.
+a Master Looter key	klawisz Master Looter
+a Master Looter shortcut	skrót Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Zwierzę zbiera, co mu się podoba, a gra nie ma na to żadnego przełącznika. Włączone: zwierzę słyszy odmowę, zanim sięgnie po luźny przedmiot, który twoje reguły przedmiotów, znaczniki, klasy albo próg wartości odrzucają, a to, co weźmie z ciała, a co twoje reguły przedmiotów, znaczniki albo klasy odrzucają, zostaje usunięte z ekwipunku zaraz po trafieniu do niego, z komunikatem mówiącym, co zniknęło. Przedmioty zadaniowe i chronione nie są usuwane nigdy, a nic, co już leży w twojej torbie, nie zostaje ruszone.
+a placed Field Pot or Bonfire	postawiony kocioł polowy lub ognisko
 a reason this build of Master Looter does not know	powód nieznany tej wersji Master Looter
 a sea creature you can ride, never caught	morskie stworzenie do jazdy, nigdy nie złapane
+a seed planted in your camp farm	nasiono zasadzone na twoim polu w obozie
 a trap, not loot	pułapka, nie łup
+Abyss and Kuku	Abyss i Kuku
 Abyss Gear	Ekwipunek Otchłani
+Abyss gear, Kuku pots and their parts.	Ekwipunek Abyss, dzbany Kuku i ich części.
 abyss-gear	ekwipunek-otchłani
 Accent colors	Kolory akcentów
 Accepts any matching item of this category	Akceptuje dowolny pasujący przedmiot z tej kategorii
+Accessories	Akcesoria
 ACTIVE	AKTYWNY
 Active time	Czas aktywny
+Add	Dodaj
+add an item: type 3+ letters of its name	dodaj przedmiot: wpisz 3 lub więcej liter jego nazwy
 Add Stop Here	Dodaj przystanek tutaj
 Add to goals	Dodaj do celów
 Add to my collection	Dodaj do mojej kolekcji
@@ -508,17 +91,29 @@ All categories	Wszystkie kategorie
 All missing pieces are already in Goals.	Wszystkie brakujące elementy są już w Celach.
 All rarities	Wszystkie rzadkości
 All sources	Wszystkie źródła
+allowed	dozwolone
 Already in goals	Już w celach
+also %s	także %s
 Always	Zawsze
+always	zawsze
+always beats the class rule; never beats always	„zawsze” bije regułę klasy; „nigdy” bije „zawsze”
 Always loot Tier+	Zawsze zbieraj Poziom+
 Amethyst	Ametyst
+Ammunition	Amunicja
+an ore vein, left to your pickaxe while Mine ore veins for you is off	żyła rudy, zostawiona twojemu kilofowi, dopóki Wydobywaj żyły rudy za ciebie jest wyłączone
 another mod is changing stack limits instead	inny mod zmienia limity stosów
+Arm mechanism containers too	Aktywuj też mechanizmy pojemników
+Arm nodes ourselves	Aktywuj punkty samodzielnie
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Aktywacja ignoruje ściany. Ustaw krótki zasięg, bo inaczej zbierzesz coś przez ścianę sąsiedniego pomieszczenia. Ruda jest wyjątkiem i zawsze jest sięgana z odległości do 25 m, ponieważ żyła odpowiada dopiero po kilku sekundach, a pytanie o nią dopiero, gdy już przy niej stoisz, sprawia, że otwiera się za późno, by miało to sens.
+Arming range	Zasięg aktywacji
 ATK	ATK
 Attack Reagent	Odczynnik ataku
 Attributes	Atrybuty
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Łup
+Auto-loot enabled	Automatyczne zbieranie włączone
 Auto-loot missing goal ingredients	Automatycznie zbieraj brakujące składniki
+Auto-loot on / off	Automatyczne zbieranie wł. / wył.
 Auto-Loot: OFF	Auto-Łup: WYŁ.
 Auto-Loot: ON	Auto-Łup: WŁ.
 Auto-Loot: PAUSED	Auto-Łup: WSTRZYMANY
@@ -528,25 +123,40 @@ Automation	Automatyzacja
 Azure steel	Lazurowa stal
 Back to item	Powrót do przedmiotu
 backpack packaged	plecak spakowany
+Backups	Kopie zapasowe
 Bag	Torba
 Bag FULL	Torba PEŁNA
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Torba: %lld  |  Skrzynia: %lld  |  Razem: %lld
 Balanced	Zrównoważony
 Birds	Ptaki
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Ptaki lądują tylko wtedy, gdy karmnik jest zapełniony co najmniej w jednym procencie, dlatego zachowuje rozmiar z gry.
 Blacksmith	Kowal
 Blacksmith / crafting location	Kowal / miejsce wytwarzania
+blank for English	puste dla angielskiego
+Bodies	Ciała
+bodies off	ciała wył.
+Books and papers	Książki i dokumenty
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Nagrody za bossów, artefakty, przedmioty pamięci, sakiewki z monetami i skrzynie z nagrodami.
 Bottom Left	Lewy dół
 Bottom Right	Prawy dół
 Brass	Mosiądz
+Break veins open rather than emptying them	Rozbijaj żyły zamiast je opróżniać
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Motyle, chrząszcze, ważki, pszczoły, pająki, skorpiony, ślimaki i inne drobne stworzenia, które gra klasyfikuje jako owady. Gatunki pochodzą z tabeli stworzeń; stworzenie, którego tabela nie potrafi nazwać, jest łapane tylko wtedy, gdy włączone są wszystkie kategorie, do których mogłoby należeć (coś latającego może być rybą, owadem albo ptakiem).
 By name	Według nazwy
 By tier	Według poziomu
 Can craft now:	Można wytworzyć:
+captured	przechwycono
+Carcasses	Padlina
+Carcasses and bodies	Padlina i ciała
+carcasses off	padlina wyłączona
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Torba: %d / %d miejsc (%.0f%%)  |  Unikalne: %zu  |  Sztuk: %lld  |  Szac. wartość: %lld miedzi
 Catalog location	Lokalizacja z katalogu
 Catalyst	Katalizator
 catalyst	katalizator
+Catching	Łapanie
 Category	Kategoria
 Cats	Koty
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Złapane stworzenia, żywe lub leżące w pobliżu; stworzenie, które tabela potrafi nazwać, podlega regule swojej klasy. Kraby, krewetki i kałamarnice to owoce morza w kategorii Jedzenie i napoje.
 Center	Środek
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Natychmiast zmienia rozmiar okna kolekcji, tekstu i kontrolek. Rozdzielczość gry pozostaje bez zmian.
 Changes the highlight colors while keeping the dark background and item tier colors.	Zmienia kolory podświetlenia, zachowując ciemne tło i kolory poziomów przedmiotów.
@@ -560,19 +170,30 @@ Circuit name...	Nazwa obwodu...
 Circuit saved!	Obwód zapisany!
 Clam	Małż
 clam	małż
+Class	Klasa
+class %s	klasa %s
+Classes	Klasy
 Classes & Item Groups	Klasy i Grupy Przedmiotów
+Clear	Wyczyść
 Clear all goals	Wyczyść wszystkie cele
 Clear Auto Pins	Wyczyść auto-pinezki
 Clear comparison	Wyczyść porównanie
 Clear Filters	Wyczyść filtry
+Clear floors	Wyczyść progi
+Clear multipliers	Wyczyść mnożniki
 Clear opened chests	Wyczyść otwarte skrzynie
+Clear overrides	Wyczyść nadpisania
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Czyści to, co ta sesja ustaliła na podstawie twojej torby. Punkty nazwane przez tabelę prefabów pozostają bez zmian.
+Click again to reset	Kliknij ponownie, aby zresetować
 Click to set game destination	Kliknij, aby ustawić cel w grze
 Click to view details	Kliknij, aby zobaczyć szczegóły
+Close	Zamknij
 closed	zamknięty
 Closer to you	Bliżej ciebie
 Closest first	Najbliższe najpierw
 Collectible	Kolekcjonerski
 Collection	Kolekcja
+Collection Mastery	Mistrzostwo kolekcji
 Collection route completed!	Trasa kolekcji ukończona!
 Collections progress	Postęp kolekcji
 Collector & Tier Rules	Reguły Kolekcjonera i Poziomu
@@ -584,11 +205,21 @@ Compare equipment	Porównaj ekwipunek
 Comparing (Base)	Porównywanie (Baza)
 Complete Armor Sets	Kompletne zestawy pancerza
 Completed Sets	Ukończone zestawy
+container (off)	pojemnik (wyłączony)
+Containers	Pojemniki
+containers off	pojemniki wyłączone
 Context Pauses	Pauzy kontekstowe
+Controller	Kontroler
 Copper/hour (list price)	Miedź/godz. (cena katalogowa)
+Copy	Kopiuj
 Copy missing list	Kopiuj listę braków
+Copy path	Kopiuj ścieżkę
+Copy to the clipboard.	Kopiuje do schowka.
+corpse	zwłoki
+corpse already searched	zwłoki już przeszukane
+corpse: loot drops separately	zwłoki: łup spada osobno
 Craft	Wytwórz
-Craft Lucrativo	Opłacalne rzemiosło
+Profitable Craft	Opłacalne rzemiosło
 Craftable Gear	Ekwipunek do wytworzenia
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Brakujące do wytworzenia: %d/%d  |  Mat. gotowe: %d/%zu  |  Szac. wartość mat.: %lld miedzi
 Crafting	Rzemiosło
@@ -596,7 +227,10 @@ Crafting / Blueprints	Rzemiosło / Schematy
 Crafting station	Stanowisko rzemieślnicze
 Crafting Tree	Drzewko rzemiosła
 Creature	Stworzenie
+creature	stworzenie
+Creatures	Stworzenia
 Crimson and gold	Karmazyn i złoto
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s przeniesiono tutaj z \"%s\", który nie ma teraz klawisza.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s otwiera to menu, więc nie może robić też tego.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: zainstalowano drugą kopię wtyczki i nie została uruchomiona. Log wskazuje oba pliki; usuń jeden.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: zainstalowano inny mod łupów, %s. Wyłączenie tego nie zatrzyma tamtego; usuń jeden z nich.
@@ -612,50 +246,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu w trybie podglądu, gra zachowuje kursor. %s aby użyć.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: wydobycie rudy wyłączone w tej sesji, zrestartuj grę aby przywrócić
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: zabieranie cudzych rzeczy, gra uznaje to za kradzież
+Crops	Uprawy
+crops off	uprawy wyłączone
 Custom	Własne
 Custom Circuit	Własny obwód
 cycle	cykl
+Damaged gear	Uszkodzony ekwipunek
+Dead zone around you	Martwa strefa wokół ciebie
+Decision	Decyzja
 Decrease interface size	Zmniejsz rozmiar interfejsu
 DEF	OBR
+default	domyślne
 Defense Reagent	Odczynnik obrony
 Delete	Usuń
+Detailed log	Szczegółowy dziennik
 Detected nearby in the world	Wykryto w pobliżu w świecie
+DirectX 12 hooks	Haki DirectX 12
 Distance (m)	Odległość (m)
+does not respond	nie odpowiada
 Dogs	Psy
 Drag to pan, wheel to zoom	Przeciągnij, aby przesunąć, kółkiem przybliż
+Draw water from wells	Czerp wodę ze studni
 Drop Bestiary	Bestiariusz łupów
+Drop refused loot from bodies	Upuszczaj odrzucony łup z ciał
 Drop source	Źródło łupu
 Dropped in world	Upuszczono w świecie
 Drops	Łupy
 Durability	Wytrzymałość
+Dyes	Barwniki
+dyes off	barwniki wyłączone
+Each item goes to the first storage in this list that takes it.	Każdy przedmiot trafia do pierwszego magazynu na tej liście, który go przyjmuje.
 Effect	Efekt
+Empty your big stacks before turning this down or off.	Opróżnij swoje duże stosy, zanim to obniżysz lub wyłączysz.
+Empty: auto-store may move anything a storage takes.	Puste: automatyczne magazynowanie może przenieść wszystko, co przyjmuje magazyn.
 Enable or restrict categories collected automatically in the world.	Włącz lub ogranicz kategorie zbierane automatycznie w świecie.
+Engine	Silnik
+English	Angielski
 Enhancement	Wzmocnienie
 Enter through the portal to open CrimsonQoL.	Wejdź przez portal, aby otworzyć CrimsonQoL.
+entity	encja
+entity %08X	encja %08X
+entity %08X, %d items across every store	encja %08X, %d przedmiotów we wszystkich magazynach
+entity %08X, bag %d of %d slots, %d items across every store	encja %08X, torba %d z %d miejsc, %d przedmiotów we wszystkich magazynach
 Esfolar	Oskórować
 Estimated at list price	Szacowane wg ceny katalogowej
+Event descriptors	Deskryptory zdarzeń
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Każda skała: bryły rudy i kamienia na ziemi, żyły, głazy, hałdy gruzu i kamień z kamieniołomu. Żyła zostaje rozbita tam, gdzie stoi, a jej zawartość podniesiona z ziemi, czyli dokładnie to, co robi twój kilof, i to, co sprawia, że lepszy kilof warto nosić: premia do wydobycia z narzędzia dotyczy tego, co wypada, a nie punktu. Każda żyła jest uderzana raz i zostawiana w spokoju, dopóki gra jej nie przywróci. Sięganie po żyły zaczyna się tak daleko, jak sięga skan, bo odpowiadają one w sekundy tam, gdzie krzak potrzebuje ułamka sekundy.\n\nKamień miał kiedyś własny przełącznik i ten podział nigdy się nie utrzymał: gra zapisuje większość kamienia z kamieniołomu pod górnictwem, więc wyłączenie Kamienia i tak pozwalało mu przychodzić. Aby zachować rudę i zostawić kamień, odrzuć klasę stone w zakładce Klasy. Obejmuje to Kamień, Kamień wysokiej jakości, Nieskazitelny kamień i Stalaktyt, a każda skała, o której gra mówi, że nie zawiera nic więcej, zostaje wtedy na miejscu, łącznie ze skałami kopalnianymi i stalaktytami. Żyła zawierająca także rudę lub klejnot nadal zostaje rozbita, bo odrzucenie kamienia nie jest odrzuceniem tego, co leży obok. Tam, gdzie gra w ogóle nie opisuje punktu, potrzeba, by ruda, klejnoty i kamień były odrzucone wszystkie, zanim ten zostanie pominięty.
+every stack at least %d, by %s	każdy stos co najmniej %d, przez %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Limit każdego przedmiotu, który tworzy stos, jest mnożony przy starcie gry. Ustawienie zapisuje się we własnym ini tego moda, gdy tylko je wybierzesz.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Rozmiar każdego magazynu i liczba zajętych miejsc, zapisywane do PrivateStorageMaster.log. Dołącz go do zgłoszenia dotyczącego rozmiaru.
 everything in range	wszystko w zasięgu
 Everything needed is in the bag	Wszystko potrzebne jest w torbie
 Expand sub-recipes (raw materials)	Rozwiń podprzepisy (surowce)
 Expedition location from catalog	Lokalizacja ekspedycji z katalogu
 Export one-file backup	Eksportuj kopię do jednego pliku
+Extra ore per vein	Dodatkowa ruda z żyły
+failed	niepowodzenie
 Fast Farm	Szybki farm
+fast-travel artifact	artefakt szybkiej podróży
 Favorite food	Ulubione jedzenie
+filter classes	filtruj klasy
+filter tags	filtruj etykiety
+Filters	Filtry
 Filters & Safety	Filtry i Bezpieczeństwo
 First found	Pierwsze znalezienie
+Fish	Ryby
 fish legendary-fish	ryba legendarna-ryba
+fish off	ryby wyłączone
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ryby i wszystko inne, co złowisz w wodzie: kraby, krewetki, kałamarnice, rozgwiazdy i konie morskie.
+Floor	Próg
 Flower Pot	Doniczka
 flower-pot	doniczka
 Follow	Śledź
+Food and drink	Jedzenie i napoje
+Forget	Zapomnij
+found	znaleziono
 Frame pins	Ramka pinezek
 Fruit	Owoc
 fruit	owoc
 Full Set Crafting Economy	Ekonomia wytwarzania pełnego zestawu
+Furniture	Meble
+Furniture and decor	Meble i dekoracje
+furniture node (off)	punkt mebla (wyłączony)
+furniture off	meble wyłączone
 Furtar	Kradzież
+Game functions	Funkcje gry
+Game functions did not resolve; see Status.	Funkcje gry nie zostały rozpoznane; zobacz Status.
 Game map detected; native scale unavailable	Wykryto mapę gry; natywna skala niedostępna
 Game map zoom: %.2fx	Przybliżenie mapy gry: %.2fx
+game size (%d)	rozmiar gry (%d)
+Game window	Okno gry
+Game-thread pump	Przetwarzanie w wątku gry
 Gather Multipliers	Mnożniki zbiorów
 Gather node	Złoże
+gather node	punkt zbierania
+Gathering	Zbieranie
+General	Ogólne
+general	ogólny
 Go there	Idź tam
 GO THERE -> %.0fm	IDŹ TAM -> %.0fm
 GOAL	CEL
@@ -667,6 +354,8 @@ GPS set to nearest Shop.	GPS ustawiony na najbliższy Sklep.
 Grain	Zboże
 grain	zboże
 Grid	Siatka
+Ground items	Przedmioty na ziemi
+Groups	Grupy
 Guide	Przewodnik
 Guide missing material	Wskaż brakujący materiał
 Guide on map	Prowadź na mapie
@@ -674,10 +363,18 @@ Heading there	W drodze
 Heading to	Kierunek:
 Health Reagent	Odczynnik zdrowia
 herb	zioło
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Punkty ziół, kwiatów i grzybów oraz te same rzeczy leżące na ziemi, z nasionami włącznie. Uprawy jadalne mają własny przełącznik. Aby zachować zioła i zostawić nasiona, albo odwrotnie, odrzuć klasę w zakładce Klasy: herb i seed są tam osobno. To sortuje przedmiot po przedmiocie to, co leży na ziemi, i sięga także punktu wszędzie tam, gdzie gra mówi, co punkt zawiera: odrzuć herb, a kępa ziół zostanie nietknięta. Punkty roślinne to mieszane towarzystwo i dają również zboże oraz materiały rzemieślnicze, a dla tych, których gra nie opisuje, ten przełącznik jest jedyną kontrolą.
 Hide already collected	Ukryj już zebrane
 Hide tags	Ukryj tagi
 History	Historia
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	przytrzymaj przycisk, potem naciśnij ten, który go otwiera (Escape anuluje)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Przytrzymaj jeden lub więcej przycisków, potem naciśnij ten, który otwiera magazyn. Naciśnięty przycisk jest ukrywany przed grą, dopóki pozostałe są przytrzymane.
+Hold other keys back while Ctrl is down	Powstrzymuj inne klawisze, dopóki Ctrl jest wciśnięty
+hold two buttons (Escape cancels)	przytrzymaj dwa przyciski (Escape anuluje)
+Household clutter and collectibles, most of it worthless.	Domowe drobiazgi i przedmioty kolekcjonerskie, w większości bezwartościowe.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Ile miejsc w Prywatnym magazynie pochodzi z kupionych rozszerzeń i z fabuły. Suma na suwaku je uwzględnia, więc rozmiar bazowy to suma pomniejszona o nie.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Jak często odczytywana jest scena. Skanowanie działa we własnym wątku; grę kosztuje tylko ostateczne przetworzenie wyniku, czyli ułamek milisekundy.
 How to obtain	Jak zdobyć
 How to obtain (Direct)	Jak zdobyć (Bezpośrednio)
 Icon size	Rozmiar ikon
@@ -688,30 +385,75 @@ In chest	W skrzyni
 In chest / container	W skrzyni / pojemniku
 In your collection	W twojej kolekcji
 INACTIVE	NIEAKTYWNY
+incomplete	niekompletne
 Increase interface size	Zwiększ rozmiar interfejsu
+Insects	Owady
+insects off	owady wyłączone
 Inspect item	Zbadaj przedmiot
+installed	zainstalowano
 Inventory Overview	Przegląd ekwipunku
 it could not find where the game reads its item table	nie znaleziono miejsca odczytu tabeli przedmiotów przez grę
 it is the one changing stack limits	to on zmienia limity stosów
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Liczy się cena katalogowa przedmiotu z danych gry, a sklep przy sprzedaży płaci mniej. Przedmioty bez ceny katalogowej nigdy nie są przez to filtrowane.
+Item	Przedmiot
+item %u	przedmiot %u
+Item database	Baza danych przedmiotów
+item name not loaded yet	nazwa przedmiotu nie została jeszcze wczytana
+item names unavailable	nazwy przedmiotów są niedostępne
+Item stacks: %s	Stosy przedmiotów: %s
+Item table	Tabela przedmiotów
+Items	Przedmioty
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Przedmioty, które automatyczne magazynowanie zawsze zostawia w torbie. Domyślnie to każda waluta: srebro, sakiewki monet, sztabki złota, fundusze i zapasy obozu, żetony i obligacje. Przywróć wartości domyślne poniżej przywraca tę listę.
 Items detected in the world around you right now.	Przedmioty wykryte teraz wokół ciebie w świecie.
+Items lying in the world, including drops from enemies.	Przedmioty leżące w świecie gry, w tym te upuszczane przez wrogów.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Przedmioty tej klasy o cenie katalogowej niższej niż tyle miedziaków są pomijane, zamiast według Minimalnej ceny katalogowej z karty Ogólne. Przeciągnij albo Ctrl+kliknij, aby wpisać liczbę. Przy 0 klasa stosuje się do karty Ogólne.
+Items on the ground	Przedmioty na ziemi
+Items raised	Podniesione przedmioty
 Items/hour	Przedmioty/godz.
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Tutaj pojawia się karta szczegółów: gdzie znaleźć, statystyki oraz przycisk do przypięcia lub nawigacji.
 its hook could not be installed	nie udało się zainstalować jego hooka
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Jego ustawienia znajdują się w PrivateStorageMaster.ini obok wtyczki. Zmiany tutaj są tam zapisywane od razu.
 Jade	Jadeit
 Jewel	Klejnot
 jewel	klejnot
 Keyboard & Mouse Shortcuts	Skróty klawiatury i myszy
+Keys	Klawisze
+Keys and tools	Klucze i narzędzia
 Kuku Pot Sealed Item	Zapieczętowany przedmiot dzbana Kuku
 kuku-pot-item	przedmiot-dzbana-kuku
+Language	Język
+Largest limit	Największy limit
+Last error	Ostatni błąd
+learned from the game	rozpoznano na podstawie gry
+Leave every size alone	Zostaw każdy rozmiar bez zmian
+Leave living creatures alone	Zostaw żywe istoty w spokoju
+left as the game has them	pozostawione takie, jak ma je gra
 Legendary mounts	Legendarne wierzchowce
 List	Lista
+List price	Cena katalogowa
+list price %lld copper	cena katalogowa %lld miedziaków
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Szacunek wg ceny katalogowej: cena katalogowa produktu minus cena składników. Sklepy płacą mniej niż cena katalogowa.
+Load	Wczytaj
+load a save to see it	wczytaj zapis, aby to zobaczyć
 Load Circuit	Wczytaj obwód
+loaded	wczytano
 Loading databases...	Ładowanie baz danych...
 Loading item data...	Ładowanie danych przedmiotów...
 Location report copied to clipboard.	Raport lokalizacji skopiowano do schowka.
+locked	zablokowane
+Log	Dziennik
+Log: %ls	Dziennik: %ls
+Loot	Łup
+Loot all	Zbierz wszystko
+Loot engine	Silnik zbierania
+Loot engine not started.	Silnik zbierania nie został uruchomiony.
+Loot everything in range now	Zbierz teraz wszystko w zasięgu
+Loot everything in range once	Zbierz raz wszystko w zasięgu
 Loot sources from %s (%d):	Źródła łupów z %s (%d):
+loot: %s	łup: %s
 looted	zebrano
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Obniżenie mnożnika nie zmniejsza stosu, który już zbudowałeś. Slot zawierający więcej, niż teraz pozwala gra, zachowuje to, co w nim jest, dopóki czegoś z niego nie zabierzesz, a wszystko ponad nowy limit może zostać utracone.
+machinery or a fixture, not loot	maszyneria lub wyposażenie, nie łup
 Map	Mapa
 Map & Pins Behavior	Zachowanie mapy i pinezek
 Map coordinates	Współrzędne mapy
@@ -728,22 +470,37 @@ Mark Chest##rad	Oznacz skrzynię##rad
 Mark nearby chest opened	Oznacz pobliską skrzynię jako otwartą
 Marked chest as opened: %s	Oznaczono skrzynię jako otwartą: %s
 markers	znaczniki
+Master Looter v%s for game build %s	Master Looter v%s dla wersji gry %s
+Materials	Materiały
 Maximum map icons	Maks. liczba ikon mapy
 Meat	Mięso
 meat	mięso
+mechanism part	część mechanizmu
 Medicinal Herb	Zioło lecznicze
+Memory chips and puzzle parts	Chipy pamięci i elementy łamigłówek
+Mine ore veins for you	Wydobywaj żyły rudy za ciebie
+Minimum list price (copper)	Minimalna cena katalogowa (miedziaki)
 Missing	Brak
+missing	brak
 Missing gear list price: %lld copper (Craft delta: %+lld)	Cena katalogowa brakującego sprzętu: %lld miedzi (Różnica wytwarzania: %+lld)
+missing MasterLooter.items.tsv	brak pliku MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Lista brakujących materiałów skopiowana do schowka!
 Missing raw materials	Brakujące surowce
+mission object	obiekt misji
 more	więcej
+more matches; type more of the name	więcej dopasowań; wpisz więcej liter nazwy
 Most profitable	Najbardziej opłacalne
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Większość rzeczy gra pozwala ci ułożyć w stos do 100 sztuk, więc przy x10 mieści się ich 1000. Dotyczy wszystkiego, co tworzy stos, a nigdy tego, co go nie tworzy, jak broń i zbroja, a najgłębsze stosy w grze zatrzymują się na limicie, który ten mod podaje powyżej. Wybranie większego mnożnika zaczyna działać od razu; mniejszy czeka do następnego uruchomienia, ponieważ już zbudowanego stosu nie da się zmniejszyć poniżej tego, co w nim jest.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Większość rzeczy gra pozwala ci ułożyć w stos do 100 sztuk, więc przy x10 mieści się ich 1000. Dotyczy wszystkiego, co tworzy stos, a nigdy tego, co go nie tworzy, jak broń i zbroja, a najgłębsze stosy w grze zatrzymują się na limicie, który ten mod podaje powyżej. Mnożnik jest odczytywany przy starcie gry, więc grę trzeba zrestartować, żeby zaczął obowiązywać.
+Mounts and vehicles	Wierzchowce i pojazdy
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Mnożniki są zapisywane natychmiast; uruchom grę ponownie raz, aby aktywować nowe hooki zbiorów.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Mnoży łupy ze złóż i żył obsługiwanych przez Auto-Łup (nigdy zbiór ręczny ani ciała).
 Mushroom	Grzyb
 mushroom	grzyb
 My Bag & Storages	Moja torba i magazyny
 My collection	Moja kolekcja
+name a new preset	nazwij nowy profil
+Nearby	W pobliżu
 Nearby Items	Przedmioty w pobliżu
 Nearby only	Tylko w pobliżu
 Nearby: %d  |  Missing nearby: %d	W pobliżu: %d  |  Brakujące w pobliżu: %d
@@ -751,15 +508,20 @@ Nearest Blacksmith	Najbliższy Kowal
 Nearest Blacksmith pinned on map!	Przypięto najbliższego Kowala na mapie!
 Nearest Shop	Najbliższy Sklep
 Never	Nigdy
+never	nigdy
+Never move	Nigdy nie przenoś
 NEW	NOWE
 New collection discoveries	Nowe odkrycia kolekcji
 NEW COLLECTION PIECE!	NOWY ELEMENT KOLEKCJI!
 New found	Nowo znalezione
 Next missing nearby	Następny brakujący w pobliżu
 Next Stop	Następny przystanek
+no	nie
 No Blacksmith coordinates indexed.	Brak zindeksowanych współrzędnych Kowala.
 No exact map location	Brak dokładnej lokalizacji na mapie
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Brak przypiętych celów. Kliknij \"Przypnij cel\" na dowolnym przedmiocie, aby go śledzić i zsumować materiały.
+no interaction node	brak punktu interakcji
+no item by that name that is not listed already	brak przedmiotu o tej nazwie, który nie jest już na liście
 No item overrides yet. Search by Portuguese or English name to set one.	Brak nadpisań przedmiotów. Wyszukaj po nazwie portugalskiej lub angielskiej, aby ustawić.
 No items skipped by filters yet this session.	Brak przedmiotów pominiętych przez filtry w tej sesji.
 No known location for the missing materials	Brak znanej lokalizacji dla brakujących materiałów
@@ -777,31 +539,82 @@ No Shop coordinates indexed.	Brak zindeksowanych współrzędnych Sklepu.
 No source listed	Brak podanego źródła
 No uncollected stops with coordinates found for route.	Brak nieodebranych przystanków ze współrzędnymi dla trasy.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Złoża są nazywane według prefaba; brakujące w tabeli są rozpoznawane przy pierwszym zbiorze. Numer typu zmienia się między sesjami, więc nic nie jest zapamiętywane po wyjściu.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Punkty, których tabela prefabów nie nazywa i które w tej sesji jeszcze niczego nie wydały. Wyłączone (domyślnie) zostawia je w spokoju. Włączone sprawia, że mod je zbiera, by sprawdzić, co to jest, co oznacza, że roślina może zostać zebrana, nawet gdy Rośliny są wyłączone.
+none	brak
 none saved yet	nic nie zapisano
+none seen	jeszcze nie widziano
 Normal mounts	Zwykłe wierzchowce
 North##rad	Północ##rad
 Not found yet	Jeszcze nie znaleziono
+not found yet	jeszcze nie znaleziono
+not found, bound keys also reach the game	nie znaleziono, przypisane klawisze docierają też do gry
+not in item database	nie ma w bazie danych przedmiotów
+Not on this game version: Private Storage Master could not find the move it needs.	Nie na tej wersji gry: Private Storage Master nie znalazł potrzebnego przeniesienia.
+not ready (node empty)	niegotowe (punkt pusty)
+not resolved yet	jeszcze nie rozpoznano
+not started	nie uruchomiono
+not yet	jeszcze nie
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Jeszcze nie zdobyto w tej kolekcji. Odległości są w linii prostej; mapa gry wyznacza trasę.
 Note (optional)	Notatka (opcjonalnie)
+nothing	nic
 Nothing looted yet this session.	Nic jeszcze nie zebrano w tej sesji.
 Nothing profitable matches the current filters.	Nic opłacalnego nie pasuje do bieżących filtrów.
+nothing taken yet this session	w tej sesji jeszcze niczego nie zebrano
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Nic, co podniesiesz sam, nigdy nie zostanie usunięte, niezależnie od tego, czy towarzyszy ci zwierzę lub najemnik.
 Notify when a collection category or set is completed	Powiadom po ukończeniu kategorii kolekcji lub zestawu
+now %d of %d used	teraz użyte %d z %d
 NPCs & Rewards	NPC i Nagrody
+Object	Obiekt
+object	obiekt
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Obiekty są wymienione od najbliższego, wraz z regułą, która o każdym z nich zadecydowała. Puste punkty są odczytywane jako niegotowe, dopóki gra lub aktywacja ich nie wypełni. To, co masz na sobie i przy sobie, jest pomijane.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Obiekty bliższe niż ta wartość są traktowane jako twój własny ekwipunek. To siatka bezpieczeństwa; twój sprzęt jest też rozpoznawany innymi sposobami.
+Objects per burst press	Obiektów na jedno naciśnięcie
+Objects per scan	Obiektów na skanowanie
+Off	Wyłączone
+off	wyłączone
+off, see the error below	wyłączone, zobacz błąd poniżej
+off, the mod is disabled	wyłączone, mod jest wyłączony
+on a living creature	na żywej istocie
+on the player	na graczu
+on XInput slot %d	na slocie XInput %d
 On-screen notices	Powiadomienia na ekranie
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Jedno kliknięcie na całą rodzinę. Poniższa tabela nadal ustawia pojedyncze klasy; grupa pokazuje myślnik, gdy włączona jest tylko jej część.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Jeden klawisz osobno. Kombinacje z Ctrl i Alt nigdy nie są odczytywane, bo te klawisze milczą, gdy wciśnięty jest Ctrl lub Alt.
 Only missing	Tylko brakujące
 Only missing drops	Tylko brakujące łupy
+Only move what was picked up	Przenoś tylko to, co zostało podniesione
 open	otwarte
 Open an enemy in the Drop Bestiary:	Otwórz wroga w Bestiariuszu łupów:
+Open and close this menu	Otwórz i zamknij to menu
+Open folder	Otwórz folder
+Open now	Otwórz teraz
 Opened chests tracked: %d	Śledzone otwarte skrzynie: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Otwiera folder w Eksploratorze. Dziennik jest nadpisywany przy każdym uruchomieniu i to właśnie jego należy dołączyć do zgłoszenia.
+Ore and stone	Ruda i kamień
+ore off	ruda wyłączona
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Ruda, klejnoty, kamień, drewno, skóry, zioła, barwniki, towary handlowe i inne materiały rzemieślnicze.
 Other sources	Inne źródła
 Others	Inne
+out of range	poza zasięgiem
+Overlay	Nakładka
+Override	Nadpisanie
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Nadpisuje filtry klasy/wartości dla przedmiotów tego poziomu lub wyższego (zadania, kradzież i jawne reguły Nigdy pozostają chronione).
 Overview	Przegląd
+owned by someone (theft)	należy do kogoś (kradzież)
+Ownership	Własność
+Ownership oracle	Weryfikator własności
+Pace	Tempo
 Pack	Paczka
+part of a creature or a mechanism	część stworzenia lub mechanizmu
+part of a mechanism, not loose loot	część mechanizmu, nie luźny łup
+part of the Reed Field quest, take it by hand	część zadania Reed Field, weź to ręcznie
 Pause at camp or house	Pauza w obozie lub domu
 Pause while mounted	Pauza podczas jazdy
+paused: %s	wstrzymano: %s
 Personal milestone completed: %s	Osobisty kamień milowy ukończony: %s
+Pets and companions follow the filters	Zwierzęta i towarzysze przestrzegają filtrów
 pick one	wybierz jeden
+pick up off	podnoszenie wyłączone
 Pieces in this set	Elementy tego zestawu
 Pin at Player	Przypnij u gracza
 Pin closest missing	Przypnij najbliższy brakujący
@@ -818,15 +631,35 @@ Pinned in goals	Przypięto w celach
 Pinned in overlay (in-game map offline or no coordinates)	Przypięto w nakładce (mapa gry offline lub brak współrzędnych)
 Pinned on World Map (known location)!	Przypięto na Mapie Świata (znana lokalizacja)!
 Plan Full Set	Zaplanuj cały zestaw
+Plants	Rośliny
+plants off	rośliny wyłączone
+Player	Gracz
+Player equipment.	Ekwipunek gracza.
+Player not found in the scene yet.	Gracz nie został jeszcze znaleziony w scenie.
 Player: %.1f, %.1f, %.1f	Gracz: %.1f, %.1f, %.1f
 Popup Corner	Róg powiadomień
 Portable backup imported and restored.	Przenośna kopia zaimportowana i przywrócona.
 Preset applied: Balanced	Zastosowano preset: Zrównoważony
 Preset applied: Fast Farm	Zastosowano preset: Szybki farm
 Preset applied: Safe	Zastosowano preset: Bezpieczny
+Presets	Profile
+press a key (Escape cancels)	naciśnij klawisz (Escape anuluje)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	naciśnij klawisz, z Ctrl, Shift lub Alt, jeśli chcesz (Escape anuluje)
+Private Storage expansions	Rozszerzenia Prywatnego magazynu
+Private Storage Master %s for game build %s	Private Storage Master %s dla wersji gry %s
+Private Storage Master did not hand over its defaults	Private Storage Master nie przekazał swoich wartości domyślnych
+Private Storage Master did not hand over its store loot settings.	Private Storage Master nie przekazał swoich ustawień magazynowania łupu.
+Private Storage Master on	Private Storage Master włączony
+Private Storage Master refused the change	Private Storage Master odrzucił zmianę
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	Zainstalowano też PrivateStorageAnywhere.asi. Oba zmieniają te same części gry; usuń tamten.
 Profitable crafts	Opłacalne przedmioty
 Profitable only	Tylko opłacalne
 Progress by collection. Select a row to browse its items.	Postęp według kolekcji. Wybierz wiersz, aby przeglądać przedmioty.
+protected item name	nazwa chronionego przedmiotu
+Put what Master Looter picks up into storage	Umieszczaj w magazynie to, co podnosi Master Looter
+Puts every setting and rule back to what it was at that moment.	Przywraca wszystkie ustawienia i reguły do stanu z tamtej chwili.
+quest or memory trigger	wyzwalacz zadania lub wspomnienia
 Quests	Zadania
 Quick Actions	Szybkie akcje
 Quick Presets	Szybkie presety
@@ -838,77 +671,130 @@ Radar offset X	Przesunięcie X radaru
 Radar offset Y	Przesunięcie Y radaru
 Radar range	Zasięg radaru
 Radar size	Rozmiar radaru
+Raising stack limits	Podnoszenie limitów stosu
+Ranges (metres)	Zasięgi (metry)
 Rates appear after the first few seconds of the session.	Stawki pojawią się po kilku pierwszych sekundach sesji.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Szczury, wiewiórki, ptaki, jaszczurki, żaby i salamandry: wszystko inne, co gra wkłada do torby w całości.
 Raw object path: %s	Surowa ścieżka obiektu: %s
+Reaching nodes	Sięganie po punkty
+read from the save	odczytane z zapisu
 READY	GOTOWE
 Ready to craft	Gotowe do wytworzenia
 reagent	odczynnik
+Rebind	Zmień przypisanie
+Recent loot	Ostatni łup
 Recenter	Wyśrodkuj
 Recover lost item	Odzyskaj utracony przedmiot
 Recovery NPC (after obtaining/losing)	NPC odzyskiwania (po zdobyciu/utracie)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Rekurencyjnie rozkłada pośrednie materiały aż do surowców możliwych do zebrania.
+Refresh	Odśwież
 Region not included in catalog	Region nieuwzględniony w katalogu
+Reload from the ini	Wczytaj ponownie z pliku ini
+Reload now	Wczytaj ponownie teraz
+Remove	Usuń
 Remove / Toggle	Usuń / Przełącz
 Remove from goals	Usuń z celów
 Remove goal	Usuń cel
 Replace current settings and collection?	Zastąpić bieżące ustawienia i kolekcję?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Zastępuje wszystkie ustawienia oraz wszystkie reguły klas, etykiet i przedmiotów tym, co zawiera profil, i zapisuje to w MasterLooter.ini. Nic z bieżących ustawień nie zostaje zachowane, więc jeśli chcesz je zachować, zrób najpierw ich kopię.
 Report wrong location	Zgłoś błędną lokalizację
 Req. Level	Wym. poziom
 Research location from catalog	Zbadaj lokalizację z katalogu
+Reset all tags	Zresetuj wszystkie etykiety
 Reset stats	Resetuj statystyki
+Reset to defaults	Przywróć wartości domyślne
+resolved	rozpoznano
 Resource	Zasób
+Restart the game for the multiplier you picked to take effect.	Zrestartuj grę, aby wybrany mnożnik zaczął obowiązywać.
+Retry the same object after (ms)	Ponów ten sam obiekt po (ms)
 Right-click to set GPS	PPM, aby ustawić GPS
 RMB	PPM
 Rotate with character	Obracaj z postacią
 Route	Trasa
 Route %zu/%zu: %s	Trasa %zu/%zu: %s
+Route id	Id trasy
 Route stop %zu/%zu: %s	Przystanek trasy %zu/%zu: %s
 Route: Active Category	Trasa: Aktywna kategoria
 Route: Pinned Goals	Trasa: Przypięte cele
 Routes & Navigation	Trasy i Nawigacja
+Rule	Reguła
 Rule Audit: Recently Skipped	Audyt reguł: Ostatnio pominięte
 Safe	Bezpieczny
 same as gathering	tak samo jak zbieranie
-Saque de inimigos	Łup z wrogów
+Enemy Drops	Łupy z wrogów
 Save Circuit	Zapisz obwód
 Save filter	Zapisz filtr
+Save now	Zapisz teraz
+Saved	Zapisano
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Zapisano jako \"%s\": nazwa profilu może zawierać litery, cyfry, spacje, myślniki i podkreślenia.
 Saved map filters	Zapisane filtry mapy
 Saved Pins (%d)	Zapisane pinezki (%d)
+Say so on screen when the bag stops taking things	Pokaż na ekranie, gdy torba przestaje przyjmować przedmioty
+scan %.1f ms	skanowanie %.1f ms
+Scan radius	Promień skanowania
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Skanowań: %ld, wysłanych zdarzeń: %ld, cykli przetwarzania: %ld, zabezpieczonych błędów: %ld, rozpoznanych rodzajów punktów: %d
+Scans per second	Skanowań na sekundę
 Seafood	Owoce morza
 seafood clam shellfish	owoce-morza małż skorupiak
 Search	Szukaj
 Search boss, enemy or drop item...	Szukaj bossa, wroga lub łupu...
 Search by name, class or tag...	Szukaj po nazwie, klasie lub tagu...
 Search craftable item...	Szukaj przedmiotu do wytworzenia...
+search item name or key (3+ letters)	szukaj nazwy lub klucza przedmiotu (3+ litery)
 Search owned items in bag or chests...	Szukaj posiadanych przedmiotów w torbie lub skrzyniach...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Przeszukiwanie zabitych przez ciebie ludzi, raz na ciało. Zwierzęta podlegają pod Truchła. To, co daje przeszukanie, dociera, zanim zobaczą to twoje filtry, tak samo jak przy truchle, a Upuszczaj odrzucony łup z ciał w Ogólnych odkłada z powrotem to, co odrzucają.
 seaweed algae	wodorosty algi
 Secondary stats	Statystyki dodatkowe
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Do sprzedaży w torbie: %d szt.  |  Szac. wartość: %lld miedzi
+Sending events	Wysyłanie zdarzeń
 Session Farm & Yield	Sesja Farmy i Zysk
+Set	Ustaw
+set	ustawione
 Set bonuses & effects	Bonusy i efekty zestawu
 SET PIECE	ELEMENT ZESTAWU
 Set piece: %s (%d/%d)	Element zestawu: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Zaplanowano zestaw: dodano %d brakujących elementów do Celów!
+set this launch	ustawione na to uruchomienie
 Sets	Zestawy
 Settings	Ustawienia
 settings and collection	ustawienia i kolekcja
+Settings file	Plik ustawień
 settings only	tylko ustawienia
+Settings: %ls	Ustawienia: %ls
 Shift+Click any item to update comparison.	Shift+Klik na przedmiot, aby zaktualizować porównanie.
 Shop / Object	Sklep / Obiekt
 Shop / Vendor	Sklep / Kupiec
 Shop location from catalog	Lokalizacja sklepu z katalogu
 Shops	Sklepy
 Shortcut Tips	Wskazówki skrótów
+Show a notice when loot is stored	Pokaż powiadomienie, gdy łup zostanie zmagazynowany
 Show a popup when a new collection item is found	Pokaż okienko po znalezieniu nowego elementu kolekcji
 Show Blacksmiths	Pokaż Kowali
+Show on-screen notices	Pokazuj powiadomienia na ekranie
 Show Shops	Pokaż Sklepy
 Show static map items	Pokaż statyczne obiekty na mapie
 Show tags	Pokaż tagi
+Showing current overrides. Type to search all %d items.	Wyświetlono bieżące nadpisania. Wpisz tekst, aby przeszukać wszystkie %d przedmiotów.
+Showing the nearest %d of %d. The rest are further away.	Wyświetlono %d najbliższych z %d. Reszta jest dalej.
 Side-by-Side Comparison	Porównanie obok siebie
 Silence all categories	Wycisz wszystkie kategorie
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Od Private Storage Master 1.1.4 domyślnie jest na niej też Arrow, więc strzały, które podniesiesz z powrotem, zostają w kołczanie.
+Size changes take effect the next time the game starts.	Zmiany rozmiaru zaczynają obowiązywać przy następnym uruchomieniu gry.
+Sizes	Rozmiary
 Skills / Passives / Effects	Umiejętności / Pasywy / Efekty
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Oprawianie zabitych przez ciebie zwierząt, raz na truchło. Ludzie podlegają pod Ciała. Mod nigdy nie widzi tego, co daje oprawianie, zanim to dotrze, więc twoje filtry nie mogą powstrzymać tego przed przybyciem. Aby to, co odrzucają, trafiało z powrotem na ziemię, włącz Upuszczaj odrzucony łup z ciał w Ogólnych.
+Skip all	Pomiń wszystko
+Skip items shops refuse to buy	Pomijaj przedmioty, których nie kupują sklepy
 Skip loose Tier 1 gear	Pomiń luźny sprzęt Poziomu 1
+Skip quest equipment	Pomijaj ekwipunek zadaniowy
+Skip quest items	Pomijaj przedmioty zadaniowe
+skip: %s	pomiń: %s
+Small animals	Małe zwierzęta
+small animals off	małe zwierzęta wyłączone
 Sockets	Gniazda
+Some changes take effect the next time the game starts.	Niektóre zmiany zaczynają obowiązywać przy następnym uruchomieniu gry.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Niektóre przedmioty osiągnęły największy stos, na jaki pozwala ten mod, %d, i tam się zatrzymały.
+someone is wearing this; taking it would copy it	ktoś to nosi; zabranie tego stworzyłoby kopię
 Sort by total profit	Sortuj wg łącznego zysku
 Source	Źródło
 Source lists may be summarized; +N means more entries were omitted.	Listy źródeł mogą być skrócone; +N oznacza pominięte wpisy.
@@ -918,23 +804,61 @@ Source:	Źródło:
 Species rules can be set on the Advanced -> Items tab.	Reguły gatunków można ustawić na karcie Zaawansowane -> Przedmioty.
 Spirit Reagent	Odczynnik ducha
 Spoilers	Spoilery
+stack at one point (storage contents)	stos w jednym miejscu (zawartość magazynu)
+Stack multiplier	Mnożnik stosu
+Stacks	Stosy
+stacks are the size the game ships	stosy mają rozmiar, z jakim wydano grę
 Stamina Reagent	Odczynnik wytrzymałości
 Start GPS Route	Rozpocznij trasę GPS
+Status	Stan
 Steel	Stal
 Stop	Stop
+Stop pets looting	Powstrzymaj zwierzęta przed zbieraniem
+Stop pets looting bodies	Powstrzymaj zwierzęta przed łupieniem ciał
+Stop pets picking up loose items	Powstrzymaj zwierzęta przed podnoszeniem luźnych przedmiotów
 Stop Route	Zatrzymaj trasę
+Storage	Magazyn
+Storage keys	Klawisze magazynu
+Storage sizes	Rozmiary magazynów
+Store loot	Magazynuj łup
+Store what your pet loots from bodies	Magazynuj to, co twoje zwierzę złupi z ciał
+Storing loot needs a newer Private Storage Master.	Magazynowanie łupu wymaga nowszego Private Storage Master.
 Subcategory	Podkategoria
 Swap items	Zamień przedmioty
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Stoły, krzesła, łóżka, dywany, lampy, świece, obrazy, wazony i reszta umeblowanego pomieszczenia, niezależnie od tego, czy podnosisz coś z podłogi, czy bierzesz je z jego własnego punktu interakcji. Większość ma cenę katalogową miedziaka lub dwóch, ale dywany i luksusowe łóżka sięgają tysięcy, więc włącz to przed umeblowaniem domu. Skrzynie i inne rzeczy, które coś przechowują, podlegają zamiast tego kategorii Pojemniki. Domyślnie wyłączone.
 Tactical Compass	Kompas taktyczny
 Tactical Radar & Compass	Radar i Kompas taktyczny
+Tag	Etykieta
+Tags	Etykiety
+tags, any of which can be set to never in the Tags tab:	etykiety, z których każdą można ustawić na „nigdy” w zakładce Etykiety:
+Take goods that belong to someone	Zbieraj rzeczy należące do kogoś
+Take goods that belong to someone, on / off	Zbieranie rzeczy należących do kogoś wł. / wył.
+Take items the database cannot name	Zbieraj przedmioty, których baza danych nie potrafi nazwać
+Take owned goods on / off	Zbieranie cudzego mienia wł. / wył.
+take this one by hand, looting it can lock the quest	weź to ręcznie, zebranie tego może zablokować zadanie
 Target	Cel
+That mod did not hand over its stack settings.	Ten mod nie przekazał swoich ustawień stosu.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Wszystkie 60 barwników, zarówno te, które już znasz, jak i te, których nie znasz. Gra oznacza każdy barwnik również jako mebel, ale o nich decyduje ten przełącznik. Barwniki na półce w sklepie należą do sklepikarza i zostają na miejscu, chyba że włączone jest Zbieraj rzeczy należące do kogoś. Domyślnie wyłączone.
 The catalog does not include a confirmed way to obtain this item.	Katalog nie zawiera potwierdzonego sposobu zdobycia tego przedmiotu.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog podaje sposób zdobycia tego przedmiotu, ale bez dokładnych współrzędnych dla znacznika trasy.
 The collection could not be saved before export.	Nie można było zapisać kolekcji przed eksportem.
 the game had already read its item table	gra już odczytała swoją tabelę przedmiotów
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Gra usuwa zebrane obiekty z opóźnieniem. To zapobiega dwukrotnemu wysłaniu tego samego obiektu, zanim zniknie.
+The game treats this as stealing and will put a bounty on you.	Gra traktuje to jako kradzież i nałoży na ciebie nagrodę.
 The in-game map calculates the route distance after you mark the destination.	Mapa w grze oblicza dystans trasy po oznaczeniu celu.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Przypisania klawiszy zostały przeniesione z PrivateStorageAnywhere.ini przy pierwszym uruchomieniu.
+the key-block toggle	przełącznik blokady klawiszy
+The list is full at %d items.	Lista jest pełna przy %d przedmiotach.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod nigdy nie zamachuje się kilofem. Uruchamia własną sekwencję pęknięcia żyły, a gra przechodzi wtedy przez jeden wiersz upuszczenia, podczas gdy prawdziwy zamach przechodzi przez dwa, więc bonus twojego narzędzia górniczego nic nie daje, gdy to mod wydobywa rudę. Ta opcja dokłada brakującą rudę tą samą ścieżką upuszczania, której używa gra, więc jest to prawdziwa ruda wysypana na ziemię, a nie przedmiot skopiowany do twojej torby. Ustaw ją na to, co twoje narzędzie daje ręcznie, minus jeden: wiertło, które ręcznie daje trzy, chce tutaj 2. Dotyczy to tylko żyły rozbitej przez ten mod, więc wydobycie ręczne pozostaje nietknięte i oba bonusy nie mogą się sumować.
 the multiplier is 1, so nothing is changed	mnożnik wynosi 1, więc nic nie zostało zmienione
+the size dump	zrzut rozmiarów
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Suma, wliczając kupione rozszerzenia i miejsca fabularne. Lewy koniec zachowuje rozmiar gry.
+This chest holds one of each collectible, so its slots cannot be changed.	Ta skrzynia zawiera po jednym egzemplarzu każdego kolekcjonerskiego przedmiotu, więc liczby jej miejsc nie można zmienić.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Ten plik nie jest prawidłową kopią CrimsonQoL lub nie można go przywrócić.
+This launch	To uruchomienie
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	W tej sesji: podniesiono %ld, zebrano %ld, złapano %ld, padlina: %ld
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Ta zakładka wymaga wersji Private Storage Master, która pasuje do tej wersji Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Ta zakładka wymaga Stack Master lub wersji Private Storage Master, która podnosi limity stosu.
 Tier	Poziom
 tier 1 gear skipped	pominięto sprzęt poziomu 1
 Tier 2+ (Green)	Poziom 2+ (Zielony)
@@ -944,7 +868,9 @@ Tier 4 (Epic)	Poziom 4 (Epicki)
 Tier 4+ (Purple)	Poziom 4+ (Fioletowy)
 Tier 5 (Gold)	Poziom 5 (Złoty)
 Tier 5 (Legendary)	Poziom 5 (Legendarny)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Drewno i gałęzie na ziemi oraz punkty, które je dają. To, co zawiera większość z nich, jest odczytywane z samych danych gry, więc odrzucenie klasy wood w zakładce Klasy zostawia drzewa na miejscu, a także drewno pod nimi. Tam, gdzie gra nic nie mówi o punkcie, ten przełącznik jest jedyną kontrolą, jaką ma.
 Tip	Wskazówka
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Aby zostawić jeden gatunek w spokoju, ustaw na „nigdy” to, w co się zamienia, w zakładce Przedmioty: Item_Tench, Item_Ricefish, Item_Iguana. Mod odczytuje własny wiersz stworzenia w tabeli postaci gry, więc wie, na jaki gatunek patrzy, zanim cokolwiek złapie. Kilka nietypowych stworzeń nadal opiera się na domysłach z nazwy modelu i jest łapanych tylko według kategorii.
 Top Left	Lewy górny
 Top Right	Prawy górny
 Total	Razem
@@ -952,26 +878,258 @@ Total materials needed	Łącznie potrzebnych materiałów
 Track on top bar	Śledź na górnym pasku
 Track Route (Auto-GPS)	Śledź trasę (Auto-GPS)
 Tracker HUD	HUD Śledzenia
+Treasure and keepsakes	Skarby i pamiątki
 Trust items	Zaufane przedmioty
+Turn that on and off	Włącz to i wyłącz
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dwa przyciski naraz, nigdy jeden: każdy pojedynczy przycisk już coś robi w tej grze. Mod tylko odczytuje pad, więc gra nadal widzi oba przyciski. Wybierz parę, która razem nic nie robi, na przykład oba przyciski na barkach albo Back i jeden z przycisków twarzy.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dwie rzeczy, które coś w sobie mieszczą. Skrzynie, kufry i punkty łupu, które otwierasz, a które rzadko odpowiadają na zdarzenie zbierania. Oraz wszystko na ziemi, czego zadaniem jest coś mieścić: butelki, słoje, gliniane garnki, bukłaki, wazony i skrzynie na zapasy, które sam stawiasz. Domyślnie wyłączone, a wyłączone znaczy, że półka pełna ceramiki zostaje tam, gdzie stoi. Skrzynie z nagrodami nie są tym objęte, bo to łup sam w sobie i należy do Skarby i pamiątki w zakładce Klasy.\n\nTego, co wychodzi ze skrzyni, nie sprawdza się względem twoich filtrów. Gra wydaje zawartość za jednym razem, a mod nigdy nie widzi jej jako obiektów, więc dla nich ten przełącznik działa na zasadzie wszystko albo nic.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Nieprzypisane, dopóki go nie ustawisz. Gra nazywa zabieranie cudzego mienia kradzieżą i nakłada za to na ciebie nagrodę, więc to przełącznik, który chcesz włączyć na chwilę i zaraz wyłączyć, co słabo pasuje do menu.
 Unfollow	Przestań śledzić
+Unidentified nodes	Nierozpoznane punkty
+unidentified nodes off	nierozpoznane punkty wyłączone
 Unidentified object	Niezidentyfikowany obiekt
+unidentified: could be a fish, a flying insect or a bird	nierozpoznane: może być rybą, latającym owadem albo ptakiem
+unidentified: could be an insect or a small animal	nierozpoznane: może być owadem albo małym zwierzęciem
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unikalne: %zu  |  Sztuk: %lld  |  Szac. wartość: %lld miedzi
 unit	szt.
 Unknown	Nieznane
 Unmark owned	Odznacz posiadane
+unnamed item	przedmiot bez nazwy
 Untrack	Przestań śledzić
 Use filter	Użyj filtra
+Use this language	Użyj tego języka
 Used in Recipes	Używane w przepisach
+using the player's own field	wykorzystując własne pole gracza
 Vegetable	Warzywo
 vegetable	warzywo
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Warzywa, owoce i zboża: bataty, jęczmień, kapusta, jabłka, winogrona i reszta uprawianej oraz zbieranej żywności, zarówno na roślinie, jak i luzem na ziemi. Kiedyś podlegały kategorii Przedmioty na ziemi, dlatego wyłączenie Roślin nadal opróżniało pole: z 72 gniazd zbierania w grze 44 to uprawy, a tylko 28 to rośliny.
+Verbose log	Szczegółowy dziennik
+Verdict	Werdykt
 View Set	Zobacz zestaw
+waiting	oczekiwanie
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Czeka na restart, albo wybierz go ponownie w świecie gry, a zacznie działać od razu.
 waiting for map update hook (hits %llu)	oczekiwanie na hook aktualizacji mapy (hits %llu)
 Waiting for player coordinates in world...	Oczekiwanie na współrzędne gracza w świecie...
+waiting for the game to check an item	czekanie, aż gra sprawdzi przedmiot
+waiting for the game to check ownership once	czekanie, aż gra raz sprawdzi własność
+Waiting for the world to load.	Oczekiwanie na wczytanie świata.
+Watch	Obserwuj
+Watch mode	Tryb obserwacji
+Watch mode (menu stays up, you keep playing)	Tryb obserwacji (menu pozostaje otwarte, ty grasz dalej)
+Watch mode: the game has your controls. %s to interact, %s to close.	Tryb obserwacji: gra ma kontrolę nad sterowaniem. %s, aby wejść w interakcję, %s, aby zamknąć.
+Watch mode: the game has your controls. %s to interact.	Tryb obserwacji: gra ma kontrolę nad sterowaniem. %s, aby wejść w interakcję.
+Weapons and armor	Broń i zbroja
+What enters the working list at all. The ranges below are clamped to it.	Decyduje o tym, co w ogóle trafia na listę roboczą. Poniższe zasięgi są do niej ograniczone.
+What to collect	Co zbierać
 Where to get it	Gdzie zdobyć
+Why	Dlaczego
 Window size	Rozmiar okna
+Wood	Drewno
+wood off	drewno wyłączone
+working	działa
 World & Collectibles	Świat i Przedmioty kolekcjonerskie
+World (actor manager)	Świat (menedżer aktorów)
 World activities	Aktywności w świecie
 World map state	Stan mapy świata
 Worn / Drop	Zużyte / Łup
+worn by someone	noszone przez kogoś
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Noszony ekwipunek, który wrogowie upuszczają, gdy giną. Tani i ciężki, ale liczny.
+worn or carried by you	noszone lub przenoszone przez ciebie
+Wrap the swapchain	Opakuj swapchain
+Write the size dump to the log	Zapisz zrzut rozmiarów do dziennika
+Write translation template	Zapisz szablon tłumaczenia
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Zapisuje MasterLooter.template.txt obok wtyczki, zawierający każdy wiersz, który menu pokazało w tej sesji. Otwórz najpierw wszystkie zakładki, bo wiersz pojawia się dopiero po narysowaniu. Przetłumacz prawą stronę każdego wpisu, zapisz plik jako MasterLooter.<language>.txt i wpisz ten język tutaj.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Zapisuje ustawienia w obecnym stanie do \"%s\". Wczytaj go, zmień, co chcesz, a potem zapisz ponownie.
+Writes the settings as they are now, named %s.	Zapisuje ustawienia w obecnym stanie pod nazwą %s.
+x%d, by %s	x%d, od %s
 Yaw##rad	Kierunek##rad
+yes	tak
+you dropped this	wyrzucone przez ciebie
+your own camp farm (off)	twoje własne pole w obozie (wyłączone)
+your rules refuse all ore, jewels and stone	twoje reguły odrzucają rudę, klejnoty i kamień
+your rules refuse all stone	twoje reguły odrzucają cały kamień
+your rules refuse everything this node holds	twoje reguły odrzucają wszystko, co zawiera ten punkt
+yours, just out of your hand	twoje, właśnie wypuszczone z ręki
 Zoom	Przybliżenie
+N	N
+NE	NE
+E	W
+SE	SE
+S	S
+SW	SW
+W	Z
+NW	NW
+Profit	Zysk
+silver	srebro
+copper	miedź
+Recipe teaches	Przepis uczy
+Blueprint required (crimsondesert.gg)	Wymagany schemat (crimsondesert.gg)
+Blueprint	Schemat
+Quest	Zadanie
+Chest / Box	Skrzynia / Pudełko
+Steal	Kradzież
+Skinning	Skórowanie
+Gather	Zbieranie
+Capture	Schwytanie
+Fishing / Capture	Wędkarstwo / Schwytanie
+World object	Obiekt w świecie
+Map location	Lokalizacja na mapie
+World drop	Łup ze świata
+Expedition	Wyprawa
+Research	Badania
+Trust (NPC)	Zaufanie (NPC)
+Recover	Odzyskaj
+Starting gear	Ekwipunek startowy
+World gather	Zbieranie w świecie
+Threat (Target)	Zagrożenie (Cel)
+Gift / Reward	Prezent / Nagroda
+Minigame	Minigra
+Help / Event	Pomoc / Wydarzenie
+Pickpocket / Trade	Kieszonkostwo / Handel
+TO FIND	DO ZNALEZIENIA
+JOURNAL	DZIENNIK
+GEAR	EKWIPUNEK
+LORE	WIEDZA
+MOUNTS & PETS	WIERZCHOWCE I ZWIERZAKI
+HOUSING	DOM
+COOKING	GOTOWANIE
+ABYSS	OTCHŁAŃ
+SHIPS & WAGONS	STATKI I WOZY
+KEYS	KLUCZE
+ABYSS GEAR	SPRZĘT OTCHŁANI
+WORLD & MATERIALS	ŚWIAT I MATERIAŁY
+Armor	Pancerz
+Weapons	Broń
+Shields	Tarcze
+Damaged	Uszkodzone
+Recipes	Przepisy
+Books	Książki
+Letters & Notes	Listy i notatki
+Posters	Plakaty
+Treasure Maps	Mapy skarbów
+Mounts	Wierzchowce
+Pets	Zwierzaki
+Equipment	Ekwipunek
+Feed	Pasza
+Decorations	Dekoracje
+Lighting & Dyes	Oświetlenie i barwniki
+Blueprints	Schematy
+Dishes	Dania
+Drinks	Napoje
+Elixirs & Potions	Eliksiry i mikstury
+Cooking Recipes	Przepisy kulinarne
+Abyss Artifacts	Artefakty otchłani
+Sealed Artifacts	Zapieczętowane artefakty
+Abyss Relics	Relikty otchłani
+Ship Parts	Części statku
+Wagons & Cannons	Wozy i działa
+Vehicle Plans	Plany pojazdów
+Tokens & Keepsakes	Żetony i pamiątki
+Treasures	Skarby
+Reactor Cores	Rdzenie reaktora
+Abyss Blueprints	Schematy otchłani
+Ore, Stone & Wood	Ruda, kamień i drewno
+Herbs & Crops	Zioła i plony
+Fish & Insects	Ryby i owady
+Trade & Trophies	Handel i trofea
+Common	Zwykły
+Uncommon	Niepospolity
+Rare	Rzadki
+Epic	Epicki
+Legendary	Legendarny
+Campfire / Kitchen	Ognisko / Kuchnia
+mat.	mat.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

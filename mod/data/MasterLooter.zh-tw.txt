@@ -13,493 +13,74 @@
 #
 # dofo7777 的翻譯之後新增的行，是機器翻譯，
 # 尚未經過任何人校對，歡迎至 GitHub（github.com/shin2344234/master-looter）或 Nexus 頁面提出修正。
+# 以下各行是在 2026 年 9 月 21 日以機器翻譯新增，尚未經過人工校對。
+# 以下三行是在 2026 年 9 月 24 日以機器翻譯新增，尚未經過人工校對。
+# 以下各行是在 2026 年 11 月 14 日以機器翻譯新增，尚未經過人工校對。
+# CrimsonQoL UI translations
 
   bag full	  背包已滿
  (first 250)	 (前 250 筆)
 %-18s %s (%zu hits)%s	%-18s %s (%zu 次命中)%s
-%d classes	%d 個類別
-%d items, %d classes, %d tags	%d 個物品、%d 個類別、%d 個標籤
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d 行已被忽略：其 %%d 或 %%s 佔位符與英文原文不相符，使用它們會導致顯示錯誤的數值。
-%d matches%s	%d 個相符%s
-%d objects within scan range, %d lootable now.	掃描範圍內共有 %d 個物品，目前可拾取 %d 個。
-%d overrides	%d 個覆寫規則
-%s (key %u, row %d, tier %d)	%s (鍵值 %u, 列 %d, 階級 %d)
-%s (never looted)	%s (從不拾取)
-%s, let go to keep it	%s，放開按鍵以保留
-1 match%s	1 個相符%s
-3 of 3	3/3
-\"%s\" already exists. Saving over it asks first.	\"%s\" 已存在。覆蓋儲存前會先進行確認。
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	你親手撿起的東西永遠不會被刪除，無論是否有寵物或傭兵在外。
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	水桶等物品從不自動拾取，但對其預載能讓遊戲顯示互動提示，以便手動使用。
-Abyss and Kuku	阿比斯與嘟嘟鸟
-Abyss gear, Kuku pots and their parts.	阿比斯的齿轮、嘟嘟鸟铁锅及其物品。
-Accessories	飾品
-allowed	允許
-already in your bag	已在背包中
-always	總是
-always beats the class rule; never beats always	「總是」優先於類別規則；「從不」優先於「總是」
-Ammunition	彈藥
-Arm mechanism containers too	同時預載機關容器
-Arm nodes ourselves	主動預載資源點
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	預載會穿透牆壁。請保持較短距離，否則可能會隔牆採集隔壁房間的資源。礦石則是例外，一律以最遠 25 公尺預載，因為礦脈需要數秒才會回應，等站到礦脈上才詢問就太遲，起不了作用。
-Arming range	預載範圍
-Auto-loot enabled	自動拾取已啟用
-Auto-loot on / off	自動拾取 開/關
-Backups	備份
-blank for English	留空使用英文
-Books and papers	書籍與文件
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	王級獎勵、阿比斯神器、記憶碎片、錢袋與獎勵箱。
-Break veins open rather than emptying them	打破礦脈而非直接取空
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	打破礦脈會驅動遊戲自身在該礦脈的狀態機，也就是揮擊命中後接著碎裂，讓資源點把內容物灑落在地上並消失，與用鎬子敲開時完全相同。取空則是直接把礦石取出，完全略過掉落過程。兩種方式都不會套用工具的「採礦收穫加成」，因為遊戲只會把它給予算作你自己的一次揮擊，所以請用下方的額外礦石來補足差額。每條礦脈只會被打一次，之後便會保持原狀，直到遊戲讓它重生為止。
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	蝴蝶、甲蟲、蜻蜓、蜜蜂、蜘蛛、蠍子、蝸牛，以及遊戲歸類為昆蟲的其他小型生物。物種名稱來自生物資料表；若資料表無法為某生物命名，只有在牠可能屬於的每個類別都已開啟時才會被捕捉（例如會飛的生物可能是魚、昆蟲或鳥類）。
-captured	已攔截
-Carcasses	生物遺骸
-Carcasses and bodies	生物遺骸與屍體
-Bodies	屍體
-carcasses off	遺骸已關閉
-bodies off	屍體關閉
-Catching	捕捉
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	已捕獲的生物，無論是活的還是倒在地上的；資料表能命名的生物依其類別規則處理。螃蟹、蝦與魷魚屬於「食物與飲品」底下的海鮮。
-Class	類別
-class %s	類別 %s
-Classes	類別
-Clear	清除
-Clear overrides	清除覆寫規則
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	清除本次工作階段從背包中分析出的資料。由預製物品表命名的資源點不受影響。
-Close	關閉
-container (off)	容器 (已關閉)
-Containers	容器
-containers off	容器已關閉
-Controller	控制器
-List price	標價
-Copy	複製
-Copy path	複製路徑
-Copy to the clipboard.	複製至剪貼簿。
-corpse	屍體
-corpse already searched	屍體已搜刮
-corpse: loot drops separately	屍體：掉落物獨立掉落
-creature	生物
-Creatures	生物
-Crops	農作物
-crops off	農作物已關閉
-Damaged gear	損壞裝備
-Dead zone around you	自身周圍盲區
-Decision	判定
-default	預設
-DirectX 12 hooks	DirectX 12 Hook
-does not respond	無回應
-Draw water from wells	從水井取水
-Engine	引擎
-English	英文
-entity	實體
-entity %08X	實體 %08X
-entity %08X, %d items across every store	實體 %08X，所有儲存空間中共有 %d 件物品
-entity %08X, bag %d of %d slots, %d items across every store	實體 %08X，背包 %d/%d 格，所有儲存空間中共有 %d 件物品
-Event descriptors	事件描述符
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	所有石頭：地上的礦石與石塊、礦脈、巨石、碎石堆以及採石場的石料。礦脈會在原地被打碎，內容物從地上撿起，這正是你的鎬子所做的事，也是值得帶一把更好的鎬子的理由：工具的採礦產出加成作用於掉落物，而不是資源點。每條礦脈只敲一次，之後就放著不管，直到遊戲把它恢復。對礦脈的伸手從掃描所能看到的最遠處就開始，因為灌木只要一瞬就能回應，礦脈卻要數秒。\n\n石頭曾經有過自己的開關，而這種劃分從未站得住腳：遊戲把大部分採石場石料歸在採礦之下，所以把石頭關掉，它照樣會進來。想留下礦石、把石頭丟在原地，請在類別頁籤中拒絕 stone 類別。這涵蓋石頭、優質石頭、無瑕石頭與鐘乳石，凡是遊戲說不含其他東西的岩石便會留在原處，礦洞岩石與鐘乳石也在其中。同時含有礦石或寶石的礦脈仍會被打碎，因為拒絕石頭並不等於拒絕它旁邊的東西。若遊戲對某個資源點完全沒有描述，則需要礦石、寶石與石頭全部被拒絕，才會略過那一個。
-Extra ore per vein	每條礦脈額外礦石
-failed	失敗
-fast-travel artifact	快速旅行阿比斯神器
-filter classes	篩選類別
-filter tags	篩選標籤
-Filters	篩選條件
-Fish	魚類
-fish off	魚類已關閉
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	魚類，以及其他從水中捕獲的生物：螃蟹、蝦、魷魚、海星與海馬。
-Food and drink	食物與飲品
-Forget	遺忘
-found	已找到
-Furniture	家具
-Furniture and decor	家具與擺飾
-furniture node (off)	家具資源點 (已關閉)
-furniture off	家具已關閉
-Game functions	遊戲函式
-Game functions did not resolve; see Status.	遊戲函式未成功解析；詳見「狀態」。
-Game-thread pump	遊戲執行緒輪詢
-gather node	採集資源點
-Gathering	採集
-General	一般
-Ground items	地面物品
-Groups	群組
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	草藥、花朵與蘑菇的資源點，以及散落在地上的同類，種子也包含在內。糧食作物有自己的開關。想留下草藥而把種子丟在原地，或者反過來，請在類別頁籤中拒絕相應類別：herb 與 seed 在那裡是分開的。這會把地上的東西逐件分揀，而且只要遊戲說明了資源點的內容，也能一併管到資源點：拒絕 herb，一叢草藥就會被原樣留下。植物資源點成分駁雜，也會產出穀物與製作材料，而對於遊戲沒有描述的那些，這個開關是唯一的控制手段。
-hold two buttons (Escape cancels)	同時按住兩個按鍵（按 Escape 取消）
-Household clutter and collectibles, most of it worthless.	居家雜物與收藏品，大多數不值錢。
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	背包容量直接讀取自背包本身，因此無論是否正在拾取，一旦裝滿便會立即顯示提示。如果該數值出現異常，模組會退回監測拾取後的狀態：連續三次拾取未獲得任何物品將觸發滿包提示，成功獲得一件物品則清除提示。
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	場景讀取頻率。掃描在獨立執行緒運作；僅最終拾取動作會佔用遊戲極微小的毫秒時間。
-incomplete	不完整
-Insects	昆蟲
-insects off	昆蟲已關閉
-installed	已安裝
-Item	物品
-Item database	物品資料庫
-Item table	物品資料表
-Items	物品
-Items lying in the world, including drops from enemies.	散落在世界中的物品，包括敵人掉落的物品。
-Items on the ground	地面上的物品
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	帶有任務標籤的物品會被原樣留下，這樣解謎與劇情物品就不會被自動取走。它讀取物品自身的標籤，因此涵蓋你撿起的一切，以及模組能叫出內容物名稱的每一個資源點。有兩樣不在其列。它叫不出名字的資源點由其種類的開關決定，因為那裡沒有可供讀取標籤的物品。另外，剝取生物遺骸的產出會直接入帳，模組根本看不到來的是什麼。
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	依遊戲資料中物品的標價判斷，賣給商店時拿到的錢比這個少。沒有標價的物品絕不會依此篩選。
-Keys	按鍵
-Keys and tools	鑰匙與工具
-Language	語言
-learned from the game	從遊戲中習得
-Load	載入
-loaded	已載入
-locked	已鎖定
-Log	記錄檔
-Log: %ls	記錄檔：%ls
-Loot	拾取
-Loot all	全部拾取
-Loot engine	拾取引擎
-Loot engine not started.	拾取引擎未啟動。
-Loot everything in range now	立即拾取範圍內所有物品
-Loot everything in range once	一次拾取範圍內所有物品
-loot: %s	拾取：%s
-Looting	拾取
-Master Looter v%s for game build %s	Master Looter v%s (遊戲版本 %s)
-Materials	材料
-mechanism part	機關零件
-Memory chips and puzzle parts	記憶碎片與解謎物品
-Mine ore veins for you	自動為你挖礦
-Minimum list price (copper)	最低標價（銅幣）
-missing	未解析
-missing MasterLooter.items.tsv	缺少 MasterLooter.items.tsv
-mission object	任務目標物品
-Mounts and vehicles	坐騎與載具
-name a new preset	為新預設集命名
-Nearby	附近
-never	從不
-no	否
-no interaction node	無互動資源點
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	預製物品表無法命名、且本次工作階段尚未產出任何物品的資源點。關閉（預設）時會略過它們。開啟則會讓模組採集它們以查明內容，這代表即使「植物」開關已關閉，仍可能拾取到植物。
-none	無
-not found yet	尚未找到
-not in item database	不在物品資料庫中
-not ready (node empty)	未就緒 (資源點為空)
-not resolved yet	尚未解析
-not started	尚未啟動
-not yet	尚未
-nothing taken yet this session	本次工作階段尚未拾取任何物品
-Object	物品
-object	物品
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	物品依距離由近至遠列出，並顯示判定該物品的規則。空資源點在遊戲或預載機制填入資料前會顯示為未就緒。自身穿戴與攜帶的物品已被排除。
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	距離小於此值的物品將被視為自身的裝備。這是一道安全機制；你的裝備也會透過其他方式被識別。
-Objects per burst press	單次快捷拾取物品數
-Objects per scan	單次掃描物品數
-on the player	在玩家身上
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	開啟時，礦脈會直接在原地被開採，你完全不需要揮動鎬子。關閉時，礦脈會被略過，只會拾取你自己敲落的礦石碎塊。這項功能需要預載，因為要求礦脈開啟正是其中的關鍵。
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	一鍵切換整個群組。下方表格仍可單獨設定個別類別；當群組內僅部分啟用時，群組會顯示破折號（-）。
-Open and close this menu	開啟與關閉此選單
-Open folder	開啟資料夾
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	在檔案總管中開啟該資料夾。記錄檔每次啟動時都會重新寫入，回報問題時請檢附此檔案。
-Ore and stone	礦石與石頭
-ore off	礦石已關閉
-out of range	超出範圍
-Overlay	覆蓋層
-Override	覆寫規則
-owned by someone (theft)	歸他人所有 (偷竊)
-Ownership	所有權
-Ownership oracle	所有權 Oracle
-Pace	掃描節奏
-part of a creature or a mechanism	生物或機關的一部分
-paused: %s	已暫停：%s
-pick up off	拾取已關閉
-Plants	植物
-plants off	植物已關閉
-Player	玩家
-Player equipment.	玩家裝備。
-Player not found in the scene yet.	場景中尚未找到玩家。
-Presets	預設集
-press a key (Escape cancels)	請按任意鍵（按 Escape 取消）
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	預設受保護：拾取記憶碎片會觸發回憶場景，拿走解謎構件會破壞解謎機關。僅在確實需要自動拾取它們時才開啟。
-protected item name	受保護的物品名稱
-Puts every setting and rule back to what it was at that moment.	將所有設定與規則還原至當時的狀態。
-puzzle or protected mechanism	解謎或受保護機關
-quest or memory trigger	任務或記憶碎片物品
-Ranges (metres)	範圍（公尺）
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	老鼠、松鼠、鳥類、蜥蜴、青蛙與蠑螈：遊戲會整隻放進背包的其他所有生物。
-Reaching nodes	資源點預載
-Rebind	重新綁定
-Recent loot	近期拾取
-Refresh	重新整理
-Reload now	立即重新載入
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	將所有設定以及每個類別、標籤和物品規則全部取代為該預設集中的內容，並寫入 MasterLooter.ini。目前的設定將不會保留，如有需要請先進行備份。
-Reset all tags	重設所有標籤
-resolved	已解析
-Retry the same object after (ms)	重試同一物品的間隔 (毫秒)
-Route id	路線 ID
-Rule	規則
-Save now	立即儲存
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	已儲存為 \"%s\"：預設集名稱僅保留英文字母、數字、空格、破折號與底線。
-Say so on screen when the bag stops taking things	背包無法再裝入物品時在螢幕上提示
-scan %.1f ms	掃描耗時 %.1f 毫秒
-Scan radius	掃描半徑
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	掃描 %ld 次，已發送事件 %ld 個，輪詢 Tick %ld 次，防護例外 %ld 次，已學習資源點類型 %d 種
-Scans per second	每秒掃描次數
-search item name or key (3+ letters)	搜尋物品名稱或鍵值 (至少 3 個字元)
-Sending events	傳送事件
-Set	設定
-Settings: %ls	設定：%ls
-Showing current overrides. Type to search all %d items.	正在顯示目前的覆寫規則。輸入文字可搜尋全部 %d 件物品。
-Showing the nearest %d of %d. The rest are further away.	正在顯示最近的 %d 個（共 %d 個）。其餘物品距離更遠。
-Skip all	全部略過
-Skip quest equipment	跳過任務裝備
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	遊戲標記為重要且沒有商店收購的工具和裝備：施肥噴霧器和潤滑噴霧器、庫庫長槍、斥候戒指和項鍊，共251件，幾乎全都標價只有一枚銅幣。太早從地上撿起其中一件，可能讓任務步驟亂了順序。\n\n它是把兩個標記合起來看的，所以只帶其中一個的物品不在此列。田野噴霧器無法出售，但沒有重要標記，仍然會被撿走。
-Skip items shops refuse to buy	略過商店拒收的物品
-Skip quest items	略過任務物品
-skip: %s	略過：%s
-Small animals	小型動物
-small animals off	小型動物已關閉
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	部分世界物品不包含可讀的物品名稱。開啟：照常拾取。關閉：保留所有未識別物品。\n\n這只適用於散落在地上的物品。節點表背書的可拾取物，例如一堆硬幣或一疊金條，無論此項如何設定都會被拾取：表中寫有該預製件的名稱，這本身就是識別，而裡面的物品有沒有名稱是另一回事。它自己的類別開關仍然有效。
-someone is wearing this; taking it would copy it	有人正穿戴著這件；取走會複製它
-stack at one point (storage contents)	堆疊於單點 (儲存空間內容物)
-Status	狀態
-Stop pets looting	阻止寵物拾取
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	桌子、椅子、床、地毯、燈具、蠟燭、畫作、盆栽等佈置房間用的物品，無論是從地上拾取還是透過其自身的互動資源點取得。大多數標價只有一兩枚銅幣，但地毯與高級床鋪可能高達數千，所以在佈置房屋前請先開啟此項。箱子及其他能容納物品的東西則歸「容器」管理。預設為關閉。
-Tag	標籤
-Tags	標籤
-tags, any of which can be set to never in the Tags tab:	標籤，皆可於「標籤」分頁中個別設為「從不」：
-Take goods that belong to someone	拾取歸他人所有的物品
-Take goods that belong to someone, on / off	拾取歸他人所有的物品 開/關
-Take items the database cannot name	拾取資料庫中無名稱的物品
-Pets and companions follow the filters	寵物與同伴遵守過濾規則
-Take owned goods on / off	拾取有主物品 開/關
-take this one by hand, looting it can lock the quest	請手動拿取這一件，自動拾取可能會卡住任務
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	拾取引擎會掃描周圍環境，並拾取符合規則的物品。關閉表示不自動拾取；手動快捷拾取按鍵仍可正常生效。
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	遊戲只有在判定你能夠觸及資源點時，才會填入其資料。「預載」機制會要求遊戲在遠距離就先做到這件事，這也正是能讓礦脈在原地被開採的原因。礦脈需要數秒才會回應，而灌木叢只需要一瞬間。
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	遊戲在移除已被拾取的物品時存在延遲。此機制可避免物品在淡出消失期間被重複提交拾取。
-The game treats this as stealing and will put a bounty on you.	遊戲會將此視為偷竊行為，並對你發布懸賞金。
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	模組本身從不揮動鎬子，而是驅動礦脈自身的碎裂流程；遊戲在這種情況下只會走一列掉落資料，而實際揮擊則會走兩列，所以模組挖礦時，你的採礦工具加成完全發揮不了作用。這項設定會透過遊戲原本的掉落途徑，把少掉的礦石補回去，因此補回的是真正灑落在地上的礦石，而不是直接複製進背包的物品。請把它設為你手動挖礦時獲得的數量減一：例如手動能給三個的鑽頭，這裡就設為 2。它只會套用在模組打破的礦脈上，因此手動挖礦不受影響，兩者也不會疊加。
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	本次工作階段：已拾取 %ld 個，已採集 %ld 個，已捕獲 %ld 個，已搜刮 %ld 具遺骸
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	地上的木料與樹枝，以及產出它們的資源點。其中大多數含有什麼，是直接從遊戲資料裡讀出來的，所以在類別頁籤中拒絕 wood 類別，會讓樹木留在原地，樹下的木料也一樣。若遊戲對某個資源點隻字未提，這個開關就是它唯一的控制手段。
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	若要放過特定物種，請在「物品」分頁把牠變成的物品設為「從不」，例如 Item_Tench、Item_Ricefish、Item_Iguana。模組會讀取遊戲角色資料表中該生物自身的欄位，因此在捕捉之前就已經知道自己看到的是哪個物種。少數特殊生物仍會退而求其次，改用其模型名稱來猜測，並僅依類別來捕捉。
-Treasure and keepsakes	寶物與紀念品
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	必須同時按下兩個按鍵，不可單鍵設定：因為本遊戲中每個單鍵皆已有對應功能。此模組僅讀取控制器輸入，遊戲仍能識別這兩個按鍵。請選擇一組同時按下時無衝突的組合鍵，例如兩個肩鍵（LB+RB），或是 Back 鍵搭配任一動作鍵。
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	兩種裝東西的東西。一種是你會打開的箱子、板條箱與掉落組資源點，它們很少會回應拾取事件。另一種是地上那些本職就是盛裝東西的物件：瓶子、罐子、陶盆、水袋、花瓶，以及你自己擺放的儲物箱。預設關閉，關閉意味著一整架陶器會原封不動地留在那裡。獎勵箱不在此列，因為那本身就是戰利品，歸類別頁籤中的寶物與紀念品管。\n\n從箱子裡出來的東西不會拿去和你的過濾規則比對。遊戲會一次性把內容物交出來，模組從來看不到它們作為獨立物件的樣子，所以對這些東西而言，這個開關是要麼全收、要麼全不收。
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	在你設定之前不會綁定任何按鍵。遊戲會把拾取有主物品視為偷竊並對你發布懸賞金，所以這是一個你會想開一下就關掉的開關，並不適合放在選單裡操作。
-Unidentified nodes	未識別資源點
-unidentified nodes off	未識別資源點已關閉
-unidentified: could be a fish, a flying insect or a bird	未識別：可能是魚類、飛蟲或鳥類
-unidentified: could be an insect or a small animal	未識別：可能是昆蟲或小型動物
-unnamed item	未命名物品
-Use this language	使用此語言
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	使用遊戲原生的「拿取或偷竊」判定；在尚未偵測到該判定前，有主之物將被略過。
-using the player's own field	使用玩家自身欄位
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	蔬菜、水果與穀物：地瓜、大麥、高麗菜、蘋果、葡萄，以及其他種植或採集而來的食物，無論是還長在植株上還是散落在地上。這些過去歸「地面物品」管理，這也是為什麼關閉「植物」開關時，田地仍會被清空：遊戲中的 72 個採集點裡，有 44 個是農作物，只有 28 個是植物。
-Verbose log	詳細記錄檔
-Verdict	判定結果
-waiting	等待中
-waiting for the game to check an item	等待遊戲檢查物品
-waiting for the game to check ownership once	等待遊戲進行首次所有權檢查
-Waiting for the world to load.	正在等待世界載入。
-Watch	監視
-Watch mode	監視模式
-Watch mode (menu stays up, you keep playing)	監視模式（選單保持開啟，同時可繼續遊玩）
-Watch mode: the game has your controls. %s to interact, %s to close.	監視模式：控制權由遊戲接管。按 %s 進行互動，按 %s 關閉。
-Weapons and armor	武器與防具
-What enters the working list at all. The ranges below are clamped to it.	決定哪些物品可進入工作清單。下方的各項範圍均受限於此。
-What to collect	拾取目標
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	自動為你搖動轆轤把手並拾取打上來的東西，做法是驅動與你按住互動鍵時遊戲自己會走的相同狀態轉換。水井完全不會發出拾取事件，所以這其實是在重播一段已擷取到的流程，而不是向遊戲詢問任何東西。預設為關閉，因為一旦處理錯誤，水井就會少了水桶孤零零地立在原地。
-Wood	木材
-wood off	木材已關閉
-World (actor manager)	世界（Actor 管理器）
-worn by someone	他人穿戴中
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	敵人死亡時掉落的穿戴裝備。價值低、份量重，但數量很多。
-worn or carried by you	自身穿戴或攜帶
-list price %lld copper	標價 %lld 銅幣
-Wrap the swapchain	包裝交換鏈
-Write translation template	匯出翻譯範本
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	在外掛程式同目錄下匯出 MasterLooter.template.txt，包含本次工作階段中選單顯示過的每一行文字。請先打開所有分頁標籤，因為文字只有在繪製過後才會出現。翻譯每筆記錄右側的內容，另存為 MasterLooter.<language>.txt，並在此處填入該語言代碼。
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	將目前的設定寫入 \"%s\"。你可以載入它，隨心修改後再儲存回去。
-Writes the settings as they are now, named %s.	將目前的設定命名為 %s 寫入。
-yes	是
-your rules refuse all ore, jewels and stone	你的規則拒絕了礦石、寶石與石頭
-your rules refuse all stone	你的規則拒絕了所有石頭
-your rules refuse everything this node holds	你的規則拒絕了這個資源點裡的一切
-part of a mechanism, not loose loot	機關的一部分，不是散落的戰利品
-yours, just out of your hand	你的物品，剛離手
-# 以下各行是在 2026 年 9 月 21 日以機器翻譯新增，尚未經過人工校對。
-%d last time	上次 %d 個
-%d of %d, the rest do not stack	%d/%d，其餘不堆疊
-%s %s for game build %s	%s %s (遊戲版本 %s)
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s 已讓位給另一個模組，因此在這裡變更不會有任何作用。這個選單無法觸及那個模組，請直接在該模組中設定倍率。
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s 並不是負責設定堆疊容量的模組，因此在這裡變更不會有任何作用。請改到 %s 中設定倍率。
-%s refused the change: %s	%s 拒絕了這項變更：%s
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	選擇較大的倍率會立即生效。選擇較小的倍率則要等到下次啟動才會生效。
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	一個按鍵或控制器組合鍵可以在任何地方開啟該儲物空間，再按一次則關閉。按下另一個儲物空間的按鍵會直接切換過去。
-a Master Looter key	一個 Master Looter 按鍵
-a Master Looter shortcut	一個 Master Looter 快捷鍵
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	物品進入背包後片刻，Private Storage Master 就會把它移動到下方清單中第一個願意收下它的儲物空間，做法與你親自在儲物空間前操作時相同。只有 Master Looter 拾取的物品才會被移動，你親手撿的東西永遠不會被移動，而來自屍體或生物遺骸的物品，也只有你的物品規則允許的部分才會被移動。儲物空間開啟時、或不在自由遊玩中時，一律不會移動任何東西；鑰匙、文件、任務物品以及永不移動清單上的一切都會留在原處；沒有任何儲物空間願意收下的東西，則會留在背包裡。
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	寵物想撿什麼就撿什麼，而遊戲本身沒有任何開關能管這件事。開啟後：寵物在伸手去拿你的物品規則、標籤、類別或價值下限會拒絕的散落物品之前，就會被回答「不」；而牠從屍體上拿走、且你的物品規則、標籤或類別會拒絕的東西，則會在進入背包的那一刻被刪除，並由提示告訴你消失了什麼。任務物品與受保護的物品永遠不會被刪除，已經在你背包裡的東西也不會被動到。
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	寵物或同伴搜刮屍體時，找到的東西會放進你的背包。開啟後，只要你的物品規則允許，這些物品就會和 Master Looter 自己拾取的東西一樣被移動到儲物空間。寵物撿起的散落物品，遊戲會回報成你自己的拾取行為，所以這些東西仍會留在背包裡。
-a seed planted in your camp farm	種在你營地農場裡的種子
-Add	新增
-add an item: type 3+ letters of its name	新增物品：輸入名稱中至少 3 個字元
-also %s	也 %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	一條礦脈，在「自動為你挖礦」關閉時留給你的鎬子處理
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	最多每秒一行，列出每個儲物空間的名稱與存入的數量。關閉時畫面上不會顯示任何內容，只會寫入記錄檔。
-Click again to reset	再次點擊以重設
-Detailed log	詳細記錄檔
-Drop refused loot from bodies	丟棄屍體拒收物品
-Each item goes to the first storage in this list that takes it.	每件物品都會存入此清單中第一個願意收下它的儲物空間。
-Empty your big stacks before turning this down or off.	調低或關閉此項之前，請先把你的大堆疊清空。
-Empty: auto-store may move anything a storage takes.	空的：自動存入功能可能會移動儲物空間願意收下的任何東西。
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	遊戲啟動時，每件可堆疊物品的上限都會依倍率放大。選定後，這項設定會立即儲存到該模組自己的 ini 中。
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	每個儲物空間的容量，以及目前使用了多少格，都會寫入 PrivateStorageMaster.log。回報容量問題時請檢附此檔案。
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	適用於使用 JSON 調整容量的模組：以下的儲物空間容量會被忽略，改由遊戲或該模組決定。
-game size (%d)	遊戲原生容量 (%d)
-Game window	遊戲視窗
-hold a button, then press the one that opens it (Escape cancels)	按住一個按鍵，再按下用來開啟它的按鍵（按 Escape 取消）
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	按住一或多個按鍵，接著按下用來開啟該儲物空間的按鍵。按著其餘按鍵時，遊戲不會看到那個按鍵被按下。
-Hold other keys back while Ctrl is down	Ctrl 按下時攔截其他按鍵
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	有多少私人儲物空間的格數來自你購買的擴充與劇情進度。滑桿的總數已把它們算進去，所以基礎容量等於總數減去這些格數。
-item %u	物品 %u
-Item stacks: %s	物品堆疊：%s
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	自動存入功能永遠不會移動的物品。預設包含所有貨幣：白銀、錢袋、金條、營地資金與補給、代幣與債券。下方的「重設為預設值」可以把這份清單還原。
-Items raised	已提升的物品數
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	它的設定存放在外掛程式旁的 PrivateStorageMaster.ini 中。這裡所做的變更會立即儲存到該檔案。
-Largest limit	最大上限
-Last error	上一個錯誤
-Leave every size alone	所有容量都保持不變
-left as the game has them	維持遊戲原本的設定
-load a save to see it	載入存檔即可查看
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	調低倍率不會讓你已經疊好的堆疊縮小。一格裡如果裝的比現在遊戲允許的還多，會維持原狀直到你取出一些為止，而超過新上限的部分則可能會遺失。
-more matches; type more of the name	還有更多符合項目；請輸入更完整的名稱
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	遊戲裡大多數物品的堆疊上限是 100，所以在 x10 時會變成 1000。這個倍率套用在所有可堆疊的物品上，對武器與防具等不可堆疊的物品則完全不起作用，而遊戲中最深的堆疊會停在上方那個模組回報的上限。選擇較大的倍率會立即生效；較小的倍率則要等到下次啟動，因為已經疊好的堆疊無法被壓縮到低於目前裝的數量。
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	遊戲裡大多數物品的堆疊上限是 100，所以在 x10 時會變成 1000。這個倍率套用在所有可堆疊的物品上，對武器與防具等不可堆疊的物品則完全不起作用，而遊戲中最深的堆疊會停在上方那個模組回報的上限。倍率只會在遊戲啟動時讀取一次，所以要重新啟動遊戲才會顯示出來。
-Never move	永不移動
-no item by that name that is not listed already	沒有這個名稱、且尚未列在清單中的物品
-none seen	尚未偵測到
-not found, bound keys also reach the game	尚未找到，已綁定的按鍵仍會傳到遊戲
-Not on this game version: Private Storage Master could not find the move it needs.	這個遊戲版本不支援：Private Storage Master 找不到搬移物品所需要的函式。
-nothing	無
-now %d of %d used	目前已用 %d/%d
-Off	關閉
-off	關閉
-off, see the error below	關閉，詳見下方錯誤
-off, the mod is disabled	關閉，該模組已停用
-on XInput slot %d	位於 XInput 插槽 %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	開啟時，只會移動剛拾取到的數量，所以你原本就帶著的食物與藥水會留在背包裡。關閉時，則會連同整疊一起移動。
-Only move what was picked up	只移動剛拾取的部分
-Open now	立即開啟
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	請按下按鍵，需要的話可搭配 Ctrl、Shift 或 Alt（按 Escape 取消）
-Private Storage expansions	私人儲物空間擴充
-Private Storage Master %s for game build %s	Private Storage Master %s (遊戲版本 %s)
-Private Storage Master did not hand over its defaults	Private Storage Master 沒有提供它的預設值
-Private Storage Master did not hand over its store loot settings.	Private Storage Master 沒有提供它的拾取物儲存設定。
-Private Storage Master on	Private Storage Master 已開啟
-Private Storage Master refused the change	Private Storage Master 拒絕了這項變更
-Private Storage Master: %s	Private Storage Master：%s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	同時也安裝了 PrivateStorageAnywhere.asi。兩者會變更遊戲中相同的部分，請移除那一個。
-Put what Master Looter picks up into storage	把 Master Looter 拾取的東西放入儲物空間
-Raising stack limits	提升堆疊上限
-read from the save	從存檔讀取
-Reload from the ini	從 ini 重新載入
-Remove	移除
-Reset to defaults	重設為預設值
-Restart the game for the multiplier you picked to take effect.	重新啟動遊戲，讓你選擇的倍率生效。
-Saved	已儲存
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	搜刮屍體或生物遺骸時，會一次交出它所持有的一切，模組要等到東西進了背包才看得到。開啟後：其中只要是你的物品規則、標籤、類別或價值下限會拒絕的部分，都會透過遊戲本身在你自己丟棄物品時所用的那個丟棄動作，直接放回你身邊的地上，每一疊各自成一堆。這涵蓋模組自己的搜刮，也涵蓋寵物或同伴搜刮屍體的情形，牠們拿到卻被拒絕的東西同樣會落在你身邊。你親自搜刮的屍體則會保留它給出的東西。金錢、文件、任務物品與受保護的物品都會留在背包裡。
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	搜刮你擊殺的人，每具屍體一次。動物歸在「生物遺骸」底下。搜刮所付出的東西會在你的篩選器看到之前就已到手，這點與生物遺骸相同；一般設定底下的「丟棄屍體拒收物品」則會把被拒絕的部分放回地上。
-set	已設定
-set this launch	本次啟動已套用
-Settings file	設定檔
-Show a notice when loot is stored	拾取物存入儲物空間時顯示提示
-Size changes take effect the next time the game starts.	容量變更會在遊戲下次啟動時生效。
-Sizes	容量
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	剝取你擊殺的動物的皮，每具屍骸一次。人歸在「屍體」底下。剝皮所得在到手之前，模組完全看不到，所以你的篩選器無法阻止它進來。如果想讓被拒絕的部分放回地上，請開啟一般設定底下的「丟棄屍體拒收物品」。
-Some changes take effect the next time the game starts.	部分變更會在遊戲下次啟動時生效。
-Some items reached the largest stack that mod allows, %d, and stopped there.	部分物品已達到該模組允許的最大堆疊上限 %d，因而停在該處。
-Stack multiplier	堆疊倍率
-Stacks	堆疊
-stacks are the size the game ships	堆疊維持遊戲原生大小
-Stop pets looting bodies	阻止寵物搜刮屍體
-Stop pets picking up loose items	阻止寵物拾取散落物品
-Storage	儲物空間
-Storage keys	儲物空間按鍵
-Storage sizes	儲物空間容量
-Store loot	儲存拾取物
-Store what your pet loots from bodies	儲存寵物從屍體搜刮到的物品
-Storing loot needs a newer Private Storage Master.	儲存拾取物需要較新版本的 Private Storage Master。
-That mod did not hand over its stack settings.	那個模組沒有提供它的堆疊設定。
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	寵物撿起地上的物品前，遊戲會先詢問，而這一項對此回答否。寵物會直接走過去不撿，事後也就不需要刪除任何東西。傭兵是否會問同樣的問題尚未測試過。
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	寵物搜刮屍體前，遊戲會另外詢問一次，而這一項對此回答否。如果你想要寵物能剝光屍體但不撿散落物品，或者反過來，只開啟其中一項、另一項保持關閉即可。
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	按鍵綁定已在第一次執行時從 PrivateStorageAnywhere.ini 帶過來。
-the key-block toggle	按鍵攔截開關
-The list is full at %d items.	清單已滿，上限為 %d 件物品。
-the size dump	容量傾印
-The total, purchased expansions and story slots included. The left end keeps the game's size.	包含購買的擴充格數與劇情格數在內的總數。滑桿左端維持遊戲原本的容量。
-This chest holds one of each collectible, so its slots cannot be changed.	這個箱子裝著每種收藏品各一件，因此格數無法變更。
-This launch	本次啟動
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	此分頁需要與目前這個版本的 Master Looter 相符的 Private Storage Master 版本。
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	此分頁需要 Stack Master，或是能提升堆疊上限的 Private Storage Master 版本。
-Turn that on and off	開啟與關閉該功能
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	正在等待重新啟動，或者到遊戲世界中重新選取一次即可立即生效。
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	按住 Ctrl，或是你儲物空間按鍵所用的任何輔助鍵時，其他按鍵都會被攔截、不會傳給遊戲，這樣手滑鬆開儲物空間按鍵時才不會誤放技能。移動、Space、Tab、Enter、Escape、Alt+F4，以及遊戲本身會搭配 Ctrl 使用的按鍵（Z、Shift、+）仍然會正常傳遞。
-Why	原因
-working	運作中
-Write the size dump to the log	把容量傾印資料寫入記錄檔
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	把每一次按鍵、開啟與關閉都寫入 PrivateStorageMaster.log，並保留最近 5 個工作階段。關閉時，記錄檔只保留啟動摘要、錯誤與容量傾印資料，並只保留最近 2 個工作階段。
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	把每一次按鍵、開啟與關閉都寫入 PrivateStorageMaster.log。關閉時，記錄檔只保留啟動摘要、錯誤與容量傾印資料。
-x%d, by %s	x%d，由 %s 提供
-your own camp farm (off)	你自己的營地農場 (已關閉)
-
-# 以下三行是在 2026 年 9 月 24 日以機器翻譯新增，尚未經過人工校對。
-you dropped this	你丟棄的物品
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	遊戲沒有給牠專屬物品的生物，例如螢火蟲群，由這個開關和「類別」分頁共同決定，螢火蟲群在那裡算作 insect。標籤或物品規則都管不到牠，因為沒有可以對照的物品。
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	從 Private Storage Master 1.1.4 起，Arrow 也預設在清單中，所以你撿回來的箭會留在箭袋裡。
-a placed Field Pot or Bonfire	放置的野外鍋或營火
-Watch mode: the game has your controls. %s to interact.	監視模式：控制權由遊戲接管。按 %s 進行互動。
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	只能是單一按鍵。按住 Ctrl 或 Alt 時這些按鍵不會回應，所以 Ctrl 與 Alt 組合鍵永遠不會被讀取。
-a crafting station	製作台
-Dyes	染料
-dyes off	染料已關閉
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	全部60種染料，包括你已經認識的和尚未認識的。遊戲也給每種染料加上了家具標籤，但染料由這個開關決定。商店貨架上的染料屬於店主，除非開啟「拾取歸他人所有的物品」，否則不會拿走。預設關閉。
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	只有餵食器至少有百分之一裝滿時，鳥才會降落，所以它保持遊戲原本的大小。
-Clear floors	清除下限
-Floor	下限
-general	一般
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	此類別中標價低於這麼多銅幣的物品會被略過，取代一般頁的最低標價。拖曳，或按住 Ctrl 點擊輸入數字。為 0 時該類別沿用一般頁。
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	關閉後會隱藏模組在畫面上顯示的提示。有四種仍會顯示，因為需要你注意：背包已滿（下方有獨立的開關）；安裝了另一個拾取模組；選單處於監視模式；以及 MasterLooter.ini 遺失後放回的設定。
-Show on-screen notices	顯示畫面提示
-a door, switch or other mechanism, not loot	門、開關或其他機關，不是戰利品
-machinery or a fixture, not loot	機械或固定設施，不是戰利品
-on a living creature	附在活著的生物上
-Leave living creatures alone	不要動活著的生物
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	略過附著在仍然活著的生物身上的一切，例如石甲蟹身上的阿比斯細胞。取下一個會殺死該生物，它既不計入挑戰，也會失去自身的掉落。已經死亡的生物不受影響，生物遺骸仍會負責剝皮。捕捉小型動物有單獨的開關。關閉後，模組會取走它們。
-# 以下各行是在 2026 年 11 月 14 日以機器翻譯新增，尚未經過人工校對。
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s 透過其 ini 中的 StackSize 把每個堆疊設為至少 %d，因此倍率不起作用。要使用倍率，請在那裡設定 StackSize=0。
-Clear multipliers	清除倍率
-every stack at least %d, by %s	每個堆疊至少 %d，由 %s 設定
-item name not loaded yet	物品名稱尚未載入
-item names unavailable	物品名稱無法使用
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	礦石、寶石、石頭、木材、獸皮、草藥、染料、貿易品和其他製作材料。
-part of the Reed Field quest, take it by hand	Reed Field 任務的一部分，請手動拾取
-
-# CrimsonQoL UI translations
 %d / %d collected (%.0f%%)	已收集 %d / %d (%.0f%%)
+%d classes	%d 個類別
 %d enemies / bosses	%d 個敵人 / 首領
 %d items	%d 件物品
 %d items shown	顯示 %d 件物品
+%d items, %d classes, %d tags	%d 個物品、%d 個類別、%d 個標籤
+%d last time	上次 %d 個
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d 行已被忽略：其 %%d 或 %%s 佔位符與英文原文不相符，使用它們會導致顯示錯誤的數值。
+%d matches%s	%d 個相符%s
 %d missing piece(s) pinned on map!	已在地圖標記 %d 件缺失部件！
 %d node kinds learned this session.	本次工作階段已學習 %d 種採集點。
+%d objects within scan range, %d lootable now.	掃描範圍內共有 %d 個物品，目前可拾取 %d 個。
 %d of %d	%d / %d
+%d of %d, the rest do not stack	%d/%d，其餘不堆疊
+%d overrides	%d 個覆寫規則
 %d personal milestones completed; first: %s	已完成 %d 個個人里程碑；首個：%s
 %d recipes	%d 個配方
 %lld copper	%lld 銅幣
+%s %s for game build %s	%s %s (遊戲版本 %s)
+%s (key %u, row %d, tier %d)	%s (鍵值 %u, 列 %d, 階級 %d)
+%s (never looted)	%s (從不拾取)
 %s (Respawn ~%um %02us)	%s (重生 ~%u分 %02u秒)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s 已讓位給另一個模組，因此在這裡變更不會有任何作用。這個選單無法觸及那個模組，請直接在該模組中設定倍率。
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s 並不是負責設定堆疊容量的模組，因此在這裡變更不會有任何作用。請改到 %s 中設定倍率。
+%s refused the change: %s	%s 拒絕了這項變更：%s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s 透過其 ini 中的 StackSize 把每個堆疊設為至少 %d，因此倍率不起作用。要使用倍率，請在那裡設定 StackSize=0。
 %s straight-line from you (%s)	距您直線距離 %s (%s)
 %s, %d rules, %s	%s，%d 條規則，%s
+%s, let go to keep it	%s，放開按鍵以保留
+1 match%s	1 個相符%s
 1x (off)	1x (關閉)
+3 of 3	3/3
+\"%s\" already exists. Saving over it asks first.	\"%s\" 已存在。覆蓋儲存前會先進行確認。
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	當設定或收集資料與最新備份不同時，會自動建立備份。包含您的設定、收集標記、地圖標記、目標與已儲存路線；最近十二份保存在外掛旁的 MasterLooter.backups 中。
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	當設定或收集資料與最新備份不同時，會自動建立備份。包含您的設定、收集標記、地圖標記、目標與已儲存路線；保留最近十二份。備份、預設集及 MasterLooter.ini 複本保存在模組管理器重裝無法觸及的 %s 中，若 MasterLooter.ini 遺失，將在下次啟動時從中還原。
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	選擇較大的倍率會立即生效。選擇較小的倍率則要等到下次啟動才會生效。
+a crafting station	製作台
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	遊戲沒有給牠專屬物品的生物，例如螢火蟲群，由這個開關和「類別」分頁共同決定，螢火蟲群在那裡算作 insect。標籤或物品規則都管不到牠，因為沒有可以對照的物品。
+a door, switch or other mechanism, not loot	門、開關或其他機關，不是戰利品
 A floor set for a class on the Classes tab takes the place of this one for that class.	在「類別」分頁中為某個類別設定的下限將取代該類別的此項設定。
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	一個按鍵或控制器組合鍵可以在任何地方開啟該儲物空間，再按一次則關閉。按下另一個儲物空間的按鍵會直接切換過去。
+a Master Looter key	一個 Master Looter 按鍵
+a Master Looter shortcut	一個 Master Looter 快捷鍵
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	寵物想撿什麼就撿什麼，而遊戲本身沒有任何開關能管這件事。開啟後：寵物在伸手去拿你的物品規則、標籤、類別或價值下限會拒絕的散落物品之前，就會被回答「不」；而牠從屍體上拿走、且你的物品規則、標籤或類別會拒絕的東西，則會在進入背包的那一刻被刪除，並由提示告訴你消失了什麼。任務物品與受保護的物品永遠不會被刪除，已經在你背包裡的東西也不會被動到。
+a placed Field Pot or Bonfire	放置的野外鍋或營火
+a reason this build of Master Looter does not know	此版本 Master Looter 未知的原因
 a sea creature you can ride, never caught	可騎乘的海洋生物，無法捕捉
+a seed planted in your camp farm	種在你營地農場裡的種子
 a trap, not loot	陷阱，非戰利品
+Abyss and Kuku	阿比斯與嘟嘟鸟
 Abyss Gear	深淵裝備
+Abyss gear, Kuku pots and their parts.	阿比斯的齿轮、嘟嘟鸟铁锅及其物品。
 abyss-gear	深淵-裝備
 Accent colors	強調色
 Accepts any matching item of this category	接受此分類下所有相符的物品
+Accessories	飾品
 ACTIVE	啟用
+Active time	活躍時間
+Add	新增
+add an item: type 3+ letters of its name	新增物品：輸入名稱中至少 3 個字元
 Add Stop Here	在此新增停靠點
 Add to goals	新增至目標
 Add to my collection	新增至我的收藏
@@ -507,18 +88,34 @@ Added stop to active route.	已將停靠點新增至目前路線。
 Added to goals: %s	已新增至目標：%s
 Alchemy Material	煉金材料
 alchemy-material reagent	煉金材料 試劑
+All	全部
 All categories	全部分類
 All missing pieces are already in Goals.	所有缺失部件皆已在目標中。
 All rarities	全部稀有度
 All sources	全部來源
+allowed	允許
 Already in goals	已在目標中
+also %s	也 %s
 Always	始終
+always	總是
+always beats the class rule; never beats always	「總是」優先於類別規則；「從不」優先於「總是」
 Always loot Tier+	始終拾取 Tier+
 Amethyst	紫水晶
+Ammunition	彈藥
+an ore vein, left to your pickaxe while Mine ore veins for you is off	一條礦脈，在「自動為你挖礦」關閉時留給你的鎬子處理
+another mod is changing stack limits instead	另一個模組正在修改堆疊上限
+Arm mechanism containers too	同時預載機關容器
+Arm nodes ourselves	主動預載資源點
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	預載會穿透牆壁。請保持較短距離，否則可能會隔牆採集隔壁房間的資源。礦石則是例外，一律以最遠 25 公尺預載，因為礦脈需要數秒才會回應，等站到礦脈上才詢問就太遲，起不了作用。
+Arming range	預載範圍
+ATK	攻擊力
 Attack Reagent	攻擊試劑
 Attributes	屬性
+Auto-GPS	自動導航
 Auto-Loot	自動拾取
+Auto-loot enabled	自動拾取已啟用
 Auto-loot missing goal ingredients	自動拾取缺失的目標材料
+Auto-loot on / off	自動拾取 開/關
 Auto-Loot: OFF	自動拾取：關閉
 Auto-Loot: ON	自動拾取：開啟
 Auto-Loot: PAUSED	自動拾取：已暫停
@@ -528,30 +125,46 @@ Automation	自動化
 Azure steel	湛藍鋼
 Back to item	返回物品
 backpack packaged	打包的背包
+Backups	備份
 Bag	背包
 Bag FULL	背包已滿
 Bag: %lld  |  Chest: %lld  |  Total: %lld	背包：%lld  |  倉庫：%lld  |  總計：%lld
 Balanced	均衡
 Birds	鳥類
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	只有餵食器至少有百分之一裝滿時，鳥才會降落，所以它保持遊戲原本的大小。
 Blacksmith	鐵匠
 Blacksmith / crafting location	鐵匠 / 製作地點
+blank for English	留空使用英文
+Bodies	屍體
+bodies off	屍體關閉
+Books and papers	書籍與文件
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	王級獎勵、阿比斯神器、記憶碎片、錢袋與獎勵箱。
 Bottom Left	左下
 Bottom Right	右下
 Brass	黃銅
+Break veins open rather than emptying them	打破礦脈而非直接取空
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	蝴蝶、甲蟲、蜻蜓、蜜蜂、蜘蛛、蠍子、蝸牛，以及遊戲歸類為昆蟲的其他小型生物。物種名稱來自生物資料表；若資料表無法為某生物命名，只有在牠可能屬於的每個類別都已開啟時才會被捕捉（例如會飛的生物可能是魚、昆蟲或鳥類）。
 By name	依名稱
 By tier	依品質
 Can craft now:	目前可製作：
+captured	已攔截
+Carcasses	生物遺骸
+Carcasses and bodies	生物遺骸與屍體
+carcasses off	遺骸已關閉
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	隨身背包：%d / %d 格 (%.0f%%)  |  獨特物品：%zu  |  總數量：%lld  |  估值：%lld 銅幣
 Catalog location	圖鑑位置
 Catalyst	催化劑
 catalyst	催化劑
+Catching	捕捉
 Category	分類
 Cats	貓
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	已捕獲的生物，無論是活的還是倒在地上的；資料表能命名的生物依其類別規則處理。螃蟹、蝦與魷魚屬於「食物與飲品」底下的海鮮。
 Center	置中
 Changes the collection window, text and controls immediately. The game resolution is not changed.	立即調整收藏視窗、文字與控制項大小。不會改變遊戲解析度。
 Changes the highlight colors while keeping the dark background and item tier colors.	變更醒目提示顏色，同時保留深色背景與物品稀有度顏色。
 Chest	寶箱
 Chest / Object	寶箱 / 物件
+Chest already marked as opened nearby.	附近的寶箱已標記為已開啟。
 Chest location from catalog	圖鑑中的寶箱位置
 Chests & World	寶箱與世界
 Choose a piece or a collection	選擇一個部件或收藏
@@ -559,18 +172,30 @@ Circuit name...	路線名稱...
 Circuit saved!	路線已儲存！
 Clam	蛤蜊
 clam	蛤蜊
+Class	類別
+class %s	類別 %s
+Classes	類別
 Classes & Item Groups	類別與物品群組
+Clear	清除
 Clear all goals	清除所有目標
 Clear Auto Pins	清除自動標記
 Clear comparison	清除對比
 Clear Filters	清除篩選
+Clear floors	清除下限
+Clear multipliers	清除倍率
+Clear opened chests	清除已開啟寶箱
+Clear overrides	清除覆寫規則
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	清除本次工作階段從背包中分析出的資料。由預製物品表命名的資源點不受影響。
+Click again to reset	再次點擊以重設
 Click to set game destination	點擊設定遊戲目的地
 Click to view details	點擊查看詳情
+Close	關閉
 closed	關閉
 Closer to you	離你更近
 Closest first	最近優先
 Collectible	收藏品
 Collection	收藏
+Collection Mastery	收藏精通
 Collection route completed!	收集路線已完成！
 Collections progress	收藏進度
 Collector & Tier Rules	收藏家與品質規則
@@ -582,60 +207,144 @@ Compare equipment	對比裝備
 Comparing (Base)	對比中（基準）
 Complete Armor Sets	完整護甲套裝
 Completed Sets	已完成套裝
+container (off)	容器 (已關閉)
+Containers	容器
+containers off	容器已關閉
 Context Pauses	情境暫停
+Controller	控制器
+Copper/hour (list price)	銅幣/小時（目錄價）
+Copy	複製
 Copy missing list	複製缺失清單
+Copy path	複製路徑
+Copy to the clipboard.	複製至剪貼簿。
+corpse	屍體
+corpse already searched	屍體已搜刮
+corpse: loot drops separately	屍體：掉落物獨立掉落
 Craft	製作
+Profitable Craft	高利潤製作
 Craftable Gear	可製作裝備
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	可製作缺失：%d/%d  |  材料就緒：%d/%zu  |  材料估值：%lld 銅幣
 Crafting	製作
 Crafting / Blueprints	製作 / 圖紙
 Crafting station	製作台
+Crafting Tree	製作樹
 Creature	生物
+creature	生物
+Creatures	生物
 Crimson and gold	緋紅與金
 CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL：%s 已從 \"%s\" 移至此處，原快捷鍵現已清空。
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL：%s 用於開啟此選單，因此無法同時執行該操作。
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL：偵測到外掛程式的第二個複本且未啟動。日誌中列出了這兩個檔案，請刪除其中一個。
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL：已安裝另一個戰利品模組 %s。關閉本外掛程式不會停止它，請移除其中之一。
 CrimsonQoL: auto-loot off	CrimsonQoL：自動拾取已關閉
 CrimsonQoL: auto-loot on	CrimsonQoL：自動拾取已開啟
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL：背包已滿，%d / %d 格
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL：背包已滿，未拾取任何物品
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL：找不到 CrimsonQoL.ini，已從 AppData 備份還原您的設定。
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL：已刪除 %s。同伴拾取了它，但您的規則拒絕該物品。
+CrimsonQoL: leaving owned goods alone	CrimsonQoL：不拾取歸屬他人的物品
+CrimsonQoL: looting everything in range	CrimsonQoL：拾取範圍內所有物品
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL：選單處於觀察模式，滑鼠控制權保留給遊戲。按 %s 操作，按 %s 關閉。
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL：選單處於觀察模式，滑鼠控制權保留給遊戲。按 %s 操作。
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL：本次工作階段已關閉採礦，重新啟動遊戲可恢復
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL：正在拿取歸屬他人的物品（遊戲判定為偷竊）
+Crops	農作物
+crops off	農作物已關閉
 Custom	自訂
 Custom Circuit	自訂路線
+cycle	週期
+Damaged gear	損壞裝備
+Dead zone around you	自身周圍盲區
+Decision	判定
 Decrease interface size	縮小介面尺寸
+DEF	防禦力
+default	預設
 Defense Reagent	防禦試劑
 Delete	刪除
+Detailed log	詳細記錄檔
 Detected nearby in the world	在附近世界中偵測到
+DirectX 12 hooks	DirectX 12 Hook
 Distance (m)	距離 (m)
+does not respond	無回應
 Dogs	狗
 Drag to pan, wheel to zoom	拖曳平移，滾輪縮放
+Draw water from wells	從水井取水
 Drop Bestiary	掉落圖鑑
+Drop refused loot from bodies	丟棄屍體拒收物品
 Drop source	掉落來源
 Dropped in world	世界掉落
 Drops	敵人掉落
+Durability	耐久度
+Dyes	染料
+dyes off	染料已關閉
+Each item goes to the first storage in this list that takes it.	每件物品都會存入此清單中第一個願意收下它的儲物空間。
 Effect	效果
+Empty your big stacks before turning this down or off.	調低或關閉此項之前，請先把你的大堆疊清空。
+Empty: auto-store may move anything a storage takes.	空的：自動存入功能可能會移動儲物空間願意收下的任何東西。
 Enable or restrict categories collected automatically in the world.	啟用或限制在世界中自動拾取的分類。
+Engine	引擎
+English	英文
+Enhancement	強化
 Enter through the portal to open CrimsonQoL.	穿過傳送門以開啟 CrimsonQoL。
+entity	實體
+entity %08X	實體 %08X
+entity %08X, %d items across every store	實體 %08X，所有儲存空間中共有 %d 件物品
+entity %08X, bag %d of %d slots, %d items across every store	實體 %08X，背包 %d/%d 格，所有儲存空間中共有 %d 件物品
 Esfolar	剝皮
+Estimated at list price	按目錄價估算
+Event descriptors	事件描述符
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	所有石頭：地上的礦石與石塊、礦脈、巨石、碎石堆以及採石場的石料。礦脈會在原地被打碎，內容物從地上撿起，這正是你的鎬子所做的事，也是值得帶一把更好的鎬子的理由：工具的採礦產出加成作用於掉落物，而不是資源點。每條礦脈只敲一次，之後就放著不管，直到遊戲把它恢復。對礦脈的伸手從掃描所能看到的最遠處就開始，因為灌木只要一瞬就能回應，礦脈卻要數秒。\n\n石頭曾經有過自己的開關，而這種劃分從未站得住腳：遊戲把大部分採石場石料歸在採礦之下，所以把石頭關掉，它照樣會進來。想留下礦石、把石頭丟在原地，請在類別頁籤中拒絕 stone 類別。這涵蓋石頭、優質石頭、無瑕石頭與鐘乳石，凡是遊戲說不含其他東西的岩石便會留在原處，礦洞岩石與鐘乳石也在其中。同時含有礦石或寶石的礦脈仍會被打碎，因為拒絕石頭並不等於拒絕它旁邊的東西。若遊戲對某個資源點完全沒有描述，則需要礦石、寶石與石頭全部被拒絕，才會略過那一個。
+every stack at least %d, by %s	每個堆疊至少 %d，由 %s 設定
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	遊戲啟動時，每件可堆疊物品的上限都會依倍率放大。選定後，這項設定會立即儲存到該模組自己的 ini 中。
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	每個儲物空間的容量，以及目前使用了多少格，都會寫入 PrivateStorageMaster.log。回報容量問題時請檢附此檔案。
 everything in range	範圍內全部
+Everything needed is in the bag	所需材料均已在背包中
 Expand sub-recipes (raw materials)	展開子配方（原材料）
 Expedition location from catalog	圖鑑中的探索地點
 Export one-file backup	匯出單一檔案備份
+Extra ore per vein	每條礦脈額外礦石
+failed	失敗
 Fast Farm	快速刷取
+fast-travel artifact	快速旅行阿比斯神器
 Favorite food	喜愛的食物
+filter classes	篩選類別
+filter tags	篩選標籤
+Filters	篩選條件
 Filters & Safety	篩選與安全
 First found	首次發現
+Fish	魚類
 fish legendary-fish	魚 傳奇魚
+fish off	魚類已關閉
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	魚類，以及其他從水中捕獲的生物：螃蟹、蝦、魷魚、海星與海馬。
+Floor	下限
 Flower Pot	花盆
 flower-pot	花盆
 Follow	追蹤
+Food and drink	食物與飲品
+Forget	遺忘
+found	已找到
 Frame pins	框選所有標記
 Fruit	水果
 fruit	水果
 Full Set Crafting Economy	整套製作成本
+Furniture	家具
+Furniture and decor	家具與擺飾
+furniture node (off)	家具資源點 (已關閉)
+furniture off	家具已關閉
 Furtar	偷竊
+Game functions	遊戲函式
+Game functions did not resolve; see Status.	遊戲函式未成功解析；詳見「狀態」。
 Game map detected; native scale unavailable	已偵測到遊戲地圖；原生比例無法使用
 Game map zoom: %.2fx	遊戲地圖縮放：%.2fx
+game size (%d)	遊戲原生容量 (%d)
+Game window	遊戲視窗
+Game-thread pump	遊戲執行緒輪詢
 Gather Multipliers	採集倍率
 Gather node	採集點
+gather node	採集資源點
+Gathering	採集
+General	一般
+general	一般
 Go there	前往
 GO THERE -> %.0fm	前往 -> %.0fm
 GOAL	目標
@@ -647,16 +356,27 @@ GPS set to nearest Shop.	已將 GPS 設為最近的商店。
 Grain	穀物
 grain	穀物
 Grid	格線
+Ground items	地面物品
+Groups	群組
 Guide	導航
 Guide missing material	導航至缺失材料
 Guide on map	在地圖上導航
 Heading there	正在前往
+Heading to	前往
 Health Reagent	生命試劑
 herb	草藥
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	草藥、花朵與蘑菇的資源點，以及散落在地上的同類，種子也包含在內。糧食作物有自己的開關。想留下草藥而把種子丟在原地，或者反過來，請在類別頁籤中拒絕相應類別：herb 與 seed 在那裡是分開的。這會把地上的東西逐件分揀，而且只要遊戲說明了資源點的內容，也能一併管到資源點：拒絕 herb，一叢草藥就會被原樣留下。植物資源點成分駁雜，也會產出穀物與製作材料，而對於遊戲沒有描述的那些，這個開關是唯一的控制手段。
 Hide already collected	隱藏已收集
 Hide tags	隱藏標籤
 History	歷史記錄
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	命中 %llu | 根 %p | 地圖 %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	按住一個按鍵，再按下用來開啟它的按鍵（按 Escape 取消）
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	按住一或多個按鍵，接著按下用來開啟該儲物空間的按鍵。按著其餘按鍵時，遊戲不會看到那個按鍵被按下。
+Hold other keys back while Ctrl is down	Ctrl 按下時攔截其他按鍵
+hold two buttons (Escape cancels)	同時按住兩個按鍵（按 Escape 取消）
+Household clutter and collectibles, most of it worthless.	居家雜物與收藏品，大多數不值錢。
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	有多少私人儲物空間的格數來自你購買的擴充與劇情進度。滑桿的總數已把它們算進去，所以基礎容量等於總數減去這些格數。
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	場景讀取頻率。掃描在獨立執行緒運作；僅最終拾取動作會佔用遊戲極微小的毫秒時間。
 How to obtain	取得方式
 How to obtain (Direct)	取得方式（直接）
 Icon size	圖示大小
@@ -667,22 +387,75 @@ In chest	倉庫中
 In chest / container	寶箱 / 容器中
 In your collection	已在您的收藏中
 INACTIVE	未啟用
+incomplete	不完整
 Increase interface size	放大介面尺寸
+Insects	昆蟲
+insects off	昆蟲已關閉
 Inspect item	檢視物品
+installed	已安裝
 Inventory Overview	背包概覽
+it could not find where the game reads its item table	未能找到遊戲讀取物品表的位置
+it is the one changing stack limits	由它負責修改堆疊上限
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	依遊戲資料中物品的標價判斷，賣給商店時拿到的錢比這個少。沒有標價的物品絕不會依此篩選。
+Item	物品
+item %u	物品 %u
+Item database	物品資料庫
+item name not loaded yet	物品名稱尚未載入
+item names unavailable	物品名稱無法使用
+Item stacks: %s	物品堆疊：%s
+Item table	物品資料表
+Items	物品
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	自動存入功能永遠不會移動的物品。預設包含所有貨幣：白銀、錢袋、金條、營地資金與補給、代幣與債券。下方的「重設為預設值」可以把這份清單還原。
 Items detected in the world around you right now.	目前在您周圍世界中偵測到的物品。
+Items lying in the world, including drops from enemies.	散落在世界中的物品，包括敵人掉落的物品。
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	此類別中標價低於這麼多銅幣的物品會被略過，取代一般頁的最低標價。拖曳，或按住 Ctrl 點擊輸入數字。為 0 時該類別沿用一般頁。
+Items on the ground	地面上的物品
+Items raised	已提升的物品數
+Items/hour	物品/小時
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	詳情卡片將顯示於此：取得地點、屬性以及標記或導航按鈕。
+its hook could not be installed	無法安裝其掛鉤
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	它的設定存放在外掛程式旁的 PrivateStorageMaster.ini 中。這裡所做的變更會立即儲存到該檔案。
 Jade	翡翠
 Jewel	寶石
 jewel	寶石
 Keyboard & Mouse Shortcuts	鍵盤與滑鼠快捷鍵
+Keys	按鍵
+Keys and tools	鑰匙與工具
 Kuku Pot Sealed Item	庫庫壺封印物品
 kuku-pot-item	庫庫壺物品
+Language	語言
+Largest limit	最大上限
+Last error	上一個錯誤
+learned from the game	從遊戲中習得
+Leave every size alone	所有容量都保持不變
+Leave living creatures alone	不要動活著的生物
+left as the game has them	維持遊戲原本的設定
 Legendary mounts	傳奇坐騎
 List	清單
+List price	標價
+list price %lld copper	標價 %lld 銅幣
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	目錄價估算：成品目錄價減去材料目錄價。商店收購價低於目錄價。
+Load	載入
+load a save to see it	載入存檔即可查看
 Load Circuit	載入路線
+loaded	已載入
+Loading databases...	正在載入資料庫...
+Loading item data...	正在載入物品資料...
 Location report copied to clipboard.	地點報告已複製到剪貼簿。
+locked	已鎖定
+Log	記錄檔
+Log: %ls	記錄檔：%ls
+Loot	拾取
+Loot all	全部拾取
+Loot engine	拾取引擎
+Loot engine not started.	拾取引擎未啟動。
+Loot everything in range now	立即拾取範圍內所有物品
+Loot everything in range once	一次拾取範圍內所有物品
 Loot sources from %s (%d):	%s 的掉落來源 (%d)：
+loot: %s	拾取：%s
+looted	已拾取
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	調低倍率不會讓你已經疊好的堆疊縮小。一格裡如果裝的比現在遊戲允許的還多，會維持原狀直到你取出一些為止，而超過新上限的部分則可能會遺失。
+machinery or a fixture, not loot	機械或固定設施，不是戰利品
 Map	地圖
 Map & Pins Behavior	地圖與標記行為
 Map coordinates	地圖座標
@@ -694,20 +467,42 @@ Map item types	地圖物品類型
 Map target	地圖目標
 Marine Plants	海洋植物
 Mark as owned	標記為已擁有
+Mark chest opened	標記寶箱已開啟
+Mark Chest##rad	標記寶箱##rad
+Mark nearby chest opened	標記附近寶箱已開啟
+Marked chest as opened: %s	已將寶箱標記為已開啟：%s
+markers	標記
+Master Looter v%s for game build %s	Master Looter v%s (遊戲版本 %s)
+Materials	材料
 Maximum map icons	地圖最大圖示數
 Meat	肉類
 meat	肉類
+mechanism part	機關零件
 Medicinal Herb	藥草
+Memory chips and puzzle parts	記憶碎片與解謎物品
+Mine ore veins for you	自動為你挖礦
+Minimum list price (copper)	最低標價（銅幣）
+Missing	缺失
+missing	未解析
 Missing gear list price: %lld copper (Craft delta: %+lld)	缺失裝備標價：%lld 銅幣（製作差價：%+lld）
+missing MasterLooter.items.tsv	缺少 MasterLooter.items.tsv
 Missing materials list copied to clipboard!	缺失材料清單已複製到剪貼簿！
+Missing raw materials	缺少原材料
+mission object	任務目標物品
 more	更多
+more matches; type more of the name	還有更多符合項目；請輸入更完整的名稱
 Most profitable	收益最高
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	遊戲裡大多數物品的堆疊上限是 100，所以在 x10 時會變成 1000。這個倍率套用在所有可堆疊的物品上，對武器與防具等不可堆疊的物品則完全不起作用，而遊戲中最深的堆疊會停在上方那個模組回報的上限。選擇較大的倍率會立即生效；較小的倍率則要等到下次啟動，因為已經疊好的堆疊無法被壓縮到低於目前裝的數量。
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	遊戲裡大多數物品的堆疊上限是 100，所以在 x10 時會變成 1000。這個倍率套用在所有可堆疊的物品上，對武器與防具等不可堆疊的物品則完全不起作用，而遊戲中最深的堆疊會停在上方那個模組回報的上限。倍率只會在遊戲啟動時讀取一次，所以要重新啟動遊戲才會顯示出來。
+Mounts and vehicles	坐騎與載具
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	倍率會立即儲存；請重啟遊戲一次以啟用新的採集掛鉤。
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	透過遊戲自身的掉落計數，將自動拾取處理的採集點與礦脈掉落翻倍（絕不影響手動採集或屍體）。
 Mushroom	蘑菇
 mushroom	蘑菇
 My Bag & Storages	我的背包與倉庫
 My collection	我的收藏
+name a new preset	為新預設集命名
+Nearby	附近
 Nearby Items	附近物品
 Nearby only	僅附近
 Nearby: %d  |  Missing nearby: %d	附近：%d  |  附近缺失：%d
@@ -715,16 +510,23 @@ Nearest Blacksmith	最近的鐵匠
 Nearest Blacksmith pinned on map!	已在地圖標記最近的鐵匠！
 Nearest Shop	最近的商店
 Never	從不
+never	從不
+Never move	永不移動
 NEW	新
 New collection discoveries	新收藏發現
 NEW COLLECTION PIECE!	發現新收藏品！
+New found	新發現
 Next missing nearby	下一個附近缺失項
 Next Stop	下一停靠點
+no	否
 No Blacksmith coordinates indexed.	未索引到鐵匠座標。
 No exact map location	無精確地圖位置
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	尚未釘選目標。點擊任意物品上的\"釘選目標\"即可追蹤並彙總其製作材料。
+no interaction node	無互動資源點
+no item by that name that is not listed already	沒有這個名稱、且尚未列在清單中的物品
 No item overrides yet. Search by Portuguese or English name to set one.	暫無物品覆寫規則。依名稱搜尋以設定。
 No items skipped by filters yet this session.	本次工作階段尚未有物品被篩選跳過。
+No known location for the missing materials	未知缺失材料的地點
 no limit	無限制
 No matching enemies or bosses found.	找不到相符的敵人或首領。
 No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	背包或倉庫中尚未見到相符的物品。請開啟一次背包或寶箱以載入。
@@ -733,32 +535,88 @@ No missing collectible coordinates nearby.	附近沒有帶座標的缺失收藏�
 No missing items with coordinates found near you yet.	您附近暫未找到帶座標的缺失物品。
 No missing pieces with known coordinates in this set.	此套裝中沒有已知座標的缺失部件。
 No pins saved yet. Pin your position or enable Auto-Pin.	尚未儲存任何標記。請標記您的位置或啟用自動標記。
+No recipe	無配方
 No Set or Tier 3+ equipment nearby.	附近沒有套裝或 Tier 3+ 裝備。
 No Shop coordinates indexed.	未索引到商店座標。
 No source listed	暫無來源記錄
 No uncollected stops with coordinates found for route.	找不到可用於路線的帶座標未收集點。
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	採集點依其放置的預製體命名；表中缺失的項會在首次產出時識別。採集點類型編號在每次工作階段間會變化，因此離開後不會記憶。
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	預製物品表無法命名、且本次工作階段尚未產出任何物品的資源點。關閉（預設）時會略過它們。開啟則會讓模組採集它們以查明內容，這代表即使「植物」開關已關閉，仍可能拾取到植物。
+none	無
 none saved yet	暫無儲存
+none seen	尚未偵測到
 Normal mounts	普通坐騎
+North##rad	北##rad
 Not found yet	尚未發現
+not found yet	尚未找到
+not found, bound keys also reach the game	尚未找到，已綁定的按鍵仍會傳到遊戲
+not in item database	不在物品資料庫中
+Not on this game version: Private Storage Master could not find the move it needs.	這個遊戲版本不支援：Private Storage Master 找不到搬移物品所需要的函式。
+not ready (node empty)	未就緒 (資源點為空)
+not resolved yet	尚未解析
+not started	尚未啟動
+not yet	尚未
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	此收藏中尚未獲得。距離為直線距離；路線由遊戲地圖計算。
 Note (optional)	備註（可選）
+nothing	無
+Nothing looted yet this session.	本次工作階段尚未拾取任何物品。
+Nothing profitable matches the current filters.	沒有符合目前篩選條件的獲利製作。
+nothing taken yet this session	本次工作階段尚未拾取任何物品
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	你親手撿起的東西永遠不會被刪除，無論是否有寵物或傭兵在外。
 Notify when a collection category or set is completed	完成收藏分類或套裝時通知
+now %d of %d used	目前已用 %d/%d
 NPCs & Rewards	NPC 與獎勵
+Object	物品
+object	物品
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	物品依距離由近至遠列出，並顯示判定該物品的規則。空資源點在遊戲或預載機制填入資料前會顯示為未就緒。自身穿戴與攜帶的物品已被排除。
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	距離小於此值的物品將被視為自身的裝備。這是一道安全機制；你的裝備也會透過其他方式被識別。
+Objects per burst press	單次快捷拾取物品數
+Objects per scan	單次掃描物品數
+Off	關閉
+off	關閉
+off, see the error below	關閉，詳見下方錯誤
+off, the mod is disabled	關閉，該模組已停用
+on a living creature	附在活著的生物上
+on the player	在玩家身上
+on XInput slot %d	位於 XInput 插槽 %d
 On-screen notices	螢幕提示
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	一鍵切換整個群組。下方表格仍可單獨設定個別類別；當群組內僅部分啟用時，群組會顯示破折號（-）。
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	只能是單一按鍵。按住 Ctrl 或 Alt 時這些按鍵不會回應，所以 Ctrl 與 Alt 組合鍵永遠不會被讀取。
 Only missing	僅缺失
 Only missing drops	僅缺失掉落
+Only move what was picked up	只移動剛拾取的部分
 open	開啟
 Open an enemy in the Drop Bestiary:	在掉落圖鑑中開啟敵人：
+Open and close this menu	開啟與關閉此選單
+Open folder	開啟資料夾
+Open now	立即開啟
+Opened chests tracked: %d	已記錄開啟寶箱：%d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	在檔案總管中開啟該資料夾。記錄檔每次啟動時都會重新寫入，回報問題時請檢附此檔案。
+Ore and stone	礦石與石頭
+ore off	礦石已關閉
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	礦石、寶石、石頭、木材、獸皮、草藥、染料、貿易品和其他製作材料。
 Other sources	其他來源
 Others	其他
+out of range	超出範圍
+Overlay	覆蓋層
+Override	覆寫規則
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	為此品質及以上物品覆寫類別/價值篩選（任務、偷竊和顯式「從不」規則仍受保護）。
 Overview	概覽
+owned by someone (theft)	歸他人所有 (偷竊)
+Ownership	所有權
+Ownership oracle	所有權 Oracle
+Pace	掃描節奏
 Pack	包裹
+part of a creature or a mechanism	生物或機關的一部分
+part of a mechanism, not loose loot	機關的一部分，不是散落的戰利品
+part of the Reed Field quest, take it by hand	Reed Field 任務的一部分，請手動拾取
 Pause at camp or house	在營地或家中暫停
 Pause while mounted	騎乘時暫停
+paused: %s	已暫停：%s
 Personal milestone completed: %s	個人里程碑已完成：%s
+Pets and companions follow the filters	寵物與同伴遵守過濾規則
 pick one	任選其一
+pick up off	拾取已關閉
 Pieces in this set	此套裝中的部件
 Pin at Player	在玩家位置標記
 Pin closest missing	標記最近缺失項
@@ -775,80 +633,171 @@ Pinned in goals	已釘選到目標
 Pinned in overlay (in-game map offline or no coordinates)	已在覆蓋層標記（遊戲地圖離線或無座標）
 Pinned on World Map (known location)!	已在世界地圖標記（已知位置）！
 Plan Full Set	規劃完整套裝
+Plants	植物
+plants off	植物已關閉
+Player	玩家
+Player equipment.	玩家裝備。
+Player not found in the scene yet.	場景中尚未找到玩家。
 Player: %.1f, %.1f, %.1f	玩家：%.1f, %.1f, %.1f
 Popup Corner	彈窗角落
 Portable backup imported and restored.	可攜式備份已匯入並還原。
 Preset applied: Balanced	已套用預設集：均衡
 Preset applied: Fast Farm	已套用預設集：快速刷取
 Preset applied: Safe	已套用預設集：安全
+Presets	預設集
+press a key (Escape cancels)	請按任意鍵（按 Escape 取消）
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	請按下按鍵，需要的話可搭配 Ctrl、Shift 或 Alt（按 Escape 取消）
+Private Storage expansions	私人儲物空間擴充
+Private Storage Master %s for game build %s	Private Storage Master %s (遊戲版本 %s)
+Private Storage Master did not hand over its defaults	Private Storage Master 沒有提供它的預設值
+Private Storage Master did not hand over its store loot settings.	Private Storage Master 沒有提供它的拾取物儲存設定。
+Private Storage Master on	Private Storage Master 已開啟
+Private Storage Master refused the change	Private Storage Master 拒絕了這項變更
+Private Storage Master: %s	Private Storage Master：%s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	同時也安裝了 PrivateStorageAnywhere.asi。兩者會變更遊戲中相同的部分，請移除那一個。
+Profitable crafts	高收益製作
 Profitable only	僅盈利項
 Progress by collection. Select a row to browse its items.	依收藏查看進度。選擇一列以瀏覽其物品。
+protected item name	受保護的物品名稱
+Put what Master Looter picks up into storage	把 Master Looter 拾取的東西放入儲物空間
+Puts every setting and rule back to what it was at that moment.	將所有設定與規則還原至當時的狀態。
+quest or memory trigger	任務或記憶碎片物品
 Quests	任務
 Quick Actions	快捷操作
 Quick Presets	快捷預設集
+Radar (North)	雷達（正北）
+Radar (Yaw)	雷達（朝向）
+Radar corner	雷達角落
+Radar HUD	雷達 HUD
+Radar offset X	雷達 X 偏移
+Radar offset Y	雷達 Y 偏移
+Radar range	雷達範圍
+Radar size	雷達大小
+Raising stack limits	提升堆疊上限
+Ranges (metres)	範圍（公尺）
+Rates appear after the first few seconds of the session.	工作階段開始幾秒後將顯示速率。
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	老鼠、松鼠、鳥類、蜥蜴、青蛙與蠑螈：遊戲會整隻放進背包的其他所有生物。
 Raw object path: %s	原始物件路徑：%s
+Reaching nodes	資源點預載
+read from the save	從存檔讀取
 READY	就緒
 Ready to craft	可製作
 reagent	試劑
+Rebind	重新綁定
+Recent loot	近期拾取
 Recenter	重新置中
 Recover lost item	找回遺失物品
 Recovery NPC (after obtaining/losing)	找回 NPC（獲得/遺失後）
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	遞迴拆解中間製作材料，直至可採集的原始材料。
+Refresh	重新整理
 Region not included in catalog	圖鑑中未包含區域
+Reload from the ini	從 ini 重新載入
+Reload now	立即重新載入
+Remove	移除
 Remove / Toggle	移除 / 切換
 Remove from goals	從目標移除
 Remove goal	移除目標
 Replace current settings and collection?	是否取代目前的設定與收藏？
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	將所有設定以及每個類別、標籤和物品規則全部取代為該預設集中的內容，並寫入 MasterLooter.ini。目前的設定將不會保留，如有需要請先進行備份。
 Report wrong location	回報錯誤地點
+Req. Level	需求等級
 Research location from catalog	圖鑑中的研究地點
+Reset all tags	重設所有標籤
 Reset stats	重設統計
+Reset to defaults	重設為預設值
+resolved	已解析
 Resource	資源
+Restart the game for the multiplier you picked to take effect.	重新啟動遊戲，讓你選擇的倍率生效。
+Retry the same object after (ms)	重試同一物品的間隔 (毫秒)
 Right-click to set GPS	右鍵點擊設定 GPS
 RMB	右鍵
+Rotate with character	隨角色旋轉
 Route	路線
 Route %zu/%zu: %s	路線 %zu/%zu：%s
+Route id	路線 ID
 Route stop %zu/%zu: %s	路線停靠點 %zu/%zu：%s
 Route: Active Category	路線：目前分類
 Route: Pinned Goals	路線：已釘選目標
 Routes & Navigation	路線與導航
+Rule	規則
 Rule Audit: Recently Skipped	規則稽核：最近跳過
 Safe	安全
 same as gathering	與採集相同
-Saque de inimigos	敵人掉落
+Enemy Drops	敵人掉落
 Save Circuit	儲存路線
 Save filter	儲存篩選
+Save now	立即儲存
+Saved	已儲存
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	已儲存為 \"%s\"：預設集名稱僅保留英文字母、數字、空格、破折號與底線。
 Saved map filters	已儲存的地圖篩選
 Saved Pins (%d)	已儲存標記 (%d)
+Say so on screen when the bag stops taking things	背包無法再裝入物品時在螢幕上提示
+scan %.1f ms	掃描耗時 %.1f 毫秒
+Scan radius	掃描半徑
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	掃描 %ld 次，已發送事件 %ld 個，輪詢 Tick %ld 次，防護例外 %ld 次，已學習資源點類型 %d 種
+Scans per second	每秒掃描次數
 Seafood	海鮮
 seafood clam shellfish	海鮮 蛤蜊 貝類
 Search	搜尋
 Search boss, enemy or drop item...	搜尋首領、敵人或掉落物品...
 Search by name, class or tag...	依名稱、類別或標籤搜尋...
+Search craftable item...	搜尋可製作物品...
+search item name or key (3+ letters)	搜尋物品名稱或鍵值 (至少 3 個字元)
 Search owned items in bag or chests...	搜尋背包或倉庫中的物品...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	搜刮你擊殺的人，每具屍體一次。動物歸在「生物遺骸」底下。搜刮所付出的東西會在你的篩選器看到之前就已到手，這點與生物遺骸相同；一般設定底下的「丟棄屍體拒收物品」則會把被拒絕的部分放回地上。
 seaweed algae	海藻 藻類
+Secondary stats	次要屬性
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	背包中可出售物品：%d 件  |  估算標價：%lld 銅幣
+Sending events	傳送事件
 Session Farm & Yield	本次刷取與收益
+Set	設定
+set	已設定
 Set bonuses & effects	套裝加成與效果
 SET PIECE	套裝部件
 Set piece: %s (%d/%d)	套裝部件：%s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	套裝已規劃：已將 %d 件缺失部件新增至目標！
+set this launch	本次啟動已套用
 Sets	套裝
 Settings	設定
 settings and collection	設定與收藏
+Settings file	設定檔
 settings only	僅設定
+Settings: %ls	設定：%ls
 Shift+Click any item to update comparison.	Shift+點擊任意物品即可更新對比。
 Shop / Object	商店 / 物件
 Shop / Vendor	商店 / 商人
 Shop location from catalog	圖鑑中的商店位置
 Shops	商店
 Shortcut Tips	快捷鍵提示
+Show a notice when loot is stored	拾取物存入儲物空間時顯示提示
 Show a popup when a new collection item is found	發現新收藏品時顯示彈窗
 Show Blacksmiths	顯示鐵匠
+Show on-screen notices	顯示畫面提示
 Show Shops	顯示商店
+Show static map items	顯示靜態地圖物品
 Show tags	顯示標籤
+Showing current overrides. Type to search all %d items.	正在顯示目前的覆寫規則。輸入文字可搜尋全部 %d 件物品。
+Showing the nearest %d of %d. The rest are further away.	正在顯示最近的 %d 個（共 %d 個）。其餘物品距離更遠。
 Side-by-Side Comparison	並排對比
 Silence all categories	靜音所有分類
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	從 Private Storage Master 1.1.4 起，Arrow 也預設在清單中，所以你撿回來的箭會留在箭袋裡。
+Size changes take effect the next time the game starts.	容量變更會在遊戲下次啟動時生效。
+Sizes	容量
+Skills / Passives / Effects	技能 / 被動 / 效果
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	剝取你擊殺的動物的皮，每具屍骸一次。人歸在「屍體」底下。剝皮所得在到手之前，模組完全看不到，所以你的篩選器無法阻止它進來。如果想讓被拒絕的部分放回地上，請開啟一般設定底下的「丟棄屍體拒收物品」。
+Skip all	全部略過
+Skip items shops refuse to buy	略過商店拒收的物品
 Skip loose Tier 1 gear	跳過地上的 Tier 1 裝備
+Skip quest equipment	跳過任務裝備
+Skip quest items	略過任務物品
+skip: %s	略過：%s
+Small animals	小型動物
+small animals off	小型動物已關閉
+Sockets	插槽
+Some changes take effect the next time the game starts.	部分變更會在遊戲下次啟動時生效。
+Some items reached the largest stack that mod allows, %d, and stopped there.	部分物品已達到該模組允許的最大堆疊上限 %d，因而停在該處。
+someone is wearing this; taking it would copy it	有人正穿戴著這件；取走會複製它
+Sort by total profit	按總收益排序
 Source	來源
 Source lists may be summarized; +N means more entries were omitted.	來源清單可能已精簡；+N 表示省略了更多項目。
 Source not listed	未收錄來源
@@ -857,18 +806,61 @@ Source:	來源：
 Species rules can be set on the Advanced -> Items tab.	可在「進階 -> 物品」分頁中設定物種規則。
 Spirit Reagent	精神試劑
 Spoilers	劇透
+stack at one point (storage contents)	堆疊於單點 (儲存空間內容物)
+Stack multiplier	堆疊倍率
+Stacks	堆疊
+stacks are the size the game ships	堆疊維持遊戲原生大小
 Stamina Reagent	耐力試劑
 Start GPS Route	開始 GPS 路線
+Status	狀態
 Steel	鋼
 Stop	停靠點
+Stop pets looting	阻止寵物拾取
+Stop pets looting bodies	阻止寵物搜刮屍體
+Stop pets picking up loose items	阻止寵物拾取散落物品
 Stop Route	停止路線
+Storage	儲物空間
+Storage keys	儲物空間按鍵
+Storage sizes	儲物空間容量
+Store loot	儲存拾取物
+Store what your pet loots from bodies	儲存寵物從屍體搜刮到的物品
+Storing loot needs a newer Private Storage Master.	儲存拾取物需要較新版本的 Private Storage Master。
 Subcategory	子分類
 Swap items	交換物品
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	桌子、椅子、床、地毯、燈具、蠟燭、畫作、盆栽等佈置房間用的物品，無論是從地上拾取還是透過其自身的互動資源點取得。大多數標價只有一兩枚銅幣，但地毯與高級床鋪可能高達數千，所以在佈置房屋前請先開啟此項。箱子及其他能容納物品的東西則歸「容器」管理。預設為關閉。
+Tactical Compass	戰術羅盤
+Tactical Radar & Compass	戰術雷達與羅盤
+Tag	標籤
+Tags	標籤
+tags, any of which can be set to never in the Tags tab:	標籤，皆可於「標籤」分頁中個別設為「從不」：
+Take goods that belong to someone	拾取歸他人所有的物品
+Take goods that belong to someone, on / off	拾取歸他人所有的物品 開/關
+Take items the database cannot name	拾取資料庫中無名稱的物品
+Take owned goods on / off	拾取有主物品 開/關
+take this one by hand, looting it can lock the quest	請手動拿取這一件，自動拾取可能會卡住任務
+Target	目標
+That mod did not hand over its stack settings.	那個模組沒有提供它的堆疊設定。
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	全部60種染料，包括你已經認識的和尚未認識的。遊戲也給每種染料加上了家具標籤，但染料由這個開關決定。商店貨架上的染料屬於店主，除非開啟「拾取歸他人所有的物品」，否則不會拿走。預設關閉。
 The catalog does not include a confirmed way to obtain this item.	圖鑑中沒有該物品的確認取得方式。
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	圖鑑列出了取得方式，但沒有用於路線標記的精確座標。
 The collection could not be saved before export.	匯出前無法儲存收藏。
+the game had already read its item table	遊戲已經讀取了物品表
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	遊戲在移除已被拾取的物品時存在延遲。此機制可避免物品在淡出消失期間被重複提交拾取。
+The game treats this as stealing and will put a bounty on you.	遊戲會將此視為偷竊行為，並對你發布懸賞金。
 The in-game map calculates the route distance after you mark the destination.	標記目的地後，遊戲內地圖會計算路線距離。
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	按鍵綁定已在第一次執行時從 PrivateStorageAnywhere.ini 帶過來。
+the key-block toggle	按鍵攔截開關
+The list is full at %d items.	清單已滿，上限為 %d 件物品。
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	模組本身從不揮動鎬子，而是驅動礦脈自身的碎裂流程；遊戲在這種情況下只會走一列掉落資料，而實際揮擊則會走兩列，所以模組挖礦時，你的採礦工具加成完全發揮不了作用。這項設定會透過遊戲原本的掉落途徑，把少掉的礦石補回去，因此補回的是真正灑落在地上的礦石，而不是直接複製進背包的物品。請把它設為你手動挖礦時獲得的數量減一：例如手動能給三個的鑽頭，這裡就設為 2。它只會套用在模組打破的礦脈上，因此手動挖礦不受影響，兩者也不會疊加。
+the multiplier is 1, so nothing is changed	倍率為 1，未作更改
+the size dump	容量傾印
+The total, purchased expansions and story slots included. The left end keeps the game's size.	包含購買的擴充格數與劇情格數在內的總數。滑桿左端維持遊戲原本的容量。
+This chest holds one of each collectible, so its slots cannot be changed.	這個箱子裝著每種收藏品各一件，因此格數無法變更。
 This file is not a valid CrimsonQoL backup, or it could not be restored.	此檔案不是有效的 CrimsonQoL 備份，或無法還原。
+This launch	本次啟動
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	本次工作階段：已拾取 %ld 個，已採集 %ld 個，已捕獲 %ld 個，已搜刮 %ld 具遺骸
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	此分頁需要與目前這個版本的 Master Looter 相符的 Private Storage Master 版本。
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	此分頁需要 Stack Master，或是能提升堆疊上限的 Private Storage Master 版本。
 Tier	品質
 tier 1 gear skipped	已跳過 Tier 1 裝備
 Tier 2+ (Green)	Tier 2+ (綠色)
@@ -878,107 +870,268 @@ Tier 4 (Epic)	Tier 4 (史詩)
 Tier 4+ (Purple)	Tier 4+ (紫色)
 Tier 5 (Gold)	Tier 5 (金色)
 Tier 5 (Legendary)	Tier 5 (傳奇)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	地上的木料與樹枝，以及產出它們的資源點。其中大多數含有什麼，是直接從遊戲資料裡讀出來的，所以在類別頁籤中拒絕 wood 類別，會讓樹木留在原地，樹下的木料也一樣。若遊戲對某個資源點隻字未提，這個開關就是它唯一的控制手段。
 Tip	提示
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	若要放過特定物種，請在「物品」分頁把牠變成的物品設為「從不」，例如 Item_Tench、Item_Ricefish、Item_Iguana。模組會讀取遊戲角色資料表中該生物自身的欄位，因此在捕捉之前就已經知道自己看到的是哪個物種。少數特殊生物仍會退而求其次，改用其模型名稱來猜測，並僅依類別來捕捉。
 Top Left	左上
 Top Right	右上
+Total	總計
 Total materials needed	所需材料總計
 Track on top bar	在頂部欄追蹤
+Track Route (Auto-GPS)	追蹤路線（自動導航）
 Tracker HUD	追蹤器 HUD
+Treasure and keepsakes	寶物與紀念品
 Trust items	信任物品
+Turn that on and off	開啟與關閉該功能
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	必須同時按下兩個按鍵，不可單鍵設定：因為本遊戲中每個單鍵皆已有對應功能。此模組僅讀取控制器輸入，遊戲仍能識別這兩個按鍵。請選擇一組同時按下時無衝突的組合鍵，例如兩個肩鍵（LB+RB），或是 Back 鍵搭配任一動作鍵。
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	兩種裝東西的東西。一種是你會打開的箱子、板條箱與掉落組資源點，它們很少會回應拾取事件。另一種是地上那些本職就是盛裝東西的物件：瓶子、罐子、陶盆、水袋、花瓶，以及你自己擺放的儲物箱。預設關閉，關閉意味著一整架陶器會原封不動地留在那裡。獎勵箱不在此列，因為那本身就是戰利品，歸類別頁籤中的寶物與紀念品管。\n\n從箱子裡出來的東西不會拿去和你的過濾規則比對。遊戲會一次性把內容物交出來，模組從來看不到它們作為獨立物件的樣子，所以對這些東西而言，這個開關是要麼全收、要麼全不收。
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	在你設定之前不會綁定任何按鍵。遊戲會把拾取有主物品視為偷竊並對你發布懸賞金，所以這是一個你會想開一下就關掉的開關，並不適合放在選單裡操作。
 Unfollow	取消追蹤
+Unidentified nodes	未識別資源點
+unidentified nodes off	未識別資源點已關閉
 Unidentified object	未識別物件
+unidentified: could be a fish, a flying insect or a bird	未識別：可能是魚類、飛蟲或鳥類
+unidentified: could be an insect or a small animal	未識別：可能是昆蟲或小型動物
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	獨特物品：%zu  |  總數量：%lld  |  估值：%lld 銅幣
+unit	個
 Unknown	未知
 Unmark owned	取消已擁有標記
+unnamed item	未命名物品
 Untrack	停止追蹤
 Use filter	使用篩選
+Use this language	使用此語言
 Used in Recipes	用於配方
+using the player's own field	使用玩家自身欄位
 Vegetable	蔬菜
 vegetable	蔬菜
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	蔬菜、水果與穀物：地瓜、大麥、高麗菜、蘋果、葡萄，以及其他種植或採集而來的食物，無論是還長在植株上還是散落在地上。這些過去歸「地面物品」管理，這也是為什麼關閉「植物」開關時，田地仍會被清空：遊戲中的 72 個採集點裡，有 44 個是農作物，只有 28 個是植物。
+Verbose log	詳細記錄檔
+Verdict	判定結果
 View Set	檢視套裝
+waiting	等待中
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	正在等待重新啟動，或者到遊戲世界中重新選取一次即可立即生效。
 waiting for map update hook (hits %llu)	正在等待地圖更新掛鉤（命中 %llu）
 Waiting for player coordinates in world...	正在等待世界中的玩家座標...
+waiting for the game to check an item	等待遊戲檢查物品
+waiting for the game to check ownership once	等待遊戲進行首次所有權檢查
+Waiting for the world to load.	正在等待世界載入。
+Watch	監視
+Watch mode	監視模式
+Watch mode (menu stays up, you keep playing)	監視模式（選單保持開啟，同時可繼續遊玩）
+Watch mode: the game has your controls. %s to interact, %s to close.	監視模式：控制權由遊戲接管。按 %s 進行互動，按 %s 關閉。
+Watch mode: the game has your controls. %s to interact.	監視模式：控制權由遊戲接管。按 %s 進行互動。
+Weapons and armor	武器與防具
+What enters the working list at all. The ranges below are clamped to it.	決定哪些物品可進入工作清單。下方的各項範圍均受限於此。
+What to collect	拾取目標
 Where to get it	取得地點
+Why	原因
 Window size	視窗大小
+Wood	木材
+wood off	木材已關閉
+working	運作中
 World & Collectibles	世界與收藏品
+World (actor manager)	世界（Actor 管理器）
 World activities	世界活動
 World map state	世界地圖狀態
 Worn / Drop	穿戴 / 掉落
-Zoom	縮放
-a reason this build of Master Looter does not know	此版本 Master Looter 未知的原因
-Active time	活躍時間
-All	全部
-another mod is changing stack limits instead	另一個模組正在修改堆疊上限
-ATK	攻擊力
-Auto-GPS	自動導航
-Chest already marked as opened nearby.	附近的寶箱已標記為已開啟。
-Clear opened chests	清除已開啟寶箱
-Copper/hour (list price)	銅幣/小時（目錄價）
-Craft Lucrativo	高收益製作
-Crafting Tree	製作樹
-CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL：偵測到外掛程式的第二個複本且未啟動。日誌中列出了這兩個檔案，請刪除其中一個。
-CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL：已安裝另一個戰利品模組 %s。關閉本外掛程式不會停止它，請移除其中之一。
-CrimsonQoL: bag full, %d of %d slots	CrimsonQoL：背包已滿，%d / %d 格
-CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL：背包已滿，未拾取任何物品
-CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL：找不到 CrimsonQoL.ini，已從 AppData 備份還原您的設定。
-CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL：已刪除 %s。同伴拾取了它，但您的規則拒絕該物品。
-CrimsonQoL: leaving owned goods alone	CrimsonQoL：不拾取歸屬他人的物品
-CrimsonQoL: looting everything in range	CrimsonQoL：拾取範圍內所有物品
-CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL：本次工作階段已關閉採礦，重新啟動遊戲可恢復
-CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL：正在拿取歸屬他人的物品（遊戲判定為偷竊）
-cycle	週期
-DEF	防禦力
-Durability	耐久度
-Enhancement	強化
-Estimated at list price	按目錄價估算
-Everything needed is in the bag	所需材料均已在背包中
-Heading to	前往
-it could not find where the game reads its item table	未能找到遊戲讀取物品表的位置
-it is the one changing stack limits	由它負責修改堆疊上限
-Items/hour	物品/小時
-its hook could not be installed	無法安裝其掛鉤
-List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	目錄價估算：成品目錄價減去材料目錄價。商店收購價低於目錄價。
-Loading databases...	正在載入資料庫...
-Loading item data...	正在載入物品資料...
-looted	已拾取
-Mark chest opened	標記寶箱已開啟
-Mark Chest##rad	標記寶箱##rad
-Mark nearby chest opened	標記附近寶箱已開啟
-Marked chest as opened: %s	已將寶箱標記為已開啟：%s
-markers	標記
-Missing	缺失
-Missing raw materials	缺少原材料
-New found	新發現
-No known location for the missing materials	未知缺失材料的地點
-No recipe	無配方
-North##rad	北##rad
-Nothing looted yet this session.	本次工作階段尚未拾取任何物品。
-Nothing profitable matches the current filters.	沒有符合目前篩選條件的獲利製作。
-Opened chests tracked: %d	已記錄開啟寶箱：%d
-Profitable crafts	高收益製作
-Radar (North)	雷達（正北）
-Radar (Yaw)	雷達（朝向）
-Radar corner	雷達角落
-Radar HUD	雷達 HUD
-Radar offset X	雷達 X 偏移
-Radar offset Y	雷達 Y 偏移
-Radar range	雷達範圍
-Radar size	雷達大小
-Rates appear after the first few seconds of the session.	工作階段開始幾秒後將顯示速率。
-Req. Level	需求等級
-Rotate with character	隨角色旋轉
-Search craftable item...	搜尋可製作物品...
-Secondary stats	次要屬性
-Show static map items	顯示靜態地圖物品
-Skills / Passives / Effects	技能 / 被動 / 效果
-Sockets	插槽
-Sort by total profit	按總收益排序
-Tactical Compass	戰術羅盤
-Tactical Radar & Compass	戰術雷達與羅盤
-Target	目標
-the game had already read its item table	遊戲已經讀取了物品表
-the multiplier is 1, so nothing is changed	倍率為 1，未作更改
-Total	總計
-Track Route (Auto-GPS)	追蹤路線（自動導航）
-unit	個
+worn by someone	他人穿戴中
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	敵人死亡時掉落的穿戴裝備。價值低、份量重，但數量很多。
+worn or carried by you	自身穿戴或攜帶
+Wrap the swapchain	包裝交換鏈
+Write the size dump to the log	把容量傾印資料寫入記錄檔
+Write translation template	匯出翻譯範本
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	在外掛程式同目錄下匯出 MasterLooter.template.txt，包含本次工作階段中選單顯示過的每一行文字。請先打開所有分頁標籤，因為文字只有在繪製過後才會出現。翻譯每筆記錄右側的內容，另存為 MasterLooter.<language>.txt，並在此處填入該語言代碼。
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	將目前的設定寫入 \"%s\"。你可以載入它，隨心修改後再儲存回去。
+Writes the settings as they are now, named %s.	將目前的設定命名為 %s 寫入。
+x%d, by %s	x%d，由 %s 提供
 Yaw##rad	朝向##rad
+yes	是
+you dropped this	你丟棄的物品
+your own camp farm (off)	你自己的營地農場 (已關閉)
+your rules refuse all ore, jewels and stone	你的規則拒絕了礦石、寶石與石頭
+your rules refuse all stone	你的規則拒絕了所有石頭
+your rules refuse everything this node holds	你的規則拒絕了這個資源點裡的一切
+yours, just out of your hand	你的物品，剛離手
+Zoom	縮放
+N	北
+NE	東北
+E	東
+SE	東南
+S	南
+SW	西南
+W	西
+NW	西北
+Profit	利潤
+silver	銀
+copper	銅
+Recipe teaches	配方解鎖
+Blueprint required (crimsondesert.gg)	需要藍圖 (crimsondesert.gg)
+Blueprint	藍圖
+Quest	任務
+Chest / Box	寶箱 / 箱子
+Steal	偷竊
+Skinning	剝皮
+Gather	採集
+Capture	捕獲
+Fishing / Capture	釣魚 / 捕獲
+World object	世界物件
+Map location	地圖位置
+World drop	世界掉落
+Expedition	遠征
+Research	研究
+Trust (NPC)	信任（NPC）
+Recover	回收
+Starting gear	初始裝備
+World gather	世界採集
+Threat (Target)	威脅（目標）
+Gift / Reward	禮物 / 獎勵
+Minigame	小遊戲
+Help / Event	說明 / 事件
+Pickpocket / Trade	扒竊 / 交易
+TO FIND	待發現
+JOURNAL	日誌
+GEAR	裝備
+LORE	典籍
+MOUNTS & PETS	坐騎與寵物
+HOUSING	住宅
+COOKING	烹飪
+ABYSS	深淵
+SHIPS & WAGONS	船隻與馬車
+KEYS	鑰匙
+ABYSS GEAR	深淵裝備
+WORLD & MATERIALS	世界與材料
+Armor	護甲
+Weapons	武器
+Shields	盾牌
+Damaged	破損
+Recipes	配方
+Books	書籍
+Letters & Notes	信件與筆記
+Posters	公告
+Treasure Maps	藏寶圖
+Mounts	坐騎
+Pets	寵物
+Equipment	裝備
+Feed	飼料
+Decorations	裝飾
+Lighting & Dyes	照明與染料
+Blueprints	藍圖
+Dishes	菜餚
+Drinks	飲品
+Elixirs & Potions	靈藥與藥水
+Cooking Recipes	烹飪配方
+Abyss Artifacts	深淵遺物
+Sealed Artifacts	封印遺物
+Abyss Relics	深淵聖物
+Ship Parts	船隻部件
+Wagons & Cannons	馬車與大砲
+Vehicle Plans	載具圖紙
+Tokens & Keepsakes	信物與紀念品
+Treasures	寶藏
+Reactor Cores	反應爐核心
+Abyss Blueprints	深淵藍圖
+Ore, Stone & Wood	礦石、石料與木材
+Herbs & Crops	草藥與作物
+Fish & Insects	魚類與昆蟲
+Trade & Trophies	貿易與戰利品
+Common	普通
+Uncommon	優秀
+Rare	稀有
+Epic	史詩
+Legendary	傳說
+Campfire / Kitchen	營火 / 廚房
+mat.	材料
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

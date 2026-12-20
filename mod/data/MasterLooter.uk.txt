@@ -16,484 +16,66 @@
   bag full	  сумка повна
  (first 250)	 (перші 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu збігів)%s
-%d classes	%d класів
-%d items, %d classes, %d tags	%d предметів, %d класів, %d тегів
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	Проігноровано %d рядок(-и): їхні заповнювачі %%d або %%s не збігалися з англійським текстом, тому їх використання вивело б неправильні значення.
-%d matches%s	%d збігів%s
-%d objects within scan range, %d lootable now.	%d об'єктів у радіусі сканування, %d можна забрати зараз.
-%d overrides	%d перевизначень
-%s (key %u, row %d, tier %d)	%s (клавіша %u, рядок %d, рівень %d)
-%s (never looted)	%s (ніколи не лутали)
-%s, let go to keep it	%s, відпустіть, щоб зберегти
-1 match%s	1 збіг%s
-3 of 3	3 з 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" вже існує. Перед перезаписом буде запит на підтвердження.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Відро колодязя та подібні об'єкти ніколи не лутаються, але активація такого об'єкта змушує гру запропонувати взаємодію, щоб ви могли скористатися ним вручну.
-Abyss and Kuku	Abyss і Kuku
-Abyss gear, Kuku pots and their parts.	Спорядження Abyss, горщики Kuku та їхні частини.
-Accessories	Аксесуари
-allowed	дозволено
-always	завжди
-always beats the class rule; never beats always	«завжди» переважає правило класу; «ніколи» переважає «завжди»
-Ammunition	Боєприпаси
-Arm mechanism containers too	Активувати також контейнери-механізми
-Arm nodes ourselves	Активувати точки самостійно
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Активація ігнорує стіни. Тримайте невеликий радіус, інакше збиратимете крізь стіну сусідньої кімнати. Руда — виняток і завжди активується на відстані до 25 м, бо жила відповідає кілька секунд, а запит лише тоді, коли ви вже стоїте на ній, відкриє її занадто пізно, щоб мати сенс.
-Arming range	Радіус активації
-Auto-loot enabled	Автолут увімкнено
-Auto-loot on / off	Автолут увімкнено/вимкнено
-Backups	Резервні копії
-blank for English	залиште порожнім для англійської
-Books and papers	Книги та папери
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Нагороди за босів, артефакти, предмети пам'яті, гаманці з монетами та скрині з нагородами.
-Break veins open rather than emptying them	Розбивати жили замість того, щоб спустошувати їх
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Розбиття запускає власну систему станів гри на жилі: спершу удар, потім розкол, тож точка розсипає вміст на землю і зникає точнісінько так само, як під кайлом. Спустошення натомість дістає руду напряму і повністю пропускає випадання. Жоден зі шляхів не враховує бонус «Підвищена видобувна віддача» вашого інструмента, який гра нараховує лише за удар, визнаний вашим власним, тож встановіть додаток нижче, щоб компенсувати різницю. Кожна жила б'ється один раз, а потім залишається в спокої, доки гра не відродить її.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Метелики, жуки, бабки, бджоли, павуки, скорпіони, равлики та інша дрібнота, яку гра записує як комах. Види беруться з таблиці істот; істоту, яку таблиця не може назвати, ловлять лише тоді, коли увімкнено кожну категорію, до якої вона могла б належати (летюче може бути рибою, комахою або птахом).
-captured	спіймано
-Carcasses	Туші
-Carcasses and bodies	Туші та тіла
-Bodies	Тіла
-carcasses off	туші вимкнено
-bodies off	тіла вимк.
-Catching	Лов
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Спіймані істоти, живі чи ті, що лежать поруч; істота, яку таблиця може назвати, підпорядковується правилу свого класу. Краби, креветки та кальмари — морепродукти в розділі «Їжа та напої».
-Class	Клас
-class %s	клас %s
-Classes	Класи
-Clear	Очистити
-Clear overrides	Очистити перевизначення
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Очищає те, що ця сесія визначила з вашої сумки. Точки, названі за таблицею префабів, це не зачіпає.
-Close	Закрити
-container (off)	контейнер (вимкнено)
-Containers	Контейнери
-containers off	контейнери вимкнено
-Controller	Геймпад
-List price	Базова ціна
-Copy	Копіювати
-Copy path	Копіювати шлях
-Copy to the clipboard.	Копіювати в буфер обміну.
-corpse	труп
-corpse already searched	труп вже обшукано
-corpse: loot drops separately	труп: лут випадає окремо
-creature	істота
-Creatures	Істоти
-Crops	Культури
-crops off	культури вимкнено
-Damaged gear	Пошкоджене спорядження
-Dead zone around you	Мертва зона навколо вас
-Decision	Рішення
-default	за замовчуванням
-DirectX 12 hooks	DirectX 12 hooks
-does not respond	не відповідає
-Draw water from wells	Набирати воду з колодязів
-Engine	Рушій
-English	Англійська
-entity	entity
-entity %08X	entity %08X
-entity %08X, %d items across every store	entity %08X, %d предметів у всіх сховищах
-entity %08X, bag %d of %d slots, %d items across every store	entity %08X, сумка %d з %d слотів, %d предметів у всіх сховищах
-Event descriptors	Дескриптори подій
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Будь-який камінь: шматки руди та каменю на землі, жили, брили, купи щебеню та кар'єрний камінь. Жила розбивається там, де стоїть, а її вміст підбирається з землі, саме те, що робить твоє кайло, і те, заради чого варто носити краще: бонус інструмента до видобутку застосовується до того, що випало, а не до точки. Кожну жилу б'ють один раз і залишають у спокої, доки гра її не поверне. Звертання до жил починається так далеко, як бачить сканування, бо вони відповідають секундами там, де кущ відповідає часткою секунди.\n\nУ каменю колись був власний перемикач, і цей поділ так і не втримався: гра відносить більшість кар'єрного каменю до гірничої справи, тож вимкнення Каменю все одно пропускало його. Щоб залишити руду й не чіпати камінь, відхили клас stone у вкладці Класи. Це охоплює Камінь, Добрий камінь, Бездоганний камінь і Сталактит, і кожна порода, про яку гра каже, що більше в ній нічого немає, тоді лишається на місці, разом із шахтними каменями та сталактитами. Жила, в якій є також руда або самоцвіт, і далі розбивається, бо відхилити камінь не означає відхилити те, що лежить поруч. Там, де гра зовсім не описує точку, потрібно, щоб руда, самоцвіти й камінь були відхилені всі, перш ніж цю точку буде пропущено.
-Extra ore per vein	Додаткова руда за жилу
-failed	помилка
-fast-travel artifact	артефакт швидкої подорожі
-filter classes	фільтр класів
-filter tags	фільтр тегів
-Filters	Фільтри
-Fish	Риба
-fish off	риба вимкнена
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Риба та все інше, що можна впіймати у воді: краби, креветки, кальмари, морські зірки й морські коники.
-Food and drink	Їжа та напої
-Forget	Забути
-found	знайдено
-Furniture	Меблі
-Furniture and decor	Меблі та декор
-furniture node (off)	точка меблів (вимкнено)
-furniture off	меблі вимкнено
-Game functions	Функції гри
-Game functions did not resolve; see Status.	Функції гри не вдалося визначити; дивіться Статус.
-Game-thread pump	Помпа ігрового потоку
-gather node	точка збору
-Gathering	Збір
-General	Загальні
-Ground items	Предмети на землі
-Groups	Групи
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Точки трав, квітів і грибів, і те саме, що лежить на землі, разом із насінням. Харчові культури мають власний перемикач. Щоб залишити трави й не чіпати насіння, або навпаки, відхили клас у вкладці Класи: herb і seed стоять там окремо. Це розбирає предмет за предметом те, що лежить на землі, і сягає точки скрізь, де гра каже, що точка містить: відхили herb, і грядка трав лишиться недоторканою. Точки рослин — строката компанія, вони дають також зерно та ремісничі матеріали, а для тих, яких гра не описує, цей перемикач є єдиним керуванням.
-hold two buttons (Escape cancels)	утримуйте дві кнопки (Escape скасовує)
-Household clutter and collectibles, most of it worthless.	Побутове барахло та колекційні предмети, здебільшого нічого не варті.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Заповненість сумки зчитується безпосередньо з неї самої, тож повідомлення з'являється в момент, коли вона заповнюється, незалежно від того, лутаєте ви чи ні. Якщо ці цифри коли-небудь перестануть мати сенс, мод переходить до спостереження за тим, що відбувається після підбирання: три поспіль спроби, що нічого не дають, показують повідомлення, а одна вдала його прибирає.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Як часто зчитується сцена. Сканування виконується у власному потоці; грі коштує лише частку мілісекунди на фінальне зчитування.
-incomplete	незавершено
-Insects	Комахи
-insects off	комахи вимкнено
-installed	встановлено
-Item	Предмет
-Item database	База даних предметів
-Item table	Таблиця предметів
-Items	Предмети
-Items lying in the world, including drops from enemies.	Предмети, що лежать у світі, включно з тими, що випадають з ворогів.
-Items on the ground	Предмети на землі
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Предмети з міткою завдання лишаються недоторканими, щоб предмети головоломок і сюжету не забиралися автоматично. Читаються власні мітки предмета, тож охоплюється все, що ти підбираєш, і кожна точка, вміст якої мод здатен назвати. Дві речі лишаються поза цим. Точку, яку він назвати не може, вирішує перемикач її різновиду, бо там немає предмета, з якого можна прочитати мітку. А білування туші виплачує здобич так, що мод узагалі не бачить, що надійшло.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Береться базова ціна предмета з даних гри, а крамниця під час продажу платить менше. Предмети без базової ціни ним ніколи не фільтруються.
-Keys	Клавіші
-Keys and tools	Ключі та інструменти
-Language	Мова
-learned from the game	вивчено з гри
-Load	Завантажити
-loaded	завантажено
-locked	заблоковано
-Log	Журнал
-Log: %ls	Журнал: %ls
-Loot	Лут
-Loot all	Забрати все
-Loot engine	Рушій лутання
-Loot engine not started.	Рушій лутання не запущено.
-Loot everything in range now	Забрати все в радіусі зараз
-Loot everything in range once	Забрати все в радіусі один раз
-loot: %s	лут: %s
-Looting	Лут
-Master Looter v%s for game build %s	Master Looter v%s для збірки гри %s
-Materials	Матеріали
-mechanism part	частина механізму
-Memory chips and puzzle parts	Чипи пам'яті та частини головоломок
-Mine ore veins for you	Видобувати рудні жили за вас
-Minimum list price (copper)	Мінімальна базова ціна (мідь)
-missing	відсутньо
-missing MasterLooter.items.tsv	відсутній MasterLooter.items.tsv
-mission object	об'єкт місії
-Mounts and vehicles	Верхові тварини та транспорт
-name a new preset	назвіть новий пресет
-Nearby	Поруч
-never	ніколи
-no	ні
-no interaction node	немає точки взаємодії
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Точки, яких немає в таблиці префабів і які ще нічого не дали цієї сесії. Вимкнено (за замовчуванням) залишає їх у спокої. Увімкнено змушує мод зібрати їх, щоб з'ясувати, що це означає, що рослину можуть забрати, навіть коли «Рослини» вимкнено.
-none	немає
-not found yet	ще не знайдено
-not in item database	немає в базі даних предметів
-not ready (node empty)	не готово (точка порожня)
-not resolved yet	ще не визначено
-not started	не запущено
-not yet	ще ні
-nothing taken yet this session	цієї сесії ще нічого не забрано
-Object	Об'єкт
-object	об'єкт
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Об'єкти перелічені від найближчого, з правилом, що визначило кожен. Порожні точки показуються як не готові, доки гра або активація їх не заповнить. Те, що на вас надягнено чи що ви несете, до списку не входить.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Об'єкти ближче цієї відстані вважаються вашим власним спорядженням. Це запобіжник; ваше спорядження також розпізнається іншими способами.
-Objects per burst press	Об'єктів за одне натискання
-Objects per scan	Об'єктів за сканування
-on the player	на гравцеві
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Увімкнено — жила видобувається там, де стоїть, і ви жодного разу не змахуєте кайлом. Вимкнено — жили залишаються в спокої, і забираються лише шматки, які ви самі відбили. Потребує активації, бо весь фокус саме в тому, щоб попросити жилу відкритися.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Одне натискання на сім'ю. Таблиця нижче й далі керує окремими класами; група показує риску, коли увімкнено лише частину її складу.
-Open and close this menu	Відкрити та закрити це меню
-Open folder	Відкрити папку
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Відкриває папку в Провіднику. Журнал перезаписується під час кожного запуску, і саме його треба додавати до звіту.
-Ore and stone	Руда та камінь
-ore off	руда вимкнена
-out of range	поза межами досяжності
-Overlay	Оверлей
-Override	Перевизначення
-owned by someone (theft)	належить комусь (крадіжка)
-Ownership	Власність
-Ownership oracle	Оракул власності
-Pace	Темп
-part of a creature or a mechanism	частина істоти або механізму
-paused: %s	на паузі: %s
-pick up off	підбирання вимкнено
-Plants	Рослини
-plants off	рослини вимкнено
-Player	Гравець
-Player equipment.	Спорядження гравця.
-Player not found in the scene yet.	Гравця ще не знайдено на сцені.
-Presets	Пресети
-press a key (Escape cancels)	натисніть клавішу (Escape скасовує)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Захищено за замовчуванням: чип пам'яті запускає сцену спогаду, коли його беруть, а частина головоломки ламає свою головоломку. Вмикайте, лише якщо хочете, щоб їх забирали автоматично.
-protected item name	назва захищеного предмета
-Puts every setting and rule back to what it was at that moment.	Повертає всі налаштування та правила до стану на той момент.
-puzzle or protected mechanism	головоломка або захищений механізм
-quest or memory trigger	тригер завдання або спогаду
-Ranges (metres)	Радіуси (метри)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Щури, білки, птахи, ящірки, жаби та саламандри: усе інше, що гра кладе в сумку цілим.
-Reaching nodes	Досяжність точок
-Rebind	Перепризначити
-Recent loot	Недавній лут
-Refresh	Оновити
-Reload now	Перезавантажити зараз
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Замінює всі налаштування та всі правила класів, тегів і предметів вмістом пресету й записує це в MasterLooter.ini. Нічого з поточних налаштувань не зберігається, тож зробіть резервну копію заздалегідь, якщо хочете їх зберегти.
-Reset all tags	Скинути всі теги
-resolved	визначено
-Retry the same object after (ms)	Повторити той самий об'єкт через (мс)
-Route id	ID маршруту
-Rule	Правило
-Save now	Зберегти зараз
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Збережено як \"%s\": назва пресету може містити літери, цифри, пробіли, дефіси та підкреслення.
-Say so on screen when the bag stops taking things	Повідомляти на екрані, коли сумка перестає приймати речі
-scan %.1f ms	сканування %.1f мс
-Scan radius	Радіус сканування
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Сканувань %ld, подій надіслано %ld, тактів помпи %ld, захищених збоїв %ld, типів точок вивчено %d
-Scans per second	Сканувань за секунду
-search item name or key (3+ letters)	пошук назви чи ключа предмета (3+ літери)
-Sending events	Надсилання подій
-Set	Встановити
-Settings: %ls	Налаштування: %ls
-Showing current overrides. Type to search all %d items.	Показано поточні перевизначення. Введіть текст, щоб шукати серед усіх %d предметів.
-Showing the nearest %d of %d. The rest are further away.	Показано %d найближчих із %d. Решта — далі.
-Skip all	Пропускати все
-Skip quest equipment	Пропускати квестове спорядження
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Інструменти та спорядження, які гра позначає як важливі і яких не купить жодна крамниця: обприскувачі добрива та мастила, списи Куку, розвідницькі персні та намиста. 251 предметів, майже всі з базовою ціною в одну мідь, і підняти такий із землі зарано означає збити крок завдання.\n\nОбидві позначки читаються разом, тож предмет лише з однією з них сюди не потрапляє. Польовий обприскувач не продається, але не позначений як важливий, і його й далі підбирають.
-Skip items shops refuse to buy	Пропускати предмети, які магазини відмовляються купувати
-Skip quest items	Пропускати предмети завдань
-skip: %s	пропуск: %s
-Small animals	Дрібні тварини
-small animals off	дрібні тварини вимкнено
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Деякі об'єкти світу не мають назви предмета, яку можна прочитати. Увімкнено: забирати їх попри це. Вимкнено: залишати все невизначене.\n\nЦе стосується лише окремих предметів. Підбираний об'єкт, за який ручається таблиця точок, наприклад купка монет або стос золотих злитків, береться за будь-якого стану цього перемикача: його розпізнає те, що таблиця називає префаб, а чи має ім'я предмет усередині — окреме питання. Власний перемикач його категорії діє й далі.
-someone is wearing this; taking it would copy it	це на комусь надіте; узяти це означало б його скопіювати
-stack at one point (storage contents)	стос в одній точці (вміст сховища)
-Status	Стан
-Stop pets looting	Заборонити улюбленцям підбирати
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Столи, стільці, ліжка, килими, лампи, свічки, картини, горщики та решта умеблювання кімнати — байдуже, підбираєте ви це з підлоги чи берете з власної точки взаємодії. Базова ціна більшості з цього мідяк-два, але килими та розкішні ліжка сягають тисяч, тож увімкніть це перед умеблюванням будинку. Скрині та інші речі, що щось у собі тримають, підпорядковуються натомість «Контейнерам». Вимкнено за замовчуванням.
-Tag	Тег
-Tags	Теги
-tags, any of which can be set to never in the Tags tab:	теги, кожен з яких на вкладці «Теги» можна встановити на «ніколи»:
-Take goods that belong to someone	Забирати речі, що належать комусь
-Take goods that belong to someone, on / off	Забирати чужі речі, увімкнено/вимкнено
-Take items the database cannot name	Забирати предмети, яких база даних не може назвати
-Pets and companions follow the filters	Улюбленці та супутники дотримуються фільтрів
-Take owned goods on / off	Забирати чуже майно, увімкнено/вимкнено
-take this one by hand, looting it can lock the quest	візьми цей вручну, підбирання може заблокувати завдання
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Рушій сканує простір навколо вас і забирає те, що дозволяють правила. Вимкнено означає, що нічого не забирається автоматично; клавіша миттєвого забору й далі працює.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Гра заповнює дані точки лише тоді, коли вважає, що ви можете до неї дотягнутися. Активація просить її зробити це на відстані, що також дозволяє видобувати рудну жилу там, де вона стоїть. Жили відповідають кілька секунд там, де кущ відповідає за частку секунди.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Гра прибирає забрані об'єкти із затримкою. Це запобігає повторному надсиланню того самого об'єкта, поки він зникає.
-The game treats this as stealing and will put a bounty on you.	Гра вважає це крадіжкою і призначить за вас нагороду.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Мод ніколи не змахує кайлом. Він запускає власну послідовність розколу жили, і в цьому разі гра проходить один рядок випадання там, де справжній удар проходить два, тож бонус вашого гірничого інструмента нічого не дає, коли видобуває мод. Це додає відсутню руду назад через той самий шлях випадання, який використовує гра, тож це справжня руда, розсипана на землі, а не предмет, скопійований у вашу сумку. Встановіть значення, яке ваш інструмент дає вручну, мінус один: дриль, що дає три вручну, тут потребує 2. Це стосується лише жили, яку розбив цей мод, тож видобуток вручну лишається незмінним, і два бонуси не можуть підсумовуватися.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Цієї сесії: %ld підібрано, %ld зібрано, %ld спіймано, %ld туш
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Деревина й гілки на землі, і точки, що їх дають. Те, що містить більшість із них, читається з самих ігрових даних, тож відхилення класу wood у вкладці Класи лишає дерева стояти, а разом із ними й деревину під ними. Там, де гра нічого не каже про точку, цей перемикач — єдине керування, яке вона має.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Щоб залишити один вид у спокої, встановіть на «ніколи» те, чим він стає, на вкладці «Предмети»: Item_Tench, Item_Ricefish, Item_Iguana. Мод зчитує власний рядок істоти в таблиці персонажів гри, тож знає, на який вид дивиться, ще до того, як щось спіймає. Кілька незвичайних істот усе ще визначаються здогадно за назвою моделі й ловляться лише за категорією.
-Treasure and keepsakes	Скарби та пам'ятні речі
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Дві кнопки одночасно, ніколи одна: кожна окрема кнопка вже щось робить у цій грі. Мод лише зчитує геймпад, тож гра все одно бачить обидві кнопки. Оберіть пару, яка разом не робить нічого, наприклад обидва бампери або Back і одну з кнопок обличчя.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Дві речі, що вміщують речі. Скрині, ящики й точки здобичі, які ти відкриваєш і які рідко відповідають на подію підбирання. І все на землі, чиє завдання — щось умістити: пляшки, банки, глиняні горщики, бурдюки, вази та скрині для зберігання, які ти ставиш сам. Типово вимкнено, і вимкнено означає, що полиця з керамікою лишається там, де стоїть. Нагородні скрині сюди не входять, бо це здобич сама собою і належить до Скарби та пам'ятні речі у вкладці Класи.\n\nТе, що виходить зі скрині, з твоїми фільтрами не звіряється. Гра передає вміст одним заходом, і мод ніколи не бачить його як об'єкти, тож для них цей перемикач працює за принципом усе або нічого.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Не призначено, доки ви це не налаштуєте. Гра називає забирання чужого майна крадіжкою і призначає за це нагороду, тож це перемикач, який ви захочете увімкнути на мить і одразу вимкнути, а це погано пасує до меню.
-Unidentified nodes	Невизначені точки
-unidentified nodes off	невизначені точки вимкнено
-unidentified: could be a fish, a flying insect or a bird	невизначено: може бути рибою, летючою комахою або птахом
-unidentified: could be an insect or a small animal	невизначено: може бути комахою або дрібною твариною
-unnamed item	предмет без назви
-Use this language	Використовувати цю мову
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Використовує власну перевірку гри «Забрати чи вкрасти»; чуже майно пропускається, доки це не буде зафіксовано хоча б раз.
-using the player's own field	за допомогою власного поля гравця
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Овочі, фрукти та зерно: батат, ячмінь, капуста, яблука, виноград та решта вирощеної й зібраної їжі, ще на рослині чи вже окремо. Раніше вони підпорядковувалися «Предметам на землі», тому вимкнення «Рослин» усе одно спустошувало поле: із 72 точок збору в грі 44 — це культури, і лише 28 — рослини.
-Verbose log	Детальний журнал
-Verdict	Вердикт
-waiting	очікування
-waiting for the game to check an item	очікування перевірки предмета грою
-waiting for the game to check ownership once	очікування, поки гра хоч раз перевірить власність
-Waiting for the world to load.	Очікування завантаження світу.
-Watch	Спостереження
-Watch mode	Режим спостереження
-Watch mode (menu stays up, you keep playing)	Режим спостереження (меню лишається відкритим, ви продовжуєте грати)
-Watch mode: the game has your controls. %s to interact, %s to close.	Режим спостереження: керування належить грі. %s — взаємодіяти, %s — закрити.
-Weapons and armor	Зброя та броня
-What enters the working list at all. The ranges below are clamped to it.	Що взагалі потрапляє до робочого списку. Радіуси нижче обмежені цим значенням.
-What to collect	Що збирати
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Крутить ручку за вас і забирає те, що піднімається, запускаючи ті самі переходи станів, які запускає гра, коли ви утримуєте кнопку взаємодії. Колодязь узагалі не викликає жодної події лутання, тож це відтворення записаної послідовності, а не запит до гри. Вимкнено за замовчуванням, бо колодязь, з яким щось піде не так, — це колодязь, що залишається без свого відра.
-Wood	Деревина
-wood off	деревина вимкнена
-World (actor manager)	Світ (менеджер акторів)
-worn by someone	носить хтось
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Спорядження, яке носили вороги і яке випадає з них при смерті. Дешеве й важке, але його багато.
-worn or carried by you	надягнуто чи несеться вами
-list price %lld copper	базова ціна %lld міді
-Wrap the swapchain	Обгорнути swapchain
-Write translation template	Записати шаблон перекладу
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Записує MasterLooter.template.txt поряд із плагіном з усіма рядками, які меню показало цієї сесії. Спершу відкрийте кожну вкладку, бо рядок з'являється лише після того, як його намальовано. Перекладіть праву частину кожного запису, збережіть як MasterLooter.<language>.txt і вкажіть цю мову тут.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Записує поточні налаштування у \"%s\". Завантажте його, змініть що завгодно, потім збережіть назад.
-Writes the settings as they are now, named %s.	Записує поточні налаштування під назвою %s.
-yes	так
-your rules refuse all ore, jewels and stone	твої правила відхиляють руду, самоцвіти й камінь
-your rules refuse all stone	твої правила відхиляють увесь камінь
-your rules refuse everything this node holds	твої правила відхиляють усе, що містить ця точка
-part of a mechanism, not loose loot	частина механізму, а не покинута здобич
-yours, just out of your hand	ваше, щойно випало з рук
-%d last time	%d минулого разу
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Клавіша або комбінація на геймпаді відкриває це сховище звідусіль і, натиснута знову, закриває його. Клавіша іншого сховища перемикає прямо на нього.
-a Master Looter key	клавіша Master Looter
-a Master Looter shortcut	сполучення клавіш Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	За мить після того, як предмет потрапляє в сумку, Private Storage Master переносить його в перше сховище нижче, яке його приймає, — той самий рух, який ви зробили б біля сховища самі. Переноситься лише те, що підібрав Master Looter, ніколи те, що ви підібрали власноруч, а з тіла чи туші — лише те, що дозволяють ваші правила предметів. Нічого не переноситься, поки сховище відкрите або поза вільною грою, ключі, документи, предмети завдань і все зі списку «ніколи не переносити» лишаються на місці, а те, що не бере жодне сховище, залишається в сумці.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Улюбленець підбирає все, що йому заманеться, і в грі немає для цього жодного перемикача. Увімкнено: улюбленцю відмовляють ще до того, як він потягнеться до предмета на землі, який відхиляють твої правила предметів, мітки, класи чи поріг вартості, а все, що він забирає з тіла і що твої правила предметів, мітки чи класи відхиляють, видаляється з інвентарю щойно туди потрапляє, а сповіщення каже, що зникло. Предмети завдань і захищені предмети не видаляються ніколи, і нічого з того, що вже лежить у твоїй торбі, не чіпається.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Ніщо з того, що ти підбираєш сам, ніколи не видаляється, чи є поруч улюбленець або найманець, чи ні.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Улюбленець або супутник, що обшукує тіло, кладе знайдене у вашу сумку. Увімкнено: ці предмети йдуть у сховище так само, як і власні знахідки Master Looter, якщо це дозволяють ваші правила предметів. Про окремі предмети, які підбирає улюбленець, гра повідомляє як про ваші власні знахідки, тож вони лишаються в сумці.
-a seed planted in your camp farm	насінина, посаджена на вашій таборовій фермі
-Add	Додати
-add an item: type 3+ letters of its name	додати предмет: введіть 3+ літери його назви
-also %s	також %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	рудна жила, залишена вашому кайлу, поки «Видобувати рудні жили за вас» вимкнено
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Щонайбільше один рядок за секунду, із назвою кожного сховища й кількістю, що в нього потрапила. Вимкнено — нічого не показується, і це йде лише в журнал.
-Click again to reset	Натисніть ще раз, щоб скинути
-Detailed log	Детальний журнал
-Drop refused loot from bodies	Скидати відхилений лут із тіл
-Each item goes to the first storage in this list that takes it.	Кожен предмет потрапляє в перше сховище з цього списку, яке його приймає.
-Empty: auto-store may move anything a storage takes.	Порожньо: автоперенесення може перенести що завгодно, що приймає сховище.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Розмір кожного сховища та кількість зайнятих слотів, записані в PrivateStorageMaster.log. Додайте цей файл до звіту про розміри.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Для JSON-модів місткості: розміри сховищ нижче ігноруються, і рішення ухвалює гра або цей мод.
-game size (%d)	розмір гри (%d)
-Game window	Вікно гри
-hold a button, then press the one that opens it (Escape cancels)	утримуйте кнопку, потім натисніть ту, що її відкриває (Escape скасовує)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Утримуйте одну або кілька кнопок, потім натисніть ту, що відкриває сховище. Натиснута кнопка приховується від гри, поки утримуються інші.
-Hold other keys back while Ctrl is down	Не пропускати інші клавіші, поки натиснуто Ctrl
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Скільки слотів Приватного сховища походить із куплених розширень і з сюжету. Підсумок повзунка враховує їх, тож базовий розмір дорівнює підсумку без них.
-item %u	предмет %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Предмети, які автоперенесення завжди лишає в сумці. Типово це будь-яка валюта: срібло, гаманці з монетами, золоті злитки, кошти й припаси табору, жетони та облігації. «Скинути до типових» нижче повертає цей список.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Його налаштування зберігаються в PrivateStorageMaster.ini поруч із плагіном. Зміни тут одразу записуються туди.
-Last error	Остання помилка
-Leave every size alone	Залишити всі розміри без змін
-left as the game has them	залишені такими, як їх визначає гра
-load a save to see it	завантажте збереження, щоб побачити це
-more matches; type more of the name	ще збіги; введіть більше літер назви
-Never move	Ніколи не переносити
-no item by that name that is not listed already	немає предмета з такою назвою, якого в списку ще немає
-none seen	жодного не помічено
-not found, bound keys also reach the game	не знайдено, призначені клавіші також надходять у гру
-Not on this game version: Private Storage Master could not find the move it needs.	Не в цій версії гри: Private Storage Master не зміг знайти потрібну йому функцію переміщення.
-nothing	нічого
-now %d of %d used	тепер використано %d з %d
-off, see the error below	вимкнено, дивіться помилку нижче
-off, the mod is disabled	вимкнено, мод вимкнено
-on XInput slot %d	на слоті XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Увімкнено: переноситься лише та кількість, що щойно надійшла, тож їжа та зілля, які ви вже носили із собою, лишаються в сумці. Вимкнено: переноситься весь стос.
-Only move what was picked up	Переносити лише підібране
-Open now	Відкрити зараз
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	натисніть клавішу, за бажанням із Ctrl, Shift або Alt (Escape скасовує)
-Private Storage expansions	Розширення Приватного сховища
-Private Storage Master %s for game build %s	Private Storage Master %s для збірки гри %s
-Private Storage Master did not hand over its defaults	Private Storage Master не передав свої типові значення
-Private Storage Master did not hand over its store loot settings.	Private Storage Master не передав свої налаштування збереження лута.
-Private Storage Master on	Private Storage Master увімкнено
-Private Storage Master refused the change	Private Storage Master відхилив зміну
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi також встановлено. Обидва змінюють ті самі частини гри; видаліть той файл.
-Put what Master Looter picks up into storage	Класти те, що підбирає Master Looter, у сховище
-read from the save	зчитано зі збереження
-Reload from the ini	Перезавантажити з ini
-Remove	Видалити
-Reset to defaults	Скинути до типових
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Обшук тіла чи туші передає все, що при ньому є, і мод бачить це лише тоді, коли воно вже в сумці. Увімкнено: усе з цього, що відхиляють ваші правила предметів, мітки, класи чи поріг вартості, одразу кладеться назад на землю поруч із вами, через те саме скидання, яким користується гра, коли ви викидаєте щось самі, — одна купка на стос. Це стосується як власних обшуків мода, так і тіл, які обшукує улюбленець чи супутник: їхні відхилені предмети так само опиняються поруч із вами. Тіло, яке обшукали ви самі, лишає при собі те, що виплатило. Гроші, документи, предмети завдань і захищені предмети лишаються в сумці.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Обшук убитих вами людей, один раз на тіло. Тварини належать до пункту Туші. Те, що дає обшук, надходить ще до того, як його побачать ваші фільтри, так само як і з тушею, а «Скидати відхилений лут із тіл» у розділі Загальні кладе назад те, що вони відхиляють.
-set	призначено
-set this launch	призначено на цей запуск
-Settings file	Файл налаштувань
-Show a notice when loot is stored	Показувати повідомлення, коли лут потрапляє в сховище
-Size changes take effect the next time the game starts.	Зміни розміру набувають чинності після наступного запуску гри.
-Sizes	Розміри
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Білування вбитих вами тварин, один раз на тушу. Люди належать до пункту Тіла. Мод ніколи не бачить того, що дає білування, перш ніж воно надходить, тож ваші фільтри не можуть зупинити це надходження. Щоб те, що вони відхиляють, клалося назад на землю, увімкніть «Скидати відхилений лут із тіл» у розділі Загальні.
-Some changes take effect the next time the game starts.	Деякі зміни набувають чинності після наступного запуску гри.
-Stop pets looting bodies	Заборонити улюбленцям обшукувати тіла
-Stop pets picking up loose items	Заборонити улюбленцям підбирати окремі предмети
-Storage	Сховище
-Storage keys	Клавіші сховища
-Storage sizes	Розміри сховищ
-Store loot	Зберігати лут
-Store what your pet loots from bodies	Класти в сховище те, що ваш улюбленець забирає з тіл
-Storing loot needs a newer Private Storage Master.	Зберігання лута потребує новішої версії Private Storage Master.
-the size dump	дамп розмірів
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Гра запитує, перш ніж улюбленець візьме предмет, що лежить на землі, і це відповідає ні. Улюбленець проходить повз нього, і після цього нічого не потрібно видаляти. Чи ставить те саме питання найманець, не перевірялося.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Гра окремо запитує, перш ніж улюбленець обшукає тіло, і це відповідає ні. Увімкни один з двох перемикачів, а не інший, якщо хочеш, щоб улюбленець обшукував трупи, але не збирав окремі предмети, або навпаки.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Прив'язки клавіш було перенесено з PrivateStorageAnywhere.ini під час першого запуску.
-the key-block toggle	перемикач блокування клавіш
-The list is full at %d items.	Список заповнено на %d предметів.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Підсумок, включно з купленими розширеннями та сюжетними слотами. Лівий край зберігає розмір гри.
-This chest holds one of each collectible, so its slots cannot be changed.	Ця скриня вміщує по одному кожного колекційного предмета, тож її слоти не можна змінити.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Ця вкладка потребує збірки Private Storage Master, яка відповідає цій версії Master Looter.
-Turn that on and off	Увімкніть і вимкніть це
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Поки утримується Ctrl або будь-який інший модифікатор, який використовують ваші клавіші сховища, інші клавіші не пропускаються в гру, тож зісковзування з клавіші сховища не активує навик. Рух, Space, Tab, Enter, Escape, Alt+F4 і клавіші, які гра використовує разом із Ctrl (Z, Shift, +), і далі проходять.
-working	працює
-Write the size dump to the log	Записати дамп розмірів у журнал
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Записує кожне натискання клавіші, відкриття та закриття в PrivateStorageMaster.log і зберігає останні 5 сесій. Вимкнено — журнал зберігає підсумок запуску, помилки й дамп розмірів, а також останні дві сесії.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Записує кожне натискання клавіші, відкриття та закриття в PrivateStorageMaster.log. Вимкнено — журнал зберігає підсумок запуску, помилки й дамп розмірів.
-your own camp farm (off)	ваша власна таборова ферма (вимкнено)
-%d of %d, the rest do not stack	%d з %d, решта не складається в стос
-%s %s for game build %s	%s %s для збірки гри %s
-%s refused the change: %s	%s відхилив зміну: %s
-Empty your big stacks before turning this down or off.	Спорожніть свої великі стоси, перш ніж знижувати це значення або вимикати його.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Ліміт кожного предмета, що складається в стос, множиться під час запуску гри. Налаштування зберігається у власному ini того мода одразу, як ви його обираєте.
-Item stacks: %s	Стоси предметів: %s
-Items raised	Піднято предметів
-Largest limit	Найбільший ліміт
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Зниження множника не зменшує стос, який ви вже зібрали. Комірка, у якій більше, ніж зараз дозволяє гра, зберігає вміст, поки ви щось із неї не заберете, а все понад новий ліміт може бути втрачено.
-Off	Вимкнено
-off	вимкнено
-Raising stack limits	Підвищення лімітів стосу
-Restart the game for the multiplier you picked to take effect.	Перезапустіть гру, щоб обраний множник набув чинності.
-Saved	Збережено
-Stack multiplier	Множник стосу
-Stacks	Стоси
-stacks are the size the game ships	стоси мають той розмір, із яким вийшла гра
-That mod did not hand over its stack settings.	Той мод не передав своїх налаштувань стосу.
-This launch	Цей запуск
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Ця вкладка потребує Stack Master або збірки Private Storage Master, яка підвищує ліміти стосу.
-Why	Чому
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Більшість речей у грі можна скласти в стос до 100 штук, тому при x10 у нього вміщується 1000. Множник застосовується до всього, що складається в стос, і ніколи до того, що не складається, як-от зброя та броня, а найглибші стоси в грі зупиняються на ліміті, який той мод повідомляє вище. Він зчитується під час запуску гри, тому гру потрібно перезапустити, щоб він набув чинності.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Деякі предмети досягли найбільшого стосу, який дозволяє той мод, %d, і зупинилися там.
-x%d, by %s	x%d, від %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s відступив перед іншим модом, тому зміна тут нічого не дасть. Цей мод недоступний цьому меню, тож встановіть множник просто в ньому.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s — не той мод, що встановлює розміри стосів, тому зміна тут нічого не дасть. Натомість встановіть множник у %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Більший множник набуває чинності одразу після вибору. Менший чекає наступного запуску.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Більшість речей у грі можна скласти в стос до 100 штук, тому при x10 у нього вміщується 1000. Множник застосовується до всього, що складається в стос, і ніколи до того, що не складається, як-от зброя та броня, а найглибші стоси в грі зупиняються на ліміті, який той мод повідомляє вище. Вибір більшого множника набуває чинності одразу; менший чекає наступного запуску, бо вже складений стос не можна зменшити менше того, що в ньому є.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Очікує на перезапуск, або оберіть його знову просто у світі гри, і він одразу набуде чинності.
-you dropped this	ви це викинули
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Істоту, якій гра не дає власного предмета, наприклад колонію світлячків, оцінюють цей перемикач і вкладка «Класи», де колонія світлячків вважається класом insect. Жодне правило мітки чи предмета її не досягне, бо немає предмета, з яким його можна звірити.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Починаючи з Private Storage Master 1.1.4, у списку за замовчуванням є й Arrow, тож стріли, які ти підбираєш назад, лишаються в сагайдаку.
-a placed Field Pot or Bonfire	встановлений похідний казан або багаття
-Watch mode: the game has your controls. %s to interact.	Режим спостереження: керування належить грі. %s — взаємодіяти.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Одна клавіша окремо. Поєднання з Ctrl і Alt ніколи не зчитуються, бо ці клавіші мовчать, поки затиснуто Ctrl або Alt.
-a crafting station	ремісницька станція
-Dyes	Барвники
-dyes off	барвники вимкнено
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Усі 60 барвників, і ті, що ви вже знаєте, і ті, що ще ні. Гра позначає кожен барвник ще й як меблі, але вирішує за них цей перемикач. Барвники на полиці крамниці належать крамареві й лишаються на місці, якщо не ввімкнено Забирати речі, що належать комусь. Типово вимкнено.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Птахи сідають, лише поки годівниця заповнена принаймні на один відсоток, тому вона зберігає розмір із гри.
-Clear floors	Скинути пороги
-Floor	Поріг
-general	загальний
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Предмети цього класу з базовою ціною нижче вказаної кількості міді пропускаються замість Мінімальної базової ціни з вкладки Загальні. Перетягніть або натисніть Ctrl+клацання, щоб ввести число. При 0 клас дотримується вкладки Загальні.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Вимкнено приховує сповіщення, які мод показує на екрані. Чотири все одно з'являються, бо потребують уваги: сумка повна, що має власний перемикач нижче; встановлено інший мод луту; меню в режимі Спостереження; і налаштування, відновлені після зникнення MasterLooter.ini.
-Show on-screen notices	Показувати сповіщення на екрані
-a door, switch or other mechanism, not loot	двері, перемикач або інший механізм, не здобич
-machinery or a fixture, not loot	механізми або обладнання, не здобич
-on a living creature	на живій істоті
-Leave living creatures alone	Не чіпати живих істот
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Пропускає все, що прикріплене до ще живої істоти, наприклад клітини Abyss на кам'яному крабі. Якщо взяти одну, істота гине, не зараховується для випробування і втрачає власну здобич. Мертвих істот це не стосується, їх, як і раніше, обдирає перемикач «Туші». Ловлення дрібних тварин має окремий перемикач. Коли він вимкнений, мод їх забирає.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s задає кожному стосу щонайменше %d через StackSize у своєму ini, тому множник нічого не робить. Задайте там StackSize=0, щоб ним користуватися.
-Clear multipliers	Скинути множники
-every stack at least %d, by %s	кожен стос не менше %d, від %s
-item name not loaded yet	назву предмета ще не завантажено
-item names unavailable	назви предметів недоступні
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Руда, самоцвіти, камінь, деревина, шкури, трави, фарби, торгові товари та інші матеріали для ремесла.
-part of the Reed Field quest, take it by hand	частина завдання Reed Field, беріть вручну
 %d / %d collected (%.0f%%)	%d / %d зібрано (%.0f%%)
+%d classes	%d класів
 %d enemies / bosses	%d ворогів / босів
 %d items	%d предметів
 %d items shown	показано %d предметів
+%d items, %d classes, %d tags	%d предметів, %d класів, %d тегів
+%d last time	%d минулого разу
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	Проігноровано %d рядок(-и): їхні заповнювачі %%d або %%s не збігалися з англійським текстом, тому їх використання вивело б неправильні значення.
+%d matches%s	%d збігів%s
 %d missing piece(s) pinned on map!	%d відсутній(х) предмет(ів) позначено на карті!
 %d node kinds learned this session.	У цій сесії вивчено %d типів ресурсів.
+%d objects within scan range, %d lootable now.	%d об'єктів у радіусі сканування, %d можна забрати зараз.
 %d of %d	%d з %d
+%d of %d, the rest do not stack	%d з %d, решта не складається в стос
+%d overrides	%d перевизначень
 %d personal milestones completed; first: %s	Виконано %d особистих етапів; перший: %s
 %d recipes	%d рецептів
 %lld copper	%lld міді
+%s %s for game build %s	%s %s для збірки гри %s
+%s (key %u, row %d, tier %d)	%s (клавіша %u, рядок %d, рівень %d)
+%s (never looted)	%s (ніколи не лутали)
 %s (Respawn ~%um %02us)	%s (Відродження ~%uхв %02uс)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s відступив перед іншим модом, тому зміна тут нічого не дасть. Цей мод недоступний цьому меню, тож встановіть множник просто в ньому.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s — не той мод, що встановлює розміри стосів, тому зміна тут нічого не дасть. Натомість встановіть множник у %s.
+%s refused the change: %s	%s відхилив зміну: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s задає кожному стосу щонайменше %d через StackSize у своєму ini, тому множник нічого не робить. Задайте там StackSize=0, щоб ним користуватися.
 %s straight-line from you (%s)	%s по прямій від вас (%s)
 %s, %d rules, %s	%s, %d правил, %s
+%s, let go to keep it	%s, відпустіть, щоб зберегти
+1 match%s	1 збіг%s
 1x (off)	1x (вимк.)
+3 of 3	3 з 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" вже існує. Перед перезаписом буде запит на підтвердження.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Резервна копія створюється, коли налаштування або дані колекції відрізняються від останньої. Вона містить налаштування, позначки колекції, мітки карти, цілі та збережені маршрути; останні дванадцять зберігаються в MasterLooter.backups поруч із плагіном.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Резервна копія створюється, коли налаштування або колекція відрізняються від останньої. Містить налаштування, позначки, мітки, цілі та маршрути; останні дванадцять зберігаються. Копії, пресети та MasterLooter.ini зберігаються в %s, поза досяжністю менеджера модів, а відсутній MasterLooter.ini відновлюється при наступному запуску.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Більший множник набуває чинності одразу після вибору. Менший чекає наступного запуску.
+a crafting station	ремісницька станція
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Істоту, якій гра не дає власного предмета, наприклад колонію світлячків, оцінюють цей перемикач і вкладка «Класи», де колонія світлячків вважається класом insect. Жодне правило мітки чи предмета її не досягне, бо немає предмета, з яким його можна звірити.
+a door, switch or other mechanism, not loot	двері, перемикач або інший механізм, не здобич
 A floor set for a class on the Classes tab takes the place of this one for that class.	Мінімум, заданий для класу на вкладці Класи, замінює цей для даного класу.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Клавіша або комбінація на геймпаді відкриває це сховище звідусіль і, натиснута знову, закриває його. Клавіша іншого сховища перемикає прямо на нього.
+a Master Looter key	клавіша Master Looter
+a Master Looter shortcut	сполучення клавіш Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Улюбленець підбирає все, що йому заманеться, і в грі немає для цього жодного перемикача. Увімкнено: улюбленцю відмовляють ще до того, як він потягнеться до предмета на землі, який відхиляють твої правила предметів, мітки, класи чи поріг вартості, а все, що він забирає з тіла і що твої правила предметів, мітки чи класи відхиляють, видаляється з інвентарю щойно туди потрапляє, а сповіщення каже, що зникло. Предмети завдань і захищені предмети не видаляються ніколи, і нічого з того, що вже лежить у твоїй торбі, не чіпається.
+a placed Field Pot or Bonfire	встановлений похідний казан або багаття
 a reason this build of Master Looter does not know	причина, невідома цій збірці Master Looter
 a sea creature you can ride, never caught	морська істота, на якій можна їздити, ніколи не спіймана
+a seed planted in your camp farm	насінина, посаджена на вашій таборовій фермі
 a trap, not loot	пастка, не здобич
+Abyss and Kuku	Abyss і Kuku
 Abyss Gear	Спорядження Безодні
+Abyss gear, Kuku pots and their parts.	Спорядження Abyss, горщики Kuku та їхні частини.
 abyss-gear	sporiadzhennia-bezodni
 Accent colors	Кольори акцентів
 Accepts any matching item of this category	Приймає будь-який відповідний предмет цієї категорії
+Accessories	Аксесуари
 ACTIVE	АКТИВНИЙ
 Active time	Активний час
+Add	Додати
+add an item: type 3+ letters of its name	додати предмет: введіть 3+ літери його назви
 Add Stop Here	Додати зупинку тут
 Add to goals	Додати до цілей
 Add to my collection	Додати до моєї колекції
@@ -506,17 +88,29 @@ All categories	Усі категорії
 All missing pieces are already in Goals.	Усі відсутні частини вже в Цілях.
 All rarities	Усі рідкості
 All sources	Усі джерела
+allowed	дозволено
 Already in goals	Вже в цілях
+also %s	також %s
 Always	Завжди
+always	завжди
+always beats the class rule; never beats always	«завжди» переважає правило класу; «ніколи» переважає «завжди»
 Always loot Tier+	Завжди збирати Рівень+
 Amethyst	Аметист
+Ammunition	Боєприпаси
+an ore vein, left to your pickaxe while Mine ore veins for you is off	рудна жила, залишена вашому кайлу, поки «Видобувати рудні жили за вас» вимкнено
 another mod is changing stack limits instead	інший мод змінює ліміти стеків
+Arm mechanism containers too	Активувати також контейнери-механізми
+Arm nodes ourselves	Активувати точки самостійно
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Активація ігнорує стіни. Тримайте невеликий радіус, інакше збиратимете крізь стіну сусідньої кімнати. Руда — виняток і завжди активується на відстані до 25 м, бо жила відповідає кілька секунд, а запит лише тоді, коли ви вже стоїте на ній, відкриє її занадто пізно, щоб мати сенс.
+Arming range	Радіус активації
 ATK	АТК
 Attack Reagent	Реагент атаки
 Attributes	Характеристики
 Auto-GPS	Авто-GPS
 Auto-Loot	Авто-збір
+Auto-loot enabled	Автолут увімкнено
 Auto-loot missing goal ingredients	Авто-збір відсутніх інгредієнтів
+Auto-loot on / off	Автолут увімкнено/вимкнено
 Auto-Loot: OFF	Авто-збір: ВИМК.
 Auto-Loot: ON	Авто-збір: УВІМК.
 Auto-Loot: PAUSED	Авто-збір: ПАУЗА
@@ -526,25 +120,40 @@ Automation	Автоматизація
 Azure steel	Лазурова сталь
 Back to item	Назад до предмета
 backpack packaged	рюкзак упакований
+Backups	Резервні копії
 Bag	Сумка
 Bag FULL	Сумка ПОВНА
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Сумка: %lld  |  Скриня: %lld  |  Разом: %lld
 Balanced	Збалансований
 Birds	Птахи
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Птахи сідають, лише поки годівниця заповнена принаймні на один відсоток, тому вона зберігає розмір із гри.
 Blacksmith	Коваль
 Blacksmith / crafting location	Коваль / місце крафту
+blank for English	залиште порожнім для англійської
+Bodies	Тіла
+bodies off	тіла вимк.
+Books and papers	Книги та папери
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Нагороди за босів, артефакти, предмети пам'яті, гаманці з монетами та скрині з нагородами.
 Bottom Left	Знизу ліворуч
 Bottom Right	Знизу праворуч
 Brass	Латунь
+Break veins open rather than emptying them	Розбивати жили замість того, щоб спустошувати їх
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Метелики, жуки, бабки, бджоли, павуки, скорпіони, равлики та інша дрібнота, яку гра записує як комах. Види беруться з таблиці істот; істоту, яку таблиця не може назвати, ловлять лише тоді, коли увімкнено кожну категорію, до якої вона могла б належати (летюче може бути рибою, комахою або птахом).
 By name	За назвою
 By tier	За рівнем
 Can craft now:	Можна створити:
+captured	спіймано
+Carcasses	Туші
+Carcasses and bodies	Туші та тіла
+carcasses off	туші вимкнено
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Сумка: %d / %d слотів (%.0f%%)  |  Унікальних: %zu  |  Одиниць: %lld  |  Оцін. вартість: %lld міді
 Catalog location	Місце з каталогу
 Catalyst	Каталізатор
 catalyst	каталізатор
+Catching	Лов
 Category	Категорія
 Cats	Коти
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Спіймані істоти, живі чи ті, що лежать поруч; істота, яку таблиця може назвати, підпорядковується правилу свого класу. Краби, креветки та кальмари — морепродукти в розділі «Їжа та напої».
 Center	Центр
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Миттєво змінює вікно колекції, текст і елементи керування. Роздільна здатність гри не змінюється.
 Changes the highlight colors while keeping the dark background and item tier colors.	Змінює кольори підсвічування, зберігаючи темний фон і кольори рівнів предметів.
@@ -558,19 +167,30 @@ Circuit name...	Назва маршруту...
 Circuit saved!	Маршрут збережено!
 Clam	Молюск
 clam	молюск
+Class	Клас
+class %s	клас %s
+Classes	Класи
 Classes & Item Groups	Класи та Групи предметів
+Clear	Очистити
 Clear all goals	Очистити всі цілі
 Clear Auto Pins	Очистити авто-мітки
 Clear comparison	Очистити порівняння
 Clear Filters	Скинути фільтри
+Clear floors	Скинути пороги
+Clear multipliers	Скинути множники
 Clear opened chests	Очистити відкриті скрині
+Clear overrides	Очистити перевизначення
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Очищає те, що ця сесія визначила з вашої сумки. Точки, названі за таблицею префабів, це не зачіпає.
+Click again to reset	Натисніть ще раз, щоб скинути
 Click to set game destination	Натисніть, щоб задати ціль у грі
 Click to view details	Натисніть для деталей
+Close	Закрити
 closed	закрито
 Closer to you	Ближче до вас
 Closest first	Найближчі спочатку
 Collectible	Колекційний
 Collection	Колекція
+Collection Mastery	Майстерність колекції
 Collection route completed!	Маршрут колекції завершено!
 Collections progress	Прогрес колекцій
 Collector & Tier Rules	Правила Колекціонера та Рівня
@@ -582,11 +202,21 @@ Compare equipment	Порівняти спорядження
 Comparing (Base)	Порівняння (База)
 Complete Armor Sets	Повні комплекти броні
 Completed Sets	Завершені комплекти
+container (off)	контейнер (вимкнено)
+Containers	Контейнери
+containers off	контейнери вимкнено
 Context Pauses	Контекстні паузи
+Controller	Геймпад
 Copper/hour (list price)	Мідь/год (базова ціна)
+Copy	Копіювати
 Copy missing list	Копіювати список відсутніх
+Copy path	Копіювати шлях
+Copy to the clipboard.	Копіювати в буфер обміну.
+corpse	труп
+corpse already searched	труп вже обшукано
+corpse: loot drops separately	труп: лут випадає окремо
 Craft	Створити
-Craft Lucrativo	Вигідний крафт
+Profitable Craft	Вигідний крафт
 Craftable Gear	Спорядження для крафту
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Відсутніх для крафту: %d/%d  |  Мат. готово: %d/%zu  |  Оцін. вартість мат.: %lld міді
 Crafting	Крафт
@@ -594,7 +224,10 @@ Crafting / Blueprints	Крафт / Креслення
 Crafting station	Верстак
 Crafting Tree	Дерево крафту
 Creature	Істота
+creature	істота
+Creatures	Істоти
 Crimson and gold	Багряний і золотий
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s перенесено сюди з \"%s\", який тепер без клавіші.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s відкриває це меню, тому не може робити ще й це.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: встановлено другу копію плагіна, вона не була запущена. Журнал вказує обидва файли; видаліть один.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: встановлено інший мод на здобич, %s. Вимкнення цього не зупинить його; видаліть один із двох.
@@ -610,50 +243,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: меню в режимі перегляду, гра зберігає курсор. %s — використовувати.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: видобуток руди вимкнено на цю сесію, перезапустіть гру для відновлення
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: взяття чужих речей, гра вважає це крадіжкою
+Crops	Культури
+crops off	культури вимкнено
 Custom	Власний
 Custom Circuit	Власний маршрут
 cycle	цикл
+Damaged gear	Пошкоджене спорядження
+Dead zone around you	Мертва зона навколо вас
+Decision	Рішення
 Decrease interface size	Зменшити інтерфейс
 DEF	ЗАХ
+default	за замовчуванням
 Defense Reagent	Реагент захисту
 Delete	Видалити
+Detailed log	Детальний журнал
 Detected nearby in the world	Виявлено поруч у світі
+DirectX 12 hooks	DirectX 12 hooks
 Distance (m)	Відстань (м)
+does not respond	не відповідає
 Dogs	Собаки
 Drag to pan, wheel to zoom	Перетягніть для переміщення, колесо для масштабу
+Draw water from wells	Набирати воду з колодязів
 Drop Bestiary	Бестіарій здобичі
+Drop refused loot from bodies	Скидати відхилений лут із тіл
 Drop source	Джерело здобичі
 Dropped in world	Випало у світі
 Drops	Здобич
 Durability	Міцність
+Dyes	Барвники
+dyes off	барвники вимкнено
+Each item goes to the first storage in this list that takes it.	Кожен предмет потрапляє в перше сховище з цього списку, яке його приймає.
 Effect	Ефект
+Empty your big stacks before turning this down or off.	Спорожніть свої великі стоси, перш ніж знижувати це значення або вимикати його.
+Empty: auto-store may move anything a storage takes.	Порожньо: автоперенесення може перенести що завгодно, що приймає сховище.
 Enable or restrict categories collected automatically in the world.	Увімкніть або обмежте категорії, що збираються автоматично у світі.
+Engine	Рушій
+English	Англійська
 Enhancement	Посилення
 Enter through the portal to open CrimsonQoL.	Увійдіть через портал, щоб відкрити CrimsonQoL.
+entity	entity
+entity %08X	entity %08X
+entity %08X, %d items across every store	entity %08X, %d предметів у всіх сховищах
+entity %08X, bag %d of %d slots, %d items across every store	entity %08X, сумка %d з %d слотів, %d предметів у всіх сховищах
 Esfolar	Зняти шкуру
 Estimated at list price	Оцінка за базовою ціною
+Event descriptors	Дескриптори подій
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Будь-який камінь: шматки руди та каменю на землі, жили, брили, купи щебеню та кар'єрний камінь. Жила розбивається там, де стоїть, а її вміст підбирається з землі, саме те, що робить твоє кайло, і те, заради чого варто носити краще: бонус інструмента до видобутку застосовується до того, що випало, а не до точки. Кожну жилу б'ють один раз і залишають у спокої, доки гра її не поверне. Звертання до жил починається так далеко, як бачить сканування, бо вони відповідають секундами там, де кущ відповідає часткою секунди.\n\nУ каменю колись був власний перемикач, і цей поділ так і не втримався: гра відносить більшість кар'єрного каменю до гірничої справи, тож вимкнення Каменю все одно пропускало його. Щоб залишити руду й не чіпати камінь, відхили клас stone у вкладці Класи. Це охоплює Камінь, Добрий камінь, Бездоганний камінь і Сталактит, і кожна порода, про яку гра каже, що більше в ній нічого немає, тоді лишається на місці, разом із шахтними каменями та сталактитами. Жила, в якій є також руда або самоцвіт, і далі розбивається, бо відхилити камінь не означає відхилити те, що лежить поруч. Там, де гра зовсім не описує точку, потрібно, щоб руда, самоцвіти й камінь були відхилені всі, перш ніж цю точку буде пропущено.
+every stack at least %d, by %s	кожен стос не менше %d, від %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Ліміт кожного предмета, що складається в стос, множиться під час запуску гри. Налаштування зберігається у власному ini того мода одразу, як ви його обираєте.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Розмір кожного сховища та кількість зайнятих слотів, записані в PrivateStorageMaster.log. Додайте цей файл до звіту про розміри.
 everything in range	усе в радіусі
 Everything needed is in the bag	Усе необхідне вже в сумці
 Expand sub-recipes (raw materials)	Розгорнути підрецепти (сировина)
 Expedition location from catalog	Місце експедиції з каталогу
 Export one-file backup	Експортувати резервну копію в один файл
+Extra ore per vein	Додаткова руда за жилу
+failed	помилка
 Fast Farm	Швидкий фарм
+fast-travel artifact	артефакт швидкої подорожі
 Favorite food	Улюблена їжа
+filter classes	фільтр класів
+filter tags	фільтр тегів
+Filters	Фільтри
 Filters & Safety	Фільтри та Безпека
 First found	Вперше знайдено
+Fish	Риба
 fish legendary-fish	риба легендарна-риба
+fish off	риба вимкнена
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Риба та все інше, що можна впіймати у воді: краби, креветки, кальмари, морські зірки й морські коники.
+Floor	Поріг
 Flower Pot	Квітковий горщик
 flower-pot	kvitkovyi-horshchyk
 Follow	Стежити
+Food and drink	Їжа та напої
+Forget	Забути
+found	знайдено
 Frame pins	Рамка міток
 Fruit	Фрукт
 fruit	фрукт
 Full Set Crafting Economy	Економіка крафту повного комплекту
+Furniture	Меблі
+Furniture and decor	Меблі та декор
+furniture node (off)	точка меблів (вимкнено)
+furniture off	меблі вимкнено
 Furtar	Крадіжка
+Game functions	Функції гри
+Game functions did not resolve; see Status.	Функції гри не вдалося визначити; дивіться Статус.
 Game map detected; native scale unavailable	Карту гри виявлено; рідний масштаб недоступний
 Game map zoom: %.2fx	Масштаб карти гри: %.2fx
+game size (%d)	розмір гри (%d)
+Game window	Вікно гри
+Game-thread pump	Помпа ігрового потоку
 Gather Multipliers	Множники збору
 Gather node	Точка збору
+gather node	точка збору
+Gathering	Збір
+General	Загальні
+general	загальний
 Go there	Йти туди
 GO THERE -> %.0fm	ЙТИ ТУДИ -> %.0fm
 GOAL	ЦІЛЬ
@@ -665,6 +351,8 @@ GPS set to nearest Shop.	GPS наведено на найближчу Крамн
 Grain	Зерно
 grain	зерно
 Grid	Сітка
+Ground items	Предмети на землі
+Groups	Групи
 Guide	Довідник
 Guide missing material	Пошук відсутнього матеріалу
 Guide on map	Вказати на карті
@@ -672,10 +360,18 @@ Heading there	Прямуємо туди
 Heading to	Прямуємо до
 Health Reagent	Реагент здоров'я
 herb	трава
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Точки трав, квітів і грибів, і те саме, що лежить на землі, разом із насінням. Харчові культури мають власний перемикач. Щоб залишити трави й не чіпати насіння, або навпаки, відхили клас у вкладці Класи: herb і seed стоять там окремо. Це розбирає предмет за предметом те, що лежить на землі, і сягає точки скрізь, де гра каже, що точка містить: відхили herb, і грядка трав лишиться недоторканою. Точки рослин — строката компанія, вони дають також зерно та ремісничі матеріали, а для тих, яких гра не описує, цей перемикач є єдиним керуванням.
 Hide already collected	Сховати вже зібрані
 Hide tags	Сховати теги
 History	Історія
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	утримуйте кнопку, потім натисніть ту, що її відкриває (Escape скасовує)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Утримуйте одну або кілька кнопок, потім натисніть ту, що відкриває сховище. Натиснута кнопка приховується від гри, поки утримуються інші.
+Hold other keys back while Ctrl is down	Не пропускати інші клавіші, поки натиснуто Ctrl
+hold two buttons (Escape cancels)	утримуйте дві кнопки (Escape скасовує)
+Household clutter and collectibles, most of it worthless.	Побутове барахло та колекційні предмети, здебільшого нічого не варті.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Скільки слотів Приватного сховища походить із куплених розширень і з сюжету. Підсумок повзунка враховує їх, тож базовий розмір дорівнює підсумку без них.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Як часто зчитується сцена. Сканування виконується у власному потоці; грі коштує лише частку мілісекунди на фінальне зчитування.
 How to obtain	Як отримати
 How to obtain (Direct)	Як отримати (Прямо)
 Icon size	Розмір іконок
@@ -686,30 +382,75 @@ In chest	У скрині
 In chest / container	У скрині / контейнері
 In your collection	У вашій колекції
 INACTIVE	НЕАКТИВНИЙ
+incomplete	незавершено
 Increase interface size	Збільшити інтерфейс
+Insects	Комахи
+insects off	комахи вимкнено
 Inspect item	Оглянути предмет
+installed	встановлено
 Inventory Overview	Огляд інвентарю
 it could not find where the game reads its item table	не вдалося знайти місце читання таблиці предметів грою
 it is the one changing stack limits	саме він змінює ліміти стеків
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Береться базова ціна предмета з даних гри, а крамниця під час продажу платить менше. Предмети без базової ціни ним ніколи не фільтруються.
+Item	Предмет
+item %u	предмет %u
+Item database	База даних предметів
+item name not loaded yet	назву предмета ще не завантажено
+item names unavailable	назви предметів недоступні
+Item stacks: %s	Стоси предметів: %s
+Item table	Таблиця предметів
+Items	Предмети
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Предмети, які автоперенесення завжди лишає в сумці. Типово це будь-яка валюта: срібло, гаманці з монетами, золоті злитки, кошти й припаси табору, жетони та облігації. «Скинути до типових» нижче повертає цей список.
 Items detected in the world around you right now.	Предмети, виявлені навколо вас просто зараз.
+Items lying in the world, including drops from enemies.	Предмети, що лежать у світі, включно з тими, що випадають з ворогів.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Предмети цього класу з базовою ціною нижче вказаної кількості міді пропускаються замість Мінімальної базової ціни з вкладки Загальні. Перетягніть або натисніть Ctrl+клацання, щоб ввести число. При 0 клас дотримується вкладки Загальні.
+Items on the ground	Предмети на землі
+Items raised	Піднято предметів
 Items/hour	Предметів/год
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Тут з'явиться картка деталей: де знайти, характеристики та кнопка для закріплення або навігації.
 its hook could not be installed	не вдалося встановити перехоплювач
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Його налаштування зберігаються в PrivateStorageMaster.ini поруч із плагіном. Зміни тут одразу записуються туди.
 Jade	Нефрит
 Jewel	Коштовність
 jewel	коштовність
 Keyboard & Mouse Shortcuts	Гарячі клавіші та миша
+Keys	Клавіші
+Keys and tools	Ключі та інструменти
 Kuku Pot Sealed Item	Запечатаний предмет глечика Куку
 kuku-pot-item	predmet-hlechyka-kuku
+Language	Мова
+Largest limit	Найбільший ліміт
+Last error	Остання помилка
+learned from the game	вивчено з гри
+Leave every size alone	Залишити всі розміри без змін
+Leave living creatures alone	Не чіпати живих істот
+left as the game has them	залишені такими, як їх визначає гра
 Legendary mounts	Легендарні скакуни
 List	Список
+List price	Базова ціна
+list price %lld copper	базова ціна %lld міді
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Оцінка за базовою ціною: базова ціна виробу мінус базова ціна інгредієнтів. Торговці платять менше базової ціни.
+Load	Завантажити
+load a save to see it	завантажте збереження, щоб побачити це
 Load Circuit	Завантажити маршрут
+loaded	завантажено
 Loading databases...	Завантаження баз даних...
 Loading item data...	Завантаження даних предметів...
 Location report copied to clipboard.	Звіт про розташування скопійовано в буфер обміну.
+locked	заблоковано
+Log	Журнал
+Log: %ls	Журнал: %ls
+Loot	Лут
+Loot all	Забрати все
+Loot engine	Рушій лутання
+Loot engine not started.	Рушій лутання не запущено.
+Loot everything in range now	Забрати все в радіусі зараз
+Loot everything in range once	Забрати все в радіусі один раз
 Loot sources from %s (%d):	Джерела здобичі з %s (%d):
+loot: %s	лут: %s
 looted	зібрано
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Зниження множника не зменшує стос, який ви вже зібрали. Комірка, у якій більше, ніж зараз дозволяє гра, зберігає вміст, поки ви щось із неї не заберете, а все понад новий ліміт може бути втрачено.
+machinery or a fixture, not loot	механізми або обладнання, не здобич
 Map	Карта
 Map & Pins Behavior	Поведінка карти та міток
 Map coordinates	Координати карти
@@ -726,22 +467,37 @@ Mark Chest##rad	Позначити скриню##rad
 Mark nearby chest opened	Позначити найближчу скриню відкритою
 Marked chest as opened: %s	Скриню позначено як відкриту: %s
 markers	мітки
+Master Looter v%s for game build %s	Master Looter v%s для збірки гри %s
+Materials	Матеріали
 Maximum map icons	Макс. іконок карти
 Meat	М'ясо
 meat	м'ясо
+mechanism part	частина механізму
 Medicinal Herb	Лікарська трава
+Memory chips and puzzle parts	Чипи пам'яті та частини головоломок
+Mine ore veins for you	Видобувати рудні жили за вас
+Minimum list price (copper)	Мінімальна базова ціна (мідь)
 Missing	Відсутнє
+missing	відсутньо
 Missing gear list price: %lld copper (Craft delta: %+lld)	Базова ціна відсутнього спорядження: %lld міді (Різниця крафту: %+lld)
+missing MasterLooter.items.tsv	відсутній MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Список відсутніх матеріалів скопійовано в буфер обміну!
 Missing raw materials	Відсутня сировина
+mission object	об'єкт місії
 more	ще
+more matches; type more of the name	ще збіги; введіть більше літер назви
 Most profitable	Найвигідніші
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Більшість речей у грі можна скласти в стос до 100 штук, тому при x10 у нього вміщується 1000. Множник застосовується до всього, що складається в стос, і ніколи до того, що не складається, як-от зброя та броня, а найглибші стоси в грі зупиняються на ліміті, який той мод повідомляє вище. Вибір більшого множника набуває чинності одразу; менший чекає наступного запуску, бо вже складений стос не можна зменшити менше того, що в ньому є.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Більшість речей у грі можна скласти в стос до 100 штук, тому при x10 у нього вміщується 1000. Множник застосовується до всього, що складається в стос, і ніколи до того, що не складається, як-от зброя та броня, а найглибші стоси в грі зупиняються на ліміті, який той мод повідомляє вище. Він зчитується під час запуску гри, тому гру потрібно перезапустити, щоб він набув чинності.
+Mounts and vehicles	Верхові тварини та транспорт
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Множники зберігаються одразу; перезапустіть гру один раз для активації нових перехоплювачів збору.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Множить здобич із точок збору та жил через Авто-збір (ніколи ручний збір або тіла).
 Mushroom	Гриб
 mushroom	гриб
 My Bag & Storages	Сумка та Сховища
 My collection	Моя колекція
+name a new preset	назвіть новий пресет
+Nearby	Поруч
 Nearby Items	Предмети поруч
 Nearby only	Лише поруч
 Nearby: %d  |  Missing nearby: %d	Поруч: %d  |  Відсутніх поруч: %d
@@ -749,15 +505,20 @@ Nearest Blacksmith	Найближчий Коваль
 Nearest Blacksmith pinned on map!	Найближчого Коваля позначено на карті!
 Nearest Shop	Найближча Крамниця
 Never	Ніколи
+never	ніколи
+Never move	Ніколи не переносити
 NEW	НОВЕ
 New collection discoveries	Нові знахідки колекції
 NEW COLLECTION PIECE!	НОВИЙ ПРЕДМЕТ КОЛЕКЦІЇ!
 New found	Знайдено нових
 Next missing nearby	Наступний відсутній поруч
 Next Stop	Наступна зупинка
+no	ні
 No Blacksmith coordinates indexed.	Координати Коваля не індексовано.
 No exact map location	Немає точного місця на карті
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Немає закріплених цілей. Натисніть \"Закріпити ціль\" на будь-якому предметі для відстеження та підрахунку матеріалів.
+no interaction node	немає точки взаємодії
+no item by that name that is not listed already	немає предмета з такою назвою, якого в списку ще немає
 No item overrides yet. Search by Portuguese or English name to set one.	Ще немає винятків для предметів. Шукайте за португальською або англійською назвою.
 No items skipped by filters yet this session.	У цій сесії фільтри ще не пропускали предмети.
 No known location for the missing materials	Немає відомого місця для відсутніх матеріалів
@@ -775,31 +536,82 @@ No Shop coordinates indexed.	Координати Крамниці не інде
 No source listed	Джерело не вказано
 No uncollected stops with coordinates found for route.	Для маршруту не знайдено незібраних зупинок із координатами.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Точки називаються за префабом; відсутні в таблиці визначаються при першому зборі. Номер типу змінюється між сесіями, тому після виходу нічого не зберігається.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Точки, яких немає в таблиці префабів і які ще нічого не дали цієї сесії. Вимкнено (за замовчуванням) залишає їх у спокої. Увімкнено змушує мод зібрати їх, щоб з'ясувати, що це означає, що рослину можуть забрати, навіть коли «Рослини» вимкнено.
+none	немає
 none saved yet	нічого не збережено
+none seen	жодного не помічено
 Normal mounts	Звичайні скакуни
 North##rad	Північ##rad
 Not found yet	Ще не знайдено
+not found yet	ще не знайдено
+not found, bound keys also reach the game	не знайдено, призначені клавіші також надходять у гру
+not in item database	немає в базі даних предметів
+Not on this game version: Private Storage Master could not find the move it needs.	Не в цій версії гри: Private Storage Master не зміг знайти потрібну йому функцію переміщення.
+not ready (node empty)	не готово (точка порожня)
+not resolved yet	ще не визначено
+not started	не запущено
+not yet	ще ні
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Ще не отримано в цій колекції. Відстані по прямій; карта гри прокладає маршрут.
 Note (optional)	Примітка (необов'язково)
+nothing	нічого
 Nothing looted yet this session.	У цій сесії ще нічого не зібрано.
 Nothing profitable matches the current filters.	Немає вигідних рецептів за поточними фільтрами.
+nothing taken yet this session	цієї сесії ще нічого не забрано
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Ніщо з того, що ти підбираєш сам, ніколи не видаляється, чи є поруч улюбленець або найманець, чи ні.
 Notify when a collection category or set is completed	Сповіщати про завершення категорії колекції або комплекту
+now %d of %d used	тепер використано %d з %d
 NPCs & Rewards	NPC та Нагороди
+Object	Об'єкт
+object	об'єкт
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Об'єкти перелічені від найближчого, з правилом, що визначило кожен. Порожні точки показуються як не готові, доки гра або активація їх не заповнить. Те, що на вас надягнено чи що ви несете, до списку не входить.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Об'єкти ближче цієї відстані вважаються вашим власним спорядженням. Це запобіжник; ваше спорядження також розпізнається іншими способами.
+Objects per burst press	Об'єктів за одне натискання
+Objects per scan	Об'єктів за сканування
+Off	Вимкнено
+off	вимкнено
+off, see the error below	вимкнено, дивіться помилку нижче
+off, the mod is disabled	вимкнено, мод вимкнено
+on a living creature	на живій істоті
+on the player	на гравцеві
+on XInput slot %d	на слоті XInput %d
 On-screen notices	Сповіщення на екрані
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Одне натискання на сім'ю. Таблиця нижче й далі керує окремими класами; група показує риску, коли увімкнено лише частину її складу.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Одна клавіша окремо. Поєднання з Ctrl і Alt ніколи не зчитуються, бо ці клавіші мовчать, поки затиснуто Ctrl або Alt.
 Only missing	Лише відсутні
 Only missing drops	Лише відсутня здобич
+Only move what was picked up	Переносити лише підібране
 open	відкрито
 Open an enemy in the Drop Bestiary:	Відкрийте ворога в Бестіарії здобичі:
+Open and close this menu	Відкрити та закрити це меню
+Open folder	Відкрити папку
+Open now	Відкрити зараз
 Opened chests tracked: %d	Відстежено відкритих скринь: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Відкриває папку в Провіднику. Журнал перезаписується під час кожного запуску, і саме його треба додавати до звіту.
+Ore and stone	Руда та камінь
+ore off	руда вимкнена
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Руда, самоцвіти, камінь, деревина, шкури, трави, фарби, торгові товари та інші матеріали для ремесла.
 Other sources	Інші джерела
 Others	Інші
+out of range	поза межами досяжності
+Overlay	Оверлей
+Override	Перевизначення
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Перевизначає фільтри класу/цінності для предметів цього рівня або вище (квести, крадіжка та явні правила Ніколи захищені).
 Overview	Огляд
+owned by someone (theft)	належить комусь (крадіжка)
+Ownership	Власність
+Ownership oracle	Оракул власності
+Pace	Темп
 Pack	Пакунок
+part of a creature or a mechanism	частина істоти або механізму
+part of a mechanism, not loose loot	частина механізму, а не покинута здобич
+part of the Reed Field quest, take it by hand	частина завдання Reed Field, беріть вручну
 Pause at camp or house	Пауза в таборі або будинку
 Pause while mounted	Пауза верхи
+paused: %s	на паузі: %s
 Personal milestone completed: %s	Особистий етап завершено: %s
+Pets and companions follow the filters	Улюбленці та супутники дотримуються фільтрів
 pick one	виберіть один
+pick up off	підбирання вимкнено
 Pieces in this set	Частини цього комплекту
 Pin at Player	Мітка на гравці
 Pin closest missing	Мітка на найближчому відсутньому
@@ -816,15 +628,35 @@ Pinned in goals	Закріплено в цілях
 Pinned in overlay (in-game map offline or no coordinates)	Закріплено в оверлеї (карта гри офлайн або без координат)
 Pinned on World Map (known location)!	Позначено на Карті Світу (відоме місце)!
 Plan Full Set	Спланувати повний комплект
+Plants	Рослини
+plants off	рослини вимкнено
+Player	Гравець
+Player equipment.	Спорядження гравця.
+Player not found in the scene yet.	Гравця ще не знайдено на сцені.
 Player: %.1f, %.1f, %.1f	Гравець: %.1f, %.1f, %.1f
 Popup Corner	Кут сповіщень
 Portable backup imported and restored.	Портативну копію імпортовано та відновлено.
 Preset applied: Balanced	Застосовано пресет: Збалансований
 Preset applied: Fast Farm	Застосовано пресет: Швидкий фарм
 Preset applied: Safe	Застосовано пресет: Безпечний
+Presets	Пресети
+press a key (Escape cancels)	натисніть клавішу (Escape скасовує)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	натисніть клавішу, за бажанням із Ctrl, Shift або Alt (Escape скасовує)
+Private Storage expansions	Розширення Приватного сховища
+Private Storage Master %s for game build %s	Private Storage Master %s для збірки гри %s
+Private Storage Master did not hand over its defaults	Private Storage Master не передав свої типові значення
+Private Storage Master did not hand over its store loot settings.	Private Storage Master не передав свої налаштування збереження лута.
+Private Storage Master on	Private Storage Master увімкнено
+Private Storage Master refused the change	Private Storage Master відхилив зміну
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi також встановлено. Обидва змінюють ті самі частини гри; видаліть той файл.
 Profitable crafts	Вигідні рецепти
 Profitable only	Лише вигідні
 Progress by collection. Select a row to browse its items.	Прогрес за колекціями. Виберіть рядок для перегляду предметів.
+protected item name	назва захищеного предмета
+Put what Master Looter picks up into storage	Класти те, що підбирає Master Looter, у сховище
+Puts every setting and rule back to what it was at that moment.	Повертає всі налаштування та правила до стану на той момент.
+quest or memory trigger	тригер завдання або спогаду
 Quests	Квести
 Quick Actions	Швидкі дії
 Quick Presets	Швидкі пресети
@@ -836,77 +668,130 @@ Radar offset X	Зміщення радара X
 Radar offset Y	Зміщення радара Y
 Radar range	Дальність радара
 Radar size	Розмір радара
+Raising stack limits	Підвищення лімітів стосу
+Ranges (metres)	Радіуси (метри)
 Rates appear after the first few seconds of the session.	Показники з'являться через кілька секунд після початку сесії.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Щури, білки, птахи, ящірки, жаби та саламандри: усе інше, що гра кладе в сумку цілим.
 Raw object path: %s	Сирий шлях об'єкта: %s
+Reaching nodes	Досяжність точок
+read from the save	зчитано зі збереження
 READY	ГОТОВО
 Ready to craft	Готово до крафту
 reagent	реагент
+Rebind	Перепризначити
+Recent loot	Недавній лут
 Recenter	Центрувати
 Recover lost item	Відновити втрачений предмет
 Recovery NPC (after obtaining/losing)	NPC відновлення (після отримання/втрати)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Рекурсивно розкладає проміжні матеріали до сировини, яку можна зібрати.
+Refresh	Оновити
 Region not included in catalog	Регіон не включено до каталогу
+Reload from the ini	Перезавантажити з ini
+Reload now	Перезавантажити зараз
+Remove	Видалити
 Remove / Toggle	Видалити / Перемкнути
 Remove from goals	Видалити з цілей
 Remove goal	Видалити ціль
 Replace current settings and collection?	Замінити поточні налаштування та колекцію?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Замінює всі налаштування та всі правила класів, тегів і предметів вмістом пресету й записує це в MasterLooter.ini. Нічого з поточних налаштувань не зберігається, тож зробіть резервну копію заздалегідь, якщо хочете їх зберегти.
 Report wrong location	Повідомити про невірне місце
 Req. Level	Необх. р.
 Research location from catalog	Пошук місця з каталогу
+Reset all tags	Скинути всі теги
 Reset stats	Скинути статистику
+Reset to defaults	Скинути до типових
+resolved	визначено
 Resource	Ресурс
+Restart the game for the multiplier you picked to take effect.	Перезапустіть гру, щоб обраний множник набув чинності.
+Retry the same object after (ms)	Повторити той самий об'єкт через (мс)
 Right-click to set GPS	ПКМ, щоб задати GPS
 RMB	ПКМ
 Rotate with character	Обертати з персонажем
 Route	Маршрут
 Route %zu/%zu: %s	Маршрут %zu/%zu: %s
+Route id	ID маршруту
 Route stop %zu/%zu: %s	Зупинка маршруту %zu/%zu: %s
 Route: Active Category	Маршрут: Активна категорія
 Route: Pinned Goals	Маршрут: Закріплені цілі
 Routes & Navigation	Маршрути та Навігація
+Rule	Правило
 Rule Audit: Recently Skipped	Аудит правил: Нещодавно пропущені
 Safe	Безпечний
 same as gathering	так само, як збір
-Saque de inimigos	Здобич із ворогів
+Enemy Drops	Здобич із ворогів
 Save Circuit	Зберегти маршрут
 Save filter	Зберегти фільтр
+Save now	Зберегти зараз
+Saved	Збережено
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Збережено як \"%s\": назва пресету може містити літери, цифри, пробіли, дефіси та підкреслення.
 Saved map filters	Збережені фільтри карти
 Saved Pins (%d)	Збережені мітки (%d)
+Say so on screen when the bag stops taking things	Повідомляти на екрані, коли сумка перестає приймати речі
+scan %.1f ms	сканування %.1f мс
+Scan radius	Радіус сканування
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Сканувань %ld, подій надіслано %ld, тактів помпи %ld, захищених збоїв %ld, типів точок вивчено %d
+Scans per second	Сканувань за секунду
 Seafood	Морепродукти
 seafood clam shellfish	морепродукти молюск раковина
 Search	Пошук
 Search boss, enemy or drop item...	Пошук боса, ворога або здобичі...
 Search by name, class or tag...	Пошук за назвою, класом або тегом...
 Search craftable item...	Пошук предмета для крафту...
+search item name or key (3+ letters)	пошук назви чи ключа предмета (3+ літери)
 Search owned items in bag or chests...	Пошук наявних предметів у сумці чи скринях...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Обшук убитих вами людей, один раз на тіло. Тварини належать до пункту Туші. Те, що дає обшук, надходить ще до того, як його побачать ваші фільтри, так само як і з тушею, а «Скидати відхилений лут із тіл» у розділі Загальні кладе назад те, що вони відхиляють.
 seaweed algae	водорості морські-водорості
 Secondary stats	Додаткові характеристики
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	На продаж у сумці: %d шт.  |  Оцін. вартість: %lld міді
+Sending events	Надсилання подій
 Session Farm & Yield	Сесія Фарму та Здобичі
+Set	Встановити
+set	призначено
 Set bonuses & effects	Бонуси та ефекти комплекту
 SET PIECE	ЧАСТИНА КОМПЛЕКТУ
 Set piece: %s (%d/%d)	Частина комплекту: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Комплект сплановано: %d відсутніх частин додано до Цілей!
+set this launch	призначено на цей запуск
 Sets	Комплекти
 Settings	Налаштування
 settings and collection	налаштування та колекція
+Settings file	Файл налаштувань
 settings only	лише налаштування
+Settings: %ls	Налаштування: %ls
 Shift+Click any item to update comparison.	Shift+Клік по предмету для оновлення порівняння.
 Shop / Object	Крамниця / Об'єкт
 Shop / Vendor	Крамниця / Торговець
 Shop location from catalog	Місце крамниці з каталогу
 Shops	Крамниці
 Shortcut Tips	Підказки клавіш
+Show a notice when loot is stored	Показувати повідомлення, коли лут потрапляє в сховище
 Show a popup when a new collection item is found	Показувати сповіщення при знаходженні нового предмета колекції
 Show Blacksmiths	Показувати Ковалів
+Show on-screen notices	Показувати сповіщення на екрані
 Show Shops	Показувати Крамниці
 Show static map items	Показувати статичні об'єкти на карті
 Show tags	Показувати теги
+Showing current overrides. Type to search all %d items.	Показано поточні перевизначення. Введіть текст, щоб шукати серед усіх %d предметів.
+Showing the nearest %d of %d. The rest are further away.	Показано %d найближчих із %d. Решта — далі.
 Side-by-Side Comparison	Порівняння поруч
 Silence all categories	Вимкнути звук усіх категорій
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Починаючи з Private Storage Master 1.1.4, у списку за замовчуванням є й Arrow, тож стріли, які ти підбираєш назад, лишаються в сагайдаку.
+Size changes take effect the next time the game starts.	Зміни розміру набувають чинності після наступного запуску гри.
+Sizes	Розміри
 Skills / Passives / Effects	Навички / Пасиви / Ефекти
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Білування вбитих вами тварин, один раз на тушу. Люди належать до пункту Тіла. Мод ніколи не бачить того, що дає білування, перш ніж воно надходить, тож ваші фільтри не можуть зупинити це надходження. Щоб те, що вони відхиляють, клалося назад на землю, увімкніть «Скидати відхилений лут із тіл» у розділі Загальні.
+Skip all	Пропускати все
+Skip items shops refuse to buy	Пропускати предмети, які магазини відмовляються купувати
 Skip loose Tier 1 gear	Пропускати звичайне спорядження Рівня 1
+Skip quest equipment	Пропускати квестове спорядження
+Skip quest items	Пропускати предмети завдань
+skip: %s	пропуск: %s
+Small animals	Дрібні тварини
+small animals off	дрібні тварини вимкнено
 Sockets	Слоти
+Some changes take effect the next time the game starts.	Деякі зміни набувають чинності після наступного запуску гри.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Деякі предмети досягли найбільшого стосу, який дозволяє той мод, %d, і зупинилися там.
+someone is wearing this; taking it would copy it	це на комусь надіте; узяти це означало б його скопіювати
 Sort by total profit	Сортувати за загальним прибутком
 Source	Джерело
 Source lists may be summarized; +N means more entries were omitted.	Списки джерел можуть бути скорочені; +N означає, що частину записів пропущено.
@@ -916,23 +801,61 @@ Source:	Джерело:
 Species rules can be set on the Advanced -> Items tab.	Правила видів можна налаштувати на вкладці Розширені -> Предмети.
 Spirit Reagent	Реагент духу
 Spoilers	Спойлери
+stack at one point (storage contents)	стос в одній точці (вміст сховища)
+Stack multiplier	Множник стосу
+Stacks	Стоси
+stacks are the size the game ships	стоси мають той розмір, із яким вийшла гра
 Stamina Reagent	Реагент витривалості
 Start GPS Route	Почати маршрут GPS
+Status	Стан
 Steel	Сталь
 Stop	Стоп
+Stop pets looting	Заборонити улюбленцям підбирати
+Stop pets looting bodies	Заборонити улюбленцям обшукувати тіла
+Stop pets picking up loose items	Заборонити улюбленцям підбирати окремі предмети
 Stop Route	Зупинити маршрут
+Storage	Сховище
+Storage keys	Клавіші сховища
+Storage sizes	Розміри сховищ
+Store loot	Зберігати лут
+Store what your pet loots from bodies	Класти в сховище те, що ваш улюбленець забирає з тіл
+Storing loot needs a newer Private Storage Master.	Зберігання лута потребує новішої версії Private Storage Master.
 Subcategory	Підкатегорія
 Swap items	Поміняти предмети
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Столи, стільці, ліжка, килими, лампи, свічки, картини, горщики та решта умеблювання кімнати — байдуже, підбираєте ви це з підлоги чи берете з власної точки взаємодії. Базова ціна більшості з цього мідяк-два, але килими та розкішні ліжка сягають тисяч, тож увімкніть це перед умеблюванням будинку. Скрині та інші речі, що щось у собі тримають, підпорядковуються натомість «Контейнерам». Вимкнено за замовчуванням.
 Tactical Compass	Тактичний компас
 Tactical Radar & Compass	Тактичний радар і компас
+Tag	Тег
+Tags	Теги
+tags, any of which can be set to never in the Tags tab:	теги, кожен з яких на вкладці «Теги» можна встановити на «ніколи»:
+Take goods that belong to someone	Забирати речі, що належать комусь
+Take goods that belong to someone, on / off	Забирати чужі речі, увімкнено/вимкнено
+Take items the database cannot name	Забирати предмети, яких база даних не може назвати
+Take owned goods on / off	Забирати чуже майно, увімкнено/вимкнено
+take this one by hand, looting it can lock the quest	візьми цей вручну, підбирання може заблокувати завдання
 Target	Ціль
+That mod did not hand over its stack settings.	Той мод не передав своїх налаштувань стосу.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Усі 60 барвників, і ті, що ви вже знаєте, і ті, що ще ні. Гра позначає кожен барвник ще й як меблі, але вирішує за них цей перемикач. Барвники на полиці крамниці належать крамареві й лишаються на місці, якщо не ввімкнено Забирати речі, що належать комусь. Типово вимкнено.
 The catalog does not include a confirmed way to obtain this item.	Каталог не містить підтвердженого способу отримання цього предмета.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Каталог вказує спосіб отримання предмета, але без точних координат для мітки маршруту.
 The collection could not be saved before export.	Не вдалося зберегти колекцію перед експортом.
 the game had already read its item table	гра вже прочитала таблицю предметів
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Гра прибирає забрані об'єкти із затримкою. Це запобігає повторному надсиланню того самого об'єкта, поки він зникає.
+The game treats this as stealing and will put a bounty on you.	Гра вважає це крадіжкою і призначить за вас нагороду.
 The in-game map calculates the route distance after you mark the destination.	Внутрішньоігрова карта обчислює відстань маршруту після позначення цілі.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Прив'язки клавіш було перенесено з PrivateStorageAnywhere.ini під час першого запуску.
+the key-block toggle	перемикач блокування клавіш
+The list is full at %d items.	Список заповнено на %d предметів.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Мод ніколи не змахує кайлом. Він запускає власну послідовність розколу жили, і в цьому разі гра проходить один рядок випадання там, де справжній удар проходить два, тож бонус вашого гірничого інструмента нічого не дає, коли видобуває мод. Це додає відсутню руду назад через той самий шлях випадання, який використовує гра, тож це справжня руда, розсипана на землі, а не предмет, скопійований у вашу сумку. Встановіть значення, яке ваш інструмент дає вручну, мінус один: дриль, що дає три вручну, тут потребує 2. Це стосується лише жили, яку розбив цей мод, тож видобуток вручну лишається незмінним, і два бонуси не можуть підсумовуватися.
 the multiplier is 1, so nothing is changed	множник дорівнює 1, нічого не змінено
+the size dump	дамп розмірів
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Підсумок, включно з купленими розширеннями та сюжетними слотами. Лівий край зберігає розмір гри.
+This chest holds one of each collectible, so its slots cannot be changed.	Ця скриня вміщує по одному кожного колекційного предмета, тож її слоти не можна змінити.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Цей файл не є коректною резервною копією CrimsonQoL або його не вдалося відновити.
+This launch	Цей запуск
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Цієї сесії: %ld підібрано, %ld зібрано, %ld спіймано, %ld туш
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Ця вкладка потребує збірки Private Storage Master, яка відповідає цій версії Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Ця вкладка потребує Stack Master або збірки Private Storage Master, яка підвищує ліміти стосу.
 Tier	Рівень
 tier 1 gear skipped	спорядження рівня 1 пропущено
 Tier 2+ (Green)	Рівень 2+ (Зелений)
@@ -942,7 +865,9 @@ Tier 4 (Epic)	Рівень 4 (Епічний)
 Tier 4+ (Purple)	Рівень 4+ (Фіолетовий)
 Tier 5 (Gold)	Рівень 5 (Золотий)
 Tier 5 (Legendary)	Рівень 5 (Легендарний)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Деревина й гілки на землі, і точки, що їх дають. Те, що містить більшість із них, читається з самих ігрових даних, тож відхилення класу wood у вкладці Класи лишає дерева стояти, а разом із ними й деревину під ними. Там, де гра нічого не каже про точку, цей перемикач — єдине керування, яке вона має.
 Tip	Порада
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Щоб залишити один вид у спокої, встановіть на «ніколи» те, чим він стає, на вкладці «Предмети»: Item_Tench, Item_Ricefish, Item_Iguana. Мод зчитує власний рядок істоти в таблиці персонажів гри, тож знає, на який вид дивиться, ще до того, як щось спіймає. Кілька незвичайних істот усе ще визначаються здогадно за назвою моделі й ловляться лише за категорією.
 Top Left	Зверху ліворуч
 Top Right	Зверху праворуч
 Total	Разом
@@ -950,26 +875,258 @@ Total materials needed	Загалом потрібно матеріалів
 Track on top bar	Відстежувати на верхній панелі
 Track Route (Auto-GPS)	Відстежувати маршрут (Авто-GPS)
 Tracker HUD	HUD Трекера
+Treasure and keepsakes	Скарби та пам'ятні речі
 Trust items	Довіряти предметам
+Turn that on and off	Увімкніть і вимкніть це
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Дві кнопки одночасно, ніколи одна: кожна окрема кнопка вже щось робить у цій грі. Мод лише зчитує геймпад, тож гра все одно бачить обидві кнопки. Оберіть пару, яка разом не робить нічого, наприклад обидва бампери або Back і одну з кнопок обличчя.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Дві речі, що вміщують речі. Скрині, ящики й точки здобичі, які ти відкриваєш і які рідко відповідають на подію підбирання. І все на землі, чиє завдання — щось умістити: пляшки, банки, глиняні горщики, бурдюки, вази та скрині для зберігання, які ти ставиш сам. Типово вимкнено, і вимкнено означає, що полиця з керамікою лишається там, де стоїть. Нагородні скрині сюди не входять, бо це здобич сама собою і належить до Скарби та пам'ятні речі у вкладці Класи.\n\nТе, що виходить зі скрині, з твоїми фільтрами не звіряється. Гра передає вміст одним заходом, і мод ніколи не бачить його як об'єкти, тож для них цей перемикач працює за принципом усе або нічого.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Не призначено, доки ви це не налаштуєте. Гра називає забирання чужого майна крадіжкою і призначає за це нагороду, тож це перемикач, який ви захочете увімкнути на мить і одразу вимкнути, а це погано пасує до меню.
 Unfollow	Припинити стеження
+Unidentified nodes	Невизначені точки
+unidentified nodes off	невизначені точки вимкнено
 Unidentified object	Невідомий об'єкт
+unidentified: could be a fish, a flying insect or a bird	невизначено: може бути рибою, летючою комахою або птахом
+unidentified: could be an insect or a small animal	невизначено: може бути комахою або дрібною твариною
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Унікальних: %zu  |  Одиниць: %lld  |  Оцін. вартість: %lld міді
 unit	шт.
 Unknown	Невідомо
 Unmark owned	Зняти позначку наявності
+unnamed item	предмет без назви
 Untrack	Не відстежувати
 Use filter	Використати фільтр
+Use this language	Використовувати цю мову
 Used in Recipes	Використовується в рецептах
+using the player's own field	за допомогою власного поля гравця
 Vegetable	Овоч
 vegetable	овоч
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Овочі, фрукти та зерно: батат, ячмінь, капуста, яблука, виноград та решта вирощеної й зібраної їжі, ще на рослині чи вже окремо. Раніше вони підпорядковувалися «Предметам на землі», тому вимкнення «Рослин» усе одно спустошувало поле: із 72 точок збору в грі 44 — це культури, і лише 28 — рослини.
+Verbose log	Детальний журнал
+Verdict	Вердикт
 View Set	Переглянути комплект
+waiting	очікування
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Очікує на перезапуск, або оберіть його знову просто у світі гри, і він одразу набуде чинності.
 waiting for map update hook (hits %llu)	очікування перехоплювача карти (hits %llu)
 Waiting for player coordinates in world...	Очікування координат гравця у світі...
+waiting for the game to check an item	очікування перевірки предмета грою
+waiting for the game to check ownership once	очікування, поки гра хоч раз перевірить власність
+Waiting for the world to load.	Очікування завантаження світу.
+Watch	Спостереження
+Watch mode	Режим спостереження
+Watch mode (menu stays up, you keep playing)	Режим спостереження (меню лишається відкритим, ви продовжуєте грати)
+Watch mode: the game has your controls. %s to interact, %s to close.	Режим спостереження: керування належить грі. %s — взаємодіяти, %s — закрити.
+Watch mode: the game has your controls. %s to interact.	Режим спостереження: керування належить грі. %s — взаємодіяти.
+Weapons and armor	Зброя та броня
+What enters the working list at all. The ranges below are clamped to it.	Що взагалі потрапляє до робочого списку. Радіуси нижче обмежені цим значенням.
+What to collect	Що збирати
 Where to get it	Де отримати
+Why	Чому
 Window size	Розмір вікна
+Wood	Деревина
+wood off	деревина вимкнена
+working	працює
 World & Collectibles	Світ і Колекції
+World (actor manager)	Світ (менеджер акторів)
 World activities	Активності у світі
 World map state	Стан карти світу
 Worn / Drop	Зношене / Здобич
+worn by someone	носить хтось
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Спорядження, яке носили вороги і яке випадає з них при смерті. Дешеве й важке, але його багато.
+worn or carried by you	надягнуто чи несеться вами
+Wrap the swapchain	Обгорнути swapchain
+Write the size dump to the log	Записати дамп розмірів у журнал
+Write translation template	Записати шаблон перекладу
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Записує MasterLooter.template.txt поряд із плагіном з усіма рядками, які меню показало цієї сесії. Спершу відкрийте кожну вкладку, бо рядок з'являється лише після того, як його намальовано. Перекладіть праву частину кожного запису, збережіть як MasterLooter.<language>.txt і вкажіть цю мову тут.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Записує поточні налаштування у \"%s\". Завантажте його, змініть що завгодно, потім збережіть назад.
+Writes the settings as they are now, named %s.	Записує поточні налаштування під назвою %s.
+x%d, by %s	x%d, від %s
 Yaw##rad	Напрямок##rad
+yes	так
+you dropped this	ви це викинули
+your own camp farm (off)	ваша власна таборова ферма (вимкнено)
+your rules refuse all ore, jewels and stone	твої правила відхиляють руду, самоцвіти й камінь
+your rules refuse all stone	твої правила відхиляють увесь камінь
+your rules refuse everything this node holds	твої правила відхиляють усе, що містить ця точка
+yours, just out of your hand	ваше, щойно випало з рук
 Zoom	Масштаб
+N	Пн
+NE	ПнСх
+E	С
+SE	ПдСх
+S	Пд
+SW	ПдЗх
+W	Зх
+NW	ПнЗх
+Profit	Прибуток
+silver	срібло
+copper	мідь
+Recipe teaches	Рецепт навчає
+Blueprint required (crimsondesert.gg)	Потрібне креслення (crimsondesert.gg)
+Blueprint	Креслення
+Quest	Завдання
+Chest / Box	Скриня / Ящик
+Steal	Крадіжка
+Skinning	Зняття шкури
+Gather	Збір
+Capture	Захоплення
+Fishing / Capture	Риболовля / Захоплення
+World object	Об'єкт світу
+Map location	Місце на карті
+World drop	Здобич у світі
+Expedition	Експедиція
+Research	Дослідження
+Trust (NPC)	Довіра (NPC)
+Recover	Відновлення
+Starting gear	Початкове спорядження
+World gather	Збір у світі
+Threat (Target)	Загроза (Ціль)
+Gift / Reward	Подарунок / Нагорода
+Minigame	Міні-гра
+Help / Event	Допомога / Подія
+Pickpocket / Trade	Кишенькова крадіжка / Торгівля
+TO FIND	ЗНАЙТИ
+JOURNAL	ЖУРНАЛ
+GEAR	СПОРЯДЖЕННЯ
+LORE	ЗНАННЯ
+MOUNTS & PETS	СКАКУНИ І УЛЮБЛЕНЦІ
+HOUSING	ЖИТЛО
+COOKING	ГОТУВАННЯ
+ABYSS	БЕЗОДНЯ
+SHIPS & WAGONS	КОРАБЛІ І ВОЗИ
+KEYS	КЛЮЧІ
+ABYSS GEAR	СПОР. БЕЗОДНІ
+WORLD & MATERIALS	СВІТ І МАТЕРІАЛИ
+Armor	Броня
+Weapons	Зброя
+Shields	Щити
+Damaged	Пошкоджене
+Recipes	Рецепти
+Books	Книги
+Letters & Notes	Листи і нотатки
+Posters	Плакати
+Treasure Maps	Карти скарбів
+Mounts	Скакуни
+Pets	Улюбленці
+Equipment	Спорядження
+Feed	Корм
+Decorations	Декорації
+Lighting & Dyes	Освітлення і барвники
+Blueprints	Креслення
+Dishes	Страви
+Drinks	Напої
+Elixirs & Potions	Еліксири і зілля
+Cooking Recipes	Кулінарні рецепти
+Abyss Artifacts	Артефакти безодні
+Sealed Artifacts	Запечатані артефакти
+Abyss Relics	Реліквії безодні
+Ship Parts	Деталі корабля
+Wagons & Cannons	Вози і гармати
+Vehicle Plans	Плани транспорту
+Tokens & Keepsakes	Жетони і пам'ятки
+Treasures	Скарби
+Reactor Cores	Ядра реактора
+Abyss Blueprints	Креслення безодні
+Ore, Stone & Wood	Руда, камінь і дерево
+Herbs & Crops	Трави і врожай
+Fish & Insects	Риба і комахи
+Trade & Trophies	Торгівля і трофеї
+Common	Звичайний
+Uncommon	Незвичайний
+Rare	Рідкісний
+Epic	Епічний
+Legendary	Легендарний
+Campfire / Kitchen	Вогнище / Кухня
+mat.	мат.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

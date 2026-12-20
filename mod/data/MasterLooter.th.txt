@@ -15,484 +15,66 @@
   bag full	  กระเป๋าเต็ม
  (first 250)	 (250 รายการแรก)
 %-18s %s (%zu hits)%s	%-18s %s (พบ %zu ครั้ง)%s
-%d classes	%d ประเภท
-%d items, %d classes, %d tags	%d ไอเทม, %d ประเภท, %d แท็ก
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d บรรทัดถูกข้าม: ตัวยึดตำแหน่ง %%d หรือ %%s ไม่ตรงกับต้นฉบับภาษาอังกฤษ การใช้บรรทัดเหล่านี้จะแสดงค่าที่ผิดพลาด
-%d matches%s	พบ %d รายการ%s
-%d objects within scan range, %d lootable now.	มีวัตถุอยู่ในระยะสแกน %d ชิ้น, ลูทได้ตอนนี้ %d ชิ้น
-%d overrides	%d การแทนที่
-%s (key %u, row %d, tier %d)	%s (คีย์ %u, แถว %d, ระดับ %d)
-%s (never looted)	%s (ไม่เคยลูทเลย)
-%s, let go to keep it	%s ปล่อยปุ่มเพื่อเก็บไว้
-1 match%s	พบ 1 รายการ%s
-3 of 3	3 จาก 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" มีอยู่แล้ว การบันทึกทับจะถามยืนยันก่อนเสมอ
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	ถังบ่อน้ำและสิ่งคล้ายกันจะไม่ถูกลูทเลย แต่การกระตุ้นมันจะทำให้เกมเสนอการโต้ตอบให้คุณใช้งานด้วยมือเอง
-Abyss and Kuku	Abyss และ Kuku
-Abyss gear, Kuku pots and their parts.	อุปกรณ์ Abyss, หม้อ Kuku และชิ้นส่วนของมัน
-Accessories	เครื่องประดับ
-allowed	อนุญาต
-always	เสมอ
-always beats the class rule; never beats always	"เสมอ" ชนะกฎของประเภทเสมอ ส่วน "ไม่เลย" ชนะ "เสมอ"
-Ammunition	กระสุน
-Arm mechanism containers too	กระตุ้นกล่องกลไกด้วย
-Arm nodes ourselves	กระตุ้นจุดเก็บของเอง
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	การกระตุ้นทะลุกำแพงได้ ควรตั้งระยะให้สั้น มิฉะนั้นคุณจะเก็บของทะลุกำแพงห้องถัดไป ยกเว้นแร่ซึ่งเอื้อมถึงได้ไกลสุดถึง 25 ม. เสมอ เพราะสายแร่ใช้เวลาหลายวินาทีในการตอบสนอง และถ้ารอจนยืนอยู่บนมันค่อยขอ มันจะเปิดช้าเกินจะมีประโยชน์
-Arming range	ระยะกระตุ้น
-Auto-loot enabled	เปิดใช้งานลูทอัตโนมัติ
-Auto-loot on / off	ลูทอัตโนมัติ เปิด / ปิด
-Backups	ข้อมูลสำรอง
-blank for English	เว้นว่างไว้สำหรับภาษาอังกฤษ
-Books and papers	หนังสือและเอกสาร
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	รางวัลจากบอส, สิ่งประดิษฐ์, ไอเทมความทรงจำ, ถุงเหรียญ และหีบรางวัล
-Break veins open rather than emptying them	ทุบสายแร่ให้แตกแทนการดูดของออกจากมัน
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	การทุบจะขับเคลื่อนกลไกสถานะของเกมเองที่สายแร่ ทั้งจังหวะเหวี่ยงและการแตก ทำให้จุดเก็บของกระจายของออกมาบนพื้นและหายไปเหมือนโดนอีเต้าจริง ๆ ส่วนการดูดออกจะดึงแร่ออกมาตรง ๆ และข้ามการหล่นไปเลย ทั้งสองวิธีไม่ได้รับโบนัส Mining Yield Up ของเครื่องมือ เพราะเกมมอบโบนัสนี้ให้เฉพาะการเหวี่ยงที่นับว่าเป็นของคุณเท่านั้น จึงต้องตั้งค่าส่วนเสริมด้านล่างเพื่อชดเชยส่วนต่าง สายแร่แต่ละเส้นจะถูกทุบครั้งเดียวแล้วปล่อยไว้จนกว่าเกมจะรีสปอว์นมันใหม่
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	ผีเสื้อ, ด้วง, แมลงปอ, ผึ้ง, แมงมุม, แมงป่อง, หอยทาก และสิ่งเล็ก ๆ อื่นที่เกมจัดเป็นแมลง ชนิดพันธุ์มาจากตารางสิ่งมีชีวิต สิ่งมีชีวิตที่ตารางระบุชื่อไม่ได้จะถูกจับก็ต่อเมื่อทุกหมวดที่มันอาจเป็นเปิดอยู่ทั้งหมด (สัตว์บินได้อาจเป็นปลา, แมลง หรือ นก)
-captured	จับสัญญาณได้แล้ว
-Carcasses	ซากสัตว์
-Carcasses and bodies	ซากสัตว์และศพ
-Bodies	ศพ
-carcasses off	ซากสัตว์: ปิด
-bodies off	ศพ ปิด
-Catching	การจับสัตว์
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	สัตว์ที่จับได้ ทั้งมีชีวิตและที่วางอยู่ สิ่งมีชีวิตที่ตารางระบุชื่อได้จะทำตามกฎของประเภทมัน ปู, กุ้ง และปลาหมึกจัดเป็นอาหารทะเลอยู่ในหมวดอาหารและเครื่องดื่ม
-Class	ประเภท
-class %s	ประเภท %s
-Classes	ประเภท
-Clear	ล้าง
-Clear overrides	ล้างการแทนที่
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	ล้างสิ่งที่เซสชันนี้สรุปได้จากกระเป๋าของคุณ จุดเก็บของที่ตั้งชื่อโดยตาราง prefab จะไม่ได้รับผลกระทบ
-Close	ปิด
-container (off)	กล่อง (ปิด)
-Containers	กล่อง
-containers off	กล่อง: ปิด
-Controller	คอนโทรลเลอร์
-List price	ราคาตั้ง
-Copy	คัดลอก
-Copy path	คัดลอกพาธ
-Copy to the clipboard.	คัดลอกไปยังคลิปบอร์ด
-corpse	ศพ
-corpse already searched	ศพถูกค้นแล้ว
-corpse: loot drops separately	ศพ: ของหล่นแยกต่างหาก
-creature	สิ่งมีชีวิต
-Creatures	สิ่งมีชีวิต
-Crops	พืชผล
-crops off	พืชผล: ปิด
-Damaged gear	อุปกรณ์ชำรุด
-Dead zone around you	เขตปลอดภัยรอบตัวคุณ
-Decision	การตัดสิน
-default	ค่าเริ่มต้น
-DirectX 12 hooks	ฮุก DirectX 12
-does not respond	ไม่ตอบสนอง
-Draw water from wells	ตักน้ำจากบ่อ
-Engine	เอนจิน
-English	อังกฤษ
-entity	entity
-entity %08X	entity %08X
-entity %08X, %d items across every store	entity %08X, %d ไอเทมในทุกที่เก็บ
-entity %08X, bag %d of %d slots, %d items across every store	entity %08X, กระเป๋า %d จาก %d ช่อง, %d ไอเทมในทุกที่เก็บ
-Event descriptors	descriptor เหตุการณ์
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	หินทุกชนิด: เศษแร่และเศษหินบนพื้น สายแร่ ก้อนหินใหญ่ กองเศษหิน และหินจากเหมืองหิน สายแร่จะถูกทุบแตกตรงที่มันตั้งอยู่ แล้วเก็บของข้างในขึ้นจากพื้น ซึ่งก็คือสิ่งที่พลั่วขุดของคุณทำ และเป็นเหตุผลที่พลั่วขุดที่ดีกว่าคุ้มค่าแก่การพกติดตัว: โบนัสผลผลิตการทำเหมืองของเครื่องมือมีผลกับของที่ร่วงออกมา ไม่ใช่กับจุดเก็บของ สายแร่แต่ละจุดจะถูกตีครั้งเดียวแล้วปล่อยไว้จนกว่าเกมจะนำมันกลับมา การเอื้อมไปยังสายแร่จะเริ่มไกลเท่าที่การสแกนมองเห็น เพราะสายแร่ใช้เวลาหลายวินาทีกว่าจะตอบสนอง ในขณะที่พุ่มไม้ใช้เพียงเสี้ยววินาที\n\nหินเคยมีสวิตช์ของตัวเอง และการแยกแบบนั้นไม่เคยอยู่ตัว: เกมจัดหินจากเหมืองหินส่วนใหญ่ไว้ใต้หมวดการทำเหมือง การปิดหินจึงยังปล่อยให้มันเข้ามาอยู่ดี หากต้องการเก็บแร่แล้วทิ้งหินไว้ ให้ปฏิเสธประเภท stone ในแท็บประเภท ซึ่งครอบคลุมหิน หินคุณภาพดี หินไร้ตำหนิ และหินย้อย และหินทุกก้อนที่เกมบอกว่าไม่มีอย่างอื่นอยู่ข้างในจะถูกทิ้งไว้ที่เดิม รวมถึงหินในเหมืองและหินย้อยด้วย สายแร่ที่มีแร่หรืออัญมณีอยู่ด้วยจะยังถูกทุบต่อไป เพราะการปฏิเสธหินไม่ใช่การปฏิเสธสิ่งที่อยู่ข้าง ๆ มัน ในที่ที่เกมไม่ได้อธิบายจุดเก็บของไว้เลย ต้องปฏิเสธทั้งแร่ อัญมณี และหิน ทั้งหมด จุดนั้นจึงจะถูกข้ามไป
-Extra ore per vein	แร่ส่วนเสริมต่อสายแร่
-failed	ล้มเหลว
-fast-travel artifact	สิ่งประดิษฐ์เดินทางด่วน
-filter classes	กรองตามประเภท
-filter tags	กรองตามแท็ก
-Filters	ตัวกรอง
-Fish	ปลา
-fish off	ปลา: ปิด
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	ปลาและสิ่งอื่นที่จับได้ในน้ำ: ปู, กุ้ง, ปลาหมึก, ปลาดาว และม้าน้ำ
-Food and drink	อาหารและเครื่องดื่ม
-Forget	ลืม
-found	พบแล้ว
-Furniture	เฟอร์นิเจอร์
-Furniture and decor	เฟอร์นิเจอร์และของตกแต่ง
-furniture node (off)	จุดเฟอร์นิเจอร์ (ปิด)
-furniture off	เฟอร์นิเจอร์: ปิด
-Game functions	ฟังก์ชันของเกม
-Game functions did not resolve; see Status.	ฟังก์ชันของเกมยังไม่พบ ดูที่แท็บสถานะ
-Game-thread pump	Game-thread pump
-gather node	จุดเก็บของ
-Gathering	การเก็บเกี่ยว
-General	ทั่วไป
-Ground items	ไอเทมบนพื้น
-Groups	กลุ่ม
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	จุดเก็บสมุนไพร ดอกไม้ และเห็ด รวมถึงของแบบเดียวกันที่ตกอยู่บนพื้น เมล็ดพันธุ์ด้วย พืชอาหารมีสวิตช์ของตัวเอง หากต้องการเก็บสมุนไพรแล้วทิ้งเมล็ดไว้ หรือสลับกัน ให้ปฏิเสธประเภทในแท็บประเภท: herb กับ seed แยกกันอยู่ที่นั่น วิธีนี้จะคัดของที่ตกอยู่บนพื้นทีละชิ้น และยังไปถึงจุดเก็บของด้วยในทุกที่ที่เกมบอกว่าจุดนั้นมีอะไรอยู่: ปฏิเสธ herb แล้วกอสมุนไพรจะถูกปล่อยไว้ จุดเก็บพืชเป็นของคละกันหลายอย่าง ให้ทั้งธัญพืชและวัสดุงานฝีมือด้วย และสำหรับจุดที่เกมไม่ได้อธิบายไว้ สวิตช์นี้คือการควบคุมเพียงอย่างเดียว
-hold two buttons (Escape cancels)	กดสองปุ่มค้างไว้ (Escape ยกเลิก)
-Household clutter and collectibles, most of it worthless.	ของกระจุกกระจิกในบ้านและของสะสม ส่วนใหญ่ไม่มีค่าอะไร
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	ความเต็มของกระเป๋าอ่านค่ามาจากกระเป๋าโดยตรง ดังนั้นข้อความแจ้งเตือนจะขึ้นทันทีที่กระเป๋าเต็ม ไม่ว่าคุณกำลังลูทอยู่หรือไม่ก็ตาม หากค่าตัวเลขเหล่านั้นผิดปกติ มอดจะย้อนกลับไปสังเกตสิ่งที่เกิดขึ้นหลังการเก็บของแทน: การเก็บของสามครั้งติดต่อกันที่ไม่ได้อะไรเลยจะแสดงข้อความแจ้งเตือน และเมื่อเก็บได้สำเร็จหนึ่งครั้งก็จะล้างข้อความนั้น
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	ความถี่ในการอ่านฉาก การสแกนทำงานบนเธรดของตัวเอง มีเพียงการดึงข้อมูลครั้งสุดท้ายเท่านั้นที่กินเวลาของเกมเสี้ยวมิลลิวินาที
-incomplete	ไม่ครบ
-Insects	แมลง
-insects off	แมลง: ปิด
-installed	ติดตั้งแล้ว
-Item	ไอเทม
-Item database	ฐานข้อมูลไอเทม
-Item table	ตารางไอเทม
-Items	ไอเทม
-Items lying in the world, including drops from enemies.	ไอเทมที่วางอยู่ในโลกเกม รวมถึงของที่ดรอปจากศัตรู
-Items on the ground	ไอเทมบนพื้น
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	ไอเทมที่ติดแท็กเควสต์จะถูกปล่อยไว้ เพื่อไม่ให้ไอเทมปริศนาและไอเทมเนื้อเรื่องถูกเก็บอัตโนมัติ มันอ่านแท็กของตัวไอเทมเอง จึงครอบคลุมทุกอย่างที่คุณเก็บ และทุกจุดเก็บของที่ม็อดเรียกชื่อของข้างในได้ มีสองอย่างที่อยู่นอกเหนือจากนี้ จุดเก็บของที่มันเรียกชื่อไม่ได้จะถูกตัดสินโดยสวิตช์ของชนิดนั้น เพราะตรงนั้นไม่มีไอเทมให้อ่านแท็ก และการชำแหละซากสัตว์จะจ่ายผลผลิตโดยที่ม็อดไม่เคยเห็นเลยว่าอะไรเข้ามา
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	ใช้ราคาตั้งของไอเทมจากข้อมูลเกม ซึ่งร้านค้าจะจ่ายน้อยกว่านั้นเมื่อคุณขาย ไอเทมที่ไม่มีราคาตั้งจะไม่ถูกกรองด้วยเงื่อนไขนี้เลย
-Keys	ปุ่ม
-Keys and tools	ปุ่มและเครื่องมือ
-Language	ภาษา
-learned from the game	เรียนรู้จากเกม
-Load	โหลด
-loaded	โหลดแล้ว
-locked	ล็อกอยู่
-Log	บันทึก
-Log: %ls	บันทึก: %ls
-Loot	ลูท
-Loot all	ลูททั้งหมด
-Loot engine	เอนจินลูท
-Loot engine not started.	เอนจินลูทยังไม่เริ่มทำงาน
-Loot everything in range now	ลูททุกอย่างในระยะทันที
-Loot everything in range once	ลูททุกอย่างในระยะครั้งเดียว
-loot: %s	ลูท: %s
-Looting	ลูท
-Master Looter v%s for game build %s	Master Looter v%s สำหรับเกมบิลด์ %s
-Materials	วัตถุดิบ
-mechanism part	ชิ้นส่วนกลไก
-Memory chips and puzzle parts	ชิปความทรงจำและชิ้นส่วนปริศนา
-Mine ore veins for you	ทุบสายแร่ให้คุณ
-Minimum list price (copper)	ราคาตั้งต่ำสุด (ทองแดง)
-missing	ขาดหาย
-missing MasterLooter.items.tsv	ไม่พบ MasterLooter.items.tsv
-mission object	วัตถุภารกิจ
-Mounts and vehicles	พาหนะและยานพาหนะ
-name a new preset	ตั้งชื่อพรีเซ็ตใหม่
-Nearby	ใกล้เคียง
-never	ไม่เลย
-no	ไม่
-no interaction node	ไม่มีจุดโต้ตอบ
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	จุดเก็บของที่ตาราง prefab ไม่มีชื่อ และยังไม่ให้ผลผลิตอะไรในเซสชันนี้ ปิด (ค่าเริ่มต้น) จะเว้นไว้เฉย ๆ เปิด จะทำให้มอดเก็บมันเพื่อดูว่าคืออะไร ซึ่งหมายความว่าต้นไม้อาจถูกเก็บได้แม้ปิดสวิตช์พืชอยู่
-none	ไม่มี
-not found yet	ยังไม่พบ
-not in item database	ไม่อยู่ในฐานข้อมูลไอเทม
-not ready (node empty)	ยังไม่พร้อม (จุดเก็บของว่างเปล่า)
-not resolved yet	ยังไม่พบ
-not started	ยังไม่เริ่ม
-not yet	ยังไม่
-nothing taken yet this session	ยังไม่ได้เก็บอะไรในเซสชันนี้
-Object	วัตถุ
-object	วัตถุ
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	วัตถุถูกเรียงจากใกล้ไปไกล พร้อมกฎที่ตัดสินแต่ละชิ้น จุดเก็บของที่ว่างเปล่าจะแสดงว่ายังไม่พร้อมจนกว่าเกมหรือการกระตุ้นจะเติมข้อมูลให้ สิ่งที่คุณสวมใส่และถืออยู่จะไม่แสดงในรายการ
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	วัตถุที่อยู่ใกล้กว่านี้จะถือว่าเป็นอุปกรณ์ของคุณเอง เป็นตาข่ายนิรภัย เพราะอุปกรณ์ของคุณจะถูกจดจำด้วยวิธีอื่นด้วยเช่นกัน
-Objects per burst press	จำนวนวัตถุต่อการกดเก็บรวด
-Objects per scan	จำนวนวัตถุต่อการสแกน
-on the player	อยู่บนตัวผู้เล่น
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	เปิด สายแร่จะถูกเก็บเกี่ยวตรงที่มันอยู่ คุณจะไม่ต้องเหวี่ยงอีเต้าเลย ปิด สายแร่จะถูกปล่อยไว้ มีแค่เศษที่แตกออกมาเท่านั้นที่จะถูกเก็บ ต้องเปิดการกระตุ้นด้วย เพราะการขอให้สายแร่เปิดคือกลไกหลักทั้งหมด
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	คลิกเดียวต่อหนึ่งตระกูล ตารางด้านล่างยังตั้งค่าแต่ละประเภทแยกได้อยู่ กลุ่มจะแสดงขีดกลางเมื่อมีเพียงบางส่วนเปิดอยู่
-Open and close this menu	เปิดและปิดเมนูนี้
-Open folder	เปิดโฟลเดอร์
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	เปิดโฟลเดอร์ใน Explorer บันทึกจะถูกเขียนใหม่ทุกครั้งที่เปิดเกม และเป็นสิ่งที่ควรแนบไปกับรายงานปัญหา
-Ore and stone	แร่และหิน
-ore off	แร่: ปิด
-out of range	นอกระยะ
-Overlay	โอเวอร์เลย์
-Override	การแทนที่
-owned by someone (theft)	มีเจ้าของ (การขโมย)
-Ownership	ความเป็นเจ้าของ
-Ownership oracle	ระบบตรวจสอบเจ้าของ
-Pace	จังหวะการทำงาน
-part of a creature or a mechanism	ชิ้นส่วนของสิ่งมีชีวิตหรือกลไก
-paused: %s	หยุดชั่วคราว: %s
-pick up off	การเก็บของพื้น: ปิด
-Plants	พืช
-plants off	พืช: ปิด
-Player	ผู้เล่น
-Player equipment.	อุปกรณ์ของผู้เล่น
-Player not found in the scene yet.	ยังไม่พบผู้เล่นในฉาก
-Presets	พรีเซ็ต
-press a key (Escape cancels)	กดปุ่ม (Escape ยกเลิก)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	ป้องกันไว้เป็นค่าเริ่มต้น: ชิปความทรงจำจะเริ่มฉากความทรงจำเมื่อถูกเก็บ และชิ้นส่วนปริศนาจะทำลายปริศนาของมัน เปิดเฉพาะเมื่อต้องการให้เก็บอัตโนมัติเท่านั้น
-protected item name	ชื่อไอเทมที่ป้องกันไว้
-Puts every setting and rule back to what it was at that moment.	คืนค่าทุกการตั้งค่าและกฎกลับไปเป็นแบบที่เคยเป็นในตอนนั้น
-puzzle or protected mechanism	กลไกปริศนาหรือกลไกที่ป้องกันไว้
-quest or memory trigger	ตัวกระตุ้นเควสต์หรือความทรงจำ
-Ranges (metres)	ระยะ (เมตร)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	หนู, กระรอก, นก, กิ้งก่า, กบ และซาลาแมนเดอร์: สิ่งอื่นที่เกมใส่ลงกระเป๋าทั้งตัว
-Reaching nodes	การเอื้อมถึงจุดเก็บของ
-Rebind	ผูกปุ่มใหม่
-Recent loot	ของที่ลูทล่าสุด
-Refresh	รีเฟรช
-Reload now	โหลดซ้ำตอนนี้
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	แทนที่การตั้งค่าและกฎของทุกประเภท, แท็ก และไอเทมด้วยข้อมูลในพรีเซ็ต แล้วเขียนลงใน MasterLooter.ini การตั้งค่าปัจจุบันจะไม่ถูกเก็บไว้เลย จึงควรสำรองไว้ก่อนหากต้องการ
-Reset all tags	รีเซ็ตแท็กทั้งหมด
-resolved	พบแล้ว
-Retry the same object after (ms)	ลองวัตถุเดิมซ้ำหลังจาก (มิลลิวินาที)
-Route id	รหัสเส้นทาง
-Rule	กฎ
-Save now	บันทึกตอนนี้
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	บันทึกเป็น \"%s\": ชื่อพรีเซ็ตเก็บได้เฉพาะตัวอักษร, ตัวเลข, ช่องว่าง, ขีดกลาง และขีดล่าง
-Say so on screen when the bag stops taking things	แสดงข้อความสั้น ๆ เมื่อกระเป๋าเก็บของไม่ได้อีกแล้ว
-scan %.1f ms	สแกน %.1f มิลลิวินาที
-Scan radius	รัศมีสแกน
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	สแกน %ld ครั้ง, ส่งเหตุการณ์ %ld ครั้ง, pump tick %ld ครั้ง, ข้อผิดพลาดที่ป้องกันไว้ %ld ครั้ง, เรียนรู้ประเภทจุดเก็บของ %d ประเภท
-Scans per second	จำนวนสแกนต่อวินาที
-search item name or key (3+ letters)	ค้นหาชื่อหรือคีย์ไอเทม (3 ตัวอักษรขึ้นไป)
-Sending events	การส่งเหตุการณ์
-Set	ตั้งค่า
-Settings: %ls	การตั้งค่า: %ls
-Showing current overrides. Type to search all %d items.	กำลังแสดงการแทนที่ปัจจุบัน พิมพ์เพื่อค้นหาไอเทมทั้งหมด %d รายการ
-Showing the nearest %d of %d. The rest are further away.	กำลังแสดง %d รายการที่ใกล้ที่สุดจากทั้งหมด %d รายการ ที่เหลืออยู่ไกลกว่านี้
-Skip all	ข้ามทั้งหมด
-Skip quest equipment	ข้ามอุปกรณ์เควส
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	เครื่องมือและอุปกรณ์ที่เกมทำเครื่องหมายว่าสำคัญและไม่มีร้านไหนรับซื้อ ได้แก่ เครื่องพ่นปุ๋ยและเครื่องพ่นน้ำมันหล่อลื่น หอกคุคุ แหวนและสร้อยคอลาดตระเวน รวม 251 ชิ้น เกือบทั้งหมดมีราคาตั้งเพียงเหรียญทองแดงเดียว และการเก็บขึ้นมาจากพื้นเร็วเกินไปอาจทำให้ขั้นตอนของเควสสลับลำดับ\n\nระบบอ่านเครื่องหมายทั้งสองอย่างร่วมกัน ของที่มีเพียงอย่างเดียวจึงไม่เข้าข่าย เครื่องพ่นภาคสนามขายไม่ได้แต่ไม่ได้ทำเครื่องหมายว่าสำคัญ จึงยังถูกเก็บอยู่
-Skip items shops refuse to buy	ข้ามไอเทมที่ร้านค้าไม่รับซื้อ
-Skip quest items	ข้ามไอเทมเควสต์
-skip: %s	ข้าม: %s
-Small animals	สัตว์ขนาดเล็ก
-small animals off	สัตว์ขนาดเล็ก: ปิด
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	วัตถุในโลกเกมบางชิ้นไม่มีชื่อไอเทมที่อ่านได้ เปิด: เก็บไปเลย ปิด: เว้นสิ่งที่ระบุไม่ได้ทั้งหมดไว้\n\nข้อนี้ใช้กับไอเทมที่วางอยู่เท่านั้น ของที่หยิบได้ซึ่งตารางโหนดรับรองไว้ เช่น กองเหรียญหรือกองแท่งทอง จะถูกเก็บไม่ว่าตั้งค่านี้ไว้อย่างไร เพราะการที่ตารางระบุชื่อ prefab ไว้คือสิ่งที่บอกว่ามันคืออะไร ส่วนไอเทมข้างในจะมีชื่อหรือไม่เป็นคนละเรื่องกัน สวิตช์หมวดหมู่ของมันเองยังคงมีผลอยู่
-someone is wearing this; taking it would copy it	มีคนสวมใส่สิ่งนี้อยู่ การหยิบมาจะทำให้เกิดของซ้ำ
-stack at one point (storage contents)	กองรวมที่จุดเดียว (เนื้อหาคลังเก็บ)
-Status	สถานะ
-Stop pets looting	ห้ามสัตว์เลี้ยงเก็บของ
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	โต๊ะ, เก้าอี้, เตียง, พรม, โคมไฟ, เทียน, ภาพวาด, หม้อ และของที่เหลือในห้องที่ตกแต่งไว้ ไม่ว่าจะเก็บจากพื้นหรือเก็บจากจุดโต้ตอบของมันเอง ส่วนใหญ่มีราคาตั้งแค่หนึ่งหรือสองทองแดง แต่พรมและเตียงหรูอาจมีมูลค่าถึงหลักพัน จึงควรเปิดสวิตช์นี้ก่อนตกแต่งบ้าน หีบและสิ่งอื่นที่เก็บของไว้ข้างในจะขึ้นกับสวิตช์กล่องแทน ปิดไว้เป็นค่าเริ่มต้น
-Tag	แท็ก
-Tags	แท็ก
-tags, any of which can be set to never in the Tags tab:	แท็กใดก็ได้ ที่สามารถตั้งเป็นไม่เลยได้ในแท็บแท็ก:
-Take goods that belong to someone	เก็บของที่มีเจ้าของ
-Take goods that belong to someone, on / off	เก็บของที่มีเจ้าของ เปิด / ปิด
-Take items the database cannot name	เก็บไอเทมที่ฐานข้อมูลระบุชื่อไม่ได้
-Pets and companions follow the filters	สัตว์เลี้ยงและเพื่อนร่วมทางทำตามตัวกรอง
-Take owned goods on / off	เก็บของมีเจ้าของ เปิด / ปิด
-take this one by hand, looting it can lock the quest	หยิบชิ้นนี้ด้วยมือ การเก็บอัตโนมัติอาจทำให้เควสต์ค้าง
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	เอนจินจะสแกนรอบตัวคุณและเก็บของตามที่กฎอนุญาต ปิด หมายความว่าจะไม่มีอะไรถูกเก็บอัตโนมัติเลย ปุ่มเก็บรวดยังใช้งานได้อยู่
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	เกมจะเติมข้อมูลของจุดเก็บของก็ต่อเมื่อคิดว่าคุณเอื้อมถึงมันได้ การกระตุ้นคือการขอให้เกมทำแบบนั้นจากระยะไกล ซึ่งเป็นสิ่งเดียวกับที่ทำให้เก็บเกี่ยวสายแร่ได้ตรงที่มันอยู่ สายแร่ใช้เวลาหลายวินาทีในการตอบสนอง ขณะที่พุ่มไม้ใช้เวลาแค่เสี้ยวเดียว
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	เกมจะลบวัตถุที่ถูกเก็บไปหน่วงเวลาหนึ่ง สิ่งนี้ป้องกันไม่ให้วัตถุเดียวกันถูกส่งซ้ำสองครั้งระหว่างที่มันกำลังจางหาย
-The game treats this as stealing and will put a bounty on you.	เกมจะถือว่านี่คือการขโมยและจะตั้งค่าหัวรางวัลให้คุณ
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	มอดจะไม่มีวันเหวี่ยงอีเต้าเอง มันขับเคลื่อนลำดับการแตกของสายแร่เอง และเกมจะเดินแถวของหล่นเพียงแถวเดียวสำหรับกรณีนี้ ในขณะที่การเหวี่ยงจริงเดินสองแถว จึงทำให้โบนัสของเครื่องมือขุดของคุณไม่จ่ายอะไรเลยเมื่อมอดเป็นคนขุด สิ่งนี้เพิ่มแร่ที่ขาดหายไปกลับคืนผ่านเส้นทางการหล่นเดียวกับที่เกมใช้ จึงเป็นแร่จริงที่กระจายอยู่บนพื้น ไม่ใช่ไอเทมที่ถูกก็อปปี้เข้ากระเป๋า ตั้งค่าให้เท่ากับสิ่งที่เครื่องมือของคุณจ่ายเมื่อขุดด้วยมือลบหนึ่ง: สว่านที่ให้สามชิ้นเมื่อขุดด้วยมือ ต้องการค่า 2 ที่นี่ มันใช้ได้เฉพาะกับสายแร่ที่มอดนี้ทุบเท่านั้น การขุดด้วยมือจึงไม่ได้รับผลกระทบและทั้งสองอย่างไม่สามารถซ้อนกันได้
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	เซสชันนี้: เก็บแล้ว %ld ชิ้น, เก็บเกี่ยวแล้ว %ld ชิ้น, จับได้แล้ว %ld ตัว, ซากสัตว์ %ld ตัว
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	ไม้ซุงและกิ่งไม้บนพื้น รวมถึงจุดเก็บของที่ให้ของเหล่านั้น สิ่งที่ส่วนใหญ่ของมันมีอยู่ข้างในนั้นอ่านมาจากข้อมูลของตัวเกมเอง ดังนั้นการปฏิเสธประเภท wood ในแท็บประเภทจะทำให้ต้นไม้ยังคงยืนอยู่ และไม้ที่อยู่ใต้ต้นก็เช่นกัน ในที่ที่เกมไม่ได้บอกอะไรเกี่ยวกับจุดเก็บของเลย สวิตช์นี้คือการควบคุมเพียงอย่างเดียวที่มันมี
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	หากต้องการเว้นสัตว์บางชนิดไว้ ให้ตั้งค่าสิ่งที่มันกลายเป็นเป็นไม่เลยในแท็บไอเทม: Item_Tench, Item_Ricefish, Item_Iguana มอดอ่านแถวของสิ่งมีชีวิตนั้นในตารางตัวละครของเกมเอง จึงรู้ว่ากำลังเจอสัตว์ชนิดใดก่อนจะจับมันด้วยซ้ำ สัตว์แปลก ๆ บางชนิดยังคงต้องเดาจากชื่อโมเดลของมัน และถูกจับตามหมวดหมู่เท่านั้น
-Treasure and keepsakes	สมบัติและของที่ระลึก
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	กดสองปุ่มพร้อมกันเสมอ ห้ามปุ่มเดียว เพราะทุกปุ่มเดี่ยวมีหน้าที่ของตัวเองอยู่แล้วในเกมนี้ มอดอ่านค่าจากเกมแพดเท่านั้น เกมจึงยังคงเห็นทั้งสองปุ่มอยู่ เลือกคู่ปุ่มที่ไม่ทำอะไรเมื่อกดพร้อมกัน เช่นปุ่มบ่าทั้งสองข้าง หรือ Back กับปุ่มหน้าใดปุ่มหนึ่ง
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	สองสิ่งที่บรรจุของ อย่างแรกคือหีบ ลัง และจุดชุดของรางวัลที่คุณเปิด ซึ่งไม่ค่อยตอบสนองต่อเหตุการณ์เก็บของ อย่างที่สองคือสิ่งใดก็ตามบนพื้นที่มีหน้าที่บรรจุอะไรบางอย่าง ได้แก่ ขวด โหล หม้อดิน ถุงน้ำ แจกัน และกล่องเก็บของที่คุณวางเอง ปิดไว้เป็นค่าเริ่มต้น และปิดหมายความว่าชั้นวางเครื่องปั้นดินเผาทั้งชั้นจะถูกทิ้งไว้ที่เดิม กล่องรางวัลไม่รวมอยู่ในนี้ เพราะกล่องเหล่านั้นเป็นของรางวัลในตัวเอง และอยู่ภายใต้สมบัติและของที่ระลึกในแท็บประเภท\n\nสิ่งที่ออกมาจากหีบจะไม่ถูกนำไปตรวจกับตัวกรองของคุณ เกมจะส่งของข้างในมาให้ทีเดียวทั้งหมด และม็อดไม่เคยเห็นมันในฐานะวัตถุแยกชิ้น ดังนั้นสำหรับของเหล่านั้น สวิตช์นี้จึงเป็นแบบเอาทั้งหมดหรือไม่เอาเลย
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	ยังไม่ได้ผูกจนกว่าคุณจะตั้งค่า เกมเรียกการเก็บของมีเจ้าของว่าการขโมยและจะตั้งค่าหัวรางวัลให้คุณ สวิตช์นี้จึงเหมาะกับการเปิดชั่วครู่แล้วปิดกลับ ซึ่งไม่ค่อยเข้ากับรูปแบบเมนูนัก
-Unidentified nodes	จุดเก็บของที่ยังไม่ระบุชนิด
-unidentified nodes off	จุดเก็บของที่ยังไม่ระบุชนิด: ปิด
-unidentified: could be a fish, a flying insect or a bird	ไม่ระบุชนิด: อาจเป็นปลา, แมลงบิน หรือ นก
-unidentified: could be an insect or a small animal	ไม่ระบุชนิด: อาจเป็นแมลงหรือสัตว์ขนาดเล็ก
-unnamed item	ไอเทมไม่มีชื่อ
-Use this language	ใช้ภาษานี้
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	ใช้การตรวจสอบเก็บหรือขโมยของเกมเอง ของที่มีเจ้าของจะถูกข้ามไปจนกว่าจะถูกสังเกตเห็นหนึ่งครั้ง
-using the player's own field	ใช้ข้อมูลฟิลด์ของผู้เล่นเอง
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	ผัก, ผลไม้ และธัญพืช: มันเทศ, ข้าวบาร์เลย์, กะหล่ำปลี, แอปเปิล, องุ่น และอาหารเพาะปลูกหรือเก็บป่าอื่น ๆ ไม่ว่าจะอยู่บนต้นหรือวางอยู่ตามพื้น สิ่งเหล่านี้เคยขึ้นกับสวิตช์ไอเทมบนพื้น จึงเป็นเหตุผลที่ปิดสวิตช์พืชแล้วทุ่งนายังว่างเปล่าอยู่ดี: จาก 72 ช่องเก็บเกี่ยวในเกม 44 ช่องเป็นพืชผลทางการเกษตร มีเพียง 28 ช่องเท่านั้นที่เป็นพืช
-Verbose log	บันทึกละเอียด
-Verdict	ผลตัดสิน
-waiting	กำลังรอ
-waiting for the game to check an item	กำลังรอเกมตรวจสอบไอเทม
-waiting for the game to check ownership once	กำลังรอเกมตรวจสอบความเป็นเจ้าของครั้งแรก
-Waiting for the world to load.	กำลังรอโลกเกมโหลด
-Watch	เฝ้าดู
-Watch mode	โหมดเฝ้าดู
-Watch mode (menu stays up, you keep playing)	โหมดเฝ้าดู (เมนูค้างอยู่ คุณเล่นต่อได้)
-Watch mode: the game has your controls. %s to interact, %s to close.	โหมดเฝ้าดู: เกมควบคุมอยู่ กด %s เพื่อโต้ตอบ กด %s เพื่อปิด
-Weapons and armor	อาวุธและชุดเกราะ
-What enters the working list at all. The ranges below are clamped to it.	สิ่งที่จะเข้ารายการทำงานเลย ระยะด้านล่างถูกจำกัดไว้ด้วยค่านี้
-What to collect	สิ่งที่จะเก็บ
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	หมุนด้ามให้คุณและรับสิ่งที่ได้ขึ้นมา โดยขับเคลื่อนการเปลี่ยนสถานะเดียวกับที่เกมทำเมื่อคุณกดปุ่มโต้ตอบค้างไว้ บ่อน้ำไม่สร้างเหตุการณ์ลูทใด ๆ เลย นี่จึงเป็นการเล่นซ้ำลำดับที่จับไว้ได้ ไม่ใช่การขอสิ่งใดจากเกม ปิดไว้เป็นค่าเริ่มต้น เพราะบ่อน้ำที่ทำผิดพลาดคือบ่อน้ำที่เหลือทิ้งไว้โดยไม่มีถัง
-Wood	ไม้
-wood off	ไม้: ปิด
-World (actor manager)	โลกเกม (actor manager)
-worn by someone	สวมใส่โดยผู้อื่น
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	อุปกรณ์สวมใส่ที่ศัตรูทำหล่นตอนตาย ราคาถูกแต่หนัก ทว่ามีเยอะ
-worn or carried by you	สวมใส่หรือถืออยู่โดยคุณ
-list price %lld copper	ราคาตั้ง %lld ทองแดง
-Wrap the swapchain	ห่อ swapchain
-Write translation template	เขียนเทมเพลตคำแปล
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	เขียน MasterLooter.template.txt ไว้ข้างปลั๊กอิน โดยมีทุกบรรทัดที่เมนูแสดงในเซสชันนี้ ควรเปิดทุกแท็บก่อน เพราะบรรทัดจะปรากฏก็ต่อเมื่อถูกวาดแล้วเท่านั้น แปลฝั่งขวาของแต่ละรายการ บันทึกเป็น MasterLooter.<language>.txt แล้วใส่ชื่อภาษานั้นที่นี่
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	เขียนการตั้งค่าปัจจุบันลงใน \"%s\" โหลดมันขึ้นมา แก้ไขตามต้องการ แล้วบันทึกกลับ
-Writes the settings as they are now, named %s.	เขียนการตั้งค่าปัจจุบัน ตั้งชื่อว่า %s
-yes	ใช่
-your rules refuse all ore, jewels and stone	กฎของคุณปฏิเสธทั้งแร่ อัญมณี และหิน
-your rules refuse all stone	กฎของคุณปฏิเสธหินทั้งหมด
-your rules refuse everything this node holds	กฎของคุณปฏิเสธทุกอย่างที่จุดเก็บของนี้มีอยู่
-part of a mechanism, not loose loot	เป็นส่วนหนึ่งของกลไก ไม่ใช่ของที่ตกอยู่
-yours, just out of your hand	ของคุณเอง เพิ่งหลุดจากมือไป
-%d last time	%d ครั้งก่อนหน้า
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	ปุ่มหรือคอมโบคอนโทรลเลอร์จะเปิดคลังนั้นได้จากทุกที่ และกดซ้ำเพื่อปิด ปุ่มของคลังอื่นจะสลับไปที่คลังนั้นทันที
-a Master Looter key	ปุ่มของ Master Looter
-a Master Looter shortcut	ทางลัดของ Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	ไม่นานหลังจากไอเทมมาถึงกระเป๋า Private Storage Master จะย้ายมันไปยังคลังแรกด้านล่างที่รับมันได้ ซึ่งเป็นการย้ายแบบเดียวกับที่คุณจะทำเองที่คลัง มีเพียงของที่ Master Looter เก็บมาเท่านั้นที่จะถูกย้าย ไม่ใช่ของที่คุณเก็บด้วยมือ และจากศพหรือซากสัตว์จะย้ายเฉพาะสิ่งที่กฎไอเทมของคุณอนุญาตเท่านั้น จะไม่มีการย้ายใด ๆ ขณะเปิดคลังอยู่หรือขณะอยู่นอกโหมดเล่นอิสระ กุญแจ เอกสาร ไอเทมเควสต์ และสิ่งใดก็ตามในรายการห้ามย้ายจะอยู่กับที่เสมอ และสิ่งที่ไม่มีคลังใดรับจะยังคงอยู่ในกระเป๋า
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	สัตว์เลี้ยงจะเก็บอะไรก็ได้ตามใจมัน และตัวเกมไม่มีสวิตช์สำหรับเรื่องนี้เลย เมื่อเปิด: สัตว์เลี้ยงจะถูกบอกว่าไม่ก่อนที่มันจะเอื้อมไปหยิบไอเทมที่ตกอยู่บนพื้นซึ่งกฎไอเทม แท็ก ประเภท หรือขั้นต่ำของมูลค่าที่คุณตั้งไว้ปฏิเสธ และสิ่งที่มันเก็บจากศพซึ่งถูกกฎไอเทม แท็ก หรือประเภทปฏิเสธจะถูกลบออกจากกระเป๋าทันทีที่เข้ามา พร้อมข้อความบอกว่าอะไรหายไป ไอเทมเควสต์และไอเทมที่ถูกป้องกันจะไม่ถูกลบเด็ดขาด และของที่อยู่ในกระเป๋าอยู่แล้วจะไม่ถูกแตะต้อง
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	ของที่คุณเก็บเองจะไม่ถูกลบเลย ไม่ว่าจะมีสัตว์เลี้ยงหรือทหารรับจ้างออกมาด้วยหรือไม่
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	สัตว์เลี้ยงหรือเพื่อนร่วมทางที่เก็บของจากศพจะใส่สิ่งที่พบลงในกระเป๋าของคุณ เมื่อเปิด ไอเทมเหล่านั้นจะถูกย้ายไปยังคลังแบบเดียวกับของที่ Master Looter เก็บเอง ตราบใดที่กฎไอเทมของคุณอนุญาต ไอเทมที่ตกอยู่บนพื้นซึ่งสัตว์เลี้ยงเก็บนั้น เกมจะรายงานว่าเป็นของที่คุณเก็บเอง จึงยังคงอยู่ในกระเป๋า
-a seed planted in your camp farm	เมล็ดพันธุ์ที่ปลูกไว้ในฟาร์มแคมป์ของคุณ
-Add	เพิ่ม
-add an item: type 3+ letters of its name	เพิ่มไอเทม: พิมพ์ชื่ออย่างน้อย 3 ตัวอักษรของมัน
-also %s	และ %s ด้วย
-an ore vein, left to your pickaxe while Mine ore veins for you is off	สายแร่ ที่ปล่อยให้เป็นหน้าที่ของอีเต้าคุณขณะที่ปิดสวิตช์ทุบสายแร่ให้คุณ
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	แสดงได้มากสุดหนึ่งบรรทัดต่อวินาที ระบุชื่อคลังแต่ละแห่งและจำนวนที่ถูกใส่เข้าไป ปิด จะไม่แสดงอะไรเลยและบันทึกลงในล็อกเท่านั้น
-Click again to reset	คลิกอีกครั้งเพื่อรีเซ็ต
-Detailed log	บันทึกละเอียด
-Drop refused loot from bodies	ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น
-Each item goes to the first storage in this list that takes it.	แต่ละไอเทมจะไปยังคลังแรกในรายการนี้ที่รับมันได้
-Empty: auto-store may move anything a storage takes.	ว่างเปล่า: การเก็บอัตโนมัติสามารถย้ายอะไรก็ได้ที่คลังรับได้
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	ขนาดของคลังทุกแห่งและจำนวนช่องที่ใช้ไป จะถูกเขียนลงใน PrivateStorageMaster.log แนบไฟล์นี้ไปกับรายงานเรื่องขนาด
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	สำหรับมอดที่ปรับความจุด้วย JSON: ขนาดคลังด้านล่างจะถูกเพิกเฉย และเกมหรือมอดนั้นจะเป็นผู้ตัดสินใจแทน
-game size (%d)	ขนาดของเกม (%d)
-Game window	หน้าต่างเกม
-hold a button, then press the one that opens it (Escape cancels)	กดปุ่มค้างไว้ แล้วกดปุ่มที่ใช้เปิดมัน (Escape เพื่อยกเลิก)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	กดปุ่มอย่างน้อยหนึ่งปุ่มค้างไว้ แล้วกดปุ่มที่ใช้เปิดคลัง ปุ่มที่กดจะถูกซ่อนจากเกมในขณะที่ปุ่มอื่นยังถูกกดค้างอยู่
-Hold other keys back while Ctrl is down	กันปุ่มอื่นไว้ขณะกด Ctrl ค้าง
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	จำนวนช่องคลังส่วนตัวที่ได้มาจากส่วนขยายที่คุณซื้อและจากเนื้อเรื่อง ยอดรวมของแถบเลื่อนนับรวมช่องเหล่านี้ด้วย ดังนั้นขนาดพื้นฐานคือยอดรวมลบด้วยจำนวนนี้
-item %u	ไอเทม %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	ไอเทมที่การเก็บอัตโนมัติจะปล่อยไว้ในกระเป๋าเสมอ ค่าเริ่มต้นคือสกุลเงินทุกชนิด: เงิน, ถุงเหรียญ, แท่งทอง, กองทุนและเสบียงแคมป์, โทเคน และพันธบัตร รีเซ็ตเป็นค่าเริ่มต้นด้านล่างเพื่อนำรายการนั้นกลับมา
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	การตั้งค่าของมันอยู่ใน PrivateStorageMaster.ini ข้างปลั๊กอิน การเปลี่ยนแปลงที่นี่จะถูกบันทึกไว้ที่นั่นทันที
-Last error	ข้อผิดพลาดล่าสุด
-Leave every size alone	ไม่แตะต้องขนาดใด ๆ เลย
-left as the game has them	ปล่อยไว้ตามที่เกมกำหนด
-load a save to see it	โหลดเซฟเพื่อดู
-more matches; type more of the name	ยังมีรายการที่ตรงกันอีก พิมพ์ชื่อให้มากขึ้น
-Never move	ไม่ย้ายเลย
-no item by that name that is not listed already	ไม่มีไอเทมชื่อนั้นที่ยังไม่อยู่ในรายการ
-none seen	ยังไม่พบเลย
-not found, bound keys also reach the game	ไม่พบ ปุ่มที่ผูกไว้จะส่งผลถึงเกมด้วย
-Not on this game version: Private Storage Master could not find the move it needs.	ไม่รองรับเกมเวอร์ชันนี้: Private Storage Master หาฟังก์ชันการย้ายที่ต้องใช้ไม่พบ
-nothing	ไม่มีอะไร
-now %d of %d used	ตอนนี้ใช้ไป %d จาก %d
-off, see the error below	ปิด ดูข้อผิดพลาดด้านล่าง
-off, the mod is disabled	ปิด มอดถูกปิดใช้งาน
-on XInput slot %d	บนช่อง XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	เปิด จะย้ายเฉพาะจำนวนที่เพิ่งได้มาเท่านั้น ดังนั้นอาหารและยาที่คุณพกอยู่แล้วจะยังอยู่ในกระเป๋า ปิด จะย้ายทั้งกองไป
-Only move what was picked up	ย้ายเฉพาะของที่เพิ่งเก็บมา
-Open now	เปิดตอนนี้
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	กดปุ่ม พร้อม Ctrl, Shift หรือ Alt ได้ถ้าต้องการ (Escape เพื่อยกเลิก)
-Private Storage expansions	ส่วนขยายคลังส่วนตัว
-Private Storage Master %s for game build %s	Private Storage Master %s สำหรับเกมบิลด์ %s
-Private Storage Master did not hand over its defaults	Private Storage Master ไม่ได้ส่งมอบค่าเริ่มต้นของมัน
-Private Storage Master did not hand over its store loot settings.	Private Storage Master ไม่ได้ส่งมอบการตั้งค่าการเก็บของลงคลัง
-Private Storage Master on	Private Storage Master เปิดอยู่
-Private Storage Master refused the change	Private Storage Master ปฏิเสธการเปลี่ยนแปลงนี้
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi ก็ติดตั้งอยู่ด้วย ทั้งสองแก้ไขส่วนเดียวกันของเกม ให้ลบตัวนั้นออก
-Put what Master Looter picks up into storage	นำของที่ Master Looter เก็บมาใส่ลงคลัง
-read from the save	อ่านจากเซฟ
-Reload from the ini	โหลดใหม่จากไฟล์ ini
-Remove	ลบ
-Reset to defaults	รีเซ็ตเป็นค่าเริ่มต้น
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	การค้นศพหรือซากสัตว์จะส่งมอบทุกอย่างที่มันมีมาทั้งหมด และมอดจะเห็นมันก็ต่อเมื่อมันเข้ามาอยู่ในกระเป๋าแล้วเท่านั้น เมื่อเปิด: สิ่งใดในนั้นที่กฎไอเทม แท็ก ประเภท หรือขั้นต่ำของมูลค่าของคุณปฏิเสธ จะถูกวางกลับลงพื้นข้างตัวคุณทันที ผ่านการทำของหล่นแบบเดียวกับที่เกมใช้เมื่อคุณทิ้งของด้วยตัวเอง หนึ่งกองต่อหนึ่งสแตก ซึ่งครอบคลุมทั้งการค้นของมอดเองและศพที่สัตว์เลี้ยงหรือเพื่อนร่วมทางเก็บของ ซึ่งไอเทมที่ถูกปฏิเสธจะตกลงข้างตัวคุณเช่นกัน ศพที่คุณค้นด้วยตัวเองจะยังคงสิ่งที่มันจ่ายไว้ เงิน เอกสาร ไอเทมเควสต์ และไอเทมที่ถูกป้องกันจะยังอยู่ในกระเป๋า
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	การค้นตัวคนที่คุณฆ่า หนึ่งครั้งต่อศพ สัตว์อยู่ในหมวด ซากสัตว์ สิ่งที่ได้จากการค้นตัวจะมาถึงก่อนที่ตัวกรองของคุณจะเห็นมัน เช่นเดียวกับซากสัตว์ และสวิตช์ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น ในหมวดทั่วไปจะวางสิ่งที่ถูกปฏิเสธกลับลงพื้น
-set	ตั้งค่าแล้ว
-set this launch	ตั้งค่าไว้สำหรับการเปิดเกมครั้งนี้
-Settings file	ไฟล์การตั้งค่า
-Show a notice when loot is stored	แสดงข้อความเมื่อของถูกเก็บลงคลัง
-Size changes take effect the next time the game starts.	การเปลี่ยนขนาดจะมีผลในการเริ่มเกมครั้งถัดไป
-Sizes	ขนาด
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	การถลกหนังสัตว์ที่คุณฆ่า หนึ่งครั้งต่อซาก คนอยู่ในหมวด ศพ มอดไม่เคยเห็นสิ่งที่ได้จากการถลกหนังก่อนที่มันจะมาถึง ตัวกรองของคุณจึงหยุดมันไม่ให้เข้ามาไม่ได้ หากต้องการให้สิ่งที่ถูกปฏิเสธถูกวางกลับลงพื้น ให้เปิดสวิตช์ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น ในหมวดทั่วไป
-Some changes take effect the next time the game starts.	การเปลี่ยนแปลงบางอย่างจะมีผลในการเริ่มเกมครั้งถัดไป
-Stop pets looting bodies	ห้ามสัตว์เลี้ยงเก็บของจากศพ
-Stop pets picking up loose items	ห้ามสัตว์เลี้ยงเก็บไอเทมที่ตกอยู่บนพื้น
-Storage	คลัง
-Storage keys	ปุ่มคลัง
-Storage sizes	ขนาดคลัง
-Store loot	เก็บของลงคลัง
-Store what your pet loots from bodies	เก็บสิ่งที่สัตว์เลี้ยงของคุณเก็บจากศพลงคลัง
-Storing loot needs a newer Private Storage Master.	การเก็บของลงคลังต้องใช้ Private Storage Master เวอร์ชันใหม่กว่านี้
-the size dump	ข้อมูลดัมป์ขนาด
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	เกมจะถามก่อนที่สัตว์เลี้ยงจะหยิบไอเทมที่วางอยู่บนพื้น และตัวเลือกนี้ตอบว่าไม่ สัตว์เลี้ยงจะเดินผ่านไปโดยไม่หยิบ และหลังจากนั้นก็ไม่จำเป็นต้องลบอะไรเลย ส่วนทหารรับจ้างจะถามคำถามเดียวกันหรือไม่นั้นยังไม่ได้ทดสอบ
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	เกมจะถามแยกต่างหากก่อนที่สัตว์เลี้ยงจะเก็บของจากศพ และตัวเลือกนี้ตอบว่าไม่ เปิดใช้เพียงตัวเดียวจากสองตัวนี้หากต้องการให้สัตว์เลี้ยงปล้นศพได้แต่ไม่เก็บไอเทมที่ตกอยู่บนพื้น หรือกลับกัน
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	การผูกปุ่มถูกนำมาจาก PrivateStorageAnywhere.ini ในการรันครั้งแรก
-the key-block toggle	สวิตช์การกันปุ่ม
-The list is full at %d items.	รายการเต็มแล้วที่ %d ไอเทม
-The total, purchased expansions and story slots included. The left end keeps the game's size.	ยอดรวม รวมถึงส่วนขยายที่ซื้อและช่องจากเนื้อเรื่องด้วย ปลายด้านซ้ายจะคงขนาดของเกมไว้
-This chest holds one of each collectible, so its slots cannot be changed.	หีบนี้เก็บของสะสมอย่างละหนึ่งชิ้น ดังนั้นช่องของมันจึงเปลี่ยนแปลงไม่ได้
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	แท็บนี้ต้องใช้ Private Storage Master รุ่นที่ตรงกับเวอร์ชันนี้ของ Master Looter
-Turn that on and off	เปิดและปิดตัวเลือกนั้น
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	ขณะกด Ctrl หรือปุ่มร่วมใด ๆ ที่ปุ่มคลังของคุณใช้ค้างไว้ ปุ่มอื่นจะถูกกันไม่ให้ส่งถึงเกม เพื่อไม่ให้การพลาดกดปุ่มคลังไปกระตุ้นสกิล การเคลื่อนที่, Space, Tab, Enter, Escape, Alt+F4 และปุ่มที่เกมใช้ร่วมกับ Ctrl (Z, Shift, +) ยังคงส่งผ่านไปได้ตามปกติ
-working	กำลังทำงาน
-Write the size dump to the log	เขียนข้อมูลดัมป์ขนาดลงในบันทึก
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	บันทึกการกดปุ่ม การเปิด และการปิดทุกครั้งลงใน PrivateStorageMaster.log และเก็บไว้ 5 เซสชันล่าสุด ปิด บันทึกจะเก็บสรุปการเริ่มทำงาน ข้อผิดพลาด และข้อมูลดัมป์ขนาด และเก็บไว้เพียงสองเซสชันล่าสุด
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	บันทึกการกดปุ่ม การเปิด และการปิดทุกครั้งลงใน PrivateStorageMaster.log ปิด บันทึกจะเก็บสรุปการเริ่มทำงาน ข้อผิดพลาด และข้อมูลดัมป์ขนาด
-your own camp farm (off)	ฟาร์มแคมป์ของคุณเอง (ปิด)
-%d of %d, the rest do not stack	%d จาก %d ส่วนที่เหลือไม่สแตกกัน
-%s %s for game build %s	%s %s สำหรับเกมบิลด์ %s
-%s refused the change: %s	%s ปฏิเสธการเปลี่ยนแปลง: %s
-Empty your big stacks before turning this down or off.	เทสแตกก้อนใหญ่ของคุณให้ว่างก่อนที่จะลดค่านี้ลงหรือปิดมัน
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	ขีดจำกัดของไอเทมที่สแตกได้ทุกชิ้นจะถูกคูณตอนเกมเริ่มทำงาน การตั้งค่านี้จะถูกบันทึกลงใน ini ของมอดนั้นเองทันทีที่คุณเลือก
-Item stacks: %s	สแตกไอเทม: %s
-Items raised	ไอเทมที่ถูกเพิ่ม
-Largest limit	ขีดจำกัดสูงสุด
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	การลดตัวคูณจะไม่ทำให้สแตกที่คุณสร้างไว้แล้วเล็กลง ช่องที่มีของมากกว่าที่เกมอนุญาตในตอนนี้จะยังคงเก็บของไว้จนกว่าคุณจะเอาออกไปบ้าง และของที่เกินขีดจำกัดใหม่อาจสูญหายได้
-Off	ปิด
-off	ปิด
-Raising stack limits	การเพิ่มขีดจำกัดสแตก
-Restart the game for the multiplier you picked to take effect.	รีสตาร์ทเกมเพื่อให้ตัวคูณที่คุณเลือกมีผล
-Saved	บันทึกแล้ว
-Stack multiplier	ตัวคูณสแตก
-Stacks	สแตก
-stacks are the size the game ships	สแตกมีขนาดเท่าตอนเกมวางจำหน่าย
-That mod did not hand over its stack settings.	มอดนั้นไม่ได้ส่งมอบการตั้งค่าสแตกของมันมา
-This launch	การเปิดเกมครั้งนี้
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	แท็บนี้ต้องการ Stack Master หรือ Private Storage Master รุ่นที่เพิ่มขีดจำกัดสแตก
-Why	ทำไม
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	ของส่วนใหญ่ในเกมให้คุณสแตกได้ถึง 100 ชิ้น ดังนั้นที่ x10 จะเก็บได้ 1000 ชิ้น มีผลกับทุกอย่างที่สแตกได้ และไม่มีผลกับสิ่งที่สแตกไม่ได้ เช่น อาวุธและชุดเกราะ และสแตกที่ลึกที่สุดในเกมจะหยุดอยู่ที่ขีดจำกัดที่มอดนั้นรายงานไว้ด้านบน ตัวคูณนี้จะถูกอ่านตอนเกมเริ่มทำงาน จึงต้องรีสตาร์ทเกมก่อนจึงจะเห็นผล
-Some items reached the largest stack that mod allows, %d, and stopped there.	ไอเทมบางชิ้นถึงสแตกใหญ่ที่สุดที่มอดนั้นอนุญาต %d แล้วหยุดอยู่ตรงนั้น
-x%d, by %s	x%d โดย %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ได้หลีกทางให้มอดอื่นแล้ว การเปลี่ยนค่านี้ที่นี่จึงไม่มีผลใดๆ มอดนั้นไม่ใช่มอดที่เมนูนี้เข้าถึงได้ จึงต้องตั้งค่าตัวคูณที่มอดนั้นโดยตรง
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s ไม่ใช่มอดที่กำหนดขนาดสแตก การเปลี่ยนค่านี้ที่นี่จึงไม่มีผลใดๆ ให้ตั้งค่าตัวคูณที่ %s แทน
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	ตัวคูณที่มากขึ้นจะมีผลทันทีที่คุณเลือก ส่วนตัวที่น้อยกว่าจะรอจนกว่าจะเริ่มเกมครั้งถัดไป
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	ของส่วนใหญ่ในเกมให้คุณสแตกได้ถึง 100 ชิ้น ดังนั้นที่ x10 จะเก็บได้ 1000 ชิ้น มีผลกับทุกอย่างที่สแตกได้ และไม่มีผลกับสิ่งที่สแตกไม่ได้ เช่น อาวุธและชุดเกราะ และสแตกที่ลึกที่สุดในเกมจะหยุดอยู่ที่ขีดจำกัดที่มอดนั้นรายงานไว้ด้านบน การเลือกตัวคูณที่มากขึ้นจะมีผลทันที ส่วนตัวที่น้อยกว่าจะรอจนกว่าจะเริ่มเกมครั้งถัดไป เพราะสแตกที่สร้างไว้แล้วไม่สามารถลดขนาดให้เล็กกว่าจำนวนที่มีอยู่ในนั้นได้
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	กำลังรอการรีสตาร์ท หรือเลือกมันอีกครั้งขณะอยู่ในโลกเกม แล้วจะมีผลทันที
-you dropped this	คุณทิ้งไว้เอง
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	สิ่งมีชีวิตที่เกมไม่ได้ให้ไอเทมของมันเอง เช่น ฝูงหิ่งห้อย จะถูกตัดสินด้วยสวิตช์นี้และแท็บประเภท ซึ่งฝูงหิ่งห้อยนับเป็น insect กฎแท็กหรือไอเทมใดก็เอื้อมไม่ถึง เพราะไม่มีไอเทมให้เทียบ
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	ตั้งแต่ Private Storage Master 1.1.4 เป็นต้นไป Arrow ก็อยู่ในรายการตั้งแต่แรกด้วย ลูกธนูที่คุณเก็บกลับมาจึงอยู่ในซองธนูต่อ
-a placed Field Pot or Bonfire	หม้อสนามหรือกองไฟที่วางไว้
-Watch mode: the game has your controls. %s to interact.	โหมดเฝ้าดู: เกมควบคุมอยู่ กด %s เพื่อโต้ตอบ
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	ใช้ปุ่มเดียวเดี่ยว ๆ ระบบไม่อ่านปุ่มผสมกับ Ctrl หรือ Alt เพราะปุ่มเหล่านี้จะไม่ทำงานขณะกด Ctrl หรือ Alt ค้างไว้
-a crafting station	สถานีประดิษฐ์
-Dyes	สีย้อม
-dyes off	สีย้อม: ปิด
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	สีย้อมทั้ง 60 ชนิด ทั้งที่คุณรู้จักแล้วและที่ยังไม่รู้จัก เกมติดแท็กสีย้อมทุกชนิดว่าเป็นเฟอร์นิเจอร์ด้วย แต่สวิตช์นี้เป็นตัวตัดสินสำหรับสีย้อม สีย้อมบนชั้นวางในร้านเป็นของเจ้าของร้าน และจะไม่ถูกเก็บ เว้นแต่จะเปิด เก็บของที่มีเจ้าของ ไว้ ค่าเริ่มต้นคือปิด
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	นกจะลงเกาะก็ต่อเมื่อที่ให้อาหารมีอาหารอย่างน้อยหนึ่งเปอร์เซ็นต์ จึงคงขนาดตามเกมไว้
-Clear floors	ล้างเกณฑ์
-Floor	เกณฑ์
-general	ทั่วไป
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	ไอเท็มในประเภทนี้ที่มีราคาตั้งต่ำกว่าจำนวนทองแดงนี้จะถูกข้าม โดยใช้แทนราคาตั้งต่ำสุดในแท็บทั่วไป ลากหรือกด Ctrl+คลิกเพื่อพิมพ์ตัวเลข ที่ 0 ประเภทนี้จะทำตามแท็บทั่วไป
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	ปิดจะซ่อนข้อความที่ม็อดแสดงบนหน้าจอ แต่ยังมีสี่อย่างที่แสดงเพราะต้องการความสนใจจากคุณ: กระเป๋าเต็ม ซึ่งมีสวิตช์ของตัวเองด้านล่าง; มีม็อดลูทตัวอื่นติดตั้งอยู่; เมนูอยู่ในโหมดเฝ้าดู; และการตั้งค่าที่นำกลับมาหลังจาก MasterLooter.ini หายไป
-Show on-screen notices	แสดงข้อความบนหน้าจอ
-a door, switch or other mechanism, not loot	ประตู สวิตช์ หรือกลไกอื่น ไม่ใช่ของเก็บ
-machinery or a fixture, not loot	เครื่องจักรหรือสิ่งติดตั้ง ไม่ใช่ของเก็บ
-on a living creature	บนสิ่งมีชีวิตที่ยังมีชีวิตอยู่
-Leave living creatures alone	ปล่อยสิ่งมีชีวิตที่ยังมีชีวิตไว้
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	ข้ามทุกอย่างที่ติดอยู่กับสิ่งมีชีวิตที่ยังมีชีวิตอยู่ เช่น เซลล์ Abyss บนปูหิน การเก็บเซลล์นั้นจะฆ่าสิ่งมีชีวิต ทำให้ไม่นับในภารกิจท้าทายและเสียของดรอปของมันเอง สิ่งมีชีวิตที่ตายแล้วไม่ถูกกระทบ และซากสัตว์ยังคงถลกหนังต่อไป การจับสัตว์ขนาดเล็กมีสวิตช์ของตัวเอง เมื่อปิด ม็อดจะเก็บมัน
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s ตั้งค่าทุกสแตกให้อย่างน้อย %d ผ่าน StackSize ใน ini ของมัน ตัวคูณจึงไม่มีผลอะไร ตั้ง StackSize=0 ที่นั่นเพื่อใช้ตัวคูณ
-Clear multipliers	ล้างตัวคูณ
-every stack at least %d, by %s	ทุกสแตกอย่างน้อย %d โดย %s
-item name not loaded yet	ยังไม่ได้โหลดชื่อไอเทม
-item names unavailable	ไม่มีชื่อไอเทมให้ใช้
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	แร่ อัญมณี หิน ไม้ หนัง สมุนไพร สีย้อม สินค้าการค้า และวัตถุดิบคราฟต์อื่น ๆ
-part of the Reed Field quest, take it by hand	ส่วนหนึ่งของเควสต์ Reed Field ให้เก็บด้วยมือ
 %d / %d collected (%.0f%%)	เก็บแล้ว %d / %d (%.0f%%)
+%d classes	%d ประเภท
 %d enemies / bosses	%d ศัตรู / บอส
 %d items	%d ไอเทม
 %d items shown	แสดง %d ไอเทม
+%d items, %d classes, %d tags	%d ไอเทม, %d ประเภท, %d แท็ก
+%d last time	%d ครั้งก่อนหน้า
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d บรรทัดถูกข้าม: ตัวยึดตำแหน่ง %%d หรือ %%s ไม่ตรงกับต้นฉบับภาษาอังกฤษ การใช้บรรทัดเหล่านี้จะแสดงค่าที่ผิดพลาด
+%d matches%s	พบ %d รายการ%s
 %d missing piece(s) pinned on map!	ปักหมุดชิ้นที่ขาด %d ชิ้นบนแผนที่แล้ว!
 %d node kinds learned this session.	เรียนรู้ชนิดจุดเก็บเกี่ยว %d ชนิดในเซสชันนี้
+%d objects within scan range, %d lootable now.	มีวัตถุอยู่ในระยะสแกน %d ชิ้น, ลูทได้ตอนนี้ %d ชิ้น
 %d of %d	%d จาก %d
+%d of %d, the rest do not stack	%d จาก %d ส่วนที่เหลือไม่สแตกกัน
+%d overrides	%d การแทนที่
 %d personal milestones completed; first: %s	สำเร็จเป้าหมายส่วนตัว %d รายการ; แรกสุด: %s
 %d recipes	%d สูตร
 %lld copper	%lld ทองแดง
+%s %s for game build %s	%s %s สำหรับเกมบิลด์ %s
+%s (key %u, row %d, tier %d)	%s (คีย์ %u, แถว %d, ระดับ %d)
+%s (never looted)	%s (ไม่เคยลูทเลย)
 %s (Respawn ~%um %02us)	%s (เกิดใหม่ ~%uน %02uว)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s ได้หลีกทางให้มอดอื่นแล้ว การเปลี่ยนค่านี้ที่นี่จึงไม่มีผลใดๆ มอดนั้นไม่ใช่มอดที่เมนูนี้เข้าถึงได้ จึงต้องตั้งค่าตัวคูณที่มอดนั้นโดยตรง
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s ไม่ใช่มอดที่กำหนดขนาดสแตก การเปลี่ยนค่านี้ที่นี่จึงไม่มีผลใดๆ ให้ตั้งค่าตัวคูณที่ %s แทน
+%s refused the change: %s	%s ปฏิเสธการเปลี่ยนแปลง: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s ตั้งค่าทุกสแตกให้อย่างน้อย %d ผ่าน StackSize ใน ini ของมัน ตัวคูณจึงไม่มีผลอะไร ตั้ง StackSize=0 ที่นั่นเพื่อใช้ตัวคูณ
 %s straight-line from you (%s)	%s เส้นตรงจากคุณ (%s)
 %s, %d rules, %s	%s, %d กฎ, %s
+%s, let go to keep it	%s ปล่อยปุ่มเพื่อเก็บไว้
+1 match%s	พบ 1 รายการ%s
 1x (off)	1x (ปิด)
+3 of 3	3 จาก 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" มีอยู่แล้ว การบันทึกทับจะถามยืนยันก่อนเสมอ
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	จะสร้างไฟล์สำรองเมื่อการตั้งค่าหรือข้อมูลคอลเลกชันต่างจากล่าสุด โดยรวมการตั้งค่า เครื่องหมายคอลเลกชัน หมุดแผนที่ เป้าหมาย และเส้นทางที่บันทึกไว้; เก็บ 12 รายการล่าสุดไว้ใน MasterLooter.backups ข้างปลั๊กอิน
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	จะสร้างไฟล์สำรองเมื่อการตั้งค่าหรือคอลเลกชันต่างจากล่าสุด โดยรวมการตั้งค่า เครื่องหมาย หมุด เป้าหมาย และเส้นทาง; เก็บ 12 รายการล่าสุดไว้ ไฟล์สำรอง พรีเซ็ต และสำเนา MasterLooter.ini ถูกเก็บใน %s และจะกู้คืน MasterLooter.ini ที่หายไปเมื่อเปิดเกมครั้งถัดไป
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	ตัวคูณที่มากขึ้นจะมีผลทันทีที่คุณเลือก ส่วนตัวที่น้อยกว่าจะรอจนกว่าจะเริ่มเกมครั้งถัดไป
+a crafting station	สถานีประดิษฐ์
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	สิ่งมีชีวิตที่เกมไม่ได้ให้ไอเทมของมันเอง เช่น ฝูงหิ่งห้อย จะถูกตัดสินด้วยสวิตช์นี้และแท็บประเภท ซึ่งฝูงหิ่งห้อยนับเป็น insect กฎแท็กหรือไอเทมใดก็เอื้อมไม่ถึง เพราะไม่มีไอเทมให้เทียบ
+a door, switch or other mechanism, not loot	ประตู สวิตช์ หรือกลไกอื่น ไม่ใช่ของเก็บ
 A floor set for a class on the Classes tab takes the place of this one for that class.	ค่าขั้นต่ำที่ตั้งไว้สำหรับคลาสในแท็บคลาสจะแทนที่ค่านี้สำหรับคลาสนั้น
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	ปุ่มหรือคอมโบคอนโทรลเลอร์จะเปิดคลังนั้นได้จากทุกที่ และกดซ้ำเพื่อปิด ปุ่มของคลังอื่นจะสลับไปที่คลังนั้นทันที
+a Master Looter key	ปุ่มของ Master Looter
+a Master Looter shortcut	ทางลัดของ Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	สัตว์เลี้ยงจะเก็บอะไรก็ได้ตามใจมัน และตัวเกมไม่มีสวิตช์สำหรับเรื่องนี้เลย เมื่อเปิด: สัตว์เลี้ยงจะถูกบอกว่าไม่ก่อนที่มันจะเอื้อมไปหยิบไอเทมที่ตกอยู่บนพื้นซึ่งกฎไอเทม แท็ก ประเภท หรือขั้นต่ำของมูลค่าที่คุณตั้งไว้ปฏิเสธ และสิ่งที่มันเก็บจากศพซึ่งถูกกฎไอเทม แท็ก หรือประเภทปฏิเสธจะถูกลบออกจากกระเป๋าทันทีที่เข้ามา พร้อมข้อความบอกว่าอะไรหายไป ไอเทมเควสต์และไอเทมที่ถูกป้องกันจะไม่ถูกลบเด็ดขาด และของที่อยู่ในกระเป๋าอยู่แล้วจะไม่ถูกแตะต้อง
+a placed Field Pot or Bonfire	หม้อสนามหรือกองไฟที่วางไว้
 a reason this build of Master Looter does not know	สาเหตุที่ Master Looter เวอร์ชันนี้ไม่รู้จัก
 a sea creature you can ride, never caught	สัตว์ทะเลที่ขี่ได้ ไม่เคยถูกจับ
+a seed planted in your camp farm	เมล็ดพันธุ์ที่ปลูกไว้ในฟาร์มแคมป์ของคุณ
 a trap, not loot	กับดัก ไม่ใช่ของดรอป
+Abyss and Kuku	Abyss และ Kuku
 Abyss Gear	อุปกรณ์อเวจี
+Abyss gear, Kuku pots and their parts.	อุปกรณ์ Abyss, หม้อ Kuku และชิ้นส่วนของมัน
 abyss-gear	upakon-aweji
 Accent colors	สีเน้น
 Accepts any matching item of this category	รับไอเทมที่ตรงกันทั้งหมดในหมวดหมู่นี้
+Accessories	เครื่องประดับ
 ACTIVE	ทำงาน
 Active time	เวลาที่ใช้งาน
+Add	เพิ่ม
+add an item: type 3+ letters of its name	เพิ่มไอเทม: พิมพ์ชื่ออย่างน้อย 3 ตัวอักษรของมัน
 Add Stop Here	เพิ่มจุดแวะที่นี่
 Add to goals	เพิ่มไปยังเป้าหมาย
 Add to my collection	เพิ่มไปยังคอลเลกชันของฉัน
@@ -505,17 +87,29 @@ All categories	ทุกหมวดหมู่
 All missing pieces are already in Goals.	ชิ้นที่ขาดทั้งหมดอยู่ในเป้าหมายแล้ว
 All rarities	ทุกระดับความหายาก
 All sources	ทุกแหล่งที่มา
+allowed	อนุญาต
 Already in goals	อยู่ในเป้าหมายแล้ว
+also %s	และ %s ด้วย
 Always	เสมอ
+always	เสมอ
+always beats the class rule; never beats always	"เสมอ" ชนะกฎของประเภทเสมอ ส่วน "ไม่เลย" ชนะ "เสมอ"
 Always loot Tier+	เก็บระดับ+ เสมอ
 Amethyst	อเมทิสต์
+Ammunition	กระสุน
+an ore vein, left to your pickaxe while Mine ore veins for you is off	สายแร่ ที่ปล่อยให้เป็นหน้าที่ของอีเต้าคุณขณะที่ปิดสวิตช์ทุบสายแร่ให้คุณ
 another mod is changing stack limits instead	ม็อดอื่นกำลังเปลี่ยนขีดจำกัดการซ้อนแทน
+Arm mechanism containers too	กระตุ้นกล่องกลไกด้วย
+Arm nodes ourselves	กระตุ้นจุดเก็บของเอง
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	การกระตุ้นทะลุกำแพงได้ ควรตั้งระยะให้สั้น มิฉะนั้นคุณจะเก็บของทะลุกำแพงห้องถัดไป ยกเว้นแร่ซึ่งเอื้อมถึงได้ไกลสุดถึง 25 ม. เสมอ เพราะสายแร่ใช้เวลาหลายวินาทีในการตอบสนอง และถ้ารอจนยืนอยู่บนมันค่อยขอ มันจะเปิดช้าเกินจะมีประโยชน์
+Arming range	ระยะกระตุ้น
 ATK	โจมตี
 Attack Reagent	น้ำยาโจมตี
 Attributes	คุณสมบัติ
 Auto-GPS	GPS อัตโนมัติ
 Auto-Loot	เก็บอัตโนมัติ
+Auto-loot enabled	เปิดใช้งานลูทอัตโนมัติ
 Auto-loot missing goal ingredients	เก็บวัตถุดิบเป้าหมายที่ขาดอัตโนมัติ
+Auto-loot on / off	ลูทอัตโนมัติ เปิด / ปิด
 Auto-Loot: OFF	เก็บอัตโนมัติ: ปิด
 Auto-Loot: ON	เก็บอัตโนมัติ: เปิด
 Auto-Loot: PAUSED	เก็บอัตโนมัติ: พักชั่วคราว
@@ -525,25 +119,40 @@ Automation	ระบบอัตโนมัติ
 Azure steel	เหล็กสีคราม
 Back to item	กลับไปที่ไอเทม
 backpack packaged	กระเป๋าแพ็กแล้ว
+Backups	ข้อมูลสำรอง
 Bag	กระเป๋า
 Bag FULL	กระเป๋าเต็ม
 Bag: %lld  |  Chest: %lld  |  Total: %lld	กระเป๋า: %lld  |  หีบ: %lld  |  รวม: %lld
 Balanced	สมดุล
 Birds	นก
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	นกจะลงเกาะก็ต่อเมื่อที่ให้อาหารมีอาหารอย่างน้อยหนึ่งเปอร์เซ็นต์ จึงคงขนาดตามเกมไว้
 Blacksmith	ช่างตีเหล็ก
 Blacksmith / crafting location	ช่างตีเหล็ก / จุดคราฟต์
+blank for English	เว้นว่างไว้สำหรับภาษาอังกฤษ
+Bodies	ศพ
+bodies off	ศพ ปิด
+Books and papers	หนังสือและเอกสาร
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	รางวัลจากบอส, สิ่งประดิษฐ์, ไอเทมความทรงจำ, ถุงเหรียญ และหีบรางวัล
 Bottom Left	ล่างซ้าย
 Bottom Right	ล่างขวา
 Brass	ทองเหลือง
+Break veins open rather than emptying them	ทุบสายแร่ให้แตกแทนการดูดของออกจากมัน
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	ผีเสื้อ, ด้วง, แมลงปอ, ผึ้ง, แมงมุม, แมงป่อง, หอยทาก และสิ่งเล็ก ๆ อื่นที่เกมจัดเป็นแมลง ชนิดพันธุ์มาจากตารางสิ่งมีชีวิต สิ่งมีชีวิตที่ตารางระบุชื่อไม่ได้จะถูกจับก็ต่อเมื่อทุกหมวดที่มันอาจเป็นเปิดอยู่ทั้งหมด (สัตว์บินได้อาจเป็นปลา, แมลง หรือ นก)
 By name	ตามชื่อ
 By tier	ตามระดับ
 Can craft now:	คราฟต์ได้ตอนนี้:
+captured	จับสัญญาณได้แล้ว
+Carcasses	ซากสัตว์
+Carcasses and bodies	ซากสัตว์และศพ
+carcasses off	ซากสัตว์: ปิด
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	กระเป๋า: %d / %d ช่อง (%.0f%%)  |  ไม่ซ้ำ: %zu  |  จำนวน: %lld  |  มูลค่าประเมิน: %lld ทองแดง
 Catalog location	ตำแหน่งจากแคตตาล็อก
 Catalyst	ตัวเร่งปฏิกิริยา
 catalyst	ตัวเร่งปฏิกิริยา
+Catching	การจับสัตว์
 Category	หมวดหมู่
 Cats	แมว
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	สัตว์ที่จับได้ ทั้งมีชีวิตและที่วางอยู่ สิ่งมีชีวิตที่ตารางระบุชื่อได้จะทำตามกฎของประเภทมัน ปู, กุ้ง และปลาหมึกจัดเป็นอาหารทะเลอยู่ในหมวดอาหารและเครื่องดื่ม
 Center	กึ่งกลาง
 Changes the collection window, text and controls immediately. The game resolution is not changed.	เปลี่ยนหน้าต่างคอลเลกชัน ข้อความ และปุ่มควบคุมทันที ความละเอียดเกมไม่เปลี่ยนแปลง
 Changes the highlight colors while keeping the dark background and item tier colors.	เปลี่ยนสีเน้นโดยยังคงพื้นหลังสีเข้มและสีระดับไอเทมไว้
@@ -557,19 +166,30 @@ Circuit name...	ชื่อเส้นทาง...
 Circuit saved!	บันทึกเส้นทางแล้ว!
 Clam	หอย
 clam	หอย
+Class	ประเภท
+class %s	ประเภท %s
+Classes	ประเภท
 Classes & Item Groups	คลาสและกลุ่มไอเทม
+Clear	ล้าง
 Clear all goals	ล้างเป้าหมายทั้งหมด
 Clear Auto Pins	ล้างหมุดอัตโนมัติ
 Clear comparison	ล้างการเปรียบเทียบ
 Clear Filters	ล้างตัวกรอง
+Clear floors	ล้างเกณฑ์
+Clear multipliers	ล้างตัวคูณ
 Clear opened chests	ล้างหีบที่เปิดแล้ว
+Clear overrides	ล้างการแทนที่
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	ล้างสิ่งที่เซสชันนี้สรุปได้จากกระเป๋าของคุณ จุดเก็บของที่ตั้งชื่อโดยตาราง prefab จะไม่ได้รับผลกระทบ
+Click again to reset	คลิกอีกครั้งเพื่อรีเซ็ต
 Click to set game destination	คลิกเพื่อตั้งจุดหมายในเกม
 Click to view details	คลิกเพื่อดูรายละเอียด
+Close	ปิด
 closed	ปิด
 Closer to you	ใกล้คุณมากขึ้น
 Closest first	ใกล้ที่สุดก่อน
 Collectible	ของสะสม
 Collection	คอลเลกชัน
+Collection Mastery	ความชำนาญคอลเลกชัน
 Collection route completed!	เส้นทางคอลเลกชันเสร็จสมบูรณ์!
 Collections progress	ความคืบหน้าคอลเลกชัน
 Collector & Tier Rules	กฎนักสะสมและระดับ
@@ -581,11 +201,21 @@ Compare equipment	เปรียบเทียบอุปกรณ์
 Comparing (Base)	กำลังเปรียบเทียบ (หลัก)
 Complete Armor Sets	ชุดเกราะครบเซต
 Completed Sets	เซตที่ครบแล้ว
+container (off)	กล่อง (ปิด)
+Containers	กล่อง
+containers off	กล่อง: ปิด
 Context Pauses	การหยุดชั่วคราวตามบริบท
+Controller	คอนโทรลเลอร์
 Copper/hour (list price)	ทองแดง/ชั่วโมง (ราคาป้าย)
+Copy	คัดลอก
 Copy missing list	คัดลอกรายการที่ขาด
+Copy path	คัดลอกพาธ
+Copy to the clipboard.	คัดลอกไปยังคลิปบอร์ด
+corpse	ศพ
+corpse already searched	ศพถูกค้นแล้ว
+corpse: loot drops separately	ศพ: ของหล่นแยกต่างหาก
 Craft	คราฟต์
-Craft Lucrativo	คราฟต์ทำกำไร
+Profitable Craft	คราฟต์ทำกำไร
 Craftable Gear	อุปกรณ์ที่คราฟต์ได้
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	คราฟต์ที่ขาด: %d/%d  |  วัตถุดิบพร้อม: %d/%zu  |  มูลค่าวัตถุดิบ: %lld ทองแดง
 Crafting	การคราฟต์
@@ -593,7 +223,10 @@ Crafting / Blueprints	การคราฟต์ / แบบแปลน
 Crafting station	โต๊ะคราฟต์
 Crafting Tree	ผังการคราฟต์
 Creature	สิ่งมีชีวิต
+creature	สิ่งมีชีวิต
+Creatures	สิ่งมีชีวิต
 Crimson and gold	แดงเลือดหมูและทอง
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: ย้าย %s มาที่นี่จาก \"%s\" ซึ่งไม่มีปุ่มแล้ว
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s เปิดเมนูนี้ จึงทำสิ่งนั้นด้วยไม่ได้
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: พบปลั๊กอินซ้ำซ้อนและไม่ได้เริ่มทำงาน บันทึกได้ระบุชื่อทั้งสองไฟล์ไว้ กรุณาลบออกหนึ่งไฟล์
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: มีม็อดเก็บของอื่น (%s) ติดตั้งอยู่ การปิดตัวนี้ไม่ได้หยุดตัวนั้น กรุณาลบออกหนึ่งตัว
@@ -609,50 +242,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: เมนูอยู่ในโหมดดู เกมจะคุมเมาส์ไว้ กด %s เพื่อใช้งาน
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: ปิดการขุดแร่สำหรับเซสชันนี้ รีสตาร์ทเพื่อกู้คืน
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: กำลังหยิบของที่มีเจ้าของ เกมถือว่าเป็นการขโมย
+Crops	พืชผล
+crops off	พืชผล: ปิด
 Custom	กำหนดเอง
 Custom Circuit	เส้นทางกำหนดเอง
 cycle	รอบ
+Damaged gear	อุปกรณ์ชำรุด
+Dead zone around you	เขตปลอดภัยรอบตัวคุณ
+Decision	การตัดสิน
 Decrease interface size	ลดขนาดอินเทอร์เฟซ
 DEF	ป้องกัน
+default	ค่าเริ่มต้น
 Defense Reagent	น้ำยาป้องกัน
 Delete	ลบ
+Detailed log	บันทึกละเอียด
 Detected nearby in the world	ตรวจพบใกล้เคียงในโลก
+DirectX 12 hooks	ฮุก DirectX 12
 Distance (m)	ระยะทาง (ม.)
+does not respond	ไม่ตอบสนอง
 Dogs	สุนัข
 Drag to pan, wheel to zoom	ลากเพื่อเลื่อน หมุนลูกกลิ้งเพื่อซูม
+Draw water from wells	ตักน้ำจากบ่อ
 Drop Bestiary	สารานุกรมของดรอป
+Drop refused loot from bodies	ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น
 Drop source	แหล่งดรอป
 Dropped in world	ตกอยู่ในโลก
 Drops	ของดรอป
 Durability	ความทนทาน
+Dyes	สีย้อม
+dyes off	สีย้อม: ปิด
+Each item goes to the first storage in this list that takes it.	แต่ละไอเทมจะไปยังคลังแรกในรายการนี้ที่รับมันได้
 Effect	ผลลัพธ์
+Empty your big stacks before turning this down or off.	เทสแตกก้อนใหญ่ของคุณให้ว่างก่อนที่จะลดค่านี้ลงหรือปิดมัน
+Empty: auto-store may move anything a storage takes.	ว่างเปล่า: การเก็บอัตโนมัติสามารถย้ายอะไรก็ได้ที่คลังรับได้
 Enable or restrict categories collected automatically in the world.	เปิดใช้งานหรือจำกัดหมวดหมู่ที่เก็บอัตโนมัติในโลก
+Engine	เอนจิน
+English	อังกฤษ
 Enhancement	การเสริมพลัง
 Enter through the portal to open CrimsonQoL.	เข้าผ่านพอร์ทัลเพื่อเปิด CrimsonQoL
+entity	entity
+entity %08X	entity %08X
+entity %08X, %d items across every store	entity %08X, %d ไอเทมในทุกที่เก็บ
+entity %08X, bag %d of %d slots, %d items across every store	entity %08X, กระเป๋า %d จาก %d ช่อง, %d ไอเทมในทุกที่เก็บ
 Esfolar	แล่หนัง
 Estimated at list price	ประเมินจากราคาป้าย
+Event descriptors	descriptor เหตุการณ์
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	หินทุกชนิด: เศษแร่และเศษหินบนพื้น สายแร่ ก้อนหินใหญ่ กองเศษหิน และหินจากเหมืองหิน สายแร่จะถูกทุบแตกตรงที่มันตั้งอยู่ แล้วเก็บของข้างในขึ้นจากพื้น ซึ่งก็คือสิ่งที่พลั่วขุดของคุณทำ และเป็นเหตุผลที่พลั่วขุดที่ดีกว่าคุ้มค่าแก่การพกติดตัว: โบนัสผลผลิตการทำเหมืองของเครื่องมือมีผลกับของที่ร่วงออกมา ไม่ใช่กับจุดเก็บของ สายแร่แต่ละจุดจะถูกตีครั้งเดียวแล้วปล่อยไว้จนกว่าเกมจะนำมันกลับมา การเอื้อมไปยังสายแร่จะเริ่มไกลเท่าที่การสแกนมองเห็น เพราะสายแร่ใช้เวลาหลายวินาทีกว่าจะตอบสนอง ในขณะที่พุ่มไม้ใช้เพียงเสี้ยววินาที\n\nหินเคยมีสวิตช์ของตัวเอง และการแยกแบบนั้นไม่เคยอยู่ตัว: เกมจัดหินจากเหมืองหินส่วนใหญ่ไว้ใต้หมวดการทำเหมือง การปิดหินจึงยังปล่อยให้มันเข้ามาอยู่ดี หากต้องการเก็บแร่แล้วทิ้งหินไว้ ให้ปฏิเสธประเภท stone ในแท็บประเภท ซึ่งครอบคลุมหิน หินคุณภาพดี หินไร้ตำหนิ และหินย้อย และหินทุกก้อนที่เกมบอกว่าไม่มีอย่างอื่นอยู่ข้างในจะถูกทิ้งไว้ที่เดิม รวมถึงหินในเหมืองและหินย้อยด้วย สายแร่ที่มีแร่หรืออัญมณีอยู่ด้วยจะยังถูกทุบต่อไป เพราะการปฏิเสธหินไม่ใช่การปฏิเสธสิ่งที่อยู่ข้าง ๆ มัน ในที่ที่เกมไม่ได้อธิบายจุดเก็บของไว้เลย ต้องปฏิเสธทั้งแร่ อัญมณี และหิน ทั้งหมด จุดนั้นจึงจะถูกข้ามไป
+every stack at least %d, by %s	ทุกสแตกอย่างน้อย %d โดย %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	ขีดจำกัดของไอเทมที่สแตกได้ทุกชิ้นจะถูกคูณตอนเกมเริ่มทำงาน การตั้งค่านี้จะถูกบันทึกลงใน ini ของมอดนั้นเองทันทีที่คุณเลือก
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	ขนาดของคลังทุกแห่งและจำนวนช่องที่ใช้ไป จะถูกเขียนลงใน PrivateStorageMaster.log แนบไฟล์นี้ไปกับรายงานเรื่องขนาด
 everything in range	ทุกอย่างในระยะ
 Everything needed is in the bag	ของที่ต้องการทั้งหมดอยู่ในกระเป๋าแล้ว
 Expand sub-recipes (raw materials)	ขยายสูตรย่อย (วัตถุดิบดิบ)
 Expedition location from catalog	ตำแหน่งสำรวจจากแคตตาล็อก
 Export one-file backup	ส่งออกไฟล์สำรองเดี่ยว
+Extra ore per vein	แร่ส่วนเสริมต่อสายแร่
+failed	ล้มเหลว
 Fast Farm	ฟาร์มเร็ว
+fast-travel artifact	สิ่งประดิษฐ์เดินทางด่วน
 Favorite food	อาหารโปรด
+filter classes	กรองตามประเภท
+filter tags	กรองตามแท็ก
+Filters	ตัวกรอง
 Filters & Safety	ตัวกรองและความปลอดภัย
 First found	พบครั้งแรก
+Fish	ปลา
 fish legendary-fish	pla pla-tamnan
+fish off	ปลา: ปิด
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	ปลาและสิ่งอื่นที่จับได้ในน้ำ: ปู, กุ้ง, ปลาหมึก, ปลาดาว และม้าน้ำ
+Floor	เกณฑ์
 Flower Pot	กระถางดอกไม้
 flower-pot	krathang-dokmai
 Follow	ติดตาม
+Food and drink	อาหารและเครื่องดื่ม
+Forget	ลืม
+found	พบแล้ว
 Frame pins	กรอบหมุด
 Fruit	ผลไม้
 fruit	ผลไม้
 Full Set Crafting Economy	เศรษฐกิจการคราฟต์ครบเซต
+Furniture	เฟอร์นิเจอร์
+Furniture and decor	เฟอร์นิเจอร์และของตกแต่ง
+furniture node (off)	จุดเฟอร์นิเจอร์ (ปิด)
+furniture off	เฟอร์นิเจอร์: ปิด
 Furtar	ขโมย
+Game functions	ฟังก์ชันของเกม
+Game functions did not resolve; see Status.	ฟังก์ชันของเกมยังไม่พบ ดูที่แท็บสถานะ
 Game map detected; native scale unavailable	ตรวจพบแผนที่เกม; ไม่สามารถใช้สเกลต้นฉบับได้
 Game map zoom: %.2fx	ซูมแผนที่เกม: %.2fx
+game size (%d)	ขนาดของเกม (%d)
+Game window	หน้าต่างเกม
+Game-thread pump	Game-thread pump
 Gather Multipliers	ตัวคูณการเก็บเกี่ยว
 Gather node	จุดเก็บเกี่ยว
+gather node	จุดเก็บของ
+Gathering	การเก็บเกี่ยว
+General	ทั่วไป
+general	ทั่วไป
 Go there	ไปที่นั่น
 GO THERE -> %.0fm	ไปที่นั่น -> %.0fm
 GOAL	เป้าหมาย
@@ -664,6 +350,8 @@ GPS set to nearest Shop.	ตั้ง GPS ไปยังร้านค้า�
 Grain	ธัญพืช
 grain	ธัญพืช
 Grid	ตาราง
+Ground items	ไอเทมบนพื้น
+Groups	กลุ่ม
 Guide	คู่มือ
 Guide missing material	นำทางวัตถุดิบที่ขาด
 Guide on map	นำทางบนแผนที่
@@ -671,10 +359,18 @@ Heading there	กำลังเดินทางไป
 Heading to	มุ่งหน้าไปยัง
 Health Reagent	น้ำยาฟื้นฟูเลือด
 herb	สมุนไพร
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	จุดเก็บสมุนไพร ดอกไม้ และเห็ด รวมถึงของแบบเดียวกันที่ตกอยู่บนพื้น เมล็ดพันธุ์ด้วย พืชอาหารมีสวิตช์ของตัวเอง หากต้องการเก็บสมุนไพรแล้วทิ้งเมล็ดไว้ หรือสลับกัน ให้ปฏิเสธประเภทในแท็บประเภท: herb กับ seed แยกกันอยู่ที่นั่น วิธีนี้จะคัดของที่ตกอยู่บนพื้นทีละชิ้น และยังไปถึงจุดเก็บของด้วยในทุกที่ที่เกมบอกว่าจุดนั้นมีอะไรอยู่: ปฏิเสธ herb แล้วกอสมุนไพรจะถูกปล่อยไว้ จุดเก็บพืชเป็นของคละกันหลายอย่าง ให้ทั้งธัญพืชและวัสดุงานฝีมือด้วย และสำหรับจุดที่เกมไม่ได้อธิบายไว้ สวิตช์นี้คือการควบคุมเพียงอย่างเดียว
 Hide already collected	ซ่อนที่เก็บแล้ว
 Hide tags	ซ่อนแท็ก
 History	ประวัติ
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	กดปุ่มค้างไว้ แล้วกดปุ่มที่ใช้เปิดมัน (Escape เพื่อยกเลิก)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	กดปุ่มอย่างน้อยหนึ่งปุ่มค้างไว้ แล้วกดปุ่มที่ใช้เปิดคลัง ปุ่มที่กดจะถูกซ่อนจากเกมในขณะที่ปุ่มอื่นยังถูกกดค้างอยู่
+Hold other keys back while Ctrl is down	กันปุ่มอื่นไว้ขณะกด Ctrl ค้าง
+hold two buttons (Escape cancels)	กดสองปุ่มค้างไว้ (Escape ยกเลิก)
+Household clutter and collectibles, most of it worthless.	ของกระจุกกระจิกในบ้านและของสะสม ส่วนใหญ่ไม่มีค่าอะไร
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	จำนวนช่องคลังส่วนตัวที่ได้มาจากส่วนขยายที่คุณซื้อและจากเนื้อเรื่อง ยอดรวมของแถบเลื่อนนับรวมช่องเหล่านี้ด้วย ดังนั้นขนาดพื้นฐานคือยอดรวมลบด้วยจำนวนนี้
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	ความถี่ในการอ่านฉาก การสแกนทำงานบนเธรดของตัวเอง มีเพียงการดึงข้อมูลครั้งสุดท้ายเท่านั้นที่กินเวลาของเกมเสี้ยวมิลลิวินาที
 How to obtain	วิธีได้รับ
 How to obtain (Direct)	วิธีได้รับ (โดยตรง)
 Icon size	ขนาดไอคอน
@@ -685,30 +381,75 @@ In chest	ในหีบ
 In chest / container	ในหีบ / ภาชนะ
 In your collection	ในคอลเลกชันของคุณ
 INACTIVE	ไม่ทำงาน
+incomplete	ไม่ครบ
 Increase interface size	เพิ่มขนาดอินเทอร์เฟซ
+Insects	แมลง
+insects off	แมลง: ปิด
 Inspect item	ตรวจสอบไอเทม
+installed	ติดตั้งแล้ว
 Inventory Overview	ภาพรวมกระเป๋า
 it could not find where the game reads its item table	ไม่พบตำแหน่งที่เกมอ่านตารางไอเทม
 it is the one changing stack limits	ตัวนี้เป็นผู้เปลี่ยนขีดจำกัดการซ้อน
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	ใช้ราคาตั้งของไอเทมจากข้อมูลเกม ซึ่งร้านค้าจะจ่ายน้อยกว่านั้นเมื่อคุณขาย ไอเทมที่ไม่มีราคาตั้งจะไม่ถูกกรองด้วยเงื่อนไขนี้เลย
+Item	ไอเทม
+item %u	ไอเทม %u
+Item database	ฐานข้อมูลไอเทม
+item name not loaded yet	ยังไม่ได้โหลดชื่อไอเทม
+item names unavailable	ไม่มีชื่อไอเทมให้ใช้
+Item stacks: %s	สแตกไอเทม: %s
+Item table	ตารางไอเทม
+Items	ไอเทม
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	ไอเทมที่การเก็บอัตโนมัติจะปล่อยไว้ในกระเป๋าเสมอ ค่าเริ่มต้นคือสกุลเงินทุกชนิด: เงิน, ถุงเหรียญ, แท่งทอง, กองทุนและเสบียงแคมป์, โทเคน และพันธบัตร รีเซ็ตเป็นค่าเริ่มต้นด้านล่างเพื่อนำรายการนั้นกลับมา
 Items detected in the world around you right now.	ไอเทมที่ตรวจพบรอบตัวคุณในขณะนี้
+Items lying in the world, including drops from enemies.	ไอเทมที่วางอยู่ในโลกเกม รวมถึงของที่ดรอปจากศัตรู
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	ไอเท็มในประเภทนี้ที่มีราคาตั้งต่ำกว่าจำนวนทองแดงนี้จะถูกข้าม โดยใช้แทนราคาตั้งต่ำสุดในแท็บทั่วไป ลากหรือกด Ctrl+คลิกเพื่อพิมพ์ตัวเลข ที่ 0 ประเภทนี้จะทำตามแท็บทั่วไป
+Items on the ground	ไอเทมบนพื้น
+Items raised	ไอเทมที่ถูกเพิ่ม
 Items/hour	ไอเทม/ชั่วโมง
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	การ์ดรายละเอียดจะแสดงที่นี่: แหล่งที่พบ ค่าสถานะ และปุ่มปักหมุดหรือนำทาง
 its hook could not be installed	ไม่สามารถติดตั้ง hook ได้
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	การตั้งค่าของมันอยู่ใน PrivateStorageMaster.ini ข้างปลั๊กอิน การเปลี่ยนแปลงที่นี่จะถูกบันทึกไว้ที่นั่นทันที
 Jade	หยก
 Jewel	อัญมณี
 jewel	อัญมณี
 Keyboard & Mouse Shortcuts	คีย์ลัดคีย์บอร์ดและเมาส์
+Keys	ปุ่ม
+Keys and tools	ปุ่มและเครื่องมือ
 Kuku Pot Sealed Item	ไอเทมผนึกไห Kuku
 kuku-pot-item	item-hai-kuku
+Language	ภาษา
+Largest limit	ขีดจำกัดสูงสุด
+Last error	ข้อผิดพลาดล่าสุด
+learned from the game	เรียนรู้จากเกม
+Leave every size alone	ไม่แตะต้องขนาดใด ๆ เลย
+Leave living creatures alone	ปล่อยสิ่งมีชีวิตที่ยังมีชีวิตไว้
+left as the game has them	ปล่อยไว้ตามที่เกมกำหนด
 Legendary mounts	พาหนะในตำนาน
 List	รายการ
+List price	ราคาตั้ง
+list price %lld copper	ราคาตั้ง %lld ทองแดง
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	ประเมินราคาป้าย: ราคาป้ายสินค้าหักด้วยราคาวัตถุดิบ ร้านค้ารับซื้อต่ำกว่าราคาป้าย
+Load	โหลด
+load a save to see it	โหลดเซฟเพื่อดู
 Load Circuit	โหลดเส้นทาง
+loaded	โหลดแล้ว
 Loading databases...	กำลังโหลดฐานข้อมูล...
 Loading item data...	กำลังโหลดข้อมูลไอเทม...
 Location report copied to clipboard.	คัดลอกรายงานตำแหน่งไปยังคลิปบอร์ดแล้ว
+locked	ล็อกอยู่
+Log	บันทึก
+Log: %ls	บันทึก: %ls
+Loot	ลูท
+Loot all	ลูททั้งหมด
+Loot engine	เอนจินลูท
+Loot engine not started.	เอนจินลูทยังไม่เริ่มทำงาน
+Loot everything in range now	ลูททุกอย่างในระยะทันที
+Loot everything in range once	ลูททุกอย่างในระยะครั้งเดียว
 Loot sources from %s (%d):	แหล่งดรอปจาก %s (%d):
+loot: %s	ลูท: %s
 looted	เก็บแล้ว
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	การลดตัวคูณจะไม่ทำให้สแตกที่คุณสร้างไว้แล้วเล็กลง ช่องที่มีของมากกว่าที่เกมอนุญาตในตอนนี้จะยังคงเก็บของไว้จนกว่าคุณจะเอาออกไปบ้าง และของที่เกินขีดจำกัดใหม่อาจสูญหายได้
+machinery or a fixture, not loot	เครื่องจักรหรือสิ่งติดตั้ง ไม่ใช่ของเก็บ
 Map	แผนที่
 Map & Pins Behavior	พฤติกรรมแผนที่และหมุด
 Map coordinates	พิกัดแผนที่
@@ -725,22 +466,37 @@ Mark Chest##rad	มาร์กหีบ##rad
 Mark nearby chest opened	ทำเครื่องหมายหีบใกล้เคียงว่าเปิดแล้ว
 Marked chest as opened: %s	ทำเครื่องหมายหีบว่าเปิดแล้ว: %s
 markers	เครื่องหมาย
+Master Looter v%s for game build %s	Master Looter v%s สำหรับเกมบิลด์ %s
+Materials	วัตถุดิบ
 Maximum map icons	จำนวนไอคอนแผนที่สูงสุด
 Meat	เนื้อ
 meat	เนื้อ
+mechanism part	ชิ้นส่วนกลไก
 Medicinal Herb	สมุนไพรรักษาโรค
+Memory chips and puzzle parts	ชิปความทรงจำและชิ้นส่วนปริศนา
+Mine ore veins for you	ทุบสายแร่ให้คุณ
+Minimum list price (copper)	ราคาตั้งต่ำสุด (ทองแดง)
 Missing	ขาด
+missing	ขาดหาย
 Missing gear list price: %lld copper (Craft delta: %+lld)	ราคาป้ายอุปกรณ์ที่ขาด: %lld ทองแดง (ส่วนต่างคราฟต์: %+lld)
+missing MasterLooter.items.tsv	ไม่พบ MasterLooter.items.tsv
 Missing materials list copied to clipboard!	คัดลอกรายการวัตถุดิบที่ขาดไปยังคลิปบอร์ดแล้ว!
 Missing raw materials	วัตถุดิบดิบที่ขาด
+mission object	วัตถุภารกิจ
 more	เพิ่มเติม
+more matches; type more of the name	ยังมีรายการที่ตรงกันอีก พิมพ์ชื่อให้มากขึ้น
 Most profitable	กำไรสูงสุด
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	ของส่วนใหญ่ในเกมให้คุณสแตกได้ถึง 100 ชิ้น ดังนั้นที่ x10 จะเก็บได้ 1000 ชิ้น มีผลกับทุกอย่างที่สแตกได้ และไม่มีผลกับสิ่งที่สแตกไม่ได้ เช่น อาวุธและชุดเกราะ และสแตกที่ลึกที่สุดในเกมจะหยุดอยู่ที่ขีดจำกัดที่มอดนั้นรายงานไว้ด้านบน การเลือกตัวคูณที่มากขึ้นจะมีผลทันที ส่วนตัวที่น้อยกว่าจะรอจนกว่าจะเริ่มเกมครั้งถัดไป เพราะสแตกที่สร้างไว้แล้วไม่สามารถลดขนาดให้เล็กกว่าจำนวนที่มีอยู่ในนั้นได้
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	ของส่วนใหญ่ในเกมให้คุณสแตกได้ถึง 100 ชิ้น ดังนั้นที่ x10 จะเก็บได้ 1000 ชิ้น มีผลกับทุกอย่างที่สแตกได้ และไม่มีผลกับสิ่งที่สแตกไม่ได้ เช่น อาวุธและชุดเกราะ และสแตกที่ลึกที่สุดในเกมจะหยุดอยู่ที่ขีดจำกัดที่มอดนั้นรายงานไว้ด้านบน ตัวคูณนี้จะถูกอ่านตอนเกมเริ่มทำงาน จึงต้องรีสตาร์ทเกมก่อนจึงจะเห็นผล
+Mounts and vehicles	พาหนะและยานพาหนะ
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	ตัวคูณถูกบันทึกทันที; รีสตาร์ทเกมหนึ่งครั้งเพื่อให้ hook การเก็บเกี่ยวใหม่ทำงาน
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	คูณของดรอปจากจุดเก็บเกี่ยวและสายแร่ผ่านระบบเก็บอัตโนมัติ (ไม่รวมการเก็บด้วยมือหรือศพ)
 Mushroom	เห็ด
 mushroom	เห็ด
 My Bag & Storages	กระเป๋าและคลังของฉัน
 My collection	คอลเลกชันของฉัน
+name a new preset	ตั้งชื่อพรีเซ็ตใหม่
+Nearby	ใกล้เคียง
 Nearby Items	ไอเทมใกล้เคียง
 Nearby only	เฉพาะใกล้เคียง
 Nearby: %d  |  Missing nearby: %d	ใกล้เคียง: %d  |  ขาดใกล้เคียง: %d
@@ -748,15 +504,20 @@ Nearest Blacksmith	ช่างตีเหล็กที่ใกล้ที�
 Nearest Blacksmith pinned on map!	ปักหมุดช่างตีเหล็กที่ใกล้ที่สุดบนแผนที่แล้ว!
 Nearest Shop	ร้านค้าที่ใกล้ที่สุด
 Never	ไม่เลย
+never	ไม่เลย
+Never move	ไม่ย้ายเลย
 NEW	ใหม่
 New collection discoveries	การค้นพบคอลเลกชันใหม่
 NEW COLLECTION PIECE!	ชิ้นส่วนคอลเลกชันใหม่!
 New found	พบใหม่
 Next missing nearby	ชิ้นที่ขาดถัดไปใกล้เคียง
 Next Stop	จุดแวะถัดไป
+no	ไม่
 No Blacksmith coordinates indexed.	ไม่มีพิกัดช่างตีเหล็กในดัชนี
 No exact map location	ไม่มีตำแหน่งแผนที่ที่แน่นอน
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	ยังไม่มีเป้าหมายที่ปักหมุด คลิก \"ปักหมุดเป้าหมาย\" บนไอเทมเพื่อติดตามและรวมวัตถุดิบ
+no interaction node	ไม่มีจุดโต้ตอบ
+no item by that name that is not listed already	ไม่มีไอเทมชื่อนั้นที่ยังไม่อยู่ในรายการ
 No item overrides yet. Search by Portuguese or English name to set one.	ยังไม่มีการกำหนดกฎพิเศษ ค้นหาด้วยชื่อโปรตุเกสหรืออังกฤษเพื่อตั้งค่า
 No items skipped by filters yet this session.	ยังไม่มีไอเทมที่ถูกข้ามโดยตัวกรองในเซสชันนี้
 No known location for the missing materials	ไม่พบตำแหน่งที่ทราบสำหรับวัตถุดิบที่ขาด
@@ -774,31 +535,82 @@ No Shop coordinates indexed.	ไม่มีพิกัดร้านค้า
 No source listed	ไม่ระบุแหล่งที่มา
 No uncollected stops with coordinates found for route.	ไม่พบจุดแวะที่ยังไม่เก็บซึ่งมีพิกัดสำหรับเส้นทาง
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	จุดเก็บเกี่ยวตั้งชื่อตาม prefab; ส่วนที่ขาดในตารางจะถูกระบุเมื่อเก็บเกี่ยวครั้งแรก หมายเลขชนิดเปลี่ยนไปในแต่ละเซสชัน จึงไม่มีการจำหลังออกเกม
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	จุดเก็บของที่ตาราง prefab ไม่มีชื่อ และยังไม่ให้ผลผลิตอะไรในเซสชันนี้ ปิด (ค่าเริ่มต้น) จะเว้นไว้เฉย ๆ เปิด จะทำให้มอดเก็บมันเพื่อดูว่าคืออะไร ซึ่งหมายความว่าต้นไม้อาจถูกเก็บได้แม้ปิดสวิตช์พืชอยู่
+none	ไม่มี
 none saved yet	ยังไม่ได้บันทึก
+none seen	ยังไม่พบเลย
 Normal mounts	พาหนะทั่วไป
 North##rad	เหนือ##rad
 Not found yet	ยังไม่พบ
+not found yet	ยังไม่พบ
+not found, bound keys also reach the game	ไม่พบ ปุ่มที่ผูกไว้จะส่งผลถึงเกมด้วย
+not in item database	ไม่อยู่ในฐานข้อมูลไอเทม
+Not on this game version: Private Storage Master could not find the move it needs.	ไม่รองรับเกมเวอร์ชันนี้: Private Storage Master หาฟังก์ชันการย้ายที่ต้องใช้ไม่พบ
+not ready (node empty)	ยังไม่พร้อม (จุดเก็บของว่างเปล่า)
+not resolved yet	ยังไม่พบ
+not started	ยังไม่เริ่ม
+not yet	ยังไม่
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	ยังไม่ได้รับในคอลเลกชันนี้ ระยะทางเป็นเส้นตรง แผนที่เกมจะคำนวณเส้นทางให้
 Note (optional)	บันทึก (ไม่บังคับ)
+nothing	ไม่มีอะไร
 Nothing looted yet this session.	ยังไม่ได้เก็บอะไรเลยในเซสชันนี้
 Nothing profitable matches the current filters.	ไม่มีรายการที่ทำกำไรตรงกับตัวกรองปัจจุบัน
+nothing taken yet this session	ยังไม่ได้เก็บอะไรในเซสชันนี้
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	ของที่คุณเก็บเองจะไม่ถูกลบเลย ไม่ว่าจะมีสัตว์เลี้ยงหรือทหารรับจ้างออกมาด้วยหรือไม่
 Notify when a collection category or set is completed	แจ้งเตือนเมื่อหมวดหมู่คอลเลกชันหรือเซตครบ
+now %d of %d used	ตอนนี้ใช้ไป %d จาก %d
 NPCs & Rewards	NPC และรางวัล
+Object	วัตถุ
+object	วัตถุ
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	วัตถุถูกเรียงจากใกล้ไปไกล พร้อมกฎที่ตัดสินแต่ละชิ้น จุดเก็บของที่ว่างเปล่าจะแสดงว่ายังไม่พร้อมจนกว่าเกมหรือการกระตุ้นจะเติมข้อมูลให้ สิ่งที่คุณสวมใส่และถืออยู่จะไม่แสดงในรายการ
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	วัตถุที่อยู่ใกล้กว่านี้จะถือว่าเป็นอุปกรณ์ของคุณเอง เป็นตาข่ายนิรภัย เพราะอุปกรณ์ของคุณจะถูกจดจำด้วยวิธีอื่นด้วยเช่นกัน
+Objects per burst press	จำนวนวัตถุต่อการกดเก็บรวด
+Objects per scan	จำนวนวัตถุต่อการสแกน
+Off	ปิด
+off	ปิด
+off, see the error below	ปิด ดูข้อผิดพลาดด้านล่าง
+off, the mod is disabled	ปิด มอดถูกปิดใช้งาน
+on a living creature	บนสิ่งมีชีวิตที่ยังมีชีวิตอยู่
+on the player	อยู่บนตัวผู้เล่น
+on XInput slot %d	บนช่อง XInput %d
 On-screen notices	การแจ้งเตือนบนหน้าจอ
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	คลิกเดียวต่อหนึ่งตระกูล ตารางด้านล่างยังตั้งค่าแต่ละประเภทแยกได้อยู่ กลุ่มจะแสดงขีดกลางเมื่อมีเพียงบางส่วนเปิดอยู่
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	ใช้ปุ่มเดียวเดี่ยว ๆ ระบบไม่อ่านปุ่มผสมกับ Ctrl หรือ Alt เพราะปุ่มเหล่านี้จะไม่ทำงานขณะกด Ctrl หรือ Alt ค้างไว้
 Only missing	เฉพาะที่ขาด
 Only missing drops	เฉพาะของดรอปที่ขาด
+Only move what was picked up	ย้ายเฉพาะของที่เพิ่งเก็บมา
 open	เปิด
 Open an enemy in the Drop Bestiary:	เปิดศัตรูในสารานุกรมของดรอป:
+Open and close this menu	เปิดและปิดเมนูนี้
+Open folder	เปิดโฟลเดอร์
+Open now	เปิดตอนนี้
 Opened chests tracked: %d	หีบที่เปิดแล้วที่ติดตาม: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	เปิดโฟลเดอร์ใน Explorer บันทึกจะถูกเขียนใหม่ทุกครั้งที่เปิดเกม และเป็นสิ่งที่ควรแนบไปกับรายงานปัญหา
+Ore and stone	แร่และหิน
+ore off	แร่: ปิด
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	แร่ อัญมณี หิน ไม้ หนัง สมุนไพร สีย้อม สินค้าการค้า และวัตถุดิบคราฟต์อื่น ๆ
 Other sources	แหล่งอื่น
 Others	อื่นๆ
+out of range	นอกระยะ
+Overlay	โอเวอร์เลย์
+Override	การแทนที่
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	ข้ามตัวกรองคลาส/มูลค่าสำหรับไอเทมระดับนี้ขึ้นไป (เควส การขโมย และกฎห้ามเก็บยังคงได้รับการปกป้อง)
 Overview	ภาพรวม
+owned by someone (theft)	มีเจ้าของ (การขโมย)
+Ownership	ความเป็นเจ้าของ
+Ownership oracle	ระบบตรวจสอบเจ้าของ
+Pace	จังหวะการทำงาน
 Pack	แพ็ก
+part of a creature or a mechanism	ชิ้นส่วนของสิ่งมีชีวิตหรือกลไก
+part of a mechanism, not loose loot	เป็นส่วนหนึ่งของกลไก ไม่ใช่ของที่ตกอยู่
+part of the Reed Field quest, take it by hand	ส่วนหนึ่งของเควสต์ Reed Field ให้เก็บด้วยมือ
 Pause at camp or house	พักเมื่ออยู่ในค่ายหรือบ้าน
 Pause while mounted	พักขณะขี่พาหนะ
+paused: %s	หยุดชั่วคราว: %s
 Personal milestone completed: %s	เป้าหมายส่วนตัวสำเร็จ: %s
+Pets and companions follow the filters	สัตว์เลี้ยงและเพื่อนร่วมทางทำตามตัวกรอง
 pick one	เลือกหนึ่งอย่าง
+pick up off	การเก็บของพื้น: ปิด
 Pieces in this set	ชิ้นส่วนในเซตนี้
 Pin at Player	ปักหมุดที่ผู้เล่น
 Pin closest missing	ปักหมุดของขาดที่ใกล้ที่สุด
@@ -815,15 +627,35 @@ Pinned in goals	ปักหมุดในเป้าหมายแล้ว
 Pinned in overlay (in-game map offline or no coordinates)	ปักหมุดในโอเวอร์เลย์แล้ว (แผนที่เกมออฟไลน์หรือไม่มีพิกัด)
 Pinned on World Map (known location)!	ปักหมุดบนแผนที่โลกแล้ว (ตำแหน่งที่ทราบ)!
 Plan Full Set	วางแผนครบเซต
+Plants	พืช
+plants off	พืช: ปิด
+Player	ผู้เล่น
+Player equipment.	อุปกรณ์ของผู้เล่น
+Player not found in the scene yet.	ยังไม่พบผู้เล่นในฉาก
 Player: %.1f, %.1f, %.1f	ผู้เล่น: %.1f, %.1f, %.1f
 Popup Corner	มุมการแจ้งเตือน
 Portable backup imported and restored.	นำเข้าและกู้คืนไฟล์สำรองแบบพกพาแล้ว
 Preset applied: Balanced	ใช้พรีเซ็ต: สมดุล
 Preset applied: Fast Farm	ใช้พรีเซ็ต: ฟาร์มเร็ว
 Preset applied: Safe	ใช้พรีเซ็ต: ปลอดภัย
+Presets	พรีเซ็ต
+press a key (Escape cancels)	กดปุ่ม (Escape ยกเลิก)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	กดปุ่ม พร้อม Ctrl, Shift หรือ Alt ได้ถ้าต้องการ (Escape เพื่อยกเลิก)
+Private Storage expansions	ส่วนขยายคลังส่วนตัว
+Private Storage Master %s for game build %s	Private Storage Master %s สำหรับเกมบิลด์ %s
+Private Storage Master did not hand over its defaults	Private Storage Master ไม่ได้ส่งมอบค่าเริ่มต้นของมัน
+Private Storage Master did not hand over its store loot settings.	Private Storage Master ไม่ได้ส่งมอบการตั้งค่าการเก็บของลงคลัง
+Private Storage Master on	Private Storage Master เปิดอยู่
+Private Storage Master refused the change	Private Storage Master ปฏิเสธการเปลี่ยนแปลงนี้
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi ก็ติดตั้งอยู่ด้วย ทั้งสองแก้ไขส่วนเดียวกันของเกม ให้ลบตัวนั้นออก
 Profitable crafts	สูตรทำกำไร
 Profitable only	เฉพาะที่ทำกำไร
 Progress by collection. Select a row to browse its items.	ความคืบหน้าตามคอลเลกชัน เลือกแถวเพื่อดูไอเทม
+protected item name	ชื่อไอเทมที่ป้องกันไว้
+Put what Master Looter picks up into storage	นำของที่ Master Looter เก็บมาใส่ลงคลัง
+Puts every setting and rule back to what it was at that moment.	คืนค่าทุกการตั้งค่าและกฎกลับไปเป็นแบบที่เคยเป็นในตอนนั้น
+quest or memory trigger	ตัวกระตุ้นเควสต์หรือความทรงจำ
 Quests	เควส
 Quick Actions	การดำเนินการด่วน
 Quick Presets	พรีเซ็ตด่วน
@@ -835,77 +667,130 @@ Radar offset X	ระยะเยื้อง X เรดาร์
 Radar offset Y	ระยะเยื้อง Y เรดาร์
 Radar range	ระยะเรดาร์
 Radar size	ขนาดเรดาร์
+Raising stack limits	การเพิ่มขีดจำกัดสแตก
+Ranges (metres)	ระยะ (เมตร)
 Rates appear after the first few seconds of the session.	อัตราจะแสดงหลังจากเริ่มเซสชันไม่กี่วินาที
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	หนู, กระรอก, นก, กิ้งก่า, กบ และซาลาแมนเดอร์: สิ่งอื่นที่เกมใส่ลงกระเป๋าทั้งตัว
 Raw object path: %s	เส้นทางวัตถุดิบ: %s
+Reaching nodes	การเอื้อมถึงจุดเก็บของ
+read from the save	อ่านจากเซฟ
 READY	พร้อม
 Ready to craft	พร้อมคราฟต์
 reagent	น้ำยา
+Rebind	ผูกปุ่มใหม่
+Recent loot	ของที่ลูทล่าสุด
 Recenter	จัดกึ่งกลาง
 Recover lost item	กู้คืนไอเทมที่หาย
 Recovery NPC (after obtaining/losing)	NPC กู้คืน (หลังได้รับ/สูญหาย)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	แยกส่วนวัตถุดิบขั้นกลางซ้ำๆ จนถึงวัตถุดิบดิบที่เก็บเกี่ยวได้
+Refresh	รีเฟรช
 Region not included in catalog	ภูมิภาคไม่รวมอยู่ในแคตตาล็อก
+Reload from the ini	โหลดใหม่จากไฟล์ ini
+Reload now	โหลดซ้ำตอนนี้
+Remove	ลบ
 Remove / Toggle	ลบ / สลับ
 Remove from goals	ลบออกจากเป้าหมาย
 Remove goal	ลบเป้าหมาย
 Replace current settings and collection?	แทนที่การตั้งค่าและคอลเลกชันปัจจุบันหรือไม่?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	แทนที่การตั้งค่าและกฎของทุกประเภท, แท็ก และไอเทมด้วยข้อมูลในพรีเซ็ต แล้วเขียนลงใน MasterLooter.ini การตั้งค่าปัจจุบันจะไม่ถูกเก็บไว้เลย จึงควรสำรองไว้ก่อนหากต้องการ
 Report wrong location	รายงานตำแหน่งผิด
 Req. Level	เลเวลต้องการ
 Research location from catalog	ค้นหาตำแหน่งจากแคตตาล็อก
+Reset all tags	รีเซ็ตแท็กทั้งหมด
 Reset stats	รีเซ็ตสถิติ
+Reset to defaults	รีเซ็ตเป็นค่าเริ่มต้น
+resolved	พบแล้ว
 Resource	ทรัพยากร
+Restart the game for the multiplier you picked to take effect.	รีสตาร์ทเกมเพื่อให้ตัวคูณที่คุณเลือกมีผล
+Retry the same object after (ms)	ลองวัตถุเดิมซ้ำหลังจาก (มิลลิวินาที)
 Right-click to set GPS	คลิกขวาเพื่อตั้ง GPS
 RMB	คลิกขวา
 Rotate with character	หมุนตามตัวละคร
 Route	เส้นทาง
 Route %zu/%zu: %s	เส้นทาง %zu/%zu: %s
+Route id	รหัสเส้นทาง
 Route stop %zu/%zu: %s	จุดแวะเส้นทาง %zu/%zu: %s
 Route: Active Category	เส้นทาง: หมวดหมู่ที่ใช้งาน
 Route: Pinned Goals	เส้นทาง: เป้าหมายที่ปักหมุด
 Routes & Navigation	เส้นทางและการนำทาง
+Rule	กฎ
 Rule Audit: Recently Skipped	ตรวจสอบกฎ: ที่ข้ามล่าสุด
 Safe	ปลอดภัย
 same as gathering	เหมือนการเก็บเกี่ยว
-Saque de inimigos	ของดรอปจากศัตรู
+Enemy Drops	ดรอปจากศัตรู
 Save Circuit	บันทึกเส้นทาง
 Save filter	บันทึกตัวกรอง
+Save now	บันทึกตอนนี้
+Saved	บันทึกแล้ว
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	บันทึกเป็น \"%s\": ชื่อพรีเซ็ตเก็บได้เฉพาะตัวอักษร, ตัวเลข, ช่องว่าง, ขีดกลาง และขีดล่าง
 Saved map filters	ตัวกรองแผนที่ที่บันทึก
 Saved Pins (%d)	หมุดที่บันทึก (%d)
+Say so on screen when the bag stops taking things	แสดงข้อความสั้น ๆ เมื่อกระเป๋าเก็บของไม่ได้อีกแล้ว
+scan %.1f ms	สแกน %.1f มิลลิวินาที
+Scan radius	รัศมีสแกน
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	สแกน %ld ครั้ง, ส่งเหตุการณ์ %ld ครั้ง, pump tick %ld ครั้ง, ข้อผิดพลาดที่ป้องกันไว้ %ld ครั้ง, เรียนรู้ประเภทจุดเก็บของ %d ประเภท
+Scans per second	จำนวนสแกนต่อวินาที
 Seafood	อาหารทะเล
 seafood clam shellfish	ahan-thale hoi
 Search	ค้นหา
 Search boss, enemy or drop item...	ค้นหาบอส ศัตรู หรือของดรอป...
 Search by name, class or tag...	ค้นหาด้วยชื่อ คลาส หรือแท็ก...
 Search craftable item...	ค้นหาไอเทมที่คราฟต์ได้...
+search item name or key (3+ letters)	ค้นหาชื่อหรือคีย์ไอเทม (3 ตัวอักษรขึ้นไป)
 Search owned items in bag or chests...	ค้นหาไอเทมที่มีในกระเป๋าหรือหีบ...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	การค้นตัวคนที่คุณฆ่า หนึ่งครั้งต่อศพ สัตว์อยู่ในหมวด ซากสัตว์ สิ่งที่ได้จากการค้นตัวจะมาถึงก่อนที่ตัวกรองของคุณจะเห็นมัน เช่นเดียวกับซากสัตว์ และสวิตช์ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น ในหมวดทั่วไปจะวางสิ่งที่ถูกปฏิเสธกลับลงพื้น
 seaweed algae	sarai-thale
 Secondary stats	ค่าสถานะรอง
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	ไอเทมสำหรับขายในกระเป๋า: %d ชิ้น  |  มูลค่าประเมิน: %lld ทองแดง
+Sending events	การส่งเหตุการณ์
 Session Farm & Yield	การฟาร์มและผลผลิตเซสชัน
+Set	ตั้งค่า
+set	ตั้งค่าแล้ว
 Set bonuses & effects	โบนัสและผลของเซต
 SET PIECE	ชิ้นส่วนเซต
 Set piece: %s (%d/%d)	ชิ้นส่วนเซต: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	วางแผนเซตแล้ว: เพิ่ม %d ชิ้นที่ขาดไปยังเป้าหมาย!
+set this launch	ตั้งค่าไว้สำหรับการเปิดเกมครั้งนี้
 Sets	เซต
 Settings	การตั้งค่า
 settings and collection	การตั้งค่าและคอลเลกชัน
+Settings file	ไฟล์การตั้งค่า
 settings only	เฉพาะการตั้งค่า
+Settings: %ls	การตั้งค่า: %ls
 Shift+Click any item to update comparison.	Shift+คลิกที่ไอเทมใดก็ได้เพื่ออัปเดตการเปรียบเทียบ
 Shop / Object	ร้านค้า / วัตถุ
 Shop / Vendor	ร้านค้า / พ่อค้า
 Shop location from catalog	ตำแหน่งร้านค้าจากแคตตาล็อก
 Shops	ร้านค้า
 Shortcut Tips	เคล็ดลับคีย์ลัด
+Show a notice when loot is stored	แสดงข้อความเมื่อของถูกเก็บลงคลัง
 Show a popup when a new collection item is found	แสดงป๊อปอัปเมื่อพบไอเทมคอลเลกชันใหม่
 Show Blacksmiths	แสดงช่างตีเหล็ก
+Show on-screen notices	แสดงข้อความบนหน้าจอ
 Show Shops	แสดงร้านค้า
 Show static map items	แสดงไอเทมแผนที่แบบคงที่
 Show tags	แสดงแท็ก
+Showing current overrides. Type to search all %d items.	กำลังแสดงการแทนที่ปัจจุบัน พิมพ์เพื่อค้นหาไอเทมทั้งหมด %d รายการ
+Showing the nearest %d of %d. The rest are further away.	กำลังแสดง %d รายการที่ใกล้ที่สุดจากทั้งหมด %d รายการ ที่เหลืออยู่ไกลกว่านี้
 Side-by-Side Comparison	เปรียบเทียบเคียงข้างกัน
 Silence all categories	ปิดเสียงทุกหมวดหมู่
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	ตั้งแต่ Private Storage Master 1.1.4 เป็นต้นไป Arrow ก็อยู่ในรายการตั้งแต่แรกด้วย ลูกธนูที่คุณเก็บกลับมาจึงอยู่ในซองธนูต่อ
+Size changes take effect the next time the game starts.	การเปลี่ยนขนาดจะมีผลในการเริ่มเกมครั้งถัดไป
+Sizes	ขนาด
 Skills / Passives / Effects	สกิล / พาสซีฟ / เอฟเฟกต์
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	การถลกหนังสัตว์ที่คุณฆ่า หนึ่งครั้งต่อซาก คนอยู่ในหมวด ศพ มอดไม่เคยเห็นสิ่งที่ได้จากการถลกหนังก่อนที่มันจะมาถึง ตัวกรองของคุณจึงหยุดมันไม่ให้เข้ามาไม่ได้ หากต้องการให้สิ่งที่ถูกปฏิเสธถูกวางกลับลงพื้น ให้เปิดสวิตช์ทำของที่ถูกปฏิเสธจากศพหล่นคืนพื้น ในหมวดทั่วไป
+Skip all	ข้ามทั้งหมด
+Skip items shops refuse to buy	ข้ามไอเทมที่ร้านค้าไม่รับซื้อ
 Skip loose Tier 1 gear	ข้ามอุปกรณ์ระดับ 1 ทั่วไป
+Skip quest equipment	ข้ามอุปกรณ์เควส
+Skip quest items	ข้ามไอเทมเควสต์
+skip: %s	ข้าม: %s
+Small animals	สัตว์ขนาดเล็ก
+small animals off	สัตว์ขนาดเล็ก: ปิด
 Sockets	ช่องใส่
+Some changes take effect the next time the game starts.	การเปลี่ยนแปลงบางอย่างจะมีผลในการเริ่มเกมครั้งถัดไป
+Some items reached the largest stack that mod allows, %d, and stopped there.	ไอเทมบางชิ้นถึงสแตกใหญ่ที่สุดที่มอดนั้นอนุญาต %d แล้วหยุดอยู่ตรงนั้น
+someone is wearing this; taking it would copy it	มีคนสวมใส่สิ่งนี้อยู่ การหยิบมาจะทำให้เกิดของซ้ำ
 Sort by total profit	เรียงตามกำไรรวม
 Source	แหล่งที่มา
 Source lists may be summarized; +N means more entries were omitted.	รายการแหล่งที่มาอาจถูกย่อ; +N หมายถึงมีรายการเพิ่มเติมที่ถูกซ่อนไว้
@@ -915,23 +800,61 @@ Source:	แหล่งที่มา:
 Species rules can be set on the Advanced -> Items tab.	สามารถตั้งกฎสายพันธุ์ได้ที่แท็บ ขั้นสูง -> ไอเทม
 Spirit Reagent	น้ำยาจิตวิญญาณ
 Spoilers	สปอยล์
+stack at one point (storage contents)	กองรวมที่จุดเดียว (เนื้อหาคลังเก็บ)
+Stack multiplier	ตัวคูณสแตก
+Stacks	สแตก
+stacks are the size the game ships	สแตกมีขนาดเท่าตอนเกมวางจำหน่าย
 Stamina Reagent	น้ำยาความอึด
 Start GPS Route	เริ่มเส้นทาง GPS
+Status	สถานะ
 Steel	เหล็กกล้า
 Stop	หยุด
+Stop pets looting	ห้ามสัตว์เลี้ยงเก็บของ
+Stop pets looting bodies	ห้ามสัตว์เลี้ยงเก็บของจากศพ
+Stop pets picking up loose items	ห้ามสัตว์เลี้ยงเก็บไอเทมที่ตกอยู่บนพื้น
 Stop Route	หยุดเส้นทาง
+Storage	คลัง
+Storage keys	ปุ่มคลัง
+Storage sizes	ขนาดคลัง
+Store loot	เก็บของลงคลัง
+Store what your pet loots from bodies	เก็บสิ่งที่สัตว์เลี้ยงของคุณเก็บจากศพลงคลัง
+Storing loot needs a newer Private Storage Master.	การเก็บของลงคลังต้องใช้ Private Storage Master เวอร์ชันใหม่กว่านี้
 Subcategory	หมวดหมู่ย่อย
 Swap items	สลับไอเทม
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	โต๊ะ, เก้าอี้, เตียง, พรม, โคมไฟ, เทียน, ภาพวาด, หม้อ และของที่เหลือในห้องที่ตกแต่งไว้ ไม่ว่าจะเก็บจากพื้นหรือเก็บจากจุดโต้ตอบของมันเอง ส่วนใหญ่มีราคาตั้งแค่หนึ่งหรือสองทองแดง แต่พรมและเตียงหรูอาจมีมูลค่าถึงหลักพัน จึงควรเปิดสวิตช์นี้ก่อนตกแต่งบ้าน หีบและสิ่งอื่นที่เก็บของไว้ข้างในจะขึ้นกับสวิตช์กล่องแทน ปิดไว้เป็นค่าเริ่มต้น
 Tactical Compass	เข็มทิศยุทธวิธี
 Tactical Radar & Compass	เรดาร์และเข็มทิศยุทธวิธี
+Tag	แท็ก
+Tags	แท็ก
+tags, any of which can be set to never in the Tags tab:	แท็กใดก็ได้ ที่สามารถตั้งเป็นไม่เลยได้ในแท็บแท็ก:
+Take goods that belong to someone	เก็บของที่มีเจ้าของ
+Take goods that belong to someone, on / off	เก็บของที่มีเจ้าของ เปิด / ปิด
+Take items the database cannot name	เก็บไอเทมที่ฐานข้อมูลระบุชื่อไม่ได้
+Take owned goods on / off	เก็บของมีเจ้าของ เปิด / ปิด
+take this one by hand, looting it can lock the quest	หยิบชิ้นนี้ด้วยมือ การเก็บอัตโนมัติอาจทำให้เควสต์ค้าง
 Target	เป้าหมาย
+That mod did not hand over its stack settings.	มอดนั้นไม่ได้ส่งมอบการตั้งค่าสแตกของมันมา
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	สีย้อมทั้ง 60 ชนิด ทั้งที่คุณรู้จักแล้วและที่ยังไม่รู้จัก เกมติดแท็กสีย้อมทุกชนิดว่าเป็นเฟอร์นิเจอร์ด้วย แต่สวิตช์นี้เป็นตัวตัดสินสำหรับสีย้อม สีย้อมบนชั้นวางในร้านเป็นของเจ้าของร้าน และจะไม่ถูกเก็บ เว้นแต่จะเปิด เก็บของที่มีเจ้าของ ไว้ ค่าเริ่มต้นคือปิด
 The catalog does not include a confirmed way to obtain this item.	แคตตาล็อกไม่มีวิธีที่ยืนยันแล้วในการรับไอเทมนี้
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	แคตตาล็อกระบุวิธีรับไอเทมนี้ แต่ไม่มีพิกัดที่แน่นอนสำหรับจุดนำทาง
 The collection could not be saved before export.	ไม่สามารถบันทึกคอลเลกชันก่อนส่งออกได้
 the game had already read its item table	เกมได้อ่านตารางไอเทมไปแล้ว
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	เกมจะลบวัตถุที่ถูกเก็บไปหน่วงเวลาหนึ่ง สิ่งนี้ป้องกันไม่ให้วัตถุเดียวกันถูกส่งซ้ำสองครั้งระหว่างที่มันกำลังจางหาย
+The game treats this as stealing and will put a bounty on you.	เกมจะถือว่านี่คือการขโมยและจะตั้งค่าหัวรางวัลให้คุณ
 The in-game map calculates the route distance after you mark the destination.	แผนที่ในเกมจะคำนวณระยะทางหลังจากคุณทำเครื่องหมายจุดหมาย
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	การผูกปุ่มถูกนำมาจาก PrivateStorageAnywhere.ini ในการรันครั้งแรก
+the key-block toggle	สวิตช์การกันปุ่ม
+The list is full at %d items.	รายการเต็มแล้วที่ %d ไอเทม
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	มอดจะไม่มีวันเหวี่ยงอีเต้าเอง มันขับเคลื่อนลำดับการแตกของสายแร่เอง และเกมจะเดินแถวของหล่นเพียงแถวเดียวสำหรับกรณีนี้ ในขณะที่การเหวี่ยงจริงเดินสองแถว จึงทำให้โบนัสของเครื่องมือขุดของคุณไม่จ่ายอะไรเลยเมื่อมอดเป็นคนขุด สิ่งนี้เพิ่มแร่ที่ขาดหายไปกลับคืนผ่านเส้นทางการหล่นเดียวกับที่เกมใช้ จึงเป็นแร่จริงที่กระจายอยู่บนพื้น ไม่ใช่ไอเทมที่ถูกก็อปปี้เข้ากระเป๋า ตั้งค่าให้เท่ากับสิ่งที่เครื่องมือของคุณจ่ายเมื่อขุดด้วยมือลบหนึ่ง: สว่านที่ให้สามชิ้นเมื่อขุดด้วยมือ ต้องการค่า 2 ที่นี่ มันใช้ได้เฉพาะกับสายแร่ที่มอดนี้ทุบเท่านั้น การขุดด้วยมือจึงไม่ได้รับผลกระทบและทั้งสองอย่างไม่สามารถซ้อนกันได้
 the multiplier is 1, so nothing is changed	ตัวคูณเป็น 1 จึงไม่มีการเปลี่ยนแปลง
+the size dump	ข้อมูลดัมป์ขนาด
+The total, purchased expansions and story slots included. The left end keeps the game's size.	ยอดรวม รวมถึงส่วนขยายที่ซื้อและช่องจากเนื้อเรื่องด้วย ปลายด้านซ้ายจะคงขนาดของเกมไว้
+This chest holds one of each collectible, so its slots cannot be changed.	หีบนี้เก็บของสะสมอย่างละหนึ่งชิ้น ดังนั้นช่องของมันจึงเปลี่ยนแปลงไม่ได้
 This file is not a valid CrimsonQoL backup, or it could not be restored.	ไฟล์นี้ไม่ใช่ไฟล์สำรอง CrimsonQoL ที่ถูกต้อง หรือไม่สามารถกู้คืนได้
+This launch	การเปิดเกมครั้งนี้
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	เซสชันนี้: เก็บแล้ว %ld ชิ้น, เก็บเกี่ยวแล้ว %ld ชิ้น, จับได้แล้ว %ld ตัว, ซากสัตว์ %ld ตัว
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	แท็บนี้ต้องใช้ Private Storage Master รุ่นที่ตรงกับเวอร์ชันนี้ของ Master Looter
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	แท็บนี้ต้องการ Stack Master หรือ Private Storage Master รุ่นที่เพิ่มขีดจำกัดสแตก
 Tier	ระดับ
 tier 1 gear skipped	ข้ามอุปกรณ์ระดับ 1 แล้ว
 Tier 2+ (Green)	ระดับ 2+ (เขียว)
@@ -941,7 +864,9 @@ Tier 4 (Epic)	ระดับ 4 (อีปิค)
 Tier 4+ (Purple)	ระดับ 4+ (ม่วง)
 Tier 5 (Gold)	ระดับ 5 (ทอง)
 Tier 5 (Legendary)	ระดับ 5 (ตำนาน)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	ไม้ซุงและกิ่งไม้บนพื้น รวมถึงจุดเก็บของที่ให้ของเหล่านั้น สิ่งที่ส่วนใหญ่ของมันมีอยู่ข้างในนั้นอ่านมาจากข้อมูลของตัวเกมเอง ดังนั้นการปฏิเสธประเภท wood ในแท็บประเภทจะทำให้ต้นไม้ยังคงยืนอยู่ และไม้ที่อยู่ใต้ต้นก็เช่นกัน ในที่ที่เกมไม่ได้บอกอะไรเกี่ยวกับจุดเก็บของเลย สวิตช์นี้คือการควบคุมเพียงอย่างเดียวที่มันมี
 Tip	เคล็ดลับ
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	หากต้องการเว้นสัตว์บางชนิดไว้ ให้ตั้งค่าสิ่งที่มันกลายเป็นเป็นไม่เลยในแท็บไอเทม: Item_Tench, Item_Ricefish, Item_Iguana มอดอ่านแถวของสิ่งมีชีวิตนั้นในตารางตัวละครของเกมเอง จึงรู้ว่ากำลังเจอสัตว์ชนิดใดก่อนจะจับมันด้วยซ้ำ สัตว์แปลก ๆ บางชนิดยังคงต้องเดาจากชื่อโมเดลของมัน และถูกจับตามหมวดหมู่เท่านั้น
 Top Left	บนซ้าย
 Top Right	บนขวา
 Total	รวม
@@ -949,26 +874,258 @@ Total materials needed	วัตถุดิบที่ต้องใช้ท
 Track on top bar	ติดตามบนแถบด้านบน
 Track Route (Auto-GPS)	ติดตามเส้นทาง (GPS อัตโนมัติ)
 Tracker HUD	HUD ตัวติดตาม
+Treasure and keepsakes	สมบัติและของที่ระลึก
 Trust items	เชื่อถือไอเทม
+Turn that on and off	เปิดและปิดตัวเลือกนั้น
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	กดสองปุ่มพร้อมกันเสมอ ห้ามปุ่มเดียว เพราะทุกปุ่มเดี่ยวมีหน้าที่ของตัวเองอยู่แล้วในเกมนี้ มอดอ่านค่าจากเกมแพดเท่านั้น เกมจึงยังคงเห็นทั้งสองปุ่มอยู่ เลือกคู่ปุ่มที่ไม่ทำอะไรเมื่อกดพร้อมกัน เช่นปุ่มบ่าทั้งสองข้าง หรือ Back กับปุ่มหน้าใดปุ่มหนึ่ง
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	สองสิ่งที่บรรจุของ อย่างแรกคือหีบ ลัง และจุดชุดของรางวัลที่คุณเปิด ซึ่งไม่ค่อยตอบสนองต่อเหตุการณ์เก็บของ อย่างที่สองคือสิ่งใดก็ตามบนพื้นที่มีหน้าที่บรรจุอะไรบางอย่าง ได้แก่ ขวด โหล หม้อดิน ถุงน้ำ แจกัน และกล่องเก็บของที่คุณวางเอง ปิดไว้เป็นค่าเริ่มต้น และปิดหมายความว่าชั้นวางเครื่องปั้นดินเผาทั้งชั้นจะถูกทิ้งไว้ที่เดิม กล่องรางวัลไม่รวมอยู่ในนี้ เพราะกล่องเหล่านั้นเป็นของรางวัลในตัวเอง และอยู่ภายใต้สมบัติและของที่ระลึกในแท็บประเภท\n\nสิ่งที่ออกมาจากหีบจะไม่ถูกนำไปตรวจกับตัวกรองของคุณ เกมจะส่งของข้างในมาให้ทีเดียวทั้งหมด และม็อดไม่เคยเห็นมันในฐานะวัตถุแยกชิ้น ดังนั้นสำหรับของเหล่านั้น สวิตช์นี้จึงเป็นแบบเอาทั้งหมดหรือไม่เอาเลย
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	ยังไม่ได้ผูกจนกว่าคุณจะตั้งค่า เกมเรียกการเก็บของมีเจ้าของว่าการขโมยและจะตั้งค่าหัวรางวัลให้คุณ สวิตช์นี้จึงเหมาะกับการเปิดชั่วครู่แล้วปิดกลับ ซึ่งไม่ค่อยเข้ากับรูปแบบเมนูนัก
 Unfollow	เลิกติดตาม
+Unidentified nodes	จุดเก็บของที่ยังไม่ระบุชนิด
+unidentified nodes off	จุดเก็บของที่ยังไม่ระบุชนิด: ปิด
 Unidentified object	วัตถุไม่ทราบชนิด
+unidentified: could be a fish, a flying insect or a bird	ไม่ระบุชนิด: อาจเป็นปลา, แมลงบิน หรือ นก
+unidentified: could be an insect or a small animal	ไม่ระบุชนิด: อาจเป็นแมลงหรือสัตว์ขนาดเล็ก
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	ไม่ซ้ำ: %zu  |  จำนวน: %lld  |  มูลค่าประเมิน: %lld ทองแดง
 unit	ชิ้น
 Unknown	ไม่ทราบ
 Unmark owned	ยกเลิกเครื่องหมายว่ามีแล้ว
+unnamed item	ไอเทมไม่มีชื่อ
 Untrack	เลิกติดตาม
 Use filter	ใช้ตัวกรอง
+Use this language	ใช้ภาษานี้
 Used in Recipes	ใช้ในสูตรคราฟต์
+using the player's own field	ใช้ข้อมูลฟิลด์ของผู้เล่นเอง
 Vegetable	ผัก
 vegetable	ผัก
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	ผัก, ผลไม้ และธัญพืช: มันเทศ, ข้าวบาร์เลย์, กะหล่ำปลี, แอปเปิล, องุ่น และอาหารเพาะปลูกหรือเก็บป่าอื่น ๆ ไม่ว่าจะอยู่บนต้นหรือวางอยู่ตามพื้น สิ่งเหล่านี้เคยขึ้นกับสวิตช์ไอเทมบนพื้น จึงเป็นเหตุผลที่ปิดสวิตช์พืชแล้วทุ่งนายังว่างเปล่าอยู่ดี: จาก 72 ช่องเก็บเกี่ยวในเกม 44 ช่องเป็นพืชผลทางการเกษตร มีเพียง 28 ช่องเท่านั้นที่เป็นพืช
+Verbose log	บันทึกละเอียด
+Verdict	ผลตัดสิน
 View Set	ดูเซต
+waiting	กำลังรอ
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	กำลังรอการรีสตาร์ท หรือเลือกมันอีกครั้งขณะอยู่ในโลกเกม แล้วจะมีผลทันที
 waiting for map update hook (hits %llu)	กำลังรอ hook อัปเดตแผนที่ (hits %llu)
 Waiting for player coordinates in world...	กำลังรอพิกัดผู้เล่นในโลก...
+waiting for the game to check an item	กำลังรอเกมตรวจสอบไอเทม
+waiting for the game to check ownership once	กำลังรอเกมตรวจสอบความเป็นเจ้าของครั้งแรก
+Waiting for the world to load.	กำลังรอโลกเกมโหลด
+Watch	เฝ้าดู
+Watch mode	โหมดเฝ้าดู
+Watch mode (menu stays up, you keep playing)	โหมดเฝ้าดู (เมนูค้างอยู่ คุณเล่นต่อได้)
+Watch mode: the game has your controls. %s to interact, %s to close.	โหมดเฝ้าดู: เกมควบคุมอยู่ กด %s เพื่อโต้ตอบ กด %s เพื่อปิด
+Watch mode: the game has your controls. %s to interact.	โหมดเฝ้าดู: เกมควบคุมอยู่ กด %s เพื่อโต้ตอบ
+Weapons and armor	อาวุธและชุดเกราะ
+What enters the working list at all. The ranges below are clamped to it.	สิ่งที่จะเข้ารายการทำงานเลย ระยะด้านล่างถูกจำกัดไว้ด้วยค่านี้
+What to collect	สิ่งที่จะเก็บ
 Where to get it	แหล่งที่หาได้
+Why	ทำไม
 Window size	ขนาดหน้าต่าง
+Wood	ไม้
+wood off	ไม้: ปิด
+working	กำลังทำงาน
 World & Collectibles	โลกและของสะสม
+World (actor manager)	โลกเกม (actor manager)
 World activities	กิจกรรมในโลก
 World map state	สถานะแผนที่โลก
 Worn / Drop	ชำรุด / ดรอป
+worn by someone	สวมใส่โดยผู้อื่น
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	อุปกรณ์สวมใส่ที่ศัตรูทำหล่นตอนตาย ราคาถูกแต่หนัก ทว่ามีเยอะ
+worn or carried by you	สวมใส่หรือถืออยู่โดยคุณ
+Wrap the swapchain	ห่อ swapchain
+Write the size dump to the log	เขียนข้อมูลดัมป์ขนาดลงในบันทึก
+Write translation template	เขียนเทมเพลตคำแปล
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	เขียน MasterLooter.template.txt ไว้ข้างปลั๊กอิน โดยมีทุกบรรทัดที่เมนูแสดงในเซสชันนี้ ควรเปิดทุกแท็บก่อน เพราะบรรทัดจะปรากฏก็ต่อเมื่อถูกวาดแล้วเท่านั้น แปลฝั่งขวาของแต่ละรายการ บันทึกเป็น MasterLooter.<language>.txt แล้วใส่ชื่อภาษานั้นที่นี่
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	เขียนการตั้งค่าปัจจุบันลงใน \"%s\" โหลดมันขึ้นมา แก้ไขตามต้องการ แล้วบันทึกกลับ
+Writes the settings as they are now, named %s.	เขียนการตั้งค่าปัจจุบัน ตั้งชื่อว่า %s
+x%d, by %s	x%d โดย %s
 Yaw##rad	ทิศทาง##rad
+yes	ใช่
+you dropped this	คุณทิ้งไว้เอง
+your own camp farm (off)	ฟาร์มแคมป์ของคุณเอง (ปิด)
+your rules refuse all ore, jewels and stone	กฎของคุณปฏิเสธทั้งแร่ อัญมณี และหิน
+your rules refuse all stone	กฎของคุณปฏิเสธหินทั้งหมด
+your rules refuse everything this node holds	กฎของคุณปฏิเสธทุกอย่างที่จุดเก็บของนี้มีอยู่
+yours, just out of your hand	ของคุณเอง เพิ่งหลุดจากมือไป
 Zoom	ซูม
+N	น
+NE	ตน
+E	ต
+SE	ตต
+S	ต
+SW	ตตอ
+W	ตก
+NW	ตตก
+Profit	กำไร
+silver	เงิน
+copper	ทองแดง
+Recipe teaches	สูตรสอน
+Blueprint required (crimsondesert.gg)	ต้องใช้พิมพ์เขียว (crimsondesert.gg)
+Blueprint	พิมพ์เขียว
+Quest	เควสต์
+Chest / Box	หีบ / กล่อง
+Steal	ขโมย
+Skinning	แล่หนัง
+Gather	เก็บเกี่ยว
+Capture	จับกุม
+Fishing / Capture	ตกปลา / จับ
+World object	วัตถุในโลก
+Map location	ตำแหน่งบนแผนที่
+World drop	ดรอปในโลก
+Expedition	การสำรวจ
+Research	วิจัย
+Trust (NPC)	ความไว้วางใจ (NPC)
+Recover	กู้คืน
+Starting gear	อุปกรณ์เริ่มต้น
+World gather	เก็บในโลก
+Threat (Target)	ภัยคุกคาม (เป้าหมาย)
+Gift / Reward	ของขวัญ / รางวัล
+Minigame	มินิเกม
+Help / Event	ช่วยเหลือ / กิจกรรม
+Pickpocket / Trade	ล้วงกระเป๋า / ค้าขาย
+TO FIND	ต้องค้นหา
+JOURNAL	บันทึก
+GEAR	อุปกรณ์
+LORE	ตำนาน
+MOUNTS & PETS	พาหนะและสัตว์เลี้ยง
+HOUSING	ที่อยู่อาศัย
+COOKING	ทำอาหาร
+ABYSS	ห้วงลึก
+SHIPS & WAGONS	เรือและเกวียน
+KEYS	กุญแจ
+ABYSS GEAR	อุปกรณ์ห้วงลึก
+WORLD & MATERIALS	โลกและวัสดุ
+Armor	เกราะ
+Weapons	อาวุธ
+Shields	โล่
+Damaged	เสียหาย
+Recipes	สูตร
+Books	หนังสือ
+Letters & Notes	จดหมายและบันทึก
+Posters	โปสเตอร์
+Treasure Maps	แผนที่สมบัติ
+Mounts	พาหนะ
+Pets	สัตว์เลี้ยง
+Equipment	อุปกรณ์
+Feed	อาหารสัตว์
+Decorations	ของตกแต่ง
+Lighting & Dyes	แสงและสีย้อม
+Blueprints	พิมพ์เขียว
+Dishes	อาหาร
+Drinks	เครื่องดื่ม
+Elixirs & Potions	ยาอายุวัฒนะและโพชัน
+Cooking Recipes	สูตรอาหาร
+Abyss Artifacts	สิ่งประดิษฐ์ห้วงลึก
+Sealed Artifacts	สิ่งประดิษฐ์ผนึก
+Abyss Relics	โบราณวัตถุห้วงลึก
+Ship Parts	ชิ้นส่วนเรือ
+Wagons & Cannons	เกวียนและปืนใหญ่
+Vehicle Plans	แผนพาหนะ
+Tokens & Keepsakes	เหรียญและของที่ระลึก
+Treasures	สมบัติ
+Reactor Cores	แกนเครื่องปฏิกรณ์
+Abyss Blueprints	พิมพ์เขียวห้วงลึก
+Ore, Stone & Wood	แร่ หิน และไม้
+Herbs & Crops	สมุนไพรและพืชผล
+Fish & Insects	ปลาและแมลง
+Trade & Trophies	การค้าและถ้วยรางวัล
+Common	ทั่วไป
+Uncommon	ไม่ธรรมดา
+Rare	หายาก
+Epic	มหากาพย์
+Legendary	ตำนาน
+Campfire / Kitchen	กองไฟ / ครัว
+mat.	วัตถุดิบ
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

@@ -108,7 +108,7 @@ def template_keys():
     return keys
 
 
-def check(path, keys, want_gaps=False):
+def check(path, keys, want_gaps=False, want_untranslated=False):
     lang = os.path.basename(path)[len("MasterLooter."):-len(".txt")]
     recs, notes = read_records(path)
     if recs is None:
@@ -147,6 +147,15 @@ def check(path, keys, want_gaps=False):
             for k, v, n in stale:
                 print("# line %d: %s\t%s" % (n, k, v))
         return not missing and not rejected
+
+    if want_untranslated:
+        same = [k for k in identical if len(k) > 2]
+        print("%s: %d identical to English (value == key)" % (lang, len(same)))
+        for k in same[:20]:
+            print("  %s" % k[:90])
+        if len(same) > 20:
+            print("  ... (+%d more)" % (len(same) - 20))
+        return True
 
     ok = not missing and not rejected
     print("%s: %d of %d translated%s" % (lang, translated, len(keys), "" if ok else "  <-- needs work"))
@@ -228,8 +237,14 @@ def check_counts(n):
 
 def main(argv):
     want_gaps = False
-    if argv and argv[0] == "--gaps":
-        want_gaps = True
+    want_untranslated = False
+    while argv and argv[0].startswith("--"):
+        if argv[0] == "--gaps":
+            want_gaps = True
+        elif argv[0] == "--untranslated":
+            want_untranslated = True
+        else:
+            break
         argv = argv[1:]
     keys = template_keys()
     paths = sorted(glob.glob(os.path.join(DATA, "MasterLooter.*.txt")))
@@ -237,13 +252,13 @@ def main(argv):
         paths = [os.path.join(DATA, "MasterLooter.%s.txt" % a) for a in argv]
     if not want_gaps:
         print("template: %d strings" % len(keys))
-    ok = check_counts(len(keys)) if not want_gaps else True
+    ok = check_counts(len(keys)) if (not want_gaps and not want_untranslated) else True
     for p in paths:
         if not os.path.exists(p):
             print("%s: no such file" % os.path.relpath(p, HERE))
             ok = False
             continue
-        ok &= check(p, keys, want_gaps)
+        ok &= check(p, keys, want_gaps, want_untranslated)
     return 0 if ok else 1
 
 

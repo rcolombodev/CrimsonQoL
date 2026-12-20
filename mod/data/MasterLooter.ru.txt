@@ -15,488 +15,71 @@
 # Эта копия встроена в плагин. Чтобы изменить её без пересборки, положите
 # файл с этим именем рядом с MasterLooter.asi — он в этом случае и будет
 # использован вместо встроенной копии.
+# CrimsonQoL UI translations
 
   bag full	  сумка заполнена
  (first 250)	 (первые 250)
 %-18s %s (%zu hits)%s	%-18s %s (%zu совпадений)%s
-%d classes	%d классов
-%d items, %d classes, %d tags	%d предметов, %d классов, %d тегов
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	Пропущено строк: %d. Их метки %%d или %%s не совпадают с английским текстом, и их использование привело бы к неверным значениям.
-%d matches%s	%d совпадений%s
-%d objects within scan range, %d lootable now.	%d объектов в радиусе сканирования, %d доступно для лута сейчас.
-%d overrides	%d переопределений
-%s (key %u, row %d, tier %d)	%s (ключ %u, строка %d, уровень %d)
-%s (never looted)	%s (ни разу не подобрано)
-%s, let go to keep it	%s, отпустите, чтобы сохранить
-1 match%s	1 совпадение%s
-3 of 3	3 из 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" уже существует. Перезапись потребует подтверждения.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Ведро колодца и подобные объекты никогда не лутаются, но их активация заставляет игру предложить взаимодействие, чтобы вы могли воспользоваться им вручную.
-Abyss and Kuku	Abyss и Kuku
-Abyss gear, Kuku pots and their parts.	Снаряжение Abyss, горшки Kuku и их детали.
-Accessories	Аксессуары
-allowed	разрешено
-always	всегда
-always beats the class rule; never beats always	«всегда» важнее правила класса; «никогда» важнее «всегда»
-Ammunition	Боеприпасы
-Arm mechanism containers too	Активировать и контейнеры-механизмы
-Arm nodes ourselves	Активировать точки самостоятельно
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Активация игнорирует стены. Держите радиус небольшим, иначе вы будете собирать сквозь стену соседней комнаты. Руда — исключение: до неё всегда дотягиваются на расстоянии до 25 м, потому что жила отвечает несколько секунд, а если спросить только вплотную, ответ придёт слишком поздно, чтобы быть полезным.
-Arming range	Радиус активации
-Auto-loot enabled	Автолут включён
-Auto-loot on / off	Автолут вкл./выкл.
-Backups	Резервные копии
-blank for English	оставьте пустым для английского
-Books and papers	Книги и бумаги
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Награды с боссов, артефакты, предметы памяти, кошельки с монетами и сундуки с наградой.
-Break veins open rather than emptying them	Раскалывать жилы вместо того, чтобы опустошать их
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Раскалывание запускает собственную систему состояний игры на жиле: сначала удар, затем раскол, — поэтому точка высыпает содержимое на землю и исчезает точно так же, как под киркой. Опустошение же сразу извлекает руду, полностью пропуская выпадение. Ни один из способов не учитывает бонус инструмента «Прирост добычи руды», который игра начисляет только за удар, засчитанный как ваш, поэтому задайте добавку ниже, чтобы восполнить разницу. Каждая жила бьётся один раз, а затем остаётся нетронутой, пока игра не возродит её.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Бабочки, жуки, стрекозы, пчёлы, пауки, скорпионы, улитки и прочая мелочь, которую игра относит к насекомым. Вид определяется по таблице существ; существо, которое таблица не может назвать, ловится только когда включены все категории, к которым оно может относиться (летающее существо может оказаться рыбой, насекомым или птицей).
-captured	перехвачено
-Carcasses	Туши
-Carcasses and bodies	Туши и тела
-Bodies	Тела
-carcasses off	туши выключены
-bodies off	тела выкл.
-Catching	Ловля
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Пойманные существа, живые или лежащие на земле; существо, которое таблица может назвать, подчиняется правилу своего класса. Крабы, креветки и кальмары — это морепродукты в разделе «Еда и напитки».
-Class	Класс
-class %s	класс %s
-Classes	Классы
-Clear	Очистить
-Clear overrides	Очистить переопределения
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Стирает то, что эта сессия определила по вашей сумке. Точки, названные по таблице префабов, не затрагиваются.
-Close	Закрыть
-container (off)	контейнер (выключено)
-Containers	Контейнеры
-containers off	контейнеры выключены
-Controller	Геймпад
-List price	Базовая цена
-Copy	Копировать
-Copy path	Копировать путь
-Copy to the clipboard.	Скопировать в буфер обмена.
-corpse	труп
-corpse already searched	труп уже обыскан
-corpse: loot drops separately	труп: лут выпадает отдельно
-creature	существо
-Creatures	Существа
-Crops	Урожай
-crops off	урожай выключен
-Damaged gear	Повреждённое снаряжение
-Dead zone around you	Мёртвая зона вокруг вас
-Decision	Решение
-default	по умолчанию
-DirectX 12 hooks	Хуки DirectX 12
-does not respond	не отвечает
-Draw water from wells	Набирать воду из колодцев
-Engine	Движок
-English	Английский
-entity	сущность
-entity %08X	сущность %08X
-entity %08X, %d items across every store	сущность %08X, %d предметов во всех хранилищах
-entity %08X, bag %d of %d slots, %d items across every store	сущность %08X, сумка %d из %d слотов, %d предметов во всех хранилищах
-Event descriptors	Дескрипторы событий
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Любой камень: куски руды и камня на земле, жилы, валуны, кучи щебня и карьерный камень. Жила разбивается там, где стоит, а её содержимое подбирается с земли, ровно то, что делает твоя кирка, и то, ради чего стоит носить кирку получше: бонус инструмента к добыче применяется к выпавшему, а не к точке. По каждой жиле бьют один раз и оставляют в покое, пока игра её не вернёт. Обращение к жилам начинается настолько далеко, насколько видит сканирование, потому что они отвечают секундами там, где куст отвечает долей секунды.\n\nУ камня когда-то был свой переключатель, и это разделение так и не удержалось: игра относит большую часть карьерного камня к горному делу, поэтому выключение Камня всё равно пропускало его. Чтобы оставить руду и не трогать камень, отклони класс stone на вкладке Классы. Это охватывает Камень, Хороший камень, Безупречный камень и Сталактит, и всякая порода, о которой игра говорит, что больше в ней ничего нет, тогда остаётся на месте, включая шахтные камни и сталактиты. Жила, в которой есть также руда или самоцвет, по-прежнему разбивается, потому что отклонить камень не значит отклонить то, что лежит рядом. Там, где игра вовсе не описывает точку, нужно, чтобы руда, самоцветы и камень были отклонены все, прежде чем эта точка будет пропущена.
-Extra ore per vein	Дополнительная руда за жилу
-failed	ошибка
-fast-travel artifact	артефакт быстрого перемещения
-filter classes	фильтр классов
-filter tags	фильтр тегов
-Filters	Фильтры
-Fish	Рыба
-fish off	рыба выключена
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Рыба и всё остальное, что вы ловите в воде: крабы, креветки, кальмары, морские звёзды и морские коньки.
-Food and drink	Еда и напитки
-Forget	Забыть
-found	найдено
-Furniture	Мебель
-Furniture and decor	Мебель и декор
-furniture node (off)	точка мебели (выключено)
-furniture off	мебель выключена
-Game functions	Игровые функции
-Game functions did not resolve; see Status.	Игровые функции не разрешены; см. вкладку «Статус».
-Game-thread pump	Прокачка игрового потока
-gather node	точка сбора
-Gathering	Сбор
-General	Общие
-Ground items	Предметы на земле
-Groups	Группы
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Точки трав, цветов и грибов, и то же самое, лежащее на земле, включая семена. У пищевых культур свой переключатель. Чтобы оставить травы и не трогать семена, или наоборот, отклони класс на вкладке Классы: herb и seed там отдельно. Это разбирает предмет за предметом то, что лежит на земле, и достаёт до точки везде, где игра говорит, что точка содержит: отклони herb, и грядка трав останется нетронутой. Точки растений разношёрстны и дают также зерно и ремесленные материалы, а для тех, что игра не описывает, этот переключатель — единственное управление.
-hold two buttons (Escape cancels)	удерживайте две кнопки (Escape отменяет)
-Household clutter and collectibles, most of it worthless.	Домашняя утварь и коллекционные предметы, большинство из которых ничего не стоит.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Заполненность сумки считывается прямо из неё самой, поэтому уведомление появляется в момент, когда она заполняется, независимо от того, лутаете вы в этот момент или нет. Если эти числа вдруг перестают иметь смысл, мод переходит к наблюдению за тем, что происходит после подбора: три подряд, не давшие ничего, вызывают уведомление, а одно успешное его снимает.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Как часто считывается сцена. Сканирование выполняется в собственном потоке; игре стоит лишь доля миллисекунды на итоговый забор.
-incomplete	неполно
-Insects	Насекомые
-insects off	насекомые выключены
-installed	установлено
-Item	Предмет
-Item database	База данных предметов
-Item table	Таблица предметов
-Items	Предметы
-Items lying in the world, including drops from enemies.	Предметы, лежащие в мире, включая добычу с врагов.
-Items on the ground	Предметы на земле
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Предметы с меткой квеста остаются нетронутыми, чтобы предметы головоломок и сюжета не забирались автоматически. Читаются собственные метки предмета, поэтому охватывается всё, что ты подбираешь, и каждая точка, содержимое которой мод способен назвать. Две вещи остаются за рамками. Точку, которую он назвать не может, решает переключатель её вида, потому что там нет предмета, с которого можно прочесть метку. А свежевание туши выплачивает добычу так, что мод вообще не видит, что пришло.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Берётся базовая цена предмета из данных игры, а торговец при продаже платит меньше. Предметы без базовой цены никогда не фильтруются по ней.
-Keys	Ключи
-Keys and tools	Ключи и инструменты
-Language	Язык
-learned from the game	изучено из игры
-Load	Загрузить
-loaded	загружено
-locked	заблокировано
-Log	Журнал
-Log: %ls	Журнал: %ls
-Loot	Лут
-Loot all	Забрать всё
-Loot engine	Движок лута
-Loot engine not started.	Движок лута не запущен.
-Loot everything in range now	Забрать всё в радиусе сейчас
-Loot everything in range once	Забрать всё в радиусе один раз
-loot: %s	лут: %s
-Looting	Лут
-Master Looter v%s for game build %s	Master Looter v%s для сборки игры %s
-Materials	Материалы
-mechanism part	деталь механизма
-Memory chips and puzzle parts	Чипы памяти и детали головоломок
-Mine ore veins for you	Добывать рудные жилы за вас
-Minimum list price (copper)	Минимальная базовая цена (медь)
-missing	отсутствует
-missing MasterLooter.items.tsv	отсутствует MasterLooter.items.tsv
-mission object	объект задания
-Mounts and vehicles	Верховые животные и транспорт
-name a new preset	введите имя новой предустановки
-Nearby	Рядом
-never	никогда
-no	нет
-no interaction node	нет точки взаимодействия
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Точки, которые таблица префабов не называет и которые ещё ничего не дали за эту сессию. Выключено (по умолчанию) оставляет их в покое. Включено заставляет мод собирать их, чтобы выяснить, что это, а значит растение может быть забрано, даже если «Растения» выключены.
-none	ничего
-not found yet	пока не найдено
-not in item database	нет в базе данных предметов
-not ready (node empty)	не готово (точка пуста)
-not resolved yet	пока не разрешено
-not started	не запущено
-not yet	ещё нет
-nothing taken yet this session	за эту сессию ничего не взято
-Object	Объект
-object	объект
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Объекты перечислены от ближайшего к дальнему, вместе с правилом, которое решило судьбу каждого. Пустые точки отображаются как неготовые, пока игра или активация их не заполнит. То, что на вас надето и что вы несёте, в список не входит.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Объекты ближе этого расстояния считаются вашим собственным снаряжением. Это подстраховка; ваше снаряжение распознаётся и другими способами.
-Objects per burst press	Объектов за одно нажатие
-Objects per scan	Объектов за сканирование
-on the player	на игроке
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Включено — жила добывается прямо на месте, и вы ни разу не взмахиваете киркой. Выключено — жилы остаются нетронутыми, подбираются только куски, которые вы отбили сами. Требует активации, ведь весь фокус в том, чтобы попросить жилу открыться.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Один клик на семейство. Таблица ниже по-прежнему задаёт отдельные классы; группа показывает прочерк, если включена лишь часть её состава.
-Open and close this menu	Открыть и закрыть это меню
-Open folder	Открыть папку
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Открывает папку в проводнике. Журнал перезаписывается при каждом запуске, и именно его нужно прикладывать к отчёту.
-Ore and stone	Руда и камень
-ore off	руда выключена
-out of range	вне радиуса
-Overlay	Оверлей
-Override	Переопределение
-owned by someone (theft)	принадлежит кому-то (кража)
-Ownership	Владение
-Ownership oracle	Оракул владения
-Pace	Темп
-part of a creature or a mechanism	часть существа или механизма
-paused: %s	на паузе: %s
-pick up off	подбор выключен
-Plants	Растения
-plants off	растения выключены
-Player	Игрок
-Player equipment.	Снаряжение игрока.
-Player not found in the scene yet.	Игрок пока не найден в сцене.
-Presets	Предустановки
-press a key (Escape cancels)	нажмите клавишу (Escape отменяет)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Защищено по умолчанию: чип памяти запускает сцену воспоминания при подборе, а деталь головоломки ломает саму головоломку. Включайте, только если хотите забирать их автоматически.
-protected item name	имя защищённого предмета
-Puts every setting and rule back to what it was at that moment.	Возвращает все настройки и правила к состоянию на тот момент.
-puzzle or protected mechanism	головоломка или защищённый механизм
-quest or memory trigger	квестовый триггер или триггер воспоминания
-Ranges (metres)	Радиусы (в метрах)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Крысы, белки, птицы, ящерицы, лягушки и саламандры: всё остальное, что игра целиком кладёт в сумку.
-Reaching nodes	Дотягивание до точек
-Rebind	Переназначить
-Recent loot	Недавний лут
-Refresh	Обновить
-Reload now	Перезагрузить сейчас
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Заменяет все настройки и все правила классов, тегов и предметов содержимым предустановки и записывает их в MasterLooter.ini. От текущих настроек ничего не сохраняется, так что сначала сделайте резервную копию, если хотите их сохранить.
-Reset all tags	Сбросить все теги
-resolved	разрешено
-Retry the same object after (ms)	Повтор того же объекта через (мс)
-Route id	ID маршрута
-Rule	Правило
-Save now	Сохранить сейчас
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Сохранено как \"%s\": имя предустановки допускает буквы, цифры, пробелы, дефисы и подчёркивания.
-Say so on screen when the bag stops taking things	Сообщать на экране, когда сумка перестаёт принимать вещи
-scan %.1f ms	сканирование %.1f мс
-Scan radius	Радиус сканирования
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Сканирований: %ld, событий отправлено: %ld, тиков прокачки: %ld, перехваченных сбоев: %ld, изучено типов точек: %d
-Scans per second	Сканирований в секунду
-search item name or key (3+ letters)	поиск по имени или ключу предмета (от 3 букв)
-Sending events	Отправка событий
-Set	Задать
-Settings: %ls	Настройки: %ls
-Showing current overrides. Type to search all %d items.	Показаны текущие переопределения. Начните вводить, чтобы искать среди всех %d предметов.
-Showing the nearest %d of %d. The rest are further away.	Показаны ближайшие %d из %d. Остальные находятся дальше.
-Skip all	Пропустить всё
-Skip quest equipment	Пропускать квестовое снаряжение
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Инструменты и снаряжение, которые игра помечает как важные и которые не купит ни один торговец: опрыскиватели удобрения и смазки, копья Куку, кольца и ожерелья разведчика. 251 предметов, почти все с базовой ценой в одну медь, и поднять такой с земли раньше времени можно с нарушением порядка шагов задания.\n\nОбе пометки читаются вместе, поэтому предмет лишь с одной из них сюда не попадает. Полевой опрыскиватель не продаётся, но не помечен как важный, и по-прежнему подбирается.
-Skip items shops refuse to buy	Пропускать предметы, которые не купит ни один магазин
-Skip quest items	Пропускать квестовые предметы
-skip: %s	пропуск: %s
-Small animals	Мелкие животные
-small animals off	мелкие животные выключены
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	У некоторых объектов мира нет читаемого имени предмета. Включено: забирать их в любом случае. Выключено: оставлять всё неопознанное в покое.\n\nЭто касается только отдельных предметов. Подбираемый объект, за который ручается таблица точек, например кучка монет или штабель золотых слитков, берётся при любом положении этой настройки: его опознаёт то, что таблица называет префаб, а есть ли имя у предмета внутри — отдельный вопрос. Собственный переключатель его категории по-прежнему действует.
-someone is wearing this; taking it would copy it	это на ком-то надето; взять это означало бы скопировать
-stack at one point (storage contents)	стопка в одной точке (содержимое хранилища)
-Status	Статус
-Stop pets looting	Запретить питомцам подбирать
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Столы, стулья, кровати, ковры, лампы, свечи, картины, горшки и всё остальное убранство обставленной комнаты, будь то подобрано с пола или взято из собственной точки взаимодействия. У большей части базовая цена медяк-другой, но ковры и роскошные кровати доходят до тысяч, так что включайте это перед обстановкой дома. Сундуки и прочее, что что-то хранит, подчиняются вместо этого «Контейнерам». Выключено по умолчанию.
-Tag	Тег
-Tags	Теги
-tags, any of which can be set to never in the Tags tab:	теги, любой из которых можно выставить на «никогда» на вкладке «Теги»:
-Take goods that belong to someone	Забирать вещи, принадлежащие кому-то
-Take goods that belong to someone, on / off	Забирать чужие вещи, вкл./выкл.
-Take items the database cannot name	Забирать предметы, которые база данных не может назвать
-Pets and companions follow the filters	Питомцы и спутники соблюдают фильтры
-Take owned goods on / off	Забирать чужое имущество, вкл./выкл.
-take this one by hand, looting it can lock the quest	возьми этот вручную, подбор может заблокировать квест
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Движок сканирует пространство вокруг вас и забирает то, что разрешают правила. Выключено — значит, ничего не забирается автоматически; клавиша разового сбора при этом продолжает работать.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Игра заполняет данные точки только тогда, когда считает, что вы можете до неё дотянуться. Активация просит её сделать это на расстоянии, и именно это позволяет добывать рудную жилу прямо на месте. Жилы отвечают несколько секунд, тогда как куст — лишь долю секунды.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Игра убирает взятые объекты с задержкой. Это не даёт одному и тому же объекту быть отправленным дважды, пока он исчезает.
-The game treats this as stealing and will put a bounty on you.	Игра расценивает это как воровство и назначит награду за вашу голову.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Мод никогда не взмахивает киркой. Он запускает собственную последовательность раскола жилы, а игра при этом проходит по одной строке выпадения там, где настоящий удар проходит по двум, — поэтому бонус вашего горного инструмента ничего не даёт, когда добычу ведёт мод. Этот параметр возвращает недостающую руду через тот же путь выпадения, что использует игра, так что это настоящая руда, рассыпанная на земле, а не предмет, скопированный в вашу сумку. Задайте здесь то, что ваш инструмент даёт вручную, минус один: бурав, дающий вручную три, здесь должен получить 2. Это применяется только к жиле, раскрытой этим модом, поэтому ручная добыча не затрагивается, и оба бонуса не суммируются.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	За эту сессию: подобрано %ld, собрано %ld, поймано %ld, туш %ld
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Древесина и ветки на земле, и точки, которые их дают. То, что содержит большинство из них, читается из самих игровых данных, поэтому отклонение класса wood на вкладке Классы оставляет деревья стоять, а вместе с ними и древесину под ними. Там, где игра ничего не говорит о точке, этот переключатель — единственное управление, которое у неё есть.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Чтобы оставить один вид в покое, выставите то, во что он превращается, на «никогда» на вкладке «Предметы»: Item_Tench, Item_Ricefish, Item_Iguana. Мод читает собственную строку существа в таблице персонажей игры, поэтому знает, на какой вид он смотрит, ещё до того, как что-то поймает. Несколько нетипичных существ всё же определяются по имени модели и ловятся только по категории.
-Treasure and keepsakes	Сокровища и памятные вещи
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Две кнопки сразу, никогда одна: каждая отдельная кнопка в этой игре уже что-то делает. Мод только считывает геймпад, поэтому игра всё равно видит обе кнопки. Выберите пару, которая вместе ничего не делает, например обе кнопки-триггеры на плечах, или Back вместе с одной из лицевых кнопок.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Две вещи, которые что-то вмещают. Сундуки, ящики и точки добычи, которые ты открываешь и которые редко отвечают на событие подбора. И всё на земле, чья задача — что-то вмещать: бутылки, банки, глиняные горшки, бурдюки, вазы и ящики для хранения, которые ты ставишь сам. По умолчанию выключено, и выключено значит, что полка с керамикой остаётся там, где стоит. Наградные ящики сюда не входят, потому что это добыча сама по себе и относится к Сокровища и памятные вещи на вкладке Классы.\n\nТо, что выходит из сундука, с твоими фильтрами не сверяется. Игра передаёт содержимое одним махом, и мод никогда не видит его как объекты, так что для них этот переключатель работает по принципу всё или ничего.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Не назначено, пока вы не зададите. Игра называет забор чужого имущества воровством и назначает за это награду за вашу голову, поэтому этот переключатель хочется включать на мгновение и сразу выключать обратно — а это плохо ложится на меню.
-Unidentified nodes	Неопознанные точки
-unidentified nodes off	неопознанные точки выключены
-unidentified: could be a fish, a flying insect or a bird	неопознано: может быть рыбой, летающим насекомым или птицей
-unidentified: could be an insect or a small animal	неопознано: может быть насекомым или мелким животным
-unnamed item	безымянный предмет
-Use this language	Использовать этот язык
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Использует собственную проверку игры «Взять или украсть»; чужое имущество пропускается, пока это не будет замечено хотя бы раз.
-using the player's own field	используя собственное поле игрока
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Овощи, фрукты и зерно: батат, ячмень, капуста, яблоки, виноград и прочая выращенная или собранная еда — как на растении, так и лежащая отдельно. Раньше это подчинялось «Предметам на земле», поэтому выключение «Растений» всё равно опустошало поле: из 72 точек сбора в игре 44 — это урожай и лишь 28 — растения.
-Verbose log	Подробный журнал
-Verdict	Вердикт
-waiting	ожидание
-waiting for the game to check an item	ожидание проверки предмета игрой
-waiting for the game to check ownership once	ожидание однократной проверки владения игрой
-Waiting for the world to load.	Ожидание загрузки мира.
-Watch	Наблюдение
-Watch mode	Режим наблюдения
-Watch mode (menu stays up, you keep playing)	Режим наблюдения (меню остаётся открытым, вы продолжаете играть)
-Watch mode: the game has your controls. %s to interact, %s to close.	Режим наблюдения: управление у игры. %s — взаимодействовать, %s — закрыть.
-Weapons and armor	Оружие и броня
-What enters the working list at all. The ranges below are clamped to it.	Что вообще попадает в рабочий список. Радиусы ниже ограничены этим значением.
-What to collect	Что собирать
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Крутит ручку за вас и забирает то, что достаётся, запуская те же переходы состояний, что и игра, когда вы удерживаете кнопку взаимодействия. Колодец вообще не создаёт события лута, поэтому это воспроизведение записанной последовательности, а не обращение к игре с запросом. Выключено по умолчанию, потому что колодец, с которым что-то пошло не так, остаётся стоять без ведра.
-Wood	Дерево
-wood off	дерево выключено
-World (actor manager)	Мир (менеджер акторов)
-worn by someone	надето кем-то
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Надетое снаряжение, которое враги роняют при смерти. Дешёвое и тяжёлое, но его много.
-worn or carried by you	надето или несётся вами
-list price %lld copper	базовая цена %lld меди
-Wrap the swapchain	Обернуть цепочку обмена
-Write translation template	Записать шаблон перевода
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Записывает MasterLooter.template.txt рядом с плагином со всеми строками, которые меню показало за эту сессию. Сначала откройте все вкладки, поскольку строка появляется только после того, как была отрисована. Переведите правую часть каждой записи, сохраните файл как MasterLooter.<язык>.txt и укажите этот язык здесь.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Записывает текущие настройки в \"%s\". Загрузите, измените что нужно, затем сохраните обратно.
-Writes the settings as they are now, named %s.	Записывает текущие настройки под именем %s.
-yes	да
-your rules refuse all ore, jewels and stone	твои правила отклоняют руду, самоцветы и камень
-your rules refuse all stone	твои правила отклоняют весь камень
-your rules refuse everything this node holds	твои правила отклоняют всё, что содержит эта точка
-part of a mechanism, not loose loot	часть механизма, а не лежащая добыча
-yours, just out of your hand	ваше, только что выпавшее из рук
-%d last time	%d в прошлый раз
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Комбинация клавиши или геймпада открывает это хранилище откуда угодно, и она же его закрывает. Клавиша другого хранилища переключает прямо на него.
-a Master Looter key	клавиша Master Looter
-a Master Looter shortcut	сочетание клавиш Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Через мгновение после того, как предмет попадает в сумку, Private Storage Master перемещает его в первое подходящее хранилище из списка ниже — то же самое перемещение, которое вы бы сделали сами у хранилища. Перемещается только то, что подобрал Master Looter, никогда то, что вы подобрали вручную, а с тела или туши — только то, что разрешают ваши правила предметов. Ничего не перемещается, пока хранилище открыто или вне свободной игры, ключи, документы, квестовые предметы и всё из списка «никогда не перемещать» остаются на месте, а то, что не принимает ни одно хранилище, остаётся в сумке.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Питомец подбирает всё, что ему вздумается, и в игре нет для этого никакого переключателя. Включено: питомцу говорят нет ещё до того, как он потянется за лежащим предметом, который отклоняют твои правила предметов, метки, классы или порог стоимости, а то, что он берёт с тела и что твои правила предметов, метки или классы отклоняют, удаляется из инвентаря сразу по прибытии, с уведомлением о том, что исчезло. Квестовые и защищённые предметы не удаляются никогда, и ничто, что уже лежит в твоей сумке, не трогается.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Ничто из того, что ты подбираешь сам, никогда не удаляется, есть ли рядом питомец или наёмник или нет.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Питомец или спутник, обыскавший тело, кладёт найденное в твою сумку. Включено — эти предметы уходят в хранилище так же, как и собственные находки Master Looter, если это разрешают твои правила предметов. Лежащие предметы, которые подбирает питомец, игра сообщает как твои собственные находки, поэтому они остаются в сумке.
-a seed planted in your camp farm	семя, посаженное на твоём поле в лагере
-Add	Добавить
-add an item: type 3+ letters of its name	добавить предмет: введите от 3 букв его имени
-also %s	также %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	рудная жила, оставленная для твоей кирки, пока Добывать рудные жилы за вас выключено
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Не больше одной строки в секунду, с именем каждого хранилища и тем, сколько в него ушло. Выключено — ничего не отображается, и это идёт только в журнал.
-Click again to reset	Нажмите ещё раз, чтобы сбросить
-Detailed log	Подробный журнал
-Drop refused loot from bodies	Бросать на землю отклонённый лут с тел
-Each item goes to the first storage in this list that takes it.	Каждый предмет уходит в первое хранилище из этого списка, которое его примет.
-Empty: auto-store may move anything a storage takes.	Пусто: автоматическое перемещение может отправить в хранилище всё, что хранилище примет.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Размер каждого хранилища и сколько слотов занято, записывается в PrivateStorageMaster.log. Приложите его к отчёту о размере.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Для модов вместимости на JSON: размеры хранилищ ниже игнорируются, и решает игра или этот мод.
-game size (%d)	размер игры (%d)
-Game window	Окно игры
-hold a button, then press the one that opens it (Escape cancels)	удерживайте кнопку, затем нажмите ту, что её открывает (Escape отменяет)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Удерживайте одну или несколько кнопок, затем нажмите ту, что открывает хранилище. Нажатая кнопка скрыта от игры, пока держатся остальные.
-Hold other keys back while Ctrl is down	Удерживать остальные клавиши, пока зажат Ctrl
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Сколько слотов Личного хранилища получено из купленных дополнений и из сюжета. Итог ползунка учитывает их, так что базовый размер — это итог за вычетом них.
-item %u	предмет %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Предметы, которые автоматическое перемещение всегда оставляет в сумке. По умолчанию это вся валюта: серебро, кошельки с монетами, золотые слитки, средства и припасы лагеря, жетоны и облигации. Сбросить к умолчаниям ниже возвращает этот список.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Его настройки живут в PrivateStorageMaster.ini рядом с плагином. Изменения здесь сохраняются туда же сразу.
-Last error	Последняя ошибка
-Leave every size alone	Не трогать ни один размер
-left as the game has them	как их задаёт игра
-load a save to see it	загрузите сохранение, чтобы увидеть это
-more matches; type more of the name	ещё совпадения; введите больше букв имени
-Never move	Никогда не перемещать
-no item by that name that is not listed already	нет предмета с таким именем, который ещё не указан в списке
-none seen	не замечено ни одного
-not found, bound keys also reach the game	не найдено, привязанные клавиши тоже доходят до игры
-Not on this game version: Private Storage Master could not find the move it needs.	Не в этой версии игры: Private Storage Master не смог найти нужное перемещение.
-nothing	ничего
-now %d of %d used	сейчас использовано %d из %d
-off, see the error below	выключено, см. ошибку ниже
-off, the mod is disabled	выключено, мод отключён
-on XInput slot %d	в слоте XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Включено — перемещается только то количество, что только что прибыло, поэтому еда и зелья, которые вы уже несли, остаются в сумке. Выключено — уходит вся стопка.
-Only move what was picked up	Перемещать только подобранное
-Open now	Открыть сейчас
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	нажмите клавишу, с Ctrl, Shift или Alt при желании (Escape отменяет)
-Private Storage expansions	Дополнения Личного хранилища
-Private Storage Master %s for game build %s	Private Storage Master %s для сборки игры %s
-Private Storage Master did not hand over its defaults	Private Storage Master не передал свои значения по умолчанию
-Private Storage Master did not hand over its store loot settings.	Private Storage Master не передал свои настройки хранения лута.
-Private Storage Master on	Private Storage Master включён
-Private Storage Master refused the change	Private Storage Master отклонил изменение
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi тоже установлен. Оба мода меняют одни и те же части игры; удалите тот.
-Put what Master Looter picks up into storage	Отправлять в хранилище то, что подбирает Master Looter
-read from the save	считано из сохранения
-Reload from the ini	Перезагрузить из ini
-Remove	Удалить
-Reset to defaults	Сбросить к умолчаниям
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Обыск тела или туши передаёт всё, что при нём есть, а мод видит это только тогда, когда оно уже в сумке. Включено: то, что отклоняют твои правила предметов, метки, классы или порог стоимости, кладётся обратно на землю рядом с тобой, тем же способом выпадения, которым пользуется игра, когда ты сам что-то выбрасываешь, одна кучка на стопку. Это касается как обысков самого мода, так и тел, которые обыскивает питомец или спутник, — их отклонённые предметы тоже падают рядом с тобой. Тело, которое ты обыскиваешь сам, сохраняет то, что выдало. Деньги, документы, квестовые и защищённые предметы остаются в сумке.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Обыск убитых вами людей, один раз на тело. Животные относятся к пункту Туши. То, что даёт обыск, приходит раньше, чем его увидят твои фильтры, точно так же, как с тушей, а Бросать на землю отклонённый лут с тел, в разделе Общие, кладёт обратно то, что они отклоняют.
-set	задать
-set this launch	задать для этого запуска
-Settings file	Файл настроек
-Show a notice when loot is stored	Показывать уведомление, когда лут убран в хранилище
-Size changes take effect the next time the game starts.	Изменения размера вступят в силу при следующем запуске игры.
-Sizes	Размеры
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Свежевание убитых вами животных, один раз на тушу. Люди относятся к пункту Тела. Мод никогда не видит, что даёт свежевание, до того, как оно попадёт к вам, так что ваши фильтры не могут остановить его прибытие. Чтобы то, что они отклоняют, клалось обратно на землю, включите Бросать на землю отклонённый лут с тел, в разделе Общие.
-Some changes take effect the next time the game starts.	Некоторые изменения вступят в силу при следующем запуске игры.
-Stop pets looting bodies	Запретить питомцам подбирать с тел
-Stop pets picking up loose items	Запретить питомцам подбирать лежащие предметы
-Storage	Хранилище
-Storage keys	Клавиши хранилища
-Storage sizes	Размеры хранилищ
-Store loot	Хранение лута
-Store what your pet loots from bodies	Хранить то, что твой питомец подбирает с тел
-Storing loot needs a newer Private Storage Master.	Для хранения лута нужен более новый Private Storage Master.
-the size dump	дамп размеров
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Игра спрашивает, прежде чем питомец возьмёт лежащий на земле предмет, и это отвечает нет. Питомец проходит мимо него, и после этого ничего удалять не нужно. Задаёт ли наёмник тот же вопрос, не проверялось.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Игра отдельно спрашивает, прежде чем питомец обыщет тело, и это отвечает нет. Включите одно из двух, а не другое, если хотите, чтобы питомец обирал трупы, но не собирал лежащие предметы, или наоборот.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Привязки клавиш были перенесены из PrivateStorageAnywhere.ini при первом запуске.
-the key-block toggle	переключатель блокировки клавиш
-The list is full at %d items.	Список заполнен, в нём %d предметов.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Итог, включая купленные дополнения и слоты сюжета. Левый край сохраняет размер игры.
-This chest holds one of each collectible, so its slots cannot be changed.	В этом сундуке хранится по одному экземпляру каждого коллекционного предмета, поэтому его слоты нельзя изменить.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Этой вкладке нужна сборка Private Storage Master, совпадающая с этой версией Master Looter.
-Turn that on and off	Включать и выключать это
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Пока зажат Ctrl или любой другой модификатор, который используют ваши клавиши хранилища, остальные клавиши удерживаются от игры, поэтому соскальзывание с клавиши хранилища не активирует умение. Движение, Space, Tab, Enter, Escape, Alt+F4 и клавиши, которые игра использует вместе с Ctrl (Z, Shift, +), по-прежнему доходят до игры.
-working	работает
-Write the size dump to the log	Записать дамп размеров в журнал
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Записывает каждое нажатие клавиши, открытие и закрытие в PrivateStorageMaster.log и хранит последние 5 сессий. Выключено — журнал хранит сводку запуска, ошибки и дамп размеров, а также последние две сессии.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Записывает каждое нажатие клавиши, открытие и закрытие в PrivateStorageMaster.log. Выключено — журнал хранит сводку запуска, ошибки и дамп размеров.
-your own camp farm (off)	твоё собственное поле в лагере (выключено)
-%d of %d, the rest do not stack	%d из %d, остальное не складывается в стопку
-%s %s for game build %s	%s %s для сборки игры %s
-%s refused the change: %s	%s отклонил изменение: %s
-Empty your big stacks before turning this down or off.	Опустоши свои большие стопки, прежде чем понижать это значение или выключать его.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Лимит каждого складываемого в стопку предмета умножается при запуске игры. Настройка сохраняется в собственном ini этого мода сразу же, как только ты её выбираешь.
-Item stacks: %s	Стопки предметов: %s
-Items raised	Повышено предметов
-Largest limit	Наибольший лимит
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Понижение множителя не уменьшает стопку, которую ты уже собрал. Ячейка, в которой больше, чем сейчас разрешает игра, сохраняет содержимое, пока ты что-нибудь из неё не возьмёшь, а всё сверх нового лимита может быть потеряно.
-Off	Выключено
-off	выключено
-Raising stack limits	Повышение лимитов стопки
-Restart the game for the multiplier you picked to take effect.	Перезапусти игру, чтобы выбранный множитель вступил в силу.
-Saved	Сохранено
-Stack multiplier	Множитель стопки
-Stacks	Стопки
-stacks are the size the game ships	стопки имеют тот размер, с которым вышла игра
-That mod did not hand over its stack settings.	Этот мод не передал свои настройки стопки.
-This launch	Этот запуск
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Этой вкладке нужен Stack Master или сборка Private Storage Master, повышающая лимиты стопки.
-Why	Почему
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Большинство вещей в игре можно сложить в стопку до 100 штук, поэтому при x10 в неё войдёт 1000. Множитель применяется ко всему, что складывается в стопку, и никогда к тому, что не складывается, например к оружию и броне, а самые глубокие стопки в игре останавливаются на пределе, который этот мод указывает выше. Он считывается при запуске игры, поэтому игру нужно перезапустить, чтобы это вступило в силу.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Некоторые предметы достигли самой большой стопки, которую разрешает этот мод, %d, и остановились там.
-x%d, by %s	x%d, от %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s отступил перед другим модом, поэтому изменение здесь ничего не даст. Этот мод недоступен этому меню, поэтому задай множитель прямо в нём.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s — не тот мод, что задаёт размеры стопок, поэтому изменение здесь ничего не даст. Вместо этого задай множитель в %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Больший множитель вступает в силу сразу, как только он выбран. Меньший ждёт следующего запуска.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Большинство вещей в игре можно сложить в стопку до 100 штук, поэтому при x10 в неё войдёт 1000. Множитель применяется ко всему, что складывается в стопку, и никогда к тому, что не складывается, например к оружию и броне, а самые глубокие стопки в игре останавливаются на пределе, который этот мод указывает выше. Выбор большего множителя вступает в силу сразу; меньший ждёт следующего запуска, потому что уже собранную стопку нельзя уменьшить меньше того, что в ней лежит.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Ждёт перезапуска, или выбери его снова прямо в игровом мире, и он сразу вступит в силу.
-you dropped this	вы это выбросили
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Существо, которому игра не даёт собственного предмета, например колонию светлячков, оценивают этот переключатель и вкладка «Классы», где колония светлячков считается классом insect. Никакое правило метки или предмета до него не дотянется, потому что нет предмета, с которым его можно сверить.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Начиная с Private Storage Master 1.1.4 в списке по умолчанию есть и Arrow, так что подобранные обратно стрелы остаются в колчане.
-a placed Field Pot or Bonfire	установленный походный котёл или костёр
-Watch mode: the game has your controls. %s to interact.	Режим наблюдения: управление у игры. %s — взаимодействовать.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Одна клавиша отдельно. Сочетания с Ctrl и Alt никогда не считываются, потому что эти клавиши молчат, пока зажат Ctrl или Alt.
-a crafting station	ремесленная станция
-Dyes	Красители
-dyes off	красители выключены
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Все 60 красителей, и те, что вы уже знаете, и те, что ещё нет. Игра помечает каждый краситель ещё и как мебель, но решает за них этот переключатель. Красители на полке магазина принадлежат торговцу и остаются на месте, если не включено Забирать вещи, принадлежащие кому-то. По умолчанию выключено.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Птицы садятся, только пока кормушка заполнена хотя бы на один процент, поэтому она сохраняет размер из игры.
-Clear floors	Сбросить пороги
-Floor	Порог
-general	общий
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Предметы этого класса с базовой ценой ниже указанного числа меди пропускаются, вместо Минимальной базовой цены с вкладки Общие. Перетащите или нажмите Ctrl+щелчок, чтобы ввести число. При 0 класс следует вкладке Общие.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Выключено скрывает уведомления, которые мод показывает на экране. Четыре всё равно появляются, потому что требуют внимания: сумка полна, у неё свой переключатель ниже; установлен другой мод лута; меню в режиме Наблюдение; и настройки, восстановленные после пропажи MasterLooter.ini.
-Show on-screen notices	Показывать уведомления на экране
-a door, switch or other mechanism, not loot	дверь, переключатель или другой механизм, не добыча
-machinery or a fixture, not loot	механизмы или оборудование, не добыча
-on a living creature	на живом существе
-Leave living creatures alone	Не трогать живых существ
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Пропускает всё, что прикреплено к ещё живому существу, например клетки Abyss на каменном крабе. Если взять такую клетку, существо погибает, не засчитывается для испытания и теряет собственную добычу. Мёртвых существ это не касается, их по-прежнему обдирает переключатель «Туши». Ловля мелких животных имеет отдельный переключатель. В выключенном положении мод их берёт.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s задаёт каждой стопке минимум %d через StackSize в своём ini, поэтому множитель ничего не делает. Задайте там StackSize=0, чтобы им пользоваться.
-Clear multipliers	Сбросить множители
-every stack at least %d, by %s	каждая стопка не меньше %d, от %s
-item name not loaded yet	название предмета ещё не загружено
-item names unavailable	названия предметов недоступны
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Руда, самоцветы, камень, древесина, шкуры, травы, красители, торговые товары и другие материалы для ремесла.
-part of the Reed Field quest, take it by hand	часть задания Reed Field, берите вручную
-
-# CrimsonQoL UI translations
 %d / %d collected (%.0f%%)	%d / %d собрано (%.0f%%)
+%d classes	%d классов
 %d enemies / bosses	%d врагов / боссов
 %d items	%d предметов
 %d items shown	Показано предметов: %d
+%d items, %d classes, %d tags	%d предметов, %d классов, %d тегов
+%d last time	%d в прошлый раз
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	Пропущено строк: %d. Их метки %%d или %%s не совпадают с английским текстом, и их использование привело бы к неверным значениям.
+%d matches%s	%d совпадений%s
 %d missing piece(s) pinned on map!	Отмечено на карте недостающих частей: %d!
 %d node kinds learned this session.	Типов узлов изучено за сессию: %d.
+%d objects within scan range, %d lootable now.	%d объектов в радиусе сканирования, %d доступно для лута сейчас.
 %d of %d	%d из %d
+%d of %d, the rest do not stack	%d из %d, остальное не складывается в стопку
+%d overrides	%d переопределений
 %d personal milestones completed; first: %s	Личных вех выполнено: %d; первая: %s
 %d recipes	Рецептов: %d
 %lld copper	%lld медных
+%s %s for game build %s	%s %s для сборки игры %s
+%s (key %u, row %d, tier %d)	%s (ключ %u, строка %d, уровень %d)
+%s (never looted)	%s (ни разу не подобрано)
 %s (Respawn ~%um %02us)	%s (Возрождение ~%uм %02uс)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s отступил перед другим модом, поэтому изменение здесь ничего не даст. Этот мод недоступен этому меню, поэтому задай множитель прямо в нём.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s — не тот мод, что задаёт размеры стопок, поэтому изменение здесь ничего не даст. Вместо этого задай множитель в %s.
+%s refused the change: %s	%s отклонил изменение: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s задаёт каждой стопке минимум %d через StackSize в своём ini, поэтому множитель ничего не делает. Задайте там StackSize=0, чтобы им пользоваться.
 %s straight-line from you (%s)	%s по прямой от вас (%s)
 %s, %d rules, %s	%s, %d правил, %s
+%s, let go to keep it	%s, отпустите, чтобы сохранить
+1 match%s	1 совпадение%s
 1x (off)	1x (выкл.)
+3 of 3	3 из 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" уже существует. Перезапись потребует подтверждения.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Резервная копия создаётся, если настройки или данные коллекции отличаются от последней. Она включает настройки, отметки коллекции, метки на карте, цели и сохранённые маршруты; последние двенадцать хранятся в MasterLooter.backups рядом с плагином.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Резервная копия создаётся, если настройки или данные коллекции отличаются от последней. Она включает настройки, отметки коллекции, метки на карте, цели и сохранённые маршруты; хранятся последние двенадцать. Копии, пресеты и копия MasterLooter.ini лежат в %s, вне досягаемости переустановок мод-менеджером; отсутствующий MasterLooter.ini будет восстановлен из неё при следующем запуске.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Больший множитель вступает в силу сразу, как только он выбран. Меньший ждёт следующего запуска.
+a crafting station	ремесленная станция
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Существо, которому игра не даёт собственного предмета, например колонию светлячков, оценивают этот переключатель и вкладка «Классы», где колония светлячков считается классом insect. Никакое правило метки или предмета до него не дотянется, потому что нет предмета, с которым его можно сверить.
+a door, switch or other mechanism, not loot	дверь, переключатель или другой механизм, не добыча
 A floor set for a class on the Classes tab takes the place of this one for that class.	Порог, заданный для класса на вкладке «Классы», заменяет это значение для данного класса.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Комбинация клавиши или геймпада открывает это хранилище откуда угодно, и она же его закрывает. Клавиша другого хранилища переключает прямо на него.
+a Master Looter key	клавиша Master Looter
+a Master Looter shortcut	сочетание клавиш Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Питомец подбирает всё, что ему вздумается, и в игре нет для этого никакого переключателя. Включено: питомцу говорят нет ещё до того, как он потянется за лежащим предметом, который отклоняют твои правила предметов, метки, классы или порог стоимости, а то, что он берёт с тела и что твои правила предметов, метки или классы отклоняют, удаляется из инвентаря сразу по прибытии, с уведомлением о том, что исчезло. Квестовые и защищённые предметы не удаляются никогда, и ничто, что уже лежит в твоей сумке, не трогается.
+a placed Field Pot or Bonfire	установленный походный котёл или костёр
+a reason this build of Master Looter does not know	причина, неизвестная этой сборке Master Looter
 a sea creature you can ride, never caught	морское существо, на котором можно ездить верхом, не ловится
+a seed planted in your camp farm	семя, посаженное на твоём поле в лагере
 a trap, not loot	ловушка, а не лут
+Abyss and Kuku	Abyss и Kuku
 Abyss Gear	Снаряжение Бездны
+Abyss gear, Kuku pots and their parts.	Снаряжение Abyss, горшки Kuku и их детали.
 abyss-gear	снаряжение-бездны
 Accent colors	Акцентные цвета
 Accepts any matching item of this category	Принимает любой подходящий предмет этой категории
+Accessories	Аксессуары
 ACTIVE	АКТИВНО
+Active time	Активное время
+Add	Добавить
+add an item: type 3+ letters of its name	добавить предмет: введите от 3 букв его имени
 Add Stop Here	Добавить точку здесь
 Add to goals	Добавить в цели
 Add to my collection	Добавить в коллекцию
@@ -504,18 +87,34 @@ Added stop to active route.	Точка добавлена к активному 
 Added to goals: %s	Добавлено в цели: %s
 Alchemy Material	Алхимический материал
 alchemy-material reagent	алхимический-материал реагент
+All	Все
 All categories	Все категории
 All missing pieces are already in Goals.	Все недостающие части уже в целях.
 All rarities	Все редкости
 All sources	Все источники
+allowed	разрешено
 Already in goals	Уже в целях
+also %s	также %s
 Always	Всегда
+always	всегда
+always beats the class rule; never beats always	«всегда» важнее правила класса; «никогда» важнее «всегда»
 Always loot Tier+	Всегда брать Tier+
 Amethyst	Аметист
+Ammunition	Боеприпасы
+an ore vein, left to your pickaxe while Mine ore veins for you is off	рудная жила, оставленная для твоей кирки, пока Добывать рудные жилы за вас выключено
+another mod is changing stack limits instead	вместо него лимиты стаков меняет другой мод
+Arm mechanism containers too	Активировать и контейнеры-механизмы
+Arm nodes ourselves	Активировать точки самостоятельно
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Активация игнорирует стены. Держите радиус небольшим, иначе вы будете собирать сквозь стену соседней комнаты. Руда — исключение: до неё всегда дотягиваются на расстоянии до 25 м, потому что жила отвечает несколько секунд, а если спросить только вплотную, ответ придёт слишком поздно, чтобы быть полезным.
+Arming range	Радиус активации
+ATK	АТК
 Attack Reagent	Реагент атаки
 Attributes	Характеристики
+Auto-GPS	Авто-GPS
 Auto-Loot	Автолут
+Auto-loot enabled	Автолут включён
 Auto-loot missing goal ingredients	Автолут недостающих ингредиентов целей
+Auto-loot on / off	Автолут вкл./выкл.
 Auto-Loot: OFF	Автолут: ВЫКЛ.
 Auto-Loot: ON	Автолут: ВКЛ.
 Auto-Loot: PAUSED	Автолут: ПАУЗА
@@ -525,30 +124,46 @@ Automation	Автоматизация
 Azure steel	Лазурная сталь
 Back to item	Назад к предмету
 backpack packaged	рюкзак упакован
+Backups	Резервные копии
 Bag	Сумка
 Bag FULL	Сумка ПОЛНА
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Сумка: %lld  |  Сундук: %lld  |  Всего: %lld
 Balanced	Сбалансированный
 Birds	Птицы
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Птицы садятся, только пока кормушка заполнена хотя бы на один процент, поэтому она сохраняет размер из игры.
 Blacksmith	Кузнец
 Blacksmith / crafting location	Кузнец / место создания
+blank for English	оставьте пустым для английского
+Bodies	Тела
+bodies off	тела выкл.
+Books and papers	Книги и бумаги
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Награды с боссов, артефакты, предметы памяти, кошельки с монетами и сундуки с наградой.
 Bottom Left	Снизу слева
 Bottom Right	Снизу справа
 Brass	Латунь
+Break veins open rather than emptying them	Раскалывать жилы вместо того, чтобы опустошать их
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Бабочки, жуки, стрекозы, пчёлы, пауки, скорпионы, улитки и прочая мелочь, которую игра относит к насекомым. Вид определяется по таблице существ; существо, которое таблица не может назвать, ловится только когда включены все категории, к которым оно может относиться (летающее существо может оказаться рыбой, насекомым или птицей).
 By name	По названию
 By tier	По уровню (Tier)
 Can craft now:	Можно создать сейчас:
+captured	перехвачено
+Carcasses	Туши
+Carcasses and bodies	Туши и тела
+carcasses off	туши выключены
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Сумка: %d / %d слотов (%.0f%%)  |  Уникальных: %zu  |  Всего шт.: %lld  |  Оц. стоимость: %lld медных
 Catalog location	Место из каталога
 Catalyst	Катализатор
 catalyst	катализатор
+Catching	Ловля
 Category	Категория
 Cats	Кошки
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Пойманные существа, живые или лежащие на земле; существо, которое таблица может назвать, подчиняется правилу своего класса. Крабы, креветки и кальмары — это морепродукты в разделе «Еда и напитки».
 Center	Центр
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Мгновенно меняет размер окна коллекции, текста и элементов управления. Разрешение игры не меняется.
 Changes the highlight colors while keeping the dark background and item tier colors.	Меняет цвета выделения, сохраняя тёмный фон и цвета редкости предметов.
 Chest	Сундук
 Chest / Object	Сундук / Объект
+Chest already marked as opened nearby.	Сундук поблизости уже отмечен как открытый.
 Chest location from catalog	Расположение сундука из каталога
 Chests & World	Сундуки и мир
 Choose a piece or a collection	Выберите часть или коллекцию
@@ -556,18 +171,30 @@ Circuit name...	Название маршрута...
 Circuit saved!	Маршрут сохранён!
 Clam	Моллюск
 clam	моллюск
+Class	Класс
+class %s	класс %s
+Classes	Классы
 Classes & Item Groups	Классы и группы предметов
+Clear	Очистить
 Clear all goals	Очистить все цели
 Clear Auto Pins	Очистить автометки
 Clear comparison	Очистить сравнение
 Clear Filters	Сбросить фильтры
+Clear floors	Сбросить пороги
+Clear multipliers	Сбросить множители
+Clear opened chests	Очистить открытые сундуки
+Clear overrides	Очистить переопределения
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Стирает то, что эта сессия определила по вашей сумке. Точки, названные по таблице префабов, не затрагиваются.
+Click again to reset	Нажмите ещё раз, чтобы сбросить
 Click to set game destination	Клик — задать цель в игре
 Click to view details	Клик — подробности
+Close	Закрыть
 closed	закрыто
 Closer to you	Ближе к вам
 Closest first	Сначала ближайшие
 Collectible	Коллекционный предмет
 Collection	Коллекция
+Collection Mastery	Мастерство коллекции
 Collection route completed!	Маршрут сбора завершён!
 Collections progress	Прогресс коллекций
 Collector & Tier Rules	Правила коллекционера и Tier
@@ -579,60 +206,144 @@ Compare equipment	Сравнить снаряжение
 Comparing (Base)	Сравнение (база)
 Complete Armor Sets	Полные комплекты брони
 Completed Sets	Завершённые комплекты
+container (off)	контейнер (выключено)
+Containers	Контейнеры
+containers off	контейнеры выключены
 Context Pauses	Контекстные паузы
+Controller	Геймпад
+Copper/hour (list price)	Медь/час (базовая цена)
+Copy	Копировать
 Copy missing list	Копировать список недостающего
+Copy path	Копировать путь
+Copy to the clipboard.	Скопировать в буфер обмена.
+corpse	труп
+corpse already searched	труп уже обыскан
+corpse: loot drops separately	труп: лут выпадает отдельно
 Craft	Создать
+Profitable Craft	Выгодный крафт
 Craftable Gear	Создаваемое снаряжение
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Можно создать недостающих: %d/%d  |  Мат. готово: %d/%zu  |  Оц. стоимость мат.: %lld медных
 Crafting	Ремесло
 Crafting / Blueprints	Ремесло / Чертежи
 Crafting station	Верстак
+Crafting Tree	Дерево крафта
 Creature	Существо
+creature	существо
+Creatures	Существа
 Crimson and gold	Багрянец и золото
 CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s перенесено сюда с \"%s\", у которого теперь нет клавиши.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s открывает это меню, поэтому не может выполнять и это действие.
+CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: установлена вторая копия плагина, она не была запущена. Оба файла указаны в журнале; удалите один.
+CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: установлен другой мод на лут, %s. Отключение этого не остановит его; удалите один из двух.
 CrimsonQoL: auto-loot off	CrimsonQoL: автолут выключен
 CrimsonQoL: auto-loot on	CrimsonQoL: автолут включён
+CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: сумка полна, %d из %d ячеек
+CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: сумка полна, ничего не подбирается
+CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: файл CrimsonQoL.ini отсутствовал, настройки восстановлены из копии в AppData.
+CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: удалено %s. Спутник подобрал предмет, но ваши правила его отклоняют.
+CrimsonQoL: leaving owned goods alone	CrimsonQoL: чужое имущество не трогается
+CrimsonQoL: looting everything in range	CrimsonQoL: сбор всего в радиусе
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	CrimsonQoL: меню в режиме просмотра; мышь остаётся в игре. %s — использовать, %s — закрыть.
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: меню в режиме просмотра; мышь остаётся в игре. %s — использовать.
+CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: добыча руды отключена на этот сеанс, перезапустите игру для восстановления
+CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: взятие чужих вещей, игра считает это кражей
+Crops	Урожай
+crops off	урожай выключен
 Custom	Пользовательский
 Custom Circuit	Свой маршрут
+cycle	цикл
+Damaged gear	Повреждённое снаряжение
+Dead zone around you	Мёртвая зона вокруг вас
+Decision	Решение
 Decrease interface size	Уменьшить размер интерфейса
+DEF	ЗАЩ
+default	по умолчанию
 Defense Reagent	Реагент защиты
 Delete	Удалить
+Detailed log	Подробный журнал
 Detected nearby in the world	Обнаружено рядом в мире
+DirectX 12 hooks	Хуки DirectX 12
 Distance (m)	Дистанция (м)
+does not respond	не отвечает
 Dogs	Собаки
 Drag to pan, wheel to zoom	Перетаскивайте для перемещения, колесо — масштаб
+Draw water from wells	Набирать воду из колодцев
 Drop Bestiary	Бестиарий лута
+Drop refused loot from bodies	Бросать на землю отклонённый лут с тел
 Drop source	Источник лута
 Dropped in world	Лежит в мире
 Drops	Лут с врагов
+Durability	Прочность
+Dyes	Красители
+dyes off	красители выключены
+Each item goes to the first storage in this list that takes it.	Каждый предмет уходит в первое хранилище из этого списка, которое его примет.
 Effect	Эффект
+Empty your big stacks before turning this down or off.	Опустоши свои большие стопки, прежде чем понижать это значение или выключать его.
+Empty: auto-store may move anything a storage takes.	Пусто: автоматическое перемещение может отправить в хранилище всё, что хранилище примет.
 Enable or restrict categories collected automatically in the world.	Включает или ограничивает категории, собираемые автоматически в мире.
+Engine	Движок
+English	Английский
+Enhancement	Усиление
 Enter through the portal to open CrimsonQoL.	Пройдите через портал, чтобы открыть CrimsonQoL.
+entity	сущность
+entity %08X	сущность %08X
+entity %08X, %d items across every store	сущность %08X, %d предметов во всех хранилищах
+entity %08X, bag %d of %d slots, %d items across every store	сущность %08X, сумка %d из %d слотов, %d предметов во всех хранилищах
 Esfolar	Снятие шкуры
+Estimated at list price	Оценка по базовой цене
+Event descriptors	Дескрипторы событий
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Любой камень: куски руды и камня на земле, жилы, валуны, кучи щебня и карьерный камень. Жила разбивается там, где стоит, а её содержимое подбирается с земли, ровно то, что делает твоя кирка, и то, ради чего стоит носить кирку получше: бонус инструмента к добыче применяется к выпавшему, а не к точке. По каждой жиле бьют один раз и оставляют в покое, пока игра её не вернёт. Обращение к жилам начинается настолько далеко, насколько видит сканирование, потому что они отвечают секундами там, где куст отвечает долей секунды.\n\nУ камня когда-то был свой переключатель, и это разделение так и не удержалось: игра относит большую часть карьерного камня к горному делу, поэтому выключение Камня всё равно пропускало его. Чтобы оставить руду и не трогать камень, отклони класс stone на вкладке Классы. Это охватывает Камень, Хороший камень, Безупречный камень и Сталактит, и всякая порода, о которой игра говорит, что больше в ней ничего нет, тогда остаётся на месте, включая шахтные камни и сталактиты. Жила, в которой есть также руда или самоцвет, по-прежнему разбивается, потому что отклонить камень не значит отклонить то, что лежит рядом. Там, где игра вовсе не описывает точку, нужно, чтобы руда, самоцветы и камень были отклонены все, прежде чем эта точка будет пропущена.
+every stack at least %d, by %s	каждая стопка не меньше %d, от %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Лимит каждого складываемого в стопку предмета умножается при запуске игры. Настройка сохраняется в собственном ini этого мода сразу же, как только ты её выбираешь.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Размер каждого хранилища и сколько слотов занято, записывается в PrivateStorageMaster.log. Приложите его к отчёту о размере.
 everything in range	всё в радиусе
+Everything needed is in the bag	Всё необходимое уже в сумке
 Expand sub-recipes (raw materials)	Раскрывать подрецепты (сырые материалы)
 Expedition location from catalog	Место экспедиции из каталога
 Export one-file backup	Экспорт резервной копии в один файл
+Extra ore per vein	Дополнительная руда за жилу
+failed	ошибка
 Fast Farm	Быстрый фарм
+fast-travel artifact	артефакт быстрого перемещения
 Favorite food	Любимая еда
+filter classes	фильтр классов
+filter tags	фильтр тегов
+Filters	Фильтры
 Filters & Safety	Фильтры и безопасность
 First found	Впервые найдено
+Fish	Рыба
 fish legendary-fish	рыба легендарная-рыба
+fish off	рыба выключена
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Рыба и всё остальное, что вы ловите в воде: крабы, креветки, кальмары, морские звёзды и морские коньки.
+Floor	Порог
 Flower Pot	Цветочный горшок
 flower-pot	цветочный-горшок
 Follow	Следить
+Food and drink	Еда и напитки
+Forget	Забыть
+found	найдено
 Frame pins	Поместить метки в кадр
 Fruit	Фрукты
 fruit	фрукт
 Full Set Crafting Economy	Экономика создания полного комплекта
+Furniture	Мебель
+Furniture and decor	Мебель и декор
+furniture node (off)	точка мебели (выключено)
+furniture off	мебель выключена
 Furtar	Кража
+Game functions	Игровые функции
+Game functions did not resolve; see Status.	Игровые функции не разрешены; см. вкладку «Статус».
 Game map detected; native scale unavailable	Карта игры обнаружена; родной масштаб недоступен
 Game map zoom: %.2fx	Масштаб карты игры: %.2fx
+game size (%d)	размер игры (%d)
+Game window	Окно игры
+Game-thread pump	Прокачка игрового потока
 Gather Multipliers	Множители сбора
 Gather node	Узел сбора
+gather node	точка сбора
+Gathering	Сбор
+General	Общие
+general	общий
 Go there	Перейти
 GO THERE -> %.0fm	ТУДА -> %.0fм
 GOAL	ЦЕЛЬ
@@ -644,16 +355,27 @@ GPS set to nearest Shop.	GPS наведён на ближайший магази
 Grain	Зерно
 grain	зерно
 Grid	Сетка
+Ground items	Предметы на земле
+Groups	Группы
 Guide	Вести
 Guide missing material	Вести к недостающему материалу
 Guide on map	Вести по карте
 Heading there	В пути
+Heading to	Направляемся к
 Health Reagent	Реагент здоровья
 herb	трава
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Точки трав, цветов и грибов, и то же самое, лежащее на земле, включая семена. У пищевых культур свой переключатель. Чтобы оставить травы и не трогать семена, или наоборот, отклони класс на вкладке Классы: herb и seed там отдельно. Это разбирает предмет за предметом то, что лежит на земле, и достаёт до точки везде, где игра говорит, что точка содержит: отклони herb, и грядка трав останется нетронутой. Точки растений разношёрстны и дают также зерно и ремесленные материалы, а для тех, что игра не описывает, этот переключатель — единственное управление.
 Hide already collected	Скрыть уже собранные
 Hide tags	Скрыть теги
 History	История
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	вызовы %llu | корень %p | карта %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	удерживайте кнопку, затем нажмите ту, что её открывает (Escape отменяет)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Удерживайте одну или несколько кнопок, затем нажмите ту, что открывает хранилище. Нажатая кнопка скрыта от игры, пока держатся остальные.
+Hold other keys back while Ctrl is down	Удерживать остальные клавиши, пока зажат Ctrl
+hold two buttons (Escape cancels)	удерживайте две кнопки (Escape отменяет)
+Household clutter and collectibles, most of it worthless.	Домашняя утварь и коллекционные предметы, большинство из которых ничего не стоит.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Сколько слотов Личного хранилища получено из купленных дополнений и из сюжета. Итог ползунка учитывает их, так что базовый размер — это итог за вычетом них.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Как часто считывается сцена. Сканирование выполняется в собственном потоке; игре стоит лишь доля миллисекунды на итоговый забор.
 How to obtain	Как получить
 How to obtain (Direct)	Как получить (напрямую)
 Icon size	Размер значков
@@ -664,22 +386,75 @@ In chest	В сундуке
 In chest / container	В сундуке / контейнере
 In your collection	В вашей коллекции
 INACTIVE	НЕАКТИВНО
+incomplete	неполно
 Increase interface size	Увеличить размер интерфейса
+Insects	Насекомые
+insects off	насекомые выключены
 Inspect item	Осмотреть предмет
+installed	установлено
 Inventory Overview	Обзор инвентаря
+it could not find where the game reads its item table	не удалось найти место чтения таблицы предметов игрой
+it is the one changing stack limits	именно он изменяет лимиты стаков
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Берётся базовая цена предмета из данных игры, а торговец при продаже платит меньше. Предметы без базовой цены никогда не фильтруются по ней.
+Item	Предмет
+item %u	предмет %u
+Item database	База данных предметов
+item name not loaded yet	название предмета ещё не загружено
+item names unavailable	названия предметов недоступны
+Item stacks: %s	Стопки предметов: %s
+Item table	Таблица предметов
+Items	Предметы
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Предметы, которые автоматическое перемещение всегда оставляет в сумке. По умолчанию это вся валюта: серебро, кошельки с монетами, золотые слитки, средства и припасы лагеря, жетоны и облигации. Сбросить к умолчаниям ниже возвращает этот список.
 Items detected in the world around you right now.	Предметы, обнаруженные сейчас в мире вокруг вас.
+Items lying in the world, including drops from enemies.	Предметы, лежащие в мире, включая добычу с врагов.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Предметы этого класса с базовой ценой ниже указанного числа меди пропускаются, вместо Минимальной базовой цены с вкладки Общие. Перетащите или нажмите Ctrl+щелчок, чтобы ввести число. При 0 класс следует вкладке Общие.
+Items on the ground	Предметы на земле
+Items raised	Повышено предметов
+Items/hour	Предметов/час
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Здесь появится карточка: где найти, характеристики и кнопка для метки или навигации.
+its hook could not be installed	не удалось установить перехватчик
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Его настройки живут в PrivateStorageMaster.ini рядом с плагином. Изменения здесь сохраняются туда же сразу.
 Jade	Нефрит
 Jewel	Самоцвет
 jewel	самоцвет
 Keyboard & Mouse Shortcuts	Клавиатура и мышь
+Keys	Ключи
+Keys and tools	Ключи и инструменты
 Kuku Pot Sealed Item	Запечатанный предмет горшка Куку
 kuku-pot-item	предмет-горшка-куку
+Language	Язык
+Largest limit	Наибольший лимит
+Last error	Последняя ошибка
+learned from the game	изучено из игры
+Leave every size alone	Не трогать ни один размер
+Leave living creatures alone	Не трогать живых существ
+left as the game has them	как их задаёт игра
 Legendary mounts	Легендарные скакуны
 List	Список
+List price	Базовая цена
+list price %lld copper	базовая цена %lld меди
+List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Оценка по базовой цене: базовая цена продукта минус базовая цена ингредиентов. Торговцы платят меньше базовой цены.
+Load	Загрузить
+load a save to see it	загрузите сохранение, чтобы увидеть это
 Load Circuit	Загрузить маршрут
+loaded	загружено
+Loading databases...	Загрузка баз данных...
+Loading item data...	Загрузка данных предметов...
 Location report copied to clipboard.	Отчёт о местоположении скопирован в буфер обмена.
+locked	заблокировано
+Log	Журнал
+Log: %ls	Журнал: %ls
+Loot	Лут
+Loot all	Забрать всё
+Loot engine	Движок лута
+Loot engine not started.	Движок лута не запущен.
+Loot everything in range now	Забрать всё в радиусе сейчас
+Loot everything in range once	Забрать всё в радиусе один раз
 Loot sources from %s (%d):	Источники лута %s (%d):
+loot: %s	лут: %s
+looted	собрано
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Понижение множителя не уменьшает стопку, которую ты уже собрал. Ячейка, в которой больше, чем сейчас разрешает игра, сохраняет содержимое, пока ты что-нибудь из неё не возьмёшь, а всё сверх нового лимита может быть потеряно.
+machinery or a fixture, not loot	механизмы или оборудование, не добыча
 Map	Карта
 Map & Pins Behavior	Поведение карты и меток
 Map coordinates	Координаты карты
@@ -691,20 +466,42 @@ Map item types	Типы предметов на карте
 Map target	Цель на карте
 Marine Plants	Морские растения
 Mark as owned	Отметить как полученный
+Mark chest opened	Отметить сундук открытым
+Mark Chest##rad	Отметить сундук##rad
+Mark nearby chest opened	Отметить ближайший сундук открытым
+Marked chest as opened: %s	Сундук отмечен как открытый: %s
+markers	метки
+Master Looter v%s for game build %s	Master Looter v%s для сборки игры %s
+Materials	Материалы
 Maximum map icons	Макс. значков на карте
 Meat	Мясо
 meat	мясо
+mechanism part	деталь механизма
 Medicinal Herb	Лечебная трава
+Memory chips and puzzle parts	Чипы памяти и детали головоломок
+Mine ore veins for you	Добывать рудные жилы за вас
+Minimum list price (copper)	Минимальная базовая цена (медь)
+Missing	Отсутствует
+missing	отсутствует
 Missing gear list price: %lld copper (Craft delta: %+lld)	Базовая цена недостающего снаряжения: %lld медных (разница крафта: %+lld)
+missing MasterLooter.items.tsv	отсутствует MasterLooter.items.tsv
 Missing materials list copied to clipboard!	Список недостающих материалов скопирован в буфер обмена!
+Missing raw materials	Недостающие ресурсы
+mission object	объект задания
 more	ещё
+more matches; type more of the name	ещё совпадения; введите больше букв имени
 Most profitable	Самые выгодные
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Большинство вещей в игре можно сложить в стопку до 100 штук, поэтому при x10 в неё войдёт 1000. Множитель применяется ко всему, что складывается в стопку, и никогда к тому, что не складывается, например к оружию и броне, а самые глубокие стопки в игре останавливаются на пределе, который этот мод указывает выше. Выбор большего множителя вступает в силу сразу; меньший ждёт следующего запуска, потому что уже собранную стопку нельзя уменьшить меньше того, что в ней лежит.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Большинство вещей в игре можно сложить в стопку до 100 штук, поэтому при x10 в неё войдёт 1000. Множитель применяется ко всему, что складывается в стопку, и никогда к тому, что не складывается, например к оружию и броне, а самые глубокие стопки в игре останавливаются на пределе, который этот мод указывает выше. Он считывается при запуске игры, поэтому игру нужно перезапустить, чтобы это вступило в силу.
+Mounts and vehicles	Верховые животные и транспорт
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Множители сохраняются сразу; перезапустите игру один раз, чтобы активировать новые хуки сбора.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Умножает добычу с узлов сбора и жил при автолуте через счётчик игры (никогда при ручном сборе или с тел).
 Mushroom	Гриб
 mushroom	гриб
 My Bag & Storages	Моя сумка и хранилища
 My collection	Моя коллекция
+name a new preset	введите имя новой предустановки
+Nearby	Рядом
 Nearby Items	Предметы рядом
 Nearby only	Только рядом
 Nearby: %d  |  Missing nearby: %d	Рядом: %d  |  Недостающих рядом: %d
@@ -712,16 +509,23 @@ Nearest Blacksmith	Ближайший кузнец
 Nearest Blacksmith pinned on map!	Ближайший кузнец отмечен на карте!
 Nearest Shop	Ближайший магазин
 Never	Никогда
+never	никогда
+Never move	Никогда не перемещать
 NEW	НОВОЕ
 New collection discoveries	Новые находки коллекции
 NEW COLLECTION PIECE!	НОВЫЙ ПРЕДМЕТ КОЛЛЕКЦИИ!
+New found	Найдено новых
 Next missing nearby	Следующий недостающий рядом
 Next Stop	Следующая точка
+no	нет
 No Blacksmith coordinates indexed.	Координаты кузнецов не найдены.
 No exact map location	Нет точного места на карте
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Цели ещё не закреплены. Нажмите \"Закрепить цель\" на любом предмете, чтобы отслеживать его и суммировать материалы.
+no interaction node	нет точки взаимодействия
+no item by that name that is not listed already	нет предмета с таким именем, который ещё не указан в списке
 No item overrides yet. Search by Portuguese or English name to set one.	Исключений для предметов ещё нет. Найдите по названию, чтобы добавить.
 No items skipped by filters yet this session.	В этой сессии фильтры ещё не пропускали предметы.
+No known location for the missing materials	Нет известных мест для недостающих материалов
 no limit	без лимита
 No matching enemies or bosses found.	Подходящих врагов или боссов не найдено.
 No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	В сумке или хранилищах пока не найдено подходящих предметов. Откройте инвентарь или сундук один раз для загрузки.
@@ -730,32 +534,88 @@ No missing collectible coordinates nearby.	Координат недостающ
 No missing items with coordinates found near you yet.	Недостающих предметов с координатами рядом с вами пока не найдено.
 No missing pieces with known coordinates in this set.	В этом комплекте нет недостающих частей с известными координатами.
 No pins saved yet. Pin your position or enable Auto-Pin.	Сохранённых меток пока нет. Поставьте метку или включите автометки.
+No recipe	Нет рецепта
 No Set or Tier 3+ equipment nearby.	Рядом нет снаряжения комплекта или Tier 3+.
 No Shop coordinates indexed.	Координаты магазинов не найдены.
 No source listed	Источник не указан
 No uncollected stops with coordinates found for route.	Не найдено несобранных точек с координатами для маршрута.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Узлы называются по префабу, из которого они размещены; отсутствующие в таблице определяются при первой добыче. Номер типа узла меняется между сессиями, поэтому после выхода не сохраняется.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Точки, которые таблица префабов не называет и которые ещё ничего не дали за эту сессию. Выключено (по умолчанию) оставляет их в покое. Включено заставляет мод собирать их, чтобы выяснить, что это, а значит растение может быть забрано, даже если «Растения» выключены.
+none	ничего
 none saved yet	нет сохранённых
+none seen	не замечено ни одного
 Normal mounts	Обычные скакуны
+North##rad	Север##rad
 Not found yet	Ещё не найдено
+not found yet	пока не найдено
+not found, bound keys also reach the game	не найдено, привязанные клавиши тоже доходят до игры
+not in item database	нет в базе данных предметов
+Not on this game version: Private Storage Master could not find the move it needs.	Не в этой версии игры: Private Storage Master не смог найти нужное перемещение.
+not ready (node empty)	не готово (точка пуста)
+not resolved yet	пока не разрешено
+not started	не запущено
+not yet	ещё нет
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Ещё не получено в этой коллекции. Дистанция по прямой; маршрут рассчитывает карта игры.
 Note (optional)	Заметка (необязательно)
+nothing	ничего
+Nothing looted yet this session.	В этом сеансе ещё ничего не собрано.
+Nothing profitable matches the current filters.	Нет выгодных рецептов по текущим фильтрам.
+nothing taken yet this session	за эту сессию ничего не взято
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Ничто из того, что ты подбираешь сам, никогда не удаляется, есть ли рядом питомец или наёмник или нет.
 Notify when a collection category or set is completed	Уведомлять о завершении категории или комплекта коллекции
+now %d of %d used	сейчас использовано %d из %d
 NPCs & Rewards	НИПы и награды
+Object	Объект
+object	объект
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Объекты перечислены от ближайшего к дальнему, вместе с правилом, которое решило судьбу каждого. Пустые точки отображаются как неготовые, пока игра или активация их не заполнит. То, что на вас надето и что вы несёте, в список не входит.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Объекты ближе этого расстояния считаются вашим собственным снаряжением. Это подстраховка; ваше снаряжение распознаётся и другими способами.
+Objects per burst press	Объектов за одно нажатие
+Objects per scan	Объектов за сканирование
+Off	Выключено
+off	выключено
+off, see the error below	выключено, см. ошибку ниже
+off, the mod is disabled	выключено, мод отключён
+on a living creature	на живом существе
+on the player	на игроке
+on XInput slot %d	в слоте XInput %d
 On-screen notices	Уведомления на экране
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Один клик на семейство. Таблица ниже по-прежнему задаёт отдельные классы; группа показывает прочерк, если включена лишь часть её состава.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Одна клавиша отдельно. Сочетания с Ctrl и Alt никогда не считываются, потому что эти клавиши молчат, пока зажат Ctrl или Alt.
 Only missing	Только недостающие
 Only missing drops	Только недостающий лут
+Only move what was picked up	Перемещать только подобранное
 open	открыто
 Open an enemy in the Drop Bestiary:	Открыть врага в Бестиарии лута:
+Open and close this menu	Открыть и закрыть это меню
+Open folder	Открыть папку
+Open now	Открыть сейчас
+Opened chests tracked: %d	Отслежено открытых сундуков: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Открывает папку в проводнике. Журнал перезаписывается при каждом запуске, и именно его нужно прикладывать к отчёту.
+Ore and stone	Руда и камень
+ore off	руда выключена
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Руда, самоцветы, камень, древесина, шкуры, травы, красители, торговые товары и другие материалы для ремесла.
 Other sources	Другие источники
 Others	Прочее
+out of range	вне радиуса
+Overlay	Оверлей
+Override	Переопределение
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Игнорирует фильтры класса и цены для предметов этого уровня (Tier) и выше (квесты, кража и правила «Никогда» защищены).
 Overview	Обзор
+owned by someone (theft)	принадлежит кому-то (кража)
+Ownership	Владение
+Ownership oracle	Оракул владения
+Pace	Темп
 Pack	Набор
+part of a creature or a mechanism	часть существа или механизма
+part of a mechanism, not loose loot	часть механизма, а не лежащая добыча
+part of the Reed Field quest, take it by hand	часть задания Reed Field, берите вручную
 Pause at camp or house	Пауза в лагере или доме
 Pause while mounted	Пауза верхом
+paused: %s	на паузе: %s
 Personal milestone completed: %s	Личная веха выполнена: %s
+Pets and companions follow the filters	Питомцы и спутники соблюдают фильтры
 pick one	выберите
+pick up off	подбор выключен
 Pieces in this set	Части этого комплекта
 Pin at Player	Метка на игроке
 Pin closest missing	Отметить ближайший недостающий
@@ -772,80 +632,171 @@ Pinned in goals	Закреплено в целях
 Pinned in overlay (in-game map offline or no coordinates)	Отмечено в оверлее (карта игры недоступна или без координат)
 Pinned on World Map (known location)!	Отмечено на карте мира (известное место)!
 Plan Full Set	Спланировать весь комплект
+Plants	Растения
+plants off	растения выключены
+Player	Игрок
+Player equipment.	Снаряжение игрока.
+Player not found in the scene yet.	Игрок пока не найден в сцене.
 Player: %.1f, %.1f, %.1f	Игрок: %.1f, %.1f, %.1f
 Popup Corner	Угол уведомлений
 Portable backup imported and restored.	Переносная копия импортирована и восстановлена.
 Preset applied: Balanced	Применён пресет: Сбалансированный
 Preset applied: Fast Farm	Применён пресет: Быстрый фарм
 Preset applied: Safe	Применён пресет: Безопасный
+Presets	Предустановки
+press a key (Escape cancels)	нажмите клавишу (Escape отменяет)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	нажмите клавишу, с Ctrl, Shift или Alt при желании (Escape отменяет)
+Private Storage expansions	Дополнения Личного хранилища
+Private Storage Master %s for game build %s	Private Storage Master %s для сборки игры %s
+Private Storage Master did not hand over its defaults	Private Storage Master не передал свои значения по умолчанию
+Private Storage Master did not hand over its store loot settings.	Private Storage Master не передал свои настройки хранения лута.
+Private Storage Master on	Private Storage Master включён
+Private Storage Master refused the change	Private Storage Master отклонил изменение
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi тоже установлен. Оба мода меняют одни и те же части игры; удалите тот.
+Profitable crafts	Выгодные рецепты
 Profitable only	Только выгодные
 Progress by collection. Select a row to browse its items.	Прогресс по коллекциям. Выберите строку для просмотра предметов.
+protected item name	имя защищённого предмета
+Put what Master Looter picks up into storage	Отправлять в хранилище то, что подбирает Master Looter
+Puts every setting and rule back to what it was at that moment.	Возвращает все настройки и правила к состоянию на тот момент.
+quest or memory trigger	квестовый триггер или триггер воспоминания
 Quests	Задания
 Quick Actions	Быстрые действия
 Quick Presets	Быстрые пресеты
+Radar (North)	Радар (Север)
+Radar (Yaw)	Радар (Поворот)
+Radar corner	Угол радара
+Radar HUD	HUD радара
+Radar offset X	Смещение радара X
+Radar offset Y	Смещение радара Y
+Radar range	Дальность радара
+Radar size	Размер радара
+Raising stack limits	Повышение лимитов стопки
+Ranges (metres)	Радиусы (в метрах)
+Rates appear after the first few seconds of the session.	Показатели появятся через несколько секунд после начала сеанса.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Крысы, белки, птицы, ящерицы, лягушки и саламандры: всё остальное, что игра целиком кладёт в сумку.
 Raw object path: %s	Внутренний путь объекта: %s
+Reaching nodes	Дотягивание до точек
+read from the save	считано из сохранения
 READY	ГОТОВО
 Ready to craft	Готово к созданию
 reagent	реагент
+Rebind	Переназначить
+Recent loot	Недавний лут
 Recenter	Центрировать
 Recover lost item	Вернуть потерянный предмет
 Recovery NPC (after obtaining/losing)	НИП возврата (после получения/потери)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Рекурсивно разбирает промежуточные материалы до исходных собираемых ингредиентов.
+Refresh	Обновить
 Region not included in catalog	Регион не указан в каталоге
+Reload from the ini	Перезагрузить из ini
+Reload now	Перезагрузить сейчас
+Remove	Удалить
 Remove / Toggle	Убрать / Переключить
 Remove from goals	Убрать из целей
 Remove goal	Удалить цель
 Replace current settings and collection?	Заменить текущие настройки и коллекцию?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Заменяет все настройки и все правила классов, тегов и предметов содержимым предустановки и записывает их в MasterLooter.ini. От текущих настроек ничего не сохраняется, так что сначала сделайте резервную копию, если хотите их сохранить.
 Report wrong location	Сообщить о неверном месте
+Req. Level	Треб. ур.
 Research location from catalog	Место исследования из каталога
+Reset all tags	Сбросить все теги
 Reset stats	Сбросить статистику
+Reset to defaults	Сбросить к умолчаниям
+resolved	разрешено
 Resource	Ресурс
+Restart the game for the multiplier you picked to take effect.	Перезапусти игру, чтобы выбранный множитель вступил в силу.
+Retry the same object after (ms)	Повтор того же объекта через (мс)
 Right-click to set GPS	ПКМ — задать GPS
 RMB	ПКМ
+Rotate with character	Вращать с персонажем
 Route	Маршрут
 Route %zu/%zu: %s	Маршрут %zu/%zu: %s
+Route id	ID маршрута
 Route stop %zu/%zu: %s	Точка маршрута %zu/%zu: %s
 Route: Active Category	Маршрут: активная категория
 Route: Pinned Goals	Маршрут: закреплённые цели
 Routes & Navigation	Маршруты и навигация
+Rule	Правило
 Rule Audit: Recently Skipped	Аудит правил: недавно пропущенные
 Safe	Безопасный
 same as gathering	как при сборе
-Saque de inimigos	Лут с врагов
+Enemy Drops	Добыча с врагов
 Save Circuit	Сохранить маршрут
 Save filter	Сохранить фильтр
+Save now	Сохранить сейчас
+Saved	Сохранено
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Сохранено как \"%s\": имя предустановки допускает буквы, цифры, пробелы, дефисы и подчёркивания.
 Saved map filters	Сохранённые фильтры карты
 Saved Pins (%d)	Сохранённые метки (%d)
+Say so on screen when the bag stops taking things	Сообщать на экране, когда сумка перестаёт принимать вещи
+scan %.1f ms	сканирование %.1f мс
+Scan radius	Радиус сканирования
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Сканирований: %ld, событий отправлено: %ld, тиков прокачки: %ld, перехваченных сбоев: %ld, изучено типов точек: %d
+Scans per second	Сканирований в секунду
 Seafood	Морепродукты
 seafood clam shellfish	морепродукты моллюск ракушка
 Search	Поиск
 Search boss, enemy or drop item...	Поиск босса, врага или лута...
 Search by name, class or tag...	Поиск по названию, классу или тегу...
+Search craftable item...	Поиск предмета для крафта...
+search item name or key (3+ letters)	поиск по имени или ключу предмета (от 3 букв)
 Search owned items in bag or chests...	Поиск предметов в сумке или сундуках...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Обыск убитых вами людей, один раз на тело. Животные относятся к пункту Туши. То, что даёт обыск, приходит раньше, чем его увидят твои фильтры, точно так же, как с тушей, а Бросать на землю отклонённый лут с тел, в разделе Общие, кладёт обратно то, что они отклоняют.
 seaweed algae	водоросли
+Secondary stats	Доп. характеристики
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Кандидаты на продажу в сумке: %d предм.  |  Оц. стоимость: %lld медных
+Sending events	Отправка событий
 Session Farm & Yield	Фарм и добыча за сессию
+Set	Задать
+set	задать
 Set bonuses & effects	Бонусы и эффекты комплекта
 SET PIECE	ЧАСТЬ КОМПЛЕКТА
 Set piece: %s (%d/%d)	Часть комплекта: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Комплект спланирован: недостающих частей (%d) добавлено в цели!
+set this launch	задать для этого запуска
 Sets	Комплекты
 Settings	Настройки
 settings and collection	настройки и коллекция
+Settings file	Файл настроек
 settings only	только настройки
+Settings: %ls	Настройки: %ls
 Shift+Click any item to update comparison.	Shift+Клик по предмету обновляет сравнение.
 Shop / Object	Магазин / Объект
 Shop / Vendor	Магазин / Торговец
 Shop location from catalog	Расположение магазина из каталога
 Shops	Магазины
 Shortcut Tips	Подсказки клавиш
+Show a notice when loot is stored	Показывать уведомление, когда лут убран в хранилище
 Show a popup when a new collection item is found	Показывать уведомление при находке нового предмета коллекции
 Show Blacksmiths	Показать кузнецов
+Show on-screen notices	Показывать уведомления на экране
 Show Shops	Показать магазины
+Show static map items	Показывать статичные предметы на карте
 Show tags	Показать теги
+Showing current overrides. Type to search all %d items.	Показаны текущие переопределения. Начните вводить, чтобы искать среди всех %d предметов.
+Showing the nearest %d of %d. The rest are further away.	Показаны ближайшие %d из %d. Остальные находятся дальше.
 Side-by-Side Comparison	Сравнение бок о бок
 Silence all categories	Заглушить все категории
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Начиная с Private Storage Master 1.1.4 в списке по умолчанию есть и Arrow, так что подобранные обратно стрелы остаются в колчане.
+Size changes take effect the next time the game starts.	Изменения размера вступят в силу при следующем запуске игры.
+Sizes	Размеры
+Skills / Passives / Effects	Навыки / Пассивы / Эффекты
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Свежевание убитых вами животных, один раз на тушу. Люди относятся к пункту Тела. Мод никогда не видит, что даёт свежевание, до того, как оно попадёт к вам, так что ваши фильтры не могут остановить его прибытие. Чтобы то, что они отклоняют, клалось обратно на землю, включите Бросать на землю отклонённый лут с тел, в разделе Общие.
+Skip all	Пропустить всё
+Skip items shops refuse to buy	Пропускать предметы, которые не купит ни один магазин
 Skip loose Tier 1 gear	Пропускать обычное снаряжение Tier 1
+Skip quest equipment	Пропускать квестовое снаряжение
+Skip quest items	Пропускать квестовые предметы
+skip: %s	пропуск: %s
+Small animals	Мелкие животные
+small animals off	мелкие животные выключены
+Sockets	Слоты
+Some changes take effect the next time the game starts.	Некоторые изменения вступят в силу при следующем запуске игры.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Некоторые предметы достигли самой большой стопки, которую разрешает этот мод, %d, и остановились там.
+someone is wearing this; taking it would copy it	это на ком-то надето; взять это означало бы скопировать
+Sort by total profit	Сортировать по общей прибыли
 Source	Источник
 Source lists may be summarized; +N means more entries were omitted.	Списки источников могут быть сокращены; +N означает скрытые записи.
 Source not listed	Источник не указан
@@ -854,18 +805,61 @@ Source:	Источник:
 Species rules can be set on the Advanced -> Items tab.	Правила по видам можно настроить на вкладке Дополнительно -> Предметы.
 Spirit Reagent	Реагент духа
 Spoilers	Спойлеры
+stack at one point (storage contents)	стопка в одной точке (содержимое хранилища)
+Stack multiplier	Множитель стопки
+Stacks	Стопки
+stacks are the size the game ships	стопки имеют тот размер, с которым вышла игра
 Stamina Reagent	Реагент выносливости
 Start GPS Route	Начать GPS-маршрут
+Status	Статус
 Steel	Сталь
 Stop	Точка
+Stop pets looting	Запретить питомцам подбирать
+Stop pets looting bodies	Запретить питомцам подбирать с тел
+Stop pets picking up loose items	Запретить питомцам подбирать лежащие предметы
 Stop Route	Остановить маршрут
+Storage	Хранилище
+Storage keys	Клавиши хранилища
+Storage sizes	Размеры хранилищ
+Store loot	Хранение лута
+Store what your pet loots from bodies	Хранить то, что твой питомец подбирает с тел
+Storing loot needs a newer Private Storage Master.	Для хранения лута нужен более новый Private Storage Master.
 Subcategory	Подкатегория
 Swap items	Поменять предметы местами
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Столы, стулья, кровати, ковры, лампы, свечи, картины, горшки и всё остальное убранство обставленной комнаты, будь то подобрано с пола или взято из собственной точки взаимодействия. У большей части базовая цена медяк-другой, но ковры и роскошные кровати доходят до тысяч, так что включайте это перед обстановкой дома. Сундуки и прочее, что что-то хранит, подчиняются вместо этого «Контейнерам». Выключено по умолчанию.
+Tactical Compass	Тактический компас
+Tactical Radar & Compass	Тактический радар и компас
+Tag	Тег
+Tags	Теги
+tags, any of which can be set to never in the Tags tab:	теги, любой из которых можно выставить на «никогда» на вкладке «Теги»:
+Take goods that belong to someone	Забирать вещи, принадлежащие кому-то
+Take goods that belong to someone, on / off	Забирать чужие вещи, вкл./выкл.
+Take items the database cannot name	Забирать предметы, которые база данных не может назвать
+Take owned goods on / off	Забирать чужое имущество, вкл./выкл.
+take this one by hand, looting it can lock the quest	возьми этот вручную, подбор может заблокировать квест
+Target	Цель
+That mod did not hand over its stack settings.	Этот мод не передал свои настройки стопки.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Все 60 красителей, и те, что вы уже знаете, и те, что ещё нет. Игра помечает каждый краситель ещё и как мебель, но решает за них этот переключатель. Красители на полке магазина принадлежат торговцу и остаются на месте, если не включено Забирать вещи, принадлежащие кому-то. По умолчанию выключено.
 The catalog does not include a confirmed way to obtain this item.	В каталоге нет подтверждённого способа получения этого предмета.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	В каталоге указан способ получения, но нет точных координат для метки маршрута.
 The collection could not be saved before export.	Не удалось сохранить коллекцию перед экспортом.
+the game had already read its item table	игра уже прочитала таблицу предметов
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Игра убирает взятые объекты с задержкой. Это не даёт одному и тому же объекту быть отправленным дважды, пока он исчезает.
+The game treats this as stealing and will put a bounty on you.	Игра расценивает это как воровство и назначит награду за вашу голову.
 The in-game map calculates the route distance after you mark the destination.	Карта игры рассчитывает дистанцию маршрута после установки цели.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Привязки клавиш были перенесены из PrivateStorageAnywhere.ini при первом запуске.
+the key-block toggle	переключатель блокировки клавиш
+The list is full at %d items.	Список заполнен, в нём %d предметов.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Мод никогда не взмахивает киркой. Он запускает собственную последовательность раскола жилы, а игра при этом проходит по одной строке выпадения там, где настоящий удар проходит по двум, — поэтому бонус вашего горного инструмента ничего не даёт, когда добычу ведёт мод. Этот параметр возвращает недостающую руду через тот же путь выпадения, что использует игра, так что это настоящая руда, рассыпанная на земле, а не предмет, скопированный в вашу сумку. Задайте здесь то, что ваш инструмент даёт вручную, минус один: бурав, дающий вручную три, здесь должен получить 2. Это применяется только к жиле, раскрытой этим модом, поэтому ручная добыча не затрагивается, и оба бонуса не суммируются.
+the multiplier is 1, so nothing is changed	множитель равен 1, ничего не изменено
+the size dump	дамп размеров
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Итог, включая купленные дополнения и слоты сюжета. Левый край сохраняет размер игры.
+This chest holds one of each collectible, so its slots cannot be changed.	В этом сундуке хранится по одному экземпляру каждого коллекционного предмета, поэтому его слоты нельзя изменить.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	Этот файл не является действительной копией CrimsonQoL или не может быть восстановлен.
+This launch	Этот запуск
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	За эту сессию: подобрано %ld, собрано %ld, поймано %ld, туш %ld
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Этой вкладке нужна сборка Private Storage Master, совпадающая с этой версией Master Looter.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Этой вкладке нужен Stack Master или сборка Private Storage Master, повышающая лимиты стопки.
 Tier	Уровень (Tier)
 tier 1 gear skipped	снаряжение Tier 1 пропущено
 Tier 2+ (Green)	Tier 2+ (Зелёный)
@@ -875,107 +869,268 @@ Tier 4 (Epic)	Tier 4 (Эпический)
 Tier 4+ (Purple)	Tier 4+ (Фиолетовый)
 Tier 5 (Gold)	Tier 5 (Золотой)
 Tier 5 (Legendary)	Tier 5 (Легендарный)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Древесина и ветки на земле, и точки, которые их дают. То, что содержит большинство из них, читается из самих игровых данных, поэтому отклонение класса wood на вкладке Классы оставляет деревья стоять, а вместе с ними и древесину под ними. Там, где игра ничего не говорит о точке, этот переключатель — единственное управление, которое у неё есть.
 Tip	Совет
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Чтобы оставить один вид в покое, выставите то, во что он превращается, на «никогда» на вкладке «Предметы»: Item_Tench, Item_Ricefish, Item_Iguana. Мод читает собственную строку существа в таблице персонажей игры, поэтому знает, на какой вид он смотрит, ещё до того, как что-то поймает. Несколько нетипичных существ всё же определяются по имени модели и ловятся только по категории.
 Top Left	Сверху слева
 Top Right	Сверху справа
+Total	Итого
 Total materials needed	Всего требуется материалов
 Track on top bar	Отслеживать сверху
+Track Route (Auto-GPS)	Отслеживать маршрут (Авто-GPS)
 Tracker HUD	HUD трекера
+Treasure and keepsakes	Сокровища и памятные вещи
 Trust items	Доверенные предметы
+Turn that on and off	Включать и выключать это
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Две кнопки сразу, никогда одна: каждая отдельная кнопка в этой игре уже что-то делает. Мод только считывает геймпад, поэтому игра всё равно видит обе кнопки. Выберите пару, которая вместе ничего не делает, например обе кнопки-триггеры на плечах, или Back вместе с одной из лицевых кнопок.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Две вещи, которые что-то вмещают. Сундуки, ящики и точки добычи, которые ты открываешь и которые редко отвечают на событие подбора. И всё на земле, чья задача — что-то вмещать: бутылки, банки, глиняные горшки, бурдюки, вазы и ящики для хранения, которые ты ставишь сам. По умолчанию выключено, и выключено значит, что полка с керамикой остаётся там, где стоит. Наградные ящики сюда не входят, потому что это добыча сама по себе и относится к Сокровища и памятные вещи на вкладке Классы.\n\nТо, что выходит из сундука, с твоими фильтрами не сверяется. Игра передаёт содержимое одним махом, и мод никогда не видит его как объекты, так что для них этот переключатель работает по принципу всё или ничего.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Не назначено, пока вы не зададите. Игра называет забор чужого имущества воровством и назначает за это награду за вашу голову, поэтому этот переключатель хочется включать на мгновение и сразу выключать обратно — а это плохо ложится на меню.
 Unfollow	Не следить
+Unidentified nodes	Неопознанные точки
+unidentified nodes off	неопознанные точки выключены
 Unidentified object	Неопознанный объект
+unidentified: could be a fish, a flying insect or a bird	неопознано: может быть рыбой, летающим насекомым или птицей
+unidentified: could be an insect or a small animal	неопознано: может быть насекомым или мелким животным
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Уникальных предметов: %zu  |  Всего единиц: %lld  |  Оц. стоимость: %lld медных
+unit	ед.
 Unknown	Неизвестно
 Unmark owned	Снять отметку
+unnamed item	безымянный предмет
 Untrack	Не отслеживать
 Use filter	Использовать фильтр
+Use this language	Использовать этот язык
 Used in Recipes	Используется в рецептах
+using the player's own field	используя собственное поле игрока
 Vegetable	Овощи
 vegetable	овощ
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Овощи, фрукты и зерно: батат, ячмень, капуста, яблоки, виноград и прочая выращенная или собранная еда — как на растении, так и лежащая отдельно. Раньше это подчинялось «Предметам на земле», поэтому выключение «Растений» всё равно опустошало поле: из 72 точек сбора в игре 44 — это урожай и лишь 28 — растения.
+Verbose log	Подробный журнал
+Verdict	Вердикт
 View Set	Смотреть комплект
+waiting	ожидание
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Ждёт перезапуска, или выбери его снова прямо в игровом мире, и он сразу вступит в силу.
 waiting for map update hook (hits %llu)	ожидание хука обновления карты (срабатываний %llu)
 Waiting for player coordinates in world...	Ожидание координат игрока в мире...
+waiting for the game to check an item	ожидание проверки предмета игрой
+waiting for the game to check ownership once	ожидание однократной проверки владения игрой
+Waiting for the world to load.	Ожидание загрузки мира.
+Watch	Наблюдение
+Watch mode	Режим наблюдения
+Watch mode (menu stays up, you keep playing)	Режим наблюдения (меню остаётся открытым, вы продолжаете играть)
+Watch mode: the game has your controls. %s to interact, %s to close.	Режим наблюдения: управление у игры. %s — взаимодействовать, %s — закрыть.
+Watch mode: the game has your controls. %s to interact.	Режим наблюдения: управление у игры. %s — взаимодействовать.
+Weapons and armor	Оружие и броня
+What enters the working list at all. The ranges below are clamped to it.	Что вообще попадает в рабочий список. Радиусы ниже ограничены этим значением.
+What to collect	Что собирать
 Where to get it	Где получить
+Why	Почему
 Window size	Размер окна
+Wood	Дерево
+wood off	дерево выключено
+working	работает
 World & Collectibles	Мир и коллекционные предметы
+World (actor manager)	Мир (менеджер акторов)
 World activities	Мировые активности
 World map state	Состояние карты мира
 Worn / Drop	Надето / Дроп
-Zoom	Масштаб
-a reason this build of Master Looter does not know	причина, неизвестная этой сборке Master Looter
-Active time	Активное время
-All	Все
-another mod is changing stack limits instead	вместо него лимиты стаков меняет другой мод
-ATK	АТК
-Auto-GPS	Авто-GPS
-Chest already marked as opened nearby.	Сундук поблизости уже отмечен как открытый.
-Clear opened chests	Очистить открытые сундуки
-Copper/hour (list price)	Медь/час (базовая цена)
-Craft Lucrativo	Выгодный крафт
-Crafting Tree	Дерево крафта
-CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: установлена вторая копия плагина, она не была запущена. Оба файла указаны в журнале; удалите один.
-CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: установлен другой мод на лут, %s. Отключение этого не остановит его; удалите один из двух.
-CrimsonQoL: bag full, %d of %d slots	CrimsonQoL: сумка полна, %d из %d ячеек
-CrimsonQoL: bag full, nothing is being picked up	CrimsonQoL: сумка полна, ничего не подбирается
-CrimsonQoL: CrimsonQoL.ini was missing, so your settings were put back from the copy kept in AppData.	CrimsonQoL: файл CrimsonQoL.ini отсутствовал, настройки восстановлены из копии в AppData.
-CrimsonQoL: deleted %s. A companion picked it up and your rules refuse it.	CrimsonQoL: удалено %s. Спутник подобрал предмет, но ваши правила его отклоняют.
-CrimsonQoL: leaving owned goods alone	CrimsonQoL: чужое имущество не трогается
-CrimsonQoL: looting everything in range	CrimsonQoL: сбор всего в радиусе
-CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: добыча руды отключена на этот сеанс, перезапустите игру для восстановления
-CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: взятие чужих вещей, игра считает это кражей
-cycle	цикл
-DEF	ЗАЩ
-Durability	Прочность
-Enhancement	Усиление
-Estimated at list price	Оценка по базовой цене
-Everything needed is in the bag	Всё необходимое уже в сумке
-Heading to	Направляемся к
-it could not find where the game reads its item table	не удалось найти место чтения таблицы предметов игрой
-it is the one changing stack limits	именно он изменяет лимиты стаков
-Items/hour	Предметов/час
-its hook could not be installed	не удалось установить перехватчик
-List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Оценка по базовой цене: базовая цена продукта минус базовая цена ингредиентов. Торговцы платят меньше базовой цены.
-Loading databases...	Загрузка баз данных...
-Loading item data...	Загрузка данных предметов...
-looted	собрано
-Mark chest opened	Отметить сундук открытым
-Mark Chest##rad	Отметить сундук##rad
-Mark nearby chest opened	Отметить ближайший сундук открытым
-Marked chest as opened: %s	Сундук отмечен как открытый: %s
-markers	метки
-Missing	Отсутствует
-Missing raw materials	Недостающие ресурсы
-New found	Найдено новых
-No known location for the missing materials	Нет известных мест для недостающих материалов
-No recipe	Нет рецепта
-North##rad	Север##rad
-Nothing looted yet this session.	В этом сеансе ещё ничего не собрано.
-Nothing profitable matches the current filters.	Нет выгодных рецептов по текущим фильтрам.
-Opened chests tracked: %d	Отслежено открытых сундуков: %d
-Profitable crafts	Выгодные рецепты
-Radar (North)	Радар (Север)
-Radar (Yaw)	Радар (Поворот)
-Radar corner	Угол радара
-Radar HUD	HUD радара
-Radar offset X	Смещение радара X
-Radar offset Y	Смещение радара Y
-Radar range	Дальность радара
-Radar size	Размер радара
-Rates appear after the first few seconds of the session.	Показатели появятся через несколько секунд после начала сеанса.
-Req. Level	Треб. ур.
-Rotate with character	Вращать с персонажем
-Search craftable item...	Поиск предмета для крафта...
-Secondary stats	Доп. характеристики
-Show static map items	Показывать статичные предметы на карте
-Skills / Passives / Effects	Навыки / Пассивы / Эффекты
-Sockets	Слоты
-Sort by total profit	Сортировать по общей прибыли
-Tactical Compass	Тактический компас
-Tactical Radar & Compass	Тактический радар и компас
-Target	Цель
-the game had already read its item table	игра уже прочитала таблицу предметов
-the multiplier is 1, so nothing is changed	множитель равен 1, ничего не изменено
-Total	Итого
-Track Route (Auto-GPS)	Отслеживать маршрут (Авто-GPS)
-unit	ед.
+worn by someone	надето кем-то
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Надетое снаряжение, которое враги роняют при смерти. Дешёвое и тяжёлое, но его много.
+worn or carried by you	надето или несётся вами
+Wrap the swapchain	Обернуть цепочку обмена
+Write the size dump to the log	Записать дамп размеров в журнал
+Write translation template	Записать шаблон перевода
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Записывает MasterLooter.template.txt рядом с плагином со всеми строками, которые меню показало за эту сессию. Сначала откройте все вкладки, поскольку строка появляется только после того, как была отрисована. Переведите правую часть каждой записи, сохраните файл как MasterLooter.<язык>.txt и укажите этот язык здесь.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Записывает текущие настройки в \"%s\". Загрузите, измените что нужно, затем сохраните обратно.
+Writes the settings as they are now, named %s.	Записывает текущие настройки под именем %s.
+x%d, by %s	x%d, от %s
 Yaw##rad	Поворот##rad
+yes	да
+you dropped this	вы это выбросили
+your own camp farm (off)	твоё собственное поле в лагере (выключено)
+your rules refuse all ore, jewels and stone	твои правила отклоняют руду, самоцветы и камень
+your rules refuse all stone	твои правила отклоняют весь камень
+your rules refuse everything this node holds	твои правила отклоняют всё, что содержит эта точка
+yours, just out of your hand	ваше, только что выпавшее из рук
+Zoom	Масштаб
+N	С
+NE	СВ
+E	В
+SE	ЮВ
+S	Ю
+SW	ЮЗ
+W	З
+NW	СЗ
+Profit	Прибыль
+silver	серебро
+copper	медь
+Recipe teaches	Рецепт открывает
+Blueprint required (crimsondesert.gg)	Требуется чертёж (crimsondesert.gg)
+Blueprint	Чертёж
+Quest	Задание
+Chest / Box	Сундук / Ящик
+Steal	Кража
+Skinning	Снятие шкуры
+Gather	Сбор
+Capture	Поимка
+Fishing / Capture	Рыбалка / Поимка
+World object	Объект мира
+Map location	Место на карте
+World drop	Добыча в мире
+Expedition	Экспедиция
+Research	Исследование
+Trust (NPC)	Доверие (NPC)
+Recover	Возврат
+Starting gear	Стартовое снаряжение
+World gather	Сбор в мире
+Threat (Target)	Угроза (Цель)
+Gift / Reward	Подарок / Награда
+Minigame	Мини-игра
+Help / Event	Помощь / Событие
+Pickpocket / Trade	Карманная кража / Торговля
+TO FIND	НАЙТИ
+JOURNAL	ЖУРНАЛ
+GEAR	СНАРЯЖЕНИЕ
+LORE	ЗНАНИЯ
+MOUNTS & PETS	СКАКУНЫ И ПИТОМЦЫ
+HOUSING	ЖИЛЬЁ
+COOKING	ГОТОВКА
+ABYSS	БЕЗДНА
+SHIPS & WAGONS	КОРАБЛИ И ПОВОЗКИ
+KEYS	КЛЮЧИ
+ABYSS GEAR	СНАР. БЕЗДНЫ
+WORLD & MATERIALS	МИР И МАТЕРИАЛЫ
+Armor	Броня
+Weapons	Оружие
+Shields	Щиты
+Damaged	Повреждённое
+Recipes	Рецепты
+Books	Книги
+Letters & Notes	Письма и заметки
+Posters	Плакаты
+Treasure Maps	Карты сокровищ
+Mounts	Скакуны
+Pets	Питомцы
+Equipment	Снаряжение
+Feed	Корм
+Decorations	Украшения
+Lighting & Dyes	Освещение и краски
+Blueprints	Чертежи
+Dishes	Блюда
+Drinks	Напитки
+Elixirs & Potions	Эликсиры и зелья
+Cooking Recipes	Кулинарные рецепты
+Abyss Artifacts	Артефакты бездны
+Sealed Artifacts	Запечатанные артефакты
+Abyss Relics	Реликвии бездны
+Ship Parts	Детали корабля
+Wagons & Cannons	Повозки и пушки
+Vehicle Plans	Чертежи транспорта
+Tokens & Keepsakes	Жетоны и памятки
+Treasures	Сокровища
+Reactor Cores	Ядра реактора
+Abyss Blueprints	Чертежи бездны
+Ore, Stone & Wood	Руда, камень и дерево
+Herbs & Crops	Травы и урожай
+Fish & Insects	Рыба и насекомые
+Trade & Trophies	Торговля и трофеи
+Common	Обычный
+Uncommon	Необычный
+Rare	Редкий
+Epic	Эпический
+Legendary	Легендарный
+Campfire / Kitchen	Костёр / Кухня
+mat.	мат.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon

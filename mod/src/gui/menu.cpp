@@ -223,7 +223,7 @@ namespace ml::gui
                 return m;
             }();
             const auto it = kLookup.find(std::string_view(keyBuf, rawLen));
-            if (it != kLookup.end()) return IsPtLang() ? it->second->pt : it->second->en;
+            if (it != kLookup.end()) return TR(it->second->en);
         }
         if (!fallbackBuf || fallbackSz == 0) return raw;
         const size_t n = std::min(rawLen, fallbackSz - 1);
@@ -294,7 +294,7 @@ namespace ml::gui
     {
         if (!out || outSz == 0) return;
         const long long absC = copper < 0 ? -copper : copper;
-        const char* pfx = withProfitPrefix ? "Lucro: " : "";
+        const char* pfx = withProfitPrefix ? TR("Profit") : "";
         if (absC >= 100)
         {
             const long long silver = copper / 100;
@@ -302,12 +302,18 @@ namespace ml::gui
             const char* sign = (silver < 0) ? "-" : ((signedVal && silver > 0) ? "+" : "");
             char num[48];
             FormatThousandsPtBrBuf(absS, num, sizeof num);
-            snprintf(out, outSz, "%s%s%s prata", pfx, sign, num);
+            if (withProfitPrefix)
+                snprintf(out, outSz, "%s: %s%s %s", pfx, sign, num, TR("silver"));
+            else
+                snprintf(out, outSz, "%s%s %s", sign, num, TR("silver"));
         }
         else
         {
             const char* sign = (copper < 0) ? "-" : ((signedVal && copper > 0) ? "+" : "");
-            snprintf(out, outSz, "%s%s%lld cobre", pfx, sign, absC);
+            if (withProfitPrefix)
+                snprintf(out, outSz, "%s: %s%lld %s", pfx, sign, absC, TR("copper"));
+            else
+                snprintf(out, outSz, "%s%lld %s", sign, absC, TR("copper"));
         }
     }
 
@@ -4116,7 +4122,7 @@ namespace ml::gui
                 if (!m.item) continue;
                 const std::string& src = Checklist::SourcesOf(m.item->key);
                 static const struct { const char* prefix; const char* label; } kBestiarySources[] = {
-                    { "Dropa de: ", "Drop" }, { "Furtar: ", "Furtar" }, { "Esfolar: ", "Esfolar" }
+                    { "Dropa de: ", "Drop" }, { "Furtar: ", "Steal" }, { "Esfolar: ", "Skinning" }
                 };
                 for (const auto& source : kBestiarySources)
                 {
@@ -4364,9 +4370,9 @@ namespace ml::gui
         if (bt > 0)
         {
             if (isRdy)
-                ImGui::TextColored(kGood, "%s x%d  (%d/%d mat.)", TR("READY"), std::max(1, maxBatch), bh, bt);
+                ImGui::TextColored(kGood, "%s x%d  (%d/%d %s)", TR("READY"), std::max(1, maxBatch), bh, bt, TR("mat."));
             else
-                ImGui::TextColored(kWarn, "%s: %d/%d mat.", TR("Crafting"), bh, bt);
+                ImGui::TextColored(kWarn, "%s: %d/%d %s", TR("Crafting"), bh, bt, TR("mat."));
         }
 
         const size_t maxShowRec = std::min<size_t>(3, prs.size());
@@ -4490,7 +4496,7 @@ namespace ml::gui
     // Recipes::ProfitScan(), which is memoized on Checklist::Version(): nothing here recomputes per frame.
     static void DrawCraftProfitView()
     {
-        Section(TR("Craft Lucrativo"));
+        Section(TR("Profitable Craft"));
         ImGui::TextColored(kTextDim, "%s", TR("List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price."));
 
         if (!State::Get().dataReady.load(std::memory_order_acquire))
@@ -5239,7 +5245,7 @@ namespace ml::gui
             }
             if (sideNavRow("mapv", TR("Map"), "", s_ccNav == CcNavMode::MapView, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::MapView;
-            if (sideNavRow("cprof", TR("Craft Lucrativo"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
+            if (sideNavRow("cprof", TR("Profitable Craft"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
 
             {
@@ -8833,9 +8839,9 @@ namespace ml::gui
                                 {
                                     ImGui::BeginTooltip();
                                     ImGui::TextColored(it->tier >= 2 ? ImGui::ColorConvertU32ToFloat4(TierColor(it->tier)) : kText, "%s", dispName);
-                                    ImGui::TextDisabled("%s \xC2\xB7 %s (Tier %d)",
+                                    ImGui::TextDisabled("%s \xC2\xB7 %s (%s %d)",
                                                         it->klass.empty() ? TR(Checklist::CategoryName(cat)) : it->klass.c_str(),
-                                                        TR(TierNameKey(it->tier)), it->tier);
+                                                        TR(TierNameKey(it->tier)), TR("Tier"), it->tier);
                                     if (dStr[0])
                                         ImGui::TextColored(dNear ? kGold : kTextDim, "%s", dStr);
                                     if (hasCraftRec)
@@ -9621,7 +9627,7 @@ namespace ml::gui
                     if (!spoilHide)
                     {
                         char tierBuf[64];
-                        snprintf(tierBuf, sizeof tierBuf, "%s  \xC2\xB7  Tier %d", TR(TierNameKey(selItem->tier)), selItem->tier);
+                        snprintf(tierBuf, sizeof tierBuf, "%s  \xC2\xB7  %s %d", TR(TierNameKey(selItem->tier)), TR("Tier"), selItem->tier);
                         drawMetaBadge(tierBuf, TierTintAlpha(selItem->tier, 36), TierTintAlpha(selItem->tier, 150),
                                       ImGui::ColorConvertU32ToFloat4(TierColor(selItem->tier)), false);
                         hasPrevBadge = true;
@@ -10217,33 +10223,33 @@ namespace ml::gui
                             int group = 0; // 0 = direct obtain, 1 = craft, 2 = recover
                             struct SrcPrefix { const char* pfx; const char* lbl; ImVec4 col; int grp; };
                             static const SrcPrefix kSrcPrefixes[] = {
-                                { "Receita ensina: ",        "Receita ensina",     ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
-                                { "Projeto do site: ",       "Projeto necess\xC3\xA1rio (crimsondesert.gg)", ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
-                                { "Projeto: ",              "Projeto",            ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
-                                { "Fabricar: ",             "Fabrica\xC3\xA7\xC3\xA3o", ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
-                                { "Loja: ",                 "Loja / Mercador",    ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
-                                { "Missao: ",               "Miss\xC3\xA3o",      ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
-                                { "Bau/Caixa: ",            "Ba\xC3\xBA / Caixa", ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
-                                { "Dropa de: ",             "Saque de inimigos",  ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
-                                { "Furtar: ",               "Furtar",             ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
-                                { "Esfolar: ",              "Esfolar",            ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
-                                { "Coletar: ",              "Coletar",            ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
-                                { "Capturar: ",             "Capturar",           ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
-                                { "Captura/Pesca: ",        "Pesca / Captura",    ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
-                                { "Objeto no mundo: ",      "Objeto no mundo",    ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
-                                { "Local no mapa: ",        "Local no mapa",      ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
-                                { "Chao do mundo: ",        "Ch\xC3\xA3o do mundo", ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
-                                { "Expedicao: ",            "Expedi\xC3\xA7\xC3\xA3o", ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Pesquisa: ",             "Pesquisa",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Confianca: ",            "Confian\xC3\xA7\x61 (NPC)", ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
-                                { "Recuperar apos perder: ", "Recuperar",         ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
-                                { "Equipamento inicial: ",  "Equipamento inicial",ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
-                                { "Coleta no mundo: ",      "Coleta no mundo",    ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
-                                { "Threat: ",               "Amea\xC3\xA7\x61 (Alvo)", ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
-                                { "Gift: ",                 "Presente / Recompensa", ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
-                                { "MiniGame_Success: ",     "Minijogo",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Help: ",                 "Ajuda / Evento",     ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
-                                { "Putpocket: ",            "Furtar / Troca",     ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Receita ensina: ",        "Recipe teaches",     ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Projeto do site: ",       "Blueprint required (crimsondesert.gg)", ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Projeto: ",              "Blueprint",          ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Fabricar: ",             "Crafting",           ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
+                                { "Loja: ",                 "Shop / Vendor",      ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Missao: ",               "Quest",              ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Bau/Caixa: ",            "Chest / Box",        ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Dropa de: ",             "Enemy Drops",        ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Furtar: ",               "Steal",              ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Esfolar: ",              "Skinning",           ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Coletar: ",              "Gather",             ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Capturar: ",             "Capture",            ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Captura/Pesca: ",        "Fishing / Capture",  ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
+                                { "Objeto no mundo: ",      "World object",       ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Local no mapa: ",        "Map location",       ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Chao do mundo: ",        "World drop",         ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Expedicao: ",            "Expedition",         ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Pesquisa: ",             "Research",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Confianca: ",            "Trust (NPC)",        ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
+                                { "Recuperar apos perder: ", "Recover",           ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
+                                { "Equipamento inicial: ",  "Starting gear",      ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
+                                { "Coleta no mundo: ",      "World gather",       ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                                { "Threat: ",               "Threat (Target)",    ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Gift: ",                 "Gift / Reward",      ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "MiniGame_Success: ",     "Minigame",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Help: ",                 "Help / Event",       ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Putpocket: ",            "Pickpocket / Trade", ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
                                 { "Craft: ",                nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
                                 { "Equip/Drop: ",           nullptr,              ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
                                 { "Drop: ",                 nullptr,              ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
@@ -10267,7 +10273,7 @@ namespace ml::gui
                                         bodyStr = Checklist::TranslateQuestListPtBr(body);
                                         body = bodyStr.c_str();
                                     }
-                                    if (sp.lbl) label = sp.lbl;
+                                    if (sp.lbl) label = TR(sp.lbl);
                                     else if (strcmp(sp.pfx, "Craft: ") == 0) label = TR("Crafting");
                                     else if (strcmp(sp.pfx, "Equip/Drop: ") == 0) label = TR("Worn / Drop");
                                     else if (strcmp(sp.pfx, "Drop: ") == 0) label = TR("Drop source");
@@ -10307,8 +10313,8 @@ namespace ml::gui
                             for (const auto& ps : directGrp)
                             {
                                 drawHighContrastCard(ps.lbl.c_str(), ps.col, ps.body.c_str(), kText);
-                                const bool enemySource = ps.lbl == TR("Saque de inimigos") ||
-                                                         ps.lbl == TR("Furtar") || ps.lbl == TR("Esfolar");
+                                const bool enemySource = ps.lbl == TR("Enemy Drops") ||
+                                                         ps.lbl == TR("Steal") || ps.lbl == TR("Skinning");
                                 if (!enemySource) continue;
                                 const auto enemies = ParseBestiaryEnemyNames(ps.body.c_str());
                                 if (enemies.empty()) continue;
@@ -10461,9 +10467,9 @@ namespace ml::gui
                                     ImGui::SameLine(0.0f, 10.0f * g_scale);
                                     if (g_fontSmall) ImGui::PushFont(g_fontSmall);
                                     if (isRdy)
-                                        ImGui::TextColored(kGood, "%s x%d  (%d/%d mat.)", TR("READY"), std::max(1, batch), bh, bt);
+                                        ImGui::TextColored(kGood, "%s x%d  (%d/%d %s)", TR("READY"), std::max(1, batch), bh, bt, TR("mat."));
                                     else
-                                        ImGui::TextColored(kWarn, "%s: %d/%d mat.", TR("Crafting"), bh, bt);
+                                        ImGui::TextColored(kWarn, "%s: %d/%d %s", TR("Crafting"), bh, bt, TR("mat."));
                                     if (g_fontSmall) ImGui::PopFont();
                                 }
 
@@ -10728,12 +10734,12 @@ namespace ml::gui
         }
         for (int tier = 0; tier <= 5; ++tier)
         {
-            char tierKey[24];
-            snprintf(tierKey, sizeof tierKey, "Tier %d", tier);
+            char tierKey[48];
+            snprintf(tierKey, sizeof tierKey, "%s %d", TR("Tier"), tier);
             const uint32_t bit = 1u << tier;
             const bool active = (opt.mapRarityMask & bit) != 0;
-            sameLineIfFits(ImGui::CalcTextSize(TR(tierKey)).x + 24.0f * g_scale);
-            if (ml::ui::Widgets::FilterChip(TR(tierKey), active, TierColor(tier), g_scale, 10.0f, 4.5f))
+            sameLineIfFits(ImGui::CalcTextSize(tierKey).x + 24.0f * g_scale);
+            if (ml::ui::Widgets::FilterChip(tierKey, active, TierColor(tier), g_scale, 10.0f, 4.5f))
             {
                 opt.mapRarityMask ^= bit;
                 optChanged = true;
@@ -11636,7 +11642,7 @@ namespace ml::gui
                                 Vec4AlphaU32(kText, fadeAlpha), line1.c_str());
 
                 char tline[80];
-                snprintf(tline, sizeof tline, "Tier %d \xC2\xB7 %s", it->tier, TR(TierNameKey(it->tier)));
+                snprintf(tline, sizeof tline, "%s %d \xC2\xB7 %s", TR("Tier"), it->tier, TR(TierNameKey(it->tier)));
                 const std::string line2 = FitCardLabel(smFont, smSize, spoilHide ? "???" : tline, lineMaxW);
                 AddTextShadowed(dl, smFont, smSize, ImVec2(lineX, r0.y + 29.0f * g_scale),
                                 spoilHide ? Vec4AlphaU32(kTextDim, fadeAlpha) : tierCol, line2.c_str());

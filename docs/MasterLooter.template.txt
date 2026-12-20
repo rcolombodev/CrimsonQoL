@@ -213,7 +213,7 @@ corpse
 corpse already searched	
 corpse: loot drops separately	
 Craft	
-Craft Lucrativo	
+Profitable Craft	
 Craftable Gear	
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	
 Crafting	
@@ -715,7 +715,7 @@ Rule
 Rule Audit: Recently Skipped	
 Safe	
 same as gathering	
-Saque de inimigos	
+Enemy Drops	
 Save Circuit	
 Save filter	
 Save now	
@@ -953,3 +953,177 @@ S
 SW	
 W	
 NW	
+Profit	
+silver	
+copper	
+Recipe teaches	
+Blueprint required (crimsondesert.gg)	
+Blueprint	
+Quest	
+Chest / Box	
+Steal	
+Skinning	
+Gather	
+Capture	
+Fishing / Capture	
+World object	
+Map location	
+World drop	
+Expedition	
+Research	
+Trust (NPC)	
+Recover	
+Starting gear	
+World gather	
+Threat (Target)	
+Gift / Reward	
+Minigame	
+Help / Event	
+Pickpocket / Trade	
+TO FIND	
+JOURNAL	
+GEAR	
+LORE	
+MOUNTS & PETS	
+HOUSING	
+COOKING	
+ABYSS	
+SHIPS & WAGONS	
+KEYS	
+ABYSS GEAR	
+WORLD & MATERIALS	
+Armor	
+Weapons	
+Shields	
+Damaged	
+Recipes	
+Books	
+Letters & Notes	
+Posters	
+Treasure Maps	
+Mounts	
+Pets	
+Equipment	
+Feed	
+Decorations	
+Lighting & Dyes	
+Blueprints	
+Dishes	
+Drinks	
+Elixirs & Potions	
+Cooking Recipes	
+Abyss Artifacts	
+Sealed Artifacts	
+Abyss Relics	
+Ship Parts	
+Wagons & Cannons	
+Vehicle Plans	
+Tokens & Keepsakes	
+Treasures	
+Reactor Cores	
+Abyss Blueprints	
+Ore, Stone & Wood	
+Herbs & Crops	
+Fish & Insects	
+Trade & Trophies	
+Common	
+Uncommon	
+Rare	
+Epic	
+Legendary	
+Campfire / Kitchen	
+mat.	
+Abyss Gear Box	
+Abyss Gear Recipe	
+Abyss Item	
+Accessory	
+Ammo	
+Ammo Bundle	
+Amphibian	
+Animal	
+Armor Recipe	
+Arrow	
+Artifact	
+Bait	
+Basic Ingredient	
+Body Armor	
+Bone	
+Book	
+Boots	
+Bounty Notice	
+Bullet	
+Cannonball	
+Cloak	
+Container	
+Crafting Material	
+Currency	
+Damaged Gear	
+Decoration	
+Development	
+Document	
+Drink	
+Dye	
+Earring	
+Elixir	
+Explosive	
+Eyewear	
+Fabric	
+Field-Cooked Food	
+Food	
+Food Recipe	
+Furniture Recipe	
+Gimmick	
+Gloves	
+Goods	
+Helm	
+Herb	
+Hide	
+Honey	
+Household Item	
+Ingredient	
+Insect	
+Keepsake	
+Key	
+Key Item	
+Kuku Core	
+Kuku Currency	
+Kuku Pot	
+Kuku Pot Item	
+Kuku Power Core	
+Lamp	
+Legendary Animal Report	
+Light	
+Magic Bullet	
+Mask	
+Mount Feed	
+Mount Gear	
+Mount Utility	
+Necklace	
+Note	
+Ore	
+Ornament	
+Painting	
+Pet Gear	
+Poster	
+Potion	
+Potion Recipe	
+Quest Item	
+Recipe	
+Recipe Book	
+Ring	
+Sealed Artifact	
+Seed	
+Shield	
+Skill Book	
+Skill Poster	
+Stat Boost	
+Stone	
+Store Food	
+Tool	
+Trade Good	
+Treasure	
+Treasure Map	
+Unsellable	
+Vehicle Part	
+Vehicle Recipe	
+Weapon	

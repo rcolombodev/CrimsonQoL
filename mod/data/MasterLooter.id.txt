@@ -15,484 +15,66 @@
   bag full	  tas penuh
  (first 250)	 (250 pertama)
 %-18s %s (%zu hits)%s	%-18s %s (%zu hasil)%s
-%d classes	%d kelas
-%d items, %d classes, %d tags	%d item, %d kelas, %d tag
-%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d baris diabaikan: placeholder %%d atau %%s miliknya tidak cocok dengan bahasa Inggris, sehingga jika dipakai akan menampilkan nilai yang salah.
-%d matches%s	%d hasil%s
-%d objects within scan range, %d lootable now.	%d objek dalam jangkauan pemindaian, %d bisa dijarah sekarang.
-%d overrides	%d override
-%s (key %u, row %d, tier %d)	%s (kunci %u, baris %d, tingkat %d)
-%s (never looted)	%s (tidak pernah dijarah)
-%s, let go to keep it	%s, lepaskan untuk menyimpannya
-1 match%s	1 hasil%s
-3 of 3	3 dari 3
-\"%s\" already exists. Saving over it asks first.	\"%s\" sudah ada. Menyimpan di atasnya akan meminta konfirmasi dulu.
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	Ember sumur dan sejenisnya tidak pernah dijarah, tapi mengaktifkannya membuat game menawarkan interaksinya sehingga kamu bisa memakainya sendiri.
-Abyss and Kuku	Abyss dan Kuku
-Abyss gear, Kuku pots and their parts.	Perlengkapan Abyss, pot Kuku, dan bagian-bagiannya.
-Accessories	Aksesori
-allowed	diizinkan
-always	selalu
-always beats the class rule; never beats always	selalu mengalahkan aturan kelas; tidak pernah mengalahkan selalu
-Ammunition	Amunisi
-Arm mechanism containers too	Aktifkan juga wadah mekanisme
-Arm nodes ourselves	Aktifkan node secara mandiri
-Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Pengaktifan mengabaikan tembok. Jaga jangkauannya tetap pendek, atau kamu akan mengumpulkan barang menembus tembok ruangan sebelah. Bijih adalah pengecualian dan selalu dijangkau hingga 25 m, karena urat bijih butuh beberapa detik untuk merespons dan jika baru diminta saat kamu sudah tepat di atasnya, responsnya datang terlalu lambat untuk berguna.
-Arming range	Jangkauan pengaktifan
-Auto-loot enabled	Loot otomatis aktif
-Auto-loot on / off	Aktifkan/nonaktifkan loot otomatis
-Backups	Cadangan
-blank for English	kosongkan untuk bahasa Inggris
-Books and papers	Buku dan kertas
-Boss rewards, artifacts, memory items, coin pouches and reward chests.	Hadiah bos, artefak, item memori, kantong koin, dan peti hadiah.
-Break veins open rather than emptying them	Pecahkan urat bijih daripada mengosongkannya
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	Memecahkan menjalankan mesin status game itu sendiri pada urat bijih: ayunan mendarat lalu terjadi pecah, sehingga node menumpahkan isinya ke tanah dan menghilang persis seperti di bawah beliung. Mengosongkan justru mengangkat bijih langsung keluar dan melewatkan jatuhannya sama sekali. Kedua cara sama-sama tidak membayar Mining Yield Up alatmu, yang hanya diberikan game pada ayunan yang dianggapnya milikmu, jadi atur nilai tambahan di bawah untuk menutup selisihnya. Setiap urat bijih dipukul sekali lalu dibiarkan sampai game memunculkannya kembali.
-Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Kupu-kupu, kumbang, capung, lebah, laba-laba, kalajengking, siput, dan makhluk kecil lain yang digolongkan game sebagai serangga. Spesies berasal dari tabel makhluk; makhluk yang tidak bisa diberi nama oleh tabel hanya ditangkap kalau semua kategori yang mungkin ditempatinya aktif (makhluk terbang bisa jadi ikan, serangga, atau burung).
-captured	tertangkap
-Carcasses	Bangkai
-Carcasses and bodies	Bangkai dan mayat
-Bodies	Mayat
-carcasses off	bangkai nonaktif
-bodies off	mayat mati
-Catching	Penangkapan
-Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Makhluk yang ditangkap, hidup atau tergeletak; makhluk yang bisa diberi nama oleh tabel mengikuti aturan kelasnya. Kepiting, udang, dan cumi masuk makanan laut di Makanan dan minuman.
-Class	Kelas
-class %s	kelas %s
-Classes	Kelas
-Clear	Hapus
-Clear overrides	Hapus override
-Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Menghapus apa yang dipelajari sesi ini dari tasmu. Node yang sudah diberi nama oleh tabel prefab tidak terpengaruh.
-Close	Tutup
-container (off)	wadah (nonaktif)
-Containers	Wadah
-containers off	wadah nonaktif
-Controller	Kontroler
-List price	Harga daftar
-Copy	Salin
-Copy path	Salin jalur
-Copy to the clipboard.	Salin ke clipboard.
-corpse	mayat
-corpse already searched	mayat sudah digeledah
-corpse: loot drops separately	mayat: jarahan jatuh terpisah
-creature	makhluk
-Creatures	Makhluk
-Crops	Tanaman pangan
-crops off	tanaman pangan nonaktif
-Damaged gear	Perlengkapan rusak
-Dead zone around you	Zona mati di sekitarmu
-Decision	Keputusan
-default	default
-DirectX 12 hooks	Hook DirectX 12
-does not respond	tidak merespons
-Draw water from wells	Ambil air dari sumur
-Engine	Mesin
-English	Inggris
-entity	entitas
-entity %08X	entitas %08X
-entity %08X, %d items across every store	entitas %08X, %d item di semua penyimpanan
-entity %08X, bag %d of %d slots, %d items across every store	entitas %08X, tas %d dari %d slot, %d item di semua penyimpanan
-Event descriptors	Deskriptor event
-Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Setiap batu: bongkahan bijih dan batu di tanah, urat, batu besar, tumpukan puing, dan batu tambang. Sebuah urat dipecah di tempatnya dan isinya dipungut dari tanah, persis yang dilakukan beliungmu dan alasan beliung yang lebih baik layak dibawa: bonus hasil penambangan dari alat berlaku untuk yang jatuh, bukan untuk node. Setiap urat dipukul sekali lalu dibiarkan sampai gim mengembalikannya. Jangkauan ke urat dimulai sejauh pemindaian bisa melihat, karena urat butuh hitungan detik untuk menjawab sementara semak butuh sepersekian detik.\n\nBatu dulu punya sakelar sendiri dan pemisahan itu tidak pernah bertahan: gim mengarsipkan sebagian besar batu tambang di bawah pertambangan, jadi mematikan Batu tetap membuatnya masuk. Untuk menyimpan bijih dan meninggalkan batu, tolak kelas stone di tab Kelas. Itu mencakup Batu, Batu Halus, Batu Sempurna, dan Stalaktit, dan setiap bebatuan yang menurut gim tidak berisi apa pun selain itu akan dibiarkan berdiri, termasuk batu tambang dan stalaktit. Urat yang juga berisi bijih atau permata tetap dipecah, karena menolak batu bukan berarti menolak apa yang ada di sebelahnya. Di tempat gim sama sekali tidak menjelaskan sebuah node, dibutuhkan bijih, permata, dan batu semuanya ditolak sebelum node itu dilewati.
-Extra ore per vein	Bijih ekstra per urat
-failed	gagal
-fast-travel artifact	artefak fast travel
-filter classes	filter kelas
-filter tags	filter tag
-Filters	Filter
-Fish	Ikan
-fish off	ikan nonaktif
-Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ikan, dan apa pun lain yang kamu tangkap di air: kepiting, udang, cumi, bintang laut, dan kuda laut.
-Food and drink	Makanan dan minuman
-Forget	Lupakan
-found	ditemukan
-Furniture	Furnitur
-Furniture and decor	Furnitur dan dekorasi
-furniture node (off)	node furnitur (nonaktif)
-furniture off	furnitur nonaktif
-Game functions	Fungsi game
-Game functions did not resolve; see Status.	Fungsi game tidak ditemukan; lihat Status.
-Game-thread pump	Pompa thread game
-gather node	node kumpul
-Gathering	Pengumpulan
-General	Umum
-Ground items	Barang di tanah
-Groups	Grup
-Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Node herbal, bunga, dan jamur, serta yang sama tergeletak di tanah, termasuk benih. Tanaman pangan punya sakelar sendiri. Untuk menyimpan herbal dan meninggalkan benih, atau sebaliknya, tolak kelasnya di tab Kelas: herb dan seed terpisah di sana. Itu memilah satu per satu apa yang tergeletak di tanah, dan juga menjangkau node di mana pun gim menyebutkan isi node tersebut: tolak herb dan sepetak herbal dibiarkan. Node tanaman adalah kumpulan campuran dan juga memberi biji-bijian serta bahan kerajinan, dan untuk yang tidak dijelaskan gim, sakelar ini adalah satu-satunya kendali.
-hold two buttons (Escape cancels)	tahan dua tombol (Escape membatalkan)
-Household clutter and collectibles, most of it worthless.	Barang rumah tangga dan koleksi, sebagian besar tidak bernilai.
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	Seberapa penuh tas dibaca langsung dari tasnya, jadi notifikasi muncul begitu tas penuh, baik kamu sedang menjarah atau tidak. Jika angka-angka itu suatu saat tidak lagi masuk akal, mod beralih mengamati apa yang terjadi setelah mengambil barang: tiga kali berturut-turut tanpa hasil memunculkan notifikasi, dan satu kali berhasil menghapusnya.
-How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Seberapa sering adegan dibaca. Pemindaian berjalan di thread-nya sendiri; hanya pengambilan akhir yang membebani game sepersekian milidetik.
-incomplete	tidak lengkap
-Insects	Serangga
-insects off	serangga nonaktif
-installed	terpasang
-Item	Item
-Item database	Database item
-Item table	Tabel item
-Items	Item
-Items lying in the world, including drops from enemies.	Barang yang tergeletak di dunia, termasuk jatuhan dari musuh.
-Items on the ground	Barang di tanah
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	Item bertag quest dibiarkan, sehingga item teka-teki dan item cerita tidak diambil otomatis. Ia membaca tag milik item itu sendiri, jadi mencakup semua yang kamu pungut dan setiap node yang isinya bisa disebutkan oleh mod. Dua hal berada di luarnya. Node yang tidak bisa disebutkan namanya diputuskan oleh sakelar untuk jenisnya, karena di sana tidak ada item untuk dibaca tagnya. Dan menguliti bangkai membayar tanpa mod pernah melihat apa yang datang.
-It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Ini memakai harga daftar barang dari data gim, dan toko membayar lebih sedikit saat kamu menjual. Item tanpa harga daftar tidak pernah difilter olehnya.
-Keys	Tombol
-Keys and tools	Kunci dan alat
-Language	Bahasa
-learned from the game	dipelajari dari game
-Load	Muat
-loaded	dimuat
-locked	terkunci
-Log	Log
-Log: %ls	Log: %ls
-Loot	Loot
-Loot all	Loot semua
-Loot engine	Mesin loot
-Loot engine not started.	Mesin loot belum dimulai.
-Loot everything in range now	Loot semua yang ada di jangkauan sekarang
-Loot everything in range once	Loot semua yang ada di jangkauan sekali
-loot: %s	loot: %s
-Looting	Loot
-Master Looter v%s for game build %s	Master Looter v%s untuk build game %s
-Materials	Material
-mechanism part	bagian mekanisme
-Memory chips and puzzle parts	Chip memori dan bagian teka-teki
-Mine ore veins for you	Tambang urat bijih untukmu
-Minimum list price (copper)	Harga daftar minimum (tembaga)
-missing	tidak ada
-missing MasterLooter.items.tsv	MasterLooter.items.tsv tidak ditemukan
-mission object	objek misi
-Mounts and vehicles	Tunggangan dan kendaraan
-name a new preset	beri nama preset baru
-Nearby	Sekitar
-never	tidak pernah
-no	tidak
-no interaction node	tidak ada node interaksi
-Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Node yang tidak diberi nama oleh tabel prefab dan belum menghasilkan apa pun di sesi ini. Nonaktif (default) membiarkannya. Aktif membuat mod mengumpulkannya untuk mencari tahu, artinya tanaman bisa terambil meski Tanaman dinonaktifkan.
-none	tidak ada
-not found yet	belum ditemukan
-not in item database	tidak ada di database item
-not ready (node empty)	belum siap (node kosong)
-not resolved yet	belum terselesaikan
-not started	belum dimulai
-not yet	belum
-nothing taken yet this session	belum ada yang diambil sesi ini
-Object	Objek
-object	objek
-Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objek ditampilkan dari yang terdekat, beserta aturan yang memutuskan tiap objek. Node kosong terbaca sebagai belum siap sampai game atau pengaktifan mengisinya. Apa yang kamu kenakan dan bawa tidak disertakan.
-Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objek yang lebih dekat dari ini dianggap sebagai perlengkapanmu sendiri. Ini jaring pengaman; perlengkapanmu juga dikenali lewat cara lain.
-Objects per burst press	Objek per tekan burst
-Objects per scan	Objek per pemindaian
-on the player	pada pemain
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	Aktif, urat bijih dipanen di tempatnya dan kamu tidak pernah mengayunkan beliung. Nonaktif, urat bijih dibiarkan dan hanya pecahan yang kamu lepaskan yang diambil. Butuh pengaktifan, karena meminta urat bijih terbuka adalah inti triknya.
-One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Satu klik per keluarga. Tabel di bawah tetap mengatur kelas satu per satu; grup menampilkan tanda hubung kalau hanya sebagian aktif.
-Open and close this menu	Buka dan tutup menu ini
-Open folder	Buka folder
-Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Membuka folder di Explorer. Log ditulis ulang setiap kali dijalankan dan inilah yang harus dilampirkan ke laporan.
-Ore and stone	Bijih dan batu
-ore off	bijih nonaktif
-out of range	di luar jangkauan
-Overlay	Overlay
-Override	Override
-owned by someone (theft)	milik orang lain (pencurian)
-Ownership	Kepemilikan
-Ownership oracle	Oracle kepemilikan
-Pace	Kecepatan
-part of a creature or a mechanism	bagian dari makhluk atau mekanisme
-paused: %s	dijeda: %s
-pick up off	ambil barang nonaktif
-Plants	Tanaman
-plants off	tanaman nonaktif
-Player	Pemain
-Player equipment.	Perlengkapan pemain.
-Player not found in the scene yet.	Pemain belum ditemukan di scene.
-Presets	Preset
-press a key (Escape cancels)	tekan tombol (Escape membatalkan)
-Protected by default: a memory chip starts a memory scene when taken, and a puzzle part breaks its puzzle. Turn on only if you want them auto-taken.	Terlindungi secara default: chip memori memulai adegan memori saat diambil, dan bagian teka-teki merusak teka-tekinya. Aktifkan hanya jika kamu ingin keduanya diambil otomatis.
-protected item name	nama item terlindungi
-Puts every setting and rule back to what it was at that moment.	Mengembalikan semua pengaturan dan aturan ke keadaannya pada saat itu.
-puzzle or protected mechanism	teka-teki atau mekanisme terlindungi
-quest or memory trigger	pemicu quest atau memori
-Ranges (metres)	Jangkauan (meter)
-Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Tikus, tupai, burung, kadal, katak, dan salamander: apa pun lain yang dimasukkan game utuh ke tas.
-Reaching nodes	Menjangkau node
-Rebind	Atur ulang
-Recent loot	Jarahan terbaru
-Refresh	Segarkan
-Reload now	Muat ulang sekarang
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Mengganti semua pengaturan serta setiap aturan kelas, tag, dan item dengan isi preset, lalu menulisnya ke MasterLooter.ini. Tidak ada pengaturan saat ini yang disimpan, jadi cadangkan dulu kalau kamu ingin menyimpannya.
-Reset all tags	Reset semua tag
-resolved	ditemukan
-Retry the same object after (ms)	Coba lagi objek yang sama setelah (ms)
-Route id	ID rute
-Rule	Aturan
-Save now	Simpan sekarang
-Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Disimpan sebagai \"%s\": nama preset hanya boleh berisi huruf, angka, spasi, tanda hubung, dan garis bawah.
-Say so on screen when the bag stops taking things	Tampilkan di layar saat tas berhenti menerima barang
-scan %.1f ms	pindai %.1f ms
-Scan radius	Radius pemindaian
-Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Pemindaian %ld, event terkirim %ld, tick pompa %ld, fault terjaga %ld, jenis node dipelajari %d
-Scans per second	Pemindaian per detik
-search item name or key (3+ letters)	cari nama atau kunci item (3+ huruf)
-Sending events	Mengirim event
-Set	Atur
-Settings: %ls	Pengaturan: %ls
-Showing current overrides. Type to search all %d items.	Menampilkan override saat ini. Ketik untuk mencari semua %d item.
-Showing the nearest %d of %d. The rest are further away.	Menampilkan %d terdekat dari %d. Sisanya lebih jauh.
-Skip all	Lewati semua
-Skip quest equipment	Lewati perlengkapan misi
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	Peralatan dan perlengkapan yang ditandai penting oleh gim dan tidak dibeli toko mana pun: penyemprot pupuk dan pelumas, tombak Kuku, cincin dan kalung pengintai. 251 barang, hampir semuanya berharga daftar satu tembaga, dan memungut satu dari tanah terlalu awal bisa mengacaukan langkah misi.\n\nIa membaca kedua tanda bersamaan, jadi barang yang hanya membawa salah satunya tidak tercakup. Penyemprot Lapangan tidak bisa dijual dan tidak ditandai penting, dan tetap terambil.
-Skip items shops refuse to buy	Lewati item yang ditolak semua toko
-Skip quest items	Lewati item quest
-skip: %s	lewati: %s
-Small animals	Hewan kecil
-small animals off	hewan kecil nonaktif
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	Sebagian objek di dunia tidak punya nama item yang bisa dibaca. Aktif: tetap ambil. Nonaktif: biarkan semua yang tidak teridentifikasi.\n\nIni hanya berlaku untuk barang lepas. Barang pungut yang dijamin oleh tabel titik, seperti tumpukan koin atau tumpukan batangan emas, tetap diambil apa pun pengaturan ini: yang mengidentifikasinya adalah tabel yang menyebutkan prefab-nya, dan apakah barang di dalamnya punya nama adalah soal terpisah. Sakelar kategorinya sendiri tetap berlaku.
-someone is wearing this; taking it would copy it	ada yang memakainya; mengambilnya akan menyalinnya
-stack at one point (storage contents)	tumpukan di satu titik (isi penyimpanan)
-Status	Status
-Stop pets looting	Cegah hewan peliharaan menjarah
-Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Meja, kursi, ranjang, karpet, lampu, lilin, lukisan, pot, dan sisa perabot ruangan lainnya, entah kamu mengambilnya dari lantai atau dari node interaksinya sendiri. Kebanyakan hanya berharga daftar satu-dua tembaga, tapi karpet dan ranjang mewah bisa mencapai ribuan, jadi aktifkan ini sebelum memperabot rumah. Peti dan benda lain yang menyimpan sesuatu diatur lewat Wadah, bukan ini. Nonaktif secara default.
-Tag	Tag
-Tags	Tag
-tags, any of which can be set to never in the Tags tab:	tag, yang masing-masing bisa diatur ke tidak pernah di tab Tag:
-Take goods that belong to someone	Ambil barang milik orang lain
-Take goods that belong to someone, on / off	Ambil barang milik orang lain, aktif / nonaktif
-Take items the database cannot name	Ambil item yang tidak bisa diberi nama oleh database
-Pets and companions follow the filters	Hewan peliharaan dan pendamping mengikuti filter
-Take owned goods on / off	Ambil barang bertuan, aktif / nonaktif
-take this one by hand, looting it can lock the quest	ambil yang ini dengan tangan, menjarahnya bisa mengunci quest
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	Mesin memindai sekitarmu dan mengambil apa yang diizinkan aturan. Nonaktif berarti tidak ada yang diambil otomatis; tombol burst tetap berfungsi.
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	Game mengisi data node hanya saat menganggap kamu bisa menjangkaunya. Pengaktifan meminta game melakukannya dari jarak jauh, yang juga memungkinkan urat bijih dipanen di tempatnya. Urat bijih butuh beberapa detik untuk merespons, sementara semak hanya butuh sepersekiannya.
-The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Game menghapus objek yang diambil dengan jeda. Ini mencegah objek yang sama terkirim dua kali selagi memudar.
-The game treats this as stealing and will put a bounty on you.	Game menganggap ini pencurian dan akan menjadikanmu buronan.
-The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod ini tidak pernah mengayunkan beliung. Ia menjalankan urutan pecah milik urat bijih itu sendiri, dan dalam hal itu game hanya melewati satu baris jatuhan padahal ayunan asli melewati dua, jadi bonus alat pertambanganmu tidak menghasilkan apa-apa saat mod yang menambang. Ini menambahkan kembali bijih yang hilang lewat jalur jatuhan yang sama dipakai game, jadi ini benar-benar bijih yang tumpah di tanah, bukan item yang disalin ke tasmu. Atur ke nilai yang dibayar alatmu secara manual dikurangi satu: bor yang memberi tiga secara manual butuh 2 di sini. Ini hanya berlaku pada urat bijih yang dipecahkan mod ini, jadi menambang manual tidak terpengaruh dan keduanya tidak bisa ditumpuk.
-This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Sesi ini: %ld diambil, %ld dikumpulkan, %ld ditangkap, %ld bangkai
-Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Kayu dan ranting di tanah, serta node yang menghasilkannya. Isi sebagian besar di antaranya dibaca dari data gim itu sendiri, jadi menolak kelas wood di tab Kelas membiarkan pohon tetap berdiri dan juga kayu di bawahnya. Di tempat gim tidak mengatakan apa pun tentang sebuah node, sakelar ini adalah satu-satunya kendali yang dimilikinya.
-To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Untuk membiarkan satu spesies saja, atur item yang dihasilkannya ke tidak pernah di tab Item: Item_Tench, Item_Ricefish, Item_Iguana. Mod membaca baris makhluk itu sendiri di tabel karakter game, jadi ia tahu spesies apa yang sedang dilihatnya sebelum menangkap apa pun. Beberapa makhluk tidak umum masih mengandalkan tebakan dari nama modelnya dan hanya ditangkap berdasarkan kategori.
-Treasure and keepsakes	Harta dan kenang-kenangan
-Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dua tombol sekaligus, jangan satu: setiap tombol tunggal sudah punya fungsi di game ini. Mod hanya membaca pad, jadi game tetap menerima kedua tombol. Pilih pasangan yang tidak melakukan apa-apa bersamaan, seperti dua tombol bahu, atau Back dengan satu tombol wajah.
-Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dua hal yang menampung sesuatu. Peti, kotak, dan node rampasan yang kamu buka, yang jarang merespons peristiwa penjarahan. Dan apa pun di tanah yang tugasnya menampung sesuatu: botol, toples, periuk tanah liat, kantung air, vas, dan kotak penyimpanan yang kamu letakkan. Nonaktif secara bawaan, dan nonaktif berarti serak berisi tembikar dibiarkan di tempatnya. Kotak hadiah tidak termasuk, karena itu rampasan tersendiri dan masuk ke Harta dan kenang-kenangan di tab Kelas.\n\nApa yang keluar dari peti tidak diperiksa terhadap filtermu. Gim menyerahkan isinya sekaligus dan mod tidak pernah melihatnya sebagai objek, jadi untuk itu sakelar ini bersifat semua atau tidak sama sekali.
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Belum terikat sampai kamu mengaturnya. Game menyebut pengambilan barang bertuan sebagai pencurian dan menjadikanmu buronan karenanya, jadi ini sakelar yang ingin kamu aktifkan sebentar lalu nonaktifkan lagi, yang kurang cocok untuk sebuah menu.
-Unidentified nodes	Node tak dikenal
-unidentified nodes off	node tak dikenal nonaktif
-unidentified: could be a fish, a flying insect or a bird	tak dikenal: bisa jadi ikan, serangga terbang, atau burung
-unidentified: could be an insect or a small animal	tak dikenal: bisa jadi serangga atau hewan kecil
-unnamed item	item tanpa nama
-Use this language	Gunakan bahasa ini
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	Memakai pemeriksaan Take or Steal milik game sendiri; barang bertuan dilewati sampai pemeriksaan itu teramati sekali.
-using the player's own field	memakai field milik pemain sendiri
-Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Sayur, buah, dan biji-bijian: ubi jalar, barli, kubis, apel, anggur, dan sisa makanan hasil tani atau kumpulan lainnya, masih di tanaman atau tergeletak lepas. Dulu ini masuk Barang di tanah, itulah sebabnya menonaktifkan Tanaman tetap mengosongkan ladang: dari 72 slot koleksi di game, 44 adalah tanaman pangan dan hanya 28 adalah tanaman.
-Verbose log	Log rinci
-Verdict	Putusan
-waiting	menunggu
-waiting for the game to check an item	menunggu game memeriksa item
-waiting for the game to check ownership once	menunggu game memeriksa kepemilikan sekali
-Waiting for the world to load.	Menunggu dunia dimuat.
-Watch	Pantau
-Watch mode	Mode pantau
-Watch mode (menu stays up, you keep playing)	Mode pantau (menu tetap terbuka, kamu terus bermain)
-Watch mode: the game has your controls. %s to interact, %s to close.	Mode pantau: game memegang kontrolmu. %s untuk berinteraksi, %s untuk menutup.
-Weapons and armor	Senjata dan zirah
-What enters the working list at all. The ranges below are clamped to it.	Apa saja yang masuk ke daftar kerja. Jangkauan di bawah dibatasi olehnya.
-What to collect	Apa yang dikumpulkan
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	Memutar engkol untukmu dan mengambil apa yang naik, dengan menjalankan transisi status yang sama seperti saat kamu menahan tombol interaksi. Sumur sama sekali tidak memunculkan event loot, jadi ini adalah pemutaran ulang urutan yang sudah direkam, bukan game yang diminta sesuatu. Nonaktif secara default, karena sumur yang salah diproses adalah sumur yang tertinggal tanpa embernya.
-Wood	Kayu
-wood off	kayu nonaktif
-World (actor manager)	Dunia (actor manager)
-worn by someone	dikenakan orang lain
-Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Perlengkapan yang dikenakan yang dijatuhkan musuh saat mati. Murah dan berat, tapi berlimpah.
-worn or carried by you	dikenakan atau dibawa olehmu
-list price %lld copper	harga daftar %lld tembaga
-Wrap the swapchain	Bungkus swapchain
-Write translation template	Tulis template terjemahan
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Menulis MasterLooter.template.txt di sebelah plugin, berisi setiap baris yang sudah ditampilkan menu di sesi ini. Buka semua tab dulu, karena satu baris baru muncul setelah digambar. Terjemahkan sisi kanan tiap catatan, simpan sebagai MasterLooter.<language>.txt, lalu masukkan nama bahasa itu di sini.
-Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Menulis pengaturan saat ini ke \"%s\". Muat, ubah sesukamu, lalu simpan kembali.
-Writes the settings as they are now, named %s.	Menulis pengaturan saat ini, dengan nama %s.
-yes	ya
-your rules refuse all ore, jewels and stone	aturanmu menolak bijih, permata, dan batu
-your rules refuse all stone	aturanmu menolak semua batu
-your rules refuse everything this node holds	aturanmu menolak semua yang ada di node ini
-part of a mechanism, not loose loot	bagian dari mekanisme, bukan jarahan lepas
-yours, just out of your hand	milikmu, baru saja lepas dari tanganmu
-%d last time	%d terakhir kali
-A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Kombinasi tombol keyboard atau kontroler membuka penyimpanan itu dari mana saja, dan menekannya lagi menutupnya. Tombol penyimpanan lain langsung beralih ke sana.
-a Master Looter key	tombol Master Looter
-a Master Looter shortcut	pintasan Master Looter
-A moment after an item lands in the bag, Private Storage Master moves it into the first storage below that takes it, the same move you would make at the storage. Only what Master Looter picked up is moved, never what you picked up by hand, and from a body or a carcass only what your item rules allow. Nothing moves while a storage is open or outside free play, keys, documents, quest items and anything on the never-move list stay put, and what no storage takes stays in the bag.	Sesaat setelah item tiba di tas, Private Storage Master memindahkannya ke penyimpanan pertama di bawah ini yang menerimanya, gerakan yang sama seperti yang akan kamu lakukan sendiri di penyimpanan itu. Hanya yang dipungut Master Looter yang dipindahkan, tidak pernah yang kamu pungut dengan tangan, dan dari mayat atau bangkai hanya yang diizinkan aturan itemmu. Tidak ada yang berpindah selama penyimpanan terbuka atau di luar permainan bebas, kunci, dokumen, item quest, dan apa pun di daftar Jangan pernah pindahkan tetap di tempatnya, dan yang tidak diterima penyimpanan mana pun tetap di tas.
-A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Hewan peliharaan memungut apa pun yang disukainya dan gim ini tidak punya sakelar untuk itu. Aktif: hewan peliharaan diberi tahu tidak sebelum meraih item lepas yang ditolak aturan item, tag, kelas, atau ambang nilaimu, dan apa pun yang diambilnya dari mayat yang ditolak aturan item, tag, atau kelasmu dihapus dari inventaris begitu tiba, dengan pemberitahuan yang menyebutkan apa yang hilang. Item quest dan item terlindungi tidak pernah dihapus, dan tidak ada yang sudah ada di tasmu yang disentuh.
-Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Apa pun yang kamu pungut sendiri tidak pernah dihapus, baik ada hewan peliharaan atau tentara bayaran yang keluar maupun tidak.
-A pet or a companion that loots a body puts what it found in your bag. On, those items go to storage the same way as Master Looter's own pickups, as long as your item rules allow them. Loose items a pet picks up are reported by the game as your own pickups, so those stay in the bag.	Hewan peliharaan atau pendamping yang menjarah mayat memasukkan temuannya ke tasmu. Aktif, item itu masuk ke penyimpanan dengan cara yang sama seperti pungutan Master Looter sendiri, selama aturan itemmu mengizinkannya. Item lepas yang dipungut hewan peliharaan dilaporkan gim sebagai pungutanmu sendiri, jadi itu tetap di tas.
-a seed planted in your camp farm	benih yang ditanam di kebun perkemahanmu
-Add	Tambah
-add an item: type 3+ letters of its name	tambah item: ketik 3+ huruf dari namanya
-also %s	juga %s
-an ore vein, left to your pickaxe while Mine ore veins for you is off	urat bijih, diserahkan ke beliungmu selama Tambang urat bijih untukmu nonaktif
-At most one line a second, naming each storage and how many went into it. Off, nothing is shown and it goes to the log only.	Paling banyak satu baris per detik, menyebutkan setiap penyimpanan dan berapa banyak yang masuk ke dalamnya. Nonaktif, tidak ada yang ditampilkan dan hanya masuk ke log.
-Click again to reset	Klik lagi untuk mengatur ulang
-Detailed log	Log rinci
-Drop refused loot from bodies	Jatuhkan rampasan yang ditolak dari mayat
-Each item goes to the first storage in this list that takes it.	Setiap item masuk ke penyimpanan pertama di daftar ini yang menerimanya.
-Empty: auto-store may move anything a storage takes.	Kosong: penyimpanan otomatis boleh memindahkan apa pun yang diterima penyimpanan.
-Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Ukuran setiap penyimpanan dan berapa banyak slot yang terpakai, ditulis ke PrivateStorageMaster.log. Lampirkan ke laporan ukuran.
-For JSON capacity mods: the storage sizes below are ignored and the game, or that mod, decides.	Untuk mod kapasitas JSON: ukuran penyimpanan di bawah ini diabaikan, dan gim, atau mod itu, yang memutuskan.
-game size (%d)	ukuran gim (%d)
-Game window	Jendela gim
-hold a button, then press the one that opens it (Escape cancels)	tahan satu tombol, lalu tekan tombol yang membukanya (Escape membatalkan)
-Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Tahan satu atau lebih tombol, lalu tekan tombol yang membuka penyimpanan. Tombol yang ditekan disembunyikan dari gim selama tombol lain ditahan.
-Hold other keys back while Ctrl is down	Tahan tombol lain selama Ctrl ditekan
-How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Berapa banyak slot Penyimpanan Pribadi yang berasal dari ekspansi yang kamu beli dan dari cerita. Total pada penggeser menghitungnya juga, jadi ukuran dasar adalah total dikurangi ini.
-item %u	item %u
-Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Item yang selalu ditinggalkan penyimpanan otomatis di tas. Bawaannya adalah semua mata uang: perak, kantong koin, batangan emas, dana dan perbekalan kemah, token, dan obligasi. Atur ulang ke bawaan di bawah ini mengembalikan daftar itu.
-Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Pengaturannya berada di PrivateStorageMaster.ini di sebelah plugin. Perubahan di sini langsung disimpan di sana.
-Last error	Kesalahan terakhir
-Leave every size alone	Biarkan semua ukuran apa adanya
-left as the game has them	dibiarkan seperti yang dimiliki gim
-load a save to see it	muat save untuk melihatnya
-more matches; type more of the name	lebih banyak kecocokan; ketik lebih banyak dari namanya
-Never move	Jangan pernah pindahkan
-no item by that name that is not listed already	tidak ada item dengan nama itu yang belum terdaftar
-none seen	belum ada yang terlihat
-not found, bound keys also reach the game	tidak ditemukan, tombol yang terikat juga mencapai gim
-Not on this game version: Private Storage Master could not find the move it needs.	Tidak pada versi gim ini: Private Storage Master tidak dapat menemukan fungsi pemindahan yang dibutuhkannya.
-nothing	tidak ada
-now %d of %d used	sekarang %d dari %d terpakai
-off, see the error below	nonaktif, lihat kesalahan di bawah
-off, the mod is disabled	nonaktif, mod dinonaktifkan
-on XInput slot %d	di slot XInput %d
-On, only the amount that just arrived is moved, so food and potions you already carried stay in the bag. Off, the whole stack goes.	Aktif, hanya jumlah yang baru tiba yang dipindahkan, jadi makanan dan ramuan yang sudah kamu bawa tetap di tas. Nonaktif, seluruh tumpukan pergi.
-Only move what was picked up	Hanya pindahkan yang baru dipungut
-Open now	Buka sekarang
-press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	tekan tombol, dengan Ctrl, Shift, atau Alt jika kamu mau (Escape membatalkan)
-Private Storage expansions	Ekspansi Penyimpanan Pribadi
-Private Storage Master %s for game build %s	Private Storage Master %s untuk build gim %s
-Private Storage Master did not hand over its defaults	Private Storage Master tidak menyerahkan pengaturan bawaannya
-Private Storage Master did not hand over its store loot settings.	Private Storage Master tidak menyerahkan pengaturan penyimpanan rampasannya.
-Private Storage Master on	Private Storage Master aktif
-Private Storage Master refused the change	Private Storage Master menolak perubahan itu
-Private Storage Master: %s	Private Storage Master: %s
-PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi juga terpasang. Keduanya mengubah bagian gim yang sama; hapus yang itu.
-Put what Master Looter picks up into storage	Masukkan yang dipungut Master Looter ke penyimpanan
-read from the save	dibaca dari save
-Reload from the ini	Muat ulang dari ini
-Remove	Hapus
-Reset to defaults	Atur ulang ke bawaan
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	Menggeledah mayat atau bangkai menyerahkan semua yang dibawanya, dan mod baru melihatnya setelah masuk ke tas. Aktif: apa pun dari itu yang ditolak aturan item, tag, kelas, atau ambang nilaimu langsung diletakkan kembali ke tanah di sampingmu, lewat penjatuhan yang sama yang digunakan gim saat kamu menjatuhkan sesuatu sendiri, satu tumpukan per tumpukan. Ini mencakup penggeledahan mod sendiri dan mayat yang dijarah hewan peliharaan atau pendamping, yang item ditolaknya juga mendarat di sampingmu. Mayat yang kamu geledah sendiri menyimpan apa yang dibayarkannya. Uang, dokumen, item quest, dan item terlindungi tetap di tas.
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Menggeledah orang yang kamu bunuh, sekali per mayat. Hewan masuk ke Bangkai. Hasil penggeledahan tiba sebelum filtermu melihatnya, sama seperti bangkai, dan Jatuhkan rampasan yang ditolak dari mayat di bawah Umum meletakkan kembali apa yang ditolak.
-set	diatur
-set this launch	diatur untuk peluncuran ini
-Settings file	File pengaturan
-Show a notice when loot is stored	Tampilkan pemberitahuan saat rampasan disimpan
-Size changes take effect the next time the game starts.	Perubahan ukuran berlaku saat gim dimulai lagi.
-Sizes	Ukuran
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Menguliti hewan yang kamu bunuh, sekali per bangkai. Manusia masuk ke Mayat. Mod tidak pernah melihat hasil menguliti sebelum tiba, jadi filtermu tidak bisa mencegahnya masuk. Agar yang ditolak diletakkan kembali ke tanah, aktifkan Jatuhkan rampasan yang ditolak dari mayat di bawah Umum.
-Some changes take effect the next time the game starts.	Beberapa perubahan berlaku saat gim dimulai lagi.
-Stop pets looting bodies	Cegah hewan peliharaan menjarah mayat
-Stop pets picking up loose items	Cegah hewan peliharaan memungut barang di tanah
-Storage	Penyimpanan
-Storage keys	Tombol penyimpanan
-Storage sizes	Ukuran penyimpanan
-Store loot	Simpan rampasan
-Store what your pet loots from bodies	Simpan yang dijarah hewan peliharaanmu dari mayat
-Storing loot needs a newer Private Storage Master.	Menyimpan rampasan membutuhkan Private Storage Master yang lebih baru.
-the size dump	data ukuran
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	Gim bertanya sebelum hewan peliharaan mengambil item yang tergeletak di tanah, dan ini menjawab tidak. Hewan peliharaan melewatinya begitu saja dan tidak ada yang perlu dihapus sesudahnya. Apakah tentara bayaran diberi pertanyaan yang sama belum diuji.
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	Gim bertanya secara terpisah sebelum hewan peliharaan menjarah mayat, dan ini menjawab tidak. Aktifkan salah satu dari keduanya dan bukan yang lain jika kamu ingin hewan peliharaan menjarah mayat tapi tidak memungut barang lepas, atau sebaliknya.
-The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Ikatan tombol dibawa dari PrivateStorageAnywhere.ini pada peluncuran pertama.
-the key-block toggle	sakelar pemblokiran tombol
-The list is full at %d items.	Daftar penuh pada %d item.
-The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalnya, termasuk ekspansi yang dibeli dan slot cerita. Ujung kiri mempertahankan ukuran gim.
-This chest holds one of each collectible, so its slots cannot be changed.	Peti ini menyimpan satu dari setiap barang koleksi, jadi slotnya tidak bisa diubah.
-This tab needs a build of Private Storage Master that matches this version of Master Looter.	Tab ini membutuhkan versi Private Storage Master yang cocok dengan versi Master Looter ini.
-Turn that on and off	Aktifkan dan nonaktifkan itu
-While Ctrl, or any modifier your storage keys use, is held, other keys are kept from the game, so a slip off a storage key does not fire a skill. Movement, Space, Tab, Enter, Escape, Alt+F4 and the keys the game uses with Ctrl (Z, Shift, +) still go through.	Selama Ctrl, atau pengubah apa pun yang digunakan tombol penyimpananmu, ditahan, tombol lain ditahan dari gim, jadi selip dari tombol penyimpanan tidak memicu skill. Gerakan, Space, Tab, Enter, Escape, Alt+F4, dan tombol yang digunakan gim dengan Ctrl (Z, Shift, +) tetap tersalur.
-working	berfungsi
-Write the size dump to the log	Tulis data ukuran ke log
-Writes every key press, open and close to PrivateStorageMaster.log, and keeps the last five sessions. Off, the log keeps the startup summary, errors and the size dump, and the last two sessions.	Menulis setiap penekanan tombol, pembukaan, dan penutupan ke PrivateStorageMaster.log, dan menyimpan 5 sesi terakhir. Nonaktif, log menyimpan ringkasan awal, kesalahan, dan data ukuran, serta dua sesi terakhir.
-Writes every key press, open and close to PrivateStorageMaster.log. Off, the log keeps the startup summary, errors and the size dump.	Menulis setiap penekanan tombol, pembukaan, dan penutupan ke PrivateStorageMaster.log. Nonaktif, log menyimpan ringkasan awal, kesalahan, dan data ukuran.
-your own camp farm (off)	kebun perkemahanmu sendiri (nonaktif)
-%d of %d, the rest do not stack	%d dari %d, sisanya tidak menumpuk.
-%s %s for game build %s	%s %s untuk build gim %s
-%s refused the change: %s	%s menolak perubahan itu: %s
-Empty your big stacks before turning this down or off.	Kosongkan tumpukan besarmu sebelum menurunkan atau mematikan ini.
-Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Batas setiap item yang bisa menumpuk dikalikan saat gim dimulai. Pengaturan ini disimpan di file ini milik mod itu sendiri begitu kamu memilihnya.
-Item stacks: %s	Tumpukan item: %s
-Items raised	Item yang dinaikkan
-Largest limit	Batas terbesar
-Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Menurunkan pengali tidak mengecilkan tumpukan yang sudah kamu bangun. Slot yang memuat lebih banyak dari yang sekarang diizinkan gim akan tetap menyimpan isinya sampai kamu mengeluarkan sebagian, dan apa pun di atas batas baru bisa hilang.
-Off	Nonaktif
-off	nonaktif
-Raising stack limits	Menaikkan batas tumpukan
-Restart the game for the multiplier you picked to take effect.	Mulai ulang gim agar pengali yang kamu pilih berlaku.
-Saved	Tersimpan
-Stack multiplier	Pengali tumpukan
-Stacks	Tumpukan
-stacks are the size the game ships	tumpukan berukuran seperti bawaan gim
-That mod did not hand over its stack settings.	Mod itu tidak menyerahkan pengaturan tumpukannya.
-This launch	Sesi ini
-This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Tab ini membutuhkan Stack Master, atau build Private Storage Master yang menaikkan batas tumpukan.
-Why	Mengapa
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Kebanyakan barang bisa kamu tumpuk sampai 100 di gim ini, jadi pada x10 tumpukannya menampung 1000. Ini berlaku untuk semua yang bisa menumpuk, dan tidak pernah untuk yang tidak bisa, seperti senjata dan baju zirah, dan tumpukan terdalam dalam gim berhenti pada batas yang dilaporkan mod itu di atas. Pengali dibaca saat gim dimulai, jadi gim harus dimulai ulang sebelum perubahan itu terlihat.
-Some items reached the largest stack that mod allows, %d, and stopped there.	Sebagian item mencapai tumpukan terbesar yang diizinkan mod itu, %d, dan berhenti di situ.
-x%d, by %s	x%d, oleh %s
-%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s telah mengalah untuk mod lain, jadi mengubahnya di sini tidak akan berpengaruh. Mod itu bukan yang bisa dijangkau menu ini, jadi atur pengalinya langsung di sana.
-%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s bukan mod yang mengatur ukuran tumpukan, jadi mengubahnya di sini tidak akan berpengaruh. Sebagai gantinya, atur pengali di %s.
-A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Pengali yang lebih besar berlaku segera setelah dipilih. Yang lebih kecil menunggu peluncuran berikutnya.
-Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Kebanyakan barang bisa kamu tumpuk sampai 100 di gim ini, jadi pada x10 tumpukannya menampung 1000. Ini berlaku untuk semua yang bisa menumpuk, dan tidak pernah untuk yang tidak bisa, seperti senjata dan baju zirah, dan tumpukan terdalam dalam gim berhenti pada batas yang dilaporkan mod itu di atas. Memilih pengali yang lebih besar langsung berlaku; yang lebih kecil menunggu peluncuran berikutnya, karena tumpukan yang sudah terbentuk tidak bisa dikecilkan di bawah isinya.
-Waiting for a restart, or pick it again out in the world and it takes hold at once.	Menunggu mulai ulang, atau pilih lagi di dunia permainan dan langsung berlaku.
-you dropped this	kamu menjatuhkannya
-A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Makhluk yang tidak diberi item sendiri oleh game, seperti koloni kunang-kunang, dinilai oleh sakelar ini dan oleh tab Kelas, tempat koloni kunang-kunang dihitung sebagai insect. Tidak ada aturan tag atau item yang bisa menjangkaunya, karena tidak ada item untuk dicocokkan.
-Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Sejak Private Storage Master 1.1.4, Arrow juga ada di daftar secara bawaan, jadi anak panah yang kamu pungut kembali tetap di tabung panah.
-a placed Field Pot or Bonfire	panci lapangan atau api unggun yang dipasang
-Watch mode: the game has your controls. %s to interact.	Mode pantau: game memegang kontrolmu. %s untuk berinteraksi.
-One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Satu tombol saja. Kombinasi Ctrl dan Alt tidak pernah dibaca, karena tombol-tombol ini diam selama Ctrl atau Alt ditahan.
-a crafting station	stasiun kerajinan
-Dyes	Pewarna
-dyes off	pewarna nonaktif
-The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Semua 60 pewarna, yang sudah kamu kenal maupun yang belum. Game juga menandai setiap pewarna sebagai furnitur, tetapi sakelar inilah yang menentukannya. Pewarna di rak toko milik pemilik toko dan dibiarkan, kecuali Ambil barang milik orang lain aktif. Nonaktif secara bawaan.
-Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Burung hanya mendarat selama tempat pakan terisi setidaknya satu persen, jadi ukurannya tetap sesuai game.
-Clear floors	Hapus batas
-Floor	Batas
-general	umum
-Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Item dari kelas ini dengan harga daftar di bawah sekian tembaga dilewati, menggantikan Harga daftar minimum di tab Umum. Seret, atau Ctrl+klik untuk mengetik angka. Pada 0 kelas ini mengikuti tab Umum.
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	Nonaktif menyembunyikan notifikasi yang ditampilkan mod di layar. Empat tetap muncul karena butuh perhatianmu: tas penuh, yang punya sakelar sendiri di bawah; mod loot lain terpasang; menu dalam mode Pantau; dan pengaturan yang dipulihkan setelah MasterLooter.ini hilang.
-Show on-screen notices	Tampilkan notifikasi di layar
-a door, switch or other mechanism, not loot	pintu, sakelar, atau mekanisme lain, bukan jarahan
-machinery or a fixture, not loot	mesin atau perlengkapan tetap, bukan jarahan
-on a living creature	pada makhluk hidup
-Leave living creatures alone	Biarkan makhluk hidup
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	Melewati apa pun yang menempel pada makhluk yang masih hidup, seperti sel Abyss pada kepiting batu. Mengambilnya membunuh makhluk itu, sehingga tidak dihitung untuk tantangan dan kehilangan jarahannya sendiri. Makhluk yang sudah mati tidak terpengaruh, dan Bangkai tetap mengulitinya. Menangkap hewan kecil punya sakelar sendiri. Jika dimatikan, mod boleh mengambilnya.
-%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s menetapkan setiap tumpukan minimal %d lewat StackSize di ini-nya, jadi pengali tidak berpengaruh. Setel StackSize=0 di sana untuk memakainya.
-Clear multipliers	Hapus pengali
-every stack at least %d, by %s	setiap tumpukan minimal %d, oleh %s
-item name not loaded yet	nama item belum dimuat
-item names unavailable	nama item tidak tersedia
-Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Bijih, permata, batu, kayu, kulit, herba, pewarna, barang dagangan, dan bahan kerajinan lainnya.
-part of the Reed Field quest, take it by hand	bagian dari misi Reed Field, ambil dengan tangan
 %d / %d collected (%.0f%%)	%d / %d terkumpul (%.0f%%)
+%d classes	%d kelas
 %d enemies / bosses	%d musuh / bos
 %d items	%d item
 %d items shown	%d item ditampilkan
+%d items, %d classes, %d tags	%d item, %d kelas, %d tag
+%d last time	%d terakhir kali
+%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	%d baris diabaikan: placeholder %%d atau %%s miliknya tidak cocok dengan bahasa Inggris, sehingga jika dipakai akan menampilkan nilai yang salah.
+%d matches%s	%d hasil%s
 %d missing piece(s) pinned on map!	%d bagian yang hilang ditandai di peta!
 %d node kinds learned this session.	%d jenis sumber daya dipelajari di sesi ini.
+%d objects within scan range, %d lootable now.	%d objek dalam jangkauan pemindaian, %d bisa dijarah sekarang.
 %d of %d	%d dari %d
+%d of %d, the rest do not stack	%d dari %d, sisanya tidak menumpuk.
+%d overrides	%d override
 %d personal milestones completed; first: %s	%d pencapaian pribadi selesai; pertama: %s
 %d recipes	%d resep
 %lld copper	%lld tembaga
+%s %s for game build %s	%s %s untuk build gim %s
+%s (key %u, row %d, tier %d)	%s (kunci %u, baris %d, tingkat %d)
+%s (never looted)	%s (tidak pernah dijarah)
 %s (Respawn ~%um %02us)	%s (Muncul lagi ~%um %02ud)
+%s has stood aside for another mod, so changing it here would do nothing. That mod is not one this menu can reach, so set the multiplier in it directly.	%s telah mengalah untuk mod lain, jadi mengubahnya di sini tidak akan berpengaruh. Mod itu bukan yang bisa dijangkau menu ini, jadi atur pengalinya langsung di sana.
+%s is not the mod setting stack sizes, so changing it here would do nothing. Set the multiplier in %s instead.	%s bukan mod yang mengatur ukuran tumpukan, jadi mengubahnya di sini tidak akan berpengaruh. Sebagai gantinya, atur pengali di %s.
+%s refused the change: %s	%s menolak perubahan itu: %s
+%s sets every stack to at least %d from StackSize in its ini, so the multiplier does nothing. Set StackSize=0 there to use it.	%s menetapkan setiap tumpukan minimal %d lewat StackSize di ini-nya, jadi pengali tidak berpengaruh. Setel StackSize=0 di sana untuk memakainya.
 %s straight-line from you (%s)	%s garis lurus dari Anda (%s)
 %s, %d rules, %s	%s, %d aturan, %s
+%s, let go to keep it	%s, lepaskan untuk menyimpannya
+1 match%s	1 hasil%s
 1x (off)	1x (mati)
+3 of 3	3 dari 3
+\"%s\" already exists. Saving over it asks first.	\"%s\" sudah ada. Menyimpan di atasnya akan meminta konfirmasi dulu.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	Cadangan ditulis saat pengaturan atau data koleksi berbeda dari yang terbaru. Mencakup pengaturan, tanda koleksi, pin peta, target, dan rute tersimpan; dua belas terakhir disimpan di MasterLooter.backups di samping plugin.
 A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	Cadangan ditulis saat pengaturan atau koleksi berbeda dari yang terbaru. Mencakup pengaturan, tanda, pin, target, dan rute; dua belas terakhir disimpan. Cadangan, preset, dan salinan MasterLooter.ini disimpan di %s di luar jangkauan pengelola mod, dan MasterLooter.ini yang hilang akan dipulihkan saat peluncuran berikutnya.
+A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	Pengali yang lebih besar berlaku segera setelah dipilih. Yang lebih kecil menunggu peluncuran berikutnya.
+a crafting station	stasiun kerajinan
+A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	Makhluk yang tidak diberi item sendiri oleh game, seperti koloni kunang-kunang, dinilai oleh sakelar ini dan oleh tab Kelas, tempat koloni kunang-kunang dihitung sebagai insect. Tidak ada aturan tag atau item yang bisa menjangkaunya, karena tidak ada item untuk dicocokkan.
+a door, switch or other mechanism, not loot	pintu, sakelar, atau mekanisme lain, bukan jarahan
 A floor set for a class on the Classes tab takes the place of this one for that class.	Batas bawah yang diatur untuk kelas di tab Kelas menggantikan batas ini untuk kelas tersebut.
+A key or controller combo opens that storage from anywhere, and again closes it. Another storage's key switches straight to it.	Kombinasi tombol keyboard atau kontroler membuka penyimpanan itu dari mana saja, dan menekannya lagi menutupnya. Tombol penyimpanan lain langsung beralih ke sana.
+a Master Looter key	tombol Master Looter
+a Master Looter shortcut	pintasan Master Looter
+A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	Hewan peliharaan memungut apa pun yang disukainya dan gim ini tidak punya sakelar untuk itu. Aktif: hewan peliharaan diberi tahu tidak sebelum meraih item lepas yang ditolak aturan item, tag, kelas, atau ambang nilaimu, dan apa pun yang diambilnya dari mayat yang ditolak aturan item, tag, atau kelasmu dihapus dari inventaris begitu tiba, dengan pemberitahuan yang menyebutkan apa yang hilang. Item quest dan item terlindungi tidak pernah dihapus, dan tidak ada yang sudah ada di tasmu yang disentuh.
+a placed Field Pot or Bonfire	panci lapangan atau api unggun yang dipasang
 a reason this build of Master Looter does not know	alasan yang tidak diketahui versi Master Looter ini
 a sea creature you can ride, never caught	makhluk laut yang bisa ditunggangi, tidak pernah tertangkap
+a seed planted in your camp farm	benih yang ditanam di kebun perkemahanmu
 a trap, not loot	jebakan, bukan jarahan
+Abyss and Kuku	Abyss dan Kuku
 Abyss Gear	Perlengkapan Jurang
+Abyss gear, Kuku pots and their parts.	Perlengkapan Abyss, pot Kuku, dan bagian-bagiannya.
 abyss-gear	perlengkapan-jurang
 Accent colors	Warna aksen
 Accepts any matching item of this category	Menerima item apa pun yang cocok dari kategori ini
+Accessories	Aksesori
 ACTIVE	AKTIF
 Active time	Waktu aktif
+Add	Tambah
+add an item: type 3+ letters of its name	tambah item: ketik 3+ huruf dari namanya
 Add Stop Here	Tambah Perhentian di Sini
 Add to goals	Tambahkan ke target
 Add to my collection	Tambahkan ke koleksi saya
@@ -505,17 +87,29 @@ All categories	Semua kategori
 All missing pieces are already in Goals.	Semua bagian yang hilang sudah ada di Target.
 All rarities	Semua kelangkaan
 All sources	Semua sumber
+allowed	diizinkan
 Already in goals	Sudah ada di target
+also %s	juga %s
 Always	Selalu
+always	selalu
+always beats the class rule; never beats always	selalu mengalahkan aturan kelas; tidak pernah mengalahkan selalu
 Always loot Tier+	Selalu ambil Tingkat+
 Amethyst	Kecubung
+Ammunition	Amunisi
+an ore vein, left to your pickaxe while Mine ore veins for you is off	urat bijih, diserahkan ke beliungmu selama Tambang urat bijih untukmu nonaktif
 another mod is changing stack limits instead	mod lain sedang mengubah batas tumpukan
+Arm mechanism containers too	Aktifkan juga wadah mekanisme
+Arm nodes ourselves	Aktifkan node secara mandiri
+Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	Pengaktifan mengabaikan tembok. Jaga jangkauannya tetap pendek, atau kamu akan mengumpulkan barang menembus tembok ruangan sebelah. Bijih adalah pengecualian dan selalu dijangkau hingga 25 m, karena urat bijih butuh beberapa detik untuk merespons dan jika baru diminta saat kamu sudah tepat di atasnya, responsnya datang terlalu lambat untuk berguna.
+Arming range	Jangkauan pengaktifan
 ATK	SRG
 Attack Reagent	Reagen Serangan
 Attributes	Atribut
 Auto-GPS	Auto-GPS
 Auto-Loot	Auto-Jarah
+Auto-loot enabled	Loot otomatis aktif
 Auto-loot missing goal ingredients	Auto-jarah bahan target yang kurang
+Auto-loot on / off	Aktifkan/nonaktifkan loot otomatis
 Auto-Loot: OFF	Auto-Jarah: MATI
 Auto-Loot: ON	Auto-Jarah: NYALA
 Auto-Loot: PAUSED	Auto-Jarah: JEDA
@@ -525,25 +119,40 @@ Automation	Otomatisasi
 Azure steel	Baja biru
 Back to item	Kembali ke item
 backpack packaged	ransel terkemas
+Backups	Cadangan
 Bag	Tas
 Bag FULL	Tas PENUH
 Bag: %lld  |  Chest: %lld  |  Total: %lld	Tas: %lld  |  Peti: %lld  |  Total: %lld
 Balanced	Seimbang
 Birds	Burung
+Birds only land while the feeder is at least one percent full, so it stays at the game's size.	Burung hanya mendarat selama tempat pakan terisi setidaknya satu persen, jadi ukurannya tetap sesuai game.
 Blacksmith	Pandai Besi
 Blacksmith / crafting location	Pandai Besi / lokasi kerajinan
+blank for English	kosongkan untuk bahasa Inggris
+Bodies	Mayat
+bodies off	mayat mati
+Books and papers	Buku dan kertas
+Boss rewards, artifacts, memory items, coin pouches and reward chests.	Hadiah bos, artefak, item memori, kantong koin, dan peti hadiah.
 Bottom Left	Kiri Bawah
 Bottom Right	Kanan Bawah
 Brass	Kuningan
+Break veins open rather than emptying them	Pecahkan urat bijih daripada mengosongkannya
+Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	Kupu-kupu, kumbang, capung, lebah, laba-laba, kalajengking, siput, dan makhluk kecil lain yang digolongkan game sebagai serangga. Spesies berasal dari tabel makhluk; makhluk yang tidak bisa diberi nama oleh tabel hanya ditangkap kalau semua kategori yang mungkin ditempatinya aktif (makhluk terbang bisa jadi ikan, serangga, atau burung).
 By name	Berdasarkan nama
 By tier	Berdasarkan tingkat
 Can craft now:	Bisa dibuat sekarang:
+captured	tertangkap
+Carcasses	Bangkai
+Carcasses and bodies	Bangkai dan mayat
+carcasses off	bangkai nonaktif
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Tas: %d / %d slot (%.0f%%)  |  Unik: %zu  |  Unit: %lld  |  Est. Nilai: %lld tembaga
 Catalog location	Lokasi katalog
 Catalyst	Katalis
 catalyst	katalis
+Catching	Penangkapan
 Category	Kategori
 Cats	Kucing
+Caught creatures, live or lying around; a creature the table can name follows its class rule. Crabs, shrimp and squid are seafood under Food and drink.	Makhluk yang ditangkap, hidup atau tergeletak; makhluk yang bisa diberi nama oleh tabel mengikuti aturan kelasnya. Kepiting, udang, dan cumi masuk makanan laut di Makanan dan minuman.
 Center	Tengah
 Changes the collection window, text and controls immediately. The game resolution is not changed.	Mengubah jendela koleksi, teks, dan kontrol secara langsung. Resolusi game tidak berubah.
 Changes the highlight colors while keeping the dark background and item tier colors.	Mengubah warna sorotan sambil mempertahankan latar gelap dan warna tingkat item.
@@ -557,19 +166,30 @@ Circuit name...	Nama sirkuit...
 Circuit saved!	Sirkuit tersimpan!
 Clam	Kerang
 clam	kerang
+Class	Kelas
+class %s	kelas %s
+Classes	Kelas
 Classes & Item Groups	Kelas & Grup Item
+Clear	Hapus
 Clear all goals	Hapus semua target
 Clear Auto Pins	Hapus Pin Otomatis
 Clear comparison	Hapus perbandingan
 Clear Filters	Hapus Filter
+Clear floors	Hapus batas
+Clear multipliers	Hapus pengali
 Clear opened chests	Hapus peti terbuka
+Clear overrides	Hapus override
+Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	Menghapus apa yang dipelajari sesi ini dari tasmu. Node yang sudah diberi nama oleh tabel prefab tidak terpengaruh.
+Click again to reset	Klik lagi untuk mengatur ulang
 Click to set game destination	Klik untuk atur tujuan game
 Click to view details	Klik untuk lihat detail
+Close	Tutup
 closed	tertutup
 Closer to you	Lebih dekat ke Anda
 Closest first	Terdekat dahulu
 Collectible	Koleksi
 Collection	Koleksi
+Collection Mastery	Penguasaan Koleksi
 Collection route completed!	Rute koleksi selesai!
 Collections progress	Progres koleksi
 Collector & Tier Rules	Aturan Kolektor & Tingkat
@@ -581,11 +201,21 @@ Compare equipment	Bandingkan perlengkapan
 Comparing (Base)	Membandingkan (Dasar)
 Complete Armor Sets	Set Zirah Lengkap
 Completed Sets	Set Selesai
+container (off)	wadah (nonaktif)
+Containers	Wadah
+containers off	wadah nonaktif
 Context Pauses	Jeda Kontekstual
+Controller	Kontroler
 Copper/hour (list price)	Tembaga/jam (harga daftar)
+Copy	Salin
 Copy missing list	Salin daftar hilang
+Copy path	Salin jalur
+Copy to the clipboard.	Salin ke clipboard.
+corpse	mayat
+corpse already searched	mayat sudah digeledah
+corpse: loot drops separately	mayat: jarahan jatuh terpisah
 Craft	Buat
-Craft Lucrativo	Kerajinan Menguntungkan
+Profitable Craft	Kerajinan Menguntungkan
 Craftable Gear	Perlengkapan Bisa Dibuat
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	Bisa dibuat hilang: %d/%d  |  Bahan siap: %d/%zu  |  Est. nilai bahan: %lld tembaga
 Crafting	Kerajinan
@@ -593,7 +223,10 @@ Crafting / Blueprints	Kerajinan / Cetak Biru
 Crafting station	Stasiun kerajinan
 Crafting Tree	Pohon Kerajinan
 Creature	Makhluk
+creature	makhluk
+Creatures	Makhluk
 Crimson and gold	Merah tua dan emas
+CrimsonQoL: %s moved here from \"%s\", which has no key now.	CrimsonQoL: %s dipindahkan ke sini dari \"%s\", yang kini tidak memiliki tombol.
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	CrimsonQoL: %s membuka menu ini, jadi tidak bisa melakukan hal itu juga.
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	CrimsonQoL: salinan kedua plugin terpasang dan tidak dijalankan. Log mencatat kedua file; hapus salah satu.
 CrimsonQoL: another loot mod, %s, is installed. Switching this one off does not stop it; remove one of the two.	CrimsonQoL: mod jarahan lain (%s) terpasang. Mematikan ini tidak menghentikannya; hapus salah satu.
@@ -609,50 +242,103 @@ CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s t
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	CrimsonQoL: menu dalam mode pantau, game menahan mouse. %s untuk pakai.
 CrimsonQoL: ore breaking is off for this session, restart to restore it	CrimsonQoL: penambangan bijih mati untuk sesi ini, mulai ulang untuk memulihkan
 CrimsonQoL: taking owned goods, the game calls this stealing	CrimsonQoL: mengambil barang milik orang, game menganggap ini mencuri
+Crops	Tanaman pangan
+crops off	tanaman pangan nonaktif
 Custom	Kustom
 Custom Circuit	Sirkuit Kustom
 cycle	siklus
+Damaged gear	Perlengkapan rusak
+Dead zone around you	Zona mati di sekitarmu
+Decision	Keputusan
 Decrease interface size	Perkecil ukuran antarmuka
 DEF	PRT
+default	default
 Defense Reagent	Reagen Pertahanan
 Delete	Hapus
+Detailed log	Log rinci
 Detected nearby in the world	Terdeteksi di dekat Anda di dunia
+DirectX 12 hooks	Hook DirectX 12
 Distance (m)	Jarak (m)
+does not respond	tidak merespons
 Dogs	Anjing
 Drag to pan, wheel to zoom	Seret untuk geser, roda untuk zoom
+Draw water from wells	Ambil air dari sumur
 Drop Bestiary	Bestiari Jarahan
+Drop refused loot from bodies	Jatuhkan rampasan yang ditolak dari mayat
 Drop source	Sumber jarahan
 Dropped in world	Jatuh di dunia
 Drops	Jarahan
 Durability	Ketahanan
+Dyes	Pewarna
+dyes off	pewarna nonaktif
+Each item goes to the first storage in this list that takes it.	Setiap item masuk ke penyimpanan pertama di daftar ini yang menerimanya.
 Effect	Efek
+Empty your big stacks before turning this down or off.	Kosongkan tumpukan besarmu sebelum menurunkan atau mematikan ini.
+Empty: auto-store may move anything a storage takes.	Kosong: penyimpanan otomatis boleh memindahkan apa pun yang diterima penyimpanan.
 Enable or restrict categories collected automatically in the world.	Aktifkan atau batasi kategori yang dikumpulkan otomatis di dunia.
+Engine	Mesin
+English	Inggris
 Enhancement	Peningkatan
 Enter through the portal to open CrimsonQoL.	Masuk melalui portal untuk membuka CrimsonQoL.
+entity	entitas
+entity %08X	entitas %08X
+entity %08X, %d items across every store	entitas %08X, %d item di semua penyimpanan
+entity %08X, bag %d of %d slots, %d items across every store	entitas %08X, tas %d dari %d slot, %d item di semua penyimpanan
 Esfolar	Kuliti
 Estimated at list price	Diperkirakan dengan harga daftar
+Event descriptors	Deskriptor event
+Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	Setiap batu: bongkahan bijih dan batu di tanah, urat, batu besar, tumpukan puing, dan batu tambang. Sebuah urat dipecah di tempatnya dan isinya dipungut dari tanah, persis yang dilakukan beliungmu dan alasan beliung yang lebih baik layak dibawa: bonus hasil penambangan dari alat berlaku untuk yang jatuh, bukan untuk node. Setiap urat dipukul sekali lalu dibiarkan sampai gim mengembalikannya. Jangkauan ke urat dimulai sejauh pemindaian bisa melihat, karena urat butuh hitungan detik untuk menjawab sementara semak butuh sepersekian detik.\n\nBatu dulu punya sakelar sendiri dan pemisahan itu tidak pernah bertahan: gim mengarsipkan sebagian besar batu tambang di bawah pertambangan, jadi mematikan Batu tetap membuatnya masuk. Untuk menyimpan bijih dan meninggalkan batu, tolak kelas stone di tab Kelas. Itu mencakup Batu, Batu Halus, Batu Sempurna, dan Stalaktit, dan setiap bebatuan yang menurut gim tidak berisi apa pun selain itu akan dibiarkan berdiri, termasuk batu tambang dan stalaktit. Urat yang juga berisi bijih atau permata tetap dipecah, karena menolak batu bukan berarti menolak apa yang ada di sebelahnya. Di tempat gim sama sekali tidak menjelaskan sebuah node, dibutuhkan bijih, permata, dan batu semuanya ditolak sebelum node itu dilewati.
+every stack at least %d, by %s	setiap tumpukan minimal %d, oleh %s
+Every stackable item's limit is multiplied when the game starts. The setting is saved in that mod's own ini as soon as you pick it.	Batas setiap item yang bisa menumpuk dikalikan saat gim dimulai. Pengaturan ini disimpan di file ini milik mod itu sendiri begitu kamu memilihnya.
+Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	Ukuran setiap penyimpanan dan berapa banyak slot yang terpakai, ditulis ke PrivateStorageMaster.log. Lampirkan ke laporan ukuran.
 everything in range	semua dalam jangkauan
 Everything needed is in the bag	Semua yang dibutuhkan sudah ada di tas
 Expand sub-recipes (raw materials)	Perluas sub-resep (bahan mentah)
 Expedition location from catalog	Lokasi ekspedisi dari katalog
 Export one-file backup	Ekspor cadangan satu file
+Extra ore per vein	Bijih ekstra per urat
+failed	gagal
 Fast Farm	Farm Cepat
+fast-travel artifact	artefak fast travel
 Favorite food	Makanan favorit
+filter classes	filter kelas
+filter tags	filter tag
+Filters	Filter
 Filters & Safety	Filter & Keamanan
 First found	Pertama ditemukan
+Fish	Ikan
 fish legendary-fish	ikan ikan-legendaris
+fish off	ikan nonaktif
+Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	Ikan, dan apa pun lain yang kamu tangkap di air: kepiting, udang, cumi, bintang laut, dan kuda laut.
+Floor	Batas
 Flower Pot	Pot Bunga
 flower-pot	pot-bunga
 Follow	Ikuti
+Food and drink	Makanan dan minuman
+Forget	Lupakan
+found	ditemukan
 Frame pins	Bingkai pin
 Fruit	Buah
 fruit	buah
 Full Set Crafting Economy	Ekonomi Pembuatan Set Lengkap
+Furniture	Furnitur
+Furniture and decor	Furnitur dan dekorasi
+furniture node (off)	node furnitur (nonaktif)
+furniture off	furnitur nonaktif
 Furtar	Curi
+Game functions	Fungsi game
+Game functions did not resolve; see Status.	Fungsi game tidak ditemukan; lihat Status.
 Game map detected; native scale unavailable	Peta game terdeteksi; skala asli tidak tersedia
 Game map zoom: %.2fx	Zoom peta game: %.2fx
+game size (%d)	ukuran gim (%d)
+Game window	Jendela gim
+Game-thread pump	Pompa thread game
 Gather Multipliers	Pengali Pengumpulan
 Gather node	Titik kumpul
+gather node	node kumpul
+Gathering	Pengumpulan
+General	Umum
+general	umum
 Go there	Pergi ke sana
 GO THERE -> %.0fm	PERGI KE SANA -> %.0fm
 GOAL	TARGET
@@ -664,6 +350,8 @@ GPS set to nearest Shop.	GPS diatur ke Toko terdekat.
 Grain	Biji-bijian
 grain	biji-bijian
 Grid	Kisi
+Ground items	Barang di tanah
+Groups	Grup
 Guide	Panduan
 Guide missing material	Pandu bahan kurang
 Guide on map	Pandu di peta
@@ -671,10 +359,18 @@ Heading there	Menuju ke sana
 Heading to	Menuju ke
 Health Reagent	Reagen Kesehatan
 herb	herbal
+Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	Node herbal, bunga, dan jamur, serta yang sama tergeletak di tanah, termasuk benih. Tanaman pangan punya sakelar sendiri. Untuk menyimpan herbal dan meninggalkan benih, atau sebaliknya, tolak kelasnya di tab Kelas: herb dan seed terpisah di sana. Itu memilah satu per satu apa yang tergeletak di tanah, dan juga menjangkau node di mana pun gim menyebutkan isi node tersebut: tolak herb dan sepetak herbal dibiarkan. Node tanaman adalah kumpulan campuran dan juga memberi biji-bijian serta bahan kerajinan, dan untuk yang tidak dijelaskan gim, sakelar ini adalah satu-satunya kendali.
 Hide already collected	Sembunyikan yang sudah terkumpul
 Hide tags	Sembunyikan tag
 History	Riwayat
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d
+hold a button, then press the one that opens it (Escape cancels)	tahan satu tombol, lalu tekan tombol yang membukanya (Escape membatalkan)
+Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	Tahan satu atau lebih tombol, lalu tekan tombol yang membuka penyimpanan. Tombol yang ditekan disembunyikan dari gim selama tombol lain ditahan.
+Hold other keys back while Ctrl is down	Tahan tombol lain selama Ctrl ditekan
+hold two buttons (Escape cancels)	tahan dua tombol (Escape membatalkan)
+Household clutter and collectibles, most of it worthless.	Barang rumah tangga dan koleksi, sebagian besar tidak bernilai.
+How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	Berapa banyak slot Penyimpanan Pribadi yang berasal dari ekspansi yang kamu beli dan dari cerita. Total pada penggeser menghitungnya juga, jadi ukuran dasar adalah total dikurangi ini.
+How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	Seberapa sering adegan dibaca. Pemindaian berjalan di thread-nya sendiri; hanya pengambilan akhir yang membebani game sepersekian milidetik.
 How to obtain	Cara mendapatkan
 How to obtain (Direct)	Cara mendapatkan (Langsung)
 Icon size	Ukuran ikon
@@ -685,30 +381,75 @@ In chest	Di peti
 In chest / container	Di peti / wadah
 In your collection	Dalam koleksi Anda
 INACTIVE	NONAKTIF
+incomplete	tidak lengkap
 Increase interface size	Perbesar ukuran antarmuka
+Insects	Serangga
+insects off	serangga nonaktif
 Inspect item	Periksa item
+installed	terpasang
 Inventory Overview	Ringkasan Inventaris
 it could not find where the game reads its item table	tidak dapat menemukan tempat game membaca tabel item
 it is the one changing stack limits	ini yang mengubah batas tumpukan
+It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.	Ini memakai harga daftar barang dari data gim, dan toko membayar lebih sedikit saat kamu menjual. Item tanpa harga daftar tidak pernah difilter olehnya.
+Item	Item
+item %u	item %u
+Item database	Database item
+item name not loaded yet	nama item belum dimuat
+item names unavailable	nama item tidak tersedia
+Item stacks: %s	Tumpukan item: %s
+Item table	Tabel item
+Items	Item
+Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	Item yang selalu ditinggalkan penyimpanan otomatis di tas. Bawaannya adalah semua mata uang: perak, kantong koin, batangan emas, dana dan perbekalan kemah, token, dan obligasi. Atur ulang ke bawaan di bawah ini mengembalikan daftar itu.
 Items detected in the world around you right now.	Item terdeteksi di dunia sekitar Anda saat ini.
+Items lying in the world, including drops from enemies.	Barang yang tergeletak di dunia, termasuk jatuhan dari musuh.
+Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	Item dari kelas ini dengan harga daftar di bawah sekian tembaga dilewati, menggantikan Harga daftar minimum di tab Umum. Seret, atau Ctrl+klik untuk mengetik angka. Pada 0 kelas ini mengikuti tab Umum.
+Items on the ground	Barang di tanah
+Items raised	Item yang dinaikkan
 Items/hour	Item/jam
 Its details card appears here: where to find it, stats and a button to pin or navigate straight to it.	Kartu detail muncul di sini: lokasi, statistik, dan tombol untuk menyematkan atau bernavigasi.
 its hook could not be installed	hook-nya tidak dapat dipasang
+Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	Pengaturannya berada di PrivateStorageMaster.ini di sebelah plugin. Perubahan di sini langsung disimpan di sana.
 Jade	Giok
 Jewel	Permata
 jewel	permata
 Keyboard & Mouse Shortcuts	Pintasan Keyboard & Mouse
+Keys	Tombol
+Keys and tools	Kunci dan alat
 Kuku Pot Sealed Item	Item Segel Guci Kuku
 kuku-pot-item	item-guci-kuku
+Language	Bahasa
+Largest limit	Batas terbesar
+Last error	Kesalahan terakhir
+learned from the game	dipelajari dari game
+Leave every size alone	Biarkan semua ukuran apa adanya
+Leave living creatures alone	Biarkan makhluk hidup
+left as the game has them	dibiarkan seperti yang dimiliki gim
 Legendary mounts	Tunggang legendaris
 List	Daftar
+List price	Harga daftar
+list price %lld copper	harga daftar %lld tembaga
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	Estimasi harga daftar: harga daftar produk dikurangi harga bahan. Toko membayar lebih rendah dari harga daftar.
+Load	Muat
+load a save to see it	muat save untuk melihatnya
 Load Circuit	Muat Sirkuit
+loaded	dimuat
 Loading databases...	Memuat basis data...
 Loading item data...	Memuat data item...
 Location report copied to clipboard.	Laporan lokasi disalin ke papan klip.
+locked	terkunci
+Log	Log
+Log: %ls	Log: %ls
+Loot	Loot
+Loot all	Loot semua
+Loot engine	Mesin loot
+Loot engine not started.	Mesin loot belum dimulai.
+Loot everything in range now	Loot semua yang ada di jangkauan sekarang
+Loot everything in range once	Loot semua yang ada di jangkauan sekali
 Loot sources from %s (%d):	Sumber jarahan dari %s (%d):
+loot: %s	loot: %s
 looted	dijarah
+Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	Menurunkan pengali tidak mengecilkan tumpukan yang sudah kamu bangun. Slot yang memuat lebih banyak dari yang sekarang diizinkan gim akan tetap menyimpan isinya sampai kamu mengeluarkan sebagian, dan apa pun di atas batas baru bisa hilang.
+machinery or a fixture, not loot	mesin atau perlengkapan tetap, bukan jarahan
 Map	Peta
 Map & Pins Behavior	Perilaku Peta & Pin
 Map coordinates	Koordinat peta
@@ -725,22 +466,37 @@ Mark Chest##rad	Tandai Peti##rad
 Mark nearby chest opened	Tandai peti terdekat terbuka
 Marked chest as opened: %s	Peti ditandai terbuka: %s
 markers	penanda
+Master Looter v%s for game build %s	Master Looter v%s untuk build game %s
+Materials	Material
 Maximum map icons	Ikon peta maksimal
 Meat	Daging
 meat	daging
+mechanism part	bagian mekanisme
 Medicinal Herb	Herbal Obat
+Memory chips and puzzle parts	Chip memori dan bagian teka-teki
+Mine ore veins for you	Tambang urat bijih untukmu
+Minimum list price (copper)	Harga daftar minimum (tembaga)
 Missing	Hilang
+missing	tidak ada
 Missing gear list price: %lld copper (Craft delta: %+lld)	Harga daftar perlengkapan hilang: %lld tembaga (Selisih buat: %+lld)
+missing MasterLooter.items.tsv	MasterLooter.items.tsv tidak ditemukan
 Missing materials list copied to clipboard!	Daftar bahan kurang disalin ke papan klip!
 Missing raw materials	Bahan mentah kurang
+mission object	objek misi
 more	lainnya
+more matches; type more of the name	lebih banyak kecocokan; ketik lebih banyak dari namanya
 Most profitable	Paling menguntungkan
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	Kebanyakan barang bisa kamu tumpuk sampai 100 di gim ini, jadi pada x10 tumpukannya menampung 1000. Ini berlaku untuk semua yang bisa menumpuk, dan tidak pernah untuk yang tidak bisa, seperti senjata dan baju zirah, dan tumpukan terdalam dalam gim berhenti pada batas yang dilaporkan mod itu di atas. Memilih pengali yang lebih besar langsung berlaku; yang lebih kecil menunggu peluncuran berikutnya, karena tumpukan yang sudah terbentuk tidak bisa dikecilkan di bawah isinya.
+Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	Kebanyakan barang bisa kamu tumpuk sampai 100 di gim ini, jadi pada x10 tumpukannya menampung 1000. Ini berlaku untuk semua yang bisa menumpuk, dan tidak pernah untuk yang tidak bisa, seperti senjata dan baju zirah, dan tumpukan terdalam dalam gim berhenti pada batas yang dilaporkan mod itu di atas. Pengali dibaca saat gim dimulai, jadi gim harus dimulai ulang sebelum perubahan itu terlihat.
+Mounts and vehicles	Tunggangan dan kendaraan
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	Pengali langsung disimpan; mulai ulang game sekali untuk mengaktifkan hook baru.
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	Mengalikan jarahan dari titik kumpul dan urat bijih lewat Auto-Jarah (tidak pernah petik manual atau mayat).
 Mushroom	Jamur
 mushroom	jamur
 My Bag & Storages	Tas & Penyimpanan Saya
 My collection	Koleksi saya
+name a new preset	beri nama preset baru
+Nearby	Sekitar
 Nearby Items	Item Terdekat
 Nearby only	Hanya terdekat
 Nearby: %d  |  Missing nearby: %d	Terdekat: %d  |  Hilang terdekat: %d
@@ -748,15 +504,20 @@ Nearest Blacksmith	Pandai Besi Terdekat
 Nearest Blacksmith pinned on map!	Pandai Besi terdekat ditandai di peta!
 Nearest Shop	Toko Terdekat
 Never	Tidak pernah
+never	tidak pernah
+Never move	Jangan pernah pindahkan
 NEW	BARU
 New collection discoveries	Penemuan koleksi baru
 NEW COLLECTION PIECE!	BAGIAN KOLEKSI BARU!
 New found	Baru ditemukan
 Next missing nearby	Hilang berikutnya terdekat
 Next Stop	Perhentian Berikutnya
+no	tidak
 No Blacksmith coordinates indexed.	Tidak ada koordinat Pandai Besi terindeks.
 No exact map location	Tidak ada lokasi peta pasti
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	Belum ada target disematkan. Klik \"Sematkan target\" pada item untuk melacak dan menjumlahkan bahannya.
+no interaction node	tidak ada node interaksi
+no item by that name that is not listed already	tidak ada item dengan nama itu yang belum terdaftar
 No item overrides yet. Search by Portuguese or English name to set one.	Belum ada pengecualian item. Cari dengan nama Portugis atau Inggris untuk mengaturnya.
 No items skipped by filters yet this session.	Belum ada item yang dilewati filter di sesi ini.
 No known location for the missing materials	Tidak ada lokasi diketahui untuk bahan yang kurang
@@ -774,31 +535,82 @@ No Shop coordinates indexed.	Tidak ada koordinat Toko terindeks.
 No source listed	Sumber tidak tercantum
 No uncollected stops with coordinates found for route.	Tidak ada perhentian belum terkumpul berkoordinat untuk rute.
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	Titik dinamai menurut prefab; yang tidak ada di tabel dikenali saat hasil pertama. Nomor tipe berubah antar sesi, jadi tidak ada yang diingat setelah keluar.
+Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	Node yang tidak diberi nama oleh tabel prefab dan belum menghasilkan apa pun di sesi ini. Nonaktif (default) membiarkannya. Aktif membuat mod mengumpulkannya untuk mencari tahu, artinya tanaman bisa terambil meski Tanaman dinonaktifkan.
+none	tidak ada
 none saved yet	belum ada yang disimpan
+none seen	belum ada yang terlihat
 Normal mounts	Tunggang biasa
 North##rad	Utara##rad
 Not found yet	Belum ditemukan
+not found yet	belum ditemukan
+not found, bound keys also reach the game	tidak ditemukan, tombol yang terikat juga mencapai gim
+not in item database	tidak ada di database item
+Not on this game version: Private Storage Master could not find the move it needs.	Tidak pada versi gim ini: Private Storage Master tidak dapat menemukan fungsi pemindahan yang dibutuhkannya.
+not ready (node empty)	belum siap (node kosong)
+not resolved yet	belum terselesaikan
+not started	belum dimulai
+not yet	belum
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	Belum didapat di koleksi ini. Jarak adalah garis lurus; peta game menghitung rutenya.
 Note (optional)	Catatan (opsional)
+nothing	tidak ada
 Nothing looted yet this session.	Belum ada yang dijarah di sesi ini.
 Nothing profitable matches the current filters.	Tidak ada yang menguntungkan sesuai filter saat ini.
+nothing taken yet this session	belum ada yang diambil sesi ini
+Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.	Apa pun yang kamu pungut sendiri tidak pernah dihapus, baik ada hewan peliharaan atau tentara bayaran yang keluar maupun tidak.
 Notify when a collection category or set is completed	Beri tahu saat kategori koleksi atau set selesai
+now %d of %d used	sekarang %d dari %d terpakai
 NPCs & Rewards	NPC & Hadiah
+Object	Objek
+object	objek
+Objects are listed nearest first, with the rule that decided each one. Empty nodes read as not ready until the game or arming fills them. What you are wearing and carrying is left out.	Objek ditampilkan dari yang terdekat, beserta aturan yang memutuskan tiap objek. Node kosong terbaca sebagai belum siap sampai game atau pengaktifan mengisinya. Apa yang kamu kenakan dan bawa tidak disertakan.
+Objects closer than this are treated as your own equipment. A safety net; your gear is also recognised by other means.	Objek yang lebih dekat dari ini dianggap sebagai perlengkapanmu sendiri. Ini jaring pengaman; perlengkapanmu juga dikenali lewat cara lain.
+Objects per burst press	Objek per tekan burst
+Objects per scan	Objek per pemindaian
+Off	Nonaktif
+off	nonaktif
+off, see the error below	nonaktif, lihat kesalahan di bawah
+off, the mod is disabled	nonaktif, mod dinonaktifkan
+on a living creature	pada makhluk hidup
+on the player	pada pemain
+on XInput slot %d	di slot XInput %d
 On-screen notices	Pemberitahuan di layar
+One click per family. The table below still sets single classes; a group shows a dash when only some of it is on.	Satu klik per keluarga. Tabel di bawah tetap mengatur kelas satu per satu; grup menampilkan tanda hubung kalau hanya sebagian aktif.
+One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.	Satu tombol saja. Kombinasi Ctrl dan Alt tidak pernah dibaca, karena tombol-tombol ini diam selama Ctrl atau Alt ditahan.
 Only missing	Hanya yang hilang
 Only missing drops	Hanya jarahan yang hilang
+Only move what was picked up	Hanya pindahkan yang baru dipungut
 open	terbuka
 Open an enemy in the Drop Bestiary:	Buka musuh di Bestiari Jarahan:
+Open and close this menu	Buka dan tutup menu ini
+Open folder	Buka folder
+Open now	Buka sekarang
 Opened chests tracked: %d	Peti terbuka terlacak: %d
+Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	Membuka folder di Explorer. Log ditulis ulang setiap kali dijalankan dan inilah yang harus dilampirkan ke laporan.
+Ore and stone	Bijih dan batu
+ore off	bijih nonaktif
+Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	Bijih, permata, batu, kayu, kulit, herba, pewarna, barang dagangan, dan bahan kerajinan lainnya.
 Other sources	Sumber lain
 Others	Lainnya
+out of range	di luar jangkauan
+Overlay	Overlay
+Override	Override
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	Mengesampingkan filter kelas/nilai untuk item tingkat ini atau lebih tinggi (misi, pencurian, dan aturan Tidak Pernah tetap dilindungi).
 Overview	Ikhtisar
+owned by someone (theft)	milik orang lain (pencurian)
+Ownership	Kepemilikan
+Ownership oracle	Oracle kepemilikan
+Pace	Kecepatan
 Pack	Paket
+part of a creature or a mechanism	bagian dari makhluk atau mekanisme
+part of a mechanism, not loose loot	bagian dari mekanisme, bukan jarahan lepas
+part of the Reed Field quest, take it by hand	bagian dari misi Reed Field, ambil dengan tangan
 Pause at camp or house	Jeda di perkemahan atau rumah
 Pause while mounted	Jeda saat berkuda
+paused: %s	dijeda: %s
 Personal milestone completed: %s	Pencapaian pribadi selesai: %s
+Pets and companions follow the filters	Hewan peliharaan dan pendamping mengikuti filter
 pick one	pilih satu
+pick up off	ambil barang nonaktif
 Pieces in this set	Bagian dalam set ini
 Pin at Player	Pin di Pemain
 Pin closest missing	Pin hilang terdekat
@@ -815,15 +627,35 @@ Pinned in goals	Disematkan di target
 Pinned in overlay (in-game map offline or no coordinates)	Disematkan di hamparan (peta game offline atau tanpa koordinat)
 Pinned on World Map (known location)!	Ditandai di Peta Dunia (lokasi diketahui)!
 Plan Full Set	Rencanakan Set Lengkap
+Plants	Tanaman
+plants off	tanaman nonaktif
+Player	Pemain
+Player equipment.	Perlengkapan pemain.
+Player not found in the scene yet.	Pemain belum ditemukan di scene.
 Player: %.1f, %.1f, %.1f	Pemain: %.1f, %.1f, %.1f
 Popup Corner	Sudut Popup
 Portable backup imported and restored.	Cadangan portabel diimpor dan dipulihkan.
 Preset applied: Balanced	Preset diterapkan: Seimbang
 Preset applied: Fast Farm	Preset diterapkan: Farm Cepat
 Preset applied: Safe	Preset diterapkan: Aman
+Presets	Preset
+press a key (Escape cancels)	tekan tombol (Escape membatalkan)
+press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	tekan tombol, dengan Ctrl, Shift, atau Alt jika kamu mau (Escape membatalkan)
+Private Storage expansions	Ekspansi Penyimpanan Pribadi
+Private Storage Master %s for game build %s	Private Storage Master %s untuk build gim %s
+Private Storage Master did not hand over its defaults	Private Storage Master tidak menyerahkan pengaturan bawaannya
+Private Storage Master did not hand over its store loot settings.	Private Storage Master tidak menyerahkan pengaturan penyimpanan rampasannya.
+Private Storage Master on	Private Storage Master aktif
+Private Storage Master refused the change	Private Storage Master menolak perubahan itu
+Private Storage Master: %s	Private Storage Master: %s
+PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi juga terpasang. Keduanya mengubah bagian gim yang sama; hapus yang itu.
 Profitable crafts	Kerajinan menguntungkan
 Profitable only	Hanya menguntungkan
 Progress by collection. Select a row to browse its items.	Progres per koleksi. Pilih baris untuk menelusuri itemnya.
+protected item name	nama item terlindungi
+Put what Master Looter picks up into storage	Masukkan yang dipungut Master Looter ke penyimpanan
+Puts every setting and rule back to what it was at that moment.	Mengembalikan semua pengaturan dan aturan ke keadaannya pada saat itu.
+quest or memory trigger	pemicu quest atau memori
 Quests	Misi
 Quick Actions	Tindakan Cepat
 Quick Presets	Preset Cepat
@@ -835,77 +667,130 @@ Radar offset X	Geser X radar
 Radar offset Y	Geser Y radar
 Radar range	Jangkauan radar
 Radar size	Ukuran radar
+Raising stack limits	Menaikkan batas tumpukan
+Ranges (metres)	Jangkauan (meter)
 Rates appear after the first few seconds of the session.	Laju muncul setelah beberapa detik pertama sesi.
+Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	Tikus, tupai, burung, kadal, katak, dan salamander: apa pun lain yang dimasukkan game utuh ke tas.
 Raw object path: %s	Jalur objek mentah: %s
+Reaching nodes	Menjangkau node
+read from the save	dibaca dari save
 READY	SIAP
 Ready to craft	Siap dibuat
 reagent	reagen
+Rebind	Atur ulang
+Recent loot	Jarahan terbaru
 Recenter	Pusatkan
 Recover lost item	Pulihkan item hilang
 Recovery NPC (after obtaining/losing)	NPC Pemulihan (setelah mendapat/kehilangan)
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	Menguraikan bahan kerajinan perantara secara rekursif hingga bahan mentah yang dapat dikumpulkan.
+Refresh	Segarkan
 Region not included in catalog	Wilayah tidak termasuk dalam katalog
+Reload from the ini	Muat ulang dari ini
+Reload now	Muat ulang sekarang
+Remove	Hapus
 Remove / Toggle	Hapus / Alihkan
 Remove from goals	Hapus dari target
 Remove goal	Hapus target
 Replace current settings and collection?	Ganti pengaturan dan koleksi saat ini?
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	Mengganti semua pengaturan serta setiap aturan kelas, tag, dan item dengan isi preset, lalu menulisnya ke MasterLooter.ini. Tidak ada pengaturan saat ini yang disimpan, jadi cadangkan dulu kalau kamu ingin menyimpannya.
 Report wrong location	Laporkan lokasi salah
 Req. Level	Lv. Dibutuhkan
 Research location from catalog	Cari lokasi dari katalog
+Reset all tags	Reset semua tag
 Reset stats	Atur ulang statistik
+Reset to defaults	Atur ulang ke bawaan
+resolved	ditemukan
 Resource	Sumber daya
+Restart the game for the multiplier you picked to take effect.	Mulai ulang gim agar pengali yang kamu pilih berlaku.
+Retry the same object after (ms)	Coba lagi objek yang sama setelah (ms)
 Right-click to set GPS	Klik kanan untuk atur GPS
 RMB	Klik Kanan
 Rotate with character	Putar bersama karakter
 Route	Rute
 Route %zu/%zu: %s	Rute %zu/%zu: %s
+Route id	ID rute
 Route stop %zu/%zu: %s	Perhentian rute %zu/%zu: %s
 Route: Active Category	Rute: Kategori Aktif
 Route: Pinned Goals	Rute: Target Tersemat
 Routes & Navigation	Rute & Navigasi
+Rule	Aturan
 Rule Audit: Recently Skipped	Audit Aturan: Baru Dilewati
 Safe	Aman
 same as gathering	sama seperti mengumpulkan
-Saque de inimigos	Jarahan Musuh
+Enemy Drops	Jarahan Musuh
 Save Circuit	Simpan Sirkuit
 Save filter	Simpan filter
+Save now	Simpan sekarang
+Saved	Tersimpan
+Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	Disimpan sebagai \"%s\": nama preset hanya boleh berisi huruf, angka, spasi, tanda hubung, dan garis bawah.
 Saved map filters	Filter peta tersimpan
 Saved Pins (%d)	Pin Tersimpan (%d)
+Say so on screen when the bag stops taking things	Tampilkan di layar saat tas berhenti menerima barang
+scan %.1f ms	pindai %.1f ms
+Scan radius	Radius pemindaian
+Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	Pemindaian %ld, event terkirim %ld, tick pompa %ld, fault terjaga %ld, jenis node dipelajari %d
+Scans per second	Pemindaian per detik
 Seafood	Makanan Laut
 seafood clam shellfish	makanan-laut kerang
 Search	Cari
 Search boss, enemy or drop item...	Cari bos, musuh, atau item jarahan...
 Search by name, class or tag...	Cari berdasarkan nama, kelas, atau tag...
 Search craftable item...	Cari item yang bisa dibuat...
+search item name or key (3+ letters)	cari nama atau kunci item (3+ huruf)
 Search owned items in bag or chests...	Cari item yang dimiliki di tas atau peti...
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	Menggeledah orang yang kamu bunuh, sekali per mayat. Hewan masuk ke Bangkai. Hasil penggeledahan tiba sebelum filtermu melihatnya, sama seperti bangkai, dan Jatuhkan rampasan yang ditolak dari mayat di bawah Umum meletakkan kembali apa yang ditolak.
 seaweed algae	rumput-laut alga
 Secondary stats	Statistik sekunder
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	Kandidat jual di tas: %d item  |  Est. nilai: %lld tembaga
+Sending events	Mengirim event
 Session Farm & Yield	Sesi Farm & Hasil
+Set	Atur
+set	diatur
 Set bonuses & effects	Bonus & efek set
 SET PIECE	BAGIAN SET
 Set piece: %s (%d/%d)	Bagian set: %s (%d/%d)
 Set planned: %d missing piece(s) added to Goals!	Set direncanakan: %d bagian hilang ditambahkan ke Target!
+set this launch	diatur untuk peluncuran ini
 Sets	Set
 Settings	Pengaturan
 settings and collection	pengaturan dan koleksi
+Settings file	File pengaturan
 settings only	hanya pengaturan
+Settings: %ls	Pengaturan: %ls
 Shift+Click any item to update comparison.	Shift+Klik item apa saja untuk memperbarui perbandingan.
 Shop / Object	Toko / Objek
 Shop / Vendor	Toko / Pedagang
 Shop location from catalog	Lokasi toko dari katalog
 Shops	Toko
 Shortcut Tips	Tips Pintasan
+Show a notice when loot is stored	Tampilkan pemberitahuan saat rampasan disimpan
 Show a popup when a new collection item is found	Tampilkan popup saat item koleksi baru ditemukan
 Show Blacksmiths	Tampilkan Pandai Besi
+Show on-screen notices	Tampilkan notifikasi di layar
 Show Shops	Tampilkan Toko
 Show static map items	Tampilkan item peta statis
 Show tags	Tampilkan tag
+Showing current overrides. Type to search all %d items.	Menampilkan override saat ini. Ketik untuk mencari semua %d item.
+Showing the nearest %d of %d. The rest are further away.	Menampilkan %d terdekat dari %d. Sisanya lebih jauh.
 Side-by-Side Comparison	Perbandingan Berdampingan
 Silence all categories	Bisukan semua kategori
+Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	Sejak Private Storage Master 1.1.4, Arrow juga ada di daftar secara bawaan, jadi anak panah yang kamu pungut kembali tetap di tabung panah.
+Size changes take effect the next time the game starts.	Perubahan ukuran berlaku saat gim dimulai lagi.
+Sizes	Ukuran
 Skills / Passives / Effects	Keahlian / Pasif / Efek
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	Menguliti hewan yang kamu bunuh, sekali per bangkai. Manusia masuk ke Mayat. Mod tidak pernah melihat hasil menguliti sebelum tiba, jadi filtermu tidak bisa mencegahnya masuk. Agar yang ditolak diletakkan kembali ke tanah, aktifkan Jatuhkan rampasan yang ditolak dari mayat di bawah Umum.
+Skip all	Lewati semua
+Skip items shops refuse to buy	Lewati item yang ditolak semua toko
 Skip loose Tier 1 gear	Lewati perlengkapan Tingkat 1
+Skip quest equipment	Lewati perlengkapan misi
+Skip quest items	Lewati item quest
+skip: %s	lewati: %s
+Small animals	Hewan kecil
+small animals off	hewan kecil nonaktif
 Sockets	Soket
+Some changes take effect the next time the game starts.	Beberapa perubahan berlaku saat gim dimulai lagi.
+Some items reached the largest stack that mod allows, %d, and stopped there.	Sebagian item mencapai tumpukan terbesar yang diizinkan mod itu, %d, dan berhenti di situ.
+someone is wearing this; taking it would copy it	ada yang memakainya; mengambilnya akan menyalinnya
 Sort by total profit	Urutkan berdasarkan total laba
 Source	Sumber
 Source lists may be summarized; +N means more entries were omitted.	Daftar sumber mungkin diringkas; +N berarti entri lain dihilangkan.
@@ -915,23 +800,61 @@ Source:	Sumber:
 Species rules can be set on the Advanced -> Items tab.	Aturan spesies dapat diatur di tab Lanjutan -> Item.
 Spirit Reagent	Reagen Roh
 Spoilers	Spoiler
+stack at one point (storage contents)	tumpukan di satu titik (isi penyimpanan)
+Stack multiplier	Pengali tumpukan
+Stacks	Tumpukan
+stacks are the size the game ships	tumpukan berukuran seperti bawaan gim
 Stamina Reagent	Reagen Stamina
 Start GPS Route	Mulai Rute GPS
+Status	Status
 Steel	Baja
 Stop	Berhenti
+Stop pets looting	Cegah hewan peliharaan menjarah
+Stop pets looting bodies	Cegah hewan peliharaan menjarah mayat
+Stop pets picking up loose items	Cegah hewan peliharaan memungut barang di tanah
 Stop Route	Hentikan Rute
+Storage	Penyimpanan
+Storage keys	Tombol penyimpanan
+Storage sizes	Ukuran penyimpanan
+Store loot	Simpan rampasan
+Store what your pet loots from bodies	Simpan yang dijarah hewan peliharaanmu dari mayat
+Storing loot needs a newer Private Storage Master.	Menyimpan rampasan membutuhkan Private Storage Master yang lebih baru.
 Subcategory	Subkategori
 Swap items	Tukar item
+Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	Meja, kursi, ranjang, karpet, lampu, lilin, lukisan, pot, dan sisa perabot ruangan lainnya, entah kamu mengambilnya dari lantai atau dari node interaksinya sendiri. Kebanyakan hanya berharga daftar satu-dua tembaga, tapi karpet dan ranjang mewah bisa mencapai ribuan, jadi aktifkan ini sebelum memperabot rumah. Peti dan benda lain yang menyimpan sesuatu diatur lewat Wadah, bukan ini. Nonaktif secara default.
 Tactical Compass	Kompas Taktis
 Tactical Radar & Compass	Radar & Kompas Taktis
+Tag	Tag
+Tags	Tag
+tags, any of which can be set to never in the Tags tab:	tag, yang masing-masing bisa diatur ke tidak pernah di tab Tag:
+Take goods that belong to someone	Ambil barang milik orang lain
+Take goods that belong to someone, on / off	Ambil barang milik orang lain, aktif / nonaktif
+Take items the database cannot name	Ambil item yang tidak bisa diberi nama oleh database
+Take owned goods on / off	Ambil barang bertuan, aktif / nonaktif
+take this one by hand, looting it can lock the quest	ambil yang ini dengan tangan, menjarahnya bisa mengunci quest
 Target	Target
+That mod did not hand over its stack settings.	Mod itu tidak menyerahkan pengaturan tumpukannya.
+The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	Semua 60 pewarna, yang sudah kamu kenal maupun yang belum. Game juga menandai setiap pewarna sebagai furnitur, tetapi sakelar inilah yang menentukannya. Pewarna di rak toko milik pemilik toko dan dibiarkan, kecuali Ambil barang milik orang lain aktif. Nonaktif secara bawaan.
 The catalog does not include a confirmed way to obtain this item.	Katalog tidak mencantumkan cara pasti untuk mendapatkan item ini.
 The catalog lists a way to obtain this item, but has no exact coordinates for a route marker.	Katalog mencantumkan cara memperoleh item ini, namun tanpa koordinat pasti untuk penanda rute.
 The collection could not be saved before export.	Koleksi tidak dapat disimpan sebelum ekspor.
 the game had already read its item table	game sudah membaca tabel itemnya
+The game removes taken objects with a delay. This stops the same object being sent twice while it fades.	Game menghapus objek yang diambil dengan jeda. Ini mencegah objek yang sama terkirim dua kali selagi memudar.
+The game treats this as stealing and will put a bounty on you.	Game menganggap ini pencurian dan akan menjadikanmu buronan.
 The in-game map calculates the route distance after you mark the destination.	Peta dalam game menghitung jarak rute setelah Anda menandai tujuan.
+The key bindings were brought over from PrivateStorageAnywhere.ini on the first run.	Ikatan tombol dibawa dari PrivateStorageAnywhere.ini pada peluncuran pertama.
+the key-block toggle	sakelar pemblokiran tombol
+The list is full at %d items.	Daftar penuh pada %d item.
+The mod never swings a pickaxe. It drives the vein's own break sequence, and the game walks one drop row for that where a real swing walks two, so your mining tool's bonus pays nothing when the mod does the mining. This adds the missing ore back through the same drop path the game uses, so it is real ore spilled on the ground, not an item copied into your bag. Set it to what your tool pays by hand minus one: a drill that gives three by hand wants 2 here. It only applies to a vein this mod broke, so mining by hand is untouched and the two cannot stack.	Mod ini tidak pernah mengayunkan beliung. Ia menjalankan urutan pecah milik urat bijih itu sendiri, dan dalam hal itu game hanya melewati satu baris jatuhan padahal ayunan asli melewati dua, jadi bonus alat pertambanganmu tidak menghasilkan apa-apa saat mod yang menambang. Ini menambahkan kembali bijih yang hilang lewat jalur jatuhan yang sama dipakai game, jadi ini benar-benar bijih yang tumpah di tanah, bukan item yang disalin ke tasmu. Atur ke nilai yang dibayar alatmu secara manual dikurangi satu: bor yang memberi tiga secara manual butuh 2 di sini. Ini hanya berlaku pada urat bijih yang dipecahkan mod ini, jadi menambang manual tidak terpengaruh dan keduanya tidak bisa ditumpuk.
 the multiplier is 1, so nothing is changed	pengali adalah 1, jadi tidak ada yang diubah
+the size dump	data ukuran
+The total, purchased expansions and story slots included. The left end keeps the game's size.	Totalnya, termasuk ekspansi yang dibeli dan slot cerita. Ujung kiri mempertahankan ukuran gim.
+This chest holds one of each collectible, so its slots cannot be changed.	Peti ini menyimpan satu dari setiap barang koleksi, jadi slotnya tidak bisa diubah.
 This file is not a valid CrimsonQoL backup, or it could not be restored.	File ini bukan cadangan CrimsonQoL yang valid, atau tidak dapat dipulihkan.
+This launch	Sesi ini
+This session: %ld picked up, %ld gathered, %ld caught, %ld carcasses	Sesi ini: %ld diambil, %ld dikumpulkan, %ld ditangkap, %ld bangkai
+This tab needs a build of Private Storage Master that matches this version of Master Looter.	Tab ini membutuhkan versi Private Storage Master yang cocok dengan versi Master Looter ini.
+This tab needs Stack Master, or a build of Private Storage Master that raises stack limits.	Tab ini membutuhkan Stack Master, atau build Private Storage Master yang menaikkan batas tumpukan.
 Tier	Tingkat
 tier 1 gear skipped	perlengkapan tingkat 1 dilewati
 Tier 2+ (Green)	Tingkat 2+ (Hijau)
@@ -941,7 +864,9 @@ Tier 4 (Epic)	Tingkat 4 (Epik)
 Tier 4+ (Purple)	Tingkat 4+ (Ungu)
 Tier 5 (Gold)	Tingkat 5 (Emas)
 Tier 5 (Legendary)	Tingkat 5 (Legendaris)
+Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	Kayu dan ranting di tanah, serta node yang menghasilkannya. Isi sebagian besar di antaranya dibaca dari data gim itu sendiri, jadi menolak kelas wood di tab Kelas membiarkan pohon tetap berdiri dan juga kayu di bawahnya. Di tempat gim tidak mengatakan apa pun tentang sebuah node, sakelar ini adalah satu-satunya kendali yang dimilikinya.
 Tip	Tips
+To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	Untuk membiarkan satu spesies saja, atur item yang dihasilkannya ke tidak pernah di tab Item: Item_Tench, Item_Ricefish, Item_Iguana. Mod membaca baris makhluk itu sendiri di tabel karakter game, jadi ia tahu spesies apa yang sedang dilihatnya sebelum menangkap apa pun. Beberapa makhluk tidak umum masih mengandalkan tebakan dari nama modelnya dan hanya ditangkap berdasarkan kategori.
 Top Left	Kiri Atas
 Top Right	Kanan Atas
 Total	Total
@@ -949,26 +874,258 @@ Total materials needed	Total bahan dibutuhkan
 Track on top bar	Lacak di bilah atas
 Track Route (Auto-GPS)	Lacak Rute (Auto-GPS)
 Tracker HUD	HUD Pelacak
+Treasure and keepsakes	Harta dan kenang-kenangan
 Trust items	Percayai item
+Turn that on and off	Aktifkan dan nonaktifkan itu
+Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	Dua tombol sekaligus, jangan satu: setiap tombol tunggal sudah punya fungsi di game ini. Mod hanya membaca pad, jadi game tetap menerima kedua tombol. Pilih pasangan yang tidak melakukan apa-apa bersamaan, seperti dua tombol bahu, atau Back dengan satu tombol wajah.
+Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	Dua hal yang menampung sesuatu. Peti, kotak, dan node rampasan yang kamu buka, yang jarang merespons peristiwa penjarahan. Dan apa pun di tanah yang tugasnya menampung sesuatu: botol, toples, periuk tanah liat, kantung air, vas, dan kotak penyimpanan yang kamu letakkan. Nonaktif secara bawaan, dan nonaktif berarti serak berisi tembikar dibiarkan di tempatnya. Kotak hadiah tidak termasuk, karena itu rampasan tersendiri dan masuk ke Harta dan kenang-kenangan di tab Kelas.\n\nApa yang keluar dari peti tidak diperiksa terhadap filtermu. Gim menyerahkan isinya sekaligus dan mod tidak pernah melihatnya sebagai objek, jadi untuk itu sakelar ini bersifat semua atau tidak sama sekali.
+Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	Belum terikat sampai kamu mengaturnya. Game menyebut pengambilan barang bertuan sebagai pencurian dan menjadikanmu buronan karenanya, jadi ini sakelar yang ingin kamu aktifkan sebentar lalu nonaktifkan lagi, yang kurang cocok untuk sebuah menu.
 Unfollow	Berhenti ikuti
+Unidentified nodes	Node tak dikenal
+unidentified nodes off	node tak dikenal nonaktif
 Unidentified object	Objek tak dikenal
+unidentified: could be a fish, a flying insect or a bird	tak dikenal: bisa jadi ikan, serangga terbang, atau burung
+unidentified: could be an insect or a small animal	tak dikenal: bisa jadi serangga atau hewan kecil
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	Unik: %zu  |  Unit: %lld  |  Est. Nilai: %lld tembaga
 unit	buah
 Unknown	Tidak diketahui
 Unmark owned	Hapus tanda dimiliki
+unnamed item	item tanpa nama
 Untrack	Berhenti lacak
 Use filter	Gunakan filter
+Use this language	Gunakan bahasa ini
 Used in Recipes	Digunakan dalam Resep
+using the player's own field	memakai field milik pemain sendiri
 Vegetable	Sayuran
 vegetable	sayuran
+Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	Sayur, buah, dan biji-bijian: ubi jalar, barli, kubis, apel, anggur, dan sisa makanan hasil tani atau kumpulan lainnya, masih di tanaman atau tergeletak lepas. Dulu ini masuk Barang di tanah, itulah sebabnya menonaktifkan Tanaman tetap mengosongkan ladang: dari 72 slot koleksi di game, 44 adalah tanaman pangan dan hanya 28 adalah tanaman.
+Verbose log	Log rinci
+Verdict	Putusan
 View Set	Lihat Set
+waiting	menunggu
+Waiting for a restart, or pick it again out in the world and it takes hold at once.	Menunggu mulai ulang, atau pilih lagi di dunia permainan dan langsung berlaku.
 waiting for map update hook (hits %llu)	menunggu hook pembaruan peta (hits %llu)
 Waiting for player coordinates in world...	Menunggu koordinat pemain di dunia...
+waiting for the game to check an item	menunggu game memeriksa item
+waiting for the game to check ownership once	menunggu game memeriksa kepemilikan sekali
+Waiting for the world to load.	Menunggu dunia dimuat.
+Watch	Pantau
+Watch mode	Mode pantau
+Watch mode (menu stays up, you keep playing)	Mode pantau (menu tetap terbuka, kamu terus bermain)
+Watch mode: the game has your controls. %s to interact, %s to close.	Mode pantau: game memegang kontrolmu. %s untuk berinteraksi, %s untuk menutup.
+Watch mode: the game has your controls. %s to interact.	Mode pantau: game memegang kontrolmu. %s untuk berinteraksi.
+Weapons and armor	Senjata dan zirah
+What enters the working list at all. The ranges below are clamped to it.	Apa saja yang masuk ke daftar kerja. Jangkauan di bawah dibatasi olehnya.
+What to collect	Apa yang dikumpulkan
 Where to get it	Tempat mendapatkan
+Why	Mengapa
 Window size	Ukuran jendela
+Wood	Kayu
+wood off	kayu nonaktif
+working	berfungsi
 World & Collectibles	Dunia & Koleksi
+World (actor manager)	Dunia (actor manager)
 World activities	Aktivitas dunia
 World map state	Status peta dunia
 Worn / Drop	Usang / Jarahan
+worn by someone	dikenakan orang lain
+Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	Perlengkapan yang dikenakan yang dijatuhkan musuh saat mati. Murah dan berat, tapi berlimpah.
+worn or carried by you	dikenakan atau dibawa olehmu
+Wrap the swapchain	Bungkus swapchain
+Write the size dump to the log	Tulis data ukuran ke log
+Write translation template	Tulis template terjemahan
+Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	Menulis MasterLooter.template.txt di sebelah plugin, berisi setiap baris yang sudah ditampilkan menu di sesi ini. Buka semua tab dulu, karena satu baris baru muncul setelah digambar. Terjemahkan sisi kanan tiap catatan, simpan sebagai MasterLooter.<language>.txt, lalu masukkan nama bahasa itu di sini.
+Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	Menulis pengaturan saat ini ke \"%s\". Muat, ubah sesukamu, lalu simpan kembali.
+Writes the settings as they are now, named %s.	Menulis pengaturan saat ini, dengan nama %s.
+x%d, by %s	x%d, oleh %s
 Yaw##rad	Arah##rad
+yes	ya
+you dropped this	kamu menjatuhkannya
+your own camp farm (off)	kebun perkemahanmu sendiri (nonaktif)
+your rules refuse all ore, jewels and stone	aturanmu menolak bijih, permata, dan batu
+your rules refuse all stone	aturanmu menolak semua batu
+your rules refuse everything this node holds	aturanmu menolak semua yang ada di node ini
+yours, just out of your hand	milikmu, baru saja lepas dari tanganmu
 Zoom	Zoom
+N	U
+NE	TL
+E	T
+SE	TG
+S	S
+SW	BD
+W	B
+NW	BL
+Profit	Keuntungan
+silver	perak
+copper	tembaga
+Recipe teaches	Resep mengajarkan
+Blueprint required (crimsondesert.gg)	Membutuhkan cetak biru (crimsondesert.gg)
+Blueprint	Cetak Biru
+Quest	Misi
+Chest / Box	Peti / Kotak
+Steal	Curi
+Skinning	Menguliti
+Gather	Kumpulkan
+Capture	Tangkap
+Fishing / Capture	Memancing / Tangkap
+World object	Objek dunia
+Map location	Lokasi peta
+World drop	Jarahan dunia
+Expedition	Ekspedisi
+Research	Riset
+Trust (NPC)	Kepercayaan (NPC)
+Recover	Pulihkan
+Starting gear	Perlengkapan awal
+World gather	Pengumpulan dunia
+Threat (Target)	Ancaman (Target)
+Gift / Reward	Hadiah / Imbalan
+Minigame	Minigame
+Help / Event	Bantuan / Acara
+Pickpocket / Trade	Copet / Dagang
+TO FIND	UNTUK DITEMUKAN
+JOURNAL	JURNAL
+GEAR	PERLENGKAPAN
+LORE	PENGETAHUAN
+MOUNTS & PETS	TUNGGANGAN & PET
+HOUSING	RUMAH
+COOKING	MEMASAK
+ABYSS	JURANG
+SHIPS & WAGONS	KAPAL & KERETA
+KEYS	KUNCI
+ABYSS GEAR	PERLENGKAPAN JURANG
+WORLD & MATERIALS	DUNIA & MATERIAL
+Armor	Zirah
+Weapons	Senjata
+Shields	Perisai
+Damaged	Rusak
+Recipes	Resep
+Books	Buku
+Letters & Notes	Surat & Catatan
+Posters	Poster
+Treasure Maps	Peta Harta
+Mounts	Tunggangan
+Pets	Hewan Peliharaan
+Equipment	Perlengkapan
+Feed	Pakan
+Decorations	Dekorasi
+Lighting & Dyes	Pencahayaan & Pewarna
+Blueprints	Cetak Biru
+Dishes	Hidangan
+Drinks	Minuman
+Elixirs & Potions	Eliksir & Ramuan
+Cooking Recipes	Resep Masak
+Abyss Artifacts	Artefak Jurang
+Sealed Artifacts	Artefak Tersegel
+Abyss Relics	Relik Jurang
+Ship Parts	Bagian Kapal
+Wagons & Cannons	Kereta & Meriam
+Vehicle Plans	Rencana Kendaraan
+Tokens & Keepsakes	Token & Kenang-kenangan
+Treasures	Harta Karun
+Reactor Cores	Inti Reaktor
+Abyss Blueprints	Cetak Biru Jurang
+Ore, Stone & Wood	Bijih, Batu & Kayu
+Herbs & Crops	Herbal & Tanaman
+Fish & Insects	Ikan & Serangga
+Trade & Trophies	Dagang & Trofi
+Common	Umum
+Uncommon	Tidak Umum
+Rare	Langka
+Epic	Epik
+Legendary	Legendaris
+Campfire / Kitchen	Api Unggun / Dapur
+mat.	bhn.
+Abyss Gear Box	Abyss Gear Box
+Abyss Gear Recipe	Abyss Gear Recipe
+Abyss Item	Abyss Item
+Accessory	Accessory
+Ammo	Ammo
+Ammo Bundle	Ammo Bundle
+Amphibian	Amphibian
+Animal	Animal
+Armor Recipe	Armor Recipe
+Arrow	Arrow
+Artifact	Artifact
+Bait	Bait
+Basic Ingredient	Basic Ingredient
+Body Armor	Body Armor
+Bone	Bone
+Book	Book
+Boots	Boots
+Bounty Notice	Bounty Notice
+Bullet	Bullet
+Cannonball	Cannonball
+Cloak	Cloak
+Container	Container
+Crafting Material	Crafting Material
+Currency	Currency
+Damaged Gear	Damaged Gear
+Decoration	Decoration
+Development	Development
+Document	Document
+Drink	Drink
+Dye	Dye
+Earring	Earring
+Elixir	Elixir
+Explosive	Explosive
+Eyewear	Eyewear
+Fabric	Fabric
+Field-Cooked Food	Field-Cooked Food
+Food	Food
+Food Recipe	Food Recipe
+Furniture Recipe	Furniture Recipe
+Gimmick	Gimmick
+Gloves	Gloves
+Goods	Goods
+Helm	Helm
+Herb	Herb
+Hide	Hide
+Honey	Honey
+Household Item	Household Item
+Ingredient	Ingredient
+Insect	Insect
+Keepsake	Keepsake
+Key	Key
+Key Item	Key Item
+Kuku Core	Kuku Core
+Kuku Currency	Kuku Currency
+Kuku Pot	Kuku Pot
+Kuku Pot Item	Kuku Pot Item
+Kuku Power Core	Kuku Power Core
+Lamp	Lamp
+Legendary Animal Report	Legendary Animal Report
+Light	Light
+Magic Bullet	Magic Bullet
+Mask	Mask
+Mount Feed	Mount Feed
+Mount Gear	Mount Gear
+Mount Utility	Mount Utility
+Necklace	Necklace
+Note	Note
+Ore	Ore
+Ornament	Ornament
+Painting	Painting
+Pet Gear	Pet Gear
+Poster	Poster
+Potion	Potion
+Potion Recipe	Potion Recipe
+Quest Item	Quest Item
+Recipe	Recipe
+Recipe Book	Recipe Book
+Ring	Ring
+Sealed Artifact	Sealed Artifact
+Seed	Seed
+Shield	Shield
+Skill Book	Skill Book
+Skill Poster	Skill Poster
+Stat Boost	Stat Boost
+Stone	Stone
+Store Food	Store Food
+Tool	Tool
+Trade Good	Trade Good
+Treasure	Treasure
+Treasure Map	Treasure Map
+Unsellable	Unsellable
+Vehicle Part	Vehicle Part
+Vehicle Recipe	Vehicle Recipe
+Weapon	Weapon
