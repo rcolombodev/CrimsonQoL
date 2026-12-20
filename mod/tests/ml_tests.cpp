@@ -21,6 +21,7 @@
 #include "core/itemdb.h"
 #include "core/itemstats.h"
 #include "core/farmstats.h"
+#include "core/locpack.h"
 #include "core/mappins.h"
 #include "core/openedchests.h"
 #include "core/radarcache.h"
@@ -1149,10 +1150,15 @@ static void RecipeProfit()
           "ComputeProfitRows: loss-making recipe sorts last with zero total");
 
     // Parsing the shipped recipe strings
+    Text::Load("en");
+    const auto parsedEn = Recipes::Parse("Forja / Bigorna (Meat x2, Unknown Thing x3) ; Panela Kuku (Fish)");
+    Check(parsedEn.size() == 2 && parsedEn[0].station == "Forge / Anvil" && parsedEn[0].ings.size() == 2, "Parse: splits alternatives and ingredients (en)");
+    Text::Load("pt-br");
     const auto parsed = Recipes::Parse("Forja / Bigorna (Meat x2, Unknown Thing x3) ; Panela Kuku (Fish)");
-    Check(parsed.size() == 2 && parsed[0].station == "Forja / Bigorna" && parsed[0].ings.size() == 2, "Parse: splits alternatives and ingredients");
+    Check(parsed.size() == 2 && parsed[0].station == "Forja / Bigorna" && parsed[0].ings.size() == 2, "Parse: splits alternatives and ingredients (pt-br)");
     Check(parsed.size() == 2 && parsed[0].ings[0].need == 2 && parsed[0].ings[0].tagSpec == "meat", "Parse: reads 'xN' and maps generic ingredients to tags");
     Check(parsed.size() == 2 && parsed[0].ings[1].key == 0 && parsed[0].ings[1].need == 3, "Parse: unknown ingredient keeps its quantity without a key");
+    Text::Load("");
 }
 
 static void RecipeIndexAndScan()
@@ -1507,6 +1513,45 @@ static void StorageVisibilityTests()
           "StorageVis: pre-lifecycle hidden when BE=1");
 }
 
+static void LocPackTests()
+{
+    Check(std::strcmp(LocPack::MapLangCode("en"), "eng") == 0, "LocPack: en -> eng");
+    Check(std::strcmp(LocPack::MapLangCode("pt-br"), "por-br") == 0, "LocPack: pt-br -> por-br");
+    Check(std::strcmp(LocPack::MapLangCode("es"), "spa-es") == 0, "LocPack: es -> spa-es");
+    Check(std::strcmp(LocPack::MapLangCode("es-419"), "spa-mx") == 0, "LocPack: es-419 -> spa-mx");
+    Check(std::strcmp(LocPack::MapLangCode("zh-cn"), "zho-cn") == 0, "LocPack: zh-cn -> zho-cn");
+    Check(std::strcmp(LocPack::MapLangCode("zh-tw"), "zho-tw") == 0, "LocPack: zh-tw -> zho-tw");
+    Check(LocPack::MapLangCode("bg") == nullptr, "LocPack: bg unmapped");
+    Check(LocPack::MapLangCode("nl") == nullptr, "LocPack: nl unmapped");
+
+    Check(LocPack::Load("en"), "LocPack: load eng pack");
+    Check(LocPack::CopyEnemyName("Defensor Calphadeano") == "Calphadean Defender",
+          "LocPack: Defensor Calphadeano -> Calphadean Defender");
+    Check(LocPack::TranslateEnemyList("Bandido Sanguinário (4%), Defensor Calphadeano (4%)").find("Calphadean Defender (4%)") != std::string::npos,
+          "LocPack: TranslateEnemyList translates enemy keeping rate");
+    Check(LocPack::SetName("m0001-00-bliss-redknight-0001") == "Cursed Soul",
+          "LocPack: SetName eng Cursed Soul");
+    Check(LocPack::SetEffect("m0001-00-so-phm-23004") == "Lightning Resistance Lv 1",
+          "LocPack: SetEffect eng Lightning Resistance Lv 1");
+    const auto* m = LocPack::FindMount(2165263305u);
+    Check(m && m->name == "Calphadean Scout's Horse", "LocPack: Mount 2165263305 eng name");
+    const auto* p = LocPack::FindPet(2181068081u);
+    Check(p && p->name == "Forest Rabbit" && p->region == "Pywel", "LocPack: Pet 2181068081 eng name & region");
+
+    // Unmapped language must fall back to eng, never leak PT-BR.
+    Check(LocPack::Load("bg"), "LocPack: bg falls back to eng pack");
+    Check(LocPack::CopyEnemyName("Defensor Calphadeano") == "Calphadean Defender",
+          "LocPack: bg resolves enemy in English");
+    Check(LocPack::SetName("m0001-00-bliss-redknight-0001") == "Cursed Soul",
+          "LocPack: bg resolves set in English");
+
+    // PT-BR loads por-br pack directly.
+    Check(LocPack::Load("pt-br"), "LocPack: load por-br pack");
+    Check(LocPack::SetName("m0001-00-bliss-redknight-0001") == "Alma Amaldi\xC3\xA7oada",
+          "LocPack: pt-br SetName Alma Amaldiçoada");
+    LocPack::Load("en");
+}
+
 int main()
 {
     wchar_t tmp[MAX_PATH] = {};
@@ -1543,6 +1588,7 @@ int main()
     Phase2BRadarAndChests(appdata);
     StorageKeyItemProtectionTests();
     StorageVisibilityTests();
+    LocPackTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

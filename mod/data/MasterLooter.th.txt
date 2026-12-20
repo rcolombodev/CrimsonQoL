@@ -1035,97 +1035,97 @@ Epic	มหากาพย์
 Legendary	ตำนาน
 Campfire / Kitchen	กองไฟ / ครัว
 mat.	วัตถุดิบ
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	กล่องอุปกรณ์อะบิส
+Abyss Gear Recipe	สูตรอุปกรณ์อะบิส
+Abyss Item	ไอเทมอะบิส
+Accessory	เครื่องประดับ
+Ammo	กระสุน
+Ammo Bundle	ชุดกระสุน
+Amphibian	สัตว์ครึ่งบกครึ่งน้ำ
+Animal	สัตว์
+Armor Recipe	สูตรชุดเกราะ
+Arrow	ลูกธนู
+Artifact	อาร์ติแฟกต์
+Bait	เหยื่อ
+Basic Ingredient	วัตถุดิบพื้นฐาน
+Body Armor	เกราะลำตัว
+Bone	กระดูก
+Book	หนังสือ
+Boots	รองเท้าบูต
+Bounty Notice	ประกาศรางวัล
+Bullet	กระสุนปืน
+Cannonball	ลูกปืนใหญ่
+Cloak	ผ้าคลุม
+Container	ภาชนะ
+Crafting Material	วัสดุคราฟต์
+Currency	สกุลเงิน
+Damaged Gear	อุปกรณ์เสียหาย
+Decoration	ของตกแต่ง
+Development	สำหรับพัฒนา
+Document	เอกสาร
+Drink	เครื่องดื่ม
+Dye	สีย้อม
+Earring	ต่างหู
+Elixir	น้ำยาวิเศษ
+Explosive	วัตถุระเบิด
+Eyewear	แว่นตา
+Fabric	ผ้า
+Field-Cooked Food	อาหารสนาม
+Food	อาหาร
+Food Recipe	สูตรอาหาร
+Furniture Recipe	สูตรเฟอร์นิเจอร์
+Gimmick	กลไก
+Gloves	ถุงมือ
+Goods	สินค้า
+Helm	หมวกเกราะ
+Herb	สมุนไพร
+Hide	หนังสัตว์
+Honey	น้ำผึ้ง
+Household Item	ของใช้ในบ้าน
+Ingredient	ส่วนผสม
+Insect	แมลง
+Keepsake	ของที่ระลึก
+Key	กุญแจ
+Key Item	ไอเทมสำคัญ
+Kuku Core	แกนคูคู
+Kuku Currency	สกุลเงินคูคู
+Kuku Pot	หม้อคูคู
+Kuku Pot Item	ไอเทมหม้อคูคู
+Kuku Power Core	แกนพลังงานคูคู
+Lamp	ตะเกียง
+Legendary Animal Report	รายงานสัตว์ในตำนาน
+Light	แสงสว่าง
+Magic Bullet	กระสุนเวท
+Mask	หน้ากาก
+Mount Feed	อาหารสัตว์ขี่
+Mount Gear	อุปกรณ์สัตว์ขี่
+Mount Utility	ของใช้สัตว์ขี่
+Necklace	สร้อยคอ
+Note	บันทึก
+Ore	แร่
+Ornament	เครื่องประดับตกแต่ง
+Painting	ภาพวาด
+Pet Gear	อุปกรณ์สัตว์เลี้ยง
+Poster	โปสเตอร์
+Potion	ยา
+Potion Recipe	สูตรยา
+Quest Item	ไอเทมเควสต์
+Recipe	สูตร
+Recipe Book	หนังสือสูตร
+Ring	แหวน
+Sealed Artifact	อาร์ติแฟกต์ปิดผนึก
+Seed	เมล็ดพันธุ์
+Shield	โล่
+Skill Book	หนังสือทักษะ
+Skill Poster	โปสเตอร์ทักษะ
+Stat Boost	เพิ่มค่าสถานะ
+Stone	หิน
+Store Food	อาหารร้านค้า
+Tool	เครื่องมือ
+Trade Good	สินค้าการค้า
+Treasure	สมบัติ
+Treasure Map	แผนที่สมบัติ
+Unsellable	ขายไม่ได้
+Vehicle Part	ชิ้นส่วนยานพาหนะ
+Vehicle Recipe	สูตรยานพาหนะ
+Weapon	อาวุธ

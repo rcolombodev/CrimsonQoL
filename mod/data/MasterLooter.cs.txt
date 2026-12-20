@@ -1035,97 +1035,97 @@ Epic	Epický
 Legendary	Legendární
 Campfire / Kitchen	Ohniště / Kuchyně
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Truhla s výbavou Propasti
+Abyss Gear Recipe	Recept na výbavu Propasti
+Abyss Item	Předmět Propasti
+Accessory	Doplněk
+Ammo	Munice
+Ammo Bundle	Balík munice
+Amphibian	Obojživelník
+Animal	Zvíře
+Armor Recipe	Recept na zbroj
+Arrow	Šíp
+Artifact	Artefakt
+Bait	Návnada
+Basic Ingredient	Základní přísada
+Body Armor	Zbroj
+Bone	Kost
+Book	Kniha
+Boots	Boty
+Bounty Notice	Zatykač s odměnou
+Bullet	Kulka
+Cannonball	Dělová koule
+Cloak	Plášť
+Container	Nádoba
+Crafting Material	Výrobní materiál
+Currency	Měna
+Damaged Gear	Poškozená výbava
+Decoration	Dekorace
+Development	Vývoj
+Document	Dokument
+Drink	Nápoj
+Dye	Barvivo
+Earring	Náušnice
+Elixir	Elixír
+Explosive	Výbušnina
+Eyewear	Brýle
+Fabric	Látka
+Field-Cooked Food	Polní jídlo
+Food	Jídlo
+Food Recipe	Recept na jídlo
+Furniture Recipe	Recept na nábytek
+Gimmick	Mechanismus
+Gloves	Rukavice
+Goods	Zboží
+Helm	Helma
+Herb	Bylina
+Hide	Kůže
+Honey	Med
+Household Item	Domácí potřeba
+Ingredient	Přísada
+Insect	Hmyz
+Keepsake	Památka
+Key	Klíč
+Key Item	Klíčový předmět
+Kuku Core	Jádro Kuku
+Kuku Currency	Měna Kuku
+Kuku Pot	Hrnec Kuku
+Kuku Pot Item	Předmět hrnce Kuku
+Kuku Power Core	Energetické jádro Kuku
+Lamp	Lampa
+Legendary Animal Report	Zpráva o legendárním zvířeti
+Light	Světlo
+Magic Bullet	Magická kulka
+Mask	Maska
+Mount Feed	Krmivo pro jezdecké zvíře
+Mount Gear	Výbava pro jezdecké zvíře
+Mount Utility	Pomůcka pro jezdecké zvíře
+Necklace	Náhrdelník
+Note	Poznámka
+Ore	Ruda
+Ornament	Ozdoba
+Painting	Obraz
+Pet Gear	Výbava pro mazlíčka
+Poster	Plakát
+Potion	Lektvar
+Potion Recipe	Recept na lektvar
+Quest Item	Úkolový předmět
+Recipe	Recept
+Recipe Book	Kniha receptů
+Ring	Prsten
+Sealed Artifact	Zapečetěný artefakt
+Seed	Semeno
+Shield	Štít
+Skill Book	Kniha dovedností
+Skill Poster	Plakát dovedností
+Stat Boost	Posílení atributu
+Stone	Kámen
+Store Food	Kupované jídlo
+Tool	Nástroj
+Trade Good	Obchodní zboží
+Treasure	Poklad
+Treasure Map	Mapa pokladu
+Unsellable	Neprodejné
+Vehicle Part	Díl vozidla
+Vehicle Recipe	Recept na vozidlo
+Weapon	Zbraň

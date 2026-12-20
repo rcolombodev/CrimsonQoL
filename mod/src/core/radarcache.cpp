@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "itemdb.h"
+#include "locpack.h"
 #include "openedchests.h"
 #include "text.h"
 
@@ -85,11 +86,16 @@ namespace ml::RadarCache
 
             const char* lang = Text::Language();
             const bool isPt = (lang && _strnicmp(lang, "pt", 2) == 0);
+            const std::string locName = LocPack::CopyItemName(ce.key);
             if (const Item* it = ItemDb::Find(ce.key))
             {
                 sn.tier = std::clamp(it->tier, 0, 5);
                 sn.category = static_cast<int>(Checklist::CategoryOf(*it));
-                if (isPt)
+                if (!locName.empty())
+                {
+                    sn.name = locName;
+                }
+                else if (isPt)
                 {
                     const std::string& pt = Checklist::PtBrName(ce.key);
                     sn.name = !pt.empty() ? pt : it->name;
@@ -103,13 +109,18 @@ namespace ml::RadarCache
             }
             else
             {
-                bool setPt = false;
-                if (isPt)
+                bool setName = false;
+                if (!locName.empty())
+                {
+                    sn.name = locName;
+                    setName = true;
+                }
+                else if (isPt)
                 {
                     const std::string& pt = Checklist::PtBrName(ce.key);
-                    if (!pt.empty()) { sn.name = pt; setPt = true; }
+                    if (!pt.empty()) { sn.name = pt; setName = true; }
                 }
-                if (!setPt)
+                if (!setName)
                 {
                     char buf[32];
                     std::snprintf(buf, sizeof buf, "#%u", ce.key);

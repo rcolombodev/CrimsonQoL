@@ -25,6 +25,7 @@
 #include "../hooks/xinput_hook.h"
 #include "../hooks/dx12_hook.h"
 #include "../core/itemdb.h"
+#include "../core/locpack.h"
 #include "../core/checklist.h"
 #include "../core/mappins.h"
 #include "../core/openedchests.h"
@@ -8756,7 +8757,8 @@ namespace ml::loot
                         const uint32_t sKey = sessIt ? sessIt->key : 0;
                         const char* sessLang = Text::Language();
                         const bool sessIsPt = (sessLang && _strnicmp(sessLang, "pt", 2) == 0);
-                        const char* sLbl = sessIt ? ((sessIsPt && !Checklist::PtBrName(sessIt->key).empty()) ? Checklist::PtBrName(sessIt->key).c_str() : sessIt->Label()) : Label(k);
+                        const std::string sLocName = sessIt ? LocPack::CopyItemName(sessIt->key) : std::string();
+                        const char* sLbl = sessIt ? (!sLocName.empty() ? sLocName.c_str() : ((sessIsPt && !Checklist::PtBrName(sessIt->key).empty()) ? Checklist::PtBrName(sessIt->key).c_str() : sessIt->Label())) : Label(k);
                         std::lock_guard<std::mutex> lk(g_mu);
                         if (!g_sessStartMs) g_sessStartMs = now;
                         ++g_sessItems;

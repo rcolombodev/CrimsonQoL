@@ -1038,97 +1038,97 @@ Epic	Επικό
 Legendary	Θρυλικό
 Campfire / Kitchen	Φωτιά / Κουζίνα
 mat.	υλ.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Κουτί εξοπλισμού Αβύσσου
+Abyss Gear Recipe	Συνταγή εξοπλισμού Αβύσσου
+Abyss Item	Αντικείμενο Αβύσσου
+Accessory	Αξεσουάρ
+Ammo	Πυρομαχικά
+Ammo Bundle	Δέσμη πυρομαχικών
+Amphibian	Αμφίβιο
+Animal	Ζώο
+Armor Recipe	Συνταγή πανοπλίας
+Arrow	Βέλος
+Artifact	Τεχνούργημα
+Bait	Δόλωμα
+Basic Ingredient	Βασικό συστατικό
+Body Armor	Πανοπλία σώματος
+Bone	Οστό
+Book	Βιβλίο
+Boots	Μπότες
+Bounty Notice	Αγγελία επικήρυξης
+Bullet	Σφαίρα
+Cannonball	Οβίδα κανονιού
+Cloak	Μανδύας
+Container	Δοχείο
+Crafting Material	Υλικό κατασκευής
+Currency	Νόμισμα
+Damaged Gear	Κατεστραμμένος εξοπλισμός
+Decoration	Διακόσμηση
+Development	Ανάπτυξη
+Document	Έγγραφο
+Drink	Ποτό
+Dye	Βαφή
+Earring	Σκουλαρίκι
+Elixir	Ελιξίριο
+Explosive	Εκρηκτικό
+Eyewear	Γυαλιά
+Fabric	Ύφασμα
+Field-Cooked Food	Φαγητό εκστρατείας
+Food	Φαγητό
+Food Recipe	Συνταγή φαγητού
+Furniture Recipe	Συνταγή επίπλων
+Gimmick	Μηχανισμός
+Gloves	Γάντια
+Goods	Αγαθά
+Helm	Κράνος
+Herb	Βότανο
+Hide	Δέρμα
+Honey	Μέλι
+Household Item	Οικιακό αντικείμενο
+Ingredient	Συστατικό
+Insect	Έντομο
+Keepsake	Ενθύμιο
+Key	Κλειδί
+Key Item	Αντικείμενο-κλειδί
+Kuku Core	Πυρήνας Κούκου
+Kuku Currency	Νόμισμα Κούκου
+Kuku Pot	Χύτρα Κούκου
+Kuku Pot Item	Αντικείμενο χύτρας Κούκου
+Kuku Power Core	Πυρήνας ενέργειας Κούκου
+Lamp	Λάμπα
+Legendary Animal Report	Αναφορά θρυλικού ζώου
+Light	Φως
+Magic Bullet	Μαγική σφαίρα
+Mask	Μάσκα
+Mount Feed	Τροφή ιππευτικού
+Mount Gear	Εξοπλισμός ιππευτικού
+Mount Utility	Εφόδιο ιππευτικού
+Necklace	Κολιέ
+Note	Σημείωση
+Ore	Μετάλλευμα
+Ornament	Στολίδι
+Painting	Πίνακας
+Pet Gear	Εξοπλισμός κατοικιδίου
+Poster	Αφίσα
+Potion	Φίλτρο
+Potion Recipe	Συνταγή φίλτρου
+Quest Item	Αντικείμενο αποστολής
+Recipe	Συνταγή
+Recipe Book	Βιβλίο συνταγών
+Ring	Δαχτυλίδι
+Sealed Artifact	Σφραγισμένο τεχνούργημα
+Seed	Σπόρος
+Shield	Ασπίδα
+Skill Book	Βιβλίο δεξιοτήτων
+Skill Poster	Αφίσα δεξιοτήτων
+Stat Boost	Ενίσχυση στατιστικών
+Stone	Πέτρα
+Store Food	Φαγητό καταστήματος
+Tool	Εργαλείο
+Trade Good	Εμπορεύσιμο αγαθό
+Treasure	Θησαυρός
+Treasure Map	Χάρτης θησαυρού
+Unsellable	Μη πωλήσιμο
+Vehicle Part	Εξάρτημα οχήματος
+Vehicle Recipe	Συνταγή οχήματος
+Weapon	Όπλο

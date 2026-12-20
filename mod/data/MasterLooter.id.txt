@@ -1035,97 +1035,97 @@ Epic	Epik
 Legendary	Legendaris
 Campfire / Kitchen	Api Unggun / Dapur
 mat.	bhn.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
+Abyss Gear Box	Kotak Perlengkapan Abyss
+Abyss Gear Recipe	Resep Perlengkapan Abyss
+Abyss Item	Item Abyss
+Accessory	Aksesori
+Ammo	Amunisi
+Ammo Bundle	Bundel Amunisi
+Amphibian	Amfibi
+Animal	Hewan
+Armor Recipe	Resep Zirah
+Arrow	Panah
+Artifact	Artefak
+Bait	Umpan
+Basic Ingredient	Bahan Dasar
+Body Armor	Zirah Tubuh
+Bone	Tulang
+Book	Buku
+Boots	Sepatu Bot
+Bounty Notice	Pengumuman Buronan
+Bullet	Peluru
+Cannonball	Bola Meriam
+Cloak	Jubah
+Container	Wadah
+Crafting Material	Material Kerajinan
+Currency	Mata Uang
+Damaged Gear	Perlengkapan Rusak
+Decoration	Dekorasi
+Development	Pengembangan
+Document	Dokumen
+Drink	Minuman
+Dye	Pewarna
+Earring	Anting
+Elixir	Eliksir
+Explosive	Bahan Peledak
+Eyewear	Kacamata
+Fabric	Kain
+Field-Cooked Food	Makanan Lapangan
+Food	Makanan
+Food Recipe	Resep Makanan
+Furniture Recipe	Resep Perabot
+Gimmick	Mekanisme
+Gloves	Sarung Tangan
+Goods	Barang Dagang
 Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
+Herb	Herba
+Hide	Kulit
+Honey	Madu
+Household Item	Barang Rumah Tangga
+Ingredient	Bahan
+Insect	Serangga
+Keepsake	Kenang-kenangan
+Key	Kunci
+Key Item	Item Kunci
+Kuku Core	Inti Kuku
+Kuku Currency	Mata Uang Kuku
+Kuku Pot	Panci Kuku
+Kuku Pot Item	Item Panci Kuku
+Kuku Power Core	Inti Daya Kuku
+Lamp	Lampu
+Legendary Animal Report	Laporan Hewan Legendaris
+Light	Cahaya
+Magic Bullet	Peluru Sihir
+Mask	Topeng
+Mount Feed	Pakan Tunggangan
+Mount Gear	Perlengkapan Tunggangan
+Mount Utility	Utilitas Tunggangan
+Necklace	Kalung
+Note	Catatan
+Ore	Bijih
+Ornament	Ornamen
+Painting	Lukisan
+Pet Gear	Perlengkapan Peliharaan
 Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Potion	Ramuan
+Potion Recipe	Resep Ramuan
+Quest Item	Item Misi
+Recipe	Resep
+Recipe Book	Buku Resep
+Ring	Cincin
+Sealed Artifact	Artefak Tersegel
+Seed	Benih
+Shield	Perisai
+Skill Book	Buku Keterampilan
+Skill Poster	Poster Keterampilan
+Stat Boost	Peningkat Stat
+Stone	Batu
+Store Food	Makanan Toko
+Tool	Alat
+Trade Good	Barang Perdagangan
+Treasure	Harta Karun
+Treasure Map	Peta Harta
+Unsellable	Tidak Dapat Dijual
+Vehicle Part	Bagian Kendaraan
+Vehicle Recipe	Resep Kendaraan
+Weapon	Senjata

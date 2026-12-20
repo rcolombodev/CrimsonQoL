@@ -1040,97 +1040,97 @@ Epic	Эпический
 Legendary	Легендарный
 Campfire / Kitchen	Костёр / Кухня
 mat.	мат.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Ящик снаряжения Бездны
+Abyss Gear Recipe	Рецепт снаряжения Бездны
+Abyss Item	Предмет Бездны
+Accessory	Аксессуар
+Ammo	Боеприпасы
+Ammo Bundle	Связка боеприпасов
+Amphibian	Земноводное
+Animal	Животное
+Armor Recipe	Рецепт брони
+Arrow	Стрела
+Artifact	Артефакт
+Bait	Наживка
+Basic Ingredient	Базовый ингредиент
+Body Armor	Доспех
+Bone	Кость
+Book	Книга
+Boots	Сапоги
+Bounty Notice	Объявление о награде
+Bullet	Пуля
+Cannonball	Пушечное ядро
+Cloak	Плащ
+Container	Контейнер
+Crafting Material	Материал для крафта
+Currency	Валюта
+Damaged Gear	Повреждённое снаряжение
+Decoration	Украшение
+Development	Разработка
+Document	Документ
+Drink	Напиток
+Dye	Краситель
+Earring	Серьга
+Elixir	Эликсир
+Explosive	Взрывчатка
+Eyewear	Очки
+Fabric	Ткань
+Field-Cooked Food	Полевая еда
+Food	Еда
+Food Recipe	Рецепт еды
+Furniture Recipe	Рецепт мебели
+Gimmick	Механизм
+Gloves	Перчатки
+Goods	Товары
+Helm	Шлем
+Herb	Трава
+Hide	Шкура
+Honey	Мёд
+Household Item	Бытовой предмет
+Ingredient	Ингредиент
+Insect	Насекомое
+Keepsake	Памятная вещь
+Key	Ключ
+Key Item	Ключевой предмет
+Kuku Core	Ядро Куку
+Kuku Currency	Валюта Куку
+Kuku Pot	Котелок Куку
+Kuku Pot Item	Предмет котелка Куку
+Kuku Power Core	Энергоядро Куку
+Lamp	Лампа
+Legendary Animal Report	Отчёт о легендарном звере
+Light	Свет
+Magic Bullet	Магическая пуля
+Mask	Маска
+Mount Feed	Корм для скакуна
+Mount Gear	Снаряжение скакуна
+Mount Utility	Принадлежность скакуна
+Necklace	Ожерелье
+Note	Заметка
+Ore	Руда
+Ornament	Орнамент
+Painting	Картина
+Pet Gear	Снаряжение питомца
+Poster	Плакат
+Potion	Зелье
+Potion Recipe	Рецепт зелья
+Quest Item	Квестовый предмет
+Recipe	Рецепт
+Recipe Book	Книга рецептов
+Ring	Кольцо
+Sealed Artifact	Запечатанный артефакт
+Seed	Семя
+Shield	Щит
+Skill Book	Книга навыков
+Skill Poster	Плакат навыков
+Stat Boost	Усиление характеристик
+Stone	Камень
+Store Food	Магазинная еда
+Tool	Инструмент
+Trade Good	Торговый товар
+Treasure	Сокровище
+Treasure Map	Карта сокровищ
+Unsellable	Непродающееся
+Vehicle Part	Деталь транспорта
+Vehicle Recipe	Рецепт транспорта
+Weapon	Оружие

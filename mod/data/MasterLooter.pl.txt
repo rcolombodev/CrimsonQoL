@@ -1039,97 +1039,97 @@ Epic	Epicki
 Legendary	Legendarny
 Campfire / Kitchen	Ognisko / Kuchnia
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Skrzynia sprzętu Otchłani
+Abyss Gear Recipe	Przepis na sprzęt Otchłani
+Abyss Item	Przedmiot Otchłani
+Accessory	Akcesorium
+Ammo	Amunicja
+Ammo Bundle	Paczka amunicji
+Amphibian	Płaz
+Animal	Zwierzę
+Armor Recipe	Przepis na pancerz
+Arrow	Strzała
+Artifact	Artefakt
+Bait	Przynęta
+Basic Ingredient	Podstawowy składnik
+Body Armor	Pancerz
+Bone	Kość
+Book	Księga
+Boots	Buty
+Bounty Notice	List gończy
+Bullet	Pocisk
+Cannonball	Kula armatnia
+Cloak	Płaszcz
+Container	Pojemnik
+Crafting Material	Materiał rzemieślniczy
+Currency	Waluta
+Damaged Gear	Uszkodzony sprzęt
+Decoration	Dekoracja
+Development	Rozwój
+Document	Dokument
+Drink	Napój
+Dye	Barwnik
+Earring	Kolczyk
+Elixir	Eliksir
+Explosive	Materiał wybuchowy
+Eyewear	Okulary
+Fabric	Tkanina
+Field-Cooked Food	Jedzenie polowe
+Food	Jedzenie
+Food Recipe	Przepis kulinarny
+Furniture Recipe	Przepis na mebel
+Gimmick	Mechanizm
+Gloves	Rękawice
+Goods	Towary
+Helm	Hełm
+Herb	Zioło
+Hide	Skóra
+Honey	Miód
+Household Item	Przedmiot domowy
+Ingredient	Składnik
+Insect	Owad
+Keepsake	Pamiątka
+Key	Klucz
+Key Item	Przedmiot kluczowy
+Kuku Core	Rdzeń Kuku
+Kuku Currency	Waluta Kuku
+Kuku Pot	Garnek Kuku
+Kuku Pot Item	Przedmiot garnka Kuku
+Kuku Power Core	Rdzeń mocy Kuku
+Lamp	Lampa
+Legendary Animal Report	Raport o legendarnym zwierzęciu
+Light	Światło
+Magic Bullet	Magiczny pocisk
+Mask	Maska
+Mount Feed	Pasza dla wierzchowca
+Mount Gear	Sprzęt dla wierzchowca
+Mount Utility	Akcesorium wierzchowca
+Necklace	Naszyjnik
+Note	Notatka
+Ore	Ruda
+Ornament	Ozdoba
+Painting	Obraz
+Pet Gear	Sprzęt dla zwierzaka
+Poster	Plakat
+Potion	Mikstura
+Potion Recipe	Przepis na miksturę
+Quest Item	Przedmiot fabularny
+Recipe	Przepis
+Recipe Book	Księga przepisów
+Ring	Pierścień
+Sealed Artifact	Zapieczętowany artefakt
+Seed	Nasienie
+Shield	Tarcza
+Skill Book	Księga umiejętności
+Skill Poster	Plakat umiejętności
+Stat Boost	Wzmocnienie statystyk
+Stone	Kamień
+Store Food	Jedzenie ze sklepu
+Tool	Narzędzie
+Trade Good	Towar handlowy
+Treasure	Skarb
+Treasure Map	Mapa skarbów
+Unsellable	Niesprzedawalne
+Vehicle Part	Część pojazdu
+Vehicle Recipe	Przepis na pojazd
+Weapon	Broń

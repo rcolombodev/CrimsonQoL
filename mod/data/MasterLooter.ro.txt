@@ -1037,97 +1037,97 @@ Epic	Epic
 Legendary	Legendar
 Campfire / Kitchen	Foc de tabără / Bucătărie
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
+Abyss Gear Box	Cutie cu echipament al Abisului
+Abyss Gear Recipe	Rețetă de echipament al Abisului
+Abyss Item	Obiect al Abisului
+Accessory	Accesoriu
+Ammo	Muniție
+Ammo Bundle	Pachet de muniție
+Amphibian	Amfibian
 Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
+Armor Recipe	Rețetă de armură
+Arrow	Săgeată
+Artifact	Artefact
+Bait	Momeală
+Basic Ingredient	Ingredient de bază
+Body Armor	Armură de corp
+Bone	Os
+Book	Carte
+Boots	Cizme
+Bounty Notice	Anunț de recompensă
+Bullet	Glonț
+Cannonball	Ghiulea
+Cloak	Pelerină
+Container	Recipient
+Crafting Material	Material de meșteșug
+Currency	Monedă
+Damaged Gear	Echipament avariat
+Decoration	Decorațiune
+Development	Dezvoltare
 Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
+Drink	Băutură
+Dye	Vopsea
+Earring	Cercel
 Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
+Explosive	Exploziv
+Eyewear	Ochelari
+Fabric	Țesătură
+Field-Cooked Food	Mâncare de campanie
+Food	Mâncare
+Food Recipe	Rețetă culinară
+Furniture Recipe	Rețetă de mobilier
+Gimmick	Mecanism
+Gloves	Mănuși
+Goods	Bunuri
+Helm	Coif
+Herb	Iarbă
+Hide	Piele
+Honey	Miere
+Household Item	Obiect casnic
 Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
+Insect	Insectă
+Keepsake	Amintire
+Key	Cheie
+Key Item	Obiect-cheie
+Kuku Core	Nucleu Kuku
+Kuku Currency	Monedă Kuku
+Kuku Pot	Oală Kuku
+Kuku Pot Item	Obiect pentru Oala Kuku
+Kuku Power Core	Nucleu de putere Kuku
+Lamp	Lampă
+Legendary Animal Report	Raport de animal legendar
+Light	Lumină
+Magic Bullet	Glonț magic
+Mask	Mască
+Mount Feed	Hrană pentru mount
+Mount Gear	Echipament de mount
+Mount Utility	Utilitar de mount
+Necklace	Colier
+Note	Notă
+Ore	Minereu
 Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Painting	Tablou
+Pet Gear	Echipament pentru animal
+Poster	Afiș
+Potion	Poțiune
+Potion Recipe	Rețetă de poțiune
+Quest Item	Obiect de misiune
+Recipe	Rețetă
+Recipe Book	Carte de rețete
+Ring	Inel
+Sealed Artifact	Artefact sigilat
+Seed	Sămânță
+Shield	Scut
+Skill Book	Carte de abilități
+Skill Poster	Afiș de abilități
+Stat Boost	Creștere de statistici
+Stone	Piatră
+Store Food	Mâncare din magazin
+Tool	Unealtă
+Trade Good	Bun comercial
+Treasure	Comoară
+Treasure Map	Harta comorii
+Unsellable	Nevandabil
+Vehicle Part	Piesă de vehicul
+Vehicle Recipe	Rețetă de vehicul
+Weapon	Armă

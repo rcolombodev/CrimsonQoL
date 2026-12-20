@@ -1036,97 +1036,97 @@ Epic	英雄
 Legendary	伝説
 Campfire / Kitchen	焚き火 / キッチン
 mat.	素材
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	深淵の装備箱
+Abyss Gear Recipe	深淵の装備レシピ
+Abyss Item	深淵アイテム
+Accessory	アクセサリー
+Ammo	弾薬
+Ammo Bundle	弾薬束
+Amphibian	両生類
+Animal	動物
+Armor Recipe	防具レシピ
+Arrow	矢
+Artifact	アーティファクト
+Bait	餌
+Basic Ingredient	基本素材
+Body Armor	胴防具
+Bone	骨
+Book	本
+Boots	ブーツ
+Bounty Notice	賞金首手配書
+Bullet	弾丸
+Cannonball	砲弾
+Cloak	マント
+Container	容器
+Crafting Material	クラフト素材
+Currency	通貨
+Damaged Gear	破損した装備
+Decoration	装飾
+Development	開発用
+Document	書類
+Drink	飲み物
+Dye	染料
+Earring	イヤリング
+Elixir	エリクサー
+Explosive	爆発物
+Eyewear	眼鏡
+Fabric	布
+Field-Cooked Food	携帯食料
+Food	食料
+Food Recipe	料理レシピ
+Furniture Recipe	家具レシピ
+Gimmick	ギミック
+Gloves	手袋
+Goods	物資
+Helm	兜
+Herb	薬草
+Hide	皮革
+Honey	蜂蜜
+Household Item	日用品
+Ingredient	材料
+Insect	昆虫
+Keepsake	記念品
+Key	鍵
+Key Item	重要アイテム
+Kuku Core	ククコア
+Kuku Currency	クク通貨
+Kuku Pot	クク鍋
+Kuku Pot Item	クク鍋アイテム
+Kuku Power Core	ククパワーコア
+Lamp	ランプ
+Legendary Animal Report	伝説の動物報告
+Light	明かり
+Magic Bullet	魔法弾
+Mask	仮面
+Mount Feed	騎乗動物の餌
+Mount Gear	騎乗装備
+Mount Utility	騎乗用品
+Necklace	ネックレス
+Note	メモ
+Ore	鉱石
+Ornament	飾り
+Painting	絵画
+Pet Gear	ペット装備
+Poster	ポスター
+Potion	ポーション
+Potion Recipe	ポーションレシピ
+Quest Item	クエストアイテム
+Recipe	レシピ
+Recipe Book	レシピ本
+Ring	指輪
+Sealed Artifact	封印されたアーティファクト
+Seed	種
+Shield	盾
+Skill Book	スキルブック
+Skill Poster	スキルポスター
+Stat Boost	能力強化
+Stone	石
+Store Food	店売り食料
+Tool	道具
+Trade Good	交易品
+Treasure	宝物
+Treasure Map	宝の地図
+Unsellable	売却不可
+Vehicle Part	乗り物部品
+Vehicle Recipe	乗り物レシピ
+Weapon	武器

@@ -1,0 +1,579 @@
+#include "core/locpack.h"
+
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <memory>
+#include <shared_mutex>
+#include <unordered_map>
+#include <vector>
+
+#include "core/log.h"
+#include "core/paths.h"
+
+namespace ml::LocPack
+{
+    namespace
+    {
+        struct ItemLoc
+        {
+            std::string name;
+            std::string desc;
+        };
+
+        struct Pack
+        {
+            std::string code;
+            std::unordered_map<uint32_t, ItemLoc>     items;
+            std::unordered_map<std::string, std::string> setNames;
+            std::unordered_map<std::string, std::string> setEffects;
+            std::unordered_map<uint32_t, MountLoc>    mounts;
+            std::unordered_map<uint32_t, PetLoc>      pets;
+            std::unordered_map<std::string, std::string> enemies; // lowercase PT-BR -> localized
+            std::unordered_map<std::string, std::string> quests;  // exact EN -> localized
+        };
+
+        struct LangMapEntry
+        {
+            const char* ui;
+            const char* pack;
+        };
+
+        static const LangMapEntry kLangMap[] = {
+            { "en",     "eng"    },
+            { "pt-br",  "por-br" },
+            { "es",     "spa-es" },
+            { "es-419", "spa-mx" },
+            { "fr",     "fre"    },
+            { "de",     "ger"    },
+            { "it",     "ita"    },
+            { "ja",     "jpn"    },
+            { "ko",     "kor"    },
+            { "ru",     "rus"    },
+            { "tr",     "tur"    },
+            { "pl",     "pol"    },
+            { "zh-cn",  "zho-cn" },
+            { "zh-tw",  "zho-tw" },
+        };
+
+        std::shared_mutex     g_mu;
+        std::unique_ptr<Pack> g_active;
+        std::unique_ptr<Pack> g_fallback;
+        std::string           g_activeUi;
+        std::string           g_activeCode;
+        std::atomic<uint64_t> g_version{ 0 };
+        const std::string     g_empty;
+
+        bool IsPtUi(const char* uiLang)
+        {
+            return uiLang && _strnicmp(uiLang, "pt", 2) == 0;
+        }
+
+        // ASCII + Latin-1/UTF-8 lowercase matching Python str.lower() for Latin accented names.
+        std::string LowerUtf8Key(const std::string& s)
+        {
+            std::string out;
+            out.reserve(s.size());
+            for (size_t i = 0; i < s.size(); ++i)
+            {
+                const unsigned char c = static_cast<unsigned char>(s[i]);
+                if (c >= 'A' && c <= 'Z')
+                {
+                    out.push_back(static_cast<char>(c - 'A' + 'a'));
+                }
+                else if (c == 0xC3 && i + 1 < s.size())
+                {
+                    const unsigned char c2 = static_cast<unsigned char>(s[i + 1]);
+                    out.push_back(static_cast<char>(c));
+                    // UTF-8 Latin-1 uppercase U+00C0..U+00DE (0x80..0x9E, excl. 0x97) -> +0x20
+                    if (c2 >= 0x80 && c2 <= 0x9E && c2 != 0x97)
+                        out.push_back(static_cast<char>(c2 + 0x20));
+                    else
+                        out.push_back(static_cast<char>(c2));
+                    ++i;
+                }
+                else
+                {
+                    out.push_back(static_cast<char>(c));
+                }
+            }
+            return out;
+        }
+
+        std::string Unescape(const std::string& raw)
+        {
+            if (raw.find('\\') == std::string::npos) return raw;
+            std::string out;
+            out.reserve(raw.size());
+            for (size_t i = 0; i < raw.size(); ++i)
+            {
+                if (raw[i] == '\\' && i + 1 < raw.size())
+                {
+                    if (raw[i + 1] == 'n') { out.push_back('\n'); ++i; continue; }
+                    if (raw[i + 1] == 't') { out.push_back('\t'); ++i; continue; }
+                    if (raw[i + 1] == '\\') { out.push_back('\\'); ++i; continue; }
+                }
+                out.push_back(raw[i]);
+            }
+            return out;
+        }
+
+        void SplitTabs(const std::string& line, std::vector<std::string>& cols)
+        {
+            cols.clear();
+            size_t pos = 0;
+            while (pos <= line.size())
+            {
+                const size_t tab = line.find('\t', pos);
+                if (tab == std::string::npos)
+                {
+                    cols.push_back(line.substr(pos));
+                    break;
+                }
+                cols.push_back(line.substr(pos, tab - pos));
+                pos = tab + 1;
+            }
+        }
+
+        std::unique_ptr<Pack> LoadPackFile(const char* packCode)
+        {
+            if (!packCode || !*packCode) return nullptr;
+            wchar_t rel[128];
+            _snwprintf_s(rel, _TRUNCATE, L"loc\\CrimsonQoL.loc.%hs.tsv", packCode);
+            const std::wstring full = Paths::File(rel);
+            FILE* f = _wfopen(full.c_str(), L"rb");
+            if (!f) return nullptr;
+
+            std::string text;
+            char buf[65536];
+            size_t n;
+            while ((n = fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
+            fclose(f);
+            if (text.empty()) return nullptr;
+
+            auto pack = std::make_unique<Pack>();
+            pack->code = packCode;
+            pack->items.reserve(9000);
+            pack->quests.reserve(11000);
+            pack->enemies.reserve(512);
+            pack->setNames.reserve(160);
+            pack->setEffects.reserve(160);
+            pack->mounts.reserve(64);
+            pack->pets.reserve(96);
+
+            std::vector<std::string> cols;
+            cols.reserve(8);
+            size_t pos = 0;
+            if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF &&
+                static_cast<unsigned char>(text[1]) == 0xBB && static_cast<unsigned char>(text[2]) == 0xBF)
+            {
+                pos = 3;
+            }
+
+            while (pos < text.size())
+            {
+                size_t eol = text.find('\n', pos);
+                if (eol == std::string::npos) eol = text.size();
+                size_t len = eol - pos;
+                if (len > 0 && text[pos + len - 1] == '\r') --len;
+                if (len > 0 && text[pos] != '#')
+                {
+                    SplitTabs(text.substr(pos, len), cols);
+                    if (cols.size() >= 3)
+                    {
+                        const std::string& tag = cols[0];
+                        if (tag == "I")
+                        {
+                            const uint32_t key = static_cast<uint32_t>(strtoul(cols[1].c_str(), nullptr, 10));
+                            if (key)
+                            {
+                                ItemLoc il;
+                                il.name = Unescape(cols[2]);
+                                if (cols.size() >= 4) il.desc = Unescape(cols[3]);
+                                pack->items[key] = std::move(il);
+                            }
+                        }
+                        else if (tag == "SN")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->setNames[cols[1]] = Unescape(cols[2]);
+                        }
+                        else if (tag == "SE")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->setEffects[cols[1]] = Unescape(cols[2]);
+                        }
+                        else if (tag == "M")
+                        {
+                            const uint32_t sk = static_cast<uint32_t>(strtoul(cols[1].c_str(), nullptr, 10));
+                            if (sk)
+                            {
+                                MountLoc ml;
+                                ml.name = Unescape(cols[2]);
+                                if (cols.size() >= 4) ml.family = Unescape(cols[3]);
+                                if (cols.size() >= 5) ml.desc = Unescape(cols[4]);
+                                if (cols.size() >= 6) ml.stats = Unescape(cols[5]);
+                                if (cols.size() >= 7) ml.trust = Unescape(cols[6]);
+                                pack->mounts[sk] = std::move(ml);
+                            }
+                        }
+                        else if (tag == "P")
+                        {
+                            const uint32_t sk = static_cast<uint32_t>(strtoul(cols[1].c_str(), nullptr, 10));
+                            if (sk)
+                            {
+                                PetLoc pl;
+                                pl.name = Unescape(cols[2]);
+                                if (cols.size() >= 4) pl.region = Unescape(cols[3]);
+                                if (cols.size() >= 5) pl.desc = Unescape(cols[4]);
+                                if (cols.size() >= 6) pl.favFood = Unescape(cols[5]);
+                                if (cols.size() >= 7) pl.trust = Unescape(cols[6]);
+                                if (cols.size() >= 8) pl.tip = Unescape(cols[7]);
+                                pack->pets[sk] = std::move(pl);
+                            }
+                        }
+                        else if (tag == "C")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->enemies[LowerUtf8Key(cols[1])] = Unescape(cols[2]);
+                        }
+                        else if (tag == "Q")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->quests[cols[1]] = Unescape(cols[2]);
+                        }
+                    }
+                }
+                pos = (eol < text.size()) ? (eol + 1) : eol;
+            }
+
+            LOG("[locpack] loaded loc\\CrimsonQoL.loc.%s.tsv (%zu items, %zu sets, %zu mounts, %zu pets, %zu enemies, %zu quests)",
+                packCode, pack->items.size(), pack->setNames.size(), pack->mounts.size(),
+                pack->pets.size(), pack->enemies.size(), pack->quests.size());
+            return pack;
+        }
+
+        const std::string& LookupEnemyLocked(const std::string& ptBrName)
+        {
+            if (ptBrName.empty()) return g_empty;
+            const std::string lo = LowerUtf8Key(ptBrName);
+            if (g_active)
+            {
+                const auto it = g_active->enemies.find(lo);
+                if (it != g_active->enemies.end() && !it->second.empty()) return it->second;
+            }
+            if (g_fallback)
+            {
+                const auto it = g_fallback->enemies.find(lo);
+                if (it != g_fallback->enemies.end() && !it->second.empty()) return it->second;
+            }
+            return g_empty;
+        }
+
+        const std::string& LookupQuestLocked(const std::string& enName)
+        {
+            if (enName.empty()) return g_empty;
+            if (g_active)
+            {
+                const auto it = g_active->quests.find(enName);
+                if (it != g_active->quests.end() && !it->second.empty()) return it->second;
+            }
+            if (g_fallback)
+            {
+                const auto it = g_fallback->quests.find(enName);
+                if (it != g_fallback->quests.end() && !it->second.empty()) return it->second;
+            }
+            return g_empty;
+        }
+    }
+
+    const char* MapLangCode(const char* uiLang)
+    {
+        if (!uiLang || !*uiLang) return "eng";
+        for (const auto& entry : kLangMap)
+        {
+            if (_stricmp(uiLang, entry.ui) == 0)
+                return entry.pack;
+        }
+        return nullptr;
+    }
+
+    bool Load(const char* uiLang)
+    {
+        const char* normalizedUi = (uiLang && *uiLang) ? uiLang : "en";
+        const bool isPt = IsPtUi(normalizedUi);
+        const bool isEn = (_stricmp(normalizedUi, "en") == 0);
+        const char* mapped = MapLangCode(normalizedUi);
+        if (isPt && !mapped) mapped = "por-br"; // pt / pt-pt fall back to por-br pack if present
+
+        std::unique_lock<std::shared_mutex> lk(g_mu);
+        if (g_activeUi == normalizedUi && g_version.load(std::memory_order_relaxed) != 0)
+            return g_active != nullptr || g_fallback != nullptr;
+
+        std::unique_ptr<Pack> newActive;
+        std::unique_ptr<Pack> newFallback;
+
+        const bool wantEngFallback = (!isPt && !isEn);
+        // Reuse existing packs when switching between languages to avoid redundant disk reads.
+        auto takeOrLoad = [&](const char* code) -> std::unique_ptr<Pack> {
+            if (!code || !*code) return nullptr;
+            if (g_active && g_active->code == code) return std::move(g_active);
+            if (g_fallback && g_fallback->code == code) return std::move(g_fallback);
+            return LoadPackFile(code);
+        };
+
+        if (mapped)
+            newActive = takeOrLoad(mapped);
+        if (wantEngFallback)
+            newFallback = takeOrLoad("eng");
+
+        g_active = std::move(newActive);
+        g_fallback = std::move(newFallback);
+        g_activeUi = normalizedUi;
+        g_activeCode = g_active ? g_active->code : (g_fallback ? g_fallback->code : "");
+        g_version.fetch_add(1, std::memory_order_release);
+
+        if (!g_active && !g_fallback)
+            LOG("[locpack] no external loc pack found for \"%s\" (using embedded fallback)", normalizedUi);
+        return g_active != nullptr || g_fallback != nullptr;
+    }
+
+    uint64_t Version() { return g_version.load(std::memory_order_acquire); }
+
+    const char* ActivePackCode()
+    {
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return g_activeCode.c_str();
+    }
+
+    bool HasActivePack()
+    {
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return g_active != nullptr;
+    }
+
+    bool HasFallbackPack()
+    {
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return g_fallback != nullptr;
+    }
+
+    std::string CopyItemName(uint32_t key)
+    {
+        if (!key) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->items.find(key);
+            if (it != g_active->items.end() && !it->second.name.empty()) return it->second.name;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->items.find(key);
+            if (it != g_fallback->items.end() && !it->second.name.empty()) return it->second.name;
+        }
+        return {};
+    }
+
+    std::string CopyEnemyName(const std::string& ptBrName)
+    {
+        if (ptBrName.empty()) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return LookupEnemyLocked(ptBrName);
+    }
+
+    std::string CopyQuestName(const std::string& enName)
+    {
+        if (enName.empty()) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return LookupQuestLocked(enName);
+    }
+
+    std::string TranslateQuestList(const std::string& rawBody)
+    {
+        if (rawBody.empty()) return rawBody;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (!g_active && !g_fallback) return rawBody;
+
+        const std::string& fullHit = LookupQuestLocked(rawBody);
+        if (!fullHit.empty()) return fullHit;
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        bool any = false;
+        size_t pos = 0;
+        while (pos < rawBody.size())
+        {
+            size_t comma = rawBody.find(", ", pos);
+            if (comma == std::string::npos) comma = rawBody.size();
+            const std::string tok = rawBody.substr(pos, comma - pos);
+            if (pos > 0) out += ", ";
+            const size_t sep = tok.find(" - ");
+            if (sep != std::string::npos)
+            {
+                const std::string lhs = tok.substr(0, sep);
+                const std::string rhs = tok.substr(sep + 3);
+                const std::string& tl = LookupQuestLocked(lhs);
+                const std::string& tr = LookupQuestLocked(rhs);
+                if (!tl.empty() || !tr.empty()) any = true;
+                out += (!tl.empty() ? tl : lhs) + " - " + (!tr.empty() ? tr : rhs);
+            }
+            else
+            {
+                const std::string& t = LookupQuestLocked(tok);
+                if (!t.empty()) { out += t; any = true; }
+                else out += tok;
+            }
+            pos = (comma < rawBody.size()) ? (comma + 2) : comma;
+        }
+        return any ? out : rawBody;
+    }
+
+    std::string TranslateEnemyList(const std::string& rawBody)
+    {
+        if (rawBody.empty()) return rawBody;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (!g_active && !g_fallback) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        bool any = false;
+        size_t pos = 0;
+        while (pos < rawBody.size())
+        {
+            size_t comma = rawBody.find(',', pos);
+            if (comma == std::string::npos) comma = rawBody.size();
+            std::string tok = rawBody.substr(pos, comma - pos);
+            if (pos > 0) out += ", ";
+            while (!tok.empty() && tok.front() == ' ') tok.erase(tok.begin());
+            while (!tok.empty() && tok.back() == ' ') tok.pop_back();
+            if (tok.empty() || tok.front() == '+')
+            {
+                out += tok;
+            }
+            else
+            {
+                std::string suffix;
+                if (tok.back() == ')')
+                {
+                    const size_t lp = tok.rfind(" (");
+                    if (lp != std::string::npos)
+                    {
+                        suffix = tok.substr(lp);
+                        tok.resize(lp);
+                        while (!tok.empty() && tok.back() == ' ') tok.pop_back();
+                    }
+                }
+                const std::string& tr = LookupEnemyLocked(tok);
+                if (!tr.empty()) { out += tr; any = true; }
+                else out += tok;
+                out += suffix;
+            }
+            pos = (comma < rawBody.size()) ? (comma + 1) : comma;
+        }
+        return any ? out : rawBody;
+    }
+
+    const std::string& ItemName(uint32_t key)
+    {
+        if (!key) return g_empty;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->items.find(key);
+            if (it != g_active->items.end() && !it->second.name.empty()) return it->second.name;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->items.find(key);
+            if (it != g_fallback->items.end() && !it->second.name.empty()) return it->second.name;
+        }
+        return g_empty;
+    }
+
+    const std::string& ItemDesc(uint32_t key)
+    {
+        if (!key) return g_empty;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->items.find(key);
+            if (it != g_active->items.end() && !it->second.desc.empty()) return it->second.desc;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->items.find(key);
+            if (it != g_fallback->items.end() && !it->second.desc.empty()) return it->second.desc;
+        }
+        return g_empty;
+    }
+
+    const std::string& SetName(const std::string& setKey)
+    {
+        if (setKey.empty()) return g_empty;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->setNames.find(setKey);
+            if (it != g_active->setNames.end() && !it->second.empty()) return it->second;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->setNames.find(setKey);
+            if (it != g_fallback->setNames.end() && !it->second.empty()) return it->second;
+        }
+        return g_empty;
+    }
+
+    const std::string& SetEffect(const std::string& setKey)
+    {
+        if (setKey.empty()) return g_empty;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->setEffects.find(setKey);
+            if (it != g_active->setEffects.end() && !it->second.empty()) return it->second;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->setEffects.find(setKey);
+            if (it != g_fallback->setEffects.end() && !it->second.empty()) return it->second;
+        }
+        return g_empty;
+    }
+
+    const MountLoc* FindMount(uint32_t synthKey)
+    {
+        if (!synthKey) return nullptr;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->mounts.find(synthKey);
+            if (it != g_active->mounts.end()) return &it->second;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->mounts.find(synthKey);
+            if (it != g_fallback->mounts.end()) return &it->second;
+        }
+        return nullptr;
+    }
+
+    const PetLoc* FindPet(uint32_t synthKey)
+    {
+        if (!synthKey) return nullptr;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (g_active)
+        {
+            const auto it = g_active->pets.find(synthKey);
+            if (it != g_active->pets.end()) return &it->second;
+        }
+        if (g_fallback)
+        {
+            const auto it = g_fallback->pets.find(synthKey);
+            if (it != g_fallback->pets.end()) return &it->second;
+        }
+        return nullptr;
+    }
+}

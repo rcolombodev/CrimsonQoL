@@ -1040,97 +1040,97 @@ Epic	Episk
 Legendary	Legendarisk
 Campfire / Kitchen	Bål / Kjøkken
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
+Abyss Gear Box	Avgrunns-utstyrskiste
+Abyss Gear Recipe	Avgrunns-utstyrsoppskrift
+Abyss Item	Avgrunnsgjenstand
+Accessory	Tilbehør
+Ammo	Ammunisjon
+Ammo Bundle	Ammunisjonspakke
+Amphibian	Amfibium
+Animal	Dyr
+Armor Recipe	Rustningsoppskrift
+Arrow	Pil
+Artifact	Artefakt
+Bait	Agn
+Basic Ingredient	Basisingrediens
+Body Armor	Kroppsrustning
+Bone	Bein
+Book	Bok
+Boots	Støvler
+Bounty Notice	Dusørplakat
+Bullet	Kule
+Cannonball	Kanonkule
+Cloak	Kappe
+Container	Beholder
+Crafting Material	Håndverksmateriale
+Currency	Valuta
+Damaged Gear	Skadet utstyr
+Decoration	Dekorasjon
+Development	Utvikling
+Document	Dokument
+Drink	Drikke
+Dye	Fargestoff
+Earring	Øredobb
+Elixir	Eliksir
+Explosive	Sprengstoff
+Eyewear	Briller
+Fabric	Stoff
+Field-Cooked Food	Feltlaget mat
+Food	Mat
+Food Recipe	Matoppskrift
+Furniture Recipe	Møbeloppskrift
+Gimmick	Mekanisme
+Gloves	Hansker
+Goods	Varer
+Helm	Hjelm
+Herb	Urt
+Hide	Skinn
+Honey	Honning
+Household Item	Husholdningsgjenstand
+Ingredient	Ingrediens
+Insect	Insekt
+Keepsake	Minnegjenstand
+Key	Nøkkel
+Key Item	Nøkkelgjenstand
+Kuku Core	Kuku-kjerne
+Kuku Currency	Kuku-valuta
+Kuku Pot	Kuku-gryte
+Kuku Pot Item	Kuku-grytegjenstand
+Kuku Power Core	Kuku-kraftkjerne
+Lamp	Lampe
+Legendary Animal Report	Rapport om legendarisk dyr
+Light	Lys
+Magic Bullet	Magisk kule
+Mask	Maske
+Mount Feed	Ridedyrfôr
+Mount Gear	Ridedyrutstyr
+Mount Utility	Ridedyrverktøy
+Necklace	Halskjede
+Note	Notat
+Ore	Malm
 Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
+Painting	Maleri
+Pet Gear	Kjæledyrutstyr
+Poster	Plakat
+Potion	Eliksir
+Potion Recipe	Eliksiroppskrift
+Quest Item	Oppdragsgjenstand
+Recipe	Oppskrift
+Recipe Book	Oppskriftsbok
 Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Sealed Artifact	Forseglet artefakt
+Seed	Frø
+Shield	Skjold
+Skill Book	Ferdighetsbok
+Skill Poster	Ferdighetsplakat
+Stat Boost	Evneforsterkning
+Stone	Stein
+Store Food	Butikkmat
+Tool	Verktøy
+Trade Good	Handelsvare
+Treasure	Skatt
+Treasure Map	Skattekart
+Unsellable	Uselgelig
+Vehicle Part	Kjøretøydel
+Vehicle Recipe	Kjøretøyoppskrift
+Weapon	Våpen

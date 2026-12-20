@@ -1036,97 +1036,97 @@ Epic	Sử thi
 Legendary	Huyền thoại
 Campfire / Kitchen	Lửa trại / Bếp
 mat.	nl.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Rương trang bị Vực Thẳm
+Abyss Gear Recipe	Công thức trang bị Vực Thẳm
+Abyss Item	Vật phẩm Vực Thẳm
+Accessory	Phụ kiện
+Ammo	Đạn dược
+Ammo Bundle	Gói đạn dược
+Amphibian	Lưỡng cư
+Animal	Động vật
+Armor Recipe	Công thức giáp
+Arrow	Mũi tên
+Artifact	Cổ vật
+Bait	Mồi nhử
+Basic Ingredient	Nguyên liệu cơ bản
+Body Armor	Giáp thân
+Bone	Xương
+Book	Sách
+Boots	Giày ủng
+Bounty Notice	Thông báo truy nã
+Bullet	Đạn
+Cannonball	Đạn pháo
+Cloak	Áo choàng
+Container	Vật chứa
+Crafting Material	Vật liệu chế tạo
+Currency	Tiền tệ
+Damaged Gear	Trang bị hư hại
+Decoration	Trang trí
+Development	Phát triển
+Document	Tài liệu
+Drink	Đồ uống
+Dye	Thuốc nhuộm
+Earring	Khuyên tai
+Elixir	Thuốc tiên
+Explosive	Chất nổ
+Eyewear	Kính mắt
+Fabric	Vải
+Field-Cooked Food	Thức ăn dã chiến
+Food	Thức ăn
+Food Recipe	Công thức món ăn
+Furniture Recipe	Công thức nội thất
+Gimmick	Cơ chế
+Gloves	Găng tay
+Goods	Hàng hóa
+Helm	Mũ giáp
+Herb	Thảo mộc
+Hide	Da thú
+Honey	Mật ong
+Household Item	Đồ gia dụng
+Ingredient	Nguyên liệu
+Insect	Côn trùng
+Keepsake	Kỷ vật
+Key	Chìa khóa
+Key Item	Vật phẩm chìa khóa
+Kuku Core	Lõi Kuku
+Kuku Currency	Tiền tệ Kuku
+Kuku Pot	Nồi Kuku
+Kuku Pot Item	Vật phẩm nồi Kuku
+Kuku Power Core	Lõi năng lượng Kuku
+Lamp	Đèn
+Legendary Animal Report	Báo cáo thú huyền thoại
+Light	Ánh sáng
+Magic Bullet	Đạn ma thuật
+Mask	Mặt nạ
+Mount Feed	Thức ăn thú cưỡi
+Mount Gear	Trang bị thú cưỡi
+Mount Utility	Tiện ích thú cưỡi
+Necklace	Vòng cổ
+Note	Ghi chú
+Ore	Quặng
+Ornament	Đồ trang hoàng
+Painting	Tranh vẽ
+Pet Gear	Trang bị thú cưng
+Poster	Áp phích
+Potion	Thuốc
+Potion Recipe	Công thức thuốc
+Quest Item	Vật phẩm nhiệm vụ
+Recipe	Công thức
+Recipe Book	Sách công thức
+Ring	Nhẫn
+Sealed Artifact	Cổ vật phong ấn
+Seed	Hạt giống
+Shield	Khiên
+Skill Book	Sách kỹ năng
+Skill Poster	Áp phích kỹ năng
+Stat Boost	Tăng chỉ số
+Stone	Đá
+Store Food	Thức ăn cửa hàng
+Tool	Công cụ
+Trade Good	Hàng giao dịch
+Treasure	Kho báu
+Treasure Map	Bản đồ kho báu
+Unsellable	Không thể bán
+Vehicle Part	Linh kiện phương tiện
+Vehicle Recipe	Công thức phương tiện
+Weapon	Vũ khí

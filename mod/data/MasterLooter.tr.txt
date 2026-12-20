@@ -1036,97 +1036,97 @@ Epic	Destansı
 Legendary	Efsanevi
 Campfire / Kitchen	Kamp Ateşi / Mutfak
 mat.	mlz.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Uçurum Ekipman Sandığı
+Abyss Gear Recipe	Uçurum Ekipman Tarifi
+Abyss Item	Uçurum Eşyası
+Accessory	Aksesuar
+Ammo	Cephane
+Ammo Bundle	Cephane Paketi
+Amphibian	Amfibi
+Animal	Hayvan
+Armor Recipe	Zırh Tarifi
+Arrow	Ok
+Artifact	Eser
+Bait	Yem
+Basic Ingredient	Temel Malzeme
+Body Armor	Gövde Zırhı
+Bone	Kemik
+Book	Kitap
+Boots	Çizme
+Bounty Notice	Ödül İlanı
+Bullet	Mermi
+Cannonball	Top Güllesi
+Cloak	Pelerin
+Container	Kap
+Crafting Material	Üretim Malzemesi
+Currency	Para Birimi
+Damaged Gear	Hasarlı Ekipman
+Decoration	Dekorasyon
+Development	Geliştirme
+Document	Belge
+Drink	İçecek
+Dye	Boya
+Earring	Küpe
+Elixir	İksir
+Explosive	Patlayıcı
+Eyewear	Gözlük
+Fabric	Kumaş
+Field-Cooked Food	Sahra Yemeği
+Food	Yemek
+Food Recipe	Yemek Tarifi
+Furniture Recipe	Mobilya Tarifi
+Gimmick	Mekanizma
+Gloves	Eldiven
+Goods	Mallar
+Helm	Miğfer
+Herb	Bitki
+Hide	Post
+Honey	Bal
+Household Item	Ev Eşyası
+Ingredient	Malzeme
+Insect	Böcek
+Keepsake	Hatıra
+Key	Anahtar
+Key Item	Anahtar Eşya
+Kuku Core	Kuku Çekirdeği
+Kuku Currency	Kuku Para Birimi
+Kuku Pot	Kuku Kazanı
+Kuku Pot Item	Kuku Kazanı Eşyası
+Kuku Power Core	Kuku Güç Çekirdeği
+Lamp	Lamba
+Legendary Animal Report	Efsanevi Hayvan Raporu
+Light	Işık
+Magic Bullet	Büyülü Mermi
+Mask	Maske
+Mount Feed	Binek Yemi
+Mount Gear	Binek Ekipmanı
+Mount Utility	Binek Gereci
+Necklace	Kolye
+Note	Not
+Ore	Cevher
+Ornament	Süs
+Painting	Tablo
+Pet Gear	Evcil Hayvan Ekipmanı
+Poster	Afiş
+Potion	İksir
+Potion Recipe	İksir Tarifi
+Quest Item	Görev Eşyası
+Recipe	Tarif
+Recipe Book	Tarif Kitabı
+Ring	Yüzük
+Sealed Artifact	Mühürlü Eser
+Seed	Tohum
+Shield	Kalkan
+Skill Book	Beceri Kitabı
+Skill Poster	Beceri Afişi
+Stat Boost	Özellik Artışı
+Stone	Taş
+Store Food	Dükkan Yemeği
+Tool	Alet
+Trade Good	Ticaret Malı
+Treasure	Hazine
+Treasure Map	Hazine Haritası
+Unsellable	Satılamaz
+Vehicle Part	Araç Parçası
+Vehicle Recipe	Araç Tarifi
+Weapon	Silah

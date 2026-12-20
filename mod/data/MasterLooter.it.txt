@@ -1042,97 +1042,97 @@ Epic	Epico
 Legendary	Leggendario
 Campfire / Kitchen	Falò / Cucina
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Cassa equipaggiamento Abisso
+Abyss Gear Recipe	Ricetta equipaggiamento Abisso
+Abyss Item	Oggetto Abisso
+Accessory	Accessorio
+Ammo	Munizioni
+Ammo Bundle	Scorta di munizioni
+Amphibian	Anfibio
+Animal	Animale
+Armor Recipe	Ricetta armatura
+Arrow	Freccia
+Artifact	Manufatto
+Bait	Esca
+Basic Ingredient	Ingrediente base
+Body Armor	Armatura
+Bone	Osso
+Book	Libro
+Boots	Stivali
+Bounty Notice	Avviso di taglia
+Bullet	Proiettile
+Cannonball	Palla di cannone
+Cloak	Mantello
+Container	Contenitore
+Crafting Material	Materiale da creazione
+Currency	Valuta
+Damaged Gear	Equipaggiamento danneggiato
+Decoration	Decorazione
+Development	Sviluppo
+Document	Documento
+Drink	Bevanda
+Dye	Tintura
+Earring	Orecchino
+Elixir	Elisir
+Explosive	Esplosivo
+Eyewear	Occhiali
+Fabric	Tessuto
+Field-Cooked Food	Cibo da campo
+Food	Cibo
+Food Recipe	Ricetta di cucina
+Furniture Recipe	Ricetta mobili
+Gimmick	Meccanismo
+Gloves	Guanti
+Goods	Merci
+Helm	Elmo
+Herb	Erba
+Hide	Pelle
+Honey	Miele
+Household Item	Oggetto domestico
+Ingredient	Ingrediente
+Insect	Insetto
+Keepsake	Ricordo
+Key	Chiave
+Key Item	Oggetto chiave
+Kuku Core	Nucleo Kuku
+Kuku Currency	Valuta Kuku
+Kuku Pot	Pentola Kuku
+Kuku Pot Item	Oggetto Pentola Kuku
+Kuku Power Core	Nucleo energetico Kuku
+Lamp	Lampada
+Legendary Animal Report	Rapporto animale leggendario
+Light	Luce
+Magic Bullet	Proiettile magico
+Mask	Maschera
+Mount Feed	Mangime cavalcatura
+Mount Gear	Equipaggiamento cavalcatura
+Mount Utility	Accessorio cavalcatura
+Necklace	Collana
+Note	Nota
+Ore	Minerale grezzo
+Ornament	Ornamento
+Painting	Dipinto
+Pet Gear	Equipaggiamento animale
+Poster	Manifesto
+Potion	Pozione
+Potion Recipe	Ricetta pozione
+Quest Item	Oggetto missione
+Recipe	Ricetta
+Recipe Book	Libro di ricette
+Ring	Anello
+Sealed Artifact	Manufatto sigillato
+Seed	Seme
+Shield	Scudo
+Skill Book	Libro abilità
+Skill Poster	Manifesto abilità
+Stat Boost	Potenziamento stat
+Stone	Pietra
+Store Food	Cibo da negozio
+Tool	Strumento
+Trade Good	Merce di scambio
+Treasure	Tesoro
+Treasure Map	Mappa del tesoro
+Unsellable	Non vendibile
+Vehicle Part	Parte di veicolo
+Vehicle Recipe	Ricetta veicolo
+Weapon	Arma

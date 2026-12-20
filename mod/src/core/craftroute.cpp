@@ -5,6 +5,7 @@
 
 #include "core/checklist.h"
 #include "core/itemdb.h"
+#include "core/locpack.h"
 #include "core/log.h"
 #include "core/mappins.h"
 #include "core/text.h"
@@ -42,6 +43,8 @@ namespace CraftRoute
 
         std::string NameOf(uint32_t key)
         {
+            std::string loc = LocPack::CopyItemName(key);
+            if (!loc.empty()) return loc;
             const char* lang = Text::Language();
             if (lang && _strnicmp(lang, "pt", 2) == 0)
             {

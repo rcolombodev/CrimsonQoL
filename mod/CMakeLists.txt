@@ -67,6 +67,7 @@ add_library(MasterLooter SHARED
     src/core/creaturedb.cpp
     src/core/nodedb.cpp
     src/core/text.cpp
+    src/core/locpack.cpp
     src/hooks/dx12_hook.cpp
     src/hooks/input.cpp
     src/hooks/xinput_hook.cpp
@@ -176,6 +177,7 @@ add_executable(ml_tests EXCLUDE_FROM_ALL
     src/core/creaturedb.cpp
     src/core/rules.cpp
     src/core/text.cpp
+    src/core/locpack.cpp
 )
 target_include_directories(ml_tests PRIVATE src)
 target_compile_definitions(ml_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)

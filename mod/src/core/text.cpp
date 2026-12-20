@@ -9,6 +9,7 @@
 #include <set>
 #include <unordered_map>
 
+#include "locpack.h"
 #include "log.h"
 #include "paths.h"
 
@@ -138,8 +139,8 @@ namespace ml::Text
         g_rejected = 0;
         g_lang.clear();
         g_fromFile = false;
-        if (!lang || !*lang || _stricmp(lang, "en") == 0) { LOG("Menu language: English."); return true; }
-        if (!Nameable(lang)) { LOG_ERR("Menu language \"%s\": not a language name, staying in English.", lang); return false; }
+        if (!lang || !*lang || _stricmp(lang, "en") == 0) { LocPack::Load("en"); LOG("Menu language: English."); return true; }
+        if (!Nameable(lang)) { LocPack::Load("en"); LOG_ERR("Menu language \"%s\": not a language name, staying in English.", lang); return false; }
 
         wchar_t name[64], res[64];
         _snwprintf_s(name, _TRUNCATE, L"MasterLooter.%hs.txt", lang);
@@ -153,6 +154,7 @@ namespace ml::Text
         std::string text;
         if (!Paths::ReadDataText(name, res, text, &g_fromFile))
         {
+            LocPack::Load("en");
             LOG_ERR("Menu language \"%s\": no %ls beside the plugin and none built in, staying in English.", lang, name);
             return false;
         }
@@ -175,6 +177,7 @@ namespace ml::Text
             g_map[key] = val;
         }
         g_lang = lang;
+        LocPack::Load(g_lang.c_str());
         if (g_rejected)
             LOG_ERR("Menu language \"%s\": %d line(s) ignored because their %% placeholders did not match the English, which would read the wrong values.", lang, g_rejected);
         LOG("Menu language \"%s\": %d string(s) translated, from %s.", lang, static_cast<int>(g_map.size()),

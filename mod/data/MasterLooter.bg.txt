@@ -1039,97 +1039,97 @@ Epic	Епичен
 Legendary	Легендарен
 Campfire / Kitchen	Огън / Кухня
 mat.	мат.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Сандък с екипировка от Бездната
+Abyss Gear Recipe	Рецепта за екипировка от Бездната
+Abyss Item	Предмет от Бездната
+Accessory	Аксесоар
+Ammo	Амуниции
+Ammo Bundle	Пакет амуниции
+Amphibian	Земноводно
+Animal	Животно
+Armor Recipe	Рецепта за броня
+Arrow	Стрела
+Artifact	Артефакт
+Bait	Стръв
+Basic Ingredient	Основна съставка
+Body Armor	Броня
+Bone	Кост
+Book	Книга
+Boots	Ботуши
+Bounty Notice	Обявление за награда
+Bullet	Куршум
+Cannonball	Гюле
+Cloak	Наметало
+Container	Контейнер
+Crafting Material	Материал за изработка
+Currency	Валута
+Damaged Gear	Повредена екипировка
+Decoration	Украса
+Development	Разработка
+Document	Документ
+Drink	Напитка
+Dye	Боя
+Earring	Обица
+Elixir	Еликсир
+Explosive	Експлозив
+Eyewear	Очила
+Fabric	Плат
+Field-Cooked Food	Полева храна
+Food	Храна
+Food Recipe	Рецепта за храна
+Furniture Recipe	Рецепта за мебели
+Gimmick	Механизъм
+Gloves	Ръкавици
+Goods	Стока
+Helm	Шлем
+Herb	Билка
+Hide	Кожа
+Honey	Мед
+Household Item	Битов предмет
+Ingredient	Съставка
+Insect	Насекомо
+Keepsake	Спомен
+Key	Ключ
+Key Item	Ключов предмет
+Kuku Core	Ядро Куку
+Kuku Currency	Валута Куку
+Kuku Pot	Гърне Куку
+Kuku Pot Item	Предмет за гърне Куку
+Kuku Power Core	Енергийно ядро Куку
+Lamp	Лампа
+Legendary Animal Report	Доклад за легендарно животно
+Light	Светлина
+Magic Bullet	Магически куршум
+Mask	Маска
+Mount Feed	Храна за ездитно животно
+Mount Gear	Екипировка за ездитно животно
+Mount Utility	Пособие за ездитно животно
+Necklace	Колие
+Note	Бележка
+Ore	Руда
+Ornament	Орнамент
+Painting	Картина
+Pet Gear	Екипировка за домашен любимец
+Poster	Плакат
+Potion	Отвара
+Potion Recipe	Рецепта за отвара
+Quest Item	Предмет за куест
+Recipe	Рецепта
+Recipe Book	Книга с рецепти
+Ring	Пръстен
+Sealed Artifact	Запечатан артефакт
+Seed	Семе
+Shield	Щит
+Skill Book	Книга с умения
+Skill Poster	Плакат с умения
+Stat Boost	Усилване на параметър
+Stone	Камък
+Store Food	Храна от магазин
+Tool	Инструмент
+Trade Good	Търговска стока
+Treasure	Съкровище
+Treasure Map	Карта на съкровище
+Unsellable	Непродаваемо
+Vehicle Part	Част за превозно средство
+Vehicle Recipe	Рецепта за превозно средство
+Weapon	Оръжие

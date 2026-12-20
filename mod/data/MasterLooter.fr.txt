@@ -1038,97 +1038,97 @@ Epic	Épique
 Legendary	Légendaire
 Campfire / Kitchen	Feu de camp / Cuisine
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
+Abyss Gear Box	Coffre d'équipement des Abysses
+Abyss Gear Recipe	Recette d'équipement des Abysses
+Abyss Item	Objet des Abysses
+Accessory	Accessoire
+Ammo	Munitions
+Ammo Bundle	Lot de munitions
+Amphibian	Amphibien
 Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
+Armor Recipe	Recette d'armure
+Arrow	Flèche
+Artifact	Artefact
+Bait	Appât
+Basic Ingredient	Ingrédient de base
+Body Armor	Armure
+Bone	Os
+Book	Livre
+Boots	Bottes
+Bounty Notice	Avis de prime
+Bullet	Balle
+Cannonball	Boulet de canon
+Cloak	Cape
+Container	Conteneur
+Crafting Material	Matériau d'artisanat
+Currency	Monnaie
+Damaged Gear	Équipement endommagé
+Decoration	Décoration
+Development	Développement
 Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
+Drink	Boisson
+Dye	Teinture
+Earring	Boucle d'oreille
+Elixir	Élixir
+Explosive	Explosif
+Eyewear	Lunettes
+Fabric	Tissu
+Field-Cooked Food	Nourriture de terrain
+Food	Nourriture
+Food Recipe	Recette de cuisine
+Furniture Recipe	Recette de meuble
+Gimmick	Mécanisme
+Gloves	Gants
+Goods	Marchandises
+Helm	Heaume
+Herb	Herbe
+Hide	Peau
+Honey	Miel
+Household Item	Objet ménager
+Ingredient	Ingrédient
+Insect	Insecte
+Keepsake	Souvenir
+Key	Clé
+Key Item	Objet clé
+Kuku Core	Noyau Kuku
+Kuku Currency	Monnaie Kuku
+Kuku Pot	Marmite Kuku
+Kuku Pot Item	Objet de marmite Kuku
+Kuku Power Core	Noyau de puissance Kuku
+Lamp	Lampe
+Legendary Animal Report	Rapport d'animal légendaire
+Light	Lumière
+Magic Bullet	Balle magique
+Mask	Masque
+Mount Feed	Nourriture de monture
+Mount Gear	Équipement de monture
+Mount Utility	Utilitaire de monture
+Necklace	Collier
 Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
+Ore	Minerai
+Ornament	Ornement
+Painting	Tableau
+Pet Gear	Équipement de familier
+Poster	Affiche
 Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Potion Recipe	Recette de potion
+Quest Item	Objet de quête
+Recipe	Recette
+Recipe Book	Livre de recettes
+Ring	Anneau
+Sealed Artifact	Artefact scellé
+Seed	Graine
+Shield	Bouclier
+Skill Book	Livre de compétence
+Skill Poster	Affiche de compétence
+Stat Boost	Bonus de stat
+Stone	Pierre
+Store Food	Nourriture achetée
+Tool	Outil
+Trade Good	Bien commercial
+Treasure	Trésor
+Treasure Map	Carte au trésor
+Unsellable	Invendable
+Vehicle Part	Pièce de véhicule
+Vehicle Recipe	Recette de véhicule
+Weapon	Arme

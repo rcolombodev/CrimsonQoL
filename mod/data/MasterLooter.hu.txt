@@ -1039,97 +1039,97 @@ Epic	Epikus
 Legendary	Legendás
 Campfire / Kitchen	Tábortűz / Konyha
 mat.	anyag
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Mélységi felszerelés-láda
+Abyss Gear Recipe	Mélységi felszerelés-recept
+Abyss Item	Mélységi tárgy
+Accessory	Kiegészítő
+Ammo	Lőszer
+Ammo Bundle	Lőszercsomag
+Amphibian	Kétéltű
+Animal	Állat
+Armor Recipe	Páncélrecept
+Arrow	Nyíl
+Artifact	Ereklye
+Bait	Csali
+Basic Ingredient	Alapösszetevő
+Body Armor	Testpáncél
+Bone	Csont
+Book	Könyv
+Boots	Csizma
+Bounty Notice	Vérdíjhirdetmény
+Bullet	Golyó
+Cannonball	Ágyúgolyó
+Cloak	Köpeny
+Container	Tároló
+Crafting Material	Barkácsanyag
+Currency	Pénznem
+Damaged Gear	Sérült felszerelés
+Decoration	Dekoráció
+Development	Fejlesztés
+Document	Dokumentum
+Drink	Ital
+Dye	Festék
+Earring	Fülbevaló
+Elixir	Elixír
+Explosive	Robbanóanyag
+Eyewear	Szemüveg
+Fabric	Szövet
+Field-Cooked Food	Tábori étel
+Food	Étel
+Food Recipe	Ételrecept
+Furniture Recipe	Bútorrecept
+Gimmick	Mechanizmus
+Gloves	Kesztyű
+Goods	Árucikkek
+Helm	Sisak
+Herb	Gyógynövény
+Hide	Bőr
+Honey	Méz
+Household Item	Háztartási tárgy
+Ingredient	Összetevő
+Insect	Rovar
+Keepsake	Emléktárgy
+Key	Kulcs
+Key Item	Kulcstárgy
+Kuku Core	Kuku-mag
+Kuku Currency	Kuku-valuta
+Kuku Pot	Kuku-üst
+Kuku Pot Item	Kuku-üst tárgy
+Kuku Power Core	Kuku-erőmag
+Lamp	Lámpa
+Legendary Animal Report	Legendás állat jelentés
+Light	Fény
+Magic Bullet	Mágikus golyó
+Mask	Maszk
+Mount Feed	Hátas takarmány
+Mount Gear	Hátas felszerelés
+Mount Utility	Hátas kellék
+Necklace	Nyaklánc
+Note	Jegyzet
+Ore	Érc
+Ornament	Dísz
+Painting	Festmény
+Pet Gear	Kisállat felszerelés
+Poster	Plakát
+Potion	Bájital
+Potion Recipe	Bájitalrecept
+Quest Item	Küldetéstárgy
+Recipe	Recept
+Recipe Book	Receptkönyv
+Ring	Gyűrű
+Sealed Artifact	Lepecsételt ereklye
+Seed	Mag
+Shield	Pajzs
+Skill Book	Képességkönyv
+Skill Poster	Képességplakát
+Stat Boost	Tulajdonságjavító
+Stone	Kő
+Store Food	Bolti étel
+Tool	Eszköz
+Trade Good	Kereskedelmi áru
+Treasure	Kincs
+Treasure Map	Kincstérkép
+Unsellable	Eladhatatlan
+Vehicle Part	Járműalkatrész
+Vehicle Recipe	Járműrecept
+Weapon	Fegyver

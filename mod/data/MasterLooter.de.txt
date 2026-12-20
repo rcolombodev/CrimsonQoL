@@ -1039,97 +1039,97 @@ Epic	Episch
 Legendary	Legendär
 Campfire / Kitchen	Lagerfeuer / Küche
 mat.	Mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
+Abyss Gear Box	Abgrund-Ausrüstungskiste
+Abyss Gear Recipe	Abgrund-Ausrüstungsrezept
+Abyss Item	Abgrund-Gegenstand
+Accessory	Zubehör
+Ammo	Munition
+Ammo Bundle	Munitionsbündel
+Amphibian	Amphibie
+Animal	Tier
+Armor Recipe	Rüstungsrezept
+Arrow	Pfeil
+Artifact	Artefakt
+Bait	Köder
+Basic Ingredient	Grundzutat
+Body Armor	Körperrüstung
+Bone	Knochen
+Book	Buch
+Boots	Stiefel
+Bounty Notice	Kopfgeldaushang
+Bullet	Kugel
+Cannonball	Kanonenkugel
+Cloak	Umhang
+Container	Behälter
+Crafting Material	Handwerksmaterial
+Currency	Währung
+Damaged Gear	Beschädigte Ausrüstung
+Decoration	Dekoration
+Development	Entwicklung
+Document	Dokument
+Drink	Getränk
+Dye	Farbe
+Earring	Ohrring
+Elixir	Elixier
+Explosive	Sprengstoff
+Eyewear	Brille
+Fabric	Stoff
+Field-Cooked Food	Feldkost
+Food	Nahrung
+Food Recipe	Essensrezept
+Furniture Recipe	Möbelrezept
+Gimmick	Mechanismus
+Gloves	Handschuhe
+Goods	Waren
 Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
+Herb	Kraut
+Hide	Haut
+Honey	Honig
+Household Item	Haushaltsgegenstand
+Ingredient	Zutat
+Insect	Insekt
+Keepsake	Andenken
+Key	Schlüssel
+Key Item	Schlüsselgegenstand
+Kuku Core	Kuku-Kern
+Kuku Currency	Kuku-Währung
+Kuku Pot	Kuku-Topf
+Kuku Pot Item	Kuku-Topf-Gegenstand
+Kuku Power Core	Kuku-Energiekern
+Lamp	Lampe
+Legendary Animal Report	Bericht über legendäres Tier
+Light	Licht
+Magic Bullet	Magische Kugel
+Mask	Maske
+Mount Feed	Reittierfutter
+Mount Gear	Reittierausrüstung
+Mount Utility	Reittierzubehör
+Necklace	Halskette
+Note	Notiz
+Ore	Erz
 Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
+Painting	Gemälde
+Pet Gear	Begleiterausrüstung
+Poster	Plakat
+Potion	Trank
+Potion Recipe	Trankrezept
+Quest Item	Questgegenstand
+Recipe	Rezept
+Recipe Book	Rezeptbuch
 Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Sealed Artifact	Versiegeltes Artefakt
+Seed	Samen
+Shield	Schild
+Skill Book	Fertigkeitsbuch
+Skill Poster	Fertigkeitsplakat
+Stat Boost	Wertsteigerung
+Stone	Stein
+Store Food	Ladennahrung
+Tool	Werkzeug
+Trade Good	Handelsware
+Treasure	Schatz
+Treasure Map	Schatzkarte
+Unsellable	Unverkäuflich
+Vehicle Part	Fahrzeugteil
+Vehicle Recipe	Fahrzeugrezept
+Weapon	Waffe

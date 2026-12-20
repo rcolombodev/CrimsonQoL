@@ -1035,97 +1035,97 @@ Epic	Episch
 Legendary	Legendarisch
 Campfire / Kitchen	Kampvuur / Keuken
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
+Abyss Gear Box	Afgrond-uitrustingskist
+Abyss Gear Recipe	Afgrond-uitrustingsrecept
+Abyss Item	Afgrondvoorwerp
+Accessory	Accessoire
+Ammo	Munitie
+Ammo Bundle	Munitiebundel
+Amphibian	Amfibie
+Animal	Dier
+Armor Recipe	Pantserrecept
+Arrow	Pijl
+Artifact	Artefact
+Bait	Aas
+Basic Ingredient	Basisingrediënt
+Body Armor	Lichaamspantser
+Bone	Bot
+Book	Boek
+Boots	Laarzen
+Bounty Notice	Premieposter
+Bullet	Kogel
+Cannonball	Kanonkogel
+Cloak	Mantel
+Container	Houder
+Crafting Material	Ambachtsmateriaal
+Currency	Valuta
+Damaged Gear	Beschadigde uitrusting
+Decoration	Decoratie
+Development	Ontwikkeling
 Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
+Drink	Drank
+Dye	Kleurstof
+Earring	Oorbel
+Elixir	Elixer
+Explosive	Explosief
+Eyewear	Bril
+Fabric	Stof
+Field-Cooked Food	Veldvoedsel
+Food	Voedsel
+Food Recipe	Voedselrecept
+Furniture Recipe	Meubelrecept
+Gimmick	Mechanisme
+Gloves	Handschoenen
+Goods	Goederen
 Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
+Herb	Kruid
+Hide	Huid
+Honey	Honing
+Household Item	Huishoudvoorwerp
+Ingredient	Ingrediënt
 Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
+Keepsake	Aandenken
+Key	Sleutel
+Key Item	Sleutelvoorwerp
+Kuku Core	Kuku-kern
+Kuku Currency	Kuku-valuta
+Kuku Pot	Kuku-pot
+Kuku Pot Item	Kuku-potvoorwerp
+Kuku Power Core	Kuku-krachtkern
 Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
+Legendary Animal Report	Verslag legendarisch dier
+Light	Licht
+Magic Bullet	Magische kogel
+Mask	Masker
+Mount Feed	Rijdiervoer
+Mount Gear	Rijdieruitrusting
+Mount Utility	Rijdierhulpmiddel
+Necklace	Ketting
+Note	Notitie
+Ore	Erts
 Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
+Painting	Schilderij
+Pet Gear	Huisdieruitrusting
 Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
+Potion	Drankje
+Potion Recipe	Drankjesrecept
+Quest Item	Missievoorwerp
+Recipe	Recept
+Recipe Book	Receptenboek
 Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Sealed Artifact	Verzegeld artefact
+Seed	Zaad
+Shield	Schild
+Skill Book	Vaardigheidsboek
+Skill Poster	Vaardigheidsposter
+Stat Boost	Statverbetering
+Stone	Steen
+Store Food	Winkelvoedsel
+Tool	Gereedschap
+Trade Good	Handelswaar
+Treasure	Schat
+Treasure Map	Schatkaart
+Unsellable	Onverkoopbaar
+Vehicle Part	Voertuigonderdeel
+Vehicle Recipe	Voertuigrecept
+Weapon	Wapen

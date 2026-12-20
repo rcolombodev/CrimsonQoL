@@ -23,6 +23,7 @@
 #include "../core/checklist.h"
 #include "../core/craftgraph.h"
 #include "../core/craftroute.h"
+#include "../core/locpack.h"
 #include "../core/itemdb.h"
 #include "../core/itemstats.h"
 #include "../core/creaturedb.h"
@@ -3867,6 +3868,8 @@ namespace ml::gui
     static const char* ItemDisplayName(const Item* it)
     {
         if (!it) return "";
+        const std::string& loc = LocPack::ItemName(it->key);
+        if (!loc.empty()) return loc.c_str();
         if (IsPtLang())
         {
             const std::string& pt = Checklist::PtBrName(it->key);
@@ -3877,6 +3880,8 @@ namespace ml::gui
 
     static const std::string& SetDisplayName(const Checklist::ItemSetEntry& s)
     {
+        const std::string& loc = LocPack::SetName(s.setKey);
+        if (!loc.empty()) return loc;
         if (IsPtLang() && !s.namePtBr.empty())
             return s.namePtBr;
         return s.setKey;
@@ -3885,11 +3890,15 @@ namespace ml::gui
     static const std::string& SetDisplayEffect(const Checklist::ItemSetEntry& s)
     {
         static const std::string kEmpty;
+        const std::string& loc = LocPack::SetEffect(s.setKey);
+        if (!loc.empty()) return loc;
         return IsPtLang() ? s.effectPtBr : kEmpty;
     }
 
     static std::string MountDisplayName(const Checklist::MountEntry& m)
     {
+        if (const LocPack::MountLoc* ml = LocPack::FindMount(m.synthKey); ml && !ml->name.empty())
+            return ml->name;
         if (IsPtLang() && !m.namePtBr.empty())
             return m.namePtBr;
         if (const Creature* cr = CreatureDb::ByCharacterKey(m.charKey); cr && !cr->name.empty())
@@ -3901,6 +3910,8 @@ namespace ml::gui
 
     static std::string PetDisplayName(const Checklist::PetEntry& p)
     {
+        if (const LocPack::PetLoc* pl = LocPack::FindPet(p.synthKey); pl && !pl->name.empty())
+            return pl->name;
         if (IsPtLang() && !p.namePtBr.empty())
             return p.namePtBr;
         if (const Creature* cr = CreatureDb::ByCharacterKey(p.petKey); cr && !cr->name.empty())
@@ -4146,10 +4157,13 @@ namespace ml::gui
     {
         static std::vector<BestiaryEntry> s_entries;
         static size_t s_builtSz = 0;
+        static uint64_t s_builtLocVer = UINT64_MAX;
         const auto& catList = Checklist::Catalog();
-        if (s_builtSz != catList.size())
+        const uint64_t curLocVer = LocPack::Version();
+        if (s_builtSz != catList.size() || s_builtLocVer != curLocVer)
         {
             s_builtSz = catList.size();
+            s_builtLocVer = curLocVer;
             s_entries.clear();
             std::unordered_map<std::string, size_t> byEnemy;
             for (const CachedItemMeta& m : catList)
@@ -4167,8 +4181,10 @@ namespace ml::gui
                     const size_t endSeg = src.find('|', p);
                     const std::string seg = (endSeg == std::string::npos) ? src.substr(p) : src.substr(p, endSeg - p);
                     const auto enemies = ParseBestiaryEnemyNames(seg.c_str());
-                    for (const auto& [tok, rate] : enemies)
+                    for (const auto& [rawTok, rate] : enemies)
                     {
+                        const std::string locTok = LocPack::CopyEnemyName(rawTok);
+                        const std::string& tok = locTok.empty() ? rawTok : locTok;
                         const std::string lo = Lower(tok.c_str());
                         auto it = byEnemy.find(lo);
                         if (it == byEnemy.end())
@@ -4469,6 +4485,8 @@ namespace ml::gui
 
     static const std::string& ItemLoreDesc(uint32_t key)
     {
+        const std::string& loc = LocPack::ItemDesc(key);
+        if (!loc.empty()) return loc;
         if (IsPtLang())
             return Checklist::PtBrDesc(key);
         static const std::string kEmpty;
@@ -7349,14 +7367,14 @@ namespace ml::gui
                         for (const auto& s : sets)
                         {
                             int ownCnt = 0, mTier = 0;
-                            bool qMatch = q.empty() || Contains(s.setKey, q) || (IsPtLang() && Contains(s.namePtBr, q));
+                            bool qMatch = q.empty() || Contains(s.setKey, q) || Contains(SetDisplayName(s), q) || (IsPtLang() && Contains(s.namePtBr, q));
                             for (uint32_t pk : s.itemKeys)
                             {
                                 if (Checklist::IsOwned(pk)) ++ownCnt;
                                 if (const Item* pi = ItemDb::Find(pk))
                                 {
                                     if (pi->tier > mTier) mTier = pi->tier;
-                                    if (!qMatch && (Contains(pi->name, q) || Contains(Checklist::PtBrName(pk), q))) qMatch = true;
+                                    if (!qMatch && (Contains(pi->name, q) || Contains(ItemDisplayName(pi), q) || (IsPtLang() && Contains(Checklist::PtBrName(pk), q)))) qMatch = true;
                                 }
                             }
                             if (!qMatch) continue;
@@ -7722,8 +7740,10 @@ namespace ml::gui
                                 const bool owned = Checklist::IsOwned(m.synthKey);
                                 if (s_onlyMissing && owned) continue;
                                 const std::string mName = MountDisplayName(m);
-                                if (!q.empty() && !Contains(mName, q) && !(isPt && (Contains(m.namePtBr, q) || Contains(m.familyPtBr, q)))) continue;
-                                s_cachedEntRows.push_back({ m.synthKey, mName, isPt ? m.familyPtBr : std::string(), m.hasCoord, m.x, m.z });
+                                const LocPack::MountLoc* ml = LocPack::FindMount(m.synthKey);
+                                const std::string mFam = (ml && !ml->family.empty()) ? ml->family : (isPt ? m.familyPtBr : std::string());
+                                if (!q.empty() && !Contains(mName, q) && !Contains(mFam, q) && !(isPt && (Contains(m.namePtBr, q) || Contains(m.familyPtBr, q)))) continue;
+                                s_cachedEntRows.push_back({ m.synthKey, mName, mFam, m.hasCoord, m.x, m.z });
                             }
                         }
                         else
@@ -7738,11 +7758,13 @@ namespace ml::gui
                                 const bool owned = Checklist::IsOwned(p.synthKey);
                                 if (s_onlyMissing && owned) continue;
                                 const std::string pName = PetDisplayName(p);
-                                if (!q.empty() && !Contains(pName, q) && !Contains(p.category, q) && !(isPt && (Contains(p.namePtBr, q) || Contains(p.regionPtBr, q)))) continue;
+                                const LocPack::PetLoc* pl = LocPack::FindPet(p.synthKey);
+                                const std::string pReg = (pl && !pl->region.empty()) ? pl->region : (isPt ? p.regionPtBr : std::string());
+                                if (!q.empty() && !Contains(pName, q) && !Contains(p.category, q) && !Contains(pReg, q) && !(isPt && (Contains(p.namePtBr, q) || Contains(p.regionPtBr, q)))) continue;
                                 const char* catLbl = (p.category == "dog") ? TR("Dogs") : (p.category == "cat") ? TR("Cats") : (p.category == "bird") ? TR("Birds") : TR("Others");
                                 char subBuf[160];
-                                if (isPt && !p.regionPtBr.empty())
-                                    snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s", catLbl, p.regionPtBr.c_str());
+                                if (!pReg.empty())
+                                    snprintf(subBuf, sizeof subBuf, "%s \xC2\xB7 %s", catLbl, pReg.c_str());
                                 else
                                     snprintf(subBuf, sizeof subBuf, "%s", catLbl);
                                 s_cachedEntRows.push_back({ p.synthKey, pName, subBuf, p.hasCoord, p.x, p.z });
@@ -9447,14 +9469,24 @@ namespace ml::gui
                     const bool owned = Checklist::IsOwned(ek);
                     const bool spoilHide = (opt.noSpoilers && !owned);
                     const bool isPtMp = IsPtLang();
+                    const LocPack::MountLoc* mlMp = selMount ? LocPack::FindMount(selMount->synthKey) : nullptr;
+                    const LocPack::PetLoc*   plMp = selPet   ? LocPack::FindPet(selPet->synthKey)     : nullptr;
                     const std::string rawName = selMount ? MountDisplayName(*selMount) : PetDisplayName(*selPet);
                     const char* dispName = spoilHide ? "???" : rawName.c_str();
-                    const std::string rawDesc = isPtMp ? (selMount ? selMount->descPtBr : selPet->descPtBr) : std::string();
+                    const std::string rawDesc = selMount
+                        ? ((mlMp && !mlMp->desc.empty()) ? mlMp->desc : (isPtMp ? selMount->descPtBr : std::string()))
+                        : ((plMp && !plMp->desc.empty()) ? plMp->desc : (isPtMp ? selPet->descPtBr : std::string()));
                     const bool legendaryMount = selMount && Checklist::IsLegendaryMount(*selMount);
+                    const std::string mpFam = selMount
+                        ? ((mlMp && !mlMp->family.empty()) ? mlMp->family : (isPtMp ? selMount->familyPtBr : std::string()))
+                        : std::string();
+                    const std::string mpReg = selPet
+                        ? ((plMp && !plMp->region.empty()) ? plMp->region : (isPtMp ? selPet->regionPtBr : std::string()))
+                        : std::string();
                     const std::string subLbl = selMount
-                        ? (isPtMp ? selMount->familyPtBr : std::string())
+                        ? mpFam
                         : (std::string((selPet->category == "dog") ? TR("Dogs") : (selPet->category == "cat") ? TR("Cats") : (selPet->category == "bird") ? TR("Birds") : TR("Others"))
-                           + (isPtMp && !selPet->regionPtBr.empty() ? ("  \xC2\xB7  " + selPet->regionPtBr) : std::string()));
+                           + (!mpReg.empty() ? ("  \xC2\xB7  " + mpReg) : std::string()));
 
                     const ImVec2 sc0 = ImGui::GetCursorScreenPos();
                     const float thumb = 94.0f * g_scale;
@@ -9470,8 +9502,11 @@ namespace ml::gui
                     ImGui::TextColored(kText, "%s", dispName);
                     ImGui::PopFont();
                     ImGui::TextColored(kGold, "%s", subLbl.c_str());
-                    if (isPtMp && selMount && !selMount->statsLine.empty() && !spoilHide)
-                        ImGui::TextColored(kTextDim, "%s", selMount->statsLine.c_str());
+                    const std::string mpStats = selMount
+                        ? ((mlMp && !mlMp->stats.empty()) ? mlMp->stats : (isPtMp ? selMount->statsLine : std::string()))
+                        : std::string();
+                    if (!mpStats.empty() && !spoilHide)
+                        ImGui::TextColored(kTextDim, "%s", mpStats.c_str());
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
                     const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
@@ -9508,20 +9543,25 @@ namespace ml::gui
                         ImGui::SetCursorScreenPos(ImVec2(st0.x, st1.y + 10 * g_scale));
                     }
 
-                    if (!spoilHide && isPtMp)
+                    if (!spoilHide)
                     {
                         if (selPet)
                         {
-                            if (!selPet->tipPtBr.empty())
-                                drawHighContrastCard(TR("Tip"), kDanger, selPet->tipPtBr.c_str(), kText);
-                            if (!selPet->favFoodPtBr.empty())
-                                drawHighContrastCard(TR("Favorite food"), kGold, selPet->favFoodPtBr.c_str(), kGood);
-                            if (!selPet->trustItemsPtBr.empty())
-                                drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), selPet->trustItemsPtBr.c_str(), kText);
+                            const std::string& pTip   = (plMp && !plMp->tip.empty())     ? plMp->tip     : (isPtMp ? selPet->tipPtBr        : std::string());
+                            const std::string& pFood  = (plMp && !plMp->favFood.empty()) ? plMp->favFood : (isPtMp ? selPet->favFoodPtBr    : std::string());
+                            const std::string& pTrust = (plMp && !plMp->trust.empty())   ? plMp->trust   : (isPtMp ? selPet->trustItemsPtBr : std::string());
+                            if (!pTip.empty())
+                                drawHighContrastCard(TR("Tip"), kDanger, pTip.c_str(), kText);
+                            if (!pFood.empty())
+                                drawHighContrastCard(TR("Favorite food"), kGold, pFood.c_str(), kGood);
+                            if (!pTrust.empty())
+                                drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), pTrust.c_str(), kText);
                         }
-                        else if (selMount && !selMount->trustItems.empty())
+                        else if (selMount)
                         {
-                            drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), selMount->trustItems.c_str(), kText);
+                            const std::string& mTrust = (mlMp && !mlMp->trust.empty()) ? mlMp->trust : (isPtMp ? selMount->trustItems : std::string());
+                            if (!mTrust.empty())
+                                drawHighContrastCard(TR("Trust items"), ImVec4(0.55f, 0.85f, 0.95f, 1.0f), mTrust.c_str(), kText);
                         }
                     }
 
@@ -10318,9 +10358,16 @@ namespace ml::gui
                                     body += plen;
                                     badgeCol = sp.col;
                                     group = sp.grp;
-                                    if (strcmp(sp.pfx, "Missao: ") == 0 && isPtBr)
+                                    if (strcmp(sp.pfx, "Missao: ") == 0)
                                     {
-                                        bodyStr = Checklist::TranslateQuestListPtBr(body);
+                                        bodyStr = LocPack::TranslateQuestList(body);
+                                        if (bodyStr == body && isPtBr)
+                                            bodyStr = Checklist::TranslateQuestListPtBr(body);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (strcmp(sp.pfx, "Dropa de: ") == 0 || strcmp(sp.pfx, "Furtar: ") == 0 || strcmp(sp.pfx, "Esfolar: ") == 0)
+                                    {
+                                        bodyStr = LocPack::TranslateEnemyList(body);
                                         body = bodyStr.c_str();
                                     }
                                     if (sp.lbl) label = TR(sp.lbl);
@@ -14162,8 +14209,17 @@ namespace ml::gui
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
                 std::string source = rawSources.substr(0, rawSources.find('|'));
-                if (IsPtLang() && source.compare(0, 8, "Missao: ") == 0)
-                    source = "Miss\xC3\xA3o: " + Checklist::TranslateQuestListPtBr(source.substr(8));
+                if (source.compare(0, 8, "Missao: ") == 0)
+                {
+                    std::string qBody = LocPack::TranslateQuestList(source.substr(8));
+                    if (qBody == source.substr(8) && IsPtLang())
+                        qBody = Checklist::TranslateQuestListPtBr(source.substr(8));
+                    source = (IsPtLang() ? "Miss\xC3\xA3o: " : "Quest: ") + qBody;
+                }
+                else if (source.compare(0, 10, "Dropa de: ") == 0)
+                {
+                    source = (IsPtLang() ? "Dropa de: " : "Drop: ") + LocPack::TranslateEnemyList(source.substr(10));
+                }
                 if (source.empty()) source = TR("Source not listed");
                 char sourceRaw[256];
                 snprintf(sourceRaw, sizeof sourceRaw, "%s %s", TR("Source:"), source.c_str());

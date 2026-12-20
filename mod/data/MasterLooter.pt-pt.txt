@@ -1037,97 +1037,97 @@ Epic	Épico
 Legendary	Lendário
 Campfire / Kitchen	Fogueira / Cozinha
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
+Abyss Gear Box	Caixa de equipamento do Abismo
+Abyss Gear Recipe	Receita de equipamento do Abismo
+Abyss Item	Item do Abismo
+Accessory	Acessório
+Ammo	Munição
+Ammo Bundle	Pacote de munição
+Amphibian	Anfíbio
 Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
+Armor Recipe	Receita de armadura
+Arrow	Flecha
+Artifact	Artefacto
+Bait	Isco
+Basic Ingredient	Ingrediente básico
+Body Armor	Armadura
+Bone	Osso
+Book	Livro
+Boots	Botas
+Bounty Notice	Aviso de recompensa
+Bullet	Projétil
+Cannonball	Bala de canhão
+Cloak	Manto
+Container	Recipiente
+Crafting Material	Material de fabrico
+Currency	Moeda
+Damaged Gear	Equipamento danificado
+Decoration	Decoração
+Development	Desenvolvimento
+Document	Documento
+Drink	Bebida
+Dye	Tinta
+Earring	Brinco
 Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Explosive	Explosivo
+Eyewear	Óculos
+Fabric	Tecido
+Field-Cooked Food	Comida de campo
+Food	Comida
+Food Recipe	Receita de comida
+Furniture Recipe	Receita de mobília
+Gimmick	Mecanismo
+Gloves	Luvas
+Goods	Mercadorias
+Helm	Elmo
+Herb	Erva
+Hide	Pele
+Honey	Mel
+Household Item	Artigo doméstico
+Ingredient	Ingrediente
+Insect	Inseto
+Keepsake	Recordação
+Key	Chave
+Key Item	Item-chave
+Kuku Core	Núcleo Kuku
+Kuku Currency	Moeda Kuku
+Kuku Pot	Panela Kuku
+Kuku Pot Item	Item da Panela Kuku
+Kuku Power Core	Núcleo de poder Kuku
+Lamp	Lâmpada
+Legendary Animal Report	Relatório de animal lendário
+Light	Luz
+Magic Bullet	Projétil mágico
+Mask	Máscara
+Mount Feed	Ração de montada
+Mount Gear	Equipamento de montada
+Mount Utility	Utilitário de montada
+Necklace	Colar
+Note	Nota
+Ore	Minério
+Ornament	Ornamento
+Painting	Pintura
+Pet Gear	Equipamento de mascote
+Poster	Cartaz
+Potion	Poção
+Potion Recipe	Receita de poção
+Quest Item	Item de missão
+Recipe	Receita
+Recipe Book	Livro de receitas
+Ring	Anel
+Sealed Artifact	Artefacto selado
+Seed	Semente
+Shield	Escudo
+Skill Book	Livro de habilidades
+Skill Poster	Cartaz de habilidades
+Stat Boost	Melhoria de atributo
+Stone	Pedra
+Store Food	Comida de loja
+Tool	Ferramenta
+Trade Good	Bem comercial
+Treasure	Tesouro
+Treasure Map	Mapa do tesouro
+Unsellable	Invendável
+Vehicle Part	Peça de veículo
+Vehicle Recipe	Receita de veículo
+Weapon	Arma

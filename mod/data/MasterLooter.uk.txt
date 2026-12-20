@@ -1036,97 +1036,97 @@ Epic	Епічний
 Legendary	Легендарний
 Campfire / Kitchen	Вогнище / Кухня
 mat.	мат.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Скриня спорядження Безодні
+Abyss Gear Recipe	Рецепт спорядження Безодні
+Abyss Item	Предмет Безодні
+Accessory	Аксесуар
+Ammo	Боєприпаси
+Ammo Bundle	Пакунок боєприпасів
+Amphibian	Земноводне
+Animal	Тварина
+Armor Recipe	Рецепт обладунків
+Arrow	Стріла
+Artifact	Артефакт
+Bait	Наживка
+Basic Ingredient	Базовий інгредієнт
+Body Armor	Обладунок
+Bone	Кістка
+Book	Книга
+Boots	Чоботи
+Bounty Notice	Оголошення про винагороду
+Bullet	Куля
+Cannonball	Гарматне ядро
+Cloak	Плащ
+Container	Контейнер
+Crafting Material	Матеріал для крафту
+Currency	Валюта
+Damaged Gear	Пошкоджене спорядження
+Decoration	Декорація
+Development	Розробка
+Document	Документ
+Drink	Напій
+Dye	Барвник
+Earring	Сережка
+Elixir	Еліксир
+Explosive	Вибухівка
+Eyewear	Окуляри
+Fabric	Тканина
+Field-Cooked Food	Польова їжа
+Food	Їжа
+Food Recipe	Рецепт їжі
+Furniture Recipe	Рецепт меблів
+Gimmick	Механізм
+Gloves	Рукавиці
+Goods	Товари
+Helm	Шолом
+Herb	Трава
+Hide	Шкура
+Honey	Мед
+Household Item	Побутовий предмет
+Ingredient	Інгредієнт
+Insect	Комаха
+Keepsake	Пам'ятка
+Key	Ключ
+Key Item	Ключовий предмет
+Kuku Core	Ядро Куку
+Kuku Currency	Валюта Куку
+Kuku Pot	Казан Куку
+Kuku Pot Item	Предмет казана Куку
+Kuku Power Core	Енергоядро Куку
+Lamp	Лампа
+Legendary Animal Report	Звіт про легендарну тварину
+Light	Світло
+Magic Bullet	Магічна куля
+Mask	Маска
+Mount Feed	Корм для скакуна
+Mount Gear	Спорядження скакуна
+Mount Utility	Приладдя скакуна
+Necklace	Намисто
+Note	Нотатка
+Ore	Руда
+Ornament	Орнамент
+Painting	Картина
+Pet Gear	Спорядження улюбленця
+Poster	Плакат
+Potion	Зілля
+Potion Recipe	Рецепт зілля
+Quest Item	Квестовий предмет
+Recipe	Рецепт
+Recipe Book	Книга рецептів
+Ring	Кільце
+Sealed Artifact	Запечатаний артефакт
+Seed	Насіння
+Shield	Щит
+Skill Book	Книга навичок
+Skill Poster	Плакат навичок
+Stat Boost	Підсилення характеристик
+Stone	Камінь
+Store Food	Магазинна їжа
+Tool	Інструмент
+Trade Good	Торговий товар
+Treasure	Скарб
+Treasure Map	Карта скарбів
+Unsellable	Не продається
+Vehicle Part	Деталь транспорту
+Vehicle Recipe	Рецепт транспорту
+Weapon	Зброя

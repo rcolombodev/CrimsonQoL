@@ -1039,97 +1039,97 @@ Epic	Épico
 Legendary	Legendario
 Campfire / Kitchen	Fogata / Cocina
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
+Abyss Gear Box	Caja de equipo del Abismo
+Abyss Gear Recipe	Receta de equipo del Abismo
+Abyss Item	Objeto del Abismo
+Accessory	Accesorio
+Ammo	Munición
+Ammo Bundle	Paquete de munición
+Amphibian	Anfibio
 Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
+Armor Recipe	Receta de armadura
+Arrow	Flecha
+Artifact	Artefacto
+Bait	Carnada
+Basic Ingredient	Ingrediente básico
+Body Armor	Armadura
+Bone	Hueso
+Book	Libro
+Boots	Botas
+Bounty Notice	Aviso de recompensa
+Bullet	Bala
+Cannonball	Bala de cañón
+Cloak	Capa
+Container	Contenedor
+Crafting Material	Material de fabricación
+Currency	Moneda
+Damaged Gear	Equipo dañado
+Decoration	Decoración
+Development	Desarrollo
+Document	Documento
+Drink	Bebida
+Dye	Tinte
+Earring	Aretes
 Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Explosive	Explosivo
+Eyewear	Lentes
+Fabric	Tela
+Field-Cooked Food	Comida de campaña
+Food	Comida
+Food Recipe	Receta de comida
+Furniture Recipe	Receta de mueble
+Gimmick	Mecanismo
+Gloves	Guantes
+Goods	Mercancías
+Helm	Yelmo
+Herb	Hierba
+Hide	Piel
+Honey	Miel
+Household Item	Objeto del hogar
+Ingredient	Ingrediente
+Insect	Insecto
+Keepsake	Recuerdo
+Key	Llave
+Key Item	Objeto clave
+Kuku Core	Núcleo Kuku
+Kuku Currency	Moneda Kuku
+Kuku Pot	Olla Kuku
+Kuku Pot Item	Objeto de Olla Kuku
+Kuku Power Core	Núcleo de poder Kuku
+Lamp	Lámpara
+Legendary Animal Report	Informe de animal legendario
+Light	Luz
+Magic Bullet	Bala mágica
+Mask	Máscara
+Mount Feed	Alimento de montura
+Mount Gear	Equipo de montura
+Mount Utility	Utilidad de montura
+Necklace	Collar
+Note	Nota
+Ore	Mineral
+Ornament	Adorno
+Painting	Pintura
+Pet Gear	Equipo de mascota
+Poster	Cartel
+Potion	Poción
+Potion Recipe	Receta de poción
+Quest Item	Objeto de misión
+Recipe	Receta
+Recipe Book	Libro de recetas
+Ring	Anillo
+Sealed Artifact	Artefacto sellado
+Seed	Semilla
+Shield	Escudo
+Skill Book	Libro de habilidades
+Skill Poster	Cartel de habilidades
+Stat Boost	Mejora de estadística
+Stone	Piedra
+Store Food	Comida de tienda
+Tool	Herramienta
+Trade Good	Bien comercial
+Treasure	Tesoro
+Treasure Map	Mapa del tesoro
+Unsellable	Invendible
+Vehicle Part	Pieza de vehículo
+Vehicle Recipe	Receta de vehículo
+Weapon	Arma

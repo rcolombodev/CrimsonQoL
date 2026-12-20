@@ -1038,97 +1038,97 @@ Epic	Eeppinen
 Legendary	Legendaarinen
 Campfire / Kitchen	Nuotio / Keittiö
 mat.	mat.
-Abyss Gear Box	Abyss Gear Box
-Abyss Gear Recipe	Abyss Gear Recipe
-Abyss Item	Abyss Item
-Accessory	Accessory
-Ammo	Ammo
-Ammo Bundle	Ammo Bundle
-Amphibian	Amphibian
-Animal	Animal
-Armor Recipe	Armor Recipe
-Arrow	Arrow
-Artifact	Artifact
-Bait	Bait
-Basic Ingredient	Basic Ingredient
-Body Armor	Body Armor
-Bone	Bone
-Book	Book
-Boots	Boots
-Bounty Notice	Bounty Notice
-Bullet	Bullet
-Cannonball	Cannonball
-Cloak	Cloak
-Container	Container
-Crafting Material	Crafting Material
-Currency	Currency
-Damaged Gear	Damaged Gear
-Decoration	Decoration
-Development	Development
-Document	Document
-Drink	Drink
-Dye	Dye
-Earring	Earring
-Elixir	Elixir
-Explosive	Explosive
-Eyewear	Eyewear
-Fabric	Fabric
-Field-Cooked Food	Field-Cooked Food
-Food	Food
-Food Recipe	Food Recipe
-Furniture Recipe	Furniture Recipe
-Gimmick	Gimmick
-Gloves	Gloves
-Goods	Goods
-Helm	Helm
-Herb	Herb
-Hide	Hide
-Honey	Honey
-Household Item	Household Item
-Ingredient	Ingredient
-Insect	Insect
-Keepsake	Keepsake
-Key	Key
-Key Item	Key Item
-Kuku Core	Kuku Core
-Kuku Currency	Kuku Currency
-Kuku Pot	Kuku Pot
-Kuku Pot Item	Kuku Pot Item
-Kuku Power Core	Kuku Power Core
-Lamp	Lamp
-Legendary Animal Report	Legendary Animal Report
-Light	Light
-Magic Bullet	Magic Bullet
-Mask	Mask
-Mount Feed	Mount Feed
-Mount Gear	Mount Gear
-Mount Utility	Mount Utility
-Necklace	Necklace
-Note	Note
-Ore	Ore
-Ornament	Ornament
-Painting	Painting
-Pet Gear	Pet Gear
-Poster	Poster
-Potion	Potion
-Potion Recipe	Potion Recipe
-Quest Item	Quest Item
-Recipe	Recipe
-Recipe Book	Recipe Book
-Ring	Ring
-Sealed Artifact	Sealed Artifact
-Seed	Seed
-Shield	Shield
-Skill Book	Skill Book
-Skill Poster	Skill Poster
-Stat Boost	Stat Boost
-Stone	Stone
-Store Food	Store Food
-Tool	Tool
-Trade Good	Trade Good
-Treasure	Treasure
-Treasure Map	Treasure Map
-Unsellable	Unsellable
-Vehicle Part	Vehicle Part
-Vehicle Recipe	Vehicle Recipe
-Weapon	Weapon
+Abyss Gear Box	Kuilun varustelaatikko
+Abyss Gear Recipe	Kuilun varusteresepti
+Abyss Item	Kuiluesine
+Accessory	Lisävaruste
+Ammo	Ammukset
+Ammo Bundle	Ammuspaketti
+Amphibian	Sammakkoeläin
+Animal	Eläin
+Armor Recipe	Panssariresepti
+Arrow	Nuoli
+Artifact	Artefakti
+Bait	Syötti
+Basic Ingredient	Perusainesosa
+Body Armor	Rintapanssari
+Bone	Luu
+Book	Kirja
+Boots	Saappaat
+Bounty Notice	Palkkioilmoitus
+Bullet	Luoti
+Cannonball	Tykinkuula
+Cloak	Viitta
+Container	Säiliö
+Crafting Material	Valmistusmateriaali
+Currency	Valuutta
+Damaged Gear	Vaurioitunut varuste
+Decoration	Koriste
+Development	Kehitys
+Document	Asiakirja
+Drink	Juoma
+Dye	Väriaine
+Earring	Korvakoru
+Elixir	Eliksiiri
+Explosive	Räjähde
+Eyewear	Silmälasit
+Fabric	Kangas
+Field-Cooked Food	Kenttäruoka
+Food	Ruoka
+Food Recipe	Ruokaresepti
+Furniture Recipe	Huonekaluresepti
+Gimmick	Mekanismi
+Gloves	Hanskat
+Goods	Tavarat
+Helm	Kypärä
+Herb	Yrtti
+Hide	Vuota
+Honey	Hunaja
+Household Item	Kotitalousesine
+Ingredient	Ainesosa
+Insect	Hyönteinen
+Keepsake	Muistoesine
+Key	Avain
+Key Item	Avainesine
+Kuku Core	Kuku-ydin
+Kuku Currency	Kuku-valuutta
+Kuku Pot	Kuku-pata
+Kuku Pot Item	Kuku-pataesine
+Kuku Power Core	Kuku-voimaydin
+Lamp	Lamppu
+Legendary Animal Report	Legendaarisen eläimen raportti
+Light	Valo
+Magic Bullet	Taikaluoti
+Mask	Naamio
+Mount Feed	Ratsun rehu
+Mount Gear	Ratsuvaruste
+Mount Utility	Ratsutarvike
+Necklace	Kaulakoru
+Note	Muistiinpano
+Ore	Malmi
+Ornament	Koriste-esine
+Painting	Maalaus
+Pet Gear	Lemmikin varuste
+Poster	Juliste
+Potion	Taikajuoma
+Potion Recipe	Taikajuomaresepti
+Quest Item	Tehtäväesine
+Recipe	Resepti
+Recipe Book	Reseptikirja
+Ring	Sormus
+Sealed Artifact	Sinetöity artefakti
+Seed	Siemen
+Shield	Kilpi
+Skill Book	Taitokirja
+Skill Poster	Taitojuliste
+Stat Boost	Ominaisuustehoste
+Stone	Kivi
+Store Food	Kaupparuoka
+Tool	Työkalu
+Trade Good	Kauppatavara
+Treasure	Aarre
+Treasure Map	Aarrekartta
+Unsellable	Myymätön
+Vehicle Part	Ajoneuvon osa
+Vehicle Recipe	Ajoneuvoresepti
+Weapon	Ase

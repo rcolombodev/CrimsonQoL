@@ -9,6 +9,7 @@
 
 #include "core/checklist.h"
 #include "core/itemdb.h"
+#include "core/locpack.h"
 #include "core/text.h"
 
 namespace ml
@@ -327,7 +328,10 @@ namespace Recipes
                     }
                     else if (const Item* rItem = ItemDb::Find(ri.key))
                     {
-                        if (IsPtLang())
+                        std::string loc = LocPack::CopyItemName(ri.key);
+                        if (!loc.empty())
+                            ri.name = std::move(loc);
+                        else if (IsPtLang())
                         {
                             const std::string& pt = Checklist::PtBrName(ri.key);
                             if (!pt.empty()) ri.name = pt;
