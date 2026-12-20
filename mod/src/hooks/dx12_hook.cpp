@@ -1183,7 +1183,20 @@ namespace ml::hooks
     }
 
     // Records + submits the overlay. Kept as its own function so hkPresent can
-    // wrap the call in __try/__except without object-unwinding conflicts.
+    static volatile LONG g_imguiFrameOpen = 0;
+
+    static void SafeEndImGuiFrame()
+    {
+        if (!InterlockedExchange(&g_imguiFrameOpen, 0)) return;
+        __try
+        {
+            if (ImGui::GetCurrentContext())
+                ImGui::EndFrame();
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+
+    // Separate helper so DrawOverlay callers can wrap the call in __try/__except
     static bool DrawOverlay(IDXGISwapChain3* swapChain)
     {
         // Pin our render targets to the live swapchain before touching them.
@@ -1256,10 +1269,12 @@ namespace ml::hooks
         gui::FeedInput();   // after the backend's own cursor poll, before the frame is built
         gui::IconsBeginFrame(g_fenceValue + 1, g_fence ? g_fence->GetCompletedValue() : 0);
         ImGui::NewFrame();
+        InterlockedExchange(&g_imguiFrameOpen, 1);
 
         gui::Render();
 
         ImGui::Render();
+        InterlockedExchange(&g_imguiFrameOpen, 0);
 
         const UINT idx = swapChain->GetCurrentBackBufferIndex();
         if (idx >= g_frames.size() || !g_frames[idx].renderTarget || !g_offscreenTex)
@@ -1446,6 +1461,7 @@ namespace ml::hooks
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
+            SafeEndImGuiFrame();
             LOG_ERR("Overlay crashed (exception 0x%08X) - overlay disabled, game continues.",
                     GetExceptionCode());
             g_renderDisabled = true;

@@ -970,14 +970,17 @@ namespace ml::loot::hooks
     {
         if (!vtable || !hookFn || !outOrig || !outSlotAddr) return false;
         const uintptr_t slotAddr = vtable + static_cast<uintptr_t>(slotIdx) * sizeof(uintptr_t);
+        if ((slotAddr & (sizeof(LONG64) - 1)) != 0) return false;
         uintptr_t curSlot = 0;
         if (!mem::ReadPtr(slotAddr, &curSlot)) return false;
         if (expectedTarget && curSlot != expectedTarget) return false;
         DWORD oldProt = 0;
         if (!VirtualProtect(reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
             return false;
-        *outOrig = curSlot;
-        *reinterpret_cast<uintptr_t*>(slotAddr) = hookFn;
+        const uintptr_t prev = static_cast<uintptr_t>(
+            InterlockedExchange64(reinterpret_cast<volatile LONG64*>(slotAddr),
+                                  static_cast<LONG64>(hookFn)));
+        *outOrig = prev ? prev : curSlot;
         DWORD dummy = 0;
         VirtualProtect(reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t), oldProt, &dummy);
         FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(slotAddr), sizeof(uintptr_t));
@@ -988,13 +991,19 @@ namespace ml::loot::hooks
     static void RestoreVtableSlot(uintptr_t* slotAddr, uintptr_t* origFn)
     {
         if (!slotAddr || !*slotAddr || !origFn || !*origFn) return;
-        DWORD oldProt = 0;
-        if (VirtualProtect(reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+        const uintptr_t addr = *slotAddr;
+        const uintptr_t orig = *origFn;
+        if ((addr & (sizeof(LONG64) - 1)) == 0)
         {
-            *reinterpret_cast<uintptr_t*>(*slotAddr) = *origFn;
-            DWORD dummy = 0;
-            VirtualProtect(reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t), oldProt, &dummy);
-            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(*slotAddr), sizeof(uintptr_t));
+            DWORD oldProt = 0;
+            if (VirtualProtect(reinterpret_cast<void*>(addr), sizeof(uintptr_t), PAGE_READWRITE, &oldProt))
+            {
+                InterlockedExchange64(reinterpret_cast<volatile LONG64*>(addr),
+                                      static_cast<LONG64>(orig));
+                DWORD dummy = 0;
+                VirtualProtect(reinterpret_cast<void*>(addr), sizeof(uintptr_t), oldProt, &dummy);
+                FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(addr), sizeof(uintptr_t));
+            }
         }
         *slotAddr = 0;
         *origFn = 0;

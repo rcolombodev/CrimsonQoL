@@ -9027,7 +9027,44 @@ namespace ml::loot
         if (!ok || !hooked)
         {
             SetAuto(false);
-            hooks::PublishClassMultipliers(Settings::Snapshot().classMult);
+            bool menuWas = false, saidNoFrame = false;
+            while (InterlockedCompareExchange(&g_running, 0, 0))
+            {
+                ml::Mod::ReportSecondCopy();
+                ml::Mod::ReportOtherLootMod();
+                const Config cfg = Settings::Snapshot();
+                hooks::PublishClassMultipliers(cfg.classMult);
+                const State& st = State::Get();
+                if (!saidNoFrame && !ml::hooks::MenuHasFrame() && !st.Captures() && State::ForegroundIsOurs())
+                {
+                    const bool mp = ml::hooks::PadChordHeld(cfg.padMenu);
+                    const bool m = KeyDown(cfg.menuKey) || mp;
+                    if (m && !menuWas && (mp || State::HotkeysFree(cfg.menuKey)))
+                    {
+                        saidNoFrame = true;
+                        const char* who = ml::Mod::OverlayConflict();
+                        LOG_ERR("[menu] %s was pressed, but the menu has not had a single frame to draw on "
+                                "since the game started, so it cannot open. %s%s",
+                                mp ? "The menu chord" : Settings::KeyName(cfg.menuKey),
+                                who ? who : "The [hook] lines near the top of this log say which mod holds the game's drawing calls.",
+                                who ? " is loaded, and Character Creator 9's editor panel is known to do this: a text "
+                                      "file called disable.txt containing the word overlay in bin64\\CharacterCreator "
+                                      "switches that panel off." : "");
+                    }
+                    menuWas = m;
+                }
+                Checklist::SaveIfDirty(false);
+                MapPins::SaveIfDirty(false);
+                OpenedChests::SaveIfDirty(false);
+                {
+                    std::lock_guard<std::mutex> lk(g_mu);
+                    g_status.faults = mem::FaultCount();
+                    g_status.pumpTicks = hooks::PumpTicks();
+                    g_status.lastPumpAtMs = hooks::LastPumpAtMs();
+                    g_status.inventoryReady = game::InventoryReady();
+                }
+                Sleep(150);
+            }
             return 0;
         }
         DropLearnedFile();

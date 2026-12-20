@@ -346,6 +346,24 @@ namespace ml::mem
         return n;
     }
 
+    static bool MatchBytesSafe(const uint8_t* p, const char* name, size_t nlen)
+    {
+        __try { return *p == '.' && memcmp(p, name, nlen) == 0; }
+        __except (EXCEPTION_EXECUTE_HANDLER) { InterlockedIncrement(&g_faults); return false; }
+    }
+
+    static bool ReadColPairSafe(uintptr_t p, uint32_t* outSig, uint32_t* outTdRva)
+    {
+        __try
+        {
+            const uint32_t* q = reinterpret_cast<const uint32_t*>(p);
+            *outSig = q[0];
+            *outTdRva = q[3];
+            return true;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) { InterlockedIncrement(&g_faults); return false; }
+    }
+
     int FindVtablesByName(const char* name, uintptr_t* out, int max)
     {
         const Module& m = Game();
@@ -364,7 +382,7 @@ namespace ml::mem
             const uint8_t* last = reinterpret_cast<const uint8_t*>(sp.second - nlen);
             for (; p <= last; ++p)
             {
-                if (*p != '.' || memcmp(p, name, nlen) != 0) continue;
+                if (!MatchBytesSafe(p, name, nlen)) continue;
                 const uintptr_t td = reinterpret_cast<uintptr_t>(p) - 0x10;
                 if (td < m.base || td - m.base > UINT32_MAX) continue;
                 const uint32_t rva = static_cast<uint32_t>(td - m.base);
@@ -379,9 +397,9 @@ namespace ml::mem
         {
             for (uintptr_t p = sp.first & ~3ull; p + 0x18 <= sp.second; p += 4)
             {
-                const uint32_t* q = reinterpret_cast<const uint32_t*>(p);
-                if (q[0] != 1) continue;
-                if (std::find(tdRvas.begin(), tdRvas.end(), q[3]) == tdRvas.end()) continue;
+                uint32_t sig = 0, tdRva = 0;
+                if (!ReadColPairSafe(p, &sig, &tdRva) || sig != 1) continue;
+                if (std::find(tdRvas.begin(), tdRvas.end(), tdRva) == tdRvas.end()) continue;
                 if (std::find(cols.begin(), cols.end(), p) == cols.end()) cols.push_back(p);
             }
         }
@@ -391,12 +409,16 @@ namespace ml::mem
             for (const auto& sp : Spans())
             {
                 for (uintptr_t p = sp.first & ~7ull; p + 16 <= sp.second && n < max; p += 8)
-                    if (*reinterpret_cast<const uint64_t*>(p) == col)
+                {
+                    uint64_t val = 0;
+                    if (!Read64(p, &val)) continue;
+                    if (val == col)
                     {
                         const uintptr_t table = p + 8;
                         if (std::find(out, out + n, table) == out + n) out[n++] = table;
                         break;
                     }
+                }
                 if (n >= max) break;
             }
         }
@@ -433,7 +455,8 @@ namespace ml::mem
                 if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) { rp = rEnd; continue; }
                 for (uintptr_t p = rp & ~7ull; p + 8 <= rEnd; p += 8)
                 {
-                    const uint64_t v = *reinterpret_cast<const uint64_t*>(p);
+                    uint64_t v = 0;
+                    if (!Read64(p, &v)) continue;
                     if (!Plausible(static_cast<uintptr_t>(v)) || InImage(static_cast<uintptr_t>(v))) continue;
                     ++cand;
                     uint64_t head = 0;

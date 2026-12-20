@@ -191,7 +191,7 @@ namespace ml::sig
     // there instead of the constant 1, so the pattern stops at the jnz; it is
     // still unique in 3576 (+0xCB08C80) and 3663 (+0xCF51350).
     inline constexpr const char* kSig_DropCount =
-        "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 20 "
+        "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? "
         "44 89 C3 48 89 D7 48 89 CE 48 85 C9 75";
 
     // Walks a gimmick's drop table and calls the count function once per row that
@@ -199,13 +199,13 @@ namespace ml::sig
     // driven through the state machine gets one, so whatever it skips is the bug.
     // 1.0.0.3392 spills rbx instead of r9 and no longer pushes it.
     inline constexpr const char* kSig_DropRows =
-        "48 89 5C 24 08 4C 89 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 "
-        "48 8D AC 24 90 E7 FF FF B8 70 19 00 00";
+        "48 89 5C 24 ?? 4C 89 44 24 ?? 48 89 54 24 ?? 55 56 57 41 54 41 55 41 56 41 57 "
+        "48 8D AC 24 90 E7 FF FF B8 ?? ?? 00 00";
 
     // The 0x0821 descriptor callback: resolves the vein and the player from the
     // payload and hands the vein's component to the spawn routine.
     inline constexpr const char* kSig_DropCallback =
-        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 70 48 8B DA 49 8B 78 18 49 8B 30 "
+        "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 48 8B DA 49 8B 78 18 49 8B 30 "
         "44 8B 47 03 48 8D 54 24 30";
 
     // --- Ownership oracle ---------------------------------------------------
@@ -565,14 +565,14 @@ namespace ml::sig
     //   SendCreatePinReq(owner, 0, &pinKey, &pos3, &shape, &icon, &isTrace)
     // isTrace = 1 sets the golden Trace / GPS waypoint pin; pinKey = -1 creates new.
     inline constexpr const char* kSig_SendCreatePinReq =
-        "48 89 5C 24 08 48 89 74 24 18 89 54 24 10 55 57 41 54 41 56 41 57 "
+        "48 89 5C 24 ?? 48 89 74 24 ?? 89 54 24 ?? 55 57 41 54 41 56 41 57 "
         "48 8D AC 24 ?? ?? FF FF B8 ?? ?? 00 00 E8 ?? ?? ?? ?? 48 2B E0 "
-        "49 8B F9 4D 8B D0 48 8B D9 45 33 F6 66 44 89 75 90 C6 45 92 FF "
-        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 60 C6 44 24 68 01 "
-        "4C 8D 25 ?? ?? ?? ?? 4C 89 64 24 60 48 8D 45 95 48 89 44 24 70 "
-        "48 C7 44 24 78 C1 7F 00 00 44 88 75 80 "
-        "48 8B 44 24 60 4C 8B 48 08 48 8D 35 ?? ?? ?? ?? 41 B8 08 00 00 00 49 8B D2 48 8D 4C 24 60 4C 3B CE 75 07 E8 ?? ?? ?? ?? EB 03 41 FF D1 "
-        "48 8B 44 24 60 4C 8B 48 08 41 B8 0C 00 00 00";
+        "49 8B F9 4D 8B D0 48 8B D9 45 33 F6 66 44 89 75 ?? C6 45 ?? FF "
+        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 ?? C6 44 24 ?? 01 "
+        "4C 8D 25 ?? ?? ?? ?? 4C 89 64 24 ?? 48 8D 45 ?? 48 89 44 24 ?? "
+        "48 C7 44 24 ?? C1 7F 00 00 44 88 75 ?? "
+        "48 8B 44 24 ?? 4C 8B 48 08 48 8D 35 ?? ?? ?? ?? 41 B8 08 00 00 00 49 8B D2 48 8D 4C 24 ?? 4C 3B CE 75 ?? E8 ?? ?? ?? ?? EB ?? 41 FF D1 "
+        "48 8B 44 24 ?? 4C 8B 48 08 41 B8 0C 00 00 00";
     inline constexpr unsigned kOff_Comps_PinMisc  = 0x168; // misc component holding pin marker lists
     inline constexpr unsigned kOff_PinMisc_Owner  = 0x08;  // owner arg passed as rcx to SendCreatePinReq
 
@@ -582,15 +582,13 @@ namespace ml::sig
     // WorldMap / Compass destination. SendCreateOrChangeSelfDestinationReq(owner,
     // 0, &pos3, &enable) persists the destination in ContentsMisc [misc + 0x258].
     inline constexpr const char* kSig_SendSelfDestReq =
-        "48 89 5C 24 08 48 89 74 24 18 89 54 24 10 55 57 41 54 41 56 41 57 "
-        "48 8D AC 24 A0 80 FF FF B8 60 80 00 00 E8 ?? ?? ?? ?? 48 2B E0 "
-        "49 8B F9 4D 8B D0 48 8B D9 33 F6 66 89 75 90 C6 45 92 FF "
-        "4C 8D 35 ?? ?? ?? ?? 4C 89 74 24 60 C6 44 24 68 01 "
-        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 60 48 8D 45 95 48 89 44 24 70 "
-        "48 C7 44 24 78 C1 7F 00 00 40 88 75 80 "
-        "48 8B 44 24 60 4C 8B 48 08 4C 8D 25 ?? ?? ?? ?? 41 B8 0C 00 00 00 "
-        "49 8B D2 48 8D 4C 24 60 4D 3B CC 75 07 E8 ?? ?? ?? ?? EB 03 41 FF D1 "
-        "48 8B 44 24 60 4C 8B 48 08 41 B8 01 00 00 00";
+        "48 89 5C 24 ?? 48 89 74 24 ?? 89 54 24 ?? 55 57 41 54 41 56 41 57 "
+        "48 8D AC 24 ?? ?? FF FF B8 ?? ?? 00 00 E8 ?? ?? ?? ?? 48 2B E0 "
+        "49 8B F9 4D 8B D0 48 8B D9 33 F6 66 89 75 ?? C6 45 ?? FF "
+        "4C 8D 35 ?? ?? ?? ?? 4C 89 74 24 ?? C6 44 24 ?? 01 "
+        "4C 8D 3D ?? ?? ?? ?? 4C 89 7C 24 ?? 48 8D 45 ?? 48 89 44 24 ?? "
+        "48 C7 44 24 ?? C1 7F 00 00 40 88 75 ?? "
+        "48 8B 44 24 ?? 4C 8B 48 08 4C 8D 25 ?? ?? ?? ?? 41 B8 0C 00 00 00";
     inline constexpr const char* kSig_SetNavDest =
         "48 8B C4 48 89 58 10 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 "
         "48 8D 68 A1 48 81 EC C0 00 00 00 C5 F8 29 70 B8 "
@@ -619,8 +617,8 @@ namespace ml::sig
     // hook checks live vtable pointer == Warehouse2 RTTI vtable).
     inline constexpr const char* kRtti_Warehouse2Root = ".?AVUIGamePlayControlRootWarehouse2@uiCommonScript@pa@@";
     inline constexpr const char* kSig_Warehouse2Update =
-        "48 83 EC 28 80 B9 F1 03 00 00 00 74 3C C5 FA 10 81 E0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A 02 74 28 "
-        "48 8B 89 B0 03 00 00 48 8D 54 24 30 C5 FA 59";
+        "48 83 EC ?? 80 B9 F1 03 00 00 00 74 ?? C5 FA 10 81 E0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A ?? 74 ?? "
+        "48 8B 89 B0 03 00 00";
     inline constexpr unsigned kRva_Warehouse2ScalarDtor = 0xF7D3D0;
     inline constexpr const char* kSig_Warehouse2ScalarDtor =
         "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
@@ -653,8 +651,8 @@ namespace ml::sig
     inline constexpr unsigned kOff_ClientMoveToOther_TableSite = 0x86; // `mov rcx, [rip+disp32]` for BucketMoveTable (+0x73F2138)
     inline constexpr unsigned kOff_ClientMoveToOther_GetEntry  = 0x8F; // `call GetBucketMoveEntry` (+0x5B1C00)
     inline constexpr const char* kSig_ClientMoveFromOtherInv =
-        "66 44 89 4C 24 20 4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 "
-        "48 8D 6C 24 A8 48 81 EC 58 01 00 00 49 8B F0";
+        "66 44 89 4C 24 ?? 4C 89 44 24 ?? 48 89 54 24 ?? 48 89 4C 24 ?? 55 53 56 57 41 54 41 55 41 56 41 57 "
+        "48 8D 6C 24 ?? 48 81 EC ?? ?? 00 00 49 8B F0";
     inline constexpr const char* kSig_ClientMoveBucketItem =
         "44 89 4C 24 20 44 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 "
         "48 8D AC 24 38 F7 FF FF 48 81 EC C8 09 00 00 4C";
