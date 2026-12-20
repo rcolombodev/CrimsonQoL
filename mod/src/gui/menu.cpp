@@ -748,6 +748,22 @@ namespace ml::gui
         return IsPlayableSessionStatus(loot::GetStatus());
     }
 
+    // True when the game itself is showing a blocking UI overlay (World Map or
+    // pause/menu cursor mode) rather than active gameplay.
+    static bool IsGameUiBlockingHud(const State& st)
+    {
+        const ml::game::WorldMapSnapshot gameMap = ml::game::ReadWorldMapSnapshot();
+        if (gameMap.known && gameMap.open)
+            return true;
+        if (!st.menuOpen)
+        {
+            float cx = 0.0f, cy = 0.0f;
+            if (ml::input::CursorOverlayPosition(&cx, &cy))
+                return true;
+        }
+        return false;
+    }
+
     static bool SessionReadyForMenu()
     {
         static ULONGLONG readySince = 0;
@@ -861,8 +877,6 @@ namespace ml::gui
         return added;
     }
 
-    static bool s_pinHudHiddenByKey = false;
-
     void PollToggle()
     {
         Settings::Poll(); // every frame, even when nothing is drawn
@@ -946,27 +960,13 @@ namespace ml::gui
         if (st.Captures())
             if (const psm::Api* api = psm::Get()) api->pauseInput(300);
 
-        if (!IsGameplayHudActive())
-            s_pinHudHiddenByKey = false;
-
         const bool esc = front && KeyDown(VK_ESCAPE);
         if (esc && !s_escWas && !st.textCapture && !st.rebindCapture)
         {
             if (st.Captures())
                 st.menuOpen = false;
-            else if (State::HotkeysFree(VK_ESCAPE) && IsGameplayHudActive())
-                s_pinHudHiddenByKey = !s_pinHudHiddenByKey;
         }
         s_escWas = esc;
-
-        static bool s_mapKeyWas = false;
-        const bool mapKey = front && KeyDown('M');
-        if (mapKey && !s_mapKeyWas && !st.Captures() && !st.textCapture && !st.rebindCapture &&
-            State::HotkeysFree('M') && IsGameplayHudActive())
-        {
-            s_pinHudHiddenByKey = !s_pinHudHiddenByKey;
-        }
-        s_mapKeyWas = mapKey;
 
         static bool s_markChestWas = false;
         const bool markChest = front && KeyDown(c.keyMarkChest);
@@ -11754,9 +11754,9 @@ namespace ml::gui
                                        const ActiveNavigationTarget& nav)
     {
         if (!IsPlayableSessionStatus(ls)) return false;
-        if (s_pinHudHiddenByKey) return false;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return false;
+        if (IsGameUiBlockingHud(st)) return false;
         if (!opt.topCompass && !nav.active) return false;
 
         const ImVec2 disp = ImGui::GetIO().DisplaySize;
@@ -12113,6 +12113,7 @@ namespace ml::gui
         if (!IsPlayableSessionStatus(ls)) return;
         const State& st = State::Get();
         if (st.menuOpen && !st.menuWatch) return;
+        if (IsGameUiBlockingHud(st)) return;
 
         const bool ptLang = (lang.rfind("pt", 0) == 0);
         const bool interactive = st.Captures();
