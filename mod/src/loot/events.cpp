@@ -1722,6 +1722,14 @@ namespace ml::events
                 ++g_dep.failed;
                 ++g_dep.consecErrors;
                 g_dep.failedIids.push_back(candIid);
+                if (g_dep.consecErrors <= 3)
+                {
+                    LOG_ERR("[storage] %s rejected: bIdx=%u bType=%u slot=%d tid=%u qty=%lld err=0x%X",
+                        fromChest ? "withdraw" : "deposit",
+                        static_cast<unsigned>(stor.storageBucketIdx),
+                        static_cast<unsigned>(stor.storageBucketType),
+                        candSlot, static_cast<unsigned>(candTid), candQty, err);
+                }
                 if (g_dep.consecErrors >= 3)
                 {
                     Unlock();

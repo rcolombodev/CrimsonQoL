@@ -1064,6 +1064,24 @@ namespace ml::game
                 return FindBucketMoveRule(bagType, st) >= 0 && FindBucketMoveRule(st, bagType) >= 0;
             };
 
+            static bool s_loggedBidir = false;
+            if (!s_loggedBidir && bn > 0 && bagType != 0xFFFF && g_f.bucketMoveTableGlobal)
+            {
+                s_loggedBidir = true;
+                char buf[512];
+                int w = snprintf(buf, sizeof buf, "[storage] bidir rules from t%u:", static_cast<unsigned>(bagType));
+                for (int i = 0; i < bn && i < 16 && w < 460; ++i)
+                {
+                    if (i == static_cast<int>(kInv_BagBucket) || buckets[i].type == 0xFFFF) continue;
+                    const int32_t rOut = FindBucketMoveRule(bagType, buckets[i].type);
+                    const int32_t rIn = FindBucketMoveRule(buckets[i].type, bagType);
+                    if (rOut >= 0 || rIn >= 0)
+                        w += snprintf(buf + w, sizeof buf - w, " %d:t%u(%d/%d)",
+                                      i, static_cast<unsigned>(buckets[i].type), rOut, rIn);
+                }
+                LOG("%s", buf);
+            }
+
             // Bucket 3 holds Personal Storage ("Armazém Pessoal") in the player's InvHolder.
             if (static_cast<int>(kInv_PersonalStorageBucketFallback) < bn &&
                 buckets[kInv_PersonalStorageBucketFallback].type != 0xFFFF &&
@@ -1392,10 +1410,10 @@ namespace ml::game
                 fromB == srcBucketType && toB == dstBucketType)
                 return static_cast<int32_t>(i);
         }
-        static bool s_loggedMissing = false;
-        if (!s_loggedMissing)
+        static int s_loggedMissing = 0;
+        if (s_loggedMissing < 8)
         {
-            s_loggedMissing = true;
+            ++s_loggedMissing;
             LOG_ERR("[storage] no BucketMoveRule found for %u -> %u (slotCount=%u ruleCount=%u)",
                 static_cast<unsigned>(srcBucketType), static_cast<unsigned>(dstBucketType),
                 slotCount, ruleCount);

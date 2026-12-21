@@ -624,12 +624,13 @@ namespace ml::sig
     inline constexpr unsigned kOff_Wh2_OpenBA          = 0xBA; // focus/hover flag (flickers on scroll)
     inline constexpr unsigned kOff_Wh2_VisibleBD       = 0xBD; // UIGamePlayControlRoot OnShow/OnHide visible
     inline constexpr unsigned kOff_Wh2_HiddenBE        = 0xBE; // UIGamePlayControlRoot OnHide hidden
-    inline constexpr unsigned kOff_Wh2_InvKey          = 0x3F8; // u16 container inventory key
-    inline constexpr unsigned kOff_Wh2_ReqInvKey       = 0x3FA; // u16 requested inventory key
-    inline constexpr unsigned kOff_Wh2_Init3FE         = 0x3FE; // u8 panel initialized flag
-    inline constexpr unsigned kOff_Wh2_Active401       = 0x401; // u8 1=external/other inventory, 0=player bucket storage (Personal Storage)
-    inline constexpr unsigned kOff_Wh2_Mode409         = 0x409; // u8 0=Warehouse/Camp, 1..3=Vehicle, 4=Mercenary
-    inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x410; // u64 opened remote storage container unique key
+    // v2.07.03: base fields shifted -0x10 from earlier builds (verified in base ctor +0xA00CDD0, open/close/update).
+    inline constexpr unsigned kOff_Wh2_InvKey          = 0x3E8; // u16 container inventory key (was 0x3F8)
+    inline constexpr unsigned kOff_Wh2_ReqInvKey       = 0x3EA; // u16 requested inventory key (was 0x3FA)
+    inline constexpr unsigned kOff_Wh2_Init3FE         = 0x3EE; // u8 panel initialized flag (was 0x3FE)
+    inline constexpr unsigned kOff_Wh2_Active401       = 0x3F1; // u8 1=external/other inventory, 0=player bucket storage (was 0x401)
+    inline constexpr unsigned kOff_Wh2_Mode409         = 0x3F9; // u8 0=Warehouse/Camp, 1..3=Vehicle, 4=Mercenary (was 0x409)
+    inline constexpr unsigned kOff_Wh2_DstContainerKey = 0x400; // u64 opened remote storage container unique key (was 0x410)
     inline constexpr const char* kSig_Warehouse2Open =
         "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 60 48 8B F9 "
         "E8 ?? ?? ?? ?? 48 8B CF E8";
@@ -637,10 +638,10 @@ namespace ml::sig
         "40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 66 C7 83 D2 04 00 00 00 00";
 
     // Player backpack slot lock & controller move paths:
-    // 1) External container mode (+0x401 == 1):
+    // 1) External container mode (+0x3F1 == 1):
     //    ClientMoveToOtherInventory(invCtrl, &err, dstUniqueKey, fromBucketType, fromSlotIdx, dstSlotIdx)
     //    ClientMoveFromOtherInventory(invCtrl, &err, srcUniqueKey, fromSlotIdx, toBucketType, toSlotIdx)
-    // 2) Player bucket Personal Storage mode (+0x401 == 0):
+    // 2) Player bucket Personal Storage mode (+0x3F1 == 0):
     //    ClientMoveBucketItem(invHolder, &err, fromEid, toEid, itemKey, subKey, count, srcBucketType, slotIdx, ruleIdx)
     inline constexpr const char* kSig_ClientMoveToOtherInv =
         "48 89 5C 24 08 48 89 74 24 10 4C 89 44 24 18 57 48 83 EC 40 41 0F B7 D9 48 8B FA 48 8B F1 "
@@ -659,7 +660,7 @@ namespace ml::sig
     inline constexpr unsigned kOff_BucketMoveSlot_Entry      = 0x20;
     inline constexpr unsigned kOff_BucketMoveEntry_Rules     = 0x38;
     inline constexpr unsigned kOff_BucketMoveEntry_RuleCount = 0x40;
-    inline constexpr unsigned kBucketMoveRule_Stride         = 0xA0;
+    inline constexpr unsigned kBucketMoveRule_Stride         = 0x30; // v2.07.03: ClientMoveBucketItem +0xB69AB2 (lea [rax+rax*2]; shl 4)
     inline constexpr unsigned kOff_BucketMoveRule_From       = 0x02;
     inline constexpr unsigned kOff_BucketMoveRule_To         = 0x04;
     inline constexpr uint32_t kInv_PersonalStorageBucketFallback = 3;
