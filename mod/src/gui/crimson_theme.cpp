@@ -1290,7 +1290,8 @@ namespace ml::ui
         }
 
         void DrawHeaderStoneAndGlyphs(ImDrawList* dl, ImVec2 headerMin, ImVec2 headerMax,
-                                       float gapLeftX, float gapRightX, float scale)
+                                       float gapLeftX, float gapRightX, float scale,
+                                       ImFont* fallbackFont)
         {
             if (!dl) return;
             const float w = headerMax.x - headerMin.x;
@@ -1352,38 +1353,57 @@ namespace ml::ui
                         IM_COL32(110, 86, 41, static_cast<int>(230.0f * alpha + 0.5f)), tBot);   // #6E5629
             dl->PopClipRect();
 
-            // Layer 2: Centered aspect-locked carved CrimsonQoL glyphs (drawn once)
-            if (glyphTex)
+            // Layer 2: Centered aspect-locked engraved-stone CrimsonQoL wordmark (drawn once;
+            // bevel, cavity shadow, patina and subtle recess are baked into the 4x-supersampled sprite).
+            const float availW = gapRightX - gapLeftX - 24.0f * scale;
+            if (availW >= 48.0f * scale)
             {
-                const float glyphAspect = (glyphH > 0) ? static_cast<float>(glyphW) / static_cast<float>(glyphH) : 8.0f;
-                const float availW = std::max(40.0f, gapRightX - gapLeftX - 24.0f * scale);
-                float drawH = h * 0.52f;
-                float drawW = drawH * glyphAspect;
-                if (drawW > availW)
-                {
-                    drawW = availW;
-                    drawH = drawW / glyphAspect;
-                }
                 const float cx = (gapLeftX + gapRightX) * 0.5f;
                 const float cy = (headerMin.y + headerMax.y) * 0.5f;
-                const ImVec2 gMin(cx - drawW * 0.5f, cy - drawH * 0.5f);
-                const ImVec2 gMax(cx + drawW * 0.5f, cy + drawH * 0.5f);
-                const float bev = std::max(0.75f, 0.9f * scale);
 
-                // Subtle recessed shadow + upper light aged-gold bevel (#E2C78A / #D4B475) for carved readability
-                const ImU32 shadowCol = IM_COL32(8, 9, 12, static_cast<int>(155.0f * alpha + 0.5f));
-                const ImU32 bevelCol  = IM_COL32(226, 199, 138, static_cast<int>(115.0f * alpha + 0.5f)); // #E2C78A
-                const ImU32 glazeCol  = IM_COL32(212, 180, 117, static_cast<int>(72.0f * alpha + 0.5f));  // #D4B475
-                dl->AddImage(glyphTex,
-                             ImVec2(gMin.x + bev * 0.6f, gMin.y + bev * 1.2f),
-                             ImVec2(gMax.x + bev * 0.6f, gMax.y + bev * 1.2f),
-                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), shadowCol);
-                dl->AddImage(glyphTex,
-                             ImVec2(gMin.x - bev * 0.4f, gMin.y - bev),
-                             ImVec2(gMax.x - bev * 0.4f, gMax.y - bev),
-                             ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), bevelCol);
-                dl->AddImage(glyphTex, gMin, gMax, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
-                dl->AddImage(glyphTex, gMin, gMax, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), glazeCol);
+                if (glyphTex)
+                {
+                    const float glyphAspect = (glyphH > 0) ? static_cast<float>(glyphW) / static_cast<float>(glyphH) : 4.38f;
+                    float drawH = h * 0.72f;
+                    float drawW = drawH * glyphAspect;
+                    if (drawW > availW)
+                    {
+                        drawW = availW;
+                        drawH = drawW / glyphAspect;
+                    }
+                    const ImVec2 gMin(std::floor(cx - drawW * 0.5f + 0.5f),
+                                      std::floor(cy - drawH * 0.5f + 0.5f));
+                    const ImVec2 gMax(gMin.x + drawW, gMin.y + drawH);
+
+                    dl->AddImage(glyphTex, gMin, gMax, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), tint);
+                }
+                else
+                {
+                    // Beveled engraved fallback if the embedded sprite failed to load
+                    static constexpr const char* kWordmark = "CrimsonQoL";
+                    ImFont* fnt = fallbackFont ? fallbackFont : ImGui::GetFont();
+                    if (fnt)
+                    {
+                        float fntSz = std::max(12.0f * scale, std::min(fnt->FontSize * 0.92f, h * 0.44f));
+                        ImVec2 txtSz = fnt->CalcTextSizeA(fntSz, FLT_MAX, 0.0f, kWordmark);
+                        if (txtSz.x > availW && txtSz.x > 1.0f)
+                        {
+                            fntSz *= (availW / txtSz.x);
+                            txtSz = fnt->CalcTextSizeA(fntSz, FLT_MAX, 0.0f, kWordmark);
+                        }
+                        const float tx = std::floor(cx - txtSz.x * 0.5f + 0.5f);
+                        const float ty = std::floor(cy - txtSz.y * 0.5f + 0.5f);
+                        const float bev = std::max(0.8f, 0.95f * scale);
+
+                        const ImU32 topShadowCol = IM_COL32(16, 13, 10, static_cast<int>(195.0f * alpha + 0.5f));
+                        const ImU32 botBevelCol  = IM_COL32(194, 166, 108, static_cast<int>(155.0f * alpha + 0.5f)); // ~#C2A66C
+                        const ImU32 fillGoldCol  = IM_COL32(156, 129, 79, static_cast<int>(240.0f * alpha + 0.5f));  // #9C814F
+
+                        dl->AddText(fnt, fntSz, ImVec2(tx, ty - bev), topShadowCol, kWordmark);
+                        dl->AddText(fnt, fntSz, ImVec2(tx, ty + bev), botBevelCol, kWordmark);
+                        dl->AddText(fnt, fntSz, ImVec2(tx, ty), fillGoldCol, kWordmark);
+                    }
+                }
             }
         }
 

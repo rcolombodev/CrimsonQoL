@@ -747,6 +747,30 @@ namespace ml::gui
             imguiCursor < 1.0f ? "; ImGui had made it 0, raised to 1 so the pointer shows" : "");
     }
 
+    void SetDisplaySize(float width, float height)
+    {
+        static float s_lastDispW = 0.0f;
+        static float s_lastDispH = 0.0f;
+        if (width <= 0.0f || height <= 0.0f) return;
+        if (std::fabs(width - s_lastDispW) < 0.5f && std::fabs(height - s_lastDispH) < 0.5f) return;
+        s_lastDispW = width;
+        s_lastDispH = height;
+
+        g_resizeMenu = true;
+        const float nextBaseScale = std::clamp(height / 1080.0f, 0.8f, 3.0f);
+        if (std::fabs(nextBaseScale - g_baseScale) <= 0.001f) return;
+
+        g_baseScale = nextBaseScale;
+        const float nextScale = std::clamp(g_baseScale * g_userScale, 0.8f, 3.0f);
+        if (std::fabs(nextScale - g_scale) <= 0.001f) return;
+
+        g_scale = nextScale;
+        ml::ui::ApplyCrimsonTheme(g_scale, g_palette);
+        ImGuiStyle& s = ImGui::GetStyle();
+        if (s.MouseCursorScale < 1.0f) s.MouseCursorScale = 1.0f;
+        g_fontsDirty = true;
+    }
+
     // --- toggle -------------------------------------------------------------
     static bool KeyDown(int vk) { return vk > 0 && (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
@@ -5101,12 +5125,22 @@ namespace ml::gui
             snprintf(ownedBuf, sizeof ownedBuf, "%d", stats.owned);
 
             static float s_sidebarFooterH = 0.0f;
+            static float s_sidebarFooterScale = 0.0f;
+            if (std::fabs(s_sidebarFooterScale - g_scale) > 0.001f)
+            {
+                s_sidebarFooterH = 0.0f;
+                s_sidebarFooterScale = g_scale;
+            }
             const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 295.0f * g_scale;
-            const float scrollH = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().y - footerReserve - ImGui::GetStyle().ItemSpacing.y);
+            const float availSideY = ImGui::GetContentRegionAvail().y;
+            const float scrollH = std::max(40.0f * g_scale, availSideY - footerReserve - ImGui::GetStyle().ItemSpacing.y);
 
             if (ImGui::BeginChild("##cc_sidebar_scroll", ImVec2(0, scrollH), ImGuiChildFlags_None))
             {
                 dl = ImGui::GetWindowDrawList();
+                const ImVec2 scWinPos = ImGui::GetWindowPos();
+                const ImVec2 scWinMax(scWinPos.x + ImGui::GetWindowWidth(), scWinPos.y + ImGui::GetWindowHeight());
+                dl->PushClipRect(scWinPos, scWinMax, true);
 
                 if (sideNavRow("ov", TR("Overview"), "", s_ccNav == CcNavMode::Overview, allPct, ChecklistCat::Abyss, false))
                     s_ccNav = CcNavMode::Overview;
@@ -5271,11 +5305,14 @@ namespace ml::gui
                     ImGui::Unindent(33.0f * g_scale);
                 }
             }
+                dl->PopClipRect();
             }
             ImGui::EndChild();
 
             dl = ImGui::GetWindowDrawList();
             const float footerStartY = ImGui::GetCursorPosY();
+            // The continuous obsidian stone background drawn at (w0, w1) spans behind both
+            // the clipped scroll area above and this fixed JOURNAL footer.
             sidebarSection("JOURNAL");
             if (sideNavRow("hist", TR("History"), ownedBuf, s_ccNav == CcNavMode::History, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::History;
@@ -7410,7 +7447,7 @@ namespace ml::gui
                             const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
                             const float tileH = tileW * 1.24f;
                             const float topH = 30.0f * g_scale;
-                            const float footerH = 50.0f * g_scale;
+                            const float footerH = 58.0f * g_scale;
                             const float pGap = 6.0f * g_scale;
                             const float ps = std::min((tileW - 24.0f * g_scale - pGap * 2.0f) / 3.0f,
                                                       (tileH - topH - footerH - 18.0f * g_scale - pGap) / 2.0f);
@@ -7537,13 +7574,18 @@ namespace ml::gui
                                         const std::string& sDispEff  = SetDisplayEffect(*sr.set);
                                         ImFont* sf = ImGui::GetFont();
                                         const float sfSz = ImGui::GetFontSize() * 0.90f;
-                                        const float wrapW = (f1.x - f0.x) - 12.0f * g_scale;
+                                        const float barH = 2.0f * g_scale;
+                                        const float padX = 8.0f * g_scale;
+                                        const float padY = 5.0f * g_scale;
+                                        const float wrapW = std::max(24.0f * g_scale, (f1.x - f0.x) - padX * 2.0f);
                                         const ImVec2 wrappedSz = sf->CalcTextSizeA(sfSz, wrapW, wrapW, sDispName.c_str());
-                                        const float txtY = f0.y + 2.0f * g_scale + std::max(3.0f * g_scale, ((f1.y - f0.y - 2.0f * g_scale) - wrappedSz.y) * 0.5f);
+                                        const float innerTop = f0.y + barH + padY;
+                                        const float innerH = std::max(sfSz, (f1.y - padY) - innerTop);
+                                        const float txtY = innerTop + std::max(0.0f, (innerH - wrappedSz.y) * 0.5f);
                                         const float txtX = (wrappedSz.y <= sfSz * 1.35f)
-                                            ? (f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
-                                            : (f0.x + 6.0f * g_scale);
-                                        sdl->PushClipRect(ImVec2(f0.x + 3.0f, f0.y + 2.0f), ImVec2(f1.x - 3.0f, f1.y - 2.0f), true);
+                                            ? (f0.x + std::max(padX, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
+                                            : (f0.x + padX);
+                                        sdl->PushClipRect(ImVec2(f0.x + 4.0f * g_scale, f0.y + barH + 1.0f * g_scale), ImVec2(f1.x - 4.0f * g_scale, f1.y - 2.0f * g_scale), true);
                                         sdl->AddText(sf, sfSz, ImVec2(txtX, txtY),
                                                      ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText),
                                                      sDispName.c_str(), nullptr, wrapW);
@@ -8515,7 +8557,7 @@ namespace ml::gui
                                     if (hov && !sel)
                                         idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
 
-                                    const float footerH = 50.0f * g_scale;
+                                    const float footerH = 56.0f * g_scale;
                                     const float topPad  = 26.0f * g_scale;
 
                                     // Layer 2: Subtle dark footer backdrop (rgba(10, 11, 15, 0.84)) drawn BEFORE the filigree frame
@@ -8615,10 +8657,10 @@ namespace ml::gui
                                     const ImVec2 sz2 = line2[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2) : ImVec2(0, 0);
                                     const float lineStep = gfSz * 1.15f;
                                     const float totalTxtH = line2[0] ? (lineStep + sz2.y) : sz1.y;
-                                    const float txtY1 = f0.y + ((f1.y - f0.y) - totalTxtH) * 0.5f - 4.0f * g_scale;
+                                    const float txtY1 = f0.y + ((f1.y - f0.y) - totalTxtH) * 0.5f - 1.0f * g_scale;
                                     const float cardCenterX = p0.x + tileW * 0.5f;
                                     const ImU32 nameCol = owned ? IM_COL32(203, 210, 220, 255) : IM_COL32(238, 228, 208, 248);
-                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y - 4.0f * g_scale), ImVec2(p1.x - 22.0f * g_scale, f1.y - 2.0f), true);
+                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y - 2.0f * g_scale), ImVec2(p1.x - 22.0f * g_scale, f1.y - 3.0f * g_scale), true);
                                     if (line1[0])
                                         idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1);
                                     if (line2[0])
@@ -14827,9 +14869,10 @@ namespace ml::gui
             const float winW = std::min(std::max(960.0f * g_scale, disp.x * 0.90f), std::max(520.0f, disp.x - 32.0f));
             const float winH = std::min(std::max(940.0f * g_scale, disp.y * 0.90f), std::max(440.0f, disp.y - 32.0f));
             ImGui::SetNextWindowSizeConstraints(ImVec2(minW, minH), ImVec2(FLT_MAX, FLT_MAX));
-            ImGui::SetNextWindowSize(ImVec2(winW, winH), g_resizeMenu ? ImGuiCond_Always : ImGuiCond_Once);
+            const ImGuiCond sizePosCond = g_resizeMenu ? ImGuiCond_Always : ImGuiCond_Once;
+            ImGui::SetNextWindowSize(ImVec2(winW, winH), sizePosCond);
+            ImGui::SetNextWindowPos(ImVec2(std::max(8.0f, (disp.x - winW) * 0.5f), std::max(8.0f, (disp.y - winH) * 0.5f)), sizePosCond);
             g_resizeMenu = false;
-            ImGui::SetNextWindowPos(ImVec2(std::max(8.0f, (disp.x - winW) * 0.5f), std::max(8.0f, (disp.y - winH) * 0.5f)), ImGuiCond_Once);
         }
         bool open = st.menuOpen;
         const bool closingFade = !st.menuOpen;
@@ -14910,18 +14953,40 @@ namespace ml::gui
 
                 // Right top controls anchored with 56.0f * g_scale right margin so X clears the baroque corner
                 const float rightMargin = 56.0f * g_scale;
-                const float gapX = 8.0f * g_scale;
+                float gapX = 8.0f * g_scale;
                 const float btnH = 32.0f * g_scale;
                 const float barBtnY = headerMin.y + (headerH - btnH) * 0.5f;
 
-                char alSwitchBuf[64];
+                char alSwitchBuf[128];
                 snprintf(alSwitchBuf, sizeof alSwitchBuf, "%s \xC2\xB7 %s", TR("Auto-Loot"), c.enabled ? TR("ACTIVE") : TR("INACTIVE"));
-                const float revW = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
-                const float alW  = std::max(204.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 14.0f * g_scale);
-                const float obsW = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
+                float revW = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
+                float alW  = std::max(204.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 14.0f * g_scale);
+                float obsW = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
                 const float tipW = btnH;
                 const float clsW = btnH;
-                const float fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
+
+                // Protect header width for long locales (DE/RU/BG/IT) and narrow viewports:
+                // tighten padding/gaps first, then shrink text buttons cleanly so DrawTopRectButton truncates with ellipsis
+                const float maxRightW = std::max(tipW + clsW + 160.0f * g_scale,
+                                                 (winMax.x - rightMargin) - (cntEndX + 12.0f * g_scale));
+                float fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
+                if (fixedRightW > maxRightW)
+                {
+                    gapX = 5.0f * g_scale;
+                    revW = std::max(84.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 20.0f * g_scale);
+                    alW  = std::max(128.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 10.0f * g_scale);
+                    obsW = std::max(78.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 20.0f * g_scale);
+                    const float flexAvail = std::max(220.0f * g_scale, maxRightW - (tipW + clsW + 4.0f * gapX));
+                    const float flexSum = revW + alW + obsW;
+                    if (flexSum > flexAvail && flexSum > 1.0f)
+                    {
+                        const float k = flexAvail / flexSum;
+                        revW = std::max(64.0f * g_scale, revW * k);
+                        alW  = std::max(96.0f * g_scale, alW * k);
+                        obsW = std::max(60.0f * g_scale, obsW * k);
+                    }
+                    fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
+                }
                 const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - rightMargin - fixedRightW);
                 const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, fixedStartX - 10.0f * g_scale);
 
@@ -14930,7 +14995,7 @@ namespace ml::gui
 
                 // Clipped header background: alternating mirrored stone tile + double gold divider + centered glyphs
                 dl->PushClipRect(headerMin, headerMax, true);
-                ml::ui::Widgets::DrawHeaderStoneAndGlyphs(dl, headerMin, headerMax, gapLeftX, gapRightX, g_scale);
+                ml::ui::Widgets::DrawHeaderStoneAndGlyphs(dl, headerMin, headerMax, gapLeftX, gapRightX, g_scale, hFont);
 
                 dl->PushClipRect(headerMin, ImVec2(headerLeftClipMaxX, headerMax.y), true);
                 dl->AddText(hFont, hFontSz, ImVec2(titleX + 1.0f * g_scale, headY + 1.0f * g_scale),

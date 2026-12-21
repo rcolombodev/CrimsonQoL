@@ -4,6 +4,9 @@ namespace ml::gui
 {
     // Called once when ImGui is created, before the DX12 backend builds the font.
     void InitStyle(float scale);
+    // Called when the overlay target resolution changes so UI scale, fonts, and
+    // window sizing adapt live without restarting the game.
+    void SetDisplaySize(float width, float height);
     // A language change brings in characters the atlas was not built with. The
     // render hook asks between frames and rebuilds once its own work has
     // retired, since the backend releases the font texture to do it.

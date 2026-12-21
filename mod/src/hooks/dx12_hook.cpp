@@ -1264,6 +1264,7 @@ namespace ml::hooks
                 }
                 io.DisplaySize = ImVec2(tw, th);
             }
+            gui::SetDisplaySize(tw, th);
             input::SetOverlaySize(tw, th);
         }
         gui::FeedInput();   // after the backend's own cursor poll, before the frame is built
