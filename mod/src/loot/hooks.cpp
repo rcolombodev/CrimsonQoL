@@ -38,6 +38,7 @@ namespace ml::loot::hooks
     static FnWorldMapUpdate oWarehouseUpdate = nullptr;
     static Fn8       oWarehouseOpen = nullptr, oWarehouseClose = nullptr;
     static uintptr_t g_warehouse2Vt = 0;
+    static uintptr_t g_worldMapUpdateSlot = 0;
     static uintptr_t g_warehouse2UpdateSlot = 0;
     static uintptr_t g_warehouse2OpenSlot = 0;
     static uintptr_t g_warehouse2CloseSlot = 0;
@@ -914,7 +915,35 @@ namespace ml::loot::hooks
     static void hkWorldMapUpdate(void* self, float dt)
     {
         ml::game::ObserveWorldMap(reinterpret_cast<uintptr_t>(self));
-        oWorldMapUpdate(self, dt);
+        if (oWorldMapUpdate) oWorldMapUpdate(self, dt);
+    }
+
+    static bool PatchVtableSlot(uintptr_t vtable, unsigned slotIdx, uintptr_t expectedTarget,
+                                uintptr_t hookFn, uintptr_t* outOrig, uintptr_t* outSlotAddr);
+
+    static bool IsExecInLoadedModule(uintptr_t addr, char* modOut, size_t modOutN)
+    {
+        if (modOut && modOutN) modOut[0] = '\0';
+        if (!mem::Plausible(addr)) return false;
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (!VirtualQuery(reinterpret_cast<const void*>(addr), &mbi, sizeof mbi)) return false;
+        if (mbi.State != MEM_COMMIT) return false;
+        const DWORD execMask = PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+        if ((mbi.Protect & execMask) == 0 || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) != 0) return false;
+        HMODULE hm = nullptr;
+        if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                reinterpret_cast<LPCSTR>(addr), &hm) || !hm)
+            return false;
+        if (modOut && modOutN)
+        {
+            char path[MAX_PATH] = {};
+            if (GetModuleFileNameA(hm, path, sizeof path))
+            {
+                const char* base = strrchr(path, '\\');
+                strncpy_s(modOut, modOutN, base ? base + 1 : path, _TRUNCATE);
+            }
+        }
+        return true;
     }
 
     static void InstallWorldMapState()
@@ -922,6 +951,9 @@ namespace ml::loot::hooks
         size_t updateHits = 0;
         uintptr_t update = 0, dtor = 0;
         int vtableCount = 0, matchingVtables = 0;
+        bool usedRttiFallback = false;
+        uintptr_t fallbackVt = 0, fallbackSlot36 = 0;
+        char fallbackMod[MAX_PATH] = "";
 
         uintptr_t cUpd = 0, cDtor = 0;
         if (offsets_cache::Get("worldmap_update", &cUpd) && offsets_cache::Get("worldmap_dtor", &cDtor))
@@ -967,11 +999,40 @@ namespace ml::loot::hooks
                 {
                     matchingVtables = 0;
                     dtor = 0;
-                    const int slotVtCount = mem::FindVtablesBySlot(36, update, vtables, 16);
-                    probeVtables(vtables, slotVtCount, "slot36");
+                    uintptr_t slotVtables[16] = {};
+                    const int slotVtCount = mem::FindVtablesBySlot(36, update, slotVtables, 16);
+                    probeVtables(slotVtables, slotVtCount, "slot36");
+                }
+                if (matchingVtables != 1 && vtableCount == 1)
+                {
+                    // Another mod (e.g. CrimsonRoute.asi) may already have patched vtable slot 36.
+                    // Accept the unique RTTI vtable when slot0 matches kSig_WorldMapScalarDtor and
+                    // slot36 points to executable code inside a loaded module, then chain slot 36.
+                    uintptr_t slot36 = 0, slot0 = 0;
+                    char modName[MAX_PATH] = "";
+                    const bool hasSlot36 = mem::ReadPtr(vtables[0] + 36 * sizeof(uintptr_t), &slot36);
+                    const bool hasSlot0 = mem::ReadPtr(vtables[0], &slot0);
+                    if (hasSlot0 && mem::InImage(slot0) &&
+                        mem::MatchAt(slot0, ml::sig::kSig_WorldMapScalarDtor) &&
+                        hasSlot36 && slot36 != update &&
+                        IsExecInLoadedModule(slot36, modName, sizeof modName))
+                    {
+                        usedRttiFallback = true;
+                        fallbackVt = vtables[0];
+                        fallbackSlot36 = slot36;
+                        strncpy_s(fallbackMod, modName[0] ? modName : "unknown", _TRUNCATE);
+                        dtor = slot0;
+                        matchingVtables = 1;
+                        LOG("[world map] vtable %p accepted via RTTI fallback (slot0 +0x%llX verified, slot36 %p in %s); chaining vtable slot 36",
+                            reinterpret_cast<void*>(fallbackVt),
+                            static_cast<unsigned long long>(mem::Rva(dtor)),
+                            reinterpret_cast<void*>(fallbackSlot36),
+                            fallbackMod);
+                    }
                 }
             }
-            if (update && updateHits == 1 && matchingVtables == 1 && mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
+            if (!usedRttiFallback && update && updateHits == 1 && matchingVtables == 1 &&
+                mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
             {
                 offsets_cache::Set("worldmap_update", mem::Rva(update));
                 offsets_cache::Set("worldmap_dtor", mem::Rva(dtor));
@@ -986,7 +1047,23 @@ namespace ml::loot::hooks
         }
         if (!Hook("world map destructor", dtor, reinterpret_cast<void*>(&hkWorldMapDtor), reinterpret_cast<void**>(&oWorldMapDtor)))
             return;
-        if (!Hook("world map update", update, reinterpret_cast<void*>(&hkWorldMapUpdate), reinterpret_cast<void**>(&oWorldMapUpdate)))
+        if (usedRttiFallback)
+        {
+            uintptr_t origSlot36 = 0;
+            if (!PatchVtableSlot(fallbackVt, 36, fallbackSlot36,
+                                 reinterpret_cast<uintptr_t>(&hkWorldMapUpdate),
+                                 &origSlot36, &g_worldMapUpdateSlot))
+            {
+                LOG_ERR("[world map] failed to patch vtable slot 36 on %p (expected %p)",
+                        reinterpret_cast<void*>(fallbackVt), reinterpret_cast<void*>(fallbackSlot36));
+                ml::game::ClearWorldMapSnapshot();
+                return;
+            }
+            oWorldMapUpdate = reinterpret_cast<FnWorldMapUpdate>(origSlot36);
+            LOG("[hook] world map update vtable slot 36 hooked on %p (chained -> %p in %s)",
+                reinterpret_cast<void*>(fallbackVt), reinterpret_cast<void*>(origSlot36), fallbackMod);
+        }
+        else if (!Hook("world map update", update, reinterpret_cast<void*>(&hkWorldMapUpdate), reinterpret_cast<void**>(&oWorldMapUpdate)))
         {
             // Do not leave a destructor hook as the only part of a partially
             // installed pair; it is harmless, but reset the snapshot as well.
@@ -1757,9 +1834,11 @@ namespace ml::loot::hooks
 
     void Remove()
     {
+        uintptr_t origWmUpd  = reinterpret_cast<uintptr_t>(oWorldMapUpdate);
         uintptr_t origUpdate = reinterpret_cast<uintptr_t>(oWarehouseUpdate);
         uintptr_t origOpen   = reinterpret_cast<uintptr_t>(oWarehouseOpen);
         uintptr_t origClose  = reinterpret_cast<uintptr_t>(oWarehouseClose);
+        RestoreVtableSlot(&g_worldMapUpdateSlot, &origWmUpd);
         RestoreVtableSlot(&g_warehouse2UpdateSlot, &origUpdate);
         RestoreVtableSlot(&g_warehouse2OpenSlot, &origOpen);
         RestoreVtableSlot(&g_warehouse2CloseSlot, &origClose);

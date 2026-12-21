@@ -2103,6 +2103,8 @@ namespace ml::game
         return n;
     }
 
+    static uintptr_t FindInventoryTableGlobal3840(uint32_t* countOut);
+
     static uintptr_t InvTypeTableGlobal()
     {
         static uintptr_t g = 0; static DWORD lastTry = 0;
@@ -2121,6 +2123,17 @@ namespace ml::game
             g = t[i].global;
             LOG("[table] inventory types: %u rows, global +0x%llX", t[i].count, static_cast<unsigned long long>(mem::Rva(g)));
             break;
+        }
+        if (!g && g_table3840)
+        {
+            uint32_t cnt = 0;
+            const uintptr_t fb = FindInventoryTableGlobal3840(&cnt);
+            if (fb)
+            {
+                g = fb;
+                LOG("[table] inventory types: %u rows, global +0x%llX (3840 fallback)",
+                    cnt, static_cast<unsigned long long>(mem::Rva(g)));
+            }
         }
         if (!g) LOG_ERR("[table] no inventory-type table among %d; nothing can be deleted from the inventory", n);
         return g;
@@ -2682,9 +2695,123 @@ namespace ml::game
         return JumpLeavesImage(hit) ? CollectTable3663(hit, ctx) : false;
     }
 
+    static bool IsInventoryTypeTable3840(uintptr_t g, uint32_t* countOut = nullptr)
+    {
+        if (countOut) *countOut = 0;
+        if (!g_table3840 || !mem::InImage(g) || !mem::IsWritableData(g) || !mem::Readable(g, sizeof(uintptr_t)))
+            return false;
+        uintptr_t table = 0, entries = 0;
+        uint32_t count = 0;
+        if (!mem::ReadPtr(g, &table) || !mem::Plausible(table) || !mem::Readable(table, kOff_Table3840_Count + sizeof(uint32_t)))
+            return false;
+        if (!mem::Read32(table + kOff_Table3840_Count, &count) || count < 8 || count > 64)
+            return false;
+        if (!mem::ReadPtr(table + kOff_Table3840_Entries, &entries) || !mem::Plausible(entries) ||
+            !mem::Readable(entries, static_cast<size_t>(count) * kTable3840_EntryStride))
+            return false;
+        char k0[40], k1[40], kr[40];
+        if (!KeyInTable(g, 0, k0, sizeof k0) || _stricmp(k0, "Money") != 0) return false;
+        if (!KeyInTable(g, 1, k1, sizeof k1) || _stricmp(k1, "Character") != 0) return false;
+        bool hasWarehouse = false;
+        for (uint32_t r = 0; r < count; ++r)
+        {
+            if (KeyInTable(g, r, kr, sizeof kr) && _stricmp(kr, "WareHouse") == 0)
+            {
+                hasWarehouse = true;
+                break;
+            }
+        }
+        if (!hasWarehouse) return false;
+        if (countOut) *countOut = count;
+        return true;
+    }
+
+    static uintptr_t FindInventoryTableGlobalByXref(const char* tableName, uint32_t* countOut)
+    {
+        const uintptr_t strAddr = mem::FindStringInImage(tableName);
+        if (!strAddr) return 0;
+        StrXrefVoteCtx vc{ strAddr, 0, {} };
+        mem::FindIf("48 8D 05 ?? ?? ?? ??", TableStrXrefVisit, &vc);
+        std::sort(vc.votes.begin(), vc.votes.end(), [](const auto& a, const auto& b) {
+            return a.second > b.second;
+        });
+        for (const auto& kv : vc.votes)
+        {
+            if (IsInventoryTypeTable3840(kv.first, countOut))
+                return kv.first;
+        }
+        return 0;
+    }
+
+    static uintptr_t FindInventoryTableGlobal3840(uint32_t* countOut)
+    {
+        if (!g_table3840) return 0;
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get("inventory_table_global", &cachedRva))
+        {
+            const uintptr_t g = mem::Game().base + cachedRva;
+            uint32_t cnt = 0;
+            if (IsInventoryTypeTable3840(g, &cnt))
+            {
+                if (countOut) *countOut = cnt;
+                LOG("[table] inventory global +0x%llX (%u rows) (cache)",
+                    static_cast<unsigned long long>(cachedRva), cnt);
+                return g;
+            }
+        }
+        uint32_t cnt = 0;
+        const char* src = nullptr;
+        uintptr_t found = 0;
+        if ((found = FindInventoryTableGlobalByXref("inventoryinfo", &cnt)) != 0)
+            src = "string xref (inventoryinfo)";
+        else if ((found = FindInventoryTableGlobalByXref("inventory", &cnt)) != 0)
+            src = "string xref (inventory)";
+        if (!found)
+        {
+            // Bounded writable-data neighborhood scan around dynamically resolved table globals.
+            const uintptr_t anchors[] = { g_f.itemTableGlobal, g_f.gimmickTableGlobal, g_f.bucketMoveTableGlobal };
+            const uintptr_t kRadius = 0x10000;
+            for (size_t ai = 0; ai < sizeof(anchors) / sizeof(anchors[0]) && !found; ++ai)
+            {
+                const uintptr_t anchor = anchors[ai] & ~static_cast<uintptr_t>(7);
+                if (!anchor || !mem::InImage(anchor)) continue;
+                bool dup = false;
+                for (size_t aj = 0; aj < ai; ++aj)
+                {
+                    const uintptr_t prev = anchors[aj] & ~static_cast<uintptr_t>(7);
+                    if (prev && ((anchor > prev ? anchor - prev : prev - anchor) < 0x8000)) { dup = true; break; }
+                }
+                if (dup) continue;
+                const uintptr_t lo = anchor > kRadius ? anchor - kRadius : mem::Game().base;
+                const uintptr_t hi = anchor + kRadius;
+                for (uintptr_t p = lo; p < hi; p += sizeof(uintptr_t))
+                {
+                    if (IsInventoryTypeTable3840(p, &cnt))
+                    {
+                        found = p;
+                        src = "table-global neighborhood scan";
+                        break;
+                    }
+                }
+            }
+        }
+        if (found)
+        {
+            offsets_cache::Set("inventory_table_global", mem::Rva(found));
+            offsets_cache::Save();
+            if (countOut) *countOut = cnt;
+            LOG("[table] inventory global +0x%llX (%u rows) resolved via %s",
+                static_cast<unsigned long long>(mem::Rva(found)), cnt, src);
+        }
+        return found;
+    }
+
     int EnumTables(const TableRef** out)
     {
-        if (g_tableN < 0)
+        static DWORD s_lastEmptyTry = 0;
+        const DWORD now = GetTickCount();
+        const bool retryEmpty = g_table3840 && g_tableN == 0 && (!s_lastEmptyTry || now - s_lastEmptyTry >= 10000);
+        if (g_tableN < 0 || retryEmpty)
         {
             g_tableN = 0;
             if (g_table3840)
@@ -2696,13 +2823,20 @@ namespace ml::game
                     { "inventory", kRtti_InventoryInfoManager } };
                 for (const One& o : tabs)
                 {
-                    const uintptr_t g = GlobalFromManager(o.rtti);
+                    uintptr_t g = GlobalFromManager(o.rtti);
+                    if (!g)
+                    {
+                        if (strcmp(o.name, "iteminfo") == 0)         g = g_f.itemTableGlobal;
+                        else if (strcmp(o.name, "gimmickinfo") == 0) g = g_f.gimmickTableGlobal;
+                        else if (strcmp(o.name, "inventory") == 0)   g = FindInventoryTableGlobal3840(nullptr);
+                    }
                     uintptr_t table = 0; uint32_t count = 0;
                     if (!g || !mem::ReadPtr(g, &table) || !TblCount(table, &count) || !count || count > 0x40000) continue;
                     TableRef& t = g_tables[g_tableN++];
                     t.global = g; t.count = count;
                     strncpy(t.name, o.name, sizeof t.name - 1); t.name[sizeof t.name - 1] = 0;
                 }
+                if (g_tableN == 0) s_lastEmptyTry = now;
             }
             else if (g_table3663)
             {
