@@ -1185,3 +1185,11 @@ Hide the menu and drag the compass directly on screen.	Oculta el menú y permite
 Drag to move · Shift disables snap	Arrastra para mover · Shift desactiva el ajuste
 Done	Listo
 Reset	Restablecer
+Catalog	Catalog
+Weapons, armor, shields, accessories and gear sets.	Weapons, armor, shields, accessories and gear sets.
+Recipes, books, letters, notices and treasure maps.	Recipes, books, letters, notices and treasure maps.
+Mounts, adoptable pets, equipment and feed.	Mounts, adoptable pets, equipment and feed.
+Furniture, lamps, decorations, dyes and blueprints.	Furniture, lamps, decorations, dyes and blueprints.
+Every dish, potion, elixir, recipe and dye you can cook.	Every dish, potion, elixir, recipe and dye you can cook.
+Abyss artifacts, seals, relics and ancient challenges.	Abyss artifacts, seals, relics and ancient challenges.
+Saved Pins	Saved Pins

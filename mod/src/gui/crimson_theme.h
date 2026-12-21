@@ -27,8 +27,8 @@ namespace ml::ui
         inline constexpr ImVec4 kAmberWarn   { 0.831f, 0.604f, 0.290f, 1.00f }; // #D49A4A
 
         inline constexpr ImVec4 kIvoryText   { 0.918f, 0.902f, 0.863f, 1.00f }; // #EAE6DC (never #FFFFFF)
-        inline constexpr ImVec4 kDisabledText{ 0.714f, 0.694f, 0.659f, 1.00f }; // #B6B1A8 (>= 4.5:1 inside BeginDisabled)
-        inline constexpr ImVec4 kMutedText   { 0.604f, 0.588f, 0.557f, 1.00f }; // #9A968E
+        inline constexpr ImVec4 kDisabledText{ 0.745f, 0.725f, 0.686f, 1.00f }; // #BEB9AF (>= 5.2:1 over obsidian inside BeginDisabled)
+        inline constexpr ImVec4 kMutedText   { 0.678f, 0.659f, 0.624f, 1.00f }; // #ADA89F (secondary labels, hints & counters)
     }
 
     namespace Sigil
@@ -65,6 +65,9 @@ namespace ml::ui
         // Elevated thematic section card with 1px champagne hairline and subtle 1-line caption.
         void SectionCardBegin(const char* id, const char* title, const char* subtitle, ImFont* headFont, float scale);
         void SectionCardEnd(float scale, ImU32 accentCol = 0);
+
+        // Centered obsidian-styled empty state card (short title + subtle hint, zero allocations).
+        void DrawEmptyState(const char* title, const char* hint, ImFont* headFont, float scale, float minHeight = 120.0f);
 
         // Modern animated pill switch (io.DeltaTime interpolated, zero per-frame allocations).
         bool Toggle(const char* label, bool* value, const char* microDesc, float scale, float labelWidth = 0.0f);

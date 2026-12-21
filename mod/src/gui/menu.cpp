@@ -86,7 +86,7 @@ namespace ml::gui
     static ImVec4 kCrimson  = ml::ui::Tokens::kCrimsonBase; // #A63232
     static ImVec4 kCrimsonHi= ml::ui::Tokens::kCrimsonHi;   // #C43E3E
     static const ImVec4 kText     = ml::ui::Tokens::kIvoryText;   // #EAE6DC (HDR-safe ivory)
-    static const ImVec4 kTextDim  = ml::ui::Tokens::kMutedText;   // #9A968E
+    static ImVec4       kTextDim  = ml::ui::Tokens::kMutedText;   // #ADA89F (synced subtly with active palette)
     static const ImVec4 kGood     = ml::ui::Tokens::kSageGood;    // #5E9C76
     static const ImVec4 kGoodText = ml::ui::Tokens::kSageText;    // #9CE0B4 (text on green badges)
     static const ImVec4 kDanger   = ml::ui::Tokens::kDangerText;  // #E86868 (>= 5.8:1 textual alert/error)
@@ -706,6 +706,12 @@ namespace ml::gui
         kGoldDim = pal.goldDim;
         kCrimson = pal.crimson;
         kCrimsonHi = pal.crimsonHi;
+        const ImVec4 baseDim = ml::ui::Tokens::kMutedText;
+        kTextDim = ImVec4(
+            baseDim.x * 0.90f + pal.gold.x * 0.10f,
+            baseDim.y * 0.90f + pal.gold.y * 0.10f,
+            baseDim.z * 0.90f + pal.gold.z * 0.10f,
+            1.00f);
     }
 
     static void ApplyUserAppearance(float scale, int palette, bool rebuildFonts,
@@ -4651,7 +4657,7 @@ namespace ml::gui
         ImGui::TextDisabled("%s: %d", TR("Profitable crafts"), static_cast<int>(s_cpRows.size()));
         if (s_cpRows.empty())
         {
-            ImGui::TextDisabled("%s", TR("Nothing profitable matches the current filters."));
+            ml::ui::Widgets::DrawEmptyState(TR("Profitable crafts"), TR("Nothing profitable matches the current filters."), g_fontSub, g_scale, 130.0f);
             return;
         }
         if (ImGui::BeginChild("##cp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
@@ -4676,11 +4682,14 @@ namespace ml::gui
                         SelectItemForDetails(r.key);
                     const bool hov = ImGui::IsItemHovered();
                     const bool sel = (s_ccSelKey == r.key);
-                    dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kElevatedBg), 5.0f * g_scale);
+                    dl->AddRectFilled(p0, p1, IM_COL32(14, 16, 21, 244), 4.0f * g_scale);
+                    ml::ui::Widgets::DrawTexturedObsidianPanorama(dl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                                                  static_cast<int>(r.key & 0xFFFFu), IM_COL32(232, 236, 244, 216), g_scale);
                     if (hov || sel)
-                        dl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, sel ? 20 : 10), 5.0f * g_scale);
-                    dl->AddRect(p0, p1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline),
-                                5.0f * g_scale, 0, sel ? 1.6f : 1.0f);
+                        dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, sel ? 0.16f : 0.08f)), 4.0f * g_scale);
+                    dl->AddRect(p0, p1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline),
+                                4.0f * g_scale, 0, sel ? 1.5f * g_scale : 1.0f * g_scale);
+                    ml::ui::Widgets::DrawRarityAccentBar(dl, p0, p1, it->tier, g_scale);
                     DrawKeyVisual(dl, ImVec2(p0.x + 4.0f * g_scale, p0.y + 4.0f * g_scale),
                                   ImVec2(p0.x + rowH - 4.0f * g_scale, p1.y - 4.0f * g_scale), r.key,
                                   ChecklistCat::Gear, TierColor(it->tier), it, false, true, 4.0f, 1.0f, false);
@@ -4767,7 +4776,7 @@ namespace ml::gui
 
         ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
         if (ss.topCount <= 0)
-            ImGui::TextDisabled("%s", TR("Nothing looted yet this session."));
+            ml::ui::Widgets::DrawEmptyState(TR("Session Farm & Yield"), TR("Nothing looted yet this session."), g_fontSub, g_scale, 76.0f);
         for (int ti = 0; ti < ss.topCount && ti < 8; ++ti)
         {
             const loot::TopLootRow& tr = ss.top[ti];
@@ -5507,7 +5516,7 @@ namespace ml::gui
 
                 if (s_bestRows.empty())
                 {
-                    ImGui::TextDisabled("%s", TR("No matching enemies or bosses found."));
+                    ml::ui::Widgets::DrawEmptyState(TR("Drop Bestiary"), TR("No matching enemies or bosses found."), g_fontSub, g_scale, 130.0f);
                 }
                 else
                 {
@@ -5538,8 +5547,14 @@ namespace ml::gui
                                 if (ImGui::InvisibleButton("##b_en", ImVec2(ep1.x - ep0.x, eCardH)))
                                     s_selBestIdx = ri;
                                 const bool hov = ImGui::IsItemHovered();
-                                edl->AddRectFilled(ep0, ep1, sel ? IM_COL32(166, 50, 50, 175) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 200)), 3.5f * g_scale);
-                                edl->AddRect(ep0, ep1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                                edl->AddRectFilled(ep0, ep1, IM_COL32(14, 16, 21, 242), 3.5f * g_scale);
+                                ml::ui::Widgets::DrawTexturedObsidianPanorama(edl, ImVec2(ep0.x + 1.0f, ep0.y + 1.0f), ImVec2(ep1.x - 1.0f, ep1.y - 1.0f),
+                                                                              br.idx + 300, IM_COL32(232, 236, 244, 214), g_scale);
+                                if (sel)
+                                    edl->AddRectFilled(ep0, ep1, ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.42f)), 3.5f * g_scale);
+                                else if (hov)
+                                    edl->AddRectFilled(ep0, ep1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.09f)), 3.5f * g_scale);
+                                edl->AddRect(ep0, ep1, sel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale, 0, sel ? 1.4f * g_scale : 1.0f * g_scale);
                                 char cntStr[32];
                                 snprintf(cntStr, sizeof cntStr, "%d / %d", br.owned, br.total);
                                 const ImVec2 csz = ImGui::CalcTextSize(cntStr);
@@ -5629,8 +5644,14 @@ namespace ml::gui
                                 }
                                 const bool hov = rowHov || actHov || inBadge;
 
-                                ddl->AddRectFilled(dp0, dp1, selD ? IM_COL32(40, 24, 27, 232) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
-                                ddl->AddRect(dp0, dp1, selD ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                                ddl->AddRectFilled(dp0, dp1, IM_COL32(14, 16, 21, 244), 3.5f * g_scale);
+                                ml::ui::Widgets::DrawTexturedObsidianPanorama(ddl, ImVec2(dp0.x + 1.0f, dp0.y + 1.0f), ImVec2(dp1.x - 1.0f, dp1.y - 1.0f),
+                                                                              static_cast<int>(bd.itemKey & 0xFFFFu), IM_COL32(232, 236, 244, 214), g_scale);
+                                if (selD)
+                                    ddl->AddRectFilled(dp0, dp1, ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.32f)), 3.5f * g_scale);
+                                else if (hov)
+                                    ddl->AddRectFilled(dp0, dp1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.08f)), 3.5f * g_scale);
+                                ddl->AddRect(dp0, dp1, selD ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale, 0, selD ? 1.4f * g_scale : 1.0f * g_scale);
                                 ml::ui::Widgets::DrawRarityAccentBar(ddl, dp0, dp1, spoil ? 0 : dit->tier, g_scale);
 
                                 const float th = 40.0f * g_scale;
@@ -5831,7 +5852,7 @@ namespace ml::gui
 
                 if (s_filtBag.empty())
                 {
-                    ImGui::TextDisabled("%s", TR("No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate."));
+                    ml::ui::Widgets::DrawEmptyState(TR("My Bag & Storages"), TR("No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate."), g_fontSub, g_scale, 130.0f);
                 }
                 else if (ImGui::BeginChild("##bag_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                 {
@@ -5861,8 +5882,14 @@ namespace ml::gui
                                 s_ccDetailScroll = true;
                             }
                             const bool hov = ImGui::IsItemHovered();
-                            bdl->AddRectFilled(p0, p1, isSel ? IM_COL32(40, 24, 27, 232) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 205)), 3.5f * g_scale);
-                            bdl->AddRect(p0, p1, isSel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale);
+                            bdl->AddRectFilled(p0, p1, IM_COL32(14, 16, 21, 244), 3.5f * g_scale);
+                            ml::ui::Widgets::DrawTexturedObsidianPanorama(bdl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                                                          static_cast<int>(it->key & 0xFFFFu), IM_COL32(232, 236, 244, 214), g_scale);
+                            if (isSel)
+                                bdl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.32f)), 3.5f * g_scale);
+                            else if (hov)
+                                bdl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.08f)), 3.5f * g_scale);
+                            bdl->AddRect(p0, p1, isSel ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 3.5f * g_scale, 0, isSel ? 1.4f * g_scale : 1.0f * g_scale);
                             ml::ui::Widgets::DrawRarityAccentBar(bdl, p0, p1, it->tier, g_scale);
 
                             const float th = 40.0f * g_scale;
@@ -5931,7 +5958,7 @@ namespace ml::gui
                 }
                 if (s_wishlistGoals.empty())
                 {
-                    ImGui::TextDisabled("%s", TR("No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials."));
+                    ml::ui::Widgets::DrawEmptyState(TR("Pinned Goals"), TR("No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials."), g_fontSub, g_scale, 130.0f);
                 }
                 else
                 {
@@ -6133,8 +6160,14 @@ namespace ml::gui
                                 s_ccDetailScroll = true;
                             }
                             const bool hov = ImGui::IsItemHovered();
-                            wdl->AddRectFilled(p0, p1, (s_ccSelKey == wk) ? IM_COL32(40, 24, 27, 234) : (hov ? IM_COL32(34, 38, 46, 220) : IM_COL32(22, 25, 31, 215)), 4.5f * g_scale);
-                            wdl->AddRect(p0, p1, (s_ccSelKey == wk) ? ImGui::ColorConvertFloat4ToU32(kGold) : TierColor(it->tier), 4.5f * g_scale);
+                            wdl->AddRectFilled(p0, p1, IM_COL32(14, 16, 21, 244), 4.0f * g_scale);
+                            ml::ui::Widgets::DrawTexturedObsidianPanorama(wdl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                                                          static_cast<int>(wk & 0xFFFFu), IM_COL32(232, 236, 244, 214), g_scale);
+                            if (s_ccSelKey == wk)
+                                wdl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x, kCrimson.y, kCrimson.z, 0.32f)), 4.0f * g_scale);
+                            else if (hov)
+                                wdl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.08f)), 4.0f * g_scale);
+                            wdl->AddRect(p0, p1, (s_ccSelKey == wk) ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(hov ? ml::ui::Tokens::kHairlineHi : ml::ui::Tokens::kHairline), 4.0f * g_scale, 0, (s_ccSelKey == wk) ? 1.4f * g_scale : 1.0f * g_scale);
                             ml::ui::Widgets::DrawRarityAccentBar(wdl, p0, p1, it->tier, g_scale);
                             const float th = 40.0f * g_scale;
                             const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (ch - th) * 0.5f);
@@ -6277,9 +6310,12 @@ namespace ml::gui
                     const ImVec4 accentVec    = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
                     const ImU32 accentU32     = ImGui::ColorConvertFloat4ToU32(accentVec);
 
-                    // 1) Engraved obsidian background (1:1 aspect tiled) + subtle dark vignette + 9-slice gold filigree
+                    // 1) Seamless panoramic obsidian background + subtle dark vignette + 9-slice gold filigree
                     ovdl->AddRectFilled(rp0, rp1, IM_COL32(8, 10, 14, 248), 4.0f * g_scale);
-                    ml::ui::Widgets::DrawTexturedObsidianTiled(ovdl, rp0, rp1, IM_COL32(236, 238, 245, 245), g_scale);
+                    const float rpInset = 2.0f * g_scale;
+                    ml::ui::Widgets::DrawTexturedObsidianPanorama(ovdl, ImVec2(rp0.x + rpInset, rp0.y + rpInset),
+                                                                  ImVec2(rp1.x - rpInset, rp1.y - rpInset),
+                                                                  101, IM_COL32(236, 238, 245, 245), g_scale);
                     ovdl->AddRectFilledMultiColor(rp0, ImVec2(rp1.x, rp0.y + panelH * 0.44f),
                                                   IM_COL32(5, 6, 9, 72), IM_COL32(5, 6, 9, 72),
                                                   IM_COL32(5, 6, 9, 0), IM_COL32(5, 6, 9, 0));
@@ -6541,7 +6577,9 @@ namespace ml::gui
                         }
                         const bool chov = ImGui::IsItemHovered();
                         dl->AddRectFilled(hp0, hp1, IM_COL32(10, 11, 15, 246), 3.0f * g_scale);
-                        ml::ui::Widgets::DrawTexturedObsidianTiled(dl, hp0, hp1, IM_COL32(236, 238, 245, 242), g_scale);
+                        ml::ui::Widgets::DrawTexturedObsidianPanorama(dl, ImVec2(hp0.x + 1.0f, hp0.y + 1.0f),
+                                                                      ImVec2(hp1.x - 1.0f, hp1.y - 1.0f),
+                                                                      200 + hi, IM_COL32(236, 238, 245, 242), g_scale);
 
                         // Subtle thematic radial/leftward aura in each card's accent color
                         {
@@ -6669,7 +6707,7 @@ namespace ml::gui
                     ImGui::TextDisabled("%s", TR("Not yet obtained in this collection. Distances are straight-line; the game map computes the route."));
                     if (s_ovMiss.empty())
                     {
-                        ImGui::TextDisabled(TR("No missing items with coordinates found near you yet."));
+                        ml::ui::Widgets::DrawEmptyState(TR("Next missing nearby"), TR("No missing items with coordinates found near you yet."), g_fontSub, g_scale, 78.0f);
                     }
                     else
                     {
@@ -6699,7 +6737,9 @@ namespace ml::gui
                             const bool hov = ImGui::IsItemHovered();
                             const ImU32 tierCol = opt.noSpoilers ? IM_COL32(154, 150, 142, 255) : TierColor(it->tier);
                             dl->AddRectFilled(p0, p1, IM_COL32(10, 11, 15, 246), 3.0f * g_scale);
-                            ml::ui::Widgets::DrawTexturedObsidianTiled(dl, p0, p1, IM_COL32(236, 238, 245, 242), g_scale);
+                            ml::ui::Widgets::DrawTexturedObsidianPanorama(dl, ImVec2(p0.x + 1.0f, p0.y + 1.0f),
+                                                                          ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                                                          static_cast<int>(mc.key & 0xFFFFu), IM_COL32(236, 238, 245, 242), g_scale);
                             ml::ui::Widgets::DrawWideBannerFrame(
                                 dl, p0, p1,
                                 (tierCol & 0x00FFFFFFu) | ((hov ? 250u : 225u) << 24),
@@ -8418,7 +8458,7 @@ namespace ml::gui
                     ml::ui::Widgets::SectionCardBegin("hist_audit_card", TR("Rule Audit: Recently Skipped"), nullptr, g_fontSub, g_scale);
                     if (auditN == 0)
                     {
-                        ImGui::TextDisabled("%s", TR("No items skipped by filters yet this session."));
+                        ml::ui::Widgets::DrawEmptyState(TR("Rule Audit: Recently Skipped"), TR("No items skipped by filters yet this session."), g_fontSub, g_scale, 76.0f);
                     }
                     else
                     {
@@ -11614,7 +11654,7 @@ namespace ml::gui
             ml::ui::Widgets::GradientDivider(g_scale, 2.0f);
             if (visCount == 0)
             {
-                ImGui::TextDisabled(TR("No pins saved yet. Pin your position or enable Auto-Pin."));
+                ml::ui::Widgets::DrawEmptyState(TR("Saved Pins"), TR("No pins saved yet. Pin your position or enable Auto-Pin."), g_fontSub, g_scale, 110.0f);
             }
             else
             {

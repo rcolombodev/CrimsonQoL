@@ -1184,3 +1184,11 @@ Hide the menu and drag the compass directly on screen.	隱藏選單，直接在�
 Drag to move · Shift disables snap	拖動以移動 · 按住 Shift 停用吸附
 Done	完成
 Reset	重設
+Catalog	Catalog
+Weapons, armor, shields, accessories and gear sets.	Weapons, armor, shields, accessories and gear sets.
+Recipes, books, letters, notices and treasure maps.	Recipes, books, letters, notices and treasure maps.
+Mounts, adoptable pets, equipment and feed.	Mounts, adoptable pets, equipment and feed.
+Furniture, lamps, decorations, dyes and blueprints.	Furniture, lamps, decorations, dyes and blueprints.
+Every dish, potion, elixir, recipe and dye you can cook.	Every dish, potion, elixir, recipe and dye you can cook.
+Abyss artifacts, seals, relics and ancient challenges.	Abyss artifacts, seals, relics and ancient challenges.
+Saved Pins	Saved Pins

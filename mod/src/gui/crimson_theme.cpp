@@ -55,11 +55,17 @@ namespace ml::ui
         s.CellPadding       = ImVec2(9.0f * scale, 7.0f * scale);
         s.ScrollbarSize     = 6.0f * scale;
         s.GrabMinSize       = 10.0f * scale;
-        s.DisabledAlpha     = 0.72f;
+        s.DisabledAlpha     = 0.76f;
+
+        const ImVec4 disabledTint(
+            Tokens::kDisabledText.x * 0.90f + gold.x * 0.10f,
+            Tokens::kDisabledText.y * 0.90f + gold.y * 0.10f,
+            Tokens::kDisabledText.z * 0.90f + gold.z * 0.10f,
+            1.00f);
 
         ImVec4* c = s.Colors;
         c[ImGuiCol_Text]                 = Tokens::kIvoryText;
-        c[ImGuiCol_TextDisabled]         = Tokens::kDisabledText;
+        c[ImGuiCol_TextDisabled]         = disabledTint;
         c[ImGuiCol_WindowBg]             = Tokens::kObsidianBg;
         c[ImGuiCol_ChildBg]              = ImVec4(Tokens::kElevatedBg.x, Tokens::kElevatedBg.y, Tokens::kElevatedBg.z, 0.44f);
         c[ImGuiCol_PopupBg]              = ImVec4(Tokens::kObsidianBg.x, Tokens::kObsidianBg.y, Tokens::kObsidianBg.z, 0.97f);
@@ -260,6 +266,68 @@ namespace ml::ui
 
             ImGui::SetCursorScreenPos(ImVec2(st.topLeft.x, p1.y + 8.0f * scale));
             ImGui::Dummy(ImVec2(0.0f, 0.0f));
+        }
+
+        void DrawEmptyState(const char* title, const char* hint, ImFont* headFont, float scale, float minHeight)
+        {
+            const float availW = std::max(140.0f * scale, ImGui::GetContentRegionAvail().x);
+            const float padX = 20.0f * scale;
+            const float padY = 16.0f * scale;
+            const float wrapW = std::max(80.0f * scale, availW - padX * 2.0f);
+
+            ImFont* tFont = headFont ? headFont : ImGui::GetFont();
+            const float tSz = tFont->FontSize;
+            ImFont* hFont = ImGui::GetFont();
+            const float hSz = hFont->FontSize;
+
+            const bool hasTitle = (title && title[0]);
+            const bool hasHint  = (hint && hint[0]);
+            const ImVec2 tSize = hasTitle ? tFont->CalcTextSizeA(tSz, wrapW, wrapW, title) : ImVec2(0.0f, 0.0f);
+            const ImVec2 hSize = hasHint  ? hFont->CalcTextSizeA(hSz, wrapW, wrapW, hint)  : ImVec2(0.0f, 0.0f);
+            const float ornH = 12.0f * scale;
+            const float gapTH = (hasTitle && hasHint) ? 6.0f * scale : 0.0f;
+            const float contentH = ornH + 6.0f * scale + tSize.y + gapTH + hSize.y;
+            const float boxH = std::max(minHeight * scale, contentH + padY * 2.0f);
+
+            const ImVec2 p0 = ImGui::GetCursorScreenPos();
+            const ImVec2 p1(p0.x + availW, p0.y + boxH);
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+
+            dl->AddRectFilled(p0, p1, IM_COL32(12, 14, 19, 232), 4.0f * scale);
+            DrawTexturedObsidianPanorama(dl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                         917, IM_COL32(228, 232, 240, 212), scale);
+            const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            const ImU32 accentU32 = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.42f));
+            const ImU32 rimU32 = ImGui::ColorConvertFloat4ToU32(Tokens::kHairline);
+            dl->AddRect(p0, p1, rimU32, 4.0f * scale, 0, 1.0f * scale);
+            dl->AddRect(ImVec2(p0.x + 3.0f * scale, p0.y + 3.0f * scale),
+                        ImVec2(p1.x - 3.0f * scale, p1.y - 3.0f * scale),
+                        IM_COL32(196, 173, 132, 34), 3.0f * scale, 0, 1.0f * scale);
+
+            float y = p0.y + (boxH - contentH) * 0.5f;
+            const float cx = (p0.x + p1.x) * 0.5f;
+            const float divHalf = std::min(88.0f * scale, availW * 0.24f);
+            DrawOrnateDivider(dl, cx - divHalf, cx + divHalf, y + ornH * 0.5f, accentU32, scale);
+            y += ornH + 6.0f * scale;
+
+            dl->PushClipRect(ImVec2(p0.x + padX * 0.5f, p0.y + 4.0f * scale),
+                             ImVec2(p1.x - padX * 0.5f, p1.y - 4.0f * scale), true);
+            if (hasTitle)
+            {
+                const float tx = std::max(p0.x + padX, cx - tSize.x * 0.5f);
+                dl->AddText(tFont, tSz, ImVec2(tx, y),
+                            ImGui::ColorConvertFloat4ToU32(Tokens::kIvoryText), title, nullptr, wrapW);
+                y += tSize.y + gapTH;
+            }
+            if (hasHint)
+            {
+                const float hx = std::max(p0.x + padX, cx - hSize.x * 0.5f);
+                dl->AddText(hFont, hSz, ImVec2(hx, y),
+                            ImGui::ColorConvertFloat4ToU32(Tokens::kMutedText), hint, nullptr, wrapW);
+            }
+            dl->PopClipRect();
+
+            ImGui::Dummy(ImVec2(availW, boxH + 4.0f * scale));
         }
 
         bool Toggle(const char* label, bool* value, const char* microDesc, float scale, float labelWidth)
@@ -747,7 +815,13 @@ namespace ml::ui
             if (!IsRectVisibleInDrawList(dl, p0, p1)) return;
 
             dl->AddRectFilled(p0, p1, IM_COL32(16, 18, 23, 244), 3.0f * scale);
-            if (const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex())
+            if (w > h * 1.75f && ml::hooks::GetCardObsidianBgWideTex())
+            {
+                const int seed = static_cast<int>(static_cast<int>(p0.x * 0.13f + p0.y * 0.29f) & 0x7FF);
+                DrawTexturedObsidianPanorama(dl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
+                                             seed, IM_COL32(236, 238, 245, 224), scale);
+            }
+            else if (const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex())
             {
                 ImVec2 uv0, uv1;
                 ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);

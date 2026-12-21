@@ -1193,3 +1193,11 @@ Hide the menu and drag the compass directly on screen.	Oculta o menu e permite a
 Drag to move · Shift disables snap	Arraste para mover · Shift desativa o encaixe
 Done	Concluir
 Reset	Resetar
+Catalog	Catálogo
+Weapons, armor, shields, accessories and gear sets.	Armas, armaduras, escudos, acessórios e conjuntos de equipamento.
+Recipes, books, letters, notices and treasure maps.	Receitas, livros, cartas, avisos e mapas do tesouro.
+Mounts, adoptable pets, equipment and feed.	Montarias, mascotes adotáveis, equipamentos e ração.
+Furniture, lamps, decorations, dyes and blueprints.	Móveis, luminárias, decorações, tinturas e projetos.
+Every dish, potion, elixir, recipe and dye you can cook.	Todos os pratos, poções, elixires, receitas e tinturas que você pode preparar.
+Abyss artifacts, seals, relics and ancient challenges.	Artefatos do Abismo, selos, relíquias e desafios antigos.
+Saved Pins	Marcadores salvos
