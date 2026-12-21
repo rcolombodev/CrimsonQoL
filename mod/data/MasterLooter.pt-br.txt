@@ -1180,3 +1180,11 @@ Looting	Saque
 Map & Pins	Mapa e Pins
 Notices	Avisos
 Advanced	Avançado
+Compass preview	Prévia da bússola
+Compass position	Posição da bússola
+Adjust where the compass appears on screen. Position scales automatically with your resolution.	Ajusta onde a bússola aparece na tela. A posição escala automaticamente com a resolução.
+Horizontal position	Posição horizontal
+0 = left, 50 = center, 100 = right. Scales with screen resolution.	0 = esquerda, 50 = centro, 100 = direita. Escala com a resolução da tela.
+Vertical position	Posição vertical
+0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = topo, 50 = meio, 100 = baixo. Escala com a resolução da tela.
+Reset position	Restaurar posição

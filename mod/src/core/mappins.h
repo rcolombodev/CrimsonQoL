@@ -64,6 +64,8 @@ namespace ml
         int   radarCorner       = 0;      // 0=Top-Left, 1=Top-Right, 2=Bottom-Left, 3=Bottom-Right
         float radarOffsetX      = 18.0f;  // horizontal margin in px (at scale 1.0) from chosen corner
         float radarOffsetY      = 22.0f;  // vertical margin in px (at scale 1.0) from chosen corner
+        float compassPosX       = 0.5f;   // 0..1 normalized horizontal compass position (0.5 = centered)
+        float compassPosY       = -1.0f;  // 0..1 normalized vertical compass position (-1 = legacy top default)
     };
 
     // Persistent world map pins and tactical radar configuration.

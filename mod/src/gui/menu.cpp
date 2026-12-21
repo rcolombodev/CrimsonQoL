@@ -10814,6 +10814,61 @@ namespace ml::gui
         }
     }
 
+    static ImVec2 ComputeCompassSize(const ImVec2& disp)
+    {
+        const float w = std::clamp(480.0f * g_scale, 300.0f, std::max(300.0f, disp.x - 40.0f));
+        const float h = 38.0f * g_scale;
+        return ImVec2(w, h);
+    }
+
+    static ImVec2 ComputeCompassPos(const RadarOptions& opt, const ImVec2& disp,
+                                    float w, float h, float legacyTopY)
+    {
+        const float marginX = 12.0f * g_scale;
+        const float marginY = 12.0f * g_scale;
+        const float maxX = std::max(marginX, disp.x - w - marginX);
+        const float maxY = std::max(marginY, disp.y - h - marginY);
+        const float nx = (opt.compassPosX >= 0.0f) ? std::clamp(opt.compassPosX, 0.0f, 1.0f) : 0.5f;
+        const float x = marginX + nx * (maxX - marginX);
+        const float y = (opt.compassPosY >= 0.0f)
+            ? (marginY + std::clamp(opt.compassPosY, 0.0f, 1.0f) * (maxY - marginY))
+            : std::clamp(legacyTopY, marginY, maxY);
+        return ImVec2(x, y);
+    }
+
+    static void DrawCompassPositionPreview(const RadarOptions& opt)
+    {
+        const ImVec2 disp = ImGui::GetIO().DisplaySize;
+        if (disp.x < 100.0f || disp.y < 100.0f) return;
+        const ImVec2 csz = opt.topCompass
+            ? ComputeCompassSize(disp)
+            : ImVec2(std::clamp(320.0f * g_scale, 240.0f * g_scale, std::min(560.0f * g_scale, std::max(240.0f * g_scale, disp.x - 24.0f * g_scale))),
+                     46.0f * g_scale);
+        const float legacyY = opt.topCompass ? (54.0f * g_scale) : (56.0f * g_scale);
+        const ImVec2 p0 = ComputeCompassPos(opt, disp, csz.x, csz.y, legacyY);
+        const ImVec2 p1(p0.x + csz.x, p0.y + csz.y);
+
+        ImDrawList* fdl = ImGui::GetForegroundDrawList();
+        const float round = opt.topCompass ? (8.0f * g_scale) : (csz.y * 0.5f);
+        const ImVec4 acc = kGold;
+        const ImU32 fillCol = ImGui::ColorConvertFloat4ToU32(ImVec4(acc.x, acc.y, acc.z, 0.16f));
+        const ImU32 borderCol = ImGui::ColorConvertFloat4ToU32(ImVec4(acc.x, acc.y, acc.z, 0.85f));
+        fdl->AddRectFilled(p0, p1, IM_COL32(14, 16, 20, 145), round);
+        fdl->AddRectFilled(p0, p1, fillCol, round);
+        fdl->AddRect(p0, p1, borderCol, round, 0, 1.5f * g_scale);
+
+        const float midX = p0.x + csz.x * 0.5f;
+        const float midY = p0.y + csz.y * 0.5f;
+        fdl->AddTriangleFilled(ImVec2(midX, p0.y + 2.0f * g_scale),
+                               ImVec2(midX - 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                               ImVec2(midX + 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                               borderCol);
+        const char* lbl = TR("Compass preview");
+        const ImVec2 tsz = ImGui::CalcTextSize(lbl);
+        AddTextShadowed(fdl, nullptr, 0.0f, ImVec2(midX - tsz.x * 0.5f, midY - tsz.y * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32(kText), lbl);
+    }
+
     static void TabMapSettings()
     {
         RadarOptions opt = MapPins::GetOptions();
@@ -10834,6 +10889,53 @@ namespace ml::gui
         ml::ui::Widgets::SectionCardBegin("map_cfg_radar", TR("Tactical Radar & Compass"), nullptr, g_fontSub, g_scale);
         optChanged |= CfgToggle(TR("Radar HUD"), &opt.radarHud);
         optChanged |= CfgToggle(TR("Tactical Compass"), &opt.topCompass);
+        {
+            ImGui::Spacing();
+            ImGui::TextColored(kGold, "%s", TR("Compass position"));
+            Help("Adjust where the compass appears on screen. Position scales automatically with your resolution.");
+            const ImVec2 disp = ImGui::GetIO().DisplaySize;
+            const ImVec2 csz = ComputeCompassSize(disp);
+            const float marginY = 12.0f * g_scale;
+            const float maxY = std::max(marginY, disp.y - csz.y - marginY);
+            const float legacyNormY = (maxY > marginY)
+                ? std::clamp((54.0f * g_scale - marginY) / (maxY - marginY), 0.0f, 1.0f)
+                : 0.0f;
+
+            float posXPct = std::clamp(opt.compassPosX, 0.0f, 1.0f) * 100.0f;
+            float posYPct = ((opt.compassPosY >= 0.0f) ? std::clamp(opt.compassPosY, 0.0f, 1.0f) : legacyNormY) * 100.0f;
+            bool previewCompass = false;
+
+            const float sliderW = std::min(320.0f * g_scale, std::max(140.0f * g_scale, ImGui::GetContentRegionAvail().x - 42.0f * g_scale));
+            ImGui::SetNextItemWidth(sliderW);
+            if (ImGui::SliderFloat(TR("Horizontal position"), &posXPct, 0.0f, 100.0f, "%.0f%%"))
+            {
+                opt.compassPosX = std::clamp(posXPct * 0.01f, 0.0f, 1.0f);
+                optChanged = true;
+            }
+            previewCompass |= ImGui::IsItemActive() || ImGui::IsItemHovered();
+            Help("0 = left, 50 = center, 100 = right. Scales with screen resolution.");
+
+            ImGui::SetNextItemWidth(sliderW);
+            if (ImGui::SliderFloat(TR("Vertical position"), &posYPct, 0.0f, 100.0f, "%.0f%%"))
+            {
+                opt.compassPosY = std::clamp(posYPct * 0.01f, 0.0f, 1.0f);
+                optChanged = true;
+            }
+            previewCompass |= ImGui::IsItemActive() || ImGui::IsItemHovered();
+            Help("0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.");
+
+            if (PrettyButton(TR("Reset position"), false, nullptr, 10.0f, 4.5f, 3.0f))
+            {
+                opt.compassPosX = 0.5f;
+                opt.compassPosY = -1.0f;
+                optChanged = true;
+            }
+            previewCompass |= ImGui::IsItemHovered();
+
+            if (previewCompass)
+                DrawCompassPositionPreview(opt);
+            ImGui::Spacing();
+        }
         optChanged |= CfgToggle(TR("Rotate with character"), &opt.radarRotateWithPlayer);
         optChanged |= CfgToggle(TR("Show static map items"), &opt.radarShowStatic);
         {
@@ -11988,7 +12090,7 @@ namespace ml::gui
             const float w = std::clamp(lsz.x + 96.0f * g_scale + (interactive ? 28.0f * g_scale : 0.0f), 240.0f * g_scale, 560.0f * g_scale);
             const float h = 46.0f * g_scale;
 
-            ImGui::SetNextWindowPos(ImVec2((disp.x - w) * 0.5f, 56.0f * g_scale), ImGuiCond_Always);
+            ImGui::SetNextWindowPos(ComputeCompassPos(opt, disp, w, h, 56.0f * g_scale), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(w, h), ImGuiCond_Always);
             ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav;
@@ -12076,9 +12178,10 @@ namespace ml::gui
         const bool ptLang = (lang.rfind("pt", 0) == 0);
         if (disp.x < 520.0f) return false;
 
-        const float w = std::clamp(480.0f * g_scale, 300.0f, disp.x - 40.0f);
-        const float h = 38.0f * g_scale;
-        const ImVec2 p0((disp.x - w) * 0.5f, 54.0f * g_scale);
+        const ImVec2 csz = ComputeCompassSize(disp);
+        const float w = csz.x;
+        const float h = csz.y;
+        const ImVec2 p0 = ComputeCompassPos(opt, disp, w, h, 54.0f * g_scale);
         const ImVec2 p1(p0.x + w, p0.y + h);
 
         ImGui::SetNextWindowPos(p0, ImGuiCond_Always);

@@ -1167,3 +1167,11 @@ Looting	Saque
 Map & Pins	Mapa e Pins
 Notices	Avisos
 Advanced	Avançado
+Compass preview	Compass preview
+Compass position	Compass position
+Adjust where the compass appears on screen. Position scales automatically with your resolution.	Adjust where the compass appears on screen. Position scales automatically with your resolution.
+Horizontal position	Horizontal position
+0 = left, 50 = center, 100 = right. Scales with screen resolution.	0 = left, 50 = center, 100 = right. Scales with screen resolution.
+Vertical position	Vertical position
+0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
+Reset position	Reset position

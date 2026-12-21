@@ -190,9 +190,9 @@ namespace ml::MapPins
             if (strncmp(line, "#OPT11\t", 7) == 0)
             {
                 int rot = 1, cmp = 0, st = 1, corner = 0;
-                float offX = 18.0f, offY = 22.0f;
-                const int parsed = sscanf(line + 7, "%d\t%d\t%d\t%d\t%f\t%f",
-                                          &rot, &cmp, &st, &corner, &offX, &offY);
+                float offX = 18.0f, offY = 22.0f, cmpX = 0.5f, cmpY = -1.0f;
+                const int parsed = sscanf(line + 7, "%d\t%d\t%d\t%d\t%f\t%f\t%f\t%f",
+                                          &rot, &cmp, &st, &corner, &offX, &offY, &cmpX, &cmpY);
                 if (parsed >= 1)
                 {
                     g_opts.radarRotateWithPlayer = rot != 0;
@@ -201,6 +201,8 @@ namespace ml::MapPins
                     if (parsed >= 4) g_opts.radarCorner  = (corner >= 0 && corner <= 3) ? corner : 0;
                     if (parsed >= 5) g_opts.radarOffsetX = (offX >= 0.0f && offX <= 1200.0f) ? offX : 18.0f;
                     if (parsed >= 6) g_opts.radarOffsetY = (offY >= 0.0f && offY <= 1200.0f) ? offY : 22.0f;
+                    if (parsed >= 7 && std::isfinite(cmpX)) g_opts.compassPosX = std::clamp(cmpX, 0.0f, 1.0f);
+                    if (parsed >= 8 && std::isfinite(cmpY)) g_opts.compassPosY = (cmpY < 0.0f) ? -1.0f : std::clamp(cmpY, 0.0f, 1.0f);
                 }
                 continue;
             }
@@ -267,13 +269,15 @@ namespace ml::MapPins
                 g_opts.mapItemPresetMasks[0], g_opts.mapItemPresetMasks[1], g_opts.mapItemPresetMasks[2]);
         fprintf(f, "#OPT8\t%.1f\t%.2f\t%d\n", g_opts.mapIconSize, g_opts.mapIconAlpha, g_opts.mapIconLimit);
         fprintf(f, "#OPT9\t0\t%u\t%d\n", g_opts.mapRarityMask, g_opts.milestoneAlerts ? 1 : 0);
-        fprintf(f, "#OPT11\t%d\t%d\t%d\t%d\t%.1f\t%.1f\n",
+        fprintf(f, "#OPT11\t%d\t%d\t%d\t%d\t%.1f\t%.1f\t%.4f\t%.4f\n",
                 g_opts.radarRotateWithPlayer ? 1 : 0,
                 g_opts.topCompass ? 1 : 0,
                 g_opts.radarShowStatic ? 1 : 0,
                 g_opts.radarCorner,
                 g_opts.radarOffsetX,
-                g_opts.radarOffsetY);
+                g_opts.radarOffsetY,
+                g_opts.compassPosX,
+                g_opts.compassPosY);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)
         {
@@ -426,6 +430,10 @@ namespace ml::MapPins
         g_opts.mapIconAlpha = std::clamp(g_opts.mapIconAlpha, 0.35f, 1.0f);
         g_opts.mapIconLimit = std::clamp(g_opts.mapIconLimit, 50, 1000);
         g_opts.mapRarityMask &= 0x3Fu;
+        if (!std::isfinite(g_opts.compassPosX)) g_opts.compassPosX = 0.5f;
+        g_opts.compassPosX = std::clamp(g_opts.compassPosX, 0.0f, 1.0f);
+        if (!std::isfinite(g_opts.compassPosY) || g_opts.compassPosY < 0.0f) g_opts.compassPosY = -1.0f;
+        else g_opts.compassPosY = std::clamp(g_opts.compassPosY, 0.0f, 1.0f);
         g_dirty = true;
         g_dirtySince = GetTickCount();
     }
