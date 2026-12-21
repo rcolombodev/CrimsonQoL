@@ -259,7 +259,8 @@ namespace ml::hooks
     static constexpr UINT kSigilHousingSrvSlot             = 21;
     static constexpr UINT kSigilCookingSrvSlot             = 22;
     static constexpr UINT kSigilMaterialsSrvSlot           = 23;
-    static constexpr UINT kFirstIconSrvSlot                = 24;
+    static constexpr UINT kCardObsidianBgWideSrvSlot       = 24;
+    static constexpr UINT kFirstIconSrvSlot                = 25;
 
     enum CardTexIdx : int
     {
@@ -285,6 +286,7 @@ namespace ml::hooks
         kTexSigilHousing,
         kTexSigilCooking,
         kTexSigilMaterials,
+        kTexCardBgWide,
         kCardTexCount
     };
 
@@ -396,6 +398,7 @@ namespace ml::hooks
             { IDR_TEX_SIGIL_HOUSING,            kSigilHousingSrvSlot,           "sigil_housing" },
             { IDR_TEX_SIGIL_COOKING,            kSigilCookingSrvSlot,           "sigil_cooking" },
             { IDR_TEX_SIGIL_MATERIALS,          kSigilMaterialsSrvSlot,         "sigil_materials" },
+            { IDR_TEX_CARD_OBSIDIAN_BG_WIDE,    kCardObsidianBgWideSrvSlot,     "card_obsidian_bg_wide" },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -2917,6 +2920,7 @@ namespace ml::hooks
     }
 
     ImTextureID GetCardObsidianBgTex()       { return g_imguiReady ? g_cardTextures[kTexCardBg].texId : 0; }
+    ImTextureID GetCardObsidianBgWideTex()   { return g_imguiReady ? g_cardTextures[kTexCardBgWide].texId : 0; }
     ImTextureID GetCardFiligreeFrameTex()    { return g_imguiReady ? g_cardTextures[kTexCardFrame].texId : 0; }
     ImTextureID GetSigilWeaponTex()          { return g_imguiReady ? g_cardTextures[kTexSigilWeapon].texId : 0; }
     ImTextureID GetSigilArmorTex()           { return g_imguiReady ? g_cardTextures[kTexSigilArmor].texId : 0; }

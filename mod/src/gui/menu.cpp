@@ -3768,7 +3768,7 @@ namespace ml::gui
 
     static void DrawSettingsArea(Config& c)
     {
-        ImGui::Dummy(ImVec2(0.0f, 9.0f * g_scale));
+        ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
         struct CfgPill { const char* label; int id; };
         const CfgPill pills[] = {
             { "General", 0 },
@@ -3780,22 +3780,33 @@ namespace ml::gui
         if (s_ccCfgTab < 0 || s_ccCfgTab > 4)
             s_ccCfgTab = 0;
 
-        const ImU32 pillGold = ImGui::ColorConvertFloat4ToU32(kGold);
+        const float padLeft = 4.0f * g_scale;
+        const float gapX = 8.0f * g_scale;
+        const float btnH = 34.0f * g_scale;
+        ImGui::Indent(padLeft);
         const float pillsMaxX = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
         for (size_t i = 0; i < sizeof(pills) / sizeof(pills[0]); ++i)
         {
             const char* lbl = TR(pills[i].label);
+            const ImVec2 ts = ImGui::CalcTextSize(lbl);
+            const float btnW = std::max(108.0f * g_scale, ts.x + 36.0f * g_scale);
             if (i > 0)
             {
-                const ImVec2 ts = ImGui::CalcTextSize(lbl);
-                if (ImGui::GetItemRectMax().x + ts.x + 28.0f * g_scale + ImGui::GetStyle().ItemSpacing.x < pillsMaxX)
-                    ImGui::SameLine();
+                if (ImGui::GetItemRectMax().x + gapX + btnW < pillsMaxX)
+                    ImGui::SameLine(0.0f, gapX);
+                else
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
             }
+            char btnId[32];
+            snprintf(btnId, sizeof btnId, "##cfg_subtab_%d", pills[i].id);
             const bool active = (s_ccCfgTab == pills[i].id);
-            if (ml::ui::Widgets::FilterChip(lbl, active, pillGold, g_scale, 13.0f, 5.5f))
+            if (ml::ui::Widgets::DrawTopRectButton(btnId, lbl, ImVec2(btnW, btnH), g_scale, false, false, active))
                 s_ccCfgTab = pills[i].id;
         }
+        ImGui::Unindent(padLeft);
+        ImGui::Dummy(ImVec2(0.0f, 6.0f * g_scale));
         ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+        ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
 
         if (ImGui::BeginChild("##cc_cfg_body", ImVec2(0, 0), ImGuiChildFlags_None))
         {
@@ -5026,27 +5037,29 @@ namespace ml::gui
                 else if (hov)
                 {
                     dl->AddRectFilledMultiColor(p0, p1,
-                                                IM_COL32(200, 168, 107, 24), IM_COL32(200, 168, 107, 5),
-                                                IM_COL32(200, 168, 107, 5),  IM_COL32(200, 168, 107, 18));
-                    dl->AddRect(p0, p1, IM_COL32(184, 150, 90, 60), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
+                                                ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.10f)),
+                                                ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.02f)),
+                                                ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.02f)),
+                                                ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.08f)));
+                    dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.28f)), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
                 }
 
                 const ImVec2 ic(p0.x + 21.0f * g_scale, p0.y + h * 0.5f);
                 if (active)
                 {
-                    dl->AddCircleFilled(ic, 11.2f * g_scale, IM_COL32(82, 18, 25, 245), 24);
-                    dl->AddCircle(ic, 11.8f * g_scale, IM_COL32(223, 196, 140, 255), 24, std::max(1.0f, 1.25f * g_scale)); // #DFC48C
-                    dl->AddCircle(ic, 9.4f * g_scale,  IM_COL32(138, 109, 59, 230), 24, std::max(0.8f, 1.0f * g_scale));  // #8A6D3B
-                    DrawCategoryEmblem(dl, ic, 6.6f * g_scale, iconCat, IM_COL32(242, 218, 155, 255));
+                    dl->AddCircleFilled(ic, 11.2f * g_scale, ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x * 0.65f, kCrimson.y * 0.65f, kCrimson.z * 0.65f, 0.96f)), 24);
+                    dl->AddCircle(ic, 11.8f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 24, std::max(1.0f, 1.25f * g_scale));
+                    dl->AddCircle(ic, 9.4f * g_scale,  ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.90f)), 24, std::max(0.8f, 1.0f * g_scale));
+                    DrawCategoryEmblem(dl, ic, 6.6f * g_scale, iconCat, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x * 0.6f + 0.4f, kGold.y * 0.6f + 0.4f, kGold.z * 0.6f + 0.4f, 1.0f)));
                 }
                 else
                 {
                     dl->AddCircleFilled(ic, 10.6f * g_scale, IM_COL32(19, 21, 28, 240), 22);
                     dl->AddCircle(ic, 10.6f * g_scale,
-                                  hov ? IM_COL32(200, 168, 107, 215) : IM_COL32(138, 109, 59, 175),
+                                  hov ? ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.85f)) : ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.68f)),
                                   22, std::max(0.9f, 1.1f * g_scale));
                     DrawCategoryEmblem(dl, ic, 6.6f * g_scale, iconCat,
-                                       hov ? IM_COL32(235, 210, 158, 255) : IM_COL32(184, 150, 90, 225));
+                                       hov ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.88f)));
                 }
 
                 ImFont* sf = g_fontSub ? g_fontSub : ImGui::GetFont();
@@ -5228,17 +5241,19 @@ namespace ml::gui
                         if (selected)
                         {
                             dl->AddRectFilledMultiColor(p0, p1,
-                                                        IM_COL32(66, 17, 25, 170), IM_COL32(22, 16, 22, 110),
-                                                        IM_COL32(22, 16, 22, 110), IM_COL32(66, 17, 25, 170));
-                            dl->AddRect(p0, p1, IM_COL32(138, 109, 59, 130), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
+                                                        ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x * 0.65f, kCrimson.y * 0.65f, kCrimson.z * 0.65f, 0.72f)),
+                                                        ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x * 0.25f, kCrimson.y * 0.25f, kCrimson.z * 0.25f, 0.45f)),
+                                                        ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x * 0.25f, kCrimson.y * 0.25f, kCrimson.z * 0.25f, 0.45f)),
+                                                        ImGui::ColorConvertFloat4ToU32(ImVec4(kCrimson.x * 0.65f, kCrimson.y * 0.65f, kCrimson.z * 0.65f, 0.72f)));
+                            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.55f)), 0.0f, 0, std::max(0.8f, 1.0f * g_scale));
                         }
                         else if (hovered)
                         {
-                            dl->AddRectFilled(p0, p1, IM_COL32(200, 168, 107, 18), 2.0f * g_scale);
+                            dl->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(kGold.x, kGold.y, kGold.z, 0.08f)), 2.0f * g_scale);
                         }
                         dl->AddRectFilled(ImVec2(p0.x + 2.0f * g_scale, p0.y + 6.0f * g_scale),
                                           ImVec2(p0.x + 3.5f * g_scale, p1.y - 6.0f * g_scale),
-                                          selected ? IM_COL32(223, 196, 140, 235) : IM_COL32(138, 109, 59, 140), 0.8f * g_scale);
+                                          selected ? ImGui::ColorConvertFloat4ToU32(kGold) : ImGui::ColorConvertFloat4ToU32(ImVec4(kGoldDim.x, kGoldDim.y, kGoldDim.z, 0.55f)), 0.8f * g_scale);
                         const ImU32 textCol = (selected || hovered)
                             ? IM_COL32(242, 228, 196, 255)
                             : IM_COL32(196, 192, 184, 225);
@@ -6778,10 +6793,13 @@ namespace ml::gui
                         }
                         const bool hov = ImGui::IsItemHovered();
                         const ImU32 goldU32 = ImGui::ColorConvertFloat4ToU32(kGold);
-                        dl->AddRectFilled(p0, p1, IM_COL32(10, 11, 15, 246), 3.0f * g_scale);
-                        ml::ui::Widgets::DrawTexturedObsidianTiled(dl, p0, p1, IM_COL32(236, 238, 245, 242), g_scale);
+                        const float bgInset = 2.0f * g_scale;
+                        const ImVec2 bgP0(p0.x + bgInset, p0.y + bgInset);
+                        const ImVec2 bgP1(p1.x - bgInset, p1.y - bgInset);
+                        dl->AddRectFilled(bgP0, bgP1, IM_COL32(10, 11, 15, 246), 2.0f * g_scale);
+                        ml::ui::Widgets::DrawTexturedObsidianPanorama(dl, bgP0, bgP1, ci, IM_COL32(236, 238, 245, 246), g_scale);
                         if (hov)
-                            dl->AddRectFilled(p0, p1, (goldU32 & 0x00FFFFFFu) | (24u << 24), 3.0f * g_scale);
+                            dl->AddRectFilled(bgP0, bgP1, (goldU32 & 0x00FFFFFFu) | (24u << 24), 2.0f * g_scale);
                         ml::ui::Widgets::DrawWideBannerFrame(
                             dl, p0, p1,
                             hov ? IM_COL32(236, 200, 126, 242) : IM_COL32(205, 172, 106, 215),

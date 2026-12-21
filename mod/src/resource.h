@@ -22,3 +22,4 @@
 #define IDR_TEX_SIGIL_HOUSING            220
 #define IDR_TEX_SIGIL_COOKING            221
 #define IDR_TEX_SIGIL_MATERIALS          222
+#define IDR_TEX_CARD_OBSIDIAN_BG_WIDE    223

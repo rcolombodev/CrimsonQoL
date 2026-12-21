@@ -23,6 +23,7 @@ namespace ml::hooks
 
     // Embedded card/sigil textures loaded into the D3D12 SRV heap (0 if device not ready).
     ImTextureID GetCardObsidianBgTex();
+    ImTextureID GetCardObsidianBgWideTex();
     ImTextureID GetCardFiligreeFrameTex();
     ImTextureID GetSigilWeaponTex();
     ImTextureID GetSigilArmorTex();

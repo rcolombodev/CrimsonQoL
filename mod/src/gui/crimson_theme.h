@@ -113,6 +113,10 @@ namespace ml::ui
         void DrawTexturedObsidianTiled(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                        ImU32 tintCol, float scale);
 
+        // Seamless panoramic obsidian background for wide horizontal cards (zero vertical cuts).
+        void DrawTexturedObsidianPanorama(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
+                                          int rowSeed, ImU32 tintCol, float scale);
+
         // 9-slice delicate double-line filigree frame tailored for low horizontal banners (70-85px tall).
         void DrawWideBannerFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 tintCol, float scale);
 
@@ -146,8 +150,10 @@ namespace ml::ui
 
         // Top header bar obsidian-gold rectangular button (btn_emerald_rect 3-slice when active,
         // btn_ruby_rect 3-slice when inactive orb, btn_obsidian_rect 9-slice otherwise).
+        // When isSelected is true (and no orb), draws a highlighted accent-bordered active state.
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
-                               bool isEmeraldActive = false, bool isRubyInactive = false);
+                               bool isEmeraldActive = false, bool isRubyInactive = false,
+                               bool isSelected = false);
 
         // Part 2 reference top-bar 1:1 square icon button (btn_square_obsidian).
         bool DrawTopSquareButton(const char* id, const char* symbol, ImVec2 size, float scale,

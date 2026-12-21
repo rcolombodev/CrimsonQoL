@@ -77,10 +77,10 @@ namespace ml::ui
         c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(gold.x, gold.y, gold.z, 0.84f);
         c[ImGuiCol_CheckMark]            = gold;
         c[ImGuiCol_SliderGrab]           = gold;
-        c[ImGuiCol_SliderGrabActive]     = gold;
+        c[ImGuiCol_SliderGrabActive]     = crimsonHi;
         c[ImGuiCol_Button]               = ImVec4(0.105f, 0.114f, 0.137f, 0.92f);
-        c[ImGuiCol_ButtonHovered]        = ImVec4(gold.x, gold.y, gold.z, 0.22f);
-        c[ImGuiCol_ButtonActive]         = ImVec4(gold.x, gold.y, gold.z, 0.36f);
+        c[ImGuiCol_ButtonHovered]        = ImVec4(gold.x, gold.y, gold.z, 0.24f);
+        c[ImGuiCol_ButtonActive]         = ImVec4(crimsonHi.x, crimsonHi.y, crimsonHi.z, 0.65f);
         c[ImGuiCol_TextSelectedBg]       = ImVec4(gold.x, gold.y, gold.z, 0.30f);
         c[ImGuiCol_Header]               = ImVec4(gold.x, gold.y, gold.z, 0.18f);
         c[ImGuiCol_HeaderHovered]        = ImVec4(gold.x, gold.y, gold.z, 0.28f);
@@ -253,7 +253,8 @@ namespace ml::ui
             const ImVec2 p1(st.topLeft.x + st.width, ImGui::GetItemRectMax().y + st.pad);
 
             dl->ChannelsSetCurrent(0);
-            const ImU32 cardAccent = (accentCol != 0) ? accentCol : ImGui::ColorConvertFloat4ToU32(Tokens::kGoldDim);
+            const ImVec4 styleAccent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            const ImU32 cardAccent = (accentCol != 0) ? accentCol : ImGui::ColorConvertFloat4ToU32(ImVec4(styleAccent.x * 0.85f, styleAccent.y * 0.85f, styleAccent.z * 0.85f, 1.0f));
             DrawTexturedSectionCard(dl, st.topLeft, p1, cardAccent, scale);
             dl->ChannelsMerge();
 
@@ -284,9 +285,11 @@ namespace ml::ui
                 dl->AddRectFilled(p0, row1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.065f)), 3.0f * scale);
 
             // Switch pill on the right edge
+            const ImVec4 activeBg = ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive);
+            const ImVec4 trackOn(activeBg.x, activeBg.y, activeBg.z, 0.94f);
             const ImVec2 s0(row1.x - swW - 4.0f * scale, p0.y + (rowH - swH) * 0.5f);
             const ImVec2 s1(s0.x + swW, s0.y + swH);
-            const ImU32 trackCol = LerpU32(Tokens::kRecessedBg, ImVec4(0.16f, 0.34f, 0.24f, 0.98f), t);
+            const ImU32 trackCol = LerpU32(Tokens::kRecessedBg, trackOn, t);
             const ImU32 rimCol   = LerpU32(hov ? Tokens::kHairlineHi : Tokens::kHairline, accent, t);
             dl->AddRectFilled(s0, s1, trackCol, swH * 0.5f);
             dl->AddRect(s0, s1, rimCol, swH * 0.5f, 0, 1.0f * scale);
@@ -794,6 +797,68 @@ namespace ml::ui
             }
         }
 
+        void DrawTexturedObsidianPanorama(ImDrawList* dl, ImVec2 p0, ImVec2 p1, int rowSeed, ImU32 tintCol, float scale)
+        {
+            if (!dl) return;
+            const float w = p1.x - p0.x;
+            const float h = p1.y - p0.y;
+            if (w <= 1.0f || h <= 1.0f) return;
+            if (!IsRectVisibleInDrawList(dl, p0, p1)) return;
+
+            const ImTextureID wideTex = ml::hooks::GetCardObsidianBgWideTex();
+            if (!wideTex)
+            {
+                DrawTexturedObsidianTiled(dl, p0, p1, tintCol, scale);
+                return;
+            }
+
+            // card_obsidian_bg_wide.png is 1280x256 (aspect 5.0), strictly periodic in X.
+            // Choose a vertical slice so wide cards preserve natural aspect without stretching.
+            constexpr float kTexAspect = 1280.0f / 256.0f;
+            const float cardAspect = w / h;
+            const float vSpan = std::clamp(kTexAspect / std::max(cardAspect, 0.01f), 0.38f, 1.0f);
+
+            const unsigned int s = static_cast<unsigned int>(rowSeed >= 0 ? rowSeed : -rowSeed);
+            const float uFrac = static_cast<float>(s) * 0.38196601f;
+            const float uOff = uFrac - std::floor(uFrac); // [0, 1)
+            const float vSlack = std::max(0.0f, 1.0f - vSpan);
+            const float vFrac = static_cast<float>(s) * 0.61803399f + 0.17f;
+            const float vOff = (vFrac - std::floor(vFrac)) * vSlack;
+
+            const bool flipH = (s & 1u) != 0u;
+            const bool flipV = (s & 2u) != 0u;
+            const float v0 = flipV ? (vOff + vSpan) : vOff;
+            const float v1 = flipV ? vOff : (vOff + vSpan);
+
+            // Wrap-safe split draw: every UV stays strictly inside [0, 1] (works with CLAMP or WRAP).
+            const float firstU = 1.0f - uOff;
+            if (uOff <= 0.001f || firstU >= 0.999f)
+            {
+                const float ua = flipH ? 1.0f : 0.0f;
+                const float ub = flipH ? 0.0f : 1.0f;
+                dl->AddImage(wideTex, p0, p1, ImVec2(ua, v0), ImVec2(ub, v1), tintCol);
+            }
+            else
+            {
+                const float splitX = p0.x + w * firstU;
+                const float u0a = flipH ? (1.0f - uOff) : uOff;
+                const float u1a = flipH ? 0.0f : 1.0f;
+                const float u0b = flipH ? 1.0f : 0.0f;
+                const float u1b = flipH ? (1.0f - uOff) : uOff;
+                dl->AddImage(wideTex, p0, ImVec2(splitX, p1.y), ImVec2(u0a, v0), ImVec2(u1a, v1), tintCol);
+                dl->AddImage(wideTex, ImVec2(splitX, p0.y), p1, ImVec2(u0b, v0), ImVec2(u1b, v1), tintCol);
+            }
+
+            // Subtle internal vertical darkening vignette for text & progress bar readability.
+            const float vigH = std::min(h * 0.34f, 24.0f * scale);
+            dl->AddRectFilledMultiColor(p0, ImVec2(p1.x, p0.y + vigH),
+                                        IM_COL32(6, 7, 10, 56), IM_COL32(6, 7, 10, 56),
+                                        IM_COL32(6, 7, 10, 0), IM_COL32(6, 7, 10, 0));
+            dl->AddRectFilledMultiColor(ImVec2(p0.x, p1.y - vigH), p1,
+                                        IM_COL32(6, 7, 10, 0), IM_COL32(6, 7, 10, 0),
+                                        IM_COL32(6, 7, 10, 68), IM_COL32(6, 7, 10, 68));
+        }
+
         void DrawWideBannerFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1, ImU32 tintCol, float scale)
         {
             if (!dl) return;
@@ -1030,7 +1095,7 @@ namespace ml::ui
         }
 
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
-                               bool isEmeraldActive, bool isRubyInactive)
+                               bool isEmeraldActive, bool isRubyInactive, bool isSelected)
         {
             const bool hasOrb = isEmeraldActive || isRubyInactive;
             const char* labelEnd = label ? ImGui::FindRenderedTextEnd(label) : "";
@@ -1122,25 +1187,49 @@ namespace ml::ui
             else
             {
                 const ImTextureID obTex = ml::hooks::GetBtnObsidianRectTex();
+                const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+                const ImVec4 activeWash = ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive);
+                const ImU32 accentRim   = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, isSelected ? 0.92f : 0.38f));
+                const ImU32 accentFill  = ImGui::ColorConvertFloat4ToU32(ImVec4(activeWash.x, activeWash.y, activeWash.z, isSelected ? 0.62f : 0.0f));
+                const ImU32 accentHov   = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.14f));
+
                 if (obTex)
                 {
                     const ImVec2 texSz = ml::hooks::GetBtnObsidianRectSize();
-                    DrawImage9Slice(dl, obTex, p0, p1, texSz, texSz.y * 0.36f, texTint, 12.0f * scale);
+                    const ImU32 plateTint = isSelected
+                        ? IM_COL32(255, 248, 232, 255)
+                        : texTint;
+                    DrawImage9Slice(dl, obTex, p0, p1, texSz, texSz.y * 0.36f, plateTint, 12.0f * scale);
                 }
                 else
                 {
                     dl->AddRectFilled(p0, p1, IM_COL32(18, 21, 28, 248), 2.0f * scale);
-                    dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 235), 2.0f * scale, 0, 1.5f * scale);
+                    dl->AddRect(p0, p1, accentRim, 2.0f * scale, 0, 1.5f * scale);
                 }
 
-                if (hov && !held)
+                if (isSelected)
+                {
+                    dl->AddRectFilled(ImVec2(p0.x + 2.0f * scale, p0.y + 2.0f * scale),
+                                      ImVec2(p1.x - 2.0f * scale, p1.y - 2.0f * scale),
+                                      accentFill);
+                    dl->AddRect(ImVec2(p0.x + 1.0f * scale, p0.y + 1.0f * scale),
+                                ImVec2(p1.x - 1.0f * scale, p1.y - 1.0f * scale),
+                                accentRim, 0.0f, 0, std::max(1.2f, 1.5f * scale));
+                    // Crisp accent bottom bar so the active sub-tab reads unmistakably
+                    const float barH = std::max(2.0f, 2.6f * scale);
+                    dl->AddRectFilled(ImVec2(p0.x + 4.0f * scale, p1.y - barH - 1.0f * scale),
+                                      ImVec2(p1.x - 4.0f * scale, p1.y - 1.0f * scale),
+                                      ImGui::ColorConvertFloat4ToU32(accent));
+                }
+                else if (hov && !held)
                 {
                     dl->AddRectFilled(ImVec2(p0.x + 3.0f * scale, p0.y + 3.0f * scale),
                                       ImVec2(p1.x - 3.0f * scale, p1.y - 3.0f * scale),
-                                      IM_COL32(223, 194, 130, 18));
+                                      accentHov);
                     dl->AddRect(ImVec2(p0.x + 2.0f * scale, p0.y + 2.0f * scale),
                                 ImVec2(p1.x - 2.0f * scale, p1.y - 2.0f * scale),
-                                IM_COL32(223, 194, 130, 78), 0.0f, 0, std::max(0.8f, 1.0f * scale));
+                                ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.42f)),
+                                0.0f, 0, std::max(0.8f, 1.0f * scale));
                 }
 
                 if (label && label != labelEnd)
@@ -1153,7 +1242,10 @@ namespace ml::ui
                     const ImVec2 tp(p0.x + (w - tsz.x) * 0.5f, p0.y + (h - tsz.y) * 0.5f + yOff);
                     dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale),
                                 IM_COL32(6, 7, 10, 195), fitted);
-                    dl->AddText(font, fontSize, tp, IM_COL32(234, 227, 210, 255), fitted); // #EAE3D2
+                    const ImU32 txtCol = isSelected
+                        ? ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x * 0.55f + 0.45f, accent.y * 0.55f + 0.45f, accent.z * 0.55f + 0.45f, 1.0f))
+                        : IM_COL32(234, 227, 210, 255); // #EAE3D2
+                    dl->AddText(font, fontSize, tp, txtCol, fitted);
                     if (hov && truncated)
                         ImGui::SetTooltip("%.*s", static_cast<int>(labelEnd - label), label);
                 }
@@ -1467,8 +1559,10 @@ namespace ml::ui
             if (w <= 4.0f || h <= 4.0f) return;
 
             const float midX = p0.x + w * 0.46f;
-            const ImU32 cLeft  = IM_COL32(66, 17, 25, 245);
-            const ImU32 cMid   = IM_COL32(32, 14, 19, 230);
+            const ImVec4 activeWash = ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive);
+            const ImVec4 accent     = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            const ImU32 cLeft  = ImGui::ColorConvertFloat4ToU32(ImVec4(activeWash.x * 0.72f, activeWash.y * 0.72f, activeWash.z * 0.72f, 0.96f));
+            const ImU32 cMid   = ImGui::ColorConvertFloat4ToU32(ImVec4(activeWash.x * 0.36f, activeWash.y * 0.36f, activeWash.z * 0.36f, 0.90f));
             const ImU32 cRight = IM_COL32(18, 20, 27, 210);
 
             dl->AddRectFilledMultiColor(p0, ImVec2(midX, p1.y), cLeft, cMid, cMid, cLeft);
@@ -1478,18 +1572,18 @@ namespace ml::ui
             const float tThin = std::max(0.8f, 1.0f * scale);
             dl->AddLine(ImVec2(p0.x + 3.0f * scale, p0.y + 1.5f * scale),
                         ImVec2(p1.x - 2.0f * scale, p0.y + 1.5f * scale),
-                        IM_COL32(238, 206, 138, 75), tThin);
+                        ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.30f)), tThin);
 
-            // Outer aged-gold border + inner dark bronze border
-            dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 195), 0.0f, 0, tThin);
+            // Outer palette-accent border + inner dark bronze border
+            dl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.78f)), 0.0f, 0, tThin);
             const float ins = std::max(1.2f, 1.6f * scale);
             dl->AddRect(ImVec2(p0.x + ins, p0.y + ins),
                         ImVec2(p1.x - ins, p1.y - ins),
                         IM_COL32(94, 72, 35, 140), 0.0f, 0, tThin);
 
-            // Luminous amber-gold vertical bar on left edge
+            // Luminous accent vertical bar on left edge
             const float barW = std::max(2.0f, 3.0f * scale);
-            dl->AddRectFilled(p0, ImVec2(p0.x + barW, p1.y), IM_COL32(223, 196, 140, 255)); // #DFC48C
+            dl->AddRectFilled(p0, ImVec2(p0.x + barW, p1.y), ImGui::ColorConvertFloat4ToU32(accent));
         }
 
         void DrawSidebarDiamondProgressBar(ImDrawList* dl, ImVec2 barMin, ImVec2 barMax, float progress01, float scale)
