@@ -101,6 +101,16 @@ static void DiscardLayout()
     both.insert(both.end(), ctxLoad, ctxLoad + sizeof ctxLoad);
     Check(loot::ContextOffsetIn(both.data(), both.size()) == 0x260, "the context is found past the world-root byte");
     Check(loot::ContextOffsetIn(ctxLoad, sizeof ctxLoad - 1) == 0, "a load cut off by the end of the code is not read");
+
+    // v2.07.03: drop routine passes TLS context offset 0x260 to a helper after gs:[0x58].
+    const uint8_t ctxLoad20703[] = {
+        0x65, 0x48, 0x8B, 0x04, 0x25, 0x58, 0x00, 0x00, 0x00,
+        0x4C, 0x03, 0x38, 0xBA, 0x10, 0x00, 0x00, 0x00,
+        0xB9, 0x60, 0x02, 0x00, 0x00, 0x41, 0x80, 0x3F, 0x00,
+        0x74, 0x07, 0xE8, 0x7B, 0x17, 0x94, 0x04
+    };
+    Check(loot::ContextOffsetIn(ctxLoad20703, sizeof ctxLoad20703) == 0x260, "the v2.07.03 drop routine loads its context at +0x260");
+    Check(loot::ContextOffsetIn(ctxLoad20703, sizeof ctxLoad20703 - 5) == 0, "v2.07.03 load without helper call is rejected");
 }
 
 static void ScanRetry()

@@ -438,6 +438,8 @@ namespace ml::sig
     inline constexpr unsigned kOff_Ent_TypeInfo  = 0x88; // -> descriptor; tag byte at +1 (6 item, 7 plant)
     inline constexpr unsigned kOff_Ent_Route     = 0x90; // u32 session/route id
     inline constexpr unsigned kComps_SlotsEnd    = 0x80; // component pointers live in [0, 0x80)
+    inline constexpr unsigned kOff_Comps_Status  = 0x20; // ClientStatusActorComponent slot (RTTI-stripped fallback)
+    inline constexpr unsigned kOff_Comps_Gimmick = 0x30; // ClientGimmickActorComponent slot (RTTI-stripped fallback)
     inline constexpr unsigned kOff_Comps_Transform = 0x1A0;
     inline constexpr unsigned kOff_Comps_InvHolder = 0xB8;
     inline constexpr unsigned kOff_Tf_Rot        = 0xA4; // 4 floats, local rotation quaternion (qx, qy, qz, qw)

@@ -1830,14 +1830,50 @@ namespace ml::game
             if (mem::ReadPtr(c, &vt) && vt == sc->vt) return c;
         }
         if (!mem::Readable(comps, kComps_SlotsEnd)) return 0;
+        bool sawAnyRtti = false;
         for (unsigned off = 0; off < kComps_SlotsEnd; off += 8)
         {
             const uintptr_t c = mem::Deref(comps, off);
             if (!c) continue;
             const char* n = mem::RttiName(c);
-            if (!n || !strstr(n, cls)) continue;
+            if (!n) continue;
+            sawAnyRtti = true;
+            if (!strstr(n, cls)) continue;
             if (sc) { uintptr_t vt = 0; if (mem::ReadPtr(c, &vt)) { sc->off = static_cast<int>(off); sc->vt = vt; } }
             return c;
+        }
+        // v2.07.03 strips RTTI metadata, so mem::RttiName returns null for every
+        // component. Fall back to the container slots used directly by the game
+        // itself (verified in ore_count on v2.07.03: Status=+0x20, Gimmick=+0x30).
+        if (!sawAnyRtti && sc)
+        {
+            unsigned fallbackOff = 0;
+            if (strcmp(cls, kCls_Status) == 0)       fallbackOff = kOff_Comps_Status;
+            else if (strcmp(cls, kCls_Gimmick) == 0) fallbackOff = kOff_Comps_Gimmick;
+            if (fallbackOff)
+            {
+                const uintptr_t c = mem::Deref(comps, fallbackOff);
+                uintptr_t vt = 0;
+                if (c && mem::ReadPtr(c, &vt) && mem::InImage(vt))
+                {
+                    sc->off = static_cast<int>(fallbackOff);
+                    sc->vt = vt;
+                    static bool s_loggedStatus = false, s_loggedGimmick = false;
+                    if (fallbackOff == kOff_Comps_Status && !s_loggedStatus)
+                    {
+                        s_loggedStatus = true;
+                        LOG("[compat] RTTI stripped; using fixed component slot +0x%X for %s (vt +0x%llX)",
+                            fallbackOff, cls, static_cast<unsigned long long>(mem::Rva(vt)));
+                    }
+                    else if (fallbackOff == kOff_Comps_Gimmick && !s_loggedGimmick)
+                    {
+                        s_loggedGimmick = true;
+                        LOG("[compat] RTTI stripped; using fixed component slot +0x%X for %s (vt +0x%llX)",
+                            fallbackOff, cls, static_cast<unsigned long long>(mem::Rva(vt)));
+                    }
+                    return c;
+                }
+            }
         }
         return 0;
     }

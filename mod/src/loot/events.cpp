@@ -45,8 +45,8 @@ namespace ml::events
     struct Desc { uint16_t id; uint16_t size; uintptr_t ptr; const char* cls; };
     static Desc g_desc[3] = {
         { 0x07E8, 7,    0, kDesc_Search },
-        { 0x0809, 0x0D, 0, kDesc_PickUp },
-        { 0x0800, 8,    0, kDesc_Catch  },
+        { 0x080E, 0x0D, 0, kDesc_PickUp },
+        { 0x0804, 8,    0, kDesc_Catch  },
     };
     static int Row(Action a) { return a == Action::Search ? 0 : a == Action::Catch ? 2 : 1; }
 
@@ -143,9 +143,11 @@ namespace ml::events
     static constexpr DescMeta kDescMeta[] = {
         // v2.07.03: resolved dynamically via RTTI first, then RegisterDescriptor
         // invariants (mask 0x7FFFFFFE, size at +0x18, id at +0x0C, slot-2 parser).
+        // NOTE: PickUp moved 0x0806 -> 0x080E on v2.07.03; 0x0806 is a different
+        // 13-byte packet whose parser reads a u32 at +0x03.
         { 0x07F8, 0x1A, 0u, "desc_discard", "TrocTrDiscardItemReq" },
         { 0x0821, 7,    0u, "desc_search",  kDesc_Search },
-        { 0x0806, 0x0D, 0u, "desc_pickup",  kDesc_PickUp },
+        { 0x080E, 0x0D, 0u, "desc_pickup",  kDesc_PickUp },
         { 0x0804, 8,    0u, "desc_catch",   kDesc_Catch  },
     };
     static constexpr uint32_t kDescMaskAll = 0x7FFFFFFEu;
@@ -200,6 +202,47 @@ namespace ml::events
         return false;
     }
 
+    // Distinguishes descriptors that share the same payload size when RTTI is
+    // stripped (e.g. v2.07.03 has both 0x0806 and 0x080E at size 13).
+    static bool MatchesDescParser(uintptr_t desc, int row)
+    {
+        if (!HasPacketParser(desc)) return false;
+        const uintptr_t fn = ResolveParserFn(desc);
+        if (!fn || !mem::InImage(fn)) return true;
+        uint8_t buf[0xD0] = {};
+        size_t n = 0;
+        const size_t want = (row == 1) ? 0x60 : (row == 0 ? 0x90 : 0xD0);
+        for (; n < want; ++n)
+            if (!mem::Read8(fn + n, &buf[n])) break;
+        if (row == 0) // Search (size 7): initializes 0xFFFF sentinel before reading u32 at +0x03
+        {
+            for (size_t i = 0; i + 5 <= n; ++i)
+                if (buf[i] == 0xB8 && buf[i + 1] == 0xFF && buf[i + 2] == 0xFF && buf[i + 3] == 0x00 && buf[i + 4] == 0x00)
+                    return true;
+            return false;
+        }
+        if (row == 1) // PickUp (size 13): reads byte mode at +0x03 and u32 target at +0x04
+        {
+            bool byteAt3 = false, dwordAt4 = false, dwordAt3 = false;
+            for (size_t i = 0; i + 3 <= n; ++i)
+            {
+                if (buf[i] == 0x80 && buf[i + 1] == 0x7F && buf[i + 2] == 0x03) byteAt3 = true;
+                if (i + 4 <= n && buf[i] == 0x0F && buf[i + 1] == 0xB6 && buf[i + 2] >= 0x40 && buf[i + 2] <= 0x7F && buf[i + 3] == 0x03) byteAt3 = true;
+                if (buf[i] == 0x8B && buf[i + 1] >= 0x40 && buf[i + 1] <= 0x7F && buf[i + 2] == 0x04) dwordAt4 = true;
+                if (buf[i] == 0x8B && buf[i + 1] >= 0x40 && buf[i + 1] <= 0x7F && buf[i + 2] == 0x03) dwordAt3 = true;
+            }
+            return byteAt3 && dwordAt4 && !dwordAt3;
+        }
+        if (row == 2) // Catch (size 8): manipulates 0xC8-stride inventory slot array
+        {
+            for (size_t i = 0; i + 4 <= n; ++i)
+                if (buf[i] == 0xC8 && buf[i + 1] == 0x00 && buf[i + 2] == 0x00 && buf[i + 3] == 0x00)
+                    return true;
+            return false;
+        }
+        return true;
+    }
+
     static bool ParserCallsInvHolder(uintptr_t desc)
     {
         const uintptr_t holderFn = game::F().invHolder;
@@ -235,7 +278,7 @@ namespace ml::events
         LOG("[desc] RegisterDescriptor table collected %zu entries", g_regDescs.size());
     }
 
-    static uintptr_t FindDescByRegisterTable(const DescMeta& m, bool isDiscard, uint16_t* outId = nullptr)
+    static uintptr_t FindDescByRegisterTable(const DescMeta& m, bool isDiscard, uint16_t* outId = nullptr, int descRow = -1)
     {
         auto matchesInvariant = [&](uintptr_t ptr, bool checkId, bool checkInv) -> bool
         {
@@ -245,7 +288,8 @@ namespace ml::events
             if (!mem::Read32(ptr + 0x08, &mask) || mask != kDescMaskAll) return false;
             if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || sz != m.size) return false;
             if (checkId && (!mem::Read32(ptr + 0x0C, &did) || did != m.id)) return false;
-            if (!HasPacketParser(ptr)) return false;
+            if (descRow >= 0) { if (!MatchesDescParser(ptr, descRow)) return false; }
+            else if (!HasPacketParser(ptr)) return false;
             if (checkInv && !ParserCallsInvHolder(ptr)) return false;
             return true;
         };
@@ -254,7 +298,7 @@ namespace ml::events
         if (offsets_cache::Get(m.cacheKey, &cachedRva))
         {
             const uintptr_t cp = mem::Game().base + cachedRva;
-            if (matchesInvariant(cp, !isDiscard, isDiscard))
+            if (matchesInvariant(cp, !isDiscard && descRow < 0, isDiscard))
             {
                 if (outId)
                 {
@@ -278,14 +322,14 @@ namespace ml::events
                 m.cls, static_cast<unsigned long long>(mem::Rva(d)));
             return d;
         }
-        if (isDiscard)
+        if (isDiscard || descRow >= 0)
         {
-            // Fallback when discard id changes across patches: require unique size + InvHolder3840 parser.
+            // Fallback when descriptor id changes across patches: require unique size + parser signature.
             uintptr_t unique = 0;
             int hits = 0;
             for (uintptr_t d : g_regDescs)
             {
-                if (!matchesInvariant(d, false, true)) continue;
+                if (!matchesInvariant(d, false, isDiscard)) continue;
                 unique = d;
                 ++hits;
             }
@@ -409,14 +453,17 @@ namespace ml::events
             const char* n = mem::RttiName(ptr);
             if (!n)
             {
+                uint16_t sz = 0;
+                uint32_t metaId = 0;
+                if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || !mem::Read32(ptr + 0x0C, &metaId)) continue;
                 for (int i = 0; i < 3; ++i)
                 {
                     const DescMeta& m = kDescMeta[i + 1];
-                    if (g_desc[i].ptr || !MatchDescMeta(ptr, m, m.vtableRva != 0) || !HasPacketParser(ptr)) continue;
-                    g_desc[i].id = m.id;
+                    if (g_desc[i].ptr || sz != m.size || !MatchesDescParser(ptr, i)) continue;
+                    g_desc[i].id = static_cast<uint16_t>(metaId);
                     g_desc[i].size = m.size;
                     g_desc[i].ptr = ptr;
-                    g_descMap.push_back({ m.id, m.size, m.cls });
+                    g_descMap.push_back({ static_cast<uint16_t>(metaId), m.size, m.cls });
                     offsets_cache::Set(m.cacheKey, mem::Rva(ptr));
                     break;
                 }
@@ -445,7 +492,7 @@ namespace ml::events
             if (g_desc[i].ptr) continue;
             const DescMeta& m = kDescMeta[i + 1];
             uint16_t foundId = m.id;
-            const uintptr_t fb = FindDescByRegisterTable(m, false, &foundId);
+            const uintptr_t fb = FindDescByRegisterTable(m, false, &foundId, i);
             if (!fb) continue;
             g_desc[i].id = foundId;
             g_desc[i].size = m.size;

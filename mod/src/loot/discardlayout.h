@@ -58,6 +58,30 @@ namespace ml::loot
                 if (baseRcx || indexRcx) return imm;
             }
         }
+        // Fallback for v2.07.03+, where the drop routine loads the TLS context
+        // through a helper instead of an inline `mov rcx, [rcx+rsi]`:
+        //   65 48 8B 04 25 58 00 00 00  mov rax, gs:[0x58]
+        //   ...
+        //   BA 10 00 00 00              mov edx, 0x10
+        //   B9 60 02 00 00              mov ecx, 0x260
+        //   ... E8 rel32                call helper
+        static const uint8_t kGsTls[] = { 0x65, 0x48, 0x8B, 0x04, 0x25, 0x58, 0x00, 0x00, 0x00 };
+        for (size_t i = 0; i + sizeof kGsTls <= n; ++i)
+        {
+            if (code[i] != 0x65) continue;
+            bool match = true;
+            for (size_t k = 1; k < sizeof kGsTls; ++k)
+                if (code[i + k] != kGsTls[k]) { match = false; break; }
+            if (!match) continue;
+            for (size_t j = i + sizeof kGsTls; j < i + sizeof kGsTls + 16 && j + 5 <= n; ++j)
+            {
+                if (code[j] != 0xB9) continue;
+                const unsigned imm = code[j + 1] | (code[j + 2] << 8) | (code[j + 3] << 16) | (static_cast<unsigned>(code[j + 4]) << 24);
+                if (imm < 0x100 || imm >= 0x1000 || (imm & 7)) continue;
+                for (size_t c = j + 5; c < j + 20 && c + 5 <= n; ++c)
+                    if (code[c] == 0xE8) return imm;
+            }
+        }
         return 0;
     }
 }
