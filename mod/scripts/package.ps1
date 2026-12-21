@@ -135,6 +135,23 @@ Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $staging | Out-Null
 Copy-Item -LiteralPath $cfg.Asi -Destination $staging
 foreach ($f in $extra) { Copy-Item -LiteralPath $f -Destination $staging }
+if ($data.manualZipDirs) {
+    foreach ($prop in $data.manualZipDirs.PSObject.Properties) {
+        $subDir = Join-Path $staging $prop.Name
+        New-Item -ItemType Directory -Path $subDir -Force | Out-Null
+        foreach ($pattern in @($prop.Value)) {
+            $fullPattern = Join-Path $cfg.Root ($pattern -replace '\{version\}', $cfg.Version)
+            $matches = @(Get-ChildItem -Path $fullPattern -File -ErrorAction Stop)
+            if ($matches.Count -eq 0) {
+                throw "manualZipDirs[$($prop.Name)] pattern '$pattern' matched no files."
+            }
+            foreach ($m in $matches) {
+                if ($m.Extension -ieq '.ini') { throw "manualZipDirs[$($prop.Name)] matched $($m.FullName). No archive ships an ini." }
+                Copy-Item -LiteralPath $m.FullName -Destination (Join-Path $subDir $m.Name) -Force
+            }
+        }
+    }
+}
 
 Remove-Item -LiteralPath $cfg.ZipManual, $cfg.ZipDmm -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $cfg.ZipManual

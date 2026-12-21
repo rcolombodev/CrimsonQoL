@@ -92,6 +92,12 @@ def parse_reader(cpp):
             lo, hi = float(a.group(1)), float(a.group(2))
         elif "strtoul" in expr:
             kind = "int"
+        elif "std::clamp(" in expr:
+            kind = "int"
+            a = re.search(r"std::clamp\([^,]+,\s*(-?\d+),\s*(-?\d+)\)", expr)
+            if a:
+                lo = 0 if "n <= 0 ? 0 :" in expr else int(a.group(1))
+                hi = int(a.group(2))
         elif "std::max(0" in expr:
             kind = "int"
             lo = 0

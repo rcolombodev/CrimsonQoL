@@ -1,24 +1,24 @@
 # Master Looter plugin
 
-An ASI plugin for Crimson Desert, built for the DLC update and game 2.06.00 (exe 1.0.0.3840): an auto-looter driven by the tagged item database, with an in-game settings menu.
+An ASI plugin for Crimson Desert, built for game 2.07.03: an auto-looter driven by the tagged item database, with an in-game settings menu.
 
 ## Installing
 
 Downloads are on [Nexus Mods](https://www.nexusmods.com/crimsondesert/mods/3402) and in the [GitHub releases](https://github.com/shin2344234/master-looter/releases).
 
-With Definitive Mod Manager (DMM): import `MasterLooter-<version>-DMM.zip` (drag it onto the DMM window). DMM registers `MasterLooter.asi` as an ASI add-on, deploys it with its own loader and removes it again on uninstall. Disable any other auto-loot mod first: two of them hook the same game functions and the second one to load does nothing.
+With Definitive Mod Manager (DMM): import `CrimsonQoL-<version>-DMM.zip` (drag it onto the DMM window). DMM registers `CrimsonQoL.asi` as an ASI add-on, deploys it with its own loader and removes it again on uninstall. Disable any other auto-loot mod first: two of them hook the same game functions and the second one to load does nothing.
 
 By hand:
 
 1. Ultimate ASI Loader (`winmm.dll`) must be in the game's `bin64` folder.
-2. Copy `MasterLooter.asi` into `bin64` next to `winmm.dll`, with the game closed. The item database and the creature table are compiled into the plugin.
+2. Copy `CrimsonQoL.asi` into `bin64` next to `winmm.dll`, with the game closed. The item database and the creature table are compiled into the plugin.
 3. Start the game. Press Insert for the menu; the Status tab shows whether every hook and signature resolved. `MasterLooter.log` next to the plugin says the same in more detail.
 
 Uninstall by deleting the `MasterLooter.*` files from `bin64` and the `%LOCALAPPDATA%\MasterLooter` folder. The plugin writes `MasterLooter.ini` and `MasterLooter.log` next to itself, plus up to three `MasterLooter-overflow-*.dmp` crash dumps that it prunes at each start, and keeps backups, presets and a copy of the ini in `%LOCALAPPDATA%\MasterLooter`. With `LogFolder=1` the logs are in `bin64\logs`, so delete that folder too. No game file is modified and nothing is written to a save.
 
 ## What is in the box
 
-- `MasterLooter.asi`: the plugin. Draws a Dear ImGui menu over the game through a DirectX 12 present hook (adapted from Trinity, see THIRD_PARTY_NOTICES.md), so it works with DLSS frame generation and HDR.
+- `CrimsonQoL.asi`: the plugin. Draws a Dear ImGui menu over the game through a DirectX 12 present hook (adapted from Trinity, see THIRD_PARTY_NOTICES.md), so it works with DLSS frame generation and HDR.
 - `MasterLooter.items.tsv`: the item database, compiled into the plugin (a copy next to the plugin overrides the built-in one, for trying a regenerated table): 8,379 items with runtime row id, class, tags, tier and list price (the 1,311 that only the DLC carries have no row id and are found by key), generated from `data/items_tagged.csv` by `scripts/make_itemdb_tsv.py`. Classes and tags come from the group rules in `scripts/build_item_db.py`; the hand-made corrections for items the rules get wrong (legendary fish, salamanders, ores, horse feed) live in `data/class_overrides.csv`.
 - `MasterLooter.ini`: written next to the plugin on first run, rewritten whenever a setting changes in the menu, and reloaded within a second if edited by hand while the game runs.
 - `MasterLooter.log`, in the game's `bin64` folder beside the plugin, so `...\steamapps\common\Crimson Desert\bin64\MasterLooter.log` on a Steam install. The Status tab prints the full path with a button that opens the folder. It is created as the plugin loads rather than at the first frame, so a crash before anything is drawn still leaves one. Rewritten every launch. `LogFolder=1` in `MasterLooter.ini` writes `MasterLooter.log` and the five logs before it into a `logs` folder inside `bin64` instead of `bin64` itself, makes the folder when it is missing, and moves the logs already loose in `bin64` into it. Off by default and not in the menu; it takes effect at the next launch, and the log's second line then says where the files went. The Status tab's log path and Open folder button follow it. Signature resolution, hook installation, the event self test, every item taken and, once per object, why anything within range was skipped.
@@ -82,7 +82,7 @@ The menu ships in 28 languages besides English, the set Steam itself offers, all
 
 A language not in that set, or a correction to one that is, is a text file. Every English string is its own key, so a translation covering half the menu leaves the other half in English rather than showing gaps.
 
-1. Take [docs/MasterLooter.template.txt](../docs/MasterLooter.template.txt), which holds all 1166 strings. It is generated from the source by `scripts/make_translation_template.py`, so it covers the whole menu.
+1. Take [docs/MasterLooter.template.txt](../docs/MasterLooter.template.txt), which holds all 1174 strings. It is generated from the source by `scripts/make_translation_template.py`, so it covers the whole menu.
 2. Or make your own from the running game: play with the menu open, visit every tab, then General, Language, press `Write translation template`. That writes the file beside the plugin, but only the lines that have actually been drawn.
 3. Each record is the English, a tab, then your translation. `
 ` is a line break, lines starting with `#` are ignored, and a record left empty after the tab stays English.

@@ -234,8 +234,8 @@ namespace ml::hooks
     // Fixed SRV heap slots:
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
-    //   2..23  = embedded UI / top-bar / card / sigil textures
-    //   24+    = lazy per-item icon cache (IconsInit)
+    //   2..24  = embedded UI / top-bar / card / sigil textures
+    //   25+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;

@@ -17,6 +17,17 @@
     "mod/THIRD_PARTY_NOTICES.md",
     "LICENSE"
   ],
+  "manualZipDirs": {
+    "loc": [
+      "mod/dist/loc/CrimsonQoL.loc.*.tsv"
+    ],
+    "fonts": [
+      "mod/dist/fonts/adelon.ttf",
+      "mod/dist/fonts/notosans_regular.ttf",
+      "mod/dist/fonts/notoserif.ttf",
+      "mod/dist/fonts/spectral-medium.ttf"
+    ]
+  },
   "dmmZip": [
     "mod/THIRD_PARTY_NOTICES.md",
     "LICENSE"

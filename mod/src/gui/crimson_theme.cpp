@@ -103,18 +103,34 @@ namespace ml::ui
     {
         static float Animate01(ImGuiID id, bool target, float speed = 10.0f)
         {
-            static std::unordered_map<ImGuiID, float> s_anim;
+            struct AnimEntry { float value; int lastFrame; };
+            static std::unordered_map<ImGuiID, AnimEntry> s_anim;
+            static int s_lastPruneFrame = 0;
+            const int frame = ImGui::GetFrameCount();
+            if (s_anim.size() > 2048 || frame - s_lastPruneFrame >= 600)
+            {
+                s_lastPruneFrame = frame;
+                for (auto it = s_anim.begin(); it != s_anim.end(); )
+                {
+                    if (frame - it->second.lastFrame > 300)
+                        it = s_anim.erase(it);
+                    else
+                        ++it;
+                }
+            }
             auto it = s_anim.find(id);
             if (it == s_anim.end())
             {
-                s_anim.emplace(id, target ? 1.0f : 0.0f);
-                return target ? 1.0f : 0.0f;
+                const float v = target ? 1.0f : 0.0f;
+                s_anim.emplace(id, AnimEntry{ v, frame });
+                return v;
             }
+            it->second.lastFrame = frame;
             const float dst = target ? 1.0f : 0.0f;
             const float dt = std::clamp(ImGui::GetIO().DeltaTime, 0.001f, 0.05f);
-            it->second += (dst - it->second) * std::min(1.0f, dt * speed);
-            if (std::fabs(dst - it->second) < 0.005f) it->second = dst;
-            return it->second;
+            it->second.value += (dst - it->second.value) * std::min(1.0f, dt * speed);
+            if (std::fabs(dst - it->second.value) < 0.005f) it->second.value = dst;
+            return it->second.value;
         }
 
         static ImU32 LerpU32(const ImVec4& a, const ImVec4& b, float t)
