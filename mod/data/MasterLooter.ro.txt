@@ -1175,3 +1175,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	Mută pe ecran
+Hide the menu and drag the compass directly on screen.	Ascunde meniul și îți permite să tragi busola direct pe ecran.
+Drag to move · Shift disables snap	Trage pentru a muta · Shift dezactivează alinierea
+Done	Gata
+Reset	Resetează

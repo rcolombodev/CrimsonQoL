@@ -1188,3 +1188,8 @@ Horizontal position	Posição horizontal
 Vertical position	Posição vertical
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = topo, 50 = meio, 100 = baixo. Escala com a resolução da tela.
 Reset position	Restaurar posição
+Move on screen	Mover na tela
+Hide the menu and drag the compass directly on screen.	Oculta o menu e permite arrastar a bússola diretamente na tela.
+Drag to move · Shift disables snap	Arraste para mover · Shift desativa o encaixe
+Done	Concluir
+Reset	Resetar

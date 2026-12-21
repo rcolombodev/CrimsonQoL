@@ -1175,3 +1175,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	화면에서 이동
+Hide the menu and drag the compass directly on screen.	메뉴를 숨기고 화면에서 나침반을 직접 드래그할 수 있습니다.
+Drag to move · Shift disables snap	드래그하여 이동 · Shift로 스냅 해제
+Done	완료
+Reset	초기화

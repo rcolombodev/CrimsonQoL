@@ -1179,3 +1179,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	在螢幕上移動
+Hide the menu and drag the compass directly on screen.	隱藏選單，直接在螢幕上拖動指南針。
+Drag to move · Shift disables snap	拖動以移動 · 按住 Shift 停用吸附
+Done	完成
+Reset	重設

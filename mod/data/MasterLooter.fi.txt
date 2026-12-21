@@ -1176,3 +1176,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	Siirrä ruudulla
+Hide the menu and drag the compass directly on screen.	Piilottaa valikon ja antaa vetää kompassia suoraan ruudulla.
+Drag to move · Shift disables snap	Vedä siirtääksesi · Shift poistaa kiinnityksen
+Done	Valmis
+Reset	Nollaa

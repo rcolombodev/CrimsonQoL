@@ -63,6 +63,15 @@ namespace ml::gui
     static float   g_cardScale = 0.90f;
     static int     g_palette = 0;
     static bool    g_resizeMenu = false;
+    static bool    g_repositionCompass = false;
+    static bool    g_repositionExitReq = false;
+    static bool    g_repositionInit = false;
+    static bool    g_repositionDragging = false;
+    static bool    g_repositionChanged = false;
+    static bool    g_repositionSnappedX = false;
+    static float   g_repositionPosX = 0.5f;
+    static float   g_repositionPosY = -1.0f;
+    static ImVec2  g_repositionDragOffset(0.0f, 0.0f);
     static int     g_rebindTarget = -1; // 0 menu key, 1 toggle key, 2 burst key
     static ImFont* g_fontBody  = nullptr;
     static ImFont* g_fontHead  = nullptr; // serif, for the title, tabs and section names
@@ -932,6 +941,7 @@ namespace ml::gui
             st.textCapture = false;
             st.rebindCapture = false;
             g_rebindTarget = -1;
+            if (g_repositionCompass) { g_repositionCompass = false; g_repositionExitReq = false; g_repositionDragging = false; g_repositionSnappedX = false; }
         }
         const bool front = State::ForegroundIsOurs();
         // Same rule as the loot hotkeys: a bare key fires only with Ctrl and Alt
@@ -1002,7 +1012,9 @@ namespace ml::gui
         const bool esc = front && KeyDown(VK_ESCAPE);
         if (esc && !s_escWas && !st.textCapture && !st.rebindCapture)
         {
-            if (st.Captures())
+            if (g_repositionCompass)
+                g_repositionExitReq = true;
+            else if (st.Captures())
                 st.menuOpen = false;
         }
         s_escWas = esc;
@@ -10869,6 +10881,207 @@ namespace ml::gui
                         ImGui::ColorConvertFloat4ToU32(kText), lbl);
     }
 
+    static void CommitCompassReposition(float posX, float posY)
+    {
+        RadarOptions saveOpt = MapPins::GetOptions();
+        saveOpt.compassPosX = posX;
+        saveOpt.compassPosY = posY;
+        MapPins::SetOptions(saveOpt);
+        MapPins::SaveIfDirty(true);
+    }
+
+    static void DrawCompassRepositionMode()
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        const ImVec2 disp = io.DisplaySize;
+        if (disp.x < 100.0f || disp.y < 100.0f) return;
+
+        RadarOptions opt = MapPins::GetOptions();
+        if (!g_repositionInit)
+        {
+            g_repositionPosX = opt.compassPosX;
+            g_repositionPosY = opt.compassPosY;
+            g_repositionInit = true;
+            g_repositionDragging = false;
+            g_repositionChanged = false;
+            g_repositionSnappedX = false;
+        }
+        opt.compassPosX = g_repositionPosX;
+        opt.compassPosY = g_repositionPosY;
+
+        const float marginX = 12.0f * g_scale;
+        const float marginY = 12.0f * g_scale;
+        const ImVec2 csz = opt.topCompass
+            ? ComputeCompassSize(disp)
+            : ImVec2(std::clamp(320.0f * g_scale, 240.0f * g_scale, std::min(560.0f * g_scale, std::max(240.0f * g_scale, disp.x - 24.0f * g_scale))),
+                     46.0f * g_scale);
+        const float maxX = std::max(marginX, disp.x - csz.x - marginX);
+        const float maxY = std::max(marginY, disp.y - csz.y - marginY);
+        const float legacyY = opt.topCompass ? (54.0f * g_scale) : (56.0f * g_scale);
+        ImVec2 p0 = ComputeCompassPos(opt, disp, csz.x, csz.y, legacyY);
+        ImVec2 p1(p0.x + csz.x, p0.y + csz.y);
+
+        const float hitPad = 4.0f * g_scale;
+        ImGui::SetNextWindowPos(ImVec2(p0.x - hitPad, p0.y - hitPad), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(csz.x + hitPad * 2.0f, csz.y + hitPad * 2.0f), ImGuiCond_Always);
+        const ImGuiWindowFlags dragFlags =
+            ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
+            ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBackground |
+            ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
+
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+        bool dragHovered = false;
+        if (ImGui::Begin("##ml_compass_drag", nullptr, dragFlags))
+        {
+            ImGui::InvisibleButton("##ml_compass_drag_btn", ImVec2(csz.x + hitPad * 2.0f, csz.y + hitPad * 2.0f));
+            dragHovered = ImGui::IsItemHovered();
+            if (dragHovered || ImGui::IsItemActive())
+                ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+
+            if (ImGui::IsItemActivated())
+            {
+                g_repositionDragging = true;
+                g_repositionDragOffset = ImVec2(io.MousePos.x - p0.x, io.MousePos.y - p0.y);
+            }
+            if (ImGui::IsItemActive() && g_repositionDragging)
+            {
+                if (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f)
+                {
+                    const float targetX = io.MousePos.x - g_repositionDragOffset.x;
+                    const float targetY = io.MousePos.y - g_repositionDragOffset.y;
+                    const float centerLeftX = marginX + 0.5f * (maxX - marginX);
+                    const float snapTol = 10.0f * g_scale;
+                    g_repositionSnappedX = (!io.KeyShift && std::fabs(targetX - centerLeftX) <= snapTol);
+                    const float finalX = std::clamp(g_repositionSnappedX ? centerLeftX : targetX, marginX, maxX);
+                    const float finalY = std::clamp(targetY, marginY, maxY);
+                    g_repositionPosX = (maxX > marginX) ? std::clamp((finalX - marginX) / (maxX - marginX), 0.0f, 1.0f) : 0.5f;
+                    g_repositionPosY = (maxY > marginY) ? std::clamp((finalY - marginY) / (maxY - marginY), 0.0f, 1.0f) : 0.0f;
+                    g_repositionChanged = true;
+                    opt.compassPosX = g_repositionPosX;
+                    opt.compassPosY = g_repositionPosY;
+                    p0 = ComputeCompassPos(opt, disp, csz.x, csz.y, legacyY);
+                    p1 = ImVec2(p0.x + csz.x, p0.y + csz.y);
+                }
+            }
+            if (ImGui::IsItemDeactivated())
+            {
+                if (g_repositionDragging)
+                {
+                    g_repositionDragging = false;
+                    g_repositionSnappedX = false;
+                    if (g_repositionChanged)
+                    {
+                        CommitCompassReposition(g_repositionPosX, g_repositionPosY);
+                        g_repositionChanged = false;
+                    }
+                }
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleVar(2);
+
+        ImDrawList* fdl = ImGui::GetForegroundDrawList();
+        const ImVec4 acc = kGold;
+        if (g_repositionSnappedX)
+        {
+            const float centerX = disp.x * 0.5f;
+            const ImU32 guideCol = ImGui::ColorConvertFloat4ToU32(ImVec4(acc.x, acc.y, acc.z, 0.34f));
+            fdl->AddLine(ImVec2(centerX, 0.0f), ImVec2(centerX, disp.y), guideCol, 1.0f * g_scale);
+        }
+
+        const float round = opt.topCompass ? (8.0f * g_scale) : (csz.y * 0.5f);
+        const float bgAlpha = (g_repositionDragging || dragHovered) ? 0.24f : 0.16f;
+        const float borderAlpha = (g_repositionDragging || dragHovered) ? 1.0f : 0.85f;
+        const ImU32 fillCol = ImGui::ColorConvertFloat4ToU32(ImVec4(acc.x, acc.y, acc.z, bgAlpha));
+        const ImU32 borderCol = ImGui::ColorConvertFloat4ToU32(ImVec4(acc.x, acc.y, acc.z, borderAlpha));
+        fdl->AddRectFilled(p0, p1, IM_COL32(14, 16, 20, 175), round);
+        fdl->AddRectFilled(p0, p1, fillCol, round);
+        fdl->AddRect(p0, p1, borderCol, round, 0, ((g_repositionDragging || dragHovered) ? 2.0f : 1.5f) * g_scale);
+
+        const float midX = p0.x + csz.x * 0.5f;
+        const float midY = p0.y + csz.y * 0.5f;
+        fdl->AddTriangleFilled(ImVec2(midX, p0.y + 2.0f * g_scale),
+                               ImVec2(midX - 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                               ImVec2(midX + 4.0f * g_scale, p0.y + 8.0f * g_scale),
+                               borderCol);
+        const char* lbl = TR("Compass preview");
+        const ImVec2 tsz = ImGui::CalcTextSize(lbl);
+        AddTextShadowed(fdl, nullptr, 0.0f, ImVec2(midX - tsz.x * 0.5f, midY - tsz.y * 0.5f),
+                        ImGui::ColorConvertFloat4ToU32(kText), lbl);
+
+        // Compact floating mini-panel below (or above) the compass, clamped to screen bounds.
+        const char* hintTxt = TR("Drag to move · Shift disables snap");
+        const ImVec2 hintSz = ImGui::CalcTextSize(hintTxt);
+        const char* doneLbl = TR("Done");
+        const char* resetLbl = TR("Reset");
+        const float btnPadX = 12.0f * g_scale;
+        const float btnH = 26.0f * g_scale;
+        const float doneW = std::max(72.0f * g_scale, ImGui::CalcTextSize(doneLbl).x + btnPadX * 2.0f);
+        const float resetW = std::max(72.0f * g_scale, ImGui::CalcTextSize(resetLbl).x + btnPadX * 2.0f);
+        const float gap = 8.0f * g_scale;
+        const float panelPad = 10.0f * g_scale;
+        const float rowBtnsW = doneW + gap + resetW;
+        const float panelW = std::max(hintSz.x, rowBtnsW) + panelPad * 2.0f;
+        const float panelH = panelPad + hintSz.y + 6.0f * g_scale + btnH + panelPad;
+
+        float panelX = std::clamp(midX - panelW * 0.5f, marginX, std::max(marginX, disp.x - panelW - marginX));
+        float panelY = p1.y + 10.0f * g_scale;
+        if (panelY + panelH > disp.y - marginY)
+            panelY = p0.y - 10.0f * g_scale - panelH;
+        panelY = std::clamp(panelY, marginY, std::max(marginY, disp.y - panelH - marginY));
+
+        bool exitRequested = g_repositionExitReq || ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+        ImGui::SetNextWindowPos(ImVec2(panelX, panelY), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(panelW, panelH), ImGuiCond_Always);
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.06f, 0.07f, 0.09f, 0.90f));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(acc.x, acc.y, acc.z, 0.70f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 6.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(panelPad, panelPad));
+        const ImGuiWindowFlags panelFlags =
+            ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
+            ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+            ImGuiWindowFlags_NoFocusOnAppearing;
+        if (ImGui::Begin("##ml_compass_reposition_panel", nullptr, panelFlags))
+        {
+            const float availW = ImGui::GetContentRegionAvail().x;
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (availW - hintSz.x) * 0.5f));
+            ImGui::TextColored(kText, "%s", hintTxt);
+            ImGui::Dummy(ImVec2(0.0f, 2.0f * g_scale));
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (availW - rowBtnsW) * 0.5f));
+            if (PrettyButton(doneLbl, true, nullptr, 12.0f, 4.0f, 3.0f))
+                exitRequested = true;
+            ImGui::SameLine(0.0f, gap);
+            if (PrettyButton(resetLbl, false, nullptr, 12.0f, 4.0f, 3.0f))
+            {
+                g_repositionPosX = 0.5f;
+                g_repositionPosY = -1.0f;
+                g_repositionSnappedX = false;
+                g_repositionChanged = false;
+                CommitCompassReposition(0.5f, -1.0f);
+            }
+        }
+        ImGui::End();
+        ImGui::PopStyleVar(3);
+        ImGui::PopStyleColor(2);
+
+        if (exitRequested)
+        {
+            if (g_repositionChanged)
+            {
+                CommitCompassReposition(g_repositionPosX, g_repositionPosY);
+                g_repositionChanged = false;
+            }
+            g_repositionDragging = false;
+            g_repositionSnappedX = false;
+            g_repositionExitReq = false;
+            g_repositionCompass = false;
+        }
+    }
+
     static void TabMapSettings()
     {
         RadarOptions opt = MapPins::GetOptions();
@@ -10932,7 +11145,25 @@ namespace ml::gui
             }
             previewCompass |= ImGui::IsItemHovered();
 
-            if (previewCompass)
+            ImGui::SameLine();
+            if (PrettyButton(TR("Move on screen"), false, nullptr, 10.0f, 4.5f, 3.0f))
+            {
+                MapPins::SetOptions(opt);
+                optChanged = false;
+                g_repositionPosX = opt.compassPosX;
+                g_repositionPosY = opt.compassPosY;
+                g_repositionInit = true;
+                g_repositionDragging = false;
+                g_repositionChanged = false;
+                g_repositionSnappedX = false;
+                g_repositionExitReq = false;
+                g_repositionCompass = true;
+                State::Get().menuWatch = false;
+            }
+            previewCompass |= ImGui::IsItemHovered();
+            Help("Hide the menu and drag the compass directly on screen.");
+
+            if (previewCompass && !g_repositionCompass)
                 DrawCompassPositionPreview(opt);
             ImGui::Spacing();
         }
@@ -14929,6 +15160,15 @@ namespace ml::gui
 
         if (!st.menuOpen && s_menuAlpha <= 0.005f)
         {
+            if (g_repositionCompass)
+            {
+                if (g_repositionChanged) CommitCompassReposition(g_repositionPosX, g_repositionPosY);
+                g_repositionCompass = false;
+                g_repositionExitReq = false;
+                g_repositionDragging = false;
+                g_repositionChanged = false;
+                g_repositionSnappedX = false;
+            }
             std::unique_lock<std::recursive_mutex> tryLk(Settings::Mutex(), std::try_to_lock);
             if (tryLk.owns_lock())
             {
@@ -14982,6 +15222,15 @@ namespace ml::gui
 
         if (c.showHud || st.noticeImportant) DrawNotice();
         DrawRadarHud(c.enabled, s_appliedLang);
+
+        if (g_repositionCompass && st.menuOpen)
+        {
+            st.menuWatch = false;
+            DrawCompassRepositionMode();
+            st.textCapture = false;
+            if (st.rebindCapture) { st.rebindCapture = false; g_rebindTarget = -1; }
+            return;
+        }
 
         {
             const ImVec2 disp = io.DisplaySize;

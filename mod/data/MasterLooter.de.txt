@@ -1177,3 +1177,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	Auf Bildschirm verschieben
+Hide the menu and drag the compass directly on screen.	Blendet das Menü aus und lässt den Kompass direkt auf dem Bildschirm ziehen.
+Drag to move · Shift disables snap	Ziehen zum Verschieben · Shift deaktiviert Einrasten
+Done	Fertig
+Reset	Zurücksetzen

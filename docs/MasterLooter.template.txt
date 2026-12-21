@@ -1171,3 +1171,8 @@ Horizontal position
 Vertical position	
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	
 Reset position	
+Move on screen	
+Hide the menu and drag the compass directly on screen.	
+Drag to move · Shift disables snap	
+Done	
+Reset	

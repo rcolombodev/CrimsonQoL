@@ -1174,3 +1174,8 @@ Horizontal position	Horizontal position
 Vertical position	Vertical position
 0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.
 Reset position	Reset position
+Move on screen	Di chuyển trên màn hình
+Hide the menu and drag the compass directly on screen.	Ẩn menu và cho phép kéo la bàn trực tiếp trên màn hình.
+Drag to move · Shift disables snap	Kéo để di chuyển · Shift tắt bắt dính
+Done	Xong
+Reset	Đặt lại
