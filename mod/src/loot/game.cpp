@@ -1061,7 +1061,7 @@ namespace ml::game
         return InvTypeLookup(2);
     }
 
-    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType);
+    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType, bool logMissing = true);
 
     uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut)
     {
@@ -1099,7 +1099,7 @@ namespace ml::game
 
             auto hasBidirectionalRule = [&](uint16_t st) -> bool {
                 if (st == 0xFFFF || bagType == 0xFFFF) return false;
-                return FindBucketMoveRule(bagType, st) >= 0 && FindBucketMoveRule(st, bagType) >= 0;
+                return FindBucketMoveRule(bagType, st, false) >= 0 && FindBucketMoveRule(st, bagType, false) >= 0;
             };
 
             // Bucket 3 holds Personal Storage ("Armazém Pessoal") in the player's InvHolder.
@@ -1121,6 +1121,25 @@ namespace ml::game
                         if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
                         return buckets[i].type;
                     }
+                }
+            }
+
+            for (int i = 0; i < bn; ++i)
+            {
+                if (i != static_cast<int>(kInv_BagBucket) &&
+                    buckets[i].type != 0xFFFF && buckets[i].cap > 0 &&
+                    hasBidirectionalRule(buckets[i].type))
+                {
+                    static bool s_loggedMatched = false;
+                    if (!s_loggedMatched)
+                    {
+                        s_loggedMatched = true;
+                        LOG("[storage] matched Personal Storage bucket %d:t%u(%u/%u)",
+                            i, static_cast<unsigned>(buckets[i].type),
+                            static_cast<unsigned>(buckets[i].used), static_cast<unsigned>(buckets[i].cap));
+                    }
+                    if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
+                    return buckets[i].type;
                 }
             }
         }
@@ -1405,7 +1424,7 @@ namespace ml::game
         return s;
     }
 
-    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType)
+    static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType, bool logMissing)
     {
         if (!g_f.bucketMoveTableGlobal || !g_bucketMoveRuleStride || srcBucketType == 0xFFFF || dstBucketType == 0xFFFF)
             return -1;
@@ -1440,7 +1459,7 @@ namespace ml::game
                 return static_cast<int32_t>(i);
         }
         static int s_loggedMissing = 0;
-        if (s_loggedMissing < 8)
+        if (logMissing && s_loggedMissing < 8)
         {
             ++s_loggedMissing;
             LOG_ERR("[storage] no BucketMoveRule found for %u -> %u (slotCount=%u ruleCount=%u)",
