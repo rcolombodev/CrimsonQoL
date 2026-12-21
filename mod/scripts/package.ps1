@@ -132,12 +132,13 @@ if ($dupes) { throw "Two release files would share the name $($dupes[0].Name). C
 
 $staging = Join-Path $env:TEMP ("release-kit-{0}-{1}" -f $cfg.FileBase, $cfg.Version)
 Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Path $staging | Out-Null
-Copy-Item -LiteralPath $cfg.Asi -Destination $staging
-foreach ($f in $extra) { Copy-Item -LiteralPath $f -Destination $staging }
+$manualRoot = Join-Path $staging 'bin64'
+New-Item -ItemType Directory -Path $manualRoot -Force | Out-Null
+Copy-Item -LiteralPath $cfg.Asi -Destination $manualRoot
+foreach ($f in $extra) { Copy-Item -LiteralPath $f -Destination $manualRoot }
 if ($data.manualZipDirs) {
     foreach ($prop in $data.manualZipDirs.PSObject.Properties) {
-        $subDir = Join-Path $staging $prop.Name
+        $subDir = Join-Path $manualRoot $prop.Name
         New-Item -ItemType Directory -Path $subDir -Force | Out-Null
         foreach ($pattern in @($prop.Value)) {
             $fullPattern = Join-Path $cfg.Root ($pattern -replace '\{version\}', $cfg.Version)

@@ -47,7 +47,7 @@ CMake fetches Dear ImGui (`v1.91.5-docking`) and MinHook automatically and build
 ## Installation
 
 1. Install an ASI Loader (such as `winmm.dll` from Ultimate ASI Loader) in your Crimson Desert `bin64` folder.
-2. Place `CrimsonQoL.asi` and its data files in `bin64`.
+2. Extract `CrimsonQoL-<version>.zip` into your **Crimson Desert** game root folder (so `bin64/CrimsonQoL.asi`, `bin64/fonts/`, and `bin64/loc/` land inside `bin64`).
 3. Launch the game and press the menu key (default `Insert`) to open the CrimsonQoL overlay.
 
 ---
