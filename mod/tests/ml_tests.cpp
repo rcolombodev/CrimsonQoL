@@ -32,6 +32,7 @@
 #include "core/text.h"
 #include "loot/breakjudge.h"
 #include "loot/bucketcap.h"
+#include "loot/compat_resolve.h"
 #include "loot/discardlayout.h"
 #include "loot/engine.h"
 #include "loot/game.h"
@@ -1552,8 +1553,200 @@ static void LocPackTests()
     LocPack::Load("en");
 }
 
-int main()
+static void CompatResolveTests(const std::wstring& appdata)
 {
+    // 1. Warehouse2 disp32 decoder: real v2.07.03 byte snippets
+    const uint8_t updV20703[] = {
+        0x48, 0x83, 0xEC, 0x28, 0x80, 0xB9, 0xF1, 0x03, 0x00, 0x00, 0x00, 0x74, 0x3C
+    };
+    const uint8_t openV20703[] = {
+        0x80, 0xBF, 0xEE, 0x03, 0x00, 0x00, 0x00, 0x74, 0x33,
+        0x80, 0xBF, 0xF9, 0x03, 0x00, 0x00, 0x04, 0x75, 0x08
+    };
+    const uint8_t baseOpenV20703[] = {
+        0x80, 0xBB, 0xEE, 0x03, 0x00, 0x00, 0x00, 0x74, 0x08,
+        0x80, 0xBB, 0xF9, 0x03, 0x00, 0x00, 0x05, 0x75, 0x08,
+        0x40, 0x38, 0xB7, 0xF1, 0x03, 0x00, 0x00, 0x0F, 0x84, 0x80, 0x06, 0x00, 0x00,
+        0x48, 0x8B, 0x97, 0x00, 0x04, 0x00, 0x00, 0x48, 0x83, 0xFA, 0xFF, 0x74, 0x28,
+        0x45, 0x0F, 0xB7, 0x40, 0x30, 0x0F, 0xB7, 0x97, 0xEA, 0x03, 0x00, 0x00, 0x48, 0x8B, 0x89, 0x10, 0x01, 0x00, 0x00,
+        0x66, 0x89, 0x87, 0xE8, 0x03, 0x00, 0x00, 0x48, 0x8B, 0x41, 0x28, 0x48, 0x89, 0x87, 0x00, 0x04, 0x00, 0x00
+    };
+    compat::Wh2Offsets wh{};
+    Check(compat::ExtractWarehouse2Offsets(updV20703, sizeof updV20703,
+                                           openV20703, sizeof openV20703,
+                                           baseOpenV20703, sizeof baseOpenV20703, &wh) &&
+          wh.valid &&
+          wh.invKey == 0x3E8 && wh.reqInvKey == 0x3EA && wh.init3FE == 0x3EE &&
+          wh.active401 == 0x3F1 && wh.mode409 == 0x3F9 && wh.dstContainerKey == 0x400,
+          "compat: Warehouse2 disp32 decoder matches v2.07.03 offsets");
+
+    // Shifted +0x10 variant (0x3F8..0x410)
+    std::vector<uint8_t> updShift(updV20703, updV20703 + sizeof updV20703);
+    std::vector<uint8_t> openShift(openV20703, openV20703 + sizeof openV20703);
+    std::vector<uint8_t> baseShift(baseOpenV20703, baseOpenV20703 + sizeof baseOpenV20703);
+    auto patchD32 = [](std::vector<uint8_t>& v, uint32_t oldV, uint32_t newV) {
+        for (size_t i = 0; i + 4 <= v.size(); ++i)
+        {
+            uint32_t cur = 0; memcpy(&cur, v.data() + i, 4);
+            if (cur == oldV) memcpy(v.data() + i, &newV, 4);
+        }
+    };
+    const uint32_t pairs[][2] = {
+        {0x3E8, 0x3F8}, {0x3EA, 0x3FA}, {0x3EE, 0x3FE}, {0x3F1, 0x401}, {0x3F9, 0x409}, {0x400, 0x410}
+    };
+    for (const auto& pr : pairs) { patchD32(updShift, pr[0], pr[1]); patchD32(openShift, pr[0], pr[1]); patchD32(baseShift, pr[0], pr[1]); }
+    compat::Wh2Offsets whS{};
+    Check(compat::ExtractWarehouse2Offsets(updShift.data(), updShift.size(),
+                                           openShift.data(), openShift.size(),
+                                           baseShift.data(), baseShift.size(), &whS) &&
+          whS.valid &&
+          whS.invKey == 0x3F8 && whS.reqInvKey == 0x3FA && whS.init3FE == 0x3FE &&
+          whS.active401 == 0x401 && whS.mode409 == 0x409 && whS.dstContainerKey == 0x410,
+          "compat: Warehouse2 disp32 decoder handles +0x10 shifted variant");
+
+    // Garbage rejection
+    const uint8_t junk[32] = { 0x90, 0xCC, 0x55, 0x48, 0x89, 0xE5, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 };
+    compat::Wh2Offsets whBad{};
+    Check(!compat::ExtractWarehouse2Offsets(junk, sizeof junk, junk, sizeof junk, junk, sizeof junk, &whBad) &&
+          !whBad.valid,
+          "compat: Warehouse2 disp32 decoder rejects garbage bytes");
+
+    // 2. BucketMoveRule stride decoder
+    const uint8_t leaShlStandalone[] = { 0x4C, 0x8D, 0x24, 0x40, 0x49, 0xC1, 0xE4, 0x04 };
+    unsigned stride = 0;
+    Check(compat::ExtractBucketMoveRuleStride(leaShlStandalone, sizeof leaShlStandalone, &stride) && stride == 0x30,
+          "compat: BucketMoveRule stride lea+shl -> 0x30");
+
+    const uint8_t leaShlAnchored[] = {
+        0x39, 0x41, 0x40, 0x77, 0x09, 0x4C, 0x8B, 0x25, 0x07, 0x67, 0x4B, 0x06, 0xEB, 0x0C,
+        0x4C, 0x8D, 0x24, 0x40, 0x49, 0xC1, 0xE4, 0x04, 0x4C, 0x03, 0x61, 0x38
+    };
+    stride = 0;
+    Check(compat::ExtractBucketMoveRuleStride(leaShlAnchored, sizeof leaShlAnchored, &stride) && stride == 0x30,
+          "compat: BucketMoveRule stride anchored real bytes -> 0x30");
+
+    const uint8_t imulImm8[] = { 0x4C, 0x6B, 0xE0, 0x40 };
+    stride = 0;
+    Check(compat::ExtractBucketMoveRuleStride(imulImm8, sizeof imulImm8, &stride) && stride == 0x40,
+          "compat: BucketMoveRule stride imul imm8 -> 0x40");
+
+    const uint8_t imulImm32[] = { 0x4C, 0x69, 0xE0, 0x80, 0x00, 0x00, 0x00 };
+    stride = 0;
+    Check(compat::ExtractBucketMoveRuleStride(imulImm32, sizeof imulImm32, &stride) && stride == 0x80,
+          "compat: BucketMoveRule stride imul imm32 -> 0x80");
+
+    const uint8_t badStrideOutOfRange[] = { 0x4C, 0x6B, 0xE0, 0x08 };
+    const uint8_t badStrideNonMult8[] = { 0x4C, 0x6B, 0xE0, 0x14 };
+    Check(!compat::ExtractBucketMoveRuleStride(junk, sizeof junk, &stride) &&
+          !compat::ExtractBucketMoveRuleStride(badStrideOutOfRange, sizeof badStrideOutOfRange, &stride) &&
+          !compat::ExtractBucketMoveRuleStride(badStrideNonMult8, sizeof badStrideNonMult8, &stride),
+          "compat: BucketMoveRule stride rejects invalid/out-of-range/non-mult-8 bytes");
+
+    // 3. UTF-16 label stub parser + synthetic PE FindConditionByLabel + slot-5 global
+    const uint8_t stubSample[] = { 0x48, 0x8D, 0x05, 0x10, 0x00, 0x00, 0x00, 0xC3 };
+    uint64_t stubTarget = 0;
+    Check(compat::DecodeUtf16LabelStubAt(stubSample, sizeof stubSample, 0x1000, &stubTarget) && stubTarget == 0x1017,
+          "compat: DecodeUtf16LabelStubAt resolves rip+disp32");
+    Check(!compat::DecodeUtf16LabelStubAt(junk, sizeof junk, 0x1000, &stubTarget),
+          "compat: DecodeUtf16LabelStubAt rejects non-stub bytes");
+
+    // Build minimal synthetic PE64 image: .text (RVA 0x1000), .rdata (0x2000), .data (0x3000)
+    std::vector<uint8_t> pe(0x4000, 0);
+    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(pe.data());
+    dos->e_magic = IMAGE_DOS_SIGNATURE;
+    dos->e_lfanew = 0x80;
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(pe.data() + 0x80);
+    nt->Signature = IMAGE_NT_SIGNATURE;
+    nt->FileHeader.NumberOfSections = 3;
+    nt->FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
+    nt->FileHeader.TimeDateStamp = 0x12345678;
+    nt->OptionalHeader.Magic = IMAGE_NT_OPTIONAL_HDR64_MAGIC;
+    nt->OptionalHeader.ImageBase = 0x140000000ULL;
+    nt->OptionalHeader.SizeOfImage = 0x4000;
+    auto* secs = IMAGE_FIRST_SECTION(nt);
+    auto initSec = [&](int i, const char* nm, uint32_t rva, uint32_t ch) {
+        memcpy(secs[i].Name, nm, strlen(nm));
+        secs[i].VirtualAddress = rva;
+        secs[i].Misc.VirtualSize = 0x1000;
+        secs[i].PointerToRawData = rva;
+        secs[i].SizeOfRawData = 0x1000;
+        secs[i].Characteristics = ch;
+    };
+    initSec(0, ".text",  0x1000, IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ);
+    initSec(1, ".rdata", 0x2000, IMAGE_SCN_MEM_READ);
+    initSec(2, ".data",  0x3000, IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE);
+
+    // UTF-16 "HasInteraction()\0" at RVA 0x2100
+    const char* lbl = "HasInteraction()";
+    for (size_t i = 0; lbl[i]; ++i) pe[0x2100 + i * 2] = static_cast<uint8_t>(lbl[i]);
+    // Stub at RVA 0x1020: lea rax, [rip+disp -> 0x2100]; ret
+    pe[0x1020] = 0x48; pe[0x1021] = 0x8D; pe[0x1022] = 0x05;
+    const int32_t stubDisp = 0x2100 - (0x1020 + 7);
+    memcpy(pe.data() + 0x1023, &stubDisp, 4);
+    pe[0x1027] = 0xC3;
+    // Target cond fn at RVA 0x1080, slot-5 fn at RVA 0x10A0 referencing writable global 0x3040
+    pe[0x1080] = 0xC3;
+    const uint8_t s5Code[] = { 0x40, 0x53, 0x0F, 0xB7, 0x51, 0x18, 0x48, 0x8B, 0x0D, 0, 0, 0, 0 };
+    memcpy(pe.data() + 0x10A0, s5Code, sizeof s5Code);
+    const int32_t gDisp = 0x3040 - (0x10A0 + 2 + 11);
+    memcpy(pe.data() + 0x10A0 + 9, &gDisp, 4);
+    // Vtable in .rdata: labelSlot at 0x2240 (so slot-5 is 0x2218, slot+1 is 0x2248)
+    auto putVa = [&](uint32_t off, uint64_t rva) {
+        const uint64_t va = 0x140000000ULL + rva;
+        memcpy(pe.data() + off, &va, 8);
+    };
+    putVa(0x2218, 0x10A0); // slot - 5
+    putVa(0x2238, 0x1080); // slot - 1
+    putVa(0x2240, 0x1020); // labelSlot -> stub
+    putVa(0x2248, 0x1080); // slot + 1 -> target cond fn
+
+    compat::ReadOnlyPeImage synth;
+    Check(synth.LoadFromMemory(pe), "compat: synthetic PE64 parses cleanly");
+    uint64_t cFn = 0, cSlot = 0, cIg = 0;
+    Check(synth.FindConditionByLabelInImage(lbl, &cFn, &cSlot) && cFn == 0x1080 && cSlot == 0x2240,
+          "compat: FindConditionByLabelInImage resolves unique stub and slot");
+    Check(synth.InteractionGlobalFromHasSlotInImage(cSlot, &cIg) && cIg == 0x3040,
+          "compat: InteractionGlobalFromHasSlotInImage reads slot-5 writable global");
+
+    // 4. offsets_cache PE header validation & invalidation
+    compat::PeInfo pinfo;
+    Check(compat::ParsePeHeader(pe.data(), pe.size(), &pinfo) &&
+          pinfo.timeDateStamp == 0x12345678 && pinfo.sizeOfImage == 0x4000 && pinfo.sections.size() == 3,
+          "compat: ParsePeHeader reads TimeDateStamp, SizeOfImage, and sections");
+    Check(!compat::ParsePeHeader(junk, 16, &pinfo),
+          "compat: ParsePeHeader rejects truncated/invalid buffer");
+
+    const std::wstring cachePath = appdata + L"\\test_offsets_cache.ini";
+    std::unordered_map<std::string, uintptr_t> rvas = { { "worldmap_update", 0x10087A0 }, { "warehouse2_vt", 0x5C49E78 } };
+    std::unordered_map<std::string, uintptr_t> loaded;
+    std::string detail;
+    Check(compat::WriteCacheFile(cachePath.c_str(), 0x6B2386B5, 0x13C1F000, "AABBCCDD11223344", rvas),
+          "compat: WriteCacheFile writes cache");
+    Check(compat::LoadAndValidateCacheFile(cachePath.c_str(), 0x6B2386B5, 0x13C1F000, "AABBCCDD11223344",
+                                           0x14000000, &loaded, &detail) == compat::CacheStatus::Matched &&
+          loaded.size() == 2 && loaded["worldmap_update"] == 0x10087A0,
+          "compat: offsets_cache matches identical TDS/SOI/SHA");
+    Check(compat::LoadAndValidateCacheFile(cachePath.c_str(), 0x6B2386B6, 0x13C1F000, "AABBCCDD11223344",
+                                           0x14000000, &loaded, &detail) == compat::CacheStatus::ExeChanged &&
+          loaded.empty() && GetFileAttributesW(cachePath.c_str()) == INVALID_FILE_ATTRIBUTES,
+          "compat: offsets_cache invalidates and deletes file when TimeDateStamp changes");
+    Check(compat::WriteCacheFile(cachePath.c_str(), 0x6B2386B5, 0x13C1F000, "AABBCCDD11223344", rvas),
+          "compat: WriteCacheFile rewrites cache for SOI test");
+    Check(compat::LoadAndValidateCacheFile(cachePath.c_str(), 0x6B2386B5, 0x13C20000, "AABBCCDD11223344",
+                                           0x14000000, &loaded, &detail) == compat::CacheStatus::ExeChanged &&
+          loaded.empty() && GetFileAttributesW(cachePath.c_str()) == INVALID_FILE_ATTRIBUTES,
+          "compat: offsets_cache invalidates and deletes file when SizeOfImage changes");
+}
+
+int main(int argc, char** argv)
+{
+    if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
+    {
+        const int wlen = MultiByteToWideChar(CP_UTF8, 0, argv[2], -1, nullptr, 0);
+        std::wstring exeW(wlen > 0 ? wlen - 1 : 0, L'\0');
+        if (wlen > 1) MultiByteToWideChar(CP_UTF8, 0, argv[2], -1, exeW.data(), wlen);
+        return compat::RunOfflineExeProbe(exeW.c_str());
+    }
     wchar_t tmp[MAX_PATH] = {};
     GetTempPathW(MAX_PATH, tmp);
     std::wstring appdata = std::wstring(tmp) + L"ml_tests_appdata";
@@ -1589,6 +1782,7 @@ int main()
     StorageKeyItemProtectionTests();
     StorageVisibilityTests();
     LocPackTests();
+    CompatResolveTests(appdata);
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

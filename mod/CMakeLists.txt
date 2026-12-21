@@ -86,6 +86,7 @@ add_library(MasterLooter SHARED
     src/gui/stack_link.cpp
     src/gui/storage_link.cpp
     src/loot/mem.cpp
+    src/loot/compat_resolve.cpp
     src/loot/offsets_cache.cpp
     src/loot/game.cpp
     src/loot/events.cpp
@@ -188,6 +189,7 @@ add_executable(ml_tests EXCLUDE_FROM_ALL
     src/core/rules.cpp
     src/core/text.cpp
     src/core/locpack.cpp
+    src/loot/compat_resolve.cpp
 )
 target_include_directories(ml_tests PRIVATE src)
 target_compile_definitions(ml_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)

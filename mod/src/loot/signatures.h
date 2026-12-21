@@ -615,8 +615,8 @@ namespace ml::sig
     // hook checks live vtable pointer == Warehouse2 RTTI vtable).
     inline constexpr const char* kRtti_Warehouse2Root = ".?AVUIGamePlayControlRootWarehouse2@uiCommonScript@pa@@";
     inline constexpr const char* kSig_Warehouse2Update =
-        "48 83 EC ?? 80 B9 F1 03 00 00 00 74 ?? C5 FA 10 81 E0 03 00 00 C5 E8 57 D2 C5 F8 2E C2 7A ?? 74 ?? "
-        "48 8B 89 B0 03 00 00";
+        "48 83 EC ?? 80 B9 ?? ?? 00 00 00 74 ?? C5 FA 10 81 ?? ?? 00 00 C5 E8 57 D2 C5 F8 2E C2 7A ?? 74 ?? "
+        "48 8B 89 ?? ?? 00 00";
     inline constexpr const char* kSig_Warehouse2ScalarDtor =
         "48 89 5C 24 10 48 89 6C 24 18 48 89 4C 24 08 56 57 41 56 48 83 EC 20 8B F2 48 8B D9 48 8D 05 ?? ?? ?? ?? "
         "48 89 01 48 8B B9 E8 04 00 00";

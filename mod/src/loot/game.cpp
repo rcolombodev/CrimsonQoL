@@ -11,6 +11,7 @@
 
 #include <hde64.h>
 
+#include "compat_resolve.h"
 #include "farhook.h"
 #include "hooks.h"
 #include "mem.h"
@@ -29,6 +30,9 @@ namespace ml::game
     static SigResult g_sigs[48];
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
+    static compat::Wh2Offsets g_wh2Offsets{};
+    static unsigned  g_bucketMoveRuleStride = 0;
+    static bool      g_wh2WarnedShiftThisOpen = false;
     static SRWLOCK g_worldMapLock = SRWLOCK_INIT;
     static std::atomic<uintptr_t> g_worldMapRoot{ 0 };
     static std::atomic<uint8_t> g_sceneIdx{ 3 };
@@ -696,6 +700,29 @@ namespace ml::game
         g_f.clientMoveToOtherInv = Scan("move_to_other", kSig_ClientMoveToOtherInv, false);
         g_f.clientMoveFromOtherInv = Scan("move_from_other", kSig_ClientMoveFromOtherInv, false);
         g_f.clientMoveBucketItem = Scan("move_bucket", kSig_ClientMoveBucketItem, false);
+        g_bucketMoveRuleStride = 0;
+        if (g_f.clientMoveBucketItem)
+        {
+            uint8_t mbBuf[0x300] = {};
+            if (mem::ReadBytes(g_f.clientMoveBucketItem, mbBuf, sizeof mbBuf) &&
+                compat::ExtractBucketMoveRuleStride(mbBuf, sizeof mbBuf, &g_bucketMoveRuleStride))
+            {
+                char d[64] = {};
+                snprintf(d, sizeof d, "stride=0x%X", g_bucketMoveRuleStride);
+                compat::SetCompatStatus("BucketMoveRule", compat::CompatState::Ok, d);
+                LOG("[sig] bucket move    rule stride=0x%X", g_bucketMoveRuleStride);
+            }
+            else
+            {
+                g_bucketMoveRuleStride = 0;
+                compat::SetCompatStatus("BucketMoveRule", compat::CompatState::Fail, "stride decode failed");
+                LOG_ERR("[compat] BucketMoveRule stride extraction failed — bucket moves disabled (fail-closed)");
+            }
+        }
+        else
+        {
+            compat::SetCompatStatus("BucketMoveRule", compat::CompatState::Fail, "ClientMoveBucketItem missing");
+        }
         if (g_f.clientMoveToOtherInv)
         {
             const uintptr_t tbl = mem::RipAt(g_f.clientMoveToOtherInv + kOff_ClientMoveToOther_TableSite, 7);
@@ -728,6 +755,13 @@ namespace ml::game
                 g_f.itemTableGlobal = GlobalFromTableStringXref("item_table_global", kStr_ItemInfoTable, g_f.gimmickTableGlobal);
             if (g_f.gimmickTableGlobal) offsets_cache::Set("gimmick_table_global", mem::Rva(g_f.gimmickTableGlobal));
             if (g_f.itemTableGlobal)    offsets_cache::Set("item_table_global", mem::Rva(g_f.itemTableGlobal));
+            const uintptr_t invRttiGlobal = GlobalFromManager(kRtti_InventoryInfoManager);
+            if (invRttiGlobal)
+                compat::SetCompatStatus("inventory-type", compat::CompatState::Ok, "RTTI");
+            else if (g_f.itemTableGlobal || g_f.gimmickTableGlobal || g_f.bucketMoveTableGlobal)
+                compat::SetCompatStatus("inventory-type", compat::CompatState::Fallback, "anchors ready");
+            else
+                compat::SetCompatStatus("inventory-type", compat::CompatState::Fail, "no RTTI or anchors");
             LOG("[sig] tables use the 1.0.0.3840 layout: iteminfo +0x%llX, gimmickinfo +0x%llX",
                 static_cast<unsigned long long>(g_f.itemTableGlobal ? mem::Rva(g_f.itemTableGlobal) : 0),
                 static_cast<unsigned long long>(g_f.gimmickTableGlobal ? mem::Rva(g_f.gimmickTableGlobal) : 0));
@@ -1059,8 +1093,12 @@ namespace ml::game
                 LOG("%s", buf);
             }
 
+            // Fail-closed: require verified BucketMoveTable global and dynamically extracted rule stride.
+            if (!g_f.bucketMoveTableGlobal || !g_bucketMoveRuleStride)
+                return 0xFFFF;
+
             auto hasBidirectionalRule = [&](uint16_t st) -> bool {
-                if (st == 0xFFFF || bagType == 0xFFFF || !g_f.bucketMoveTableGlobal) return true;
+                if (st == 0xFFFF || bagType == 0xFFFF) return false;
                 return FindBucketMoveRule(bagType, st) >= 0 && FindBucketMoveRule(st, bagType) >= 0;
             };
 
@@ -1085,19 +1123,8 @@ namespace ml::game
                     }
                 }
             }
-
-            for (int i = 0; i < bn; ++i)
-            {
-                if (i != static_cast<int>(kInv_BagBucket) &&
-                    buckets[i].type != 0xFFFF && buckets[i].cap > 0 &&
-                    hasBidirectionalRule(buckets[i].type))
-                {
-                    if (bucketIndexOut) *bucketIndexOut = static_cast<uint32_t>(i);
-                    return buckets[i].type;
-                }
-            }
         }
-        return whType;
+        return 0xFFFF;
     }
 
     bool IsSlotLocked(uintptr_t slotAddr)
@@ -1195,9 +1222,18 @@ namespace ml::game
         }
     }
 
+    void SetWarehouse2Offsets(const compat::Wh2Offsets& off)
+    {
+        g_wh2Offsets = off;
+        g_wh2WarnedShiftThisOpen = false;
+    }
+
+    bool Warehouse2OffsetsValid() { return g_wh2Offsets.valid; }
+    unsigned BucketMoveRuleStride() { return g_bucketMoveRuleStride; }
+
     void ObserveWarehouse(uintptr_t root, uintptr_t expectedVt)
     {
-        if (!mem::Plausible(root)) return;
+        if (!mem::Plausible(root) || !g_wh2Offsets.valid) return;
         const uint64_t hits = g_warehouseHits.fetch_add(1, std::memory_order_relaxed) + 1;
         uint8_t visB9 = 0, openBA = 0, visBD = 0, hiddenBE = 0, init3FE = 0, active401 = 0, mode409 = 0xFF;
         uint16_t invKey = 0xFFFF;
@@ -1206,17 +1242,26 @@ namespace ml::game
             !mem::Read8(root + kOff_Wh2_OpenBA, &openBA) ||
             !mem::Read8(root + kOff_Wh2_VisibleBD, &visBD) ||
             !mem::Read8(root + kOff_Wh2_HiddenBE, &hiddenBE) ||
-            !mem::Read8(root + kOff_Wh2_Init3FE, &init3FE) ||
-            !mem::Read8(root + kOff_Wh2_Active401, &active401) ||
-            !mem::Read8(root + kOff_Wh2_Mode409, &mode409) ||
-            !mem::Read16(root + kOff_Wh2_InvKey, &invKey) ||
-            !mem::Read64(root + kOff_Wh2_DstContainerKey, &dstKey))
+            !mem::Read8(root + g_wh2Offsets.init3FE, &init3FE) ||
+            !mem::Read8(root + g_wh2Offsets.active401, &active401) ||
+            !mem::Read8(root + g_wh2Offsets.mode409, &mode409) ||
+            !mem::Read16(root + g_wh2Offsets.invKey, &invKey) ||
+            !mem::Read64(root + g_wh2Offsets.dstContainerKey, &dstKey))
             return;
 
         const bool sawLc = g_warehouseSawLifecycle.load(std::memory_order_acquire);
         const bool lcOpen = g_warehouseLifecycleOpen.load(std::memory_order_acquire);
         const uint16_t whKey = PersonalStorageInvKey();
         const bool isOpen = IsWarehouseVisibleNow(lcOpen, sawLc, visB9, visBD, hiddenBE);
+        if (!isOpen)
+        {
+            g_wh2WarnedShiftThisOpen = false;
+        }
+        else if (!g_wh2WarnedShiftThisOpen && init3FE == 0 && active401 == 0xFF && mode409 == 0xFF)
+        {
+            g_wh2WarnedShiftThisOpen = true;
+            LOG_ERR("[compat] Warehouse2 fields look shifted (possible game update)");
+        }
         const bool bucketMode = (active401 == 0);
         if (isOpen && !bucketMode && (mode409 == 0) && (dstKey == 0 || dstKey == 0xFFFFFFFFFFFFFFFFull))
         {
@@ -1286,6 +1331,7 @@ namespace ml::game
         uintptr_t expected = root;
         if (g_warehouseRoot.compare_exchange_strong(expected, 0, std::memory_order_acq_rel))
         {
+            g_wh2WarnedShiftThisOpen = false;
             g_warehouseKnown.store(false, std::memory_order_release);
             g_warehouseLifecycleOpen.store(false, std::memory_order_relaxed);
             g_warehouseOpen.store(false, std::memory_order_relaxed);
@@ -1309,6 +1355,7 @@ namespace ml::game
 
     void ClearStorageSnapshot()
     {
+        g_wh2WarnedShiftThisOpen = false;
         g_warehouseRoot.store(0, std::memory_order_release);
         g_warehouseVt.store(0, std::memory_order_relaxed);
         g_warehouseKnown.store(false, std::memory_order_release);
@@ -1360,7 +1407,7 @@ namespace ml::game
 
     static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType)
     {
-        if (!g_f.bucketMoveTableGlobal || srcBucketType == 0xFFFF || dstBucketType == 0xFFFF)
+        if (!g_f.bucketMoveTableGlobal || !g_bucketMoveRuleStride || srcBucketType == 0xFFFF || dstBucketType == 0xFFFF)
             return -1;
         uintptr_t table = 0;
         if (!mem::ReadPtr(g_f.bucketMoveTableGlobal, &table) || !mem::Plausible(table))
@@ -1369,7 +1416,7 @@ namespace ml::game
         uint32_t slotCount = 0;
         if (!mem::ReadPtr(table + kOff_BucketMoveTable_Slots, &slots) ||
             !mem::Read32(table + kOff_BucketMoveTable_Count, &slotCount) ||
-            !mem::Plausible(slots) || srcBucketType >= slotCount || slotCount > 256)
+            !mem::Plausible(slots) || slotCount == 0 || srcBucketType >= slotCount || slotCount > 256)
             return -1;
         uintptr_t entry = 0;
         if (!mem::ReadPtr(slots + static_cast<uintptr_t>(srcBucketType) * kBucketMoveSlot_Stride + kOff_BucketMoveSlot_Entry, &entry) ||
@@ -1379,13 +1426,13 @@ namespace ml::game
         uint32_t ruleCount = 0;
         if (!mem::ReadPtr(entry + kOff_BucketMoveEntry_Rules, &rules) ||
             !mem::Read32(entry + kOff_BucketMoveEntry_RuleCount, &ruleCount) ||
-            !mem::Plausible(rules) || ruleCount > 512)
+            !mem::Plausible(rules) || ruleCount == 0 || ruleCount > 512)
             return -1;
         for (uint32_t i = 0; i < ruleCount; ++i)
         {
             uint8_t ruleMode = 3;
             uint16_t fromB = 0xFFFF, toB = 0xFFFF;
-            const uintptr_t rule = rules + static_cast<uintptr_t>(i) * kBucketMoveRule_Stride;
+            const uintptr_t rule = rules + static_cast<uintptr_t>(i) * g_bucketMoveRuleStride;
             if (mem::Read8(rule, &ruleMode) && ruleMode != 3 &&
                 mem::Read16(rule + kOff_BucketMoveRule_From, &fromB) &&
                 mem::Read16(rule + kOff_BucketMoveRule_To, &toB) &&
@@ -2800,6 +2847,9 @@ namespace ml::game
             offsets_cache::Set("inventory_table_global", mem::Rva(found));
             offsets_cache::Save();
             if (countOut) *countOut = cnt;
+            char d[64] = {};
+            snprintf(d, sizeof d, "global=+0x%llX rows=%u", static_cast<unsigned long long>(mem::Rva(found)), cnt);
+            compat::SetCompatStatus("inventory-type", compat::CompatState::Fallback, d);
             LOG("[table] inventory global +0x%llX (%u rows) resolved via %s",
                 static_cast<unsigned long long>(mem::Rva(found)), cnt, src);
         }

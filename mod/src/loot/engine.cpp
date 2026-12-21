@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "breakjudge.h"
+#include "compat_resolve.h"
 #include "scanretry.h"
 #include "respawn.h"
 #include "events.h"
@@ -9022,6 +9023,7 @@ namespace ml::loot
             LOG_ERR("[loot] auto-loot signatures missing (tls+desc/alloc_event/enqueue/desc_mask+queue); disabling auto-loot, keeping UI/map/radar/storage/capacity/compass active");
         }
         const bool hooked = hooks::Install();
+        compat::LogCompatSummary();
         { std::lock_guard<std::mutex> lk(g_mu); g_status.hooked = hooked; g_status.pump = hooks::PumpName(); }
         if (!hooked)
         {

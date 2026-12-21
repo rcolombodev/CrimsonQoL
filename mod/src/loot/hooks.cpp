@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "bucketcap.h"
+#include "compat_resolve.h"
 #include "discardlayout.h"
 #include "engine.h"
 #include "farhook.h"
@@ -946,14 +947,159 @@ namespace ml::loot::hooks
         return true;
     }
 
+    struct ChainedVtableMatch
+    {
+        uintptr_t vtable = 0;
+        uintptr_t dtor = 0;
+        uintptr_t liveSlotFn = 0;
+        bool chained = false;
+        char chainedMod[MAX_PATH] = "";
+    };
+
+    static bool ResolveVtableWithChaining(const char* tag,
+                                          const char* rttiName,
+                                          unsigned slotIdx,
+                                          uintptr_t expectedSlotFn,
+                                          const char* slot0DtorSig,
+                                          ChainedVtableMatch* out,
+                                          int* outRttiCount,
+                                          int* outMatchCount)
+    {
+        if (out) *out = {};
+        if (outRttiCount) *outRttiCount = 0;
+        if (outMatchCount) *outMatchCount = 0;
+        if (!out || !expectedSlotFn || !slot0DtorSig) return false;
+
+        uintptr_t vtables[16] = {};
+        const int rttiCount = rttiName ? mem::FindVtablesByName(rttiName, vtables, 8) : 0;
+        if (outRttiCount) *outRttiCount = rttiCount;
+
+        int matching = 0;
+        uintptr_t matchedVt = 0, matchedDtor = 0;
+        auto probe = [&](const uintptr_t* tbl, int count, const char* src)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                uintptr_t slotFn = 0, slot0 = 0;
+                const bool hasSlot = mem::ReadPtr(tbl[i] + slotIdx * sizeof(uintptr_t), &slotFn);
+                const bool hasSlot0 = mem::ReadPtr(tbl[i], &slot0);
+                LOG("[%s probe] %s table %p slot0 %p slot%u %p (expected %p)",
+                    tag, src, reinterpret_cast<void*>(tbl[i]), reinterpret_cast<void*>(slot0),
+                    slotIdx, reinterpret_cast<void*>(slotFn), reinterpret_cast<void*>(expectedSlotFn));
+                if (!hasSlot || slotFn != expectedSlotFn) continue;
+                if (!hasSlot0 || !mem::InImage(slot0)) continue;
+                if (!mem::MatchAt(slot0, slot0DtorSig)) continue;
+                ++matching;
+                matchedVt = tbl[i];
+                matchedDtor = slot0;
+            }
+        };
+
+        probe(vtables, rttiCount, "RTTI");
+        if (matching != 1)
+        {
+            matching = 0;
+            matchedVt = 0;
+            matchedDtor = 0;
+            uintptr_t slotVtables[16] = {};
+            const int slotVtCount = mem::FindVtablesBySlot(slotIdx, expectedSlotFn, slotVtables, 16);
+            char slotTag[24] = {};
+            snprintf(slotTag, sizeof slotTag, "slot%u", slotIdx);
+            probe(slotVtables, slotVtCount, slotTag);
+        }
+
+        if (matching == 1)
+        {
+            out->vtable = matchedVt;
+            out->dtor = matchedDtor;
+            out->liveSlotFn = expectedSlotFn;
+            out->chained = false;
+            if (outMatchCount) *outMatchCount = 1;
+            return true;
+        }
+
+        // Another mod (e.g. CrimsonRoute.asi) may already have patched this vtable slot.
+        // Accept the unique RTTI vtable when slot0 matches the expected dtor signature and
+        // the live slot points to executable code inside a loaded module, then chain it.
+        if (rttiCount == 1)
+        {
+            uintptr_t liveSlot = 0, slot0 = 0;
+            char modName[MAX_PATH] = "";
+            const bool hasSlot = mem::ReadPtr(vtables[0] + slotIdx * sizeof(uintptr_t), &liveSlot);
+            const bool hasSlot0 = mem::ReadPtr(vtables[0], &slot0);
+            if (hasSlot0 && mem::InImage(slot0) &&
+                mem::MatchAt(slot0, slot0DtorSig) &&
+                hasSlot && liveSlot != expectedSlotFn &&
+                IsExecInLoadedModule(liveSlot, modName, sizeof modName))
+            {
+                out->vtable = vtables[0];
+                out->dtor = slot0;
+                out->liveSlotFn = liveSlot;
+                out->chained = true;
+                strncpy_s(out->chainedMod, modName[0] ? modName : "unknown", _TRUNCATE);
+                if (outMatchCount) *outMatchCount = 1;
+                LOG("[%s] vtable %p accepted via RTTI fallback (slot0 +0x%llX verified, slot%u %p in %s); chaining vtable slot %u",
+                    tag, reinterpret_cast<void*>(out->vtable),
+                    static_cast<unsigned long long>(mem::Rva(out->dtor)),
+                    slotIdx, reinterpret_cast<void*>(out->liveSlotFn), out->chainedMod, slotIdx);
+                return true;
+            }
+        }
+        if (outMatchCount) *outMatchCount = matching;
+        return false;
+    }
+
+    static bool ChainOrHookVtableSlot(const char* what,
+                                      uintptr_t vtable,
+                                      unsigned slotIdx,
+                                      uintptr_t expectedGameFn,
+                                      uintptr_t hookFn,
+                                      uintptr_t* outOrig,
+                                      uintptr_t* outSlotAddr,
+                                      bool* outChained,
+                                      char* modOut,
+                                      size_t modOutN)
+    {
+        if (outChained) *outChained = false;
+        if (modOut && modOutN) modOut[0] = '\0';
+        uintptr_t liveSlot = 0;
+        const uintptr_t slotAddr = vtable + static_cast<uintptr_t>(slotIdx) * sizeof(uintptr_t);
+        if (mem::ReadPtr(slotAddr, &liveSlot) && liveSlot)
+        {
+            const bool exactMatch = (expectedGameFn && liveSlot == expectedGameFn);
+            char modName[MAX_PATH] = "";
+            const bool execOther = (!exactMatch && IsExecInLoadedModule(liveSlot, modName, sizeof modName));
+            if (exactMatch || execOther)
+            {
+                if (PatchVtableSlot(vtable, slotIdx, liveSlot, hookFn, outOrig, outSlotAddr))
+                {
+                    if (execOther)
+                    {
+                        if (outChained) *outChained = true;
+                        if (modOut && modOutN) strncpy_s(modOut, modOutN, modName[0] ? modName : "unknown", _TRUNCATE);
+                        LOG("[hook] %s vtable slot %u hooked on %p (chained -> %p in %s)",
+                            what, slotIdx, reinterpret_cast<void*>(vtable),
+                            reinterpret_cast<void*>(*outOrig), modName[0] ? modName : "unknown");
+                    }
+                    else
+                    {
+                        LOG("[hook] %s vtable slot %u hooked on %p (orig +0x%llX)",
+                            what, slotIdx, reinterpret_cast<void*>(vtable),
+                            static_cast<unsigned long long>(mem::Rva(*outOrig)));
+                    }
+                    return true;
+                }
+            }
+        }
+        return expectedGameFn ? Hook(what, expectedGameFn, reinterpret_cast<void*>(hookFn), reinterpret_cast<void**>(outOrig)) : false;
+    }
+
     static void InstallWorldMapState()
     {
         size_t updateHits = 0;
         uintptr_t update = 0, dtor = 0;
         int vtableCount = 0, matchingVtables = 0;
-        bool usedRttiFallback = false;
-        uintptr_t fallbackVt = 0, fallbackSlot36 = 0;
-        char fallbackMod[MAX_PATH] = "";
+        ChainedVtableMatch vm{};
 
         uintptr_t cUpd = 0, cDtor = 0;
         if (offsets_cache::Get("worldmap_update", &cUpd) && offsets_cache::Get("worldmap_dtor", &cDtor))
@@ -973,65 +1119,14 @@ namespace ml::loot::hooks
         if (!update || !dtor)
         {
             update = mem::FindUnique(ml::sig::kSig_WorldMapUpdate, &updateHits);
-            uintptr_t vtables[16] = {};
-            vtableCount = mem::FindVtablesByName(".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@", vtables, 8);
             if (update && updateHits == 1)
             {
-                auto probeVtables = [&](const uintptr_t* tbl, int count, const char* src)
-                {
-                    for (int i = 0; i < count; ++i)
-                    {
-                        uintptr_t slot36 = 0, slot0 = 0;
-                        const bool hasSlot36 = mem::ReadPtr(tbl[i] + 36 * sizeof(uintptr_t), &slot36);
-                        const bool hasSlot0 = mem::ReadPtr(tbl[i], &slot0);
-                        LOG("[world map probe] %s table %p slot0 %p slot36 %p (update %p)",
-                            src, reinterpret_cast<void*>(tbl[i]), reinterpret_cast<void*>(slot0),
-                            reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
-                        if (!hasSlot36 || slot36 != update) continue;
-                        if (!hasSlot0 || !mem::InImage(slot0)) continue;
-                        if (!mem::MatchAt(slot0, ml::sig::kSig_WorldMapScalarDtor)) continue;
-                        ++matchingVtables;
-                        dtor = slot0;
-                    }
-                };
-                probeVtables(vtables, vtableCount, "RTTI");
-                if (matchingVtables != 1)
-                {
-                    matchingVtables = 0;
-                    dtor = 0;
-                    uintptr_t slotVtables[16] = {};
-                    const int slotVtCount = mem::FindVtablesBySlot(36, update, slotVtables, 16);
-                    probeVtables(slotVtables, slotVtCount, "slot36");
-                }
-                if (matchingVtables != 1 && vtableCount == 1)
-                {
-                    // Another mod (e.g. CrimsonRoute.asi) may already have patched vtable slot 36.
-                    // Accept the unique RTTI vtable when slot0 matches kSig_WorldMapScalarDtor and
-                    // slot36 points to executable code inside a loaded module, then chain slot 36.
-                    uintptr_t slot36 = 0, slot0 = 0;
-                    char modName[MAX_PATH] = "";
-                    const bool hasSlot36 = mem::ReadPtr(vtables[0] + 36 * sizeof(uintptr_t), &slot36);
-                    const bool hasSlot0 = mem::ReadPtr(vtables[0], &slot0);
-                    if (hasSlot0 && mem::InImage(slot0) &&
-                        mem::MatchAt(slot0, ml::sig::kSig_WorldMapScalarDtor) &&
-                        hasSlot36 && slot36 != update &&
-                        IsExecInLoadedModule(slot36, modName, sizeof modName))
-                    {
-                        usedRttiFallback = true;
-                        fallbackVt = vtables[0];
-                        fallbackSlot36 = slot36;
-                        strncpy_s(fallbackMod, modName[0] ? modName : "unknown", _TRUNCATE);
-                        dtor = slot0;
-                        matchingVtables = 1;
-                        LOG("[world map] vtable %p accepted via RTTI fallback (slot0 +0x%llX verified, slot36 %p in %s); chaining vtable slot 36",
-                            reinterpret_cast<void*>(fallbackVt),
-                            static_cast<unsigned long long>(mem::Rva(dtor)),
-                            reinterpret_cast<void*>(fallbackSlot36),
-                            fallbackMod);
-                    }
-                }
+                ResolveVtableWithChaining("world map", ".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@",
+                                          36, update, ml::sig::kSig_WorldMapScalarDtor,
+                                          &vm, &vtableCount, &matchingVtables);
+                if (matchingVtables == 1) dtor = vm.dtor;
             }
-            if (!usedRttiFallback && update && updateHits == 1 && matchingVtables == 1 &&
+            if (!vm.chained && update && updateHits == 1 && matchingVtables == 1 &&
                 mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
             {
                 offsets_cache::Set("worldmap_update", mem::Rva(update));
@@ -1041,34 +1136,51 @@ namespace ml::loot::hooks
         }
         if (!update || updateHits != 1 || matchingVtables != 1 || !mem::MatchAt(dtor, ml::sig::kSig_WorldMapScalarDtor))
         {
+            compat::SetCompatStatus("WorldMap", compat::CompatState::Fail, "vtable/sig mismatch");
             LOG("[world map] state hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
                 static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
             return;
         }
         if (!Hook("world map destructor", dtor, reinterpret_cast<void*>(&hkWorldMapDtor), reinterpret_cast<void**>(&oWorldMapDtor)))
+        {
+            compat::SetCompatStatus("WorldMap", compat::CompatState::Fail, "dtor hook failed");
             return;
-        if (usedRttiFallback)
+        }
+        if (vm.chained)
         {
             uintptr_t origSlot36 = 0;
-            if (!PatchVtableSlot(fallbackVt, 36, fallbackSlot36,
+            if (!PatchVtableSlot(vm.vtable, 36, vm.liveSlotFn,
                                  reinterpret_cast<uintptr_t>(&hkWorldMapUpdate),
                                  &origSlot36, &g_worldMapUpdateSlot))
             {
+                compat::SetCompatStatus("WorldMap", compat::CompatState::Fail, "slot36 chain patch failed");
                 LOG_ERR("[world map] failed to patch vtable slot 36 on %p (expected %p)",
-                        reinterpret_cast<void*>(fallbackVt), reinterpret_cast<void*>(fallbackSlot36));
+                        reinterpret_cast<void*>(vm.vtable), reinterpret_cast<void*>(vm.liveSlotFn));
                 ml::game::ClearWorldMapSnapshot();
                 return;
             }
             oWorldMapUpdate = reinterpret_cast<FnWorldMapUpdate>(origSlot36);
+            char d[96] = {};
+            snprintf(d, sizeof d, "chained:%s vt=+0x%llX", vm.chainedMod, static_cast<unsigned long long>(mem::Rva(vm.vtable)));
+            compat::SetCompatStatus("WorldMap", compat::CompatState::Fallback, d);
             LOG("[hook] world map update vtable slot 36 hooked on %p (chained -> %p in %s)",
-                reinterpret_cast<void*>(fallbackVt), reinterpret_cast<void*>(origSlot36), fallbackMod);
+                reinterpret_cast<void*>(vm.vtable), reinterpret_cast<void*>(origSlot36), vm.chainedMod);
         }
         else if (!Hook("world map update", update, reinterpret_cast<void*>(&hkWorldMapUpdate), reinterpret_cast<void**>(&oWorldMapUpdate)))
         {
             // Do not leave a destructor hook as the only part of a partially
             // installed pair; it is harmless, but reset the snapshot as well.
+            compat::SetCompatStatus("WorldMap", compat::CompatState::Fail, "update hook failed");
             ml::game::ClearWorldMapSnapshot();
             return;
+        }
+        else
+        {
+            char d[64] = {};
+            snprintf(d, sizeof d, "upd=+0x%llX dtor=+0x%llX",
+                     static_cast<unsigned long long>(mem::Rva(update)),
+                     static_cast<unsigned long long>(mem::Rva(dtor)));
+            compat::SetCompatStatus("WorldMap", compat::CompatState::Ok, d);
         }
         LOG_OK("[world map] state snapshot enabled; reads +0xB35 and zoom +0xC78 on the game thread");
     }
@@ -1153,8 +1265,9 @@ namespace ml::loot::hooks
         size_t updateHits = 0, openHits = 0, closeHits = 0;
         uintptr_t update = 0, dtor = 0, matchedVt = 0;
         int vtableCount = 0, matchingVtables = 0;
-        const uintptr_t openFn = mem::FindUnique(ml::sig::kSig_Warehouse2Open, &openHits);
-        const uintptr_t closeFn = mem::FindUnique(ml::sig::kSig_Warehouse2Close, &closeHits);
+        ChainedVtableMatch vm{};
+        const uintptr_t openSig = mem::FindUnique(ml::sig::kSig_Warehouse2Open, &openHits);
+        const uintptr_t closeSig = mem::FindUnique(ml::sig::kSig_Warehouse2Close, &closeHits);
 
         uintptr_t cUpd = 0, cDtor = 0, cVt = 0;
         if (offsets_cache::Get("warehouse2_update", &cUpd) &&
@@ -1167,53 +1280,40 @@ namespace ml::loot::hooks
             uintptr_t slot0 = 0, slot36 = 0;
             if (mem::InImage(u) && mem::InImage(d) && mem::InImage(v) &&
                 mem::ReadPtr(v, &slot0) && slot0 == d &&
-                mem::ReadPtr(v + 36 * sizeof(uintptr_t), &slot36) && slot36 == u &&
+                mem::ReadPtr(v + 36 * sizeof(uintptr_t), &slot36) &&
                 mem::MatchAt(u, ml::sig::kSig_Warehouse2Update) &&
                 mem::MatchAt(d, ml::sig::kSig_Warehouse2ScalarDtor))
             {
-                update = u; dtor = d; matchedVt = v; updateHits = 1; matchingVtables = 1;
-                LOG("[storage] update +0x%llX dtor +0x%llX vt +0x%llX (cache)",
-                    static_cast<unsigned long long>(cUpd), static_cast<unsigned long long>(cDtor),
-                    static_cast<unsigned long long>(cVt));
+                char modName[MAX_PATH] = "";
+                if (slot36 == u || IsExecInLoadedModule(slot36, modName, sizeof modName))
+                {
+                    update = u; dtor = d; matchedVt = v; updateHits = 1; matchingVtables = 1;
+                    vm.vtable = v; vm.dtor = d; vm.liveSlotFn = slot36;
+                    vm.chained = (slot36 != u);
+                    if (vm.chained) strncpy_s(vm.chainedMod, modName[0] ? modName : "unknown", _TRUNCATE);
+                    LOG("[storage] update +0x%llX dtor +0x%llX vt +0x%llX (cache%s)",
+                        static_cast<unsigned long long>(cUpd), static_cast<unsigned long long>(cDtor),
+                        static_cast<unsigned long long>(cVt), vm.chained ? ", slot36 chained" : "");
+                }
             }
         }
 
         if (!update || !dtor || !matchedVt)
         {
             update = mem::FindUnique(ml::sig::kSig_Warehouse2Update, &updateHits);
-            uintptr_t vtables[16] = {};
-            vtableCount = mem::FindVtablesByName(ml::sig::kRtti_Warehouse2Root, vtables, 8);
             if (update && updateHits == 1)
             {
-                auto probeVtables = [&](const uintptr_t* tbl, int count, const char* src)
+                ResolveVtableWithChaining("storage", ml::sig::kRtti_Warehouse2Root,
+                                          36, update, ml::sig::kSig_Warehouse2ScalarDtor,
+                                          &vm, &vtableCount, &matchingVtables);
+                if (matchingVtables == 1)
                 {
-                    for (int i = 0; i < count; ++i)
-                    {
-                        uintptr_t slot36 = 0, slot0 = 0;
-                        const bool hasSlot36 = mem::ReadPtr(tbl[i] + 36 * sizeof(uintptr_t), &slot36);
-                        const bool hasSlot0 = mem::ReadPtr(tbl[i], &slot0);
-                        LOG("[storage probe] %s table %p slot0 %p slot36 %p (update %p)",
-                            src, reinterpret_cast<void*>(tbl[i]), reinterpret_cast<void*>(slot0),
-                            reinterpret_cast<void*>(slot36), reinterpret_cast<void*>(update));
-                        if (!hasSlot36 || slot36 != update) continue;
-                        if (!hasSlot0 || !mem::InImage(slot0)) continue;
-                        if (!mem::MatchAt(slot0, ml::sig::kSig_Warehouse2ScalarDtor)) continue;
-                        ++matchingVtables;
-                        dtor = slot0;
-                        matchedVt = tbl[i];
-                    }
-                };
-                probeVtables(vtables, vtableCount, "RTTI");
-                if (matchingVtables != 1)
-                {
-                    matchingVtables = 0;
-                    dtor = 0;
-                    matchedVt = 0;
-                    const int slotVtCount = mem::FindVtablesBySlot(36, update, vtables, 16);
-                    probeVtables(vtables, slotVtCount, "slot36");
+                    dtor = vm.dtor;
+                    matchedVt = vm.vtable;
                 }
             }
-            if (update && updateHits == 1 && matchingVtables == 1 && matchedVt && mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
+            if (!vm.chained && update && updateHits == 1 && matchingVtables == 1 && matchedVt &&
+                mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
             {
                 offsets_cache::Set("warehouse2_update", mem::Rva(update));
                 offsets_cache::Set("warehouse2_dtor", mem::Rva(dtor));
@@ -1223,67 +1323,105 @@ namespace ml::loot::hooks
         }
         if (!update || updateHits != 1 || matchingVtables != 1 || !matchedVt || !mem::MatchAt(dtor, ml::sig::kSig_Warehouse2ScalarDtor))
         {
+            game::SetWarehouse2Offsets({});
+            compat::SetCompatStatus("Warehouse2", compat::CompatState::Fail, "vtable/sig mismatch");
             LOG("[storage] warehouse hook not installed (update hits %llu, RTTI tables %d, matching tables %d, destructor signature mismatch)",
                 static_cast<unsigned long long>(updateHits), vtableCount, matchingVtables);
             return;
         }
+
+        uintptr_t openFn = (openSig && openHits == 1) ? openSig : 0;
+        if (!openFn)
+        {
+            uintptr_t s17 = 0;
+            if (mem::ReadPtr(matchedVt + 17 * sizeof(uintptr_t), &s17) && mem::InImage(s17))
+                openFn = s17;
+        }
+        uintptr_t closeFn = (closeSig && closeHits == 1) ? closeSig : 0;
+        if (!closeFn)
+        {
+            uintptr_t s20 = 0;
+            if (mem::ReadPtr(matchedVt + 20 * sizeof(uintptr_t), &s20) && mem::InImage(s20))
+                closeFn = s20;
+        }
+
+        // Dynamically decode Warehouse2 field offsets (fail-closed if ambiguous or missing).
+        compat::Wh2Offsets wh2Off{};
+        uint8_t updBuf[0x100] = {}, openBuf[0x100] = {}, baseBuf[0x400] = {};
+        if (openFn && mem::ReadBytes(update, updBuf, sizeof updBuf) && mem::ReadBytes(openFn, openBuf, sizeof openBuf))
+        {
+            std::vector<uint64_t> callees;
+            compat::FindBaseOpenCalls(openBuf, sizeof openBuf, mem::Rva(openFn), &callees);
+            for (uint64_t calleeRva : callees)
+            {
+                const uintptr_t callee = mem::Game().base + static_cast<uintptr_t>(calleeRva);
+                if (!mem::InImage(callee) || !mem::ReadBytes(callee, baseBuf, sizeof baseBuf)) continue;
+                if (compat::ExtractWarehouse2Offsets(updBuf, sizeof updBuf, openBuf, sizeof openBuf,
+                                                     baseBuf, sizeof baseBuf, &wh2Off))
+                    break;
+            }
+        }
+        if (!wh2Off.valid)
+        {
+            game::SetWarehouse2Offsets({});
+            compat::SetCompatStatus("Warehouse2", compat::CompatState::Fail, "offset decode failed");
+            LOG_ERR("[compat] Warehouse2 offset extraction failed — disabling personal storage monitor (fail-closed)");
+            return;
+        }
+        game::SetWarehouse2Offsets(wh2Off);
+        LOG("[storage] decoded Warehouse2 offsets: inv=0x%X req=0x%X init=0x%X active=0x%X mode=0x%X dst=0x%X",
+            wh2Off.invKey, wh2Off.reqInvKey, wh2Off.init3FE,
+            wh2Off.active401, wh2Off.mode409, wh2Off.dstContainerKey);
+
         g_warehouse2Vt = matchedVt;
         if (!Hook("warehouse2 destructor", dtor, reinterpret_cast<void*>(&hkWarehouseDtor), reinterpret_cast<void**>(&oWarehouseDtor)))
+        {
+            game::SetWarehouse2Offsets({});
+            compat::SetCompatStatus("Warehouse2", compat::CompatState::Fail, "dtor hook failed");
             return;
+        }
 
         uintptr_t origUpdate = 0, origOpen = 0, origClose = 0;
-        bool updateHooked = PatchVtableSlot(matchedVt, 36, update, reinterpret_cast<uintptr_t>(&hkWarehouseUpdate),
-                                            &origUpdate, &g_warehouse2UpdateSlot);
-        if (updateHooked)
+        bool updChained = vm.chained, openChained = false, closeChained = false;
+        char chMod[MAX_PATH] = "";
+        bool updateHooked = ChainOrHookVtableSlot("warehouse2 update", matchedVt, 36, update,
+                                                  reinterpret_cast<uintptr_t>(&hkWarehouseUpdate),
+                                                  &origUpdate, &g_warehouse2UpdateSlot, &updChained, chMod, sizeof chMod);
+        if (!updateHooked)
         {
-            oWarehouseUpdate = reinterpret_cast<FnWorldMapUpdate>(origUpdate);
-            LOG("[hook] warehouse2 update vtable slot 36 hooked on %p (orig +0x%llX)",
-                reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origUpdate)));
-        }
-        if (!updateHooked &&
-            !Hook("warehouse2 update", update, reinterpret_cast<void*>(&hkWarehouseUpdate), reinterpret_cast<void**>(&oWarehouseUpdate)))
-        {
+            compat::SetCompatStatus("Warehouse2", compat::CompatState::Fail, "update hook failed");
             ml::game::ClearStorageSnapshot();
             return;
         }
+        oWarehouseUpdate = reinterpret_cast<FnWorldMapUpdate>(origUpdate);
 
         bool openHooked = false;
-        if (openFn && openHits == 1)
+        if (openFn)
         {
-            openHooked = PatchVtableSlot(matchedVt, 17, openFn, reinterpret_cast<uintptr_t>(&hkWarehouseOpen),
-                                         &origOpen, &g_warehouse2OpenSlot);
-            if (openHooked)
-            {
-                oWarehouseOpen = reinterpret_cast<Fn8>(origOpen);
-                LOG("[hook] warehouse2 open vtable slot 17 hooked on %p (orig +0x%llX)",
-                    reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origOpen)));
-            }
-            else
-            {
-                openHooked = Hook("warehouse2 open", openFn, reinterpret_cast<void*>(&hkWarehouseOpen),
-                                  reinterpret_cast<void**>(&oWarehouseOpen));
-            }
+            openHooked = ChainOrHookVtableSlot("warehouse2 open", matchedVt, 17, openFn,
+                                               reinterpret_cast<uintptr_t>(&hkWarehouseOpen),
+                                               &origOpen, &g_warehouse2OpenSlot, &openChained, chMod, sizeof chMod);
+            if (openHooked) oWarehouseOpen = reinterpret_cast<Fn8>(origOpen);
         }
         bool closeHooked = false;
-        if (closeFn && closeHits == 1)
+        if (closeFn)
         {
-            closeHooked = PatchVtableSlot(matchedVt, 20, closeFn, reinterpret_cast<uintptr_t>(&hkWarehouseClose),
-                                          &origClose, &g_warehouse2CloseSlot);
-            if (closeHooked)
-            {
-                oWarehouseClose = reinterpret_cast<Fn8>(origClose);
-                LOG("[hook] warehouse2 close vtable slot 20 hooked on %p (orig +0x%llX)",
-                    reinterpret_cast<void*>(matchedVt), static_cast<unsigned long long>(mem::Rva(origClose)));
-            }
-            else
-            {
-                closeHooked = Hook("warehouse2 close", closeFn, reinterpret_cast<void*>(&hkWarehouseClose),
-                                   reinterpret_cast<void**>(&oWarehouseClose));
-            }
+            closeHooked = ChainOrHookVtableSlot("warehouse2 close", matchedVt, 20, closeFn,
+                                                reinterpret_cast<uintptr_t>(&hkWarehouseClose),
+                                                &origClose, &g_warehouse2CloseSlot, &closeChained, chMod, sizeof chMod);
+            if (closeHooked) oWarehouseClose = reinterpret_cast<Fn8>(origClose);
         }
-        LOG_OK("[storage] personal storage monitor enabled (vt %p, update +0x%llX, open=%u, close=%u)",
+        const bool anyChained = updChained || openChained || closeChained;
+        char d[140] = {};
+        snprintf(d, sizeof d, "inv=0x%X..dst=0x%X open=%u close=%u%s",
+                 wh2Off.invKey, wh2Off.dstContainerKey,
+                 static_cast<unsigned>(openHooked), static_cast<unsigned>(closeHooked),
+                 anyChained ? " chained" : "");
+        compat::SetCompatStatus("Warehouse2", anyChained ? compat::CompatState::Fallback : compat::CompatState::Ok, d);
+        LOG_OK("[storage] personal storage monitor enabled (vt %p, update +0x%llX, open=%u, close=%u%s)",
                reinterpret_cast<void*>(g_warehouse2Vt), static_cast<unsigned long long>(mem::Rva(update)),
-               static_cast<unsigned>(openHooked), static_cast<unsigned>(closeHooked));
+               static_cast<unsigned>(openHooked), static_cast<unsigned>(closeHooked),
+               anyChained ? ", chained" : "");
     }
 
     // Whether a pet may loot at all.
@@ -1656,11 +1794,11 @@ namespace ml::loot::hooks
                     const size_t limit = static_cast<size_t>(rEnd - rp - 8);
                     for (size_t i = 0; i <= limit; ++i)
                     {
-                        if (ptr[i] != 0x48 || ptr[i + 1] != 0x8D || ptr[i + 2] != 0x05 || ptr[i + 7] != 0xC3)
+                        uint64_t destRva = 0;
+                        if (!compat::DecodeUtf16LabelStubAt(ptr + i, rEnd - (rp + i),
+                                                            mem::Rva(rp + i), &destRva))
                             continue;
-                        int32_t disp = 0;
-                        memcpy(&disp, ptr + i + 3, sizeof disp);
-                        const uintptr_t dest = rp + i + 7 + static_cast<intptr_t>(disp);
+                        const uintptr_t dest = m.base + static_cast<uintptr_t>(destRva);
                         for (int j = 0; j < nStr; ++j)
                         {
                             if (dest == strStarts[j] && nStub < 4)
@@ -1725,14 +1863,11 @@ namespace ml::loot::hooks
         fn = ThroughThunk(fn);
         uint8_t b[32] = {};
         if (!mem::ReadBytes(fn, b, sizeof b)) return 0;
-        for (size_t i = 0; i + 11 <= sizeof b; ++i)
+        uint64_t gRva = 0;
+        if (compat::ExtractInteractionGlobalFromCode(b, sizeof b, mem::Rva(fn), &gRva))
         {
-            if (b[i] == 0x0F && b[i + 1] == 0xB7 && b[i + 2] == 0x51 && b[i + 3] == 0x18 &&
-                b[i + 4] == 0x48 && b[i + 5] == 0x8B && b[i + 6] == 0x0D)
-            {
-                const uintptr_t g = mem::RipAt(fn + i + 4, 7);
-                if (mem::InImage(g) && mem::IsWritableData(g)) return g;
-            }
+            const uintptr_t g = mem::Game().base + static_cast<uintptr_t>(gRva);
+            if (mem::InImage(g) && mem::IsWritableData(g)) return g;
         }
         return 0;
     }
@@ -1787,16 +1922,41 @@ namespace ml::loot::hooks
                                             petLabel, sizeof petLabel, nullptr, &petViaLabel);
         const uintptr_t has = FindCondition(ml::sig::kRtti_CondHasInteraction, ml::sig::kLabel_HasInteraction,
                                             hasLabel, sizeof hasLabel, &hasSlot, &hasViaLabel);
+        if (pet)
+        {
+            char d[48] = {};
+            snprintf(d, sizeof d, "%s +0x%llX", petViaLabel ? "label" : "RTTI", static_cast<unsigned long long>(mem::Rva(pet)));
+            compat::SetCompatStatus("IsPetLooting", petViaLabel ? compat::CompatState::Fallback : compat::CompatState::Ok, d);
+        }
+        else compat::SetCompatStatus("IsPetLooting", compat::CompatState::Fail, "missing");
+
+        if (has)
+        {
+            char d[48] = {};
+            snprintf(d, sizeof d, "%s +0x%llX", hasViaLabel ? "label" : "RTTI", static_cast<unsigned long long>(mem::Rva(has)));
+            compat::SetCompatStatus("HasInteraction", hasViaLabel ? compat::CompatState::Fallback : compat::CompatState::Ok, d);
+        }
+        else compat::SetCompatStatus("HasInteraction", compat::CompatState::Fail, "missing");
+
+        uintptr_t resolvedIg = 0;
         if (hasSlot)
         {
             const uintptr_t ig = InteractionGlobalFromHasSlot(hasSlot);
             if (ig)
             {
+                resolvedIg = ig;
                 game::SetInteractionTableGlobal(ig);
                 LOG("[pet] %s global +0x%llX resolved via HasInteraction vtable",
                     ml::sig::kStr_InteractionTable, static_cast<unsigned long long>(mem::Rva(ig)));
             }
         }
+        if (resolvedIg)
+        {
+            char d[48] = {};
+            snprintf(d, sizeof d, "slot-5 +0x%llX", static_cast<unsigned long long>(mem::Rva(resolvedIg)));
+            compat::SetCompatStatus("interactioninfo", compat::CompatState::Fallback, d);
+        }
+        else compat::SetCompatStatus("interactioninfo", compat::CompatState::Fail, "slot-5 missing");
         if (!pet || !has)
         {
             LOG_ERR("[pet] the conditions behind pet looting were not both found on this build (%s, %s), so nothing is "

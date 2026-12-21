@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../core/log.h"
+#include "compat_resolve.h"
 #include "mem.h"
 
 namespace ml::offsets_cache
@@ -129,55 +130,23 @@ namespace ml::offsets_cache
             g_dirty = false;
             if (g_cachePath.empty() || g_exeId.empty()) return;
 
-            FILE* f = _wfopen(g_cachePath.c_str(), L"rb");
-            if (!f)
+            std::string detail;
+            const compat::CacheStatus st = compat::LoadAndValidateCacheFile(
+                g_cachePath.c_str(), g_timeDateStamp, g_sizeOfImage, g_shaShort.c_str(),
+                mem::Game().size, &g_rvas, &detail);
+            if (st == compat::CacheStatus::Matched)
             {
-                g_dirty = true;
-                return;
-            }
-
-            std::string section;
-            std::string fileId;
-            std::unordered_map<std::string, uintptr_t> parsed;
-            char line[512] = {};
-            while (fgets(line, sizeof(line), f))
-            {
-                std::string t = Trim(line);
-                if (t.empty() || t[0] == ';' || t[0] == '#') continue;
-                if (t.front() == '[' && t.back() == ']')
-                {
-                    section = t.substr(1, t.size() - 2);
-                    continue;
-                }
-                const size_t eq = t.find('=');
-                if (eq == std::string::npos) continue;
-                std::string k = Trim(t.substr(0, eq).c_str());
-                std::string v = Trim(t.substr(eq + 1).c_str());
-                if (section == "exe" && k == "id")
-                {
-                    fileId = v;
-                }
-                else if (section == "rvas" && !k.empty() && !v.empty())
-                {
-                    char* end = nullptr;
-                    const unsigned long long rva = _strtoui64(v.c_str(), &end, 0);
-                    if (end && *end == '\0' && rva > 0 && rva < mem::Game().size)
-                        parsed[k] = static_cast<uintptr_t>(rva);
-                }
-            }
-            fclose(f);
-
-            if (fileId == g_exeId)
-            {
-                g_rvas = std::move(parsed);
                 g_valid = true;
-                LOG("[cache] offsets_cache.ini matched %s (%zu RVAs)", g_exeId.c_str(), g_rvas.size());
+                LOG("[offsets_cache] matched %s (%zu RVAs)", g_exeId.c_str(), g_rvas.size());
             }
-            else
+            else if (st == compat::CacheStatus::ExeChanged)
             {
                 g_dirty = true;
-                LOG("[cache] offsets_cache.ini invalidated (cached '%s', exe '%s'); re-resolving",
-                    fileId.empty() ? "none" : fileId.c_str(), g_exeId.c_str());
+                LOG("[offsets_cache] exe changed (%s) — invalidating cache", detail.c_str());
+            }
+            else if (st == compat::CacheStatus::Missing)
+            {
+                g_dirty = true;
             }
         }
     }
@@ -191,13 +160,10 @@ namespace ml::offsets_cache
         const mem::Module& m = mem::Game();
         if (!m.base) return;
 
-        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
-        if (dos->e_magic != IMAGE_DOS_SIGNATURE) return;
-        const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
-        if (nt->Signature != IMAGE_NT_SIGNATURE) return;
-
-        g_timeDateStamp = nt->FileHeader.TimeDateStamp;
-        g_sizeOfImage = nt->OptionalHeader.SizeOfImage;
+        uint8_t hdrBuf[0x1000] = {};
+        if (!mem::ReadBytes(m.base, hdrBuf, sizeof hdrBuf)) return;
+        if (!compat::ParsePeStampAndSize(hdrBuf, sizeof hdrBuf, &g_timeDateStamp, &g_sizeOfImage))
+            return;
 
         wchar_t exePath[MAX_PATH] = {};
         char shaHex[17] = "0000000000000000";
@@ -246,32 +212,11 @@ namespace ml::offsets_cache
         std::lock_guard<std::mutex> lk(g_mu);
         if (!g_inited || !g_dirty || g_cachePath.empty() || g_exeId.empty()) return;
 
-        std::vector<std::pair<std::string, uintptr_t>> items(g_rvas.begin(), g_rvas.end());
-        std::sort(items.begin(), items.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-
-        std::wstring tmpPath = g_cachePath + L".tmp";
-        FILE* f = _wfopen(tmpPath.c_str(), L"wb");
-        if (!f) return;
-
-        fprintf(f, "[exe]\n");
-        fprintf(f, "id=%s\n", g_exeId.c_str());
-        fprintf(f, "time_date_stamp=0x%08X\n", g_timeDateStamp);
-        fprintf(f, "size_of_image=0x%08X\n", g_sizeOfImage);
-        fprintf(f, "sha256_short=%s\n", g_shaShort.c_str());
-        fprintf(f, "\n[rvas]\n");
-        for (const auto& [k, v] : items)
-            fprintf(f, "%s=0x%llX\n", k.c_str(), static_cast<unsigned long long>(v));
-        fclose(f);
-
-        if (MoveFileExW(tmpPath.c_str(), g_cachePath.c_str(), MOVEFILE_REPLACE_EXISTING))
+        if (compat::WriteCacheFile(g_cachePath.c_str(), g_timeDateStamp, g_sizeOfImage, g_shaShort.c_str(), g_rvas))
         {
             g_valid = true;
             g_dirty = false;
-            LOG("[cache] saved %zu RVAs to offsets_cache.ini (%s)", items.size(), g_exeId.c_str());
-        }
-        else
-        {
-            DeleteFileW(tmpPath.c_str());
+            LOG("[offsets_cache] saved %zu RVAs (%s)", g_rvas.size(), g_exeId.c_str());
         }
     }
 

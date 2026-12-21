@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "compat_resolve.h"
+
 // What the loot engine knows about the running game: resolved functions and
 // globals, the actor manager, entity accessors, the player's inventory, and
 // the item and gimmick name tables. Everything reads through mem.h guards.
@@ -100,6 +102,9 @@ namespace ml::game
     void RefreshWarehouseFromGameThread();
     void ClearStorageSnapshot();
     StorageSnapshot ReadStorageSnapshot();
+    void SetWarehouse2Offsets(const compat::Wh2Offsets& off);
+    bool Warehouse2OffsetsValid();
+    unsigned BucketMoveRuleStride();
     uint16_t PersonalStorageInvKey();
     uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut = nullptr);
     uint16_t BagBucketType();
