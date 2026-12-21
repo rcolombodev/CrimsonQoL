@@ -58,6 +58,7 @@ set "TAG=-%NAME%"
 
 :ready
 
+chcp 65001 >nul 2>&1
 call "%VCVARS%" >nul 2>&1
 if errorlevel 1 (
   echo vcvars64.bat not found at "%VCVARS%"

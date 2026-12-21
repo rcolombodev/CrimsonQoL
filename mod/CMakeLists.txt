@@ -8,6 +8,15 @@ if(NOT WIN32)
     message(FATAL_ERROR "Master Looter targets Windows only.")
 endif()
 
+# Normalize PT-BR MSVC /showIncludes prefix so Ninja tracks headers reliably
+# without requiring the English language pack (leaves EN builds untouched).
+if(MSVC AND CMAKE_GENERATOR STREQUAL "Ninja")
+    if(CMAKE_CL_SHOWINCLUDES_PREFIX MATCHES "^Observa.*incluindo arquivo:")
+        set(CMAKE_CL_SHOWINCLUDES_PREFIX "Observação: incluindo arquivo: ")
+        set(CMAKE_CXX_CL_SHOWINCLUDES_PREFIX "Observação: incluindo arquivo: ")
+    endif()
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>") # static CRT, no redist needed
@@ -152,6 +161,7 @@ add_custom_command(TARGET MasterLooter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy ${ML_LANG_FILES} "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/dist/fonts"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/data/fonts" "${CMAKE_SOURCE_DIR}/dist/fonts"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/dist/loc" "${CMAKE_BINARY_DIR}/loc"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/../README.md" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/../LICENSE" "${CMAKE_SOURCE_DIR}/dist/"
@@ -194,5 +204,6 @@ add_custom_command(TARGET ml_tests POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pt-br.txt" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/dist/loc" "$<TARGET_FILE_DIR:ml_tests>/loc"
     VERBATIM
 )

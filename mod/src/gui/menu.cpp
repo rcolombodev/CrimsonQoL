@@ -46,7 +46,6 @@
 #include "../loot/game.h"
 #include "../loot/hooks.h"
 #include "../loot/mem.h"
-#include "../loot/signatures.h"
 #include "../version.h"
 #include "crimson_theme.h"
 #include "icons.h"
@@ -14898,73 +14897,6 @@ namespace ml::gui
         }
     }
 
-    static void LogStorageDiagIfNeeded(bool dataReady)
-    {
-        const ml::game::StorageSnapshot stor = ml::game::ReadStorageSnapshot();
-        static bool s_prevOpen = false;
-        static int s_openLogs = 0;
-        static ULONGLONG s_lastLogMs = 0;
-
-        const ULONGLONG now = GetTickCount64();
-        const bool openChanged = (stor.open != s_prevOpen);
-        bool shouldLog = false;
-        if (openChanged)
-        {
-            s_prevOpen = stor.open;
-            if (stor.open) s_openLogs = 0;
-            shouldLog = true;
-        }
-        else if (stor.open && s_openLogs < 5 && (now - s_lastLogMs) >= 1000)
-        {
-            shouldLog = true;
-        }
-        if (!shouldLog) return;
-
-        s_lastLogMs = now;
-        if (stor.open) ++s_openLogs;
-
-        uint16_t reqInvKey = 0xFFFF;
-        if (stor.root) ml::mem::Read16(stor.root + ml::sig::kOff_Wh2_ReqInvKey, &reqInvKey);
-        const uint16_t whKey = ml::game::PersonalStorageInvKey();
-        const ImVec2 display = ImGui::GetIO().DisplaySize;
-
-        LOG("[stor_ui] open=%u self=%p invKey=%u reqInvKey=%u init3FE=%u active401=%u mode409=%u dstKey=0x%llX whKey=%u bIdx=%u bType=%u personalOpen=%u dataReady=%u display=%.0fx%.0f",
-            static_cast<unsigned>(stor.open),
-            reinterpret_cast<void*>(stor.root),
-            static_cast<unsigned>(stor.invKey),
-            static_cast<unsigned>(reqInvKey),
-            static_cast<unsigned>(stor.init3FE),
-            static_cast<unsigned>(stor.active401),
-            static_cast<unsigned>(stor.mode409),
-            static_cast<unsigned long long>(stor.dstUniqueKey),
-            static_cast<unsigned>(whKey),
-            static_cast<unsigned>(stor.storageBucketIdx),
-            static_cast<unsigned>(stor.storageBucketType),
-            static_cast<unsigned>(stor.personalOpen),
-            static_cast<unsigned>(dataReady),
-            display.x, display.y);
-
-        if (stor.open && !stor.personalOpen && stor.root)
-        {
-            uint8_t raw[0x70] = {};
-            if (ml::mem::ReadBytes(stor.root + 0x3D0, raw, sizeof(raw)))
-            {
-                for (size_t off = 0; off < sizeof(raw); off += 16)
-                {
-                    char hex[64];
-                    int pos = 0;
-                    for (size_t i = 0; i < 16 && (off + i) < sizeof(raw); ++i)
-                        pos += snprintf(hex + pos, sizeof(hex) - pos, "%02X ", raw[off + i]);
-                    LOG("[stor_ui] +0x%03zX: %s", 0x3D0 + off, hex);
-                }
-            }
-            else
-            {
-                LOG("[stor_ui] hexdump 0x3D0..0x440 failed for %p", reinterpret_cast<void*>(stor.root));
-            }
-        }
-    }
-
     static void DrawStorageOverlay()
     {
         static bool s_withdrawMode = false;
@@ -15305,7 +15237,6 @@ namespace ml::gui
             }
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
             DrawRadarHud(s_cachedAutoLoot, s_appliedLang);
-            LogStorageDiagIfNeeded(dataReady);
             if (dataReady)
             {
                 const RadarOptions hudOpt = MapPins::GetOptions();
@@ -15327,7 +15258,6 @@ namespace ml::gui
         {
             if (s_cachedShowHud || st.noticeImportant) DrawNotice();
             DrawRadarHud(s_cachedAutoLoot, s_appliedLang);
-            LogStorageDiagIfNeeded(dataReady);
             if (dataReady)
             {
                 const RadarOptions hudOpt = MapPins::GetOptions();
