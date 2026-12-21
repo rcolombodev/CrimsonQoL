@@ -141,16 +141,21 @@ namespace ml::LocPack
             if (!packCode || !*packCode) return nullptr;
             wchar_t rel[128];
             _snwprintf_s(rel, _TRUNCATE, L"loc\\CrimsonQoL.loc.%hs.tsv", packCode);
-            const std::wstring full = Paths::File(rel);
-            FILE* f = _wfopen(full.c_str(), L"rb");
-            if (!f) return nullptr;
+
+            // Build RCDATA resource name: e.g. "eng" -> "CQ_LOC_ENG", "por-br" -> "CQ_LOC_POR_BR".
+            wchar_t resName[64] = L"CQ_LOC_";
+            size_t rw = 7;
+            for (const char* p = packCode; *p && rw + 1 < std::size(resName); ++p)
+            {
+                const unsigned char ch = static_cast<unsigned char>(*p);
+                resName[rw++] = (ch == '-') ? L'_' : static_cast<wchar_t>(std::toupper(ch));
+            }
+            resName[rw] = L'\0';
 
             std::string text;
-            char buf[65536];
-            size_t n;
-            while ((n = fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
-            fclose(f);
-            if (text.empty()) return nullptr;
+            bool fromFile = false;
+            if (!Paths::ReadDataText(rel, resName, text, &fromFile) || text.empty())
+                return nullptr;
 
             auto pack = std::make_unique<Pack>();
             pack->code = packCode;

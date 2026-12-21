@@ -28,6 +28,7 @@
 #include "../core/itemstats.h"
 #include "../core/creaturedb.h"
 #include "../core/log.h"
+#include "../resource.h"
 #include "../core/mappins.h"
 #include "../core/openedchests.h"
 #include "../core/farmstats.h"
@@ -572,6 +573,25 @@ namespace ml::gui
         return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.c_str(), px, cfg, ranges);
     }
 
+    static ImFont* LoadBundledFont(const wchar_t* relFile, int resId, float px, const ImFontConfig* cfg, const ImWchar* ranges)
+    {
+        if (ImFont* f = LoadFont(Paths::FileUtf8(relFile), px, cfg, ranges))
+            return f;
+        HMODULE mod = Paths::Module();
+        if (!mod || !resId) return nullptr;
+        HRSRC hRes = FindResourceW(mod, MAKEINTRESOURCEW(resId), MAKEINTRESOURCEW(10)); // RT_RCDATA
+        if (!hRes) return nullptr;
+        const DWORD sz = SizeofResource(mod, hRes);
+        if (!sz) return nullptr;
+        HGLOBAL hMem = LoadResource(mod, hRes);
+        if (!hMem) return nullptr;
+        void* data = LockResource(hMem);
+        if (!data) return nullptr;
+        ImFontConfig memCfg = cfg ? *cfg : ImFontConfig();
+        memCfg.FontDataOwnedByAtlas = false;
+        return ImGui::GetIO().Fonts->AddFontFromMemoryTTF(data, static_cast<int>(sz), px, &memCfg, ranges);
+    }
+
     // Merged into the face just added, so Latin keeps the font the menu was
     // drawn around and only what that font cannot supply comes from here.
     // The atlas asks for exactly the characters in use, and a merged face
@@ -634,7 +654,7 @@ namespace ml::gui
         // Typographic hierarchy: Body 18px (Noto Sans), Sub 19.5px (Noto Sans),
         // Head 25px (Adelon), Small/Badges 15px (Noto Sans) â€” all scaled with g_scale.
         const float bodyPx = 21.5f * g_scale * g_fontScale;
-        g_fontBody = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), bodyPx, nullptr, g_glyphRanges.Data);
+        g_fontBody = LoadBundledFont(L"fonts\\notosans_regular.ttf", IDR_FONT_NOTOSANS_REGULAR, bodyPx, nullptr, g_glyphRanges.Data);
         if (!g_fontBody)
         {
             static const char* kBody[] = { "segoeui.ttf", "tahoma.ttf", "arial.ttf" };
@@ -652,41 +672,52 @@ namespace ml::gui
         MergeFallback(fonts, bodyPx);
 
         const float smallPx = 18.5f * g_scale * g_fontScale;
-        g_fontSmall = LoadFont(Paths::FileUtf8(L"fonts\\notosans_regular.ttf"), smallPx, nullptr, g_glyphRanges.Data);
+        g_fontSmall = LoadBundledFont(L"fonts\\notosans_regular.ttf", IDR_FONT_NOTOSANS_REGULAR, smallPx, nullptr, g_glyphRanges.Data);
         if (g_fontSmall) MergeFallback(fonts, smallPx);
         else             g_fontSmall = g_fontBody;
 
         const float subPx = 23.0f * g_scale * g_fontScale;
-        const std::string subCandidates[] = {
-            Paths::FileUtf8(L"fonts\\notosans_regular.ttf"),
-            Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
-            Paths::FileUtf8(L"fonts\\adelon.ttf"),
-            Paths::FileUtf8(L"fonts\\notoserif.ttf"),
-            fonts + "georgia.ttf",
+        struct BundledCandidate { const wchar_t* rel; int resId; };
+        const BundledCandidate subBundled[] = {
+            { L"fonts\\notosans_regular.ttf", IDR_FONT_NOTOSANS_REGULAR },
+            { L"fonts\\spectral-medium.ttf",  IDR_FONT_SPECTRAL_MEDIUM  },
+            { L"fonts\\adelon.ttf",           IDR_FONT_ADELON           },
+            { L"fonts\\notoserif.ttf",        IDR_FONT_NOTOSERIF        },
         };
         g_fontSub = nullptr;
-        for (const std::string& fp : subCandidates)
+        for (const auto& c : subBundled)
         {
-            g_fontSub = LoadFont(fp, subPx, nullptr, g_glyphRanges.Data);
+            g_fontSub = LoadBundledFont(c.rel, c.resId, subPx, nullptr, g_glyphRanges.Data);
             if (g_fontSub) break;
         }
+        if (!g_fontSub) g_fontSub = LoadFont(fonts + "georgia.ttf", subPx, nullptr, g_glyphRanges.Data);
         if (g_fontSub) MergeFallback(fonts, subPx);
         else           g_fontSub = g_fontBody;
 
         const float headPx = 29.0f * g_scale * g_fontScale;
-        const std::string headCandidates[] = {
-            Paths::FileUtf8(L"fonts\\adelon.ttf"),
-            Paths::FileUtf8(L"fonts\\spectral-medium.ttf"),
-            Paths::FileUtf8(L"fonts\\notoserif.ttf"),
-            fonts + "georgia.ttf",
-            fonts + "constan.ttf",
-            fonts + "cambria.ttc"
+        const BundledCandidate headBundled[] = {
+            { L"fonts\\adelon.ttf",          IDR_FONT_ADELON          },
+            { L"fonts\\spectral-medium.ttf", IDR_FONT_SPECTRAL_MEDIUM },
+            { L"fonts\\notoserif.ttf",       IDR_FONT_NOTOSERIF       },
         };
         g_fontHead = nullptr;
-        for (const std::string& fp : headCandidates)
+        for (const auto& c : headBundled)
         {
-            g_fontHead = LoadFont(fp, headPx, nullptr, g_glyphRanges.Data);
+            g_fontHead = LoadBundledFont(c.rel, c.resId, headPx, nullptr, g_glyphRanges.Data);
             if (g_fontHead) break;
+        }
+        if (!g_fontHead)
+        {
+            const std::string headFallback[] = {
+                fonts + "georgia.ttf",
+                fonts + "constan.ttf",
+                fonts + "cambria.ttc"
+            };
+            for (const std::string& fp : headFallback)
+            {
+                g_fontHead = LoadFont(fp, headPx, nullptr, g_glyphRanges.Data);
+                if (g_fontHead) break;
+            }
         }
         if (g_fontHead) MergeFallback(fonts, headPx);
         else            g_fontHead = g_fontBody;

@@ -42,6 +42,16 @@ ML_MOUNTS_TSV      RCDATA "../data/MasterLooter.mounts.tsv"
 ML_PETS_TSV        RCDATA "../data/MasterLooter.pets.tsv"
 CQ_ITEMSTATS_TSV   RCDATA "../data/CrimsonQoL.itemstats.tsv"
 
+// Bundled fonts and localization packs so the .asi works standalone (e.g. DMM).
+// Files placed under fonts\ or loc\ next to the .asi still take precedence.
+IDR_FONT_ADELON           RCDATA "../data/fonts/adelon.ttf"
+IDR_FONT_NOTOSANS_REGULAR RCDATA "../data/fonts/notosans_regular.ttf"
+IDR_FONT_NOTOSERIF        RCDATA "../data/fonts/notoserif.ttf"
+IDR_FONT_SPECTRAL_MEDIUM  RCDATA "../data/fonts/spectral-medium.ttf"
+
+CQ_LOC_ENG                RCDATA "../dist/loc/CrimsonQoL.loc.eng.tsv"
+CQ_LOC_POR_BR             RCDATA "../dist/loc/CrimsonQoL.loc.por-br.tsv"
+
 // Translations ship inside the plugin for the same reason, since the mod
 // manager package is the .asi on its own. The name is ML_LANG_ plus the
 // language in capitals with its hyphen as an underscore, because a resource
