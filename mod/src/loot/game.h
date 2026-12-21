@@ -399,6 +399,9 @@ namespace ml::game
     int  EnumTables(const TableRef** out);
     // Reads the string key of one row, trying both def-array offsets.
     bool KeyInTable(uintptr_t global, uint32_t row, char* out, size_t n);
+    // Registers the interactioninfo table global found via HasInteraction's
+    // vtable when InteractionInfoManager RTTI is stripped (v2.07.03).
+    void SetInteractionTableGlobal(uintptr_t global);
     // The row of the named table whose string key is `key`, or -1 when the
     // table is not among EnumTables or no row carries that key.
     int  RowByKey(const char* table, const char* key);

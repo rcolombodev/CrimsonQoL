@@ -1566,22 +1566,202 @@ namespace ml::loot::hooks
     // after it. No index is written down, and the label goes in the log, so a
     // layout change after a game patch reports itself instead of quietly
     // hooking the wrong question.
-    static uintptr_t FindCondition(const char* rtti, const char* label, char* outLabel, size_t n)
+    static bool ReadableProt(DWORD p)
     {
+        if (p & (PAGE_GUARD | PAGE_NOACCESS)) return false;
+        const DWORD b = p & 0xFF;
+        return b == PAGE_READONLY || b == PAGE_READWRITE || b == PAGE_WRITECOPY ||
+               b == PAGE_EXECUTE_READ || b == PAGE_EXECUTE_READWRITE || b == PAGE_EXECUTE_WRITECOPY;
+    }
+
+    // Fallback for builds with RTTI stripped (v2.07.03): locate a condition's
+    // vtable pair strictly through its unique UTF-16 label string, its unique
+    // `lea rax, [rip+disp]; ret` stub, and the unique vtable slot pointing at
+    // that stub. Fails closed (returns 0) on missing or ambiguous hits.
+    static uintptr_t FindConditionByLabel(const char* label, char* outLabel, size_t n, uintptr_t* outLabelSlot)
+    {
+        if (outLabelSlot) *outLabelSlot = 0;
+        if (!label || !label[0]) return 0;
+        const mem::Module& m = mem::Game();
+        if (!m.base || !m.size) return 0;
+        const size_t lLen = strlen(label);
+        if (lLen > 64) return 0;
+        uint16_t wNeedle[65] = {};
+        for (size_t i = 0; i < lLen; ++i) wNeedle[i] = static_cast<uint8_t>(label[i]);
+        const size_t needleBytes = (lLen + 1) * sizeof(uint16_t);
+
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+
+        // 1. Collect exact UTF-16 string starts ending in `label\0` in data sections.
+        uintptr_t strStarts[4] = {};
+        int nStr = 0;
+        for (int si = 0; si < nt->FileHeader.NumberOfSections; ++si)
+        {
+            if (sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT && ReadableProt(mbi.Protect) && rEnd >= rp + needleBytes)
+                {
+                    const uint8_t* ptr = reinterpret_cast<const uint8_t*>(rp);
+                    const size_t avail = static_cast<size_t>(rEnd - rp);
+                    for (size_t i = 0; i + needleBytes <= avail; i += 2)
+                    {
+                        if (ptr[i] != label[0] || ptr[i + 1] != 0) continue;
+                        if (memcmp(ptr + i, wNeedle, needleBytes) != 0) continue;
+                        uintptr_t st = rp + i;
+                        for (int k = 0; k < 256 && st >= rp + 2; ++k)
+                        {
+                            uint16_t prev = 0;
+                            if (!mem::Read16(st - 2, &prev) || prev == 0) break;
+                            st -= 2;
+                        }
+                        bool dup = false;
+                        for (int j = 0; j < nStr; ++j) if (strStarts[j] == st) dup = true;
+                        if (!dup && nStr < 4) strStarts[nStr++] = st;
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        if (nStr <= 0) return 0;
+
+        // 2. Find unique `48 8D 05 <disp32> C3` stub referencing any candidate start.
+        uintptr_t stubs[4] = {};
+        int nStub = 0;
+        for (int si = 0; si < nt->FileHeader.NumberOfSections; ++si)
+        {
+            if (!(sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT && ReadableProt(mbi.Protect) && rEnd >= rp + 8)
+                {
+                    const uint8_t* ptr = reinterpret_cast<const uint8_t*>(rp);
+                    const size_t limit = static_cast<size_t>(rEnd - rp - 8);
+                    for (size_t i = 0; i <= limit; ++i)
+                    {
+                        if (ptr[i] != 0x48 || ptr[i + 1] != 0x8D || ptr[i + 2] != 0x05 || ptr[i + 7] != 0xC3)
+                            continue;
+                        int32_t disp = 0;
+                        memcpy(&disp, ptr + i + 3, sizeof disp);
+                        const uintptr_t dest = rp + i + 7 + static_cast<intptr_t>(disp);
+                        for (int j = 0; j < nStr; ++j)
+                        {
+                            if (dest == strStarts[j] && nStub < 4)
+                                stubs[nStub++] = rp + i;
+                        }
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        if (nStub != 1) return 0;
+
+        // 3. Find unique 8-byte aligned vtable slot pointing at that stub.
+        uintptr_t slot = 0;
+        int nSlot = 0;
+        for (int si = 0; si < nt->FileHeader.NumberOfSections; ++si)
+        {
+            if (sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT && ReadableProt(mbi.Protect) && rEnd >= rp + 16)
+                {
+                    uintptr_t p = (rp + 7) & ~7ull;
+                    for (; p + 8 <= rEnd; p += 8)
+                    {
+                        uint64_t val = 0;
+                        if (!mem::Read64(p, &val) || val != stubs[0]) continue;
+                        uintptr_t prevFn = 0, nextFn = 0;
+                        if (!mem::ReadPtr(p - 8, &prevFn) || !mem::InImage(prevFn)) continue;
+                        if (!mem::ReadPtr(p + 8, &nextFn) || !mem::InImage(nextFn)) continue;
+                        slot = p;
+                        ++nSlot;
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        if (nSlot != 1 || !LabelAt(stubs[0], outLabel, n) || !strstr(outLabel, label)) return 0;
+        uintptr_t target = 0;
+        if (!mem::ReadPtr(slot + 8, &target) || !mem::InImage(target)) return 0;
+        if (outLabelSlot) *outLabelSlot = slot;
+        return ThroughThunk(target);
+    }
+
+    // Read the interactioninfo table global from HasInteraction's sibling slot
+    // (labelSlot - 5: `movzx edx, word [rcx+0x18]; mov rcx, [rip+global]`) as a
+    // fallback when InteractionInfoManager RTTI is stripped (v2.07.03).
+    static uintptr_t InteractionGlobalFromHasSlot(uintptr_t labelSlot)
+    {
+        if (!labelSlot) return 0;
+        uintptr_t fn = 0;
+        if (!mem::ReadPtr(labelSlot - 5 * sizeof(uintptr_t), &fn) || !mem::InImage(fn)) return 0;
+        fn = ThroughThunk(fn);
+        uint8_t b[32] = {};
+        if (!mem::ReadBytes(fn, b, sizeof b)) return 0;
+        for (size_t i = 0; i + 11 <= sizeof b; ++i)
+        {
+            if (b[i] == 0x0F && b[i + 1] == 0xB7 && b[i + 2] == 0x51 && b[i + 3] == 0x18 &&
+                b[i + 4] == 0x48 && b[i + 5] == 0x8B && b[i + 6] == 0x0D)
+            {
+                const uintptr_t g = mem::RipAt(fn + i + 4, 7);
+                if (mem::InImage(g) && mem::IsWritableData(g)) return g;
+            }
+        }
+        return 0;
+    }
+
+    static uintptr_t FindCondition(const char* rtti, const char* label, char* outLabel, size_t n,
+                                   uintptr_t* outLabelSlot = nullptr, bool* outViaLabel = nullptr)
+    {
+        if (outLabelSlot) *outLabelSlot = 0;
+        if (outViaLabel) *outViaLabel = false;
         uintptr_t vt[8] = {};
         const int nv = mem::FindVtablesByName(rtti, vt, 8);
-        if (nv <= 0) return 0;
-        for (int v = 0; v < nv; ++v)
-            for (int i = 0; i < 64; ++i)
-            {
-                uintptr_t fn = 0;
-                if (!mem::ReadPtr(vt[v] + i * 8, &fn) || !mem::InImage(fn)) break;
-                if (!LabelAt(fn, outLabel, n) || !strstr(outLabel, label)) continue;
-                uintptr_t target = 0;
-                if (!mem::ReadPtr(vt[v] + (i + 1) * 8, &target) || !mem::InImage(target)) break;
-                return ThroughThunk(target);
-            }
-        return 0;
+        if (nv > 0)
+        {
+            for (int v = 0; v < nv; ++v)
+                for (int i = 0; i < 64; ++i)
+                {
+                    uintptr_t fn = 0;
+                    if (!mem::ReadPtr(vt[v] + i * 8, &fn) || !mem::InImage(fn)) break;
+                    if (!LabelAt(fn, outLabel, n) || !strstr(outLabel, label)) continue;
+                    uintptr_t target = 0;
+                    if (!mem::ReadPtr(vt[v] + (i + 1) * 8, &target) || !mem::InImage(target)) break;
+                    if (outLabelSlot) *outLabelSlot = vt[v] + i * 8;
+                    return ThroughThunk(target);
+                }
+            return 0;
+        }
+        const uintptr_t viaLabel = FindConditionByLabel(label, outLabel, n, outLabelSlot);
+        if (viaLabel && outViaLabel) *outViaLabel = true;
+        return viaLabel;
     }
 
     // Both halves of the row that lets a pet loot: the loose item and the body.
@@ -1601,10 +1781,22 @@ namespace ml::loot::hooks
                 game::Tables3840() ? "1.0.0.3840" : "1.0.0.3392 to 1.0.0.3732");
         }
         char petLabel[160] = "", hasLabel[160] = "";
+        uintptr_t hasSlot = 0;
+        bool petViaLabel = false, hasViaLabel = false;
         const uintptr_t pet = FindCondition(ml::sig::kRtti_CondPetLooting, ml::sig::kLabel_PetLooting,
-                                            petLabel, sizeof petLabel);
+                                            petLabel, sizeof petLabel, nullptr, &petViaLabel);
         const uintptr_t has = FindCondition(ml::sig::kRtti_CondHasInteraction, ml::sig::kLabel_HasInteraction,
-                                            hasLabel, sizeof hasLabel);
+                                            hasLabel, sizeof hasLabel, &hasSlot, &hasViaLabel);
+        if (hasSlot)
+        {
+            const uintptr_t ig = InteractionGlobalFromHasSlot(hasSlot);
+            if (ig)
+            {
+                game::SetInteractionTableGlobal(ig);
+                LOG("[pet] %s global +0x%llX resolved via HasInteraction vtable",
+                    ml::sig::kStr_InteractionTable, static_cast<unsigned long long>(mem::Rva(ig)));
+            }
+        }
         if (!pet || !has)
         {
             LOG_ERR("[pet] the conditions behind pet looting were not both found on this build (%s, %s), so nothing is "
@@ -1613,6 +1805,9 @@ namespace ml::loot::hooks
                     has ? "the body one is there" : "the body one is missing");
             return;
         }
+        if (petViaLabel || hasViaLabel)
+            LOG("[pet] resolved condition vtable(s) via UTF-16 label stub (RTTI stripped): loose-item=%s, body=%s",
+                petViaLabel ? "label" : "rtti", hasViaLabel ? "label" : "rtti");
         const bool a = Hook("pet looting condition", pet, reinterpret_cast<void*>(&hkPetLooting),
                             reinterpret_cast<void**>(&oPetLooting));
         const bool b = Hook("pet body interaction", has, reinterpret_cast<void*>(&hkHasInteraction),

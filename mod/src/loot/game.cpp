@@ -2806,6 +2806,14 @@ namespace ml::game
         return found;
     }
 
+    static uintptr_t g_interactionTableFallback = 0;
+
+    void SetInteractionTableGlobal(uintptr_t global)
+    {
+        if (global && mem::InImage(global) && mem::IsWritableData(global))
+            g_interactionTableFallback = global;
+    }
+
     int EnumTables(const TableRef** out)
     {
         static DWORD s_lastEmptyTry = 0;
@@ -2828,6 +2836,7 @@ namespace ml::game
                     {
                         if (strcmp(o.name, "iteminfo") == 0)         g = g_f.itemTableGlobal;
                         else if (strcmp(o.name, "gimmickinfo") == 0) g = g_f.gimmickTableGlobal;
+                        else if (strcmp(o.name, "interactioninfo") == 0) g = g_interactionTableFallback;
                         else if (strcmp(o.name, "inventory") == 0)   g = FindInventoryTableGlobal3840(nullptr);
                     }
                     uintptr_t table = 0; uint32_t count = 0;
