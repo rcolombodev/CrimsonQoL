@@ -30,6 +30,7 @@
 #include "core/rules.h"
 #include "core/settings.h"
 #include "core/text.h"
+#include "loot/auditguards.h"
 #include "loot/breakjudge.h"
 #include "loot/bucketcap.h"
 #include "loot/compat_resolve.h"
@@ -1748,6 +1749,211 @@ static void CompatResolveTests(const std::wstring& appdata)
           "compat: offsets_cache invalidates and deletes file when SizeOfImage changes");
 }
 
+static void AuditRegressionTests()
+{
+    using namespace loot::guards;
+
+    // (a) Default corpse range lowered to 8.0f; corpse retry & F11 vs confirmed g_searched.
+    {
+        Config defCfg;
+        Check(defCfg.corpseRange == 8.0f, "Audit: default CorpseRange is 8.0 m");
+
+        Check(CanRetryCorpseSearch(false, false, 0, 0.0f, 0, 1000, 7.5f, false),
+              "Audit: first corpse search allowed");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 2500, 2.0f, false),
+              "Audit: corpse search blocked inside 2000 ms cooldown");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 2500, 2.0f, true),
+              "Audit: F11 respects 2000 ms cooldown");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 6.0f, false),
+              "Audit: corpse search does not retry without >= 2 m closer approach");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 5.0f, false),
+              "Audit: corpse search retries when player moves > 2 m closer");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, false),
+              "Audit: normal corpse search stops at kCorpseMaxTries (3)");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, true),
+              "Audit: F11 retries unconfirmed corpse search after cooldown");
+        Check(!CanRetryCorpseSearch(true, true, 1000, 7.5f, 1, 9000, 1.0f, true),
+              "Audit: F11 never retries a confirmed searched corpse");
+    }
+
+    // (b) Spawner / scenery / folder empty-key / cat 0x05 filters & untyped arm backoff.
+    {
+        Check(IsExcludedSpawnerPrefab("/object/cd_gimmick/99_develop/pet_mercenary_spawner_01.prefab"),
+              "Audit: excludes /99_develop/ pet_mercenary_spawner_01");
+        Check(!IsExcludedSpawnerPrefab("/object/cd_gimmick/99_develop/gimmick_item_manure_01.prefab"),
+              "Audit: keeps manure in /99_develop/ allowed");
+        Check(IsExcludedSpawnerPrefab("gimmick_item_poop_spawn_0001.prefab"),
+              "Audit: excludes poop_spawn prefab");
+        Check(!IsExcludedSpawnerPrefab("gimmick_collect_herb_01.prefab"),
+              "Audit: does not exclude normal herb prefab");
+
+        Check(IsUntypedSceneryFixture("levelactionpoint_01.prefab", false, false),
+              "Audit: blocks untyped levelactionpoint");
+        Check(IsUntypedSceneryFixture("cd_basecamp_desk_01.prefab", false, false),
+              "Audit: blocks untyped cd_basecamp_desk_");
+        Check(IsUntypedSceneryFixture("cd_graymane_kliff_house_module_01.prefab", false, false),
+              "Audit: blocks untyped _house_module_");
+        Check(IsUntypedSceneryFixture("gimmick_cdfx_housing_shield_01a.prefab", false, false),
+              "Audit: blocks untyped gimmick_cdfx_housing_");
+        Check(!IsUntypedSceneryFixture("cd_basecamp_desk_01.prefab", true, false),
+              "Audit: does not block tagged scenery");
+        Check(!IsUntypedSceneryFixture("cd_basecamp_desk_01.prefab", false, true),
+              "Audit: does not block identified item");
+
+        Check(ShouldBlockFolderEmptyKeyPickup(true, true, false, "gimmick_item_poop_spawn_0001", "Item poop spawner"),
+              "Audit: folder empty-key non-coin blocked when TakeUnknownItems=0");
+        Check(!ShouldBlockFolderEmptyKeyPickup(true, true, false, "gimmick_item_common_coin_0001", "Item common coin"),
+              "Audit: folder empty-key coin allowed when TakeUnknownItems=0");
+        Check(!ShouldBlockFolderEmptyKeyPickup(true, true, false, "gimmick_item_common_goldbar_0001", "Crude Gold Bar"),
+              "Audit: folder empty-key gold bar allowed when TakeUnknownItems=0");
+        Check(!ShouldBlockFolderEmptyKeyPickup(true, true, true, "gimmick_item_basic_onehand_battle", "Item basic autopickup"),
+              "Audit: folder empty-key allowed when TakeUnknownItems=1");
+
+        Check(!IsCatchAllowedForCat2(0x05, false), "Audit: unidentified cat2=0x05 catch refused");
+        Check(IsCatchAllowedForCat2(0x05, true), "Audit: identified cat2=0x05 catch allowed");
+        Check(IsCatchAllowedForCat2(0x09, false), "Audit: cat2=0x09 catch behavior unchanged");
+
+        // Verify MasterLooter.nodes.tsv no longer lists gimmick_item_poop_spawn_0001.
+        std::string nodesText;
+        FILE* nf = std::fopen("mod/data/MasterLooter.nodes.tsv", "rb");
+        if (!nf) nf = std::fopen("../data/MasterLooter.nodes.tsv", "rb");
+        if (nf)
+        {
+            char buf[4096];
+            size_t nr = 0;
+            while ((nr = std::fread(buf, 1, sizeof buf, nf)) > 0) nodesText.append(buf, nr);
+            std::fclose(nf);
+            Check(nodesText.find("gimmick_item_poop_spawn_0001") == std::string::npos,
+                  "Audit: MasterLooter.nodes.tsv excludes gimmick_item_poop_spawn_0001");
+        }
+    }
+
+    // (c) Collection_Prop_Bottle_0051 (pickup/vouched with DB class container) never marked chest.
+    {
+        Check(!ShouldRecordKnownChest(false, true), "Audit: pickup/vouched bottle not recorded as known chest");
+        Check(!ShouldRecordKnownChest(true, true), "Audit: node marked pickup not recorded as known chest");
+        Check(ShouldRecordKnownChest(true, false), "Audit: real container node recorded as known chest");
+
+        Check(!ShouldAutoMarkOpenedChest(false, true, false, 0x05),
+              "Audit: non-chest parse never auto-marks opened chest");
+        Check(!ShouldAutoMarkOpenedChest(true, true, false, 0x00),
+              "Audit: loose pickup (mode 0x00) never auto-marks opened chest");
+        Check(ShouldAutoMarkOpenedChest(true, true, false, 0x05),
+              "Audit: hand-opened container (mode 0x05) auto-marks opened chest");
+        Check(ShouldAutoMarkOpenedChest(true, true, true, 0x00),
+              "Audit: mod-opened container mark auto-marks opened chest");
+    }
+
+    // (d) Bucket cap skips non-player holder and defers while player holder is unknown.
+    {
+        struct MockBucket { uint8_t raw[0x30]{}; };
+        struct MockActor
+        {
+            uint8_t raw[0x70]{};
+            void SetEid(uint32_t eid)
+            {
+                std::memcpy(raw + sig::kOff_Ent_Eid, &eid, sizeof eid);
+            }
+        };
+        struct MockHolder
+        {
+            uint8_t raw[0x30]{};
+            void SetOwner(void* actor)
+            {
+                const uintptr_t p = reinterpret_cast<uintptr_t>(actor);
+                std::memcpy(raw + loot::kOff_Inv_Owner, &p, sizeof p);
+            }
+            void SetBuckets(uintptr_t* arr, uint32_t count)
+            {
+                const uintptr_t p = reinterpret_cast<uintptr_t>(arr);
+                std::memcpy(raw + sig::kOff_Inv_Buckets, &p, sizeof p);
+                std::memcpy(raw + sig::kOff_Inv_BucketN, &count, sizeof count);
+            }
+        };
+        MockActor clientActor{}, serverActor{}, npcActor{};
+        clientActor.SetEid(0xA0001234u);
+        serverActor.SetEid(0xA0001234u);
+        npcActor.SetEid(0xB0005678u);
+
+        MockBucket pBag{}, sBag{}, npcBag{};
+        uintptr_t pArr[1] = { reinterpret_cast<uintptr_t>(pBag.raw) };
+        uintptr_t sArr[1] = { reinterpret_cast<uintptr_t>(sBag.raw) };
+        uintptr_t nArr[1] = { reinterpret_cast<uintptr_t>(npcBag.raw) };
+        MockHolder playerHolder{}, serverPlayerHolder{}, npcHolder{};
+        playerHolder.SetOwner(&clientActor);
+        playerHolder.SetBuckets(pArr, 1);
+        serverPlayerHolder.SetOwner(&serverActor);
+        serverPlayerHolder.SetBuckets(sArr, 1);
+        npcHolder.SetOwner(&npcActor);
+        npcHolder.SetBuckets(nArr, 1);
+
+        Check(!loot::ShouldApplyCapToHolder(&npcHolder, nullptr),
+              "Audit: defers cap application while playerHolder is null");
+        Check(!loot::ShouldApplyCapToHolder(&npcHolder, &playerHolder),
+              "Audit: skips cap application for non-player holder");
+        Check(loot::ShouldApplyCapToHolder(&playerHolder, &playerHolder),
+              "Audit: allows cap application for player holder");
+        Check(loot::HolderOwnsBucket(&playerHolder, &pBag),
+              "Audit: HolderOwnsBucket recognizes player bucket");
+        Check(!loot::HolderOwnsBucket(&playerHolder, &npcBag),
+              "Audit: HolderOwnsBucket rejects NPC vendor bucket");
+
+        // Dual client + local-server player holders (engine.cpp:5299-5300).
+        loot::PlayerHolderSet holders{};
+        Check(!holders.MatchesOrAdoptServer(&playerHolder),
+              "Audit: PlayerHolderSet defers client holder before SetClient");
+        Check(!holders.MatchesOrAdoptServer(&serverPlayerHolder),
+              "Audit: PlayerHolderSet defers server holder before SetClient");
+        Check(!holders.MatchesOrAdoptServer(&npcHolder),
+              "Audit: PlayerHolderSet skips NPC holder before SetClient");
+
+        holders.SetClient(&playerHolder);
+        bool adopted = false;
+        Check(holders.MatchesOrAdoptServer(&playerHolder, &adopted) && !adopted,
+              "Audit: PlayerHolderSet accepts client holder without adopting");
+        Check(!holders.MatchesOrAdoptServer(&npcHolder, &adopted) && !adopted,
+              "Audit: PlayerHolderSet skips unrelated NPC holder");
+        Check(holders.AnyOwnsBucket(&pBag) && !holders.AnyOwnsBucket(&npcBag),
+              "Audit: PlayerHolderSet recognizes client bucket and rejects NPC bucket");
+
+        Check(holders.MatchesOrAdoptServer(&serverPlayerHolder, &adopted) && adopted,
+              "Audit: PlayerHolderSet adopts matching-owner server player holder");
+        Check(holders.Server() == &serverPlayerHolder,
+              "Audit: PlayerHolderSet caches adopted server player holder");
+        Check(holders.MatchesOrAdoptServer(&serverPlayerHolder, &adopted) && !adopted,
+              "Audit: PlayerHolderSet accepts cached server player holder directly");
+        Check(holders.AnyOwnsBucket(&sBag),
+              "Audit: PlayerHolderSet recognizes server player bucket");
+        Check(loot::ShouldApplyCapToHolder(&playerHolder, &playerHolder, &serverPlayerHolder) &&
+              loot::ShouldApplyCapToHolder(&serverPlayerHolder, &playerHolder, &serverPlayerHolder) &&
+              !loot::ShouldApplyCapToHolder(&npcHolder, &playerHolder, &serverPlayerHolder),
+              "Audit: ShouldApplyCapToHolder accepts both player holders and skips NPC");
+
+        // ForgetHolder() -> SetKnownPlayerHolder(nullptr) -> Clear().
+        holders.Clear();
+        Check(holders.Client() == nullptr && holders.Server() == nullptr && holders.OwnerEid() == 0,
+              "Audit: PlayerHolderSet::Clear resets client, server, and ownerEid");
+        Check(!holders.MatchesOrAdoptServer(&playerHolder) &&
+              !holders.MatchesOrAdoptServer(&serverPlayerHolder) &&
+              !holders.AnyOwnsBucket(&pBag) && !holders.AnyOwnsBucket(&sBag),
+              "Audit: PlayerHolderSet::Clear rejects both holders and buckets until re-resolved");
+
+        // Explicit SetServer path (BagParse / HandDropParse) + owner-change invalidation.
+        MockHolder noOwnerClient{}, noOwnerServer{};
+        noOwnerClient.SetBuckets(pArr, 1);
+        noOwnerServer.SetBuckets(sArr, 1);
+        holders.SetClient(&noOwnerClient, 0xA0001234u);
+        holders.SetServer(&noOwnerServer);
+        Check(holders.MatchesOrAdoptServer(&noOwnerClient) &&
+              holders.MatchesOrAdoptServer(&noOwnerServer) &&
+              !holders.MatchesOrAdoptServer(&npcHolder),
+              "Audit: explicit SetServer accepts both holders while skipping NPC");
+        holders.SetClient(&npcHolder); // different owner EID clears stale server holder
+        Check(holders.Server() == nullptr && !holders.MatchesOrAdoptServer(&noOwnerServer),
+              "Audit: owner change clears previous server player holder");
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
@@ -1793,6 +1999,7 @@ int main(int argc, char** argv)
     StorageVisibilityTests();
     LocPackTests();
     CompatResolveTests(appdata);
+    AuditRegressionTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

@@ -33,6 +33,35 @@ namespace ml::loot::hooks
     static Fn8       oMove = nullptr,  oArea = nullptr, oArm = nullptr;
     static Fn8       oInitBuckets = nullptr, oApplyInvExpand = nullptr, oSetInvExpand = nullptr;
     static std::atomic<uint16_t> g_bagBucketType{ 0xFFFF };
+    static ml::loot::PlayerHolderSet g_playerHolders;
+    static SRWLOCK g_capSkipLock = SRWLOCK_INIT;
+    static uintptr_t g_capSkipped[8] = {};
+    static int g_capSkippedN = 0;
+
+    static void LogCapSkippedOnce(const char* what, uintptr_t ptr,
+                                  uint32_t ownerEid = 0, uint32_t wantEid = 0)
+    {
+        bool logIt = false;
+        AcquireSRWLockExclusive(&g_capSkipLock);
+        bool seen = false;
+        for (int i = 0; i < g_capSkippedN; ++i)
+            if (g_capSkipped[i] == ptr) { seen = true; break; }
+        if (!seen && g_capSkippedN < 8)
+        {
+            g_capSkipped[g_capSkippedN++] = ptr;
+            logIt = true;
+        }
+        ReleaseSRWLockExclusive(&g_capSkipLock);
+        if (logIt)
+        {
+            if (ownerEid || wantEid)
+                LOG("[cap] skipped non-player holder %p (owner=%08X, want=%08X) in %s",
+                    reinterpret_cast<void*>(ptr), ownerEid, wantEid, what);
+            else
+                LOG("[cap] skipped non-player holder/bucket %p in %s",
+                    reinterpret_cast<void*>(ptr), what);
+        }
+    }
     static FnWorldMapDtor oWorldMapDtor = nullptr;
     static FnWorldMapUpdate oWorldMapUpdate = nullptr;
     static FnWorldMapDtor oWarehouseDtor = nullptr;
@@ -2085,6 +2114,41 @@ namespace ml::loot::hooks
                static_cast<unsigned long long>(mem::Rva(callee)), Settings::Get().hideItemLog ? "on" : "off");
     }
 
+    void SetKnownPlayerHolder(void* holder, uint32_t ownerEid)
+    {
+        if (!holder)
+        {
+            g_playerHolders.Clear();
+            AcquireSRWLockExclusive(&g_capSkipLock);
+            g_capSkippedN = 0;
+            ReleaseSRWLockExclusive(&g_capSkipLock);
+            return;
+        }
+        g_playerHolders.SetClient(holder, ownerEid);
+    }
+
+    void SetKnownServerPlayerHolder(void* holder)
+    {
+        if (!holder) return;
+        const uintptr_t prev = reinterpret_cast<uintptr_t>(g_playerHolders.Server());
+        const uintptr_t next = reinterpret_cast<uintptr_t>(holder);
+        if (prev == next) return;
+        g_playerHolders.SetServer(holder);
+        LOG("[cap] recorded server player holder %p (owner=%08X)",
+            holder, g_playerHolders.OwnerEid());
+    }
+
+    bool NeedsServerPlayerHolder()
+    {
+        return g_playerHolders.Client() != nullptr && g_playerHolders.Server() == nullptr;
+    }
+
+    bool MatchesKnownPlayerOwnerEid(uint32_t eid)
+    {
+        const uint32_t want = g_playerHolders.OwnerEid();
+        return eid != 0 && want != 0 && eid == want;
+    }
+
     void ApplyConfiguredBucketCaps(void* holderOrComponent)
     {
         if (!holderOrComponent) return;
@@ -2101,11 +2165,29 @@ namespace ml::loot::hooks
         }
     }
 
+    static void ApplyConfiguredBucketCapsIfPlayer(const char* what, uint64_t a1)
+    {
+        if (!g_playerHolders.Client() && !g_playerHolders.Server())
+            return; // Defer until player holder resolves; OnGameTick/InventoryRefresh will apply.
+        void* const cand = reinterpret_cast<void*>(a1);
+        bool adoptedServer = false;
+        if (!g_playerHolders.MatchesOrAdoptServer(cand, &adoptedServer))
+        {
+            LogCapSkippedOnce(what, static_cast<uintptr_t>(a1),
+                              ml::loot::ReadHolderOwnerEid(cand), g_playerHolders.OwnerEid());
+            return;
+        }
+        if (adoptedServer)
+            LOG("[cap] recognized server player holder %p (owner=%08X) in %s",
+                cand, g_playerHolders.OwnerEid(), what);
+        ApplyConfiguredBucketCaps(cand);
+    }
+
     static uint64_t hkInitBuckets(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
                                   uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
     {
         const uint64_t r = oInitBuckets(a1, a2, a3, a4, a5, a6, a7, a8);
-        ApplyConfiguredBucketCaps(reinterpret_cast<void*>(a1));
+        ApplyConfiguredBucketCapsIfPlayer("InitBuckets", a1);
         return r;
     }
 
@@ -2113,7 +2195,7 @@ namespace ml::loot::hooks
                                          uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
     {
         const uint64_t r = oSetInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
-        ApplyConfiguredBucketCaps(reinterpret_cast<void*>(a1));
+        ApplyConfiguredBucketCapsIfPlayer("SetInventoryExpand", a1);
         return r;
     }
 
@@ -2121,6 +2203,13 @@ namespace ml::loot::hooks
                                            uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
     {
         const uint64_t r = oApplyInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
+        if (!g_playerHolders.Client() && !g_playerHolders.Server())
+            return r; // Defer until player holder resolves.
+        if (!g_playerHolders.AnyOwnsBucket(reinterpret_cast<void*>(a1)))
+        {
+            LogCapSkippedOnce("ApplyInventoryExpand", static_cast<uintptr_t>(a1));
+            return r;
+        }
         // ApplyInventoryExpand takes a single Bucket* in rcx (a1).
         uint16_t btype = 0xFFFF;
         if (ml::loot::detail::SafeRead16(static_cast<uintptr_t>(a1) + ml::sig::kOff_Bucket_Type, &btype))
@@ -2414,12 +2503,16 @@ namespace ml::loot::hooks
     static FnParse oPickUpParse = nullptr;
     static uint64_t hkPickUpParse(void* a, void* b, void* c, void* d)
     {
-        uintptr_t sender = 0, buf = 0; uint32_t target = 0;
+        uintptr_t sender = 0, buf = 0; uint32_t target = 0; uint8_t mode = 0;
         const uintptr_t p = reinterpret_cast<uintptr_t>(c);
-        if (p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf)) mem::Read32(buf + 4, &target);
-        const bool watch = target && loot::ChestParse(sender, target, false);
+        if (p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf))
+        {
+            mem::Read8(buf + 3, &mode);
+            mem::Read32(buf + 4, &target);
+        }
+        const bool watch = target && loot::ChestParse(sender, target, false, mode);
         const uint64_t r = oPickUpParse(a, b, c, d);
-        if (watch) loot::ChestParse(sender, target, true);
+        if (watch) loot::ChestParse(sender, target, true, mode);
         return r;
     }
 

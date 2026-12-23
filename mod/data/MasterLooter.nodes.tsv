@@ -1264,7 +1264,6 @@ gimmick_item_lookat_stone	stone	Stone_Quarry	Stone	name	0		0	1	0
 gimmick_item_marni_coin_0001	pickup		Marni Token	folder	0	Item_Pinball_Coin	0	1	0
 gimmick_item_paper	pickup		Item paper	tag	0		0	1	0
 gimmick_item_paper_empty	pickup		Item paper empty	tag	0		0	1	0
-gimmick_item_poop_spawn_0001	pickup		Item poop spawner	folder	0		0	1	0
 gimmick_item_quest_crowman_key_01	pickup		Item quest crowman key	tag	0		0	1	0
 gimmick_item_quest_grace_key_01	pickup		Item quest grace key	tag	0		0	1	0
 gimmick_item_quest_grace_key_02	pickup		Item quest grace key	tag	0		0	1	0

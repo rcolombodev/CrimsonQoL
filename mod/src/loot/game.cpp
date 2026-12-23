@@ -1786,6 +1786,7 @@ namespace ml::game
         AcquireSRWLockExclusive(&g_holderLock);
         g_holderFor = 0; g_holderIs = 0; g_holderKnown = false;
         ReleaseSRWLockExclusive(&g_holderLock);
+        ml::loot::hooks::SetKnownPlayerHolder(nullptr);
     }
 
     uintptr_t LastInventoryHolder() { return g_invHolderRead; }
@@ -2020,6 +2021,9 @@ namespace ml::game
         const uintptr_t holder = Holder(me);
         g_invHolderRead = holder;
         if (!holder) { InventoryReset(); return; }
+        uint32_t ownerEid = 0;
+        Eid(me, &ownerEid);
+        ml::loot::hooks::SetKnownPlayerHolder(reinterpret_cast<void*>(holder), ownerEid);
         ml::loot::hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(holder));
         uintptr_t barr = 0; uint32_t bn = 0;
         if (!mem::ReadPtr(holder + kOff_Inv_Buckets, &barr) || !mem::Read32(holder + kOff_Inv_BucketN, &bn) || bn > 64)

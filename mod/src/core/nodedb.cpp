@@ -81,6 +81,7 @@ namespace ml::NodeDb
             // it filed the prefab in. A name guess is the only one of the three
             // that is not evidence, and it is the only one left out.
             n.tagged = cols[4] == "tag" || cols[4] == "seen" || cols[4] == "folder";
+            n.fromFolder = (cols[4] == "folder");
             // The kind says what a thing is; this says how to reach it. They
             // are not the same question, and firewood is where they part: the
             // game files it as wood you collect and as a small box you pick up,

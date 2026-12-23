@@ -223,7 +223,7 @@ namespace ml::Settings
         else if (k == "LootRange")        c.lootRange = Range(v, 0, 200, 15);
         else if (k == "GatherRange")      c.gatherRange = Range(v, 0, 200, 6);
         else if (k == "CatchRange")       c.catchRange = Range(v, 0, 200, 8);
-        else if (k == "CorpseRange")      c.corpseRange = Range(v, 0, 200, 12);
+        else if (k == "CorpseRange")      c.corpseRange = Range(v, 0, 200, 8);
         else if (k == "MinRange")         c.minRange = Range(v, 0, 5, 0.35f);
         else if (k == "AutoArm")          c.autoArm = Flag(v);
         else if (k == "GatherVeins")      c.gatherVeins = Flag(v);

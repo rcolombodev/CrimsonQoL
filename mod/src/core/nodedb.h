@@ -19,6 +19,9 @@ namespace ml
         // switch the node answers to; only the game's word buys the long
         // arming reach, since a guess once claimed shop counters and pipework.
         bool tagged = false;
+        // True when `tagged` came only from the loose-item folder rule rather
+        // than an explicit game tag or runtime sighting.
+        bool fromFolder = false;
         // A pick-up rather than something the player collects. Both answer to
         // the Ground items switch, and only one of them fills when it is armed.
         bool pickup = false;

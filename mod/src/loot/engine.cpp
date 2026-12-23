@@ -12,6 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "auditguards.h"
 #include "breakjudge.h"
 #include "compat_resolve.h"
 #include "scanretry.h"
@@ -636,8 +637,12 @@ namespace ml::loot
     static std::unordered_set<uint32_t> g_sharedIid;
     static uint64_t Key(const Cand& c) { return c.iid && !g_sharedIid.count(c.iid) ? (0x100000000ull | c.iid) : c.eid; }
     struct Done { DWORD when; int tries; };
-    static std::unordered_map<uint64_t, Done>  g_done;      // recently sent
-    static std::unordered_set<uint64_t>        g_searched;  // never again this session
+    struct SearchAttempt { DWORD when; float dist; int tries; };
+    static std::unordered_map<uint64_t, Done>          g_done;          // recently sent
+    static std::unordered_map<uint64_t, SearchAttempt> g_searchAttempt; // unconfirmed mod corpse searches
+    static std::unordered_set<uint64_t>                g_searched;      // confirmed / never again this session
+    static SRWLOCK                                     g_confirmSearchLock = SRWLOCK_INIT;
+    static std::vector<uint32_t>                       g_confirmedSearches; // written on server thread, drained in Scan
     // The same retirements, by entity. Key() prefers an item's instance id,
     // and that is not read until Fill has run, so the scan cannot ask
     // g_searched about an object it has not filled yet. This is what it asks
@@ -670,6 +675,8 @@ namespace ml::loot
     static std::unordered_set<uint32_t> g_ownedCatchSaid;
     // The same for a dead mount or pack animal the ownership check refused.
     static std::unordered_set<uint32_t> g_ownedBeastSaid;
+    // The same for hostile bodies where ownership check reported theft.
+    static std::unordered_set<uint32_t> g_ownedHostileSaid;
 
     // Everything the scan has seen hanging off the player, and the last moment
     // it did. Being attached is the one thing that keeps the player's own kit
@@ -809,16 +816,29 @@ namespace ml::loot
     // which is one object per prefab for the life of the session.
     struct PrefabArm { int exhausted; int filled; bool announced; };
     static std::unordered_map<const NodeType*, PrefabArm> g_prefabArm;
+    static std::unordered_map<std::string, PrefabArm>     g_untypedPrefabArm;
+    static constexpr size_t kMaxUntypedPrefabArm = 512;
     // How many separate nodes of one prefab must use up every round, with no
     // node of that prefab ever filling, before it stops earning the long ore
     // reach. Four rather than three: copper had three nodes fail before its
     // first success, and demoting copper would be wrong.
     static constexpr int kUnresponsiveAfter = 4;
-    static bool Unresponsive(const NodeType* t)
+    static std::string UntypedArmKey(const char* node)
     {
-        if (!t) return false;
-        auto it = g_prefabArm.find(t);
-        return it != g_prefabArm.end() && it->second.filled == 0 &&
+        return (node && node[0]) ? NodeDb::PrefabKey(node) : std::string();
+    }
+    static bool Unresponsive(const NodeType* t, const char* node = nullptr)
+    {
+        if (t)
+        {
+            auto it = g_prefabArm.find(t);
+            return it != g_prefabArm.end() && it->second.filled == 0 &&
+                   it->second.exhausted >= kUnresponsiveAfter;
+        }
+        const std::string key = UntypedArmKey(node);
+        if (key.empty()) return false;
+        auto it = g_untypedPrefabArm.find(key);
+        return it != g_untypedPrefabArm.end() && it->second.filled == 0 &&
                it->second.exhausted >= kUnresponsiveAfter;
     }
     static std::unordered_map<uint64_t, ArmRec> g_armed;    // nodes we asked the game to fill
@@ -1878,6 +1898,20 @@ namespace ml::loot
         DrainDeposits(now);
         // What the player gathered or caught by hand counts as a pending send
         // too, so nodes get identified without the mod ever gathering them.
+        // Drain confirmed mod corpse searches queued on the server thread.
+        {
+            std::vector<uint32_t> confirmed;
+            AcquireSRWLockExclusive(&g_confirmSearchLock);
+            if (!g_confirmedSearches.empty()) confirmed.swap(g_confirmedSearches);
+            ReleaseSRWLockExclusive(&g_confirmSearchLock);
+            for (uint32_t eid : confirmed)
+            {
+                g_searched.insert(eid);
+                g_retiredEid.insert(eid);
+                g_searchAttempt.erase(eid);
+                g_catchSent.erase(eid);
+            }
+        }
         static events::Seen seen[32];
         const int sn = events::DrainSeen(seen, 32);
         if (sn > 0) g_lastHandAt = now ? now : 1;
@@ -1897,6 +1931,7 @@ namespace ml::loot
             {
                 g_searched.insert(seen[i].eid);
                 g_retiredEid.insert(seen[i].eid);
+                g_searchAttempt.erase(seen[i].eid);
                 g_catchSent.erase(seen[i].eid);
             }
             uint16_t nodeType = 0;
@@ -3652,7 +3687,7 @@ namespace ml::loot
         static const char* kParts[] = { "door", "switch", "gate", "lamp", "streetlamp", "operator", "decolinker",
                                         "decotrigger", "spotlight", "candle", "brazier", "firepot", "pusher",
                                         "pinballmachine", "cushionballmachine", "clawmachine", "standstone", "challenge",
-                                        "displaystand", "bed", "inneroperator", "movepoint" };
+                                        "displaystand", "bed", "inneroperator", "movepoint", "noticeboard" };
         const char* base = node;
         for (const char* q = node; *q; ++q) if (*q == '/' || *q == '\\') base = q + 1;
         char seg[48];
@@ -3679,6 +3714,7 @@ namespace ml::loot
         if (!node || !node[0]) return false;
         if (PlantedSeed(node)) return true;
         if (CraftStation(node)) return true;
+        if (guards::IsExcludedSpawnerPrefab(node)) return true;
         // "puzzle" earns its place: the game tags gimmick_puzzle_ice_wall_break,
         // _ice_block_break, _stone_wall_break and _pickaxe_break_point as
         // collect_mine, so they read as ordinary ore and the mod would open
@@ -4113,6 +4149,7 @@ namespace ml::loot
             if (PlacedCookFire(c.node)) return skip("a placed Field Pot or Bonfire");
             if (CraftStation(c.node)) return skip("a crafting station");
             if (Machinery(c.node, c.nodeType, c.db != nullptr)) return skip("machinery or a fixture, not loot");
+            if (guards::IsUntypedSceneryFixture(c.node, c.nodeType && c.nodeType->tagged, c.db != nullptr)) return skip("machinery or a fixture, not loot");
             if (Trap(c.node, c.nodeType, c.db != nullptr)) return skip("a trap, not loot");
             if (Mechanism(c.node, c.nodeType, c.db != nullptr)) return skip("a door, switch or other mechanism, not loot");
             // Gear that is being worn, which the game keeps in the world as an
@@ -4316,7 +4353,7 @@ namespace ml::loot
         // wearing it. The creature table has to name the thing outright, not
         // offer a relative of it, and it has to be something that becomes an
         // item: no item row, nothing to catch, so leave it alone.
-        const bool smallGame    = c.cat2 == 0x09 || c.cat2 == 0x05;
+        const bool smallGame    = c.cat2 == 0x09 || (c.cat2 == 0x05 && guards::IsCatchAllowedForCat2(c.cat2, c.species != nullptr));
         // Issue #78. The byte used to decide this and it cannot: one species
         // does not wear one byte. A Black-Naped Oriole is at 07, at 01 and at
         // 08 across the logs here and was reachable only at 08, refused as
@@ -4610,6 +4647,10 @@ namespace ml::loot
                     // longer list of names in OffLimits would only cover the
                     // ones somebody had already walked into. Issue #41's shape.
                     if (c.nodeType->driven) return skip(kReason_NodeMechanism);
+                    if (guards::ShouldBlockFolderEmptyKeyPickup(c.nodeType->fromFolder, c.nodeType->itemKey.empty(),
+                                                                cfg.takeUnknownItems, c.nodeType->prefab.c_str(),
+                                                                c.nodeType->name.c_str()))
+                        return skip("not in item database");
                     // Deliberately not gated on takeUnknownItems, though a
                     // review found that setting unenforced here and the help
                     // text ("leave anything unidentified") reads as though it
@@ -4686,7 +4727,8 @@ namespace ml::loot
         // searched as theft were tag 05 with a dung spawner on them (#244).
         const bool ownedBeast = v.act == Action::Search && c.type == 0x05;
         const bool hostileBody = v.act == Action::Search && c.cat2 != 0x0A && !ownedBeast;
-        if (hostileBody && !cfg.lootOwned && WouldStealCached(c) == 1)
+        if (hostileBody && !cfg.lootOwned && WouldStealCached(c) == 1 &&
+            g_ownedHostileSaid.insert(c.eid).second)
             LOG("[corpse] %08X: the ownership check says theft, searching anyway, cat %02X/%02X", c.eid, c.cat, c.cat2);
         // A creature can belong to someone too. interactioninfo has
         // Animal_Catch_Thief, Insect_Catch_Thief and Gimmick_Catch_Thief beside
@@ -5453,7 +5495,7 @@ namespace ml::loot
     // A body search when `chest` is false, a container this mod opened when it
     // is true. The two differ only in which switch, which marks say the mod
     // asked, and the words in the log.
-    static bool BagParse(bool chest, uintptr_t sender, uint32_t target, bool after)
+    static bool BagParse(bool chest, uintptr_t sender, uint32_t target, bool after, uint8_t mode = 0)
     {
         static game::InvEntry ents[4096];
         BagWatch& w = chest ? g_chestWatch : g_searchWatch;
@@ -5463,18 +5505,31 @@ namespace ml::loot
         {
             w.holder = 0;
             w.byPet = false;
-            if (target && sender)
+            if (chest && target && sender)
             {
                 KnownChest kc{};
                 uint32_t senderEid = 0;
                 const bool hasSenderEid = game::Eid(sender, &senderEid);
                 const bool isPlayerOrMod = (hasSenderEid && (senderEid >> 24) == game::kTagPlayer) ||
                                            ChestOpenedRecently(target) || events::SearchedRecently(target);
-                if (isPlayerOrMod && FindKnownChest(target, &kc))
+                if (guards::ShouldAutoMarkOpenedChest(chest, isPlayerOrMod, ChestOpenedRecently(target), mode) &&
+                    FindKnownChest(target, &kc))
                 {
                     if (OpenedChests::MarkOpened(kc.x, kc.y, kc.z, kc.itemKey, kc.name))
                         LOG("[chests] auto-marked opened chest %08X (%s) at %.1f, %.1f, %.1f",
                             target, kc.name, kc.x, kc.y, kc.z);
+                }
+            }
+            if (hooks::NeedsServerPlayerHolder() && !chest && sender)
+            {
+                uint32_t checkEid = 0;
+                if (game::Eid(sender, &checkEid) && hooks::MatchesKnownPlayerOwnerEid(checkEid))
+                {
+                    if (const uintptr_t sh = game::HolderNow(sender))
+                    {
+                        hooks::SetKnownServerPlayerHolder(reinterpret_cast<void*>(sh));
+                        hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(sh));
+                    }
                 }
             }
             if (chest)
@@ -5510,12 +5565,29 @@ namespace ml::loot
             const uintptr_t holder = game::HolderNow(sender);
             if (!holder)
             { LOG("[drop] %s %08X is not judged: the sender %08X has no bag holder", what, target, eid); return false; }
+            if (!w.byPet && hooks::MatchesKnownPlayerOwnerEid(eid))
+            {
+                hooks::SetKnownServerPlayerHolder(reinterpret_cast<void*>(holder));
+                hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(holder));
+            }
             const int n = ServerBag(holder, ents, 4096);
             if (n < 0)
             { LOG("[drop] %s %08X is not judged: the bag of %08X could not be read before it", what, target, eid); return false; }
             w.before.clear();
             for (int i = 0; i < n; ++i) w.before[ents[i].iid] += ents[i].count;
             w.holder = holder;
+            if (hooks::NeedsServerPlayerHolder() && !chest && sender)
+            {
+                uint32_t checkEid = 0;
+                if (game::Eid(sender, &checkEid) && hooks::MatchesKnownPlayerOwnerEid(checkEid))
+                {
+                    if (const uintptr_t sh = game::HolderNow(sender))
+                    {
+                        hooks::SetKnownServerPlayerHolder(reinterpret_cast<void*>(sh));
+                        hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(sh));
+                    }
+                }
+            }
             if (chest)
                 LOG("[drop] judging what the chest %08X pays: sender %08X, bag holder %llX, %d stacks in the bag before it opens",
                     target, eid, static_cast<unsigned long long>(holder), n);
@@ -5550,6 +5622,12 @@ namespace ml::loot
         }
         if (gained.empty())
         { LOG("[drop] %s %08X put nothing new in the bag (%d stacks before and after)", what, target, n); return true; }
+        if (!chest && target)
+        {
+            AcquireSRWLockExclusive(&g_confirmSearchLock);
+            if (g_confirmedSearches.size() < 256) g_confirmedSearches.push_back(target);
+            ReleaseSRWLockExclusive(&g_confirmSearchLock);
+        }
 
         // Beside the player and a little up, near where a hand drop lands.
         uint32_t senderEid = 0; game::Eid(sender, &senderEid);
@@ -5620,8 +5698,8 @@ namespace ml::loot
         return true;
     }
 
-    bool SearchParse(uintptr_t sender, uint32_t target, bool after) { return BagParse(false, sender, target, after); }
-    bool ChestParse(uintptr_t sender, uint32_t target, bool after) { return BagParse(true, sender, target, after); }
+    bool SearchParse(uintptr_t sender, uint32_t target, bool after) { return BagParse(false, sender, target, after, 0); }
+    bool ChestParse(uintptr_t sender, uint32_t target, bool after, uint8_t mode) { return BagParse(true, sender, target, after, mode); }
 
     // --- what the player drops by hand (HandDrop) ---------------------------
     // The slot a discard names, read on the server thread before the parse so
@@ -5675,6 +5753,14 @@ namespace ml::loot
                 LOG_ERR("[drop] your drop from slot %u was not recorded: the sender has no bag holder on this thread (context %s); "
                         "the mod may pick it straight back up", slot, hooks::ThreadContext() ? "set" : "null");
                 return false;
+            }
+            {
+                uint32_t senderEid = 0;
+                if (game::Eid(sender, &senderEid) && hooks::MatchesKnownPlayerOwnerEid(senderEid))
+                {
+                    hooks::SetKnownServerPlayerHolder(reinterpret_cast<void*>(holder));
+                    hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(holder));
+                }
             }
             if (!SlotAt(holder, key, slot, &e))
             {
@@ -7344,6 +7430,7 @@ namespace ml::loot
             const float jx = mp.x - s_lastPos.x, jy = mp.y - s_lastPos.y, jz = mp.z - s_lastPos.z;
             const float jump2 = jx * jx + jy * jy + jz * jz;
             const char* why = nullptr; DWORD hold = 2000;
+            const bool actorOrRestart = (g_me != s_lastMe) || g_scanRestarted;
             if (jump2 > 400.0f) why = "player moved more than 20 m in one scan";
             else if (g_me != s_lastMe) { why = "player actor changed (mount, cutscene or area)"; hold = 800; }
             else if (g_scanRestarted) { why = "the scan restarted after a fault"; hold = 800; }
@@ -7357,6 +7444,13 @@ namespace ml::loot
                 if (!wasHeld) s_holdSince = now;
                 if (now - s_holdSince <= 5000) { s_holdUntil = now + hold; snprintf(s_holdWhy, sizeof s_holdWhy, "%s", why); }
                 g_done.clear();
+                g_searchAttempt.clear();
+                if (actorOrRestart)
+                {
+                    AcquireSRWLockExclusive(&g_confirmSearchLock);
+                    g_confirmedSearches.clear();
+                    ReleaseSRWLockExclusive(&g_confirmSearchLock);
+                }
                 // Whether taking something counts as stealing is asked on behalf
                 // of a particular player, so a mount, a cutscene or an area
                 // change makes every remembered answer somebody else's.
@@ -7943,7 +8037,8 @@ namespace ml::loot
             const Vec3 wPos = list[i].hasWorldPos ? list[i].worldPos : toWorld(list[i].pos);
             const bool wPosValid = list[i].hasWorldPos || hasWorldOff;
             const bool isContainer = isChest || NodeKind(list[i]) == GatherKind::Container;
-            if (wPosValid && isContainer)
+            const bool isRealChest = guards::ShouldRecordKnownChest(isChest, list[i].nodeType && list[i].nodeType->pickup);
+            if (wPosValid && isRealChest)
                 NoteKnownChest(list[i].eid, itemKey, wPos, Label(list[i]), now);
             if (wPosValid && radarOpt.autoPinChests && !list[i].banned && (isChest || miss) &&
                 !(isContainer && OpenedChests::IsOpened(wPos.x, wPos.y, wPos.z)))
@@ -8242,6 +8337,9 @@ namespace ml::loot
         if (g_done.size() > 4096)
             for (auto it = g_done.begin(); it != g_done.end();)
                 it = (now - it->second.when > 600000) ? g_done.erase(it) : std::next(it);
+        if (g_searchAttempt.size() > 4096)
+            for (auto it = g_searchAttempt.begin(); it != g_searchAttempt.end();)
+                it = (now - it->second.when > 600000) ? g_searchAttempt.erase(it) : std::next(it);
 
         int armedNow[32]; int armedN = 0;
         if (act && !settling && !userPause)
@@ -8275,6 +8373,7 @@ namespace ml::loot
                     // fast-travel artifact. Refusing to loot one afterwards is too late.
                     if (OffLimits(k.node)) continue;
                     if (Machinery(k.node, k.nodeType, false)) continue;
+                    if (guards::IsUntypedSceneryFixture(k.node, k.nodeType && k.nodeType->tagged, false)) continue;
                     if (Trap(k.node, k.nodeType, false)) continue;
                     if (Mechanism(k.node, k.nodeType, false)) continue;
                     if (AttachedPart(k.node, k.nodeType)) continue;
@@ -8324,7 +8423,7 @@ namespace ml::loot
                     // A prefab that has turned down the long treatment several times over
                     // goes back to ordinary range and a single round. Still armed when the
                     // player is beside it, just not reached for across the field.
-                    const bool wornOut = Unresponsive(k.nodeType);
+                    const bool wornOut = Unresponsive(k.nodeType, k.node);
                     const int  roundsAllowed = wornOut ? 1 : kArmRounds;
                     const float lim = (vouched && !wornOut)
                                     ? std::max(armLim, std::min(kArmRangeOre, cfg.scanRange)) : armLim;
@@ -8367,6 +8466,19 @@ namespace ml::loot
                                             pa.announced = true;
                                             LOG("[arm] %s has not answered arming on any of %d nodes; it keeps the ordinary range from here, and one node of it filling undoes that.",
                                     k.nodeType->prefab.c_str(), pa.exhausted);
+                                        }
+                                    }
+                                    else if (const std::string ukey = UntypedArmKey(k.node); !ukey.empty())
+                                    {
+                                        if (g_untypedPrefabArm.size() >= kMaxUntypedPrefabArm && !g_untypedPrefabArm.count(ukey))
+                                            g_untypedPrefabArm.clear();
+                                        PrefabArm& pa = g_untypedPrefabArm[ukey];
+                                        ++pa.exhausted;
+                                        if (!pa.announced && pa.filled == 0 && pa.exhausted >= kUnresponsiveAfter)
+                                        {
+                                            pa.announced = true;
+                                            LOG("[arm] untyped %s has not answered arming on any of %d nodes; limiting retries to 1 round.",
+                                                ukey.c_str(), pa.exhausted);
                                         }
                                     }
                                     continue;
@@ -8441,6 +8553,16 @@ namespace ml::loot
                     pa.exhausted = 0;
                     pa.announced = false;
                 }
+                else if (const std::string ukey = UntypedArmKey(k.node); !ukey.empty())
+                {
+                    auto uit = g_untypedPrefabArm.find(ukey);
+                    if (uit != g_untypedPrefabArm.end())
+                    {
+                        ++uit->second.filled;
+                        uit->second.exhausted = 0;
+                        uit->second.announced = false;
+                    }
+                }
                 g_armed.erase(it);
             }
 
@@ -8467,8 +8589,27 @@ namespace ml::loot
                     if (justArmed && held("armed this pass, waiting for it to fill")) continue;
                     if (v.act == Action::Gather && k.tid == 0 && AgeMs(k.eid, now) < 700 && held("still filling")) continue;
                     const uint64_t key = Key(k);
-                    if (RecentlyDone(key, now, cfg.retryAfterMs) && held("sent to recently, waiting out the retry delay")) continue;
-                    if (v.act != Action::Catch && SpotRecent(k.pos, k.tid, k.eid, now, cfg.retryAfterMs) && held("something of its kind was taken from this spot just now")) continue;
+                    if (v.act == Action::Search)
+                    {
+                        const bool confirmed = g_searched.count(key) != 0;
+                        auto sa = g_searchAttempt.find(key);
+                        const bool hasAtt = (sa != g_searchAttempt.end());
+                        if (!guards::CanRetryCorpseSearch(confirmed, hasAtt,
+                                                          hasAtt ? sa->second.when : 0,
+                                                          hasAtt ? sa->second.dist : 0.0f,
+                                                          hasAtt ? sa->second.tries : 0,
+                                                          now, k.d, burst))
+                        {
+                            held(confirmed ? "corpse already confirmed searched"
+                                           : "corpse search cooling down or not closer than previous attempt");
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        if (RecentlyDone(key, now, cfg.retryAfterMs) && held("sent to recently, waiting out the retry delay")) continue;
+                        if (v.act != Action::Catch && SpotRecent(k.pos, k.tid, k.eid, now, cfg.retryAfterMs) && held("something of its kind was taken from this spot just now")) continue;
+                    }
                     if (v.act == Action::Catch)
                     {
                         if (g_respawnEid.count(k.eid)) continue;
@@ -8496,6 +8637,14 @@ namespace ml::loot
                     // met further than 10 m away lost six seconds that way,
                     // every vein, from 1.6.26 to 1.6.33. Issue #81.
                     auto commit = [&] {
+                        if (v.act == Action::Search)
+                        {
+                            SearchAttempt& sa = g_searchAttempt[key];
+                            sa.when = now;
+                            sa.dist = k.d;
+                            ++sa.tries;
+                            return;
+                        }
                         MarkDone(key, now);
                         if (v.act == Action::Catch)
                         {
@@ -8507,7 +8656,6 @@ namespace ml::loot
                         else SpotMark(k.pos, k.tid, k.eid, now);
                     };
                     if (g_searched.count(key) && v.act != Action::Search) { if (cfg.debugLog) LOG("[loot] giving up on eid %08X after %d attempts", k.eid, kMaxTries); continue; }
-                    if (v.act == Action::Search) g_searched.insert(key);
                     // Breaking an ore vein rather than gathering it, when asked. The mod's
                     // gather lifts the ore straight out of the node; striking it makes the
                     // game spill the contents on the ground through its own drop path and
@@ -8723,13 +8871,12 @@ namespace ml::loot
                                            v.act == Action::Search && k.speciesExact && k.species ? k.species->skin : 0,
                                            v.act == Action::Search && k.speciesExact && k.species ? k.species->key : 0))
                     {
-                        // Marked searched above so nothing searches a body twice.
-                        // Refused means nothing was queued, usually a full queue
-                        // in a camp clear, and a body left marked was skipped for
-                        // the rest of the session. The retry delay still applies.
-                        if (v.act == Action::Search) g_searched.erase(key);
+                        // Refused means nothing was queued; erase any attempt record
+                        // so a closer approach or F11 press can retry immediately.
+                        if (v.act == Action::Search) g_searchAttempt.erase(key);
                         if (chestMark >= 0) UnmarkChestOpen(chestMark, k.eid);
-                        commit(); held("the game refused the event"); continue;
+                        if (v.act != Action::Search) commit();
+                        held("the game refused the event"); continue;
                     }
                     commit();
                     ++taken;
@@ -9138,6 +9285,7 @@ namespace ml::loot
                 // What a prefab has refused is learned too, so the same button
                 // clears it and every prefab gets its full reach back.
                 g_prefabArm.clear();
+                g_untypedPrefabArm.clear();
                 LOG("[learn] node yields forgotten, and every prefab has its arming reach back");
             }
             // A press used to act on one scan and stop. Anything that scan had to
@@ -9165,8 +9313,8 @@ namespace ml::loot
                 if (static_cast<LONG>(GetTickCount() - s_burstUntil) < 0 && g_burstLeft > 0) burst = true;
                 else
                 {
-                    const int took = s_burstBudget - g_burstLeft;
-                    LOG("[loot] the burst press is done: %d object(s) taken", took);
+                    const int sent = s_burstBudget - g_burstLeft;
+                    LOG("[loot] the burst press is done: %d action(s) sent", sent);
                     s_burstUntil = 0;
                     g_burstLeft = 0;
                 }
@@ -9261,6 +9409,9 @@ namespace ml::loot
         }
         if (const uintptr_t h = game::Holder(actor))
         {
+            uint32_t actorEid = 0;
+            game::Eid(actor, &actorEid);
+            hooks::SetKnownPlayerHolder(reinterpret_cast<void*>(h), actorEid);
             hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(h));
             s_lastBagMax = cfg.bagMaxSlots;
             s_lastStorageMax = cfg.storageMaxSlots;

@@ -123,6 +123,17 @@ namespace ml::loot::hooks
     bool CallDrop(uintptr_t holder, uint32_t* err, uintptr_t actor, uint16_t key,
                   uint16_t slot, int64_t amount, const float* transform);
 
+    // Records the resolved client player inventory holder (and optional owner
+    // actor EID fallback) so capacity hooks allow both client and local server
+    // player holders while skipping non-player (NPC vendor / companion) holders.
+    // Passing nullptr clears all tracked player holders.
+    void SetKnownPlayerHolder(void* holder, uint32_t ownerEid = 0);
+    // Records the local server player inventory holder resolved on the server
+    // thread (e.g. from BagParse / HandDropParse via game::HolderNow).
+    void SetKnownServerPlayerHolder(void* holder);
+    bool NeedsServerPlayerHolder();
+    bool MatchesKnownPlayerOwnerEid(uint32_t eid);
+
     // Applies configured native capacity caps (up to 1460) to a holder's buckets
     // (+0x18 bucket array, +0x20 count), updating only Bucket::cap (+0x14) and
     // never modifying expands (+0x18).

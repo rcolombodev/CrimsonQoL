@@ -120,7 +120,7 @@ namespace ml
         float lootRange      = 15.0f;
         float gatherRange    = 6.0f;   // the game ignores gathers from far away
         float catchRange     = 8.0f;
-        float corpseRange    = 12.0f;
+        float corpseRange    = 8.0f;
         float minRange       = 0.35f;
         // node arming
         bool  autoArm        = true;

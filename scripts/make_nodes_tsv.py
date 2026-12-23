@@ -626,6 +626,8 @@ def kind_for(tags, name, prefab, folder=""):
     # knew about them. Last in the order on purpose, so a dried herb keeps the
     # plant its name earned it and only the unnameable reach this.
     if "/00_common/item/" in folder:
+        if "_spawn_" in prefab or "poop_spawn" in prefab:
+            return "", False
         if any(w in prefab for w in CONTAINER_WORDS):
             return "container", "folder"
         return "pickup", "folder"

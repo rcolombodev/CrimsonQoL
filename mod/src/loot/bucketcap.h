@@ -1,6 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 
 #include "signatures.h"
@@ -102,6 +103,133 @@ namespace ml::loot
 
         return detail::SafeWrite16(bk + ml::sig::kOff_Bucket_Cap, nextCap);
     }
+
+    // Walks valid buckets of a holder (+0x18 array of Bucket*, +0x20 bucket count)
+    // and returns true if `bucketPtr` belongs to `holderOrComponent`.
+    inline bool HolderOwnsBucket(void* holderOrComponent, void* bucketPtr)
+    {
+        const uintptr_t holder = reinterpret_cast<uintptr_t>(holderOrComponent);
+        const uintptr_t target = reinterpret_cast<uintptr_t>(bucketPtr);
+        if (!detail::PlausiblePtr(holder) || !detail::PlausiblePtr(target)) return false;
+
+        uintptr_t barr = 0;
+        uint32_t bn = 0;
+        if (!detail::SafeReadPtr(holder + ml::sig::kOff_Inv_Buckets, &barr)) return false;
+        if (!detail::SafeRead32(holder + ml::sig::kOff_Inv_BucketN, &bn) || bn == 0 || bn > 64) return false;
+
+        for (uint32_t i = 0; i < bn; ++i)
+        {
+            uintptr_t bk = 0;
+            if (!detail::SafeReadPtr(barr + 8ull * i, &bk)) continue;
+            if (bk == target) return true;
+        }
+        return false;
+    }
+
+    // Matches game.cpp:1764 where InvHolder+0x08 stores the owning actor pointer.
+    inline constexpr unsigned kOff_Inv_Owner = 0x08;
+
+    inline uint32_t ReadHolderOwnerEid(void* holderOrComponent)
+    {
+        const uintptr_t holder = reinterpret_cast<uintptr_t>(holderOrComponent);
+        if (!detail::PlausiblePtr(holder)) return 0;
+
+        uintptr_t owner = 0;
+        if (!detail::SafeReadPtr(holder + kOff_Inv_Owner, &owner)) return 0;
+
+        uint32_t eid = 0;
+        if (!detail::SafeRead32(owner + ml::sig::kOff_Ent_Eid, &eid)) return 0;
+        return eid;
+    }
+
+    // Returns true only when `candidateHolder` matches either the resolved
+    // client player holder or the local server player holder for the same bag.
+    // Deferring while both are null avoids mutating an NPC/vendor holder
+    // during startup loading before the player actor resolves; OnGameTick and
+    // InventoryRefresh apply the cap as soon as the player holder is known.
+    inline bool ShouldApplyCapToHolder(void* candidateHolder, void* clientPlayerHolder,
+                                       void* serverPlayerHolder = nullptr)
+    {
+        if (!candidateHolder) return false;
+        if (clientPlayerHolder && candidateHolder == clientPlayerHolder) return true;
+        if (serverPlayerHolder && candidateHolder == serverPlayerHolder) return true;
+        return false;
+    }
+
+    // Tracks both the client player InvHolder and the local server player
+    // InvHolder (engine.cpp:5299-5300) for the same bag, plus the owner actor
+    // EID so SetInventoryExpand/InitBuckets can recognize the server holder
+    // even before the first server-side search/drop parse runs.
+    struct PlayerHolderSet
+    {
+        std::atomic<uintptr_t> client{ 0 };
+        std::atomic<uintptr_t> server{ 0 };
+        std::atomic<uint32_t>  ownerEid{ 0 };
+
+        void Clear()
+        {
+            ownerEid.store(0, std::memory_order_release);
+            client.store(0, std::memory_order_release);
+            server.store(0, std::memory_order_release);
+        }
+
+        void SetClient(void* holder, uint32_t knownOwnerEid = 0)
+        {
+            if (!holder)
+            {
+                Clear();
+                return;
+            }
+            uint32_t newEid = ReadHolderOwnerEid(holder);
+            if (newEid == 0) newEid = knownOwnerEid;
+            const uint32_t prevEid = ownerEid.load(std::memory_order_acquire);
+            if (newEid != 0 && prevEid != 0 && newEid != prevEid)
+                server.store(0, std::memory_order_release);
+            client.store(reinterpret_cast<uintptr_t>(holder), std::memory_order_release);
+            if (newEid != 0)
+                ownerEid.store(newEid, std::memory_order_release);
+        }
+
+        void SetServer(void* holder)
+        {
+            server.store(reinterpret_cast<uintptr_t>(holder), std::memory_order_release);
+        }
+
+        void* Client() const { return reinterpret_cast<void*>(client.load(std::memory_order_acquire)); }
+        void* Server() const { return reinterpret_cast<void*>(server.load(std::memory_order_acquire)); }
+        uint32_t OwnerEid() const { return ownerEid.load(std::memory_order_acquire); }
+
+        bool MatchesOrAdoptServer(void* candidateHolder, bool* adoptedServerOut = nullptr)
+        {
+            if (adoptedServerOut) *adoptedServerOut = false;
+            if (!candidateHolder) return false;
+
+            void* const c = Client();
+            void* const s = Server();
+            if (!c && !s) return false;
+            if (ShouldApplyCapToHolder(candidateHolder, c, s)) return true;
+
+            const uint32_t expectedEid = OwnerEid();
+            if (expectedEid != 0 && ReadHolderOwnerEid(candidateHolder) == expectedEid)
+            {
+                // Guard against a concurrent Clear() between load and adopt.
+                if (OwnerEid() == expectedEid && Client() != nullptr)
+                {
+                    const uintptr_t candAddr = reinterpret_cast<uintptr_t>(candidateHolder);
+                    const uintptr_t prev = server.exchange(candAddr, std::memory_order_acq_rel);
+                    if (adoptedServerOut && prev != candAddr) *adoptedServerOut = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        bool AnyOwnsBucket(void* bucketPtr) const
+        {
+            return HolderOwnsBucket(Client(), bucketPtr) ||
+                   HolderOwnsBucket(Server(), bucketPtr);
+        }
+    };
 
     // Walks valid buckets of a holder (+0x18 array of Bucket*, +0x20 bucket count)
     // and applies configured caps without modifying expands (+0x18).
