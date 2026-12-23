@@ -637,7 +637,8 @@ namespace ml::loot
     static std::unordered_set<uint32_t> g_sharedIid;
     static uint64_t Key(const Cand& c) { return c.iid && !g_sharedIid.count(c.iid) ? (0x100000000ull | c.iid) : c.eid; }
     struct Done { DWORD when; int tries; };
-    struct SearchAttempt { DWORD when; float dist; int tries; };
+    struct SearchAttempt { DWORD when; float dist; int tries; uint32_t burstId; };
+    static uint32_t g_burstId = 0; // monotonic id per explicit F11 burst press (worker thread)
     static std::unordered_map<uint64_t, Done>          g_done;          // recently sent
     static std::unordered_map<uint64_t, SearchAttempt> g_searchAttempt; // unconfirmed mod corpse searches
     static std::unordered_set<uint64_t>                g_searched;      // confirmed / never again this session
@@ -3715,6 +3716,7 @@ namespace ml::loot
         if (PlantedSeed(node)) return true;
         if (CraftStation(node)) return true;
         if (guards::IsExcludedSpawnerPrefab(node)) return true;
+        if (guards::IsExcludedMechanismPrefab(node)) return true;
         // "puzzle" earns its place: the game tags gimmick_puzzle_ice_wall_break,
         // _ice_block_break, _stone_wall_break and _pickaxe_break_point as
         // collect_mine, so they read as ordinary ore and the mod would open
@@ -4135,7 +4137,6 @@ namespace ml::loot
             // gimmickinfo's 13,906 rows are built this way, the helm and the
             // cloak, and both hold an open and shut state the game drives
             // through the interaction. Taking one as loose loot skips that.
-            if (IStr(c.node, "equip_openclose")) return skip("take this one by hand, looting it can lock the quest");
             // Every prop of the Devil of the Reed Field fight: scarecrows, totems,
             // towers, temple walls and the doll. LuxDragon, 13 September 2026, on
             // the forum thread about that quest: the log sent 28 gathers at the
@@ -4144,7 +4145,9 @@ namespace ml::loot
             // The doll is a quest item and the rest are the fight itself, and the
             // prefab is the only thing that says so. Loot from the fight reaches
             // the ground under the ordinary item prefabs and is not touched.
-            if (IStr(c.node, "reeddevil")) return skip("part of the Reed Field quest, take it by hand");
+            if (guards::IsHandOnlyQuestLockPrefab(c.node))
+                return skip(IStr(c.node, "reeddevil") ? "part of the Reed Field quest, take it by hand"
+                                                      : "take this one by hand, looting it can lock the quest");
             if (PlantedSeed(c.node)) return skip("a seed planted in your camp farm");
             if (PlacedCookFire(c.node)) return skip("a placed Field Pot or Bonfire");
             if (CraftStation(c.node)) return skip("a crafting station");
@@ -6115,6 +6118,13 @@ namespace ml::loot
         const Item* it = ItemDb::ByRow(tid);
         if (!it) return -1;
         if (name && n) snprintf(name, n, "%s", it->name.c_str());
+        // Hand-only quest-lock exception (e.g. gimmick_equip_openclose_helm):
+        // must be refused for pets BEFORE the spare/NeverDelete allowance below,
+        // because taking them as loose loot skips their quest interaction state.
+        char node[256] = "";
+        if (!game::NodePrefab(inter, node, sizeof node))
+            game::NodeName(inter, node, sizeof node);
+        if (guards::IsHandOnlyQuestLockPrefab(node)) return 2;
         // This runs on the game thread. The menu edits the rule maps under the
         // settings lock, so take it, and give no opinion rather than wait when
         // the menu holds it: the game then decides as it would without the mod.
@@ -8598,7 +8608,9 @@ namespace ml::loot
                                                           hasAtt ? sa->second.when : 0,
                                                           hasAtt ? sa->second.dist : 0.0f,
                                                           hasAtt ? sa->second.tries : 0,
-                                                          now, k.d, burst))
+                                                          now, k.d, burst,
+                                                          hasAtt ? sa->second.burstId : 0,
+                                                          burst ? g_burstId : 0))
                         {
                             held(confirmed ? "corpse already confirmed searched"
                                            : "corpse search cooling down or not closer than previous attempt");
@@ -8643,6 +8655,7 @@ namespace ml::loot
                             sa.when = now;
                             sa.dist = k.d;
                             ++sa.tries;
+                            if (burst) sa.burstId = g_burstId;
                             return;
                         }
                         MarkDone(key, now);
@@ -9304,6 +9317,7 @@ namespace ml::loot
             {
                 s_burstUntil = GetTickCount() + kBurstMs;
                 if (!s_burstUntil) s_burstUntil = 1;
+                if (++g_burstId == 0) ++g_burstId;
                 g_burstLeft = cfg.burstPerKey ? cfg.burstPerKey : INT_MAX;
                 s_burstBudget = g_burstLeft;
             }

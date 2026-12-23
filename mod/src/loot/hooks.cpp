@@ -227,7 +227,7 @@ namespace ml::loot::hooks
         }
         // The game's own verdicts, for comparison with ours in the log.
         static int s_logged = 0;
-        if (s_logged < 40) { ++s_logged; LOG("[owner] game asked: target %08X a5 %llu -> %s (%llu)", teid, static_cast<unsigned long long>(a5), (r & 0xFF) ? "STEAL" : "take", static_cast<unsigned long long>(r)); }
+        if (s_logged < 40) { ++s_logged; LOG("[owner] game asked: target %08X a5 %llu -> %s (%llu)", teid, static_cast<unsigned long long>(a5), (r & 0xFF) ? "STEAL" : "take", static_cast<unsigned long long>(r & 0xFF)); }
         return r;
     }
 
@@ -1505,8 +1505,10 @@ namespace ml::loot::hooks
             if (InterlockedIncrement(&s_said) <= 8)
                 LOG("[pet] the pet asked about %s, read from the interaction's entity at +%X: %s",
                     name[0] ? name : "something with no name", kOff_Ctx_Entity[i],
-                    v ? "your rules refuse it, so the pet is told no" : "your rules allow it");
-            return v == 1;
+                    v == 2 ? "a hand-only quest-lock item, so the pet is told no"
+                           : v ? "your rules refuse it, so the pet is told no"
+                               : "your rules allow it");
+            return v > 0;
         }
         return false;
     }
@@ -2819,7 +2821,7 @@ namespace ml::loot::hooks
         {
             ++s_logged;
             uint32_t teid = 0; mem::Read32(target + 0x60, &teid);
-            LOG("[owner] we asked:   target %08X -> %s (%llu)", teid, (r & 0xFF) ? "STEAL" : "take", static_cast<unsigned long long>(r));
+            LOG("[owner] we asked:   target %08X -> %s (%llu)", teid, (r & 0xFF) ? "STEAL" : "take", static_cast<unsigned long long>(r & 0xFF));
         }
         return (r & 0xFF) ? 1 : 0;
     }

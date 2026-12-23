@@ -152,8 +152,8 @@ namespace ml::loot
     int  CopySkippedAudit(SkippedAuditRow* out, int max);
 
     // Ask the item rules about a bare entity, for the pet-looting condition
-    // to consult before the pet reaches for anything. 1 refuse, 0 allow, -1
-    // no identity to judge. Game thread, cheap: one component walk and one
+    // to consult before the pet reaches for anything. 2 refuse (hand-only
+    // quest-lock), 1 refuse (item rules), 0 allow, -1 no identity to judge. Game thread, cheap: one component walk and one
     // table lookup, no scan state touched. Fills `name` when it can.
     int  JudgeEntityForPet(uintptr_t ent, char* name, size_t n);
 

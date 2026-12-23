@@ -32,9 +32,10 @@ namespace ml::loot::guards
 
     // Whether a mod-initiated corpse search may run for `curDist` at `now`.
     // Confirmed searches (hand search Seen or confirmed server payout) always
-    // stay blocked. F11 (`burst`) may retry unconfirmed attempts after the
-    // short cooldown; normal scans retry only on significantly closer approach
-    // (`curDist + 2.0f < prevDist`) up to `kCorpseMaxTries`.
+    // stay blocked. Unconfirmed retries respect the cooldown and hard cap
+    // (`kCorpseMaxTries`), and require either significantly closer approach
+    // (`curDist + 2.0f < prevDist`) or a new explicit F11 burst press
+    // (`curBurstId != 0 && curBurstId != prevBurstId`, at most once per burst).
     inline bool CanRetryCorpseSearch(bool confirmedSearched,
                                      bool hasAttempt,
                                      DWORD prevWhen,
@@ -42,14 +43,17 @@ namespace ml::loot::guards
                                      int tries,
                                      DWORD now,
                                      float curDist,
-                                     bool burst)
+                                     bool burst,
+                                     uint32_t prevBurstId = 0,
+                                     uint32_t curBurstId = 0)
     {
         if (confirmedSearched) return false;
         if (!hasAttempt) return true;
         if (now - prevWhen < kCorpseRetryCooldownMs) return false;
-        if (burst) return true;
         if (tries >= kCorpseMaxTries) return false;
-        return curDist + kCorpseCloserDeltaM < prevDist;
+        if (curDist + kCorpseCloserDeltaM < prevDist) return true;
+        if (burst && curBurstId != 0 && curBurstId != prevBurstId) return true;
+        return false;
     }
 
     // Prefabs that legitimately lack an itemKey under /00_common/item/ folder
@@ -68,6 +72,27 @@ namespace ml::loot::guards
         if (ContainsCI(node, "poop_spawn")) return true;
         return ContainsCI(node, "/99_develop/") &&
                (ContainsCI(node, "_spawner") || ContainsCI(node, "spawner"));
+    }
+
+    // Runtime exclusion for temple/dungeon mechanism prefabs verified absent
+    // from MasterLooter.nodes.tsv / items.tsv / creatures.tsv. Targeted tokens
+    // only (never bare "temple", "dungeon", "pillar", "static", or "echo").
+    inline bool IsExcludedMechanismPrefab(const char* node)
+    {
+        if (!node || !node[0]) return false;
+        return ContainsCI(node, "fall_pillar") ||
+               ContainsCI(node, "shadowtemplepipe") ||
+               ContainsCI(node, "pointcontrol_") ||
+               ContainsCI(node, "gimmick_dungeon_break_floor");
+    }
+
+    // Hand-only quest-lock prefabs that must never be auto-looted or picked up
+    // by a pet (taking them as loose loot skips their quest interaction state).
+    inline bool IsHandOnlyQuestLockPrefab(const char* node)
+    {
+        if (!node || !node[0]) return false;
+        return ContainsCI(node, "equip_openclose") ||
+               ContainsCI(node, "reeddevil");
     }
 
     // Scenery/action-point/housing fixtures that never fill when armed or

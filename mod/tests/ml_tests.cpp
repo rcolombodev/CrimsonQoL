@@ -1770,9 +1770,21 @@ static void AuditRegressionTests()
               "Audit: corpse search retries when player moves > 2 m closer");
         Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, false),
               "Audit: normal corpse search stops at kCorpseMaxTries (3)");
-        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, true),
-              "Audit: F11 retries unconfirmed corpse search after cooldown");
-        Check(!CanRetryCorpseSearch(true, true, 1000, 7.5f, 1, 9000, 1.0f, true),
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, true, 1, 2),
+              "Audit: F11 respects hard cap kCorpseMaxTries (3)");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 1, 1),
+              "Audit: same F11 burst does not spam while standing still");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 9.0f, true, 1, 1),
+              "Audit: same F11 burst does not retry while moving away");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 5.0f, true, 1, 1),
+              "Audit: same F11 burst retries when player moves > 2 m closer");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 1, 2),
+              "Audit: new explicit F11 burst retries unconfirmed corpse once after cooldown");
+        Check(!CanRetryCorpseSearch(false, true, 4000, 7.5f, 2, 7000, 7.5f, true, 2, 2),
+              "Audit: second F11 burst does not repeat on same corpse while standing still");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 0, 1),
+              "Audit: explicit F11 burst can retry an unconfirmed auto-loot corpse attempt");
+        Check(!CanRetryCorpseSearch(true, true, 1000, 7.5f, 1, 9000, 1.0f, true, 1, 2),
               "Audit: F11 never retries a confirmed searched corpse");
     }
 
@@ -1799,6 +1811,38 @@ static void AuditRegressionTests()
               "Audit: does not block tagged scenery");
         Check(!IsUntypedSceneryFixture("cd_basecamp_desk_01.prefab", false, true),
               "Audit: does not block identified item");
+
+        // Temple / dungeon mechanism exclusions (targeted tokens only).
+        Check(IsExcludedMechanismPrefab("cd_gimmick_temple_fall_pillar_01_static_her_i1.prefab"),
+              "Audit: excludes cd_gimmick_temple_fall_pillar_01_static_her_i1");
+        Check(IsExcludedMechanismPrefab("gimmick_temple_fall_pillar_01_echo.prefab"),
+              "Audit: excludes gimmick_temple_fall_pillar_01_echo");
+        Check(IsExcludedMechanismPrefab("shadowtemplepipe_0001_phase00_00/pointcontrol_63_shadowtemplepipe_0001_phase00_00_generated__.prefab"),
+              "Audit: excludes shadowtemplepipe pointcontrol generated prefab");
+        Check(IsExcludedMechanismPrefab("gimmick_dungeon_break_floor_01.prefab"),
+              "Audit: excludes gimmick_dungeon_break_floor");
+        Check(!IsExcludedMechanismPrefab("gimmick_boss_landspider_bismuth_pillar_0001.prefab"),
+              "Audit: keeps tagged ore pillar allowed");
+        Check(!IsExcludedMechanismPrefab("gimmick_collect_iron_ore_01.prefab"),
+              "Audit: keeps ordinary ore allowed");
+        Check(!IsExcludedMechanismPrefab("gimmick_collect_herb_01.prefab"),
+              "Audit: keeps ordinary herb allowed");
+        Check(!IsExcludedMechanismPrefab("gimmick_in_dpw_picture_07_grace.prefab"),
+              "Audit: keeps collectible echo picture allowed");
+        Check(!IsExcludedMechanismPrefab("gimmick_item_basic_onehand_battle.prefab"),
+              "Audit: keeps ordinary loot prefab allowed");
+
+        // Shared hand-only quest-lock helper used by both auto-loot and pet guard.
+        Check(IsHandOnlyQuestLockPrefab("gimmick_equip_openclose_helm.prefab"),
+              "Audit: quest-lock matches equip_openclose helm");
+        Check(IsHandOnlyQuestLockPrefab("gimmick_equip_openclose_cloak.prefab"),
+              "Audit: quest-lock matches equip_openclose cloak");
+        Check(IsHandOnlyQuestLockPrefab("gimmick_reeddevil_scarecrow_01.prefab"),
+              "Audit: quest-lock matches reeddevil");
+        Check(!IsHandOnlyQuestLockPrefab("gimmick_equip_onehandsword.prefab"),
+              "Audit: quest-lock does not match ordinary equip");
+        Check(!IsHandOnlyQuestLockPrefab("gimmick_item_basic_equip.prefab"),
+              "Audit: quest-lock does not match ordinary loot gear");
 
         Check(ShouldBlockFolderEmptyKeyPickup(true, true, false, "gimmick_item_poop_spawn_0001", "Item poop spawner"),
               "Audit: folder empty-key non-coin blocked when TakeUnknownItems=0");
