@@ -10,6 +10,7 @@
 #include <ctime>
 #include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "itemdb.h"
 #include "itemstats.h"
@@ -60,6 +61,7 @@ namespace ml::Checklist
     }
 
     static std::vector<CachedItemMeta> g_catalog;
+    static std::unordered_set<uint32_t> g_catalogKeys;
     static size_t         g_catalogSize     = 0;
     static const Item*    g_catalogHead     = nullptr;
     static bool           g_statsValid      = false;
@@ -191,6 +193,25 @@ namespace ml::Checklist
         return g_version.load(std::memory_order_acquire);
     }
 
+    bool IsHiddenDevItem(const Item& it)
+    {
+        if (it.stringKey.rfind("Dev_QA", 0) == 0 || it.name.rfind("[QA]", 0) == 0)
+            return true;
+        if (it.klass != "dev")
+            return false;
+        // Legitimate obtainable player items tagged class=="dev" in game tables:
+        // - 68 Trade_*_PackedInVehicle wagon trade goods (sold at Trade Managers)
+        // - 3 Abyss_InfiniteStat_* permanent stat boosts crafted at Abyss Forge (19994..19996)
+        // - 1005447 Test_OneHandSpeargun ("Harpoon Gun", quest reward & craftable)
+        if (it.stringKey.find("_PackedInVehicle") != std::string::npos)
+            return false;
+        if (it.stringKey.rfind("Abyss_InfiniteStat_", 0) == 0)
+            return false;
+        if (it.key == 1005447)
+            return false;
+        return true;
+    }
+
     static void EnsureCatalogLocked()
     {
         EnsurePtBrLocked();
@@ -200,12 +221,14 @@ namespace ml::Checklist
         {
             g_catalog.clear();
             g_catalog.reserve(all.size());
+            g_catalogKeys.clear();
+            g_catalogKeys.reserve(all.size());
             for (const Item& it : all)
             {
-                // The game ships eleven non-playable profiling items with broken-looking
-                // placeholder art. Keep them in ItemDb for runtime rules, but out of the
-                // player-facing collection and its progress totals.
-                if (it.stringKey.rfind("Dev_QA", 0) == 0 || it.name.rfind("[QA]", 0) == 0)
+                // Keep confirmed dev/QA/cut items in ItemDb for runtime safety rules,
+                // but out of the player-facing collection catalog and progress totals.
+                // Persisted rows in CrimsonQoL.checklist.tsv are never deleted from disk.
+                if (IsHiddenDevItem(it))
                     continue;
                 CachedItemMeta m;
                 m.item    = &it;
@@ -219,6 +242,7 @@ namespace ml::Checklist
                 m.loKey   = ToLowerAscii(it.stringKey);
                 m.loClass = ToLowerAscii(it.klass);
                 m.loTags  = ToLowerAscii(it.tags);
+                g_catalogKeys.insert(it.key);
                 g_catalog.push_back(std::move(m));
             }
             g_catalogSize = all.size();
@@ -232,6 +256,57 @@ namespace ml::Checklist
         std::lock_guard<std::mutex> lk(g_mu);
         EnsureCatalogLocked();
         return g_catalog;
+    }
+
+    bool IsCatalogReady()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureCatalogLocked();
+        return !g_catalog.empty();
+    }
+
+    bool IsInCatalog(uint32_t key)
+    {
+        if (key == 0) return false;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureCatalogLocked();
+        return g_catalogKeys.find(key) != g_catalogKeys.end();
+    }
+
+    bool PassesSourceFilter(const std::string& src, int originFilter, bool hideNoSourceItems)
+    {
+        // Mode 9 ("No source listed") explicitly asks to inspect unsourced items,
+        // so it overrides hideNoSourceItems instead of producing an empty list.
+        if (originFilter == 9) return src.empty();
+        if (hideNoSourceItems && src.empty()) return false;
+        if (originFilter == 0) return true;
+        if (src.empty()) return false;
+
+        struct OriginPrefix { const char* prefix; int group; };
+        static constexpr OriginPrefix kOriginPrefixes[] = {
+            { "Loja: ",             1 }, { "Shop/Obj: ",        1 },
+            { "Bau/Caixa: ",        2 }, { "Chao do mundo: ",   2 },
+            { "Objeto no mundo: ",  2 }, { "Chest/Obj: ",       2 }, { "Local no mapa: ", 2 },
+            { "Dropa de: ",         3 }, { "Equip/Drop: ",      3 },
+            { "Drop: ",             3 }, { "Furtar: ",          3 }, { "Esfolar: ",       3 },
+            { "Missao: ",           4 }, { "Expedicao: ",       4 },
+            { "Fabricar: ",         5 }, { "Craft: ",           5 },
+            { "Projeto: ",          5 }, { "Projeto do site: ", 5 }, { "Receita ensina: ", 5 },
+            { "Confianca: ",        6 }, { "Gift: ",            6 },
+            { "Putpocket: ",        6 }, { "Threat: ",          6 },
+            { "Captura/Pesca: ",    7 }, { "Coleta no mundo: ", 7 },
+            { "Coletar: ",          7 }, { "Capturar: ",        7 },
+            { "Pesquisa: ",         7 }, { "MiniGame_Success: ", 7 }, { "Help: ", 7 },
+        };
+        if (originFilter == 8)
+        {
+            for (const auto& op : kOriginPrefixes)
+                if (src.find(op.prefix) != std::string::npos) return false;
+            return true;
+        }
+        for (const auto& op : kOriginPrefixes)
+            if (op.group == originFilter && src.find(op.prefix) != std::string::npos) return true;
+        return false;
     }
 
     static void EnsureStatsLocked()
@@ -861,6 +936,38 @@ namespace ml::Checklist
             g_dirtySince = GetTickCount();
             BumpVersionLocked();
         }
+    }
+
+    int ObserveOwnedKeys(const uint32_t* keys, int count)
+    {
+        if (!keys || count <= 0) return 0;
+        const int64_t nowSec = static_cast<int64_t>(time(nullptr));
+        bool anyDirty = false;
+        int  newlyOwned = 0;
+
+        std::lock_guard<std::mutex> lk(g_mu);
+        for (int i = 0; i < count; ++i)
+        {
+            const uint32_t key = keys[i];
+            if (!key) continue;
+            CheckEntryState& st = g_states[key];
+            const bool wasOwned = st.IsOwned();
+            if (!st.seen)
+            {
+                st.seen = true;
+                if (st.found == 0) st.found = nowSec;
+                anyDirty = true;
+                if (!wasOwned && st.IsOwned())
+                    ++newlyOwned;
+            }
+        }
+        if (anyDirty)
+        {
+            g_dirty = true;
+            g_dirtySince = GetTickCount();
+            BumpVersionLocked();
+        }
+        return newlyOwned;
     }
 
     bool IsOwned(uint32_t key)

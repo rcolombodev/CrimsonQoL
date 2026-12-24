@@ -37,6 +37,8 @@
 #include "loot/discardlayout.h"
 #include "loot/engine.h"
 #include "loot/game.h"
+#include "loot/knowledge_aliases.h"
+#include "loot/roster_aliases.h"
 #include "loot/scanretry.h"
 #include "loot/respawn.h"
 
@@ -603,11 +605,11 @@ static void ChecklistAndPins(const std::wstring& appdata)
 
     const uint64_t vBefore = Checklist::Version();
     const auto& catalog = Checklist::Catalog();
-    int hiddenQa = 0;
+    int hiddenDev = 0;
     for (const Item& it : ItemDb::All())
-        if (it.stringKey.rfind("Dev_QA", 0) == 0 || it.name.rfind("[QA]", 0) == 0) ++hiddenQa;
-    Check(static_cast<int>(catalog.size()) == ItemDb::Count() - hiddenQa,
-          "Checklist::Catalog excludes profiling placeholders from player totals");
+        if (Checklist::IsHiddenDevItem(it)) ++hiddenDev;
+    Check(static_cast<int>(catalog.size()) == ItemDb::Count() - hiddenDev,
+          "Checklist::Catalog excludes confirmed dev/QA/cut placeholders from player totals");
     const ChecklistStats st = Checklist::ComputeStats();
     Check(st.total == static_cast<int>(catalog.size()) && st.owned >= 3, "Checklist stats report visible catalog totals");
     Check(static_cast<int>(ChecklistCat::Count) == 10, "Checklist defines all 10 collections");
@@ -693,7 +695,7 @@ static void ChecklistAndPins(const std::wstring& appdata)
         Check(pinkDolphin && Checklist::IsLegendaryMount(*pinkDolphin), "Golfinho-rosa is a legendary mount");
         Check(brianto && !Checklist::IsLegendaryMount(*brianto), "Brianto is a normal mount");
     }
-    Check(Checklist::Pets().size() == 85, "Checklist::Pets loads all 85 ownable pets");
+    Check(Checklist::Pets().size() == 99, "Checklist::Pets loads all 99 ownable pets");
     if (const Item* wildRat = ItemDb::ByStringKey("Animal_Rat"))
         Check(Checklist::CategoryOf(*wildRat) != ChecklistCat::MountsPets, "Wild animals excluded from MountsPets");
     if (const auto* pet0 = Checklist::Pets().empty() ? nullptr : &Checklist::Pets().front())
@@ -1419,11 +1421,11 @@ static void BucketCapacityTests()
     };
 
     MockBucket bks[5];
-    bks[0].Set(1460, 1, 12, 240, 5);   // Bucket 0: Backpack
-    bks[1].Set(1460, 3, 20, 100, 2);   // Bucket 1: Private Storage
+    bks[0].Set(300,  1, 12, 240, 5);   // Bucket 0: Backpack with lazy slotN=300
+    bks[1].Set(100,  3, 20, 100, 2);   // Bucket 1: Storage with lazy slotN=100
     bks[2].Set(1460, 4, 15, 958, 0);   // Bucket 2: Collectibles Chest (fixed 958)
     bks[3].Set(1460, 5, 3,  50,  0);   // Bucket 3: Bird Feed (fixed 50)
-    bks[4].Set(300,  6, 0,  100, 1);   // Bucket 4: bounded by slotN=300
+    bks[4].Set(400,  6, 0,  400, 1);   // Bucket 4: Storage with lazy slotN=400
 
     void* ptrs[5] = { bks[0].raw, bks[1].raw, bks[2].raw, bks[3].raw, bks[4].raw };
     uint8_t holder[0x30]{};
@@ -1432,24 +1434,33 @@ static void BucketCapacityTests()
     std::memcpy(holder + sig::kOff_Inv_Buckets, &barr, sizeof barr);
     std::memcpy(holder + sig::kOff_Inv_BucketN, &bn, sizeof bn);
 
-    const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460);
-    Check(changed == 3, "BucketCap: updates bag, normal storage, and bounded storage (skips 958 and 50)");
-    Check(bks[0].Cap() == 1460 && bks[0].Expands() == 5, "BucketCap: bag cap=1460 and expands(+0x18)=5 preserved");
-    Check(bks[1].Cap() == 1460 && bks[1].Expands() == 2, "BucketCap: storage cap=1460 and expands(+0x18)=2 preserved");
+    loot::BucketCapSummary summary{};
+    const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460, nullptr, &summary);
+    Check(changed == 3, "BucketCap: updates bag and normal storage across lazy slotN=100/300/400 (skips 958 and 50)");
+    Check(bks[0].Cap() == 1460 && bks[0].Expands() == 5, "BucketCap: bag cap=1460 past slotN=300 and expands(+0x18)=5 preserved");
+    Check(bks[1].Cap() == 1460 && bks[1].Expands() == 2, "BucketCap: storage cap=1460 past slotN=100 and expands(+0x18)=2 preserved");
     Check(bks[2].Cap() == 958  && bks[2].Expands() == 0, "BucketCap: 958 Collectibles Chest preserved and expands untouched");
     Check(bks[3].Cap() == 50   && bks[3].Expands() == 0, "BucketCap: 50 Bird Feed preserved and expands untouched");
-    Check(bks[4].Cap() == 300  && bks[4].Expands() == 1, "BucketCap: never exceeds physical slotN=300, expands preserved");
+    Check(bks[4].Cap() == 1460 && bks[4].Expands() == 1, "BucketCap: storage cap=1460 past slotN=400 and expands preserved");
+    Check(summary.bag.present && summary.bag.oldCap == 240 && summary.bag.newCap == 1460 && summary.bag.slotN == 300,
+          "BucketCap: summary records bk[0] old->new and slotN");
+    Check(summary.storage.present && summary.storage.oldCap == 50 && summary.storage.newCap == 50 && summary.storage.slotN == 1460,
+          "BucketCap: summary records bk[3] state");
 
     // ApplyConfiguredSingleBucketCap (ApplyInventoryExpand path)
-    MockBucket singleBag, singleChest;
-    singleBag.Set(1460, 1, 0, 260, 7);
-    singleChest.Set(1460, 7, 0, 120, 3);
-    Check(loot::ApplyConfiguredSingleBucketCap(singleBag.raw, true, 1460, 1460) &&
-          singleBag.Cap() == 1460 && singleBag.Expands() == 7,
-          "BucketCap: single bag bucket expands to 1460 and preserves +0x18");
-    Check(loot::ApplyConfiguredSingleBucketCap(singleChest.raw, false, 1460, 1200) &&
-          singleChest.Cap() == 1200 && singleChest.Expands() == 3,
-          "BucketCap: single storage bucket expands to 1200 and preserves +0x18");
+    MockBucket singleBag300, singleBag400, singleChest100;
+    singleBag300.Set(300, 1, 0, 300, 7);
+    singleBag400.Set(400, 1, 0, 400, 4);
+    singleChest100.Set(100, 7, 0, 100, 3);
+    Check(loot::ApplyConfiguredSingleBucketCap(singleBag300.raw, true, 3000, 1460) &&
+          singleBag300.Cap() == 1460 && singleBag300.Expands() == 7,
+          "BucketCap: single bag (slotN=300) expands to kMaxNativeSlotCap=1460 and preserves +0x18");
+    Check(loot::ApplyConfiguredSingleBucketCap(singleBag400.raw, true, 1460, 1460) &&
+          singleBag400.Cap() == 1460 && singleBag400.Expands() == 4,
+          "BucketCap: single bag (slotN=400) expands to 1460 and preserves +0x18");
+    Check(loot::ApplyConfiguredSingleBucketCap(singleChest100.raw, false, 1460, 1200) &&
+          singleChest100.Cap() == 1200 && singleChest100.Expands() == 3,
+          "BucketCap: single storage (slotN=100) expands to 1200 and preserves +0x18");
 
     // Null / invalid holder safety
     Check(loot::ApplyConfiguredBucketCapsWithConfig(nullptr, 1460, 1460) == 0, "BucketCap: null holder returns 0");
@@ -2014,6 +2025,779 @@ static void AuditRegressionTests()
         Check(holders.Server() == nullptr && !holders.MatchesOrAdoptServer(&noOwnerServer),
               "Audit: owner change clears previous server player holder");
     }
+
+    // Stripped-RTTI ClientGimmickActorComponent vtable validation helper
+    {
+        const uintptr_t fakeComp = 0x100000;
+        const uintptr_t cachedVt = 0x145BA3A38ull;
+        const uintptr_t otherVt  = 0x145B7C248ull;
+        Check(!loot::guards::IsValidGimmickComponent(0, cachedVt, cachedVt, nullptr),
+              "Audit: IsValidGimmickComponent rejects null component");
+        Check(loot::guards::IsValidGimmickComponent(fakeComp, cachedVt, cachedVt, nullptr),
+              "Audit: IsValidGimmickComponent accepts cached vtable when RTTI is stripped");
+        Check(!loot::guards::IsValidGimmickComponent(fakeComp, cachedVt, otherVt, nullptr),
+              "Audit: IsValidGimmickComponent rejects mismatched vtable when RTTI is stripped");
+        Check(!loot::guards::IsValidGimmickComponent(fakeComp, cachedVt, 0, nullptr),
+              "Audit: IsValidGimmickComponent rejects zero observed vtable when RTTI is stripped");
+        Check(!loot::guards::IsValidGimmickComponent(fakeComp, 0, cachedVt, nullptr),
+              "Audit: IsValidGimmickComponent fails closed when both RTTI and cached vtable are absent");
+        Check(loot::guards::IsValidGimmickComponent(fakeComp, 0, otherVt, "ClientGimmickActorComponent"),
+              "Audit: IsValidGimmickComponent accepts unstripped RTTI match without cached vtable");
+        Check(loot::guards::IsValidGimmickComponent(fakeComp, cachedVt, otherVt, "CustomGimmickActorComponent"),
+              "Audit: IsValidGimmickComponent accepts unstripped RTTI subclass match");
+        Check(!loot::guards::IsValidGimmickComponent(fakeComp, cachedVt, cachedVt, "MovementExpansion"),
+              "Audit: IsValidGimmickComponent rejects non-gimmick RTTI even if vtable slot collided");
+    }
+
+    // Breakable sack prefab matcher + missing herbsack_02 / sack_13 rows in nodes.tsv
+    {
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_ex_dpf_herbsack_02.prefab"),
+              "Audit: BreakableSack matches gimmick_breakable_ex_dpf_herbsack_02");
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_sack_13.prefab"),
+              "Audit: BreakableSack matches gimmick_breakable_sack_13");
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_shops_cerealsack_01.prefab"),
+              "Audit: BreakableSack matches gimmick_breakable_shops_cerealsack_01");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/exterior/gimmick_sack_02.prefab"),
+              "Audit: BreakableSack rejects carryable job-baggage gimmick_sack_02");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_enhanced_gunpowdersack_0001.prefab"),
+              "Audit: BreakableSack rejects explosive gunpowder sack");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/interior/gimmick_shops_cerealbasket_01.prefab"),
+              "Audit: BreakableSack rejects shop cerealbasket");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/gimmick_shops_cerealbox_01.prefab"),
+              "Audit: BreakableSack rejects shop cerealbox");
+
+        FILE* nf = std::fopen("mod/data/MasterLooter.nodes.tsv", "rb");
+        if (!nf) nf = std::fopen("../data/MasterLooter.nodes.tsv", "rb");
+        std::string nodesContent;
+        if (nf)
+        {
+            char buf[4096];
+            size_t got = 0;
+            while ((got = std::fread(buf, 1, sizeof buf, nf)) > 0) nodesContent.append(buf, got);
+            std::fclose(nf);
+        }
+        Check(nodesContent.find("gimmick_breakable_ex_dpf_herbsack_02\t") != std::string::npos &&
+              nodesContent.find("gimmick_breakable_sack_13\t") != std::string::npos,
+              "Audit: MasterLooter.nodes.tsv includes herbsack_02 and sack_13 rows");
+    }
+}
+
+static void RosterSyncTests()
+{
+    // 1. Alias table counts & sorted invariants
+    constexpr size_t kMountAliasN = sizeof(roster::kMountAliases) / sizeof(roster::kMountAliases[0]);
+    constexpr size_t kPetAliasN   = sizeof(roster::kPetAliases) / sizeof(roster::kPetAliases[0]);
+    Check(kMountAliasN == 165, "Roster: exactly 165 mount aliases");
+    Check(kPetAliasN == 112, "Roster: exactly 112 pet aliases (106 exact + 6 Forest Rabbit coats)");
+    bool mSorted = true, pSorted = true;
+    for (size_t i = 1; i < kMountAliasN; ++i)
+        if (roster::kMountAliases[i - 1].aliasKey >= roster::kMountAliases[i].aliasKey) mSorted = false;
+    for (size_t i = 1; i < kPetAliasN; ++i)
+        if (roster::kPetAliases[i - 1].aliasKey >= roster::kPetAliases[i].aliasKey) pSorted = false;
+    Check(mSorted, "Roster: mount alias table strictly sorted");
+    Check(pSorted, "Roster: pet alias table strictly sorted");
+
+    auto hasMount = [](uint32_t sk) { return Checklist::FindMount(sk) != nullptr; };
+    auto hasPet   = [](uint32_t sk) { return Checklist::FindPet(sk) != nullptr; };
+
+    // 2. Mount direct hits allowed regardless of mercInfoRow (DLC & base sea turtles)
+    {
+        bool isMount = false;
+        Check(roster::ResolveRosterSynthKey(1004531u, 6u, hasMount, hasPet, &isMount) == (0x81000000u | 1004531u) && isMount,
+              "Roster: DLC mount 1004531 direct hit allowed with m=6");
+        isMount = false;
+        Check(roster::ResolveRosterSynthKey(32300u, 0xFFFFu, hasMount, hasPet, &isMount) == (0x81000000u | 32300u) && isMount,
+              "Roster: base sea turtle 32300 direct hit allowed with m=0xFFFF");
+        isMount = false;
+        Check(roster::ResolveRosterSynthKey(1002041u, 5u, hasMount, hasPet, &isMount) == (0x81000000u | 1002041u) && isMount,
+              "Roster: Cloudcart 1002041 direct hit allowed with m=5");
+    }
+
+    // 3. Mount aliases allowed strictly for m in {1, 2, 5}
+    {
+        bool isMount = false;
+        Check(roster::ResolveRosterSynthKey(1001173u, 1u, hasMount, hasPet, &isMount) == (0x81000000u | 1001172u) && isMount,
+              "Roster: Damiane horse 1001173 aliases to Brianto 1001172 (m=1)");
+        isMount = false;
+        Check(roster::ResolveRosterSynthKey(32519u, 1u, hasMount, hasPet, &isMount) == (0x81000000u | 2001u) && isMount,
+              "Roster: Stefero_Wild 32519 aliases to Fryden 2001 (m=1)");
+        isMount = false;
+        Check(roster::ResolveRosterSynthKey(1000491u, 5u, hasMount, hasPet, &isMount) == (0x81000000u | 1003912u) && isMount,
+              "Roster: Riding_Warthog_1 1000491 aliases to Rock Tusk Warthog 1003912 (m=5)");
+
+        const uint16_t badMountRows[] = { 0u, 3u, 4u, 6u, 7u, 8u, 9u, 0xFFFFu };
+        for (uint16_t badM : badMountRows)
+        {
+            Check(roster::ResolveRosterSynthKey(1001173u, badM, hasMount, hasPet) == 0u,
+                  "Roster: mount alias rejected outside m in {1,2,5}");
+        }
+
+        // 8 explicitly excluded mount rows must be rejected even with m=1 or m=5
+        const uint32_t excludedMounts[] = { 1001893u, 30271u, 1004016u, 1004017u, 1004018u, 1004019u, 1004020u, 1003748u };
+        for (uint32_t ex : excludedMounts)
+        {
+            Check(roster::ResolveRosterSynthKey(ex, 1u, hasMount, hasPet) == 0u &&
+                  roster::ResolveRosterSynthKey(ex, 5u, hasMount, hasPet) == 0u,
+                  "Roster: flagged boss/battle-boar/bandit mount alias excluded");
+        }
+    }
+
+    // 4. Pet direct hits & aliases allowed strictly for m == 9
+    {
+        bool isMount = true;
+        Check(roster::ResolveRosterSynthKey(1000296u, 9u, hasMount, hasPet, &isMount) == (0x82000000u | 1000296u) && !isMount,
+              "Roster: Long-Haired Cat 1000296 direct hit allowed (m=9)");
+        isMount = true;
+        Check(roster::ResolveRosterSynthKey(1000368u, 9u, hasMount, hasPet, &isMount) == (0x82000000u | 1000368u) && !isMount,
+              "Roster: Brown Dog 1000368 direct hit allowed (m=9)");
+        for (uint32_t rc = 1004055u; rc <= 1004060u; ++rc)
+        {
+            isMount = true;
+            Check(roster::ResolveRosterSynthKey(rc, 9u, hasMount, hasPet, &isMount) == (0x82000000u | 30001u) && !isMount,
+                  "Roster: Forest Rabbit coat variant aliases to 30001 (m=9)");
+        }
+        const uint16_t badPetRows[] = { 0u, 1u, 5u, 7u, 8u, 11u, 12u, 13u, 14u, 15u, 18u, 19u, 0xFFFFu };
+        for (uint16_t badM : badPetRows)
+        {
+            Check(roster::ResolveRosterSynthKey(1000296u, badM, hasMount, hasPet) == 0u &&
+                  roster::ResolveRosterSynthKey(1000368u, badM, hasMount, hasPet) == 0u &&
+                  roster::ResolveRosterSynthKey(1004055u, badM, hasMount, hasPet) == 0u,
+                  "Roster: pet direct/alias strictly rejected when m != 9");
+        }
+    }
+
+    // 5. All 14 new Group A pets present in Checklist, LocPack, and MasterLooter.itemicons.tsv
+    {
+        const uint32_t groupA[14] = {
+            1000368u, 1002271u, 1000369u, 1000370u, 1000371u, 1002900u, 1001855u, 1001856u,
+            1000335u, 1000336u, 1000338u, 1002899u, 1001853u, 1001854u
+        };
+        FILE* f = std::fopen("mod/data/MasterLooter.itemicons.tsv", "rb");
+        if (!f) f = std::fopen("../data/MasterLooter.itemicons.tsv", "rb");
+        std::string iconsText;
+        if (f)
+        {
+            char buf[4096];
+            size_t got = 0;
+            while ((got = std::fread(buf, 1, sizeof buf, f)) > 0) iconsText.append(buf, got);
+            std::fclose(f);
+        }
+        for (uint32_t pk : groupA)
+        {
+            const uint32_t sk = 0x82000000u | pk;
+            Check(Checklist::FindPet(sk) != nullptr, "Roster: Group A pet loaded in Checklist::Pets");
+            char needle[32];
+            snprintf(needle, sizeof needle, "\n%u\tcd_portrait_petimage_", sk);
+            Check(iconsText.find(needle) != std::string::npos, "Roster: Group A pet present in MasterLooter.itemicons.tsv");
+        }
+        Check(LocPack::Load("en"), "Roster: LocPack eng loaded for Group A check");
+        const auto* ashen = LocPack::FindPet(0x82000000u | 1000335u);
+        const auto* grey  = LocPack::FindPet(0x82000000u | 1001853u);
+        const auto* brown = LocPack::FindPet(0x82000000u | 1000368u);
+        Check(ashen && ashen->name == "Ashen Cat", "Roster: 1000335 eng name Ashen Cat");
+        Check(grey && grey->name == "Grey Cat", "Roster: 1001853 eng name Grey Cat");
+        Check(brown && brown->name == "Brown Dog", "Roster: 1000368 eng name Brown Dog");
+    }
+
+    // 6. Strictly additive ownership semantics via Checklist::ObserveOwnedKeys
+    {
+        const uint32_t manualMount = 0x81000000u | 2005u;    // Noomont (manually checked, NOT in roster)
+        const uint32_t rosterMount = 0x81000000u | 1003120u; // Herspia (in roster)
+        const uint32_t rosterPet   = 0x82000000u | 1000368u; // Brown Dog (in roster)
+        Checklist::SetManual(manualMount, 1);
+        Check(Checklist::IsOwned(manualMount), "Roster: manually checked mount starts owned");
+        const uint32_t batch[2] = { rosterMount, rosterPet };
+        const int added1 = Checklist::ObserveOwnedKeys(batch, 2);
+        Check(added1 == 2, "Roster: ObserveOwnedKeys marks 2 new roster entries");
+        Check(Checklist::IsOwned(rosterMount) && Checklist::IsOwned(rosterPet),
+              "Roster: observed mount and pet are now owned");
+        Check(Checklist::IsOwned(manualMount),
+              "Roster: additive-only keeps manually checked mount absent from roster");
+        const int added2 = Checklist::ObserveOwnedKeys(batch, 2);
+        Check(added2 == 0, "Roster: repeat ObserveOwnedKeys is idempotent");
+    }
+
+    // 7. UserManager helper decoder on real v2.07.03 +0x79CB20 machine bytes
+    {
+        const uint8_t helperV20703[] = {
+            0x48, 0x89, 0x54, 0x24, 0x10, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x8B, 0xDA,
+            0xC7, 0x44, 0x24, 0x20, 0x00, 0x00, 0x00, 0x00,
+            0x48, 0x8B, 0x0D, 0x74, 0xDA, 0x90, 0x06,
+            0x48, 0x8B, 0x49, 0x30,
+            0xE8, 0x1B, 0xB3, 0x28, 0x00
+        };
+        uint64_t umRva = 0;
+        Check(compat::ExtractUserManagerGlobalFromHelper(helperV20703, sizeof helperV20703, 0x79CB20ull, &umRva) &&
+              umRva == 0x70AA5B0ull,
+              "Compat: ExtractUserManagerGlobalFromHelper decodes +0x70AA5B0 on v2.07.03 bytes");
+    }
+}
+
+static void KnowledgeSyncTests()
+{
+    // 1. Table counts, strict sorting, and disjointness
+    constexpr size_t kSingleN   = sizeof(knowledge::kSingleKnowledgeToItem) / sizeof(knowledge::kSingleKnowledgeToItem[0]);
+    constexpr size_t kMultiN    = sizeof(knowledge::kMultiKnowledgeItems) / sizeof(knowledge::kMultiKnowledgeItems[0]);
+    constexpr size_t kMultiKeyN = sizeof(knowledge::kMultiKnowledgeKeys) / sizeof(knowledge::kMultiKnowledgeKeys[0]);
+    Check(kSingleN == 830, "Knowledge: exactly 830 single-key 1-to-1 items");
+    Check(kMultiN == 29, "Knowledge: exactly 29 multi-page ALL-required items");
+    Check(kMultiKeyN == 148, "Knowledge: exactly 148 required keys across 29 multi-page items");
+
+    bool sSorted = true;
+    for (size_t i = 1; i < kSingleN; ++i)
+        if (knowledge::kSingleKnowledgeToItem[i - 1].knowledgeKey >= knowledge::kSingleKnowledgeToItem[i].knowledgeKey)
+            sSorted = false;
+    Check(sSorted, "Knowledge: single-key table strictly sorted by knowledgeKey");
+
+    bool mSorted = true;
+    size_t multiSum = 0;
+    for (size_t i = 0; i < kMultiN; ++i)
+    {
+        if (i > 0 && knowledge::kMultiKnowledgeItems[i - 1].itemKey >= knowledge::kMultiKnowledgeItems[i].itemKey)
+            mSorted = false;
+        multiSum += knowledge::kMultiKnowledgeItems[i].count;
+    }
+    Check(mSorted && multiSum == kMultiKeyN, "Knowledge: multi-key table strictly sorted and contiguous");
+
+    // 2. All 4 colliding keys are strictly excluded
+    {
+        const uint32_t colliding[4] = { 1002741u, 1002333u, 1003098u, 1000532u };
+        for (uint32_t ck : colliding)
+            Check(knowledge::LookupSingleItemKey(ck) == 0u, "Knowledge: colliding key absent from single table");
+        const auto res = knowledge::ResolveLearnedKnowledgeItemKeys(colliding, 4);
+        Check(res.empty(), "Knowledge: all 4 colliding keys resolve to 0 items");
+    }
+
+    // 3. Knowledge_Collection_Prop_* keys are strictly excluded
+    {
+        const uint32_t props[3] = { 1000212u, 1000239u, 1000335u };
+        for (uint32_t pk : props)
+            Check(knowledge::LookupSingleItemKey(pk) == 0u, "Knowledge: Knowledge_Collection_Prop_* absent from single table");
+        const auto res = knowledge::ResolveLearnedKnowledgeItemKeys(props, 3);
+        Check(res.empty(), "Knowledge: Knowledge_Collection_Prop_* keys resolve to 0 items");
+    }
+
+    // 4. Valid single-key mappings across recipe/book/poster/abyss-gear/keepsake
+    {
+        Check(knowledge::LookupSingleItemKey(15009u)   == 80003u,   "Knowledge: recipe-food 15009 -> 80003 (Recipe_FruitTea)");
+        Check(knowledge::LookupSingleItemKey(1003840u) == 1002712u, "Knowledge: recipe-abyss-gear 1003840 -> 1002712");
+        Check(knowledge::LookupSingleItemKey(1000129u) == 1001066u, "Knowledge: book 1000129 -> 1001066 (Ziane_Diary)");
+        Check(knowledge::LookupSingleItemKey(1003534u) == 1002141u, "Knowledge: poster 1003534 -> 1002141 (NoticePaper_Her_LostCow)");
+        Check(knowledge::LookupSingleItemKey(1000346u) == 1002526u, "Knowledge: keepsake 1000346 -> 1002526 (Memo_Serkis_Piece_1)");
+    }
+
+    // 5. Multi-reward ALL-required rule (partial vs complete)
+    {
+        // Scholarstone_Book_I (1004393): requires 1005101 + 1005102
+        const uint32_t partialBook[1]  = { 1005101u };
+        const uint32_t completeBook[2] = { 1005102u, 1005101u };
+        Check(knowledge::ResolveLearnedKnowledgeItemKeys(partialBook, 1).empty(),
+              "Knowledge: multi-page book partial keys do not match");
+        const auto fullBook = knowledge::ResolveLearnedKnowledgeItemKeys(completeBook, 2);
+        Check(fullBook.size() == 1 && fullBook[0] == 1004393u,
+              "Knowledge: multi-page book complete keys match 1004393");
+
+        // Recipe_Book_OneHandWeapon_IV (1002089): requires 1000724 + 1003076
+        const uint32_t partialRec[1]  = { 1000724u };
+        const uint32_t completeRec[2] = { 1000724u, 1003076u };
+        Check(knowledge::ResolveLearnedKnowledgeItemKeys(partialRec, 1).empty(),
+              "Knowledge: multi-reward recipe book partial keys do not match");
+        const auto fullRec = knowledge::ResolveLearnedKnowledgeItemKeys(completeRec, 2);
+        Check(fullRec.size() == 1 && fullRec[0] == 1002089u,
+              "Knowledge: multi-reward recipe book complete keys match 1002089");
+
+        // CraftingRecipe_Kuku_Pot_Backpack_Book (1002129): 8 non-colliding keys (1003098 excluded)
+        const uint32_t partialKuku[8] = {
+            1000426u, 1003034u, 1003094u, 1003095u, 1003096u, 1003097u, 1003270u, 1003098u // missing 1003271
+        };
+        const uint32_t completeKuku[8] = {
+            1000426u, 1003034u, 1003094u, 1003095u, 1003096u, 1003097u, 1003270u, 1003271u
+        };
+        Check(knowledge::ResolveLearnedKnowledgeItemKeys(partialKuku, 8).empty(),
+              "Knowledge: 1002129 requires all 8 non-colliding keys (colliding 1003098 does not substitute)");
+        const auto fullKuku = knowledge::ResolveLearnedKnowledgeItemKeys(completeKuku, 8);
+        Check(fullKuku.size() == 1 && fullKuku[0] == 1002129u,
+              "Knowledge: 1002129 matches when all 8 non-colliding keys are learned");
+    }
+
+    // 6. Pure resolver ignores 0, unknown keys, null/empty, and deduplicates output
+    {
+        Check(knowledge::ResolveLearnedKnowledgeItemKeys(nullptr, 5).empty(),
+              "Knowledge: null input returns empty");
+        const uint32_t noisy[8] = { 0u, 15009u, 999999999u, 15009u, 1000346u, 0u, 1000346u, 1002741u };
+        const auto res = knowledge::ResolveLearnedKnowledgeItemKeys(noisy, 8);
+        Check(res.size() == 2 && res[0] == 80003u && res[1] == 1002526u,
+              "Knowledge: ignores 0/unknown/colliding and deduplicates sorted itemKeys");
+    }
+
+    // 7. DecodeManagerSetterAndClear on real v2.07.03 KnowledgeInfoManager slot[2]/slot[3] bytes
+    {
+        const uint8_t slot2V20703[8]  = { 0x48, 0x89, 0x0D, 0x49, 0xDB, 0x90, 0x04, 0xC3 };
+        const uint8_t slot3V20703[12] = { 0x48, 0xC7, 0x05, 0x35, 0xDB, 0x90, 0x04, 0x00, 0x00, 0x00, 0x00, 0xC3 };
+        uint64_t knwRva = 0;
+        Check(compat::DecodeManagerSetterAndClear(slot2V20703, sizeof slot2V20703, 0x279D610ull,
+                                                  slot3V20703, sizeof slot3V20703, 0x279D620ull, &knwRva) &&
+              knwRva == 0x70AB160ull,
+              "Compat: DecodeManagerSetterAndClear decodes +0x70AB160 on v2.07.03 bytes");
+
+        uint8_t slot3Mismatch[12] = { 0x48, 0xC7, 0x05, 0x36, 0xDB, 0x90, 0x04, 0x00, 0x00, 0x00, 0x00, 0xC3 };
+        Check(!compat::DecodeManagerSetterAndClear(slot2V20703, sizeof slot2V20703, 0x279D610ull,
+                                                   slot3Mismatch, sizeof slot3Mismatch, 0x279D620ull, &knwRva),
+              "Compat: DecodeManagerSetterAndClear fails closed on slot2/slot3 target mismatch");
+    }
+
+    // 8. Strictly additive Checklist::ObserveOwnedKeys integration
+    {
+        const uint32_t kManualMissing = 1002141u; // NoticePaper_Her_LostCow (forced missing)
+        const uint32_t kAutoItem      = 1002526u; // Memo_Serkis_Piece_1
+        Checklist::SetManual(kManualMissing, 0);
+        const uint32_t batch[2] = { kManualMissing, kAutoItem };
+        const int added1 = Checklist::ObserveOwnedKeys(batch, 2);
+        Check(added1 == 1, "Knowledge: ObserveOwnedKeys counts only auto transition (not manual=0)");
+        Check(!Checklist::IsOwned(kManualMissing) && Checklist::IsOwned(kAutoItem),
+              "Knowledge: ObserveOwnedKeys respects manual=0 override while marking auto item owned");
+        Check(Checklist::ObserveOwnedKeys(batch, 2) == 0,
+              "Knowledge: repeat ObserveOwnedKeys is idempotent");
+        Checklist::SetManual(kManualMissing, -1);
+    }
+}
+
+static void WorldMapOverlayFixTests()
+{
+    // 1. Self-referential crafting tooltip segment skip (PT-BR, EN, fallback, non-self-ref, substring guard)
+    {
+        const std::string ptSrc =
+            "Fabricar: Mesa de Encantamento (Espada dos Mortos G\xC3\xA9lidos x1, Min\xC3\xA9rio de Ferro x2) ; "
+            "Mesa de Encantamento (Espada dos Mortos G\xC3\xA9lidos x1, Min\xC3\xA9rio de Ferro x3)|"
+            "Local no mapa: Mundo (1 ponto, ex: -12817, -283)|"
+            "Recuperar apos perder: Gorio (Skoghorn Equipment Shop)";
+        const std::string ptPick = MapOverlayUtil::SelectTooltipSourceSegment(
+            ptSrc, "Chillfallen Sword", "Espada dos Mortos G\xC3\xA9lidos", "Espada dos Mortos G\xC3\xA9lidos");
+        Check(ptPick == "Local no mapa: Mundo (1 ponto, ex: -12817, -283)",
+              "WorldMap tooltip: skips PT-BR self-referential Mesa de Encantamento to next obtainment segment");
+
+        const std::string enSrc =
+            "Craft: Enchanting Table (Chillfallen Sword x1, Iron Ore x2)|"
+            "World location: World (1 spot, e.g.: -12817, -283)";
+        const std::string enPick = MapOverlayUtil::SelectTooltipSourceSegment(
+            enSrc, "Chillfallen Sword", "Espada dos Mortos G\xC3\xA9lidos", "Chillfallen Sword");
+        Check(enPick == "World location: World (1 spot, e.g.: -12817, -283)",
+              "WorldMap tooltip: skips EN self-referential Enchanting Table recipe");
+
+        const std::string mesaOnly =
+            "Fabricar: Mesa de Encantamento (Espada Rara x1, Min\xC3\xA9rio de Ferro x2)";
+        const std::string fallbackPick = MapOverlayUtil::SelectTooltipSourceSegment(
+            mesaOnly, "Rare Sword", "Espada Rara", "Espada Rara");
+        Check(fallbackPick == mesaOnly,
+              "WorldMap tooltip: falls back to segment 0 when Mesa recipe is the only segment");
+
+        const std::string realCraft =
+            "Fabricar: Forja (Min\xC3\xA9rio de Ferro x3, Madeira x1)|Loja: Ferreiro";
+        const std::string craftPick = MapOverlayUtil::SelectTooltipSourceSegment(
+            realCraft, "Iron Blade", "L\xC3\xA2mina de Ferro", "L\xC3\xA2mina de Ferro");
+        Check(craftPick == "Fabricar: Forja (Min\xC3\xA9rio de Ferro x3, Madeira x1)",
+              "WorldMap tooltip: keeps genuine non-self-referential crafting recipe");
+
+        const std::string subGuard =
+            "Craft: Forge (Iron Ring x1, Gold Ore x2)|Shop: Vendor";
+        const std::string subPick = MapOverlayUtil::SelectTooltipSourceSegment(
+            subGuard, "Ring", "Anel", "Ring");
+        Check(subPick == "Craft: Forge (Iron Ring x1, Gold Ore x2)",
+              "WorldMap tooltip: short name 'Ring' does not false-match 'Iron Ring x1'");
+    }
+
+    // 2. Screen-space dedup & per-itemKey winner selection
+    {
+        using C = MapOverlayUtil::MapPinCandidate;
+        std::vector<C> cands = {
+            // Same itemKey 13810: followed at 400m must beat closer unfollowed at 116m and 137m
+            { 0, 13810, PinKind::Collectible, false, 116.0f, 300.0f, 300.0f },
+            { 1, 13810, PinKind::Collectible, false, 137.0f, 340.0f, 300.0f },
+            { 2, 13810, PinKind::Collectible, true,  400.0f, 500.0f, 300.0f },
+            // Same itemKey 9999 (unfollowed): closest (50m) must beat 180m
+            { 3, 9999,  PinKind::Collectible, false, 180.0f, 100.0f, 200.0f },
+            { 4, 9999,  PinKind::Collectible, false,  50.0f, 180.0f, 200.0f },
+            // Distinct real chests (itemKey == 0) far apart must NOT collapse into one
+            { 5, 0,     PinKind::Chest,       false,  60.0f, 700.0f, 400.0f },
+            { 6, 0,     PinKind::Chest,       false,  90.0f, 760.0f, 400.0f },
+            // Overlapping road chest dots within 14px of idx 5 must collapse
+            { 7, 0,     PinKind::Chest,       false,  65.0f, 706.0f, 403.0f },
+            // Different PinKind (Collectible) right next to chest idx 5 must stay
+            { 8, 8888,  PinKind::Collectible, false,  62.0f, 703.0f, 402.0f },
+            // Followed chest right next to idx 5 must NEVER be dropped by dedup
+            { 9, 0,     PinKind::Chest,       true,  120.0f, 702.0f, 401.0f },
+        };
+        const std::vector<size_t> sel = MapOverlayUtil::SelectWorldMapPins(cands, 14.0f, 500);
+        auto hasIdx = [&](size_t idx) {
+            return std::find(sel.begin(), sel.end(), idx) != sel.end();
+        };
+        Check(hasIdx(2) && !hasIdx(0) && !hasIdx(1),
+              "WorldMap pins: followed pin wins over closer unfollowed pins of same itemKey");
+        Check(hasIdx(4) && !hasIdx(3),
+              "WorldMap pins: closest unfollowed pin wins for duplicate itemKey");
+        Check(hasIdx(9) && hasIdx(6),
+              "WorldMap pins: distinct itemKey==0 chests far apart stay separate and followed chest survives");
+        Check(!hasIdx(5) && !hasIdx(7),
+              "WorldMap pins: overlapping unfollowed chests within 14px of followed chest collapse");
+        Check(hasIdx(8),
+              "WorldMap pins: different PinKind near a chest is not dropped by same-kind clustering");
+    }
+
+    // 3. Auto-pin eligibility predicate (guards::ShouldAutoPinWorldEntity)
+    {
+        using ml::loot::guards::AutoPinInput;
+        using ml::loot::guards::ShouldAutoPinWorldEntity;
+
+        AutoPinInput realChest{};
+        realChest.isRealChest = true;
+        realChest.worldDropOrChest = true;
+        realChest.distance = 8.0f;
+        Check(ShouldAutoPinWorldEntity(realChest),
+              "AutoPin: allows real unopened chest");
+
+        AutoPinInput staticParentChest = realChest;
+        staticParentChest.hasParent = true;
+        staticParentChest.parentIsLiving = false;
+        Check(ShouldAutoPinWorldEntity(staticParentChest),
+              "AutoPin: allows real chest parented to a static non-living prop");
+
+        AutoPinInput openedChest = realChest;
+        openedChest.isOpened = true;
+        Check(!ShouldAutoPinWorldEntity(openedChest),
+              "AutoPin: rejects already-opened chest");
+
+        AutoPinInput breakableClutter = realChest;
+        breakableClutter.isBreakable = true;
+        Check(!ShouldAutoPinWorldEntity(breakableClutter),
+              "AutoPin: rejects breakable barrel/crate/sack clutter");
+
+        AutoPinInput livingParentChest = realChest;
+        livingParentChest.hasParent = true;
+        livingParentChest.parentIsLiving = true;
+        Check(!ShouldAutoPinWorldEntity(livingParentChest),
+              "AutoPin: rejects container attached to living creature/caravan");
+
+        AutoPinInput groundDrop{};
+        groundDrop.isMissingItem = true;
+        groundDrop.worldDropOrChest = true;
+        groundDrop.distance = 6.0f;
+        Check(ShouldAutoPinWorldEntity(groundDrop),
+              "AutoPin: allows unparented missing ground drop");
+
+        AutoPinInput wornGear = groundDrop;
+        wornGear.isWorn = true;
+        Check(!ShouldAutoPinWorldEntity(wornGear),
+              "AutoPin: rejects worn NPC/player gear");
+
+        AutoPinInput livingEnt = groundDrop;
+        livingEnt.isLiving = true;
+        Check(!ShouldAutoPinWorldEntity(livingEnt),
+              "AutoPin: rejects living creature");
+
+        AutoPinInput corpseEnt = groundDrop;
+        corpseEnt.isCorpse = true;
+        Check(!ShouldAutoPinWorldEntity(corpseEnt),
+              "AutoPin: rejects corpse");
+
+        AutoPinInput parentedCargo = groundDrop;
+        parentedCargo.hasParent = true;
+        Check(!ShouldAutoPinWorldEntity(parentedCargo),
+              "AutoPin: rejects moving cargo attached to a parent entity");
+
+        AutoPinInput wasOnMe = groundDrop;
+        wasOnMe.wasOnMe = true;
+        Check(!ShouldAutoPinWorldEntity(wasOnMe),
+              "AutoPin: rejects weapon recently on player (WasOnMe)");
+
+        AutoPinInput tooClose = groundDrop;
+        tooClose.distance = 0.20f;
+        tooClose.minRange = 0.35f;
+        Check(!ShouldAutoPinWorldEntity(tooClose),
+              "AutoPin: rejects entity within cfg.minRange (on player body)");
+
+        // 4. Strict treasure-chest allow-list (IsRealTreasureChestPrefab + ShouldAutoPinWorldEntity)
+        using ml::loot::guards::IsRealTreasureChestPrefab;
+        auto chestWithPrefab = [&](const char* prefab, bool isBreakable = false) {
+            AutoPinInput in{};
+            in.isRealChest = true;
+            in.isBreakable = isBreakable;
+            in.worldDropOrChest = true;
+            in.distance = 10.0f;
+            in.prefab = prefab;
+            return ShouldAutoPinWorldEntity(in);
+        };
+
+        // Reported town/road junk props must all be rejected
+        Check(!chestWithPrefab("/object/cd_gimmick/00_common/breakable/gimmick_breakable_baggage_01.prefab"),
+              "AutoPin allow-list: rejects Breakable baggage node");
+        Check(!chestWithPrefab("/object/cd_gimmick/00_common/ex/gimmick_ex_dpf_straw_06.prefab"),
+              "AutoPin allow-list: rejects Background straw node");
+        Check(!chestWithPrefab("/object/cd_gimmick/00_common/tableset/gimmick_tableset_food_02.prefab"),
+              "AutoPin allow-list: rejects Tableset food node");
+        Check(!chestWithPrefab("gimmick_breakable_sack_02"),
+              "AutoPin allow-list: rejects Breakable sack even when breaks=0");
+        Check(!chestWithPrefab("gimmick_box_barrel_01"),
+              "AutoPin allow-list: rejects ambient barrel");
+        Check(!chestWithPrefab("gimmick_box_close_02"),
+              "AutoPin allow-list: rejects generic box_close crate");
+        Check(!chestWithPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_in_dff_chest_07.prefab"),
+              "AutoPin allow-list: rejects interior decorative in_dff_chest");
+        Check(!chestWithPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_in_dff_chest_07_cover.prefab"),
+              "AutoPin allow-list: rejects chest _cover lid sub-entity");
+        Check(!chestWithPrefab("gimmick_collection_prop_chest_0001"),
+              "AutoPin allow-list: rejects housing collection_prop_chest (handled as Missing collectible)");
+        Check(!chestWithPrefab("gimmick_chestnut_tree_01"),
+              "AutoPin allow-list: rejects chestnut substring false positive");
+        Check(!chestWithPrefab("TreasureMap_TreasureBuried"),
+              "AutoPin allow-list: rejects treasure map item");
+        Check(!chestWithPrefab(""),
+              "AutoPin allow-list: rejects empty/unnamed prefab");
+
+        // Genuine unopened treasure/reward chests must be accepted
+        Check(chestWithPrefab("gimmick_item_dropset_treasurebox_01"),
+              "AutoPin allow-list: accepts gimmick_item_dropset_treasurebox_01");
+        Check(chestWithPrefab("gimmick_box_donation_reward_weapon_01"),
+              "AutoPin allow-list: accepts gimmick_box_donation_reward_weapon_01");
+        Check(chestWithPrefab("/object/cd_gimmick/00_common/gimmick_treasure_chest_01.prefab"),
+              "AutoPin allow-list: accepts uncatalogued world treasure_chest prefab");
+        Check(chestWithPrefab("/object/cd_gimmick/00_common/gimmick_chest_01.prefab"),
+              "AutoPin allow-list: accepts uncatalogued world _chest prefab");
+        Check(chestWithPrefab("gimmick_strongbox_01"),
+              "AutoPin allow-list: accepts strongbox prefab");
+        Check(!IsRealTreasureChestPrefab("gimmick_box_donation_reward_coin_01", true),
+              "AutoPin allow-list: rejects breakable reward box when breaks=1");
+    }
+}
+
+static void FeatureBlockQ1Q2Q3Tests(const std::wstring& appdata)
+{
+    (void)appdata;
+    // === Q1: Exclusive "Loot only missing collection items" pure decision logic ===
+    {
+        Config cfg;
+        cfg.classRule["furniture"] = 0; // class turned off
+        cfg.minValueCopper = 50000;     // high copper floor
+        cfg.classRule["currency"] = 1;
+
+        Item normalMissing{};
+        normalMissing.key = 1001499;
+        normalMissing.stringKey = "Brown_TwoHandled_Jar";
+        normalMissing.name = "Brown Two-Handled Jar";
+        normalMissing.klass = "furniture";
+        normalMissing.value = 10;
+
+        Item learnedRecipe{};
+        learnedRecipe.key = 1003001;
+        learnedRecipe.stringKey = "Recipe_Sample";
+        learnedRecipe.name = "Sample Recipe";
+        learnedRecipe.klass = "recipe";
+        learnedRecipe.value = 100000;
+
+        Rules::OnlyMissingContext ctx{};
+        ctx.onlyMissingMode = true;
+        ctx.catalogReady = true;
+        ctx.inCatalog = true;
+        ctx.isMissing = true;
+        Check(Rules::DecideWithCollectionFilter(normalMissing, cfg, ctx).loot,
+              "Q1: onlyMissingMode loots missing catalog item even when class is off and below value floor");
+
+        ctx.isMissing = false;
+        const Rules::Verdict ownedV = Rules::DecideWithCollectionFilter(learnedRecipe, cfg, ctx);
+        Check(!ownedV.loot && std::strcmp(ownedV.rule, "already in collection") == 0,
+              "Q1: onlyMissingMode skips already-owned / learned recipe item");
+
+        // Active Pinned Goal ingredient allowed when autoLootGoals is on, skipped when off
+        ctx.allowGoals = true;
+        ctx.isGoalNeed = true;
+        Check(Rules::DecideWithCollectionFilter(learnedRecipe, cfg, ctx).loot,
+              "Q1: onlyMissingMode allows active Pinned Goal ingredient when autoLootGoals is on");
+        ctx.allowGoals = false;
+        Check(!Rules::DecideWithCollectionFilter(learnedRecipe, cfg, ctx).loot,
+              "Q1: onlyMissingMode skips goal ingredient when autoLootGoals is off");
+
+        // Item outside catalog (key==0 or not in catalog) is skipped
+        ctx.inCatalog = false;
+        ctx.isMissing = true;
+        ctx.isGoalNeed = false;
+        const Rules::Verdict uncatV = Rules::DecideWithCollectionFilter(normalMissing, cfg, ctx);
+        Check(!uncatV.loot && std::strcmp(uncatV.rule, "not in collection catalog") == 0,
+              "Q1: onlyMissingMode skips items outside Checklist catalog");
+
+        // Currency follows normal Currency class rule when owned
+        Item copper{};
+        copper.key = 1;
+        copper.stringKey = "Money_Copper";
+        copper.name = "Copper";
+        copper.klass = "currency";
+        copper.value = 1;
+        ctx.inCatalog = true;
+        ctx.isMissing = false;
+        cfg.minValueCopper = 0;
+        Check(Rules::DecideWithCollectionFilter(copper, cfg, ctx).loot,
+              "Q1: owned currency still follows enabled Currency class rule");
+        cfg.classRule["currency"] = 0;
+        Check(!Rules::DecideWithCollectionFilter(copper, cfg, ctx).loot,
+              "Q1: owned currency is skipped when Currency class rule is off");
+
+        // Hard safety guards must NEVER be overridden by onlyMissingMode
+        ctx.inCatalog = true;
+        ctx.isMissing = true;
+        ctx.allowGoals = true;
+        ctx.isGoalNeed = true;
+
+        Item questIt = normalMissing;
+        questIt.tags = " quest ";
+        Check(!Rules::DecideWithCollectionFilter(questIt, cfg, ctx).loot,
+              "Q1: hard safety refuses quest item even if missing");
+
+        Item devIt = normalMissing;
+        devIt.klass = "dev";
+        Check(!Rules::DecideWithCollectionFilter(devIt, cfg, ctx).loot,
+              "Q1: hard safety refuses dev item even if missing");
+
+        Item protIt = normalMissing;
+        protIt.tags = " housing-only ";
+        Check(!Rules::DecideWithCollectionFilter(protIt, cfg, ctx).loot,
+              "Q1: hard safety refuses protected housing-only item even if missing");
+
+        Config neverCfg = cfg;
+        neverCfg.itemRule[normalMissing.key] = -1;
+        Check(!Rules::DecideWithCollectionFilter(normalMissing, neverCfg, ctx).loot,
+              "Q1: hard safety refuses explicit item Never override");
+
+        Config tagNeverCfg = cfg;
+        Item herbIt = normalMissing;
+        herbIt.tags = " herb ";
+        tagNeverCfg.tagRule["herb"] = -1;
+        Check(!Rules::DecideWithCollectionFilter(herbIt, tagNeverCfg, ctx).loot,
+              "Q1: hard safety refuses explicit tag Never rule");
+
+        // Catalog not ready safely falls back to normal Rules::Decide
+        Rules::OnlyMissingContext notReady{};
+        notReady.onlyMissingMode = true;
+        notReady.catalogReady = false;
+        notReady.inCatalog = false;
+        notReady.isMissing = false;
+        Config allowCfg;
+        Check(Rules::DecideWithCollectionFilter(learnedRecipe, allowCfg, notReady).loot,
+              "Q1: falls back to Rules::Decide when Checklist catalog is not ready");
+    }
+
+    // === Q2: Confirmed dev exclusion + legitimate dev exceptions + no-source filter ===
+    {
+        Check(Checklist::IsCatalogReady(), "Q2: Checklist catalog is ready");
+        Check(static_cast<int>(Checklist::Catalog().size()) == 8262,
+              "Q2: Checklist catalog denominator is 8262 after excluding 117 confirmed dev/QA/cut items");
+
+        // Confirmed dev/QA/cut items excluded
+        Check(!Checklist::IsInCatalog(1002710), "Q2: excludes Dev_QA0 profiling placeholder");
+        Check(!Checklist::IsInCatalog(1006180), "Q2: excludes dev_ocean_qa1 TEMP placeholder");
+        Check(!Checklist::IsInCatalog(250999),  "Q2: excludes blank-name dev test axe");
+        Check(!Checklist::IsInCatalog(1006828), "Q2: excludes internal Empty_Helm dummy");
+        Check(!Checklist::IsInCatalog(410011),  "Q2: excludes internal boss clone weapon");
+        Check(!Checklist::IsInCatalog(1006632), "Q2: excludes internal Weddingattire dummy");
+
+        // Legitimate obtainable player items mistakenly tagged class=="dev" kept
+        Check(Checklist::IsInCatalog(1001725), "Q2: keeps legitimate Trade_Cheese_PackedInVehicle");
+        Check(Checklist::IsInCatalog(19994),   "Q2: keeps legitimate Abyss_InfiniteStat_Sp3");
+        Check(Checklist::IsInCatalog(1005447), "Q2: keeps legitimate Test_OneHandSpeargun (Harpoon Gun)");
+
+        // Persisted checklist rows for excluded dev keys are never deleted on save/reload
+        Checklist::SetManual(1006828, 1);
+        Check(Checklist::Save(true), "Q2: Checklist::Save preserves excluded dev key row");
+        Checklist::Load(false);
+        Check(Checklist::StateOf(1006828).manual == 1,
+              "Q2: persisted owned row for excluded dev item is retained on disk");
+        Checklist::SetManual(1006828, -1);
+        Checklist::Save(true);
+
+        // No-source filter interaction (including mode 9 override)
+        const std::string emptySrc;
+        const std::string shopSrc = "Loja: Ugmon (Hernand Trade Manager)";
+        const std::string questSrc = "Missao: A Wider World";
+        Check(Checklist::PassesSourceFilter(emptySrc, 0, false),
+              "Q2: all-sources with hideNoSource=false shows items without source");
+        Check(!Checklist::PassesSourceFilter(emptySrc, 0, true),
+              "Q2: all-sources with hideNoSource=true hides items without source");
+        Check(Checklist::PassesSourceFilter(shopSrc, 0, true),
+              "Q2: all-sources with hideNoSource=true keeps sourced items");
+        Check(Checklist::PassesSourceFilter(emptySrc, 9, true),
+              "Q2: mode 9 ('No source listed') overrides hideNoSource=true and shows unsourced items");
+        Check(!Checklist::PassesSourceFilter(shopSrc, 9, true),
+              "Q2: mode 9 ('No source listed') still excludes sourced items");
+        Check(Checklist::PassesSourceFilter(shopSrc, 1, true) && !Checklist::PassesSourceFilter(questSrc, 1, true),
+              "Q2: mode 1 ('Shops') matches shop sources and rejects quest sources");
+    }
+
+    // === Q3: Storage panel clamping, default fallback, and #OPT12 persistence ===
+    {
+        // Default fallback on 1280x720
+        const auto def720 = MapOverlayUtil::ComputeStoragePanelRect(1280.0f, 720.0f, 1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        Check(def720.w >= 160.0f && def720.h >= 180.0f &&
+              def720.x >= 8.0f && def720.y >= 8.0f &&
+              def720.x + def720.w <= 1280.0f - 8.0f + 0.01f &&
+              def720.y + def720.h <= 720.0f - 8.0f + 0.01f,
+              "Q3: default fallback on 1280x720 stays fully on-screen with usable size");
+
+        // Off-screen and invalid saved coordinates clamp cleanly on 1280x720
+        const auto off720 = MapOverlayUtil::ComputeStoragePanelRect(1280.0f, 720.0f, 1.0f, 1.5f, 2.0f, 0.01f, 5.0f);
+        Check(off720.w >= 160.0f && off720.w <= 1280.0f - 16.0f &&
+              off720.h >= 180.0f && off720.h <= 720.0f - 16.0f &&
+              off720.x >= 8.0f && off720.x + off720.w <= 1280.0f - 8.0f + 0.01f &&
+              off720.y >= 8.0f && off720.y + off720.h <= 720.0f - 8.0f + 0.01f,
+              "Q3: off-screen/tiny/oversized saved geometry clamps inside 1280x720 viewport");
+
+        // NaN inputs fall back cleanly to default formula
+        const float qnan = std::numeric_limits<float>::quiet_NaN();
+        const auto nanRect = MapOverlayUtil::ComputeStoragePanelRect(1920.0f, 1080.0f, 1.0f, qnan, qnan, qnan, qnan);
+        const auto def1080 = MapOverlayUtil::ComputeStoragePanelRect(1920.0f, 1080.0f, 1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+        Check(std::fabs(nanRect.x - def1080.x) < 0.01f && std::fabs(nanRect.y - def1080.y) < 0.01f &&
+              std::fabs(nanRect.w - def1080.w) < 0.01f && std::fabs(nanRect.h - def1080.h) < 0.01f,
+              "Q3: NaN saved geometry falls back identically to default formula");
+
+        // Round-trip normalize -> compute
+        float nx = 0, ny = 0, nw = 0, nh = 0;
+        MapOverlayUtil::NormalizeStoragePanelRect(1920.0f, 1080.0f, 400.0f, 200.0f, 320.0f, 480.0f, nx, ny, nw, nh);
+        const auto rt = MapOverlayUtil::ComputeStoragePanelRect(1920.0f, 1080.0f, 1.0f, nx, ny, nw, nh);
+        Check(std::fabs(rt.x - 400.0f) < 0.5f && std::fabs(rt.y - 200.0f) < 0.5f &&
+              std::fabs(rt.w - 320.0f) < 0.5f && std::fabs(rt.h - 480.0f) < 0.5f,
+              "Q3: NormalizeStoragePanelRect -> ComputeStoragePanelRect round-trips accurately");
+
+        // Persistence round-trip via MapPins (#OPT12)
+        RadarOptions orig = MapPins::GetOptions();
+        RadarOptions modOpt = orig;
+        modOpt.autoLootOnlyMissing = true;
+        modOpt.hideNoSourceItems   = true;
+        modOpt.storagePosX         = 0.25f;
+        modOpt.storagePosY         = 0.15f;
+        modOpt.storageSizeW        = 0.20f;
+        modOpt.storageSizeH        = 0.45f;
+        MapPins::SetOptions(modOpt);
+        Check(MapPins::Save(true), "Q3/Q1/Q2: MapPins::Save writes #OPT12 cleanly");
+        MapPins::Load();
+        const RadarOptions loaded = MapPins::GetOptions();
+        Check(loaded.autoLootOnlyMissing && loaded.hideNoSourceItems &&
+              std::fabs(loaded.storagePosX - 0.25f) < 0.001f &&
+              std::fabs(loaded.storagePosY - 0.15f) < 0.001f &&
+              std::fabs(loaded.storageSizeW - 0.20f) < 0.001f &&
+              std::fabs(loaded.storageSizeH - 0.45f) < 0.001f,
+              "Q3/Q1/Q2: MapPins::Load restores #OPT12 options and storage geometry");
+
+        // Reset restores sentinel -1.0f values cleanly
+        modOpt.storagePosX = modOpt.storagePosY = modOpt.storageSizeW = modOpt.storageSizeH = -1.0f;
+        modOpt.autoLootOnlyMissing = false;
+        modOpt.hideNoSourceItems = false;
+        MapPins::SetOptions(modOpt);
+        MapPins::Save(true);
+        MapPins::Load();
+        const RadarOptions resetLoaded = MapPins::GetOptions();
+        Check(!resetLoaded.autoLootOnlyMissing && !resetLoaded.hideNoSourceItems &&
+              resetLoaded.storagePosX < 0.0f && resetLoaded.storagePosY < 0.0f &&
+              resetLoaded.storageSizeW < 0.0f && resetLoaded.storageSizeH < 0.0f,
+              "Q3: reset sentinel -1.0f persists cleanly across Save/Load");
+        MapPins::SetOptions(orig);
+        MapPins::Save(true);
+    }
 }
 
 int main(int argc, char** argv)
@@ -2062,6 +2846,10 @@ int main(int argc, char** argv)
     LocPackTests();
     CompatResolveTests(appdata);
     AuditRegressionTests();
+    RosterSyncTests();
+    KnowledgeSyncTests();
+    WorldMapOverlayFixTests();
+    FeatureBlockQ1Q2Q3Tests(appdata);
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

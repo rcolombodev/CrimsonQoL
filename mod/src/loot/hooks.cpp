@@ -461,14 +461,19 @@ namespace ml::loot::hooks
         // name comes back null or as something absurd, and that single line
         // separates "the pointer went stale" from "the game faulted on its own
         // business" without any further guessing.
-        char shape[160] = "";
+        char shape[192] = "";
         {
             const char* rtti = mem::RttiShort(comp);
+            uintptr_t vt = 0;
+            const bool hasVt = mem::ReadPtr(comp, &vt);
             unsigned char head[16] = {};
             const bool readable = mem::Readable(comp, 0x400);
             const bool got = mem::ReadBytes(comp, head, sizeof head);
-            int w = snprintf(shape, sizeof shape, "comp %p rtti %s readable %d",
-                             reinterpret_cast<void*>(comp), rtti ? rtti : "(none)", readable ? 1 : 0);
+            int w = snprintf(shape, sizeof shape, "comp %p rtti %s vt %s+0x%llX readable %d",
+                             reinterpret_cast<void*>(comp), rtti ? rtti : "(none)",
+                             (hasVt && mem::InImage(vt)) ? "img" : "raw",
+                             static_cast<unsigned long long>((hasVt && mem::InImage(vt)) ? mem::Rva(vt) : vt),
+                             readable ? 1 : 0);
             if (got)
             {
                 w += snprintf(shape + w, sizeof shape - w, " head");
@@ -479,22 +484,20 @@ namespace ml::loot::hooks
 
         // And the picture decides whether the call happens at all. Every good
         // drive in every log on hand, 25 of them, names
-        // ClientGimmickActorComponent; riquea's two faults on 30 September 2026
+        // ClientGimmickActorComponent (or matches its cached vtable on
+        // RTTI-stripped builds); riquea's two faults on 30 September 2026
         // named nothing and MovementExpansion. Catching the fault inside the
         // game's driver does not save the process, because the driver dies
         // holding its own state and the thread faults again executing address
         // 0, so a component that is not a gimmick is refused here, before
         // anything is called, and driving stays on for everything else.
+        if (!game::IsGimmickComponent(comp))
         {
-            const char* rtti = mem::RttiShort(comp);
-            if (!rtti || !strstr(rtti, "GimmickActorComponent"))
-            {
-                static volatile LONG s_refused = 0;
-                if (InterlockedIncrement(&s_refused) <= 10)
-                    LOG("[drive] refused event %08X at target %08X: the object is no longer a gimmick "
-                        "component (%s), so it was freed after the drive was queued", eventId, targetEid, shape);
-                return false;
-            }
+            static volatile LONG s_refused = 0;
+            if (InterlockedIncrement(&s_refused) <= 10)
+                LOG("[drive] refused event %08X at target %08X: the object is no longer a gimmick "
+                    "component (%s), so it was freed after the drive was queued", eventId, targetEid, shape);
+            return false;
         }
 
         bool changed = false;
@@ -2136,8 +2139,30 @@ namespace ml::loot::hooks
         const uintptr_t next = reinterpret_cast<uintptr_t>(holder);
         if (prev == next) return;
         g_playerHolders.SetServer(holder);
-        LOG("[cap] recorded server player holder %p (owner=%08X)",
-            holder, g_playerHolders.OwnerEid());
+        uint16_t b0Cap = 0, b0SlotN = 0, b3Cap = 0, b3SlotN = 0;
+        uintptr_t barr = 0; uint32_t bn = 0;
+        char detail[128] = "";
+        if (ml::loot::detail::SafeReadPtr(next + ml::sig::kOff_Inv_Buckets, &barr) &&
+            ml::loot::detail::SafeRead32(next + ml::sig::kOff_Inv_BucketN, &bn) && bn > 0 && bn <= 64)
+        {
+            int w = 0;
+            uintptr_t bk = 0;
+            if (ml::loot::detail::SafeReadPtr(barr + 8ull * ml::sig::kInv_BagBucket, &bk) &&
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &b0Cap))
+            {
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_SlotN, &b0SlotN);
+                w += snprintf(detail + w, sizeof detail - w, " bk[0]=%u(slotN=%u)", b0Cap, b0SlotN);
+            }
+            if (bn > ml::sig::kInv_PersonalStorageBucketFallback &&
+                ml::loot::detail::SafeReadPtr(barr + 8ull * ml::sig::kInv_PersonalStorageBucketFallback, &bk) &&
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &b3Cap))
+            {
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_SlotN, &b3SlotN);
+                w += snprintf(detail + w, sizeof detail - w, " bk[3]=%u(slotN=%u)", b3Cap, b3SlotN);
+            }
+        }
+        LOG("[cap] recorded server player holder %p (owner=%08X)%s",
+            holder, g_playerHolders.OwnerEid(), detail);
     }
 
     bool NeedsServerPlayerHolder()
@@ -2156,15 +2181,33 @@ namespace ml::loot::hooks
         if (!holderOrComponent) return;
         const Config& cfg = Settings::Get();
         uint16_t bagType = 0xFFFF;
+        ml::loot::BucketCapSummary summary{};
         const int changed = ml::loot::ApplyConfiguredBucketCapsWithConfig(
-            holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots, &bagType);
+            holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots, &bagType, &summary);
         if (bagType != 0xFFFF)
             g_bagBucketType.store(bagType, std::memory_order_relaxed);
-        if (changed > 0 && cfg.debugLog)
+        if (changed > 0)
         {
-            LOG("[cap] updated %d bucket cap(s) on holder %p (bagMax=%d, storageMax=%d)",
-                changed, holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots);
+            const char* role = (holderOrComponent == g_playerHolders.Server()) ? "server"
+                             : (holderOrComponent == g_playerHolders.Client()) ? "client"
+                                                                               : "holder";
+            char detail[128] = "";
+            int w = 0;
+            if (summary.bag.present)
+                w += snprintf(detail + w, sizeof detail - w, " bk[0]:%u->%u(slotN=%u)",
+                              summary.bag.oldCap, summary.bag.newCap, summary.bag.slotN);
+            if (summary.storage.present)
+                w += snprintf(detail + w, sizeof detail - w, " bk[3]:%u->%u(slotN=%u)",
+                              summary.storage.oldCap, summary.storage.newCap, summary.storage.slotN);
+            LOG("[cap] updated %d bucket cap(s) on %s holder %p (bagMax=%d, storageMax=%d)%s",
+                changed, role, holderOrComponent, cfg.bagMaxSlots, cfg.storageMaxSlots, detail);
         }
+    }
+
+    void ApplyConfiguredBucketCapsToKnownServerHolder()
+    {
+        if (void* const server = g_playerHolders.Server())
+            ApplyConfiguredBucketCaps(server);
     }
 
     static void ApplyConfiguredBucketCapsIfPlayer(const char* what, uint64_t a1)

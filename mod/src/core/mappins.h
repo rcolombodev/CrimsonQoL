@@ -1,5 +1,7 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace ml
@@ -47,6 +49,8 @@ namespace ml
         uint32_t mapItemPresetMasks[3] = {};
         bool  autoLootGoals     = false;  // automatically prioritize/collect ingredients needed for Pinned Goals
         bool  autoLootMissing   = false;  // collector mode: pick up unowned collection items even if category switch is off
+        bool  autoLootOnlyMissing = false; // exclusive mode: only auto-loot missing collection items (+ active goal needs if autoLootGoals)
+        bool  hideNoSourceItems = false;  // filter out items with no obtainment source listed in Collection UI
         int   alwaysLootMinTier = 0;      // 0 = off, 2..5 = override class/floor filters for Tier N+ items
         bool  skipTier1Gear     = false;  // skip loose Tier 1 unstackable gear on the ground
         float menuScale         = 1.0f;   // user scale multiplier for the collection window and its text
@@ -66,6 +70,10 @@ namespace ml
         float radarOffsetY      = 22.0f;  // vertical margin in px (at scale 1.0) from chosen corner
         float compassPosX       = 0.5f;   // 0..1 normalized horizontal compass position (0.5 = centered)
         float compassPosY       = -1.0f;  // 0..1 normalized vertical compass position (-1 = legacy top default)
+        float storagePosX       = -1.0f;  // 0..1 normalized personal storage overlay X (-1 = resolution-relative default)
+        float storagePosY       = -1.0f;  // 0..1 normalized personal storage overlay Y (-1 = resolution-relative default)
+        float storageSizeW      = -1.0f;  // 0..1 normalized personal storage overlay W (-1 = resolution-relative default)
+        float storageSizeH      = -1.0f;  // 0..1 normalized personal storage overlay H (-1 = resolution-relative default)
     };
 
     // Persistent world map pins and tactical radar configuration.
@@ -91,5 +99,57 @@ namespace ml
         RadarOptions GetOptions();
         void         SetOptions(const RadarOptions& opts);
         void         FollowPin(uint32_t id);
+    }
+
+    // Pure helpers shared by the World Map overlay and unit tests.
+    namespace MapOverlayUtil
+    {
+        // Selects the best obtainment segment from a '|'-delimited itemsources.tsv string.
+        // Skips a leading self-referential upgrade/refinement crafting recipe (EN or PT-BR)
+        // when a later segment exists, falling back to segment 0 if no other segment exists.
+        std::string SelectTooltipSourceSegment(const std::string& rawSources,
+                                               const char* itemNameEn,
+                                               const char* itemNamePtBr = nullptr,
+                                               const char* itemNameLoc = nullptr);
+
+        struct MapPinCandidate
+        {
+            size_t   index    = 0;
+            uint32_t itemKey  = 0;
+            PinKind  kind     = PinKind::Custom;
+            bool     followed = false;
+            float    distance = 0.0f;
+            float    screenX  = 0.0f;
+            float    screenY  = 0.0f;
+        };
+
+        // Prioritizes followed pins first then closest to player, collapses duplicate pins
+        // sharing the same non-zero itemKey into a single winner (never collapsing itemKey==0
+        // chests across the map), and deduplicates overlapping markers of the same kind/itemKey
+        // within clusterRadiusPx in screen space without ever dropping a followed pin.
+        std::vector<size_t> SelectWorldMapPins(std::vector<MapPinCandidate> candidates,
+                                               float clusterRadiusPx,
+                                               size_t maxVisible);
+
+        struct StoragePanelRect
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            float w = 0.0f;
+            float h = 0.0f;
+        };
+
+        // Computes clamped pixel rect for the Personal Storage transfer overlay.
+        // Negative or non-finite saved normalized coordinates fall back to the
+        // resolution-relative default formula; result is always clamped on-screen.
+        StoragePanelRect ComputeStoragePanelRect(float displayW, float displayH, float scale,
+                                                 float savedNormX, float savedNormY,
+                                                 float savedNormW, float savedNormH);
+
+        // Converts live pixel geometry into clamped 0..1 normalized coordinates for persistence.
+        void NormalizeStoragePanelRect(float displayW, float displayH,
+                                       float x, float y, float w, float h,
+                                       float& outNormX, float& outNormY,
+                                       float& outNormW, float& outNormH);
     }
 }

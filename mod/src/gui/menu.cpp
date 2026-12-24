@@ -57,6 +57,7 @@ namespace ml::gui
 {
     static ImVec4  g_mapTypePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
     static ImVec4  g_storagePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
+    static bool    g_storageResetPending = false;
     static float   g_scale = 1.0f;
     static float   g_baseScale = 1.0f;
     static float   g_userScale = 1.0f;
@@ -2511,6 +2512,8 @@ namespace ml::gui
             bool loptChg = false;
             loptChg |= CfgToggle(TR("Collector Mode: auto-loot missing items"), &lopt.autoLootMissing,
                                  "Collects unowned collectibles, gear, books and recipes automatically even if their category is off (quests, theft and Never rules remain protected).");
+            loptChg |= CfgToggle(TR("Loot only missing collection items"), &lopt.autoLootOnlyMissing,
+                                 "Exclusive mode: auto-loots only missing collection items (skipping already-owned items and learned recipes, books or documents synced from your save), without needing to disable category switches. Pinned Goal ingredients are still collected when auto-loot goals is on, and coins follow your Currency rule. Quests, dev items, theft and explicit Never rules remain protected.");
             loptChg |= CfgToggle(TR("Skip loose Tier 1 gear"), &lopt.skipTier1Gear,
                                  "Leaves unstackable Tier 1 weapons, armor and accessories on the ground (explicit Always rules and Collector Mode still pick up missing ones).");
             const char* tierOpts[] = { TR("Off"), TR("Tier 2+ (Green)"), TR("Tier 3+ (Blue)"), TR("Tier 4+ (Purple)"), TR("Tier 5 (Gold)") };
@@ -7045,6 +7048,7 @@ namespace ml::gui
                 {
                     if (s_onlyNearby != 0) ++activeFilterCount;
                     if (s_originFilter != 0) ++activeFilterCount;
+                    if (opt.hideNoSourceItems && s_originFilter != 9) ++activeFilterCount;
                     if (s_tierFilter != 0) ++activeFilterCount;
                 }
                 if (canCraftBrowse)
@@ -7249,9 +7253,11 @@ namespace ml::gui
                 };
 
                 bool forceNearRefresh = false;
-                const bool hasAnyFilter = (s_query[0] != 0 || s_onlyMissing != 0 ||
+                const bool hasTransientFilter = (s_query[0] != 0 || s_onlyMissing != 0 ||
                                            (!inSetsMode && !inMountsMode && !inPetsMode && (s_onlyNearby != 0 || s_originFilter != 0 || s_tierFilter != 0)) ||
                                            (canCraftBrowse && ((inCraftMode && s_craftStation != 0) || s_craftReadyOnly || s_craftProfitOnly)));
+                const bool hasHideNoSrcChip = (!inSetsMode && !inMountsMode && !inPetsMode && opt.hideNoSourceItems && s_originFilter != 9);
+                const bool hasAnyFilter = hasTransientFilter || hasHideNoSrcChip;
                 auto clearAllFilters = [&]() {
                     s_query[0] = 0;
                     s_onlyMissing = 0;
@@ -7262,7 +7268,7 @@ namespace ml::gui
                     s_craftReadyOnly = false;
                     s_craftProfitOnly = false;
                 };
-                if (hasAnyFilter && !ImGui::GetIO().WantTextInput && g_rebindTarget < 0 && ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+                if (hasTransientFilter && !ImGui::GetIO().WantTextInput && g_rebindTarget < 0 && ImGui::IsKeyPressed(ImGuiKey_Escape, false))
                     clearAllFilters();
 
                 const ImU32 chipGold = ImGui::ColorConvertFloat4ToU32(kGold);
@@ -7296,6 +7302,20 @@ namespace ml::gui
                         ImGui::TextDisabled("%s", TR("Source"));
                         ImGui::SetNextItemWidth(260.0f * g_scale);
                         ImGui::Combo("##cc_origin", &s_originFilter, orgNames, 10);
+                        ImGui::Dummy(ImVec2(0, 3.0f * g_scale));
+                        if (ml::ui::Widgets::FilterChip(TR("Hide items with no source listed"), opt.hideNoSourceItems, chipGold, g_scale, 10.0f, 4.0f))
+                        {
+                            opt.hideNoSourceItems = !opt.hideNoSourceItems;
+                            optChanged = true;
+                        }
+                        if (ImGui::IsItemHovered())
+                        {
+                            ImGui::BeginTooltip();
+                            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                            ImGui::TextUnformatted(TR("Hides items without an obtainment source listed. Selecting 'No source listed' in Source temporarily overrides this filter."));
+                            ImGui::PopTextWrapPos();
+                            ImGui::EndTooltip();
+                        }
 
                         ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
                         ImGui::TextDisabled("%s", TR("Tier"));
@@ -7402,6 +7422,14 @@ namespace ml::gui
                         {
                             if (tryActiveChip("act_org", orgNames[s_originFilter], chipGold)) s_originFilter = 0;
                         }
+                        if (opt.hideNoSourceItems && s_originFilter != 9)
+                        {
+                            if (tryActiveChip("act_hns", TR("Hide items with no source listed"), chipGold))
+                            {
+                                opt.hideNoSourceItems = false;
+                                optChanged = true;
+                            }
+                        }
                         if (s_tierFilter != 0)
                         {
                             const char* tName = TR("Tier");
@@ -7427,10 +7455,13 @@ namespace ml::gui
                         }
                     }
 
-                    if (!firstChip) ImGui::SameLine(0.0f, 6.0f * g_scale);
-                    const ImVec4 clrBg(0.42f, 0.14f, 0.14f, 0.94f);
-                    if (PrettyButton(clrLbl, false, &clrBg, 9.0f, 3.0f, 3.0f))
-                        clearAllFilters();
+                    if (hasTransientFilter)
+                    {
+                        if (!firstChip) ImGui::SameLine(0.0f, 6.0f * g_scale);
+                        const ImVec4 clrBg(0.42f, 0.14f, 0.14f, 0.94f);
+                        if (PrettyButton(clrLbl, false, &clrBg, 9.0f, 3.0f, 3.0f))
+                            clearAllFilters();
+                    }
                 }
 
                 // Pet type tabs right below when browsing Pets (Todos, Caes, Gatos, Aves, Outros)
@@ -8209,6 +8240,7 @@ namespace ml::gui
                 static int         s_cOrigin        = -1;
                 static int         s_cTier          = 99;
                 static bool        s_cNoSpoil       = false;
+                static bool        s_cHideNoSrc     = false;
                 static std::string s_cQuery;
                 static uint64_t    s_cVer           = 0;
                 static uint64_t    s_cNearSetStamp  = 0;
@@ -8221,43 +8253,15 @@ namespace ml::gui
                                         s_cSort != s_sortMode || s_cCraftSt != s_craftStation ||
                                         s_cCraftRdy != s_craftReadyOnly || s_cCraftProf != s_craftProfitOnly ||
                                         s_cOrigin != s_originFilter || s_cTier != s_tierFilter ||
-                                        s_cNoSpoil != opt.noSpoilers || s_cQuery != q || s_cVer != curVer);
+                                        s_cNoSpoil != opt.noSpoilers || s_cHideNoSrc != opt.hideNoSourceItems ||
+                                        s_cQuery != q || s_cVer != curVer);
                 // When filtering only-nearby items, wait at least 3.0s between key-set updates so tiles stay steady under the cursor;
-                // when simply sorting a full category by closest, NEVER auto-jump rows on movement â€” user clicks "Refresh" or changes filter.
+                // when simply sorting a full category by closest, NEVER auto-jump rows on movement — user clicks "Refresh" or changes filter.
                 const bool nearSetDirty = (s_onlyNearby != 0 && s_cNearSetStamp != nearSetStamp && (nowMs - s_lastNearMs >= 3000));
                 const bool dirtyList = baseDirty || nearSetDirty;
 
                 auto matchesOrigin = [&](uint32_t key) -> bool {
-                    if (s_originFilter == 0) return true;
-                    const std::string& src = Checklist::SourcesOf(key);
-                    if (s_originFilter == 9) return src.empty();
-                    if (src.empty()) return false;
-                    // Language-independent source prefix table keyed by internal origin filter ID (1..7).
-                    struct OriginPrefix { const char* prefix; int group; };
-                    static constexpr OriginPrefix kOriginPrefixes[] = {
-                        { "Loja: ",             1 }, { "Shop/Obj: ",        1 },
-                        { "Bau/Caixa: ",        2 }, { "Chao do mundo: ",   2 },
-                        { "Objeto no mundo: ",  2 }, { "Chest/Obj: ",       2 }, { "Local no mapa: ", 2 },
-                        { "Dropa de: ",         3 }, { "Equip/Drop: ",      3 },
-                        { "Drop: ",             3 }, { "Furtar: ",          3 }, { "Esfolar: ",       3 },
-                        { "Missao: ",           4 }, { "Expedicao: ",       4 },
-                        { "Fabricar: ",         5 }, { "Craft: ",           5 },
-                        { "Projeto: ",          5 }, { "Projeto do site: ", 5 }, { "Receita ensina: ", 5 },
-                        { "Confianca: ",        6 }, { "Gift: ",            6 },
-                        { "Putpocket: ",        6 }, { "Threat: ",          6 },
-                        { "Captura/Pesca: ",    7 }, { "Coleta no mundo: ", 7 },
-                        { "Coletar: ",          7 }, { "Capturar: ",        7 },
-                        { "Pesquisa: ",         7 }, { "MiniGame_Success: ", 7 }, { "Help: ", 7 },
-                    };
-                    if (s_originFilter == 8)
-                    {
-                        for (const auto& op : kOriginPrefixes)
-                            if (src.find(op.prefix) != std::string::npos) return false;
-                        return true;
-                    }
-                    for (const auto& op : kOriginPrefixes)
-                        if (op.group == s_originFilter && src.find(op.prefix) != std::string::npos) return true;
-                    return false;
+                    return Checklist::PassesSourceFilter(Checklist::SourcesOf(key), s_originFilter, opt.hideNoSourceItems);
                 };
                 auto matchesTier = [&](int t) -> bool {
                     if (s_tierFilter == 0) return true;
@@ -8280,6 +8284,7 @@ namespace ml::gui
                     s_cOrigin       = s_originFilter;
                     s_cTier         = s_tierFilter;
                     s_cNoSpoil      = opt.noSpoilers;
+                    s_cHideNoSrc    = opt.hideNoSourceItems;
                     s_cQuery        = q;
                     s_cVer          = curVer;
                     s_cNearSetStamp = nearSetStamp;
@@ -11168,6 +11173,17 @@ namespace ml::gui
         optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
         optChanged |= CfgToggle(TR("Auto-Pin Chests & Missing"), &opt.autoPinChests);
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
+        ImGui::Spacing();
+        if (PrettyButton(TR("Reset storage window"), false, nullptr, 10.0f, 4.5f, 3.0f))
+        {
+            opt.storagePosX  = -1.0f;
+            opt.storagePosY  = -1.0f;
+            opt.storageSizeW = -1.0f;
+            opt.storageSizeH = -1.0f;
+            optChanged = true;
+            g_storageResetPending = true;
+        }
+        Help("Restores the Personal Storage transfer overlay to its default position and size.");
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("map_cfg_radar", TR("Tactical Radar & Compass"), nullptr, g_fontSub, g_scale);
@@ -14359,7 +14375,7 @@ namespace ml::gui
             sq.rarityMask = options.mapRarityMask;
             sq.hideOwned = true;
             sq.hideOpenedChests = true;
-            sq.acquireOnly = false;
+            sq.acquireOnly = true;
             const std::vector<RadarCache::StaticNode>& cached =
                 RadarCache::WorldMapCache().QueryStatic(sq, version, chestVersion);
 
@@ -14471,6 +14487,11 @@ namespace ml::gui
                         MapPins::SetOptions(mapOptions);
                     }
                 }
+                ImGui::Spacing();
+                if (ImGui::SmallButton(TR("Clear Auto Pins")))
+                {
+                    MapPins::ClearAutoPins();
+                }
                 const ImVec2 panelPos = ImGui::GetWindowPos();
                 const ImVec2 panelSize = ImGui::GetWindowSize();
                 g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
@@ -14541,31 +14562,35 @@ namespace ml::gui
         };
 
         static std::vector<MapPin> s_ovMapPins;
-        static std::unordered_set<uint32_t> s_ovPinnedItems;
         static ULONGLONG s_ovPinsAt = 0;
+        static uint64_t  s_ovPinsVer = 0;
         if (drawMapIcons)
         {
             const ULONGLONG nowPinsMs = GetTickCount64();
-            if (s_ovPinsAt == 0 || (nowPinsMs - s_ovPinsAt) >= 250)
+            const uint64_t curPinsVer = MapPins::Version();
+            if (s_ovPinsAt == 0 || s_ovPinsVer != curPinsVer || (nowPinsMs - s_ovPinsAt) >= 250)
             {
                 s_ovPinsAt = nowPinsMs;
+                s_ovPinsVer = curPinsVer;
                 s_ovMapPins = MapPins::Snapshot();
-                s_ovPinnedItems.clear();
-                s_ovPinnedItems.reserve(s_ovMapPins.size());
-                for (const MapPin& pin : s_ovMapPins)
-                    if (pin.itemKey) s_ovPinnedItems.insert(pin.itemKey);
             }
         }
         const std::vector<MapPin>& pins = s_ovMapPins;
-        const std::unordered_set<uint32_t>& pinnedItems = s_ovPinnedItems;
         if (drawMapIcons)
         {
             size_t visibleMarkers = 0;
-            for (const MapPin& pin : pins)
+            std::vector<MapOverlayUtil::MapPinCandidate> pinCands;
+            pinCands.reserve(pins.size());
+            for (size_t pi = 0; pi < pins.size(); ++pi)
             {
+                const MapPin& pin = pins[pi];
+                const bool followed = (options.followedPin != 0 && options.followedPin == pin.id);
                 if (pin.itemKey && Checklist::IsOwned(pin.itemKey)) continue;
+                if (!followed && pin.kind == PinKind::Chest && OpenedChests::IsOpened(pin.x, pin.y, pin.z)) continue;
+                const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
+                if (!followed && (!std::isfinite(distance) || distance > options.mapItemRadius)) continue;
                 const Item* item = pin.itemKey ? ItemDb::Find(pin.itemKey) : nullptr;
-                if (item)
+                if (item && !followed)
                 {
                     const int category = static_cast<int>(Checklist::CategoryOf(*item));
                     if (category < 0 || category >= static_cast<int>(ChecklistCat::Count) ||
@@ -14573,16 +14598,30 @@ namespace ml::gui
                     const int tier = std::clamp(item->tier, 0, 5);
                     if ((options.mapRarityMask & (1u << tier)) == 0) continue;
                 }
+                const ImVec2 p = project(pin.x, pin.z);
+                if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) continue;
+                pinCands.push_back({ pi, pin.itemKey, pin.kind, followed, distance, p.x, p.y });
+            }
+
+            const std::vector<size_t> selectedPins = MapOverlayUtil::SelectWorldMapPins(
+                std::move(pinCands), 14.0f * g_scale, static_cast<size_t>(std::max(0, options.mapIconLimit)));
+            std::unordered_set<uint32_t> drawnPinKeys;
+            drawnPinKeys.reserve(selectedPins.size());
+            for (size_t pi : selectedPins)
+            {
+                const MapPin& pin = pins[pi];
+                const Item* item = pin.itemKey ? ItemDb::Find(pin.itemKey) : nullptr;
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
                 drawMarker(item, pin.x, pin.y, pin.z, pin.kind, pin.id, options.followedPin == pin.id,
                            item ? ItemDisplayName(item) : pin.name, distance);
+                if (pin.itemKey) drawnPinKeys.insert(pin.itemKey);
                 if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
             }
             if (visibleMarkers < static_cast<size_t>(options.mapIconLimit))
             {
                 for (const GameMapItemMarker& row : s_missing)
                 {
-                    if (pinnedItems.find(row.item->key) != pinnedItems.end()) continue;
+                    if (drawnPinKeys.find(row.item->key) != drawnPinKeys.end()) continue;
                     const ImVec2 p = project(row.coord.x, row.coord.z);
                     if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) continue;
                     drawMarker(row.item, row.coord.x, row.coord.y, row.coord.z, PinKind::Collectible, 0, false,
@@ -14600,7 +14639,12 @@ namespace ml::gui
         static float s_tooltipWorldX = 0.0f, s_tooltipWorldY = 0.0f, s_tooltipWorldZ = 0.0f;
         static ImVec2 s_tooltipPos(0.0f, 0.0f);
         const float tooltipW = std::min(340.0f * g_scale, display.x - 24.0f);
-        const float tooltipH = (hoveredItem || (s_tooltipActive && s_tooltipKey)) ? 142.0f * g_scale : 112.0f * g_scale;
+        const bool tooltipIsItem = (hoveredItem != nullptr) || (s_tooltipActive && s_tooltipKey != 0);
+        const bool tooltipIsChest = !tooltipIsItem &&
+            ((!hoveredName.empty() && hoveredKind == PinKind::Chest) ||
+             (hoveredName.empty() && s_tooltipActive && s_tooltipKind == PinKind::Chest));
+        const float tooltipH = tooltipIsItem ? (142.0f * g_scale)
+                             : (tooltipIsChest ? (134.0f * g_scale) : (104.0f * g_scale));
         if (hasCursor && (hoveredItem || !hoveredName.empty()))
         {
             s_tooltipActive = true;
@@ -14686,7 +14730,11 @@ namespace ml::gui
             if (hoveredItem)
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
-                std::string source = rawSources.substr(0, rawSources.find('|'));
+                std::string source = MapOverlayUtil::SelectTooltipSourceSegment(
+                    rawSources,
+                    hoveredItem->name.c_str(),
+                    Checklist::PtBrName(hoveredItem->key).c_str(),
+                    ItemDisplayName(hoveredItem));
                 if (source.compare(0, 8, "Missao: ") == 0)
                 {
                     std::string qBody = LocPack::TranslateQuestList(source.substr(8));
@@ -14736,12 +14784,12 @@ namespace ml::gui
             {
                 char destHintFit[160];
                 FitCardLabelBuf(tipFont, tipSize, TR("Click to set game destination"), textMaxW, destHintFit, sizeof destHintFit);
-                AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 58.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), destHintFit);
+                AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 74.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), destHintFit);
                 tip->PopClipRect();
                 if (hoveredKind == PinKind::Chest)
                 {
-                    const ImVec2 buttonMin(textX, tipPos.y + 78.0f * g_scale);
-                    const ImVec2 buttonMax(tipEnd.x - 9.0f * g_scale, tipPos.y + 104.0f * g_scale);
+                    const ImVec2 buttonMin(textX, tipPos.y + 98.0f * g_scale);
+                    const ImVec2 buttonMax(tipEnd.x - 9.0f * g_scale, tipPos.y + 126.0f * g_scale);
                     const bool buttonHover = hasCursor && cursorX >= buttonMin.x && cursorX <= buttonMax.x &&
                                              cursorY >= buttonMin.y && cursorY <= buttonMax.y;
                     tip->AddRectFilled(buttonMin, buttonMax,
@@ -14930,11 +14978,23 @@ namespace ml::gui
 
     static void DrawStorageOverlay()
     {
-        static bool s_withdrawMode = false;
+        static bool   s_withdrawMode = false;
+        static ImVec2 s_lastDisplay(0.0f, 0.0f);
+        static bool   s_hasLiveGeom = false;
+        static bool   s_geomDirty   = false;
+        static ImVec2 s_livePos(0.0f, 0.0f);
+        static ImVec2 s_liveSize(0.0f, 0.0f);
+        static ImVec2 s_dragStartMouse(0.0f, 0.0f);
+        static ImVec2 s_dragStartWinPos(0.0f, 0.0f);
+        static bool   s_headerDragging = false;
+
         const ml::game::StorageSnapshot stor = ml::game::ReadStorageSnapshot();
         if (!stor.personalOpen)
         {
             s_withdrawMode = false;
+            s_headerDragging = false;
+            s_hasLiveGeom = false;
+            s_geomDirty = false;
             g_storagePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
             return;
         }
@@ -14946,26 +15006,104 @@ namespace ml::gui
             return;
         }
 
-        const float panelW = std::clamp(display.x * 0.110f, 175.0f * g_scale, 270.0f * g_scale);
-        const float panelX = std::clamp(display.x * 0.576f, 8.0f, display.x - panelW - 8.0f);
-        const float panelY = std::clamp(display.y * 0.178f, 8.0f, display.y - 120.0f);
-        const float panelH = std::clamp(display.y * 0.475f, 220.0f * g_scale, display.y - panelY - 12.0f);
+        RadarOptions opt = MapPins::GetOptions();
+        const MapOverlayUtil::StoragePanelRect target = MapOverlayUtil::ComputeStoragePanelRect(
+            display.x, display.y, g_scale,
+            opt.storagePosX, opt.storagePosY, opt.storageSizeW, opt.storageSizeH);
 
-        ImGui::SetNextWindowPos(ImVec2(panelX, panelY), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
-        ImGui::SetNextWindowSize(ImVec2(panelW, panelH), ImGuiCond_Always);
+        const float margin = 8.0f;
+        const float maxW = std::max(1.0f, display.x - 2.0f * margin);
+        const float maxH = std::max(1.0f, display.y - 2.0f * margin);
+        const float minW = std::min(160.0f * g_scale, maxW);
+        const float minH = std::min(180.0f * g_scale, maxH);
+
+        const bool displayChanged = (fabsf(display.x - s_lastDisplay.x) > 1.0f || fabsf(display.y - s_lastDisplay.y) > 1.0f);
+        const bool forceApply = g_storageResetPending || displayChanged;
+        const ImGuiCond cond = forceApply ? ImGuiCond_Always : ImGuiCond_Appearing;
+        s_lastDisplay = display;
+        if (g_storageResetPending)
+        {
+            g_storageResetPending = false;
+            s_hasLiveGeom = false;
+            s_geomDirty = false;
+        }
+
+        ImGui::SetNextWindowSizeConstraints(ImVec2(minW, minH), ImVec2(maxW, maxH));
+        ImGui::SetNextWindowPos(ImVec2(target.x, target.y), cond, ImVec2(0.0f, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(target.w, target.h), cond);
         ImGui::SetNextWindowBgAlpha(0.92f);
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f * g_scale, 8.0f * g_scale));
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f * g_scale, 3.0f * g_scale));
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f * g_scale, 4.0f * g_scale));
+        ImGui::PushStyleColor(ImGuiCol_ResizeGrip,        ImVec4(0.84f, 0.72f, 0.45f, 0.42f));
+        ImGui::PushStyleColor(ImGuiCol_ResizeGripHovered, ImVec4(0.92f, 0.80f, 0.52f, 0.78f));
+        ImGui::PushStyleColor(ImGuiCol_ResizeGripActive,  ImVec4(1.00f, 0.86f, 0.56f, 0.96f));
         if (g_fontSmall) ImGui::PushFont(g_fontSmall);
 
-        const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-            ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
+        // Allow moving and resizing (do not use NoDecoration, which bundles NoResize).
+        const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing;
 
         if (ImGui::Begin("##personal_storage_deposit", nullptr, flags))
         {
+            // Compact drag header bar so dragging is obvious and never conflicts with mode toggle buttons.
+            {
+                const float dragW = std::max(40.0f, ImGui::GetContentRegionAvail().x);
+                const float dragH = 16.0f * g_scale;
+                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                const ImVec2 p1(p0.x + dragW, p0.y + dragH);
+                ImGui::InvisibleButton("##storage_drag_hdr", ImVec2(dragW, dragH));
+                const bool hdrHov = ImGui::IsItemHovered();
+                const bool hdrAct = ImGui::IsItemActive();
+                if (ImGui::IsItemActivated())
+                {
+                    s_headerDragging = true;
+                    s_dragStartMouse = ImGui::GetIO().MousePos;
+                    s_dragStartWinPos = ImGui::GetWindowPos();
+                }
+                if (s_headerDragging)
+                {
+                    if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+                    {
+                        const ImVec2 mp = ImGui::GetIO().MousePos;
+                        const ImVec2 ws = ImGui::GetWindowSize();
+                        const float nx = std::clamp(s_dragStartWinPos.x + (mp.x - s_dragStartMouse.x), margin, std::max(margin, display.x - ws.x - margin));
+                        const float ny = std::clamp(s_dragStartWinPos.y + (mp.y - s_dragStartMouse.y), margin, std::max(margin, display.y - ws.y - margin));
+                        ImGui::SetWindowPos(ImVec2(nx, ny));
+                    }
+                    else
+                    {
+                        s_headerDragging = false;
+                    }
+                }
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const ImU32 bgCol = hdrAct ? IM_COL32(62, 50, 28, 210)
+                                  : hdrHov ? IM_COL32(46, 38, 22, 185)
+                                           : IM_COL32(28, 25, 20, 140);
+                dl->AddRectFilled(p0, p1, bgCol, 3.0f * g_scale);
+                const ImU32 gripCol = (hdrHov || hdrAct) ? IM_COL32(236, 206, 138, 240) : IM_COL32(180, 158, 112, 170);
+                const float gx0 = p0.x + 6.0f * g_scale;
+                const float cy = (p0.y + p1.y) * 0.5f;
+                for (int i = 0; i < 3; ++i)
+                {
+                    const float gx = gx0 + i * 4.0f * g_scale;
+                    dl->AddCircleFilled(ImVec2(gx, cy - 2.2f * g_scale), 1.1f * g_scale, gripCol);
+                    dl->AddCircleFilled(ImVec2(gx, cy + 2.2f * g_scale), 1.1f * g_scale, gripCol);
+                }
+                const char* dragTitle = TR("Personal Storage");
+                const ImVec2 ts = ImGui::CalcTextSize(dragTitle);
+                const float tx = std::max(gx0 + 14.0f * g_scale, p0.x + (dragW - ts.x) * 0.5f);
+                dl->AddText(ImVec2(tx, cy - ts.y * 0.5f), gripCol, dragTitle);
+                if (hdrHov && !hdrAct)
+                {
+                    ImGui::BeginTooltip();
+                    ImGui::TextUnformatted(TR("Drag to move · Resize from corner"));
+                    ImGui::EndTooltip();
+                }
+            }
+
             const ml::events::StorageDepositStatus dep = ml::events::GetStorageDepositStatus();
             const ml::events::StorageBagSummary bag = ml::events::GetStorageBagSummary();
             if (bag.valid && !bag.canWithdraw) s_withdrawMode = false;
@@ -15108,13 +15246,53 @@ namespace ml::gui
             }
             ImGui::EndChild();
 
-            const ImVec2 winPos = ImGui::GetWindowPos();
-            const ImVec2 winSize = ImGui::GetWindowSize();
+            ImVec2 winPos = ImGui::GetWindowPos();
+            ImVec2 winSize = ImGui::GetWindowSize();
+            const float clampedX = std::clamp(winPos.x, margin, std::max(margin, display.x - winSize.x - margin));
+            const float clampedY = std::clamp(winPos.y, margin, std::max(margin, display.y - winSize.y - margin));
+            if (fabsf(clampedX - winPos.x) > 0.5f || fabsf(clampedY - winPos.y) > 0.5f)
+            {
+                winPos = ImVec2(clampedX, clampedY);
+                ImGui::SetWindowPos(winPos);
+            }
             g_storagePanelRect = ImVec4(winPos.x, winPos.y, winPos.x + winSize.x, winPos.y + winSize.y);
+
+            // Persist geometry back to RadarOptions only after drag/resize finishes (no per-frame writes).
+            if (!s_hasLiveGeom || forceApply)
+            {
+                s_livePos = winPos;
+                s_liveSize = winSize;
+                s_hasLiveGeom = true;
+            }
+            else if (fabsf(winPos.x - s_livePos.x) > 1.0f || fabsf(winPos.y - s_livePos.y) > 1.0f ||
+                     fabsf(winSize.x - s_liveSize.x) > 1.0f || fabsf(winSize.y - s_liveSize.y) > 1.0f)
+            {
+                s_livePos = winPos;
+                s_liveSize = winSize;
+                s_geomDirty = true;
+            }
+            if (s_geomDirty && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+            {
+                float nx = -1.0f, ny = -1.0f, nw = -1.0f, nh = -1.0f;
+                MapOverlayUtil::NormalizeStoragePanelRect(display.x, display.y,
+                                                          winPos.x, winPos.y, winSize.x, winSize.y,
+                                                          nx, ny, nw, nh);
+                if (fabsf(nx - opt.storagePosX) > 0.0005f || fabsf(ny - opt.storagePosY) > 0.0005f ||
+                    fabsf(nw - opt.storageSizeW) > 0.0005f || fabsf(nh - opt.storageSizeH) > 0.0005f)
+                {
+                    opt.storagePosX  = nx;
+                    opt.storagePosY  = ny;
+                    opt.storageSizeW = nw;
+                    opt.storageSizeH = nh;
+                    MapPins::SetOptions(opt);
+                }
+                s_geomDirty = false;
+            }
         }
         ImGui::End();
 
         if (g_fontSmall) ImGui::PopFont();
+        ImGui::PopStyleColor(3);
         ImGui::PopStyleVar(4);
     }
 
@@ -15154,9 +15332,18 @@ namespace ml::gui
             ovCursorX >= g_mapTypePanelRect.x && ovCursorX <= g_mapTypePanelRect.z &&
             ovCursorY >= g_mapTypePanelRect.y && ovCursorY <= g_mapTypePanelRect.w;
         const ml::game::StorageSnapshot stor = ovCursorValid ? ml::game::ReadStorageSnapshot() : ml::game::StorageSnapshot{};
-        st.storageOverlayCaptureMouse = stor.personalOpen && ovCursorValid &&
-            ovCursorX >= g_storagePanelRect.x && ovCursorX <= g_storagePanelRect.z &&
-            ovCursorY >= g_storagePanelRect.y && ovCursorY <= g_storagePanelRect.w;
+        static bool s_storageMouseLatch = false;
+        const bool storageRectValid = (g_storagePanelRect.z > g_storagePanelRect.x && g_storagePanelRect.w > g_storagePanelRect.y);
+        const bool storageLmbDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        const float storagePad = 5.0f;
+        const bool insideStorage = stor.personalOpen && ovCursorValid && storageRectValid &&
+            ovCursorX >= (g_storagePanelRect.x - storagePad) && ovCursorX <= (g_storagePanelRect.z + storagePad) &&
+            ovCursorY >= (g_storagePanelRect.y - storagePad) && ovCursorY <= (g_storagePanelRect.w + storagePad);
+        if (!stor.personalOpen || !ovCursorValid || !storageLmbDown)
+            s_storageMouseLatch = false;
+        else if (insideStorage)
+            s_storageMouseLatch = true;
+        st.storageOverlayCaptureMouse = stor.personalOpen && ovCursorValid && (insideStorage || s_storageMouseLatch);
         io.MouseDrawCursor = capt;
         static bool s_wasCapt = false;
         if (capt != s_wasCapt) { s_wasCapt = capt; if (capt) input::MenuOpened(); else input::MenuClosed(); }

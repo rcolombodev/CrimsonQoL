@@ -76,6 +76,10 @@ namespace ml::compat
 
     bool DecodeUtf16LabelStubAt(const uint8_t* code, size_t avail, uint64_t instrRva, uint64_t* outTargetRva);
     bool ExtractInteractionGlobalFromCode(const uint8_t* fnCode, size_t len, uint64_t fnRva, uint64_t* outGlobalRva);
+    bool ExtractUserManagerGlobalFromHelper(const uint8_t* fnCode, size_t len, uint64_t fnRva, uint64_t* outGlobalRva);
+    bool DecodeManagerSetterAndClear(const uint8_t* slot2Buf, size_t slot2Len, uint64_t slot2Rva,
+                                     const uint8_t* slot3Buf, size_t slot3Len, uint64_t slot3Rva,
+                                     uint64_t* outGlobalRva);
 
     // Read-only PE image backed by a byte buffer (no LoadLibrary, no code execution).
     class ReadOnlyPeImage
@@ -107,6 +111,13 @@ namespace ml::compat
                                          uint64_t* outStrRva = nullptr) const;
         bool InteractionGlobalFromHasSlotInImage(uint64_t labelSlotRva, uint64_t* outGlobalRva) const;
         uint64_t FindTableGlobalByStringXrefInImage(const char* tableName, uint64_t excludeRva = 0, int* outVotes = nullptr) const;
+        bool FindTableGlobalByVtableSlotInImage(const char* tableName,
+                                                uint64_t* outGlobalRva,
+                                                uint64_t* outSlot4FnRva = nullptr,
+                                                uint64_t* outSlot2FnRva = nullptr) const;
+        bool FindUserManagerGlobalInImage(uint64_t* outGlobalRva,
+                                          uint64_t* outSlotFnRva = nullptr,
+                                          uint64_t* outHelperRva = nullptr) const;
 
     private:
         std::vector<uint8_t> m_bytes;

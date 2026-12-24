@@ -9,6 +9,7 @@
 #include <cstring>
 #include <ctime>
 #include <mutex>
+#include <unordered_set>
 
 #include "log.h"
 #include "paths.h"
@@ -206,6 +207,20 @@ namespace ml::MapPins
                 }
                 continue;
             }
+            if (strncmp(line, "#OPT12\t", 7) == 0)
+            {
+                int onlyMiss = 0, hideNoSrc = 0;
+                float sx = -1.0f, sy = -1.0f, sw = -1.0f, sh = -1.0f;
+                const int parsed = sscanf(line + 7, "%d\t%d\t%f\t%f\t%f\t%f",
+                                          &onlyMiss, &hideNoSrc, &sx, &sy, &sw, &sh);
+                if (parsed >= 1) g_opts.autoLootOnlyMissing = (onlyMiss != 0);
+                if (parsed >= 2) g_opts.hideNoSourceItems   = (hideNoSrc != 0);
+                if (parsed >= 3 && std::isfinite(sx)) g_opts.storagePosX  = (sx < 0.0f) ? -1.0f : std::clamp(sx, 0.0f, 1.0f);
+                if (parsed >= 4 && std::isfinite(sy)) g_opts.storagePosY  = (sy < 0.0f) ? -1.0f : std::clamp(sy, 0.0f, 1.0f);
+                if (parsed >= 5 && std::isfinite(sw)) g_opts.storageSizeW = (sw < 0.0f) ? -1.0f : std::clamp(sw, 0.05f, 1.0f);
+                if (parsed >= 6 && std::isfinite(sh)) g_opts.storageSizeH = (sh < 0.0f) ? -1.0f : std::clamp(sh, 0.05f, 1.0f);
+                continue;
+            }
             if (line[0] == '#' || strncmp(line, "id\t", 3) == 0) continue;
 
             // id \t x \t y \t z \t kind \t itemKey \t created \t name \t note
@@ -278,6 +293,13 @@ namespace ml::MapPins
                 g_opts.radarOffsetY,
                 g_opts.compassPosX,
                 g_opts.compassPosY);
+        fprintf(f, "#OPT12\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\n",
+                g_opts.autoLootOnlyMissing ? 1 : 0,
+                g_opts.hideNoSourceItems ? 1 : 0,
+                g_opts.storagePosX,
+                g_opts.storagePosY,
+                g_opts.storageSizeW,
+                g_opts.storageSizeH);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)
         {
@@ -446,5 +468,242 @@ namespace ml::MapPins
         g_dirty = true;
         g_dirtySince = GetTickCount();
         g_version.fetch_add(1, std::memory_order_release);
+    }
+}
+
+namespace ml::MapOverlayUtil
+{
+    namespace
+    {
+        std::string LowerAscii(const std::string& s)
+        {
+            std::string out = s;
+            for (char& ch : out)
+            {
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+            }
+            return out;
+        }
+
+        std::string TrimView(const std::string& s)
+        {
+            size_t a = 0;
+            while (a < s.size() && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) ++a;
+            size_t b = s.size();
+            while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r' || s[b - 1] == '\n')) --b;
+            return s.substr(a, b - a);
+        }
+
+        bool StartsWithCI(const std::string& lowerStr, const char* lowerPrefix)
+        {
+            const size_t n = std::strlen(lowerPrefix);
+            return lowerStr.size() >= n && lowerStr.compare(0, n, lowerPrefix) == 0;
+        }
+
+        bool IngredientMatchesName(const std::string& lowerSeg, size_t parenPos, const char* rawName)
+        {
+            if (!rawName || !rawName[0]) return false;
+            const std::string needle = LowerAscii(TrimView(rawName));
+            if (needle.empty()) return false;
+
+            size_t pos = parenPos;
+            while ((pos = lowerSeg.find(needle, pos)) != std::string::npos)
+            {
+                // Verify ingredient start boundary (preceded by '(', ',' or ';', skipping spaces).
+                size_t before = pos;
+                while (before > 0 && lowerSeg[before - 1] == ' ') --before;
+                const bool startOk = (before > 0) &&
+                    (lowerSeg[before - 1] == '(' || lowerSeg[before - 1] == ',' || lowerSeg[before - 1] == ';');
+
+                // Verify ingredient end boundary (end, ',', ')', ';', or " x<digit>").
+                const size_t after = pos + needle.size();
+                bool endOk = (after == lowerSeg.size()) ||
+                             lowerSeg[after] == ',' || lowerSeg[after] == ')' || lowerSeg[after] == ';';
+                if (!endOk && after + 2 < lowerSeg.size() &&
+                    lowerSeg[after] == ' ' && lowerSeg[after + 1] == 'x' &&
+                    lowerSeg[after + 2] >= '0' && lowerSeg[after + 2] <= '9')
+                {
+                    endOk = true;
+                }
+
+                if (startOk && endOk) return true;
+                pos += 1;
+            }
+            return false;
+        }
+
+        bool IsSelfReferentialCraftSegment(const std::string& seg,
+                                           const char* itemNameEn,
+                                           const char* itemNamePtBr,
+                                           const char* itemNameLoc)
+        {
+            const std::string lower = LowerAscii(TrimView(seg));
+            if (!StartsWithCI(lower, "fabricar: ") && !StartsWithCI(lower, "craft: "))
+                return false;
+            const size_t paren = lower.find('(');
+            if (paren == std::string::npos) return false;
+            return IngredientMatchesName(lower, paren, itemNameEn) ||
+                   IngredientMatchesName(lower, paren, itemNamePtBr) ||
+                   IngredientMatchesName(lower, paren, itemNameLoc);
+        }
+    }
+
+    std::string SelectTooltipSourceSegment(const std::string& rawSources,
+                                           const char* itemNameEn,
+                                           const char* itemNamePtBr,
+                                           const char* itemNameLoc)
+    {
+        if (rawSources.empty()) return {};
+
+        std::vector<std::string> segments;
+        size_t pos = 0;
+        while (pos <= rawSources.size())
+        {
+            const size_t sep = rawSources.find('|', pos);
+            std::string seg = (sep == std::string::npos)
+                ? rawSources.substr(pos)
+                : rawSources.substr(pos, sep - pos);
+            seg = TrimView(seg);
+            if (!seg.empty()) segments.push_back(std::move(seg));
+            if (sep == std::string::npos) break;
+            pos = sep + 1;
+        }
+        if (segments.empty()) return {};
+        if (segments.size() == 1) return segments[0];
+
+        if (!IsSelfReferentialCraftSegment(segments[0], itemNameEn, itemNamePtBr, itemNameLoc))
+            return segments[0];
+
+        for (size_t i = 1; i < segments.size(); ++i)
+        {
+            if (!IsSelfReferentialCraftSegment(segments[i], itemNameEn, itemNamePtBr, itemNameLoc))
+                return segments[i];
+        }
+        return segments[0];
+    }
+
+    std::vector<size_t> SelectWorldMapPins(std::vector<MapPinCandidate> candidates,
+                                           float clusterRadiusPx,
+                                           size_t maxVisible)
+    {
+        std::vector<size_t> selected;
+        if (candidates.empty()) return selected;
+
+        std::stable_sort(candidates.begin(), candidates.end(),
+            [](const MapPinCandidate& a, const MapPinCandidate& b) {
+                if (a.followed != b.followed) return a.followed > b.followed;
+                if (a.distance != b.distance) return a.distance < b.distance;
+                return a.index < b.index;
+            });
+
+        const float r = (clusterRadiusPx > 0.0f) ? clusterRadiusPx : 0.0f;
+        const float r2 = r * r;
+        std::unordered_set<uint32_t> seenKeys;
+        seenKeys.reserve(candidates.size());
+
+        struct Kept
+        {
+            uint32_t itemKey = 0;
+            PinKind  kind    = PinKind::Custom;
+            float    sx      = 0.0f;
+            float    sy      = 0.0f;
+        };
+        std::vector<Kept> kept;
+        kept.reserve(candidates.size());
+        selected.reserve(candidates.size());
+
+        for (const MapPinCandidate& c : candidates)
+        {
+            if (maxVisible > 0 && selected.size() >= maxVisible) break;
+
+            // Single pin per non-zero itemKey (followed > closest). Distinct itemKey==0 chests stay separate.
+            if (c.itemKey != 0)
+            {
+                if (seenKeys.find(c.itemKey) != seenKeys.end()) continue;
+            }
+
+            // Screen-space dedup/clustering for overlapping markers of the same kind/itemKey.
+            // Followed pins are never dropped by dedup.
+            if (!c.followed && r2 > 0.0f)
+            {
+                bool clustered = false;
+                for (const Kept& k : kept)
+                {
+                    const bool sameGroup = (c.itemKey != 0 && k.itemKey == c.itemKey) || (k.kind == c.kind);
+                    if (!sameGroup) continue;
+                    const float dx = c.screenX - k.sx;
+                    const float dy = c.screenY - k.sy;
+                    if (dx * dx + dy * dy <= r2)
+                    {
+                        clustered = true;
+                        break;
+                    }
+                }
+                if (clustered) continue;
+            }
+
+            if (c.itemKey != 0) seenKeys.insert(c.itemKey);
+            kept.push_back({ c.itemKey, c.kind, c.screenX, c.screenY });
+            selected.push_back(c.index);
+        }
+
+        return selected;
+    }
+
+    StoragePanelRect ComputeStoragePanelRect(float displayW, float displayH, float scale,
+                                             float savedNormX, float savedNormY,
+                                             float savedNormW, float savedNormH)
+    {
+        StoragePanelRect r{};
+        if (!std::isfinite(displayW) || !std::isfinite(displayH) || displayW <= 1.0f || displayH <= 1.0f)
+            return r;
+
+        const float sc = (std::isfinite(scale) && scale > 0.25f) ? scale : 1.0f;
+        const float margin = 8.0f;
+        const float maxW = std::max(1.0f, displayW - 2.0f * margin);
+        const float maxH = std::max(1.0f, displayH - 2.0f * margin);
+        const float minW = std::min(160.0f * sc, maxW);
+        const float minH = std::min(180.0f * sc, maxH);
+
+        const float defMinW = std::min(175.0f * sc, maxW);
+        const float defMaxW = std::max(defMinW, std::min(270.0f * sc, maxW));
+        const float defW = std::clamp(displayW * 0.110f, defMinW, defMaxW);
+        const float defX = std::clamp(displayW * 0.576f, margin, std::max(margin, displayW - defW - margin));
+        const float defY = std::clamp(displayH * 0.178f, margin, std::max(margin, displayH - std::min(120.0f, maxH)));
+        const float defMaxH = std::max(minH, std::min(maxH, displayH - defY - 12.0f));
+        const float defMinH = std::min(220.0f * sc, defMaxH);
+        const float defH = std::clamp(displayH * 0.475f, defMinH, defMaxH);
+
+        float w = (std::isfinite(savedNormW) && savedNormW >= 0.0f) ? (savedNormW * displayW) : defW;
+        float h = (std::isfinite(savedNormH) && savedNormH >= 0.0f) ? (savedNormH * displayH) : defH;
+        w = std::clamp(w, minW, maxW);
+        h = std::clamp(h, minH, maxH);
+
+        float x = (std::isfinite(savedNormX) && savedNormX >= 0.0f) ? (savedNormX * displayW) : defX;
+        float y = (std::isfinite(savedNormY) && savedNormY >= 0.0f) ? (savedNormY * displayH) : defY;
+        x = std::clamp(x, margin, std::max(margin, displayW - w - margin));
+        y = std::clamp(y, margin, std::max(margin, displayH - h - margin));
+
+        r.x = x;
+        r.y = y;
+        r.w = w;
+        r.h = h;
+        return r;
+    }
+
+    void NormalizeStoragePanelRect(float displayW, float displayH,
+                                   float x, float y, float w, float h,
+                                   float& outNormX, float& outNormY,
+                                   float& outNormW, float& outNormH)
+    {
+        if (!std::isfinite(displayW) || !std::isfinite(displayH) || displayW <= 1.0f || displayH <= 1.0f)
+        {
+            outNormX = outNormY = outNormW = outNormH = -1.0f;
+            return;
+        }
+        outNormX = std::isfinite(x) ? std::clamp(x / displayW, 0.0f, 1.0f) : -1.0f;
+        outNormY = std::isfinite(y) ? std::clamp(y / displayH, 0.0f, 1.0f) : -1.0f;
+        outNormW = std::isfinite(w) ? std::clamp(w / displayW, 0.05f, 1.0f) : -1.0f;
+        outNormH = std::isfinite(h) ? std::clamp(h / displayH, 0.05f, 1.0f) : -1.0f;
     }
 }

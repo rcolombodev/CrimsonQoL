@@ -37,4 +37,27 @@ namespace ml::Rules
     // an accessory or damaged gear that does not stack. The classes are the
     // menu's Weapons and armor, Damaged gear and Accessories groups.
     bool IsUnstackableGear(const Item& item);
+
+    struct OnlyMissingContext
+    {
+        bool onlyMissingMode = false; // RadarOptions::autoLootOnlyMissing
+        bool catalogReady    = false; // Checklist::IsCatalogReady()
+        bool inCatalog       = false; // Checklist::IsInCatalog(item.key)
+        bool isMissing       = false; // Checklist::IsMissing(item.key)
+        bool allowGoals      = false; // RadarOptions::autoLootGoals
+        bool isGoalNeed      = false; // Checklist::MatchesActiveGoalNeed(item) && have < need
+    };
+
+    // Fail-closed hard safety guard check: explicit Never rules, dev items, quest
+    // items/equipment, and protected tags (memory-fragment, housing-only, non-material gimmick).
+    bool IsHardSafetyRefused(const Item& item, const Verdict& baseVerdict);
+
+    // Evaluates item rules with optional exclusive "Loot only missing collection items" mode.
+    // When ctx.onlyMissingMode && ctx.catalogReady:
+    // - Hard safety guards (quests, dev, protected tags, explicit Never) always stay refused.
+    // - Currency items follow the normal Currency rule (and missing catalog currency is also looted).
+    // - Missing catalog items (item.key != 0 && inCatalog && isMissing) are allowed regardless of category/class/floor switches.
+    // - Active pinned Goal ingredients (allowGoals && isGoalNeed) are allowed regardless of category/class/floor switches.
+    // - Already-owned/learned items and items outside the Checklist catalog are skipped.
+    Verdict DecideWithCollectionFilter(const Item& item, const Config& cfg, const OnlyMissingContext& ctx);
 }

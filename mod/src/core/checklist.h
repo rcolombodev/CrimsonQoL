@@ -61,6 +61,13 @@ namespace ml
         uint64_t Version();
         void     Preload(); // eager background preload of catalog, sources, PT-BR strings, coords, sets, mounts & pets
         const std::vector<CachedItemMeta>& Catalog();
+        bool     IsHiddenDevItem(const Item& it);
+        bool     IsCatalogReady();
+        bool     IsInCatalog(uint32_t key);
+        // Evaluates Collection UI source filtering: originFilter (0=All, 1..8=source groups,
+        // 9="No source listed") combined with optional hideNoSourceItems toggle.
+        // Selecting originFilter == 9 explicitly overrides hideNoSourceItems.
+        bool     PassesSourceFilter(const std::string& src, int originFilter, bool hideNoSourceItems);
         ChecklistCat CategoryOf(const Item& it);
         const char*  CategoryName(ChecklistCat cat);
         const char*  CategorySubtitle(ChecklistCat cat);
@@ -86,6 +93,10 @@ namespace ml
 
         // Marks live inventory item rows as seen=true automatically. Safe from worker thread.
         void ObserveInventoryRows(const uint16_t* rows, int count);
+        // Strictly additive: marks arbitrary keys (including synthetic mount/pet keys)
+        // as seen=true without ever unchecking existing or manually marked entries.
+        // Returns the count of keys that transitioned from unowned to owned.
+        int  ObserveOwnedKeys(const uint32_t* keys, int count);
         void ObserveInventoryCounts(const uint16_t* rows, const long long* qty, int count);
         void ObserveCarriedBagCounts(const uint16_t* rows, const long long* qty, int count);
         long long BagCount(uint32_t key);     // Total across carried bag + storages/chests

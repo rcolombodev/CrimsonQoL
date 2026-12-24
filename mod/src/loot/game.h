@@ -41,7 +41,8 @@ namespace ml::game
         uintptr_t bucketMoveTableGlobal = 0;  // BucketMoveTable global pointer
         uintptr_t getBucketMoveEntry = 0;     // BucketMoveEntry lookup by bucket index
         uintptr_t descMask = 0, queue = 0;                  // globals
-        uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0;
+        uintptr_t itemTableGlobal = 0, gimmickTableGlobal = 0, characterTableGlobal = 0, knowledgeTableGlobal = 0;
+        uintptr_t userManagerGlobal = 0;                    // UserManager singleton global (HorseStable chain)
         uintptr_t controlGlobal = 0;                        // see ControlledActor
         unsigned  ctlController = 0, ctlActor = 0;
         uintptr_t sceneMgrGlobal = 0;                       // see CameraYawRad
@@ -176,6 +177,8 @@ namespace ml::game
     uint8_t  TypeTag(uintptr_t e);              // 0xFF when unreadable; 6 item, 7 plant/ore
     uintptr_t Comps(uintptr_t e);               // component slot array
     uintptr_t CompByClass(uintptr_t comps, const char* cls); // RTTI name contains cls
+    uintptr_t GimmickVtable();                  // cached ClientGimmickActorComponent vtable (0 if unknown)
+    bool      IsGimmickComponent(uintptr_t comp); // SEH-safe RTTI + stripped-RTTI vtable check
     uint8_t  Cat2(uintptr_t e);                 // status category byte; 0x11 worn item, 0 when unreadable
     uintptr_t Transform(uintptr_t comps);
     bool     WorldPos(uintptr_t e, Vec3* out);  // parent-relative position in scan frame
@@ -415,4 +418,12 @@ namespace ml::game
     // one has 7250 rows and the impostor that cost a probe round has four.
     // Returns 0 when it cannot be found.
     uintptr_t CharacterInfoTable(uint32_t* rowsOut);
+    // The UserManager singleton global (resolved dynamically via the
+    // UIGamePlayControlRootHorseStable vtable chain, cached in offsets_cache).
+    // Returns 0 (fail-closed) when unresolved.
+    uintptr_t UserManagerGlobal();
+    // The knowledgeInfo table global (resolved dynamically via the
+    // "knowledgeInfo" lea r8 -> vtable slot 4 -> slot 2/3 chain, cached in
+    // offsets_cache). Returns 0 (fail-closed) when unresolved.
+    uintptr_t KnowledgeTableGlobal();
 }

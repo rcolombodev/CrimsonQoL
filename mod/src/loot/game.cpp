@@ -11,6 +11,7 @@
 
 #include <hde64.h>
 
+#include "auditguards.h"
 #include "compat_resolve.h"
 #include "farhook.h"
 #include "hooks.h"
@@ -406,11 +407,18 @@ namespace ml::game
     // Finds xrefs (`lea rax, [rip+str]`) to the surviving table name string
     // ("iteminfo" / "gimmickinfo") and votes for the writable global loaded via
     // `mov rcx, [rip+global]` in the preceding 0x60 bytes.
+    struct StrXrefVote
+    {
+        uintptr_t global  = 0;
+        int       unique  = 0;
+        int       raw     = 0;
+        uintptr_t minDist = static_cast<uintptr_t>(-1);
+    };
     struct StrXrefVoteCtx
     {
         uintptr_t strAddr = 0;
         uintptr_t exclude = 0;
-        std::vector<std::pair<uintptr_t, int>> votes;
+        std::vector<StrXrefVote> votes;
     };
     static bool TableStrXrefVisit(uintptr_t hit, void* ctx)
     {
@@ -424,14 +432,29 @@ namespace ml::game
             if (!mem::Read8(p, &b0) || b0 != 0x48) continue;
             if (!mem::Read8(p + 1, &b1) || b1 != 0x8B) continue;
             if (!mem::Read8(p + 2, &b2) || b2 != 0x0D) continue;
+            // Skip default-empty-row fallback pointer loads (`test rax, rax` right after).
+            uint8_t n0 = 0, n1 = 0, n2 = 0;
+            if (mem::Read8(p + 7, &n0) && mem::Read8(p + 8, &n1) && mem::Read8(p + 9, &n2) &&
+                n0 == 0x48 && n1 == 0x85 && n2 == 0xC0)
+                continue;
             const uintptr_t g = mem::RipAt(p, 7);
             if (!g || g == c->exclude || !mem::IsWritableData(g)) continue;
-            if (std::find(seen.begin(), seen.end(), g) != seen.end()) continue;
-            seen.push_back(g);
+            const uintptr_t dist = hit - p;
+            const bool firstInXref = (std::find(seen.begin(), seen.end(), g) == seen.end());
+            if (firstInXref) seen.push_back(g);
             bool found = false;
             for (auto& kv : c->votes)
-                if (kv.first == g) { ++kv.second; found = true; break; }
-            if (!found) c->votes.emplace_back(g, 1);
+            {
+                if (kv.global == g)
+                {
+                    ++kv.raw;
+                    if (firstInXref) ++kv.unique;
+                    if (dist < kv.minDist) kv.minDist = dist;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) c->votes.push_back({ g, firstInXref ? 1 : 0, 1, dist });
         }
         return false; // visit all xrefs
     }
@@ -458,15 +481,270 @@ namespace ml::game
         StrXrefVoteCtx vc{ strAddr, excludeGlobal, {} };
         mem::FindIf("48 8D 05 ?? ?? ?? ??", TableStrXrefVisit, &vc);
         if (vc.votes.empty()) return 0;
-        std::sort(vc.votes.begin(), vc.votes.end(), [](const auto& a, const auto& b) {
-            return a.second > b.second;
+        std::sort(vc.votes.begin(), vc.votes.end(), [](const StrXrefVote& a, const StrXrefVote& b) {
+            if (a.unique != b.unique) return a.unique > b.unique;
+            if (a.raw != b.raw)       return a.raw > b.raw;
+            return a.minDist < b.minDist;
         });
-        const uintptr_t best = vc.votes[0].first;
+        const uintptr_t best = vc.votes[0].global;
         if (!ValidateTableGlobalSlot(best)) return 0;
         offsets_cache::Set(cacheKey, mem::Rva(best));
-        LOG("[sig] %s global +0x%llX resolved via string xref (%d votes)",
-            tableName, static_cast<unsigned long long>(mem::Rva(best)), vc.votes[0].second);
+        LOG("[sig] %s global +0x%llX resolved via string xref (%d votes, %d raw)",
+            tableName, static_cast<unsigned long long>(mem::Rva(best)), vc.votes[0].unique, vc.votes[0].raw);
         return best;
+    }
+
+    static bool IsExecInImage(uintptr_t p);
+
+    // Dynamic 3840 table-manager global resolver (zero hardcoded RVAs; fail-closed):
+    //   "<tableName>" -> `4C 8D 05` (`lea r8, [rip+str]`) -> walk back to `CC CC`
+    //   function entry -> non-exec vtable slot[4] -> slot[2] (`mov [rip+g], rcx; ret`)
+    //   cross-checked against slot[3] (`mov qword ptr [rip+g], 0; ret`).
+    static uintptr_t GlobalFromTableVtableSlot(const char* cacheKey, const char* tableName)
+    {
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get(cacheKey, &cachedRva))
+        {
+            const uintptr_t g = mem::Game().base + cachedRva;
+            if (ValidateTableGlobalSlot(g))
+            {
+                LOG("[sig] %s global +0x%llX (cache)", tableName, static_cast<unsigned long long>(cachedRva));
+                return g;
+            }
+        }
+        const uintptr_t strAddr = mem::FindStringInImage(tableName);
+        if (!strAddr) return 0;
+
+        struct R8Ctx { uintptr_t strAddr; std::vector<uintptr_t> hits; } ctx{ strAddr, {} };
+        mem::FindIf("4C 8D 05 ?? ?? ?? ??", [](uintptr_t hit, void* raw) -> bool {
+            auto* c = static_cast<R8Ctx*>(raw);
+            if (mem::RipAt(hit, 7) == c->strAddr)
+                c->hits.push_back(hit);
+            return false;
+        }, &ctx);
+
+        uintptr_t foundGlobal = 0;
+        uintptr_t foundSlot4  = 0;
+        uintptr_t foundSlot2  = 0;
+        for (uintptr_t hit : ctx.hits)
+        {
+            uintptr_t fn = 0;
+            uint8_t prev[0x102] = {};
+            const uintptr_t winStart = (hit > mem::Game().base + 0x102) ? (hit - 0x102) : mem::Game().base;
+            const size_t winLen = static_cast<size_t>(hit - winStart);
+            if (winLen < 3 || !mem::ReadBytes(winStart, prev, winLen)) continue;
+            for (size_t back = 1; back + 2 <= winLen; ++back)
+            {
+                const size_t idx = winLen - back;
+                if (prev[idx - 1] == 0xCC && prev[idx - 2] == 0xCC && prev[idx] != 0xCC)
+                {
+                    fn = winStart + idx;
+                    break;
+                }
+            }
+            if (!fn) continue;
+
+            uintptr_t vts[16] = {};
+            const int vtn = mem::FindVtablesBySlot(kVtSlot_ManagerHeaderLoad, fn, vts, 16);
+            for (int i = 0; i < vtn; ++i)
+            {
+                uintptr_t slot2 = 0, slot3 = 0;
+                if (!mem::ReadPtr(vts[i] + kVtSlot_ManagerSetter * sizeof(uintptr_t), &slot2) || !IsExecInImage(slot2))
+                    continue;
+                if (!mem::ReadPtr(vts[i] + kVtSlot_ManagerClear * sizeof(uintptr_t), &slot3) || !IsExecInImage(slot3))
+                    continue;
+                uint8_t s2[8] = {}, s3[12] = {};
+                if (!mem::ReadBytes(slot2, s2, sizeof s2) || !mem::ReadBytes(slot3, s3, sizeof s3))
+                    continue;
+                uint64_t gRva = 0;
+                if (!compat::DecodeManagerSetterAndClear(s2, sizeof s2, mem::Rva(slot2),
+                                                         s3, sizeof s3, mem::Rva(slot3), &gRva))
+                    continue;
+                const uintptr_t g = mem::Game().base + static_cast<uintptr_t>(gRva);
+                if (!ValidateTableGlobalSlot(g)) continue;
+                if (foundGlobal && foundGlobal != g)
+                    return 0; // ambiguous — fail closed
+                foundGlobal = g;
+                foundSlot4  = fn;
+                foundSlot2  = slot2;
+            }
+        }
+        if (!foundGlobal) return 0;
+        offsets_cache::Set(cacheKey, mem::Rva(foundGlobal));
+        LOG("[sig] %s global +0x%llX resolved via vtable slot4=+0x%llX -> slot2=+0x%llX",
+            tableName,
+            static_cast<unsigned long long>(mem::Rva(foundGlobal)),
+            static_cast<unsigned long long>(mem::Rva(foundSlot4)),
+            static_cast<unsigned long long>(mem::Rva(foundSlot2)));
+        return foundGlobal;
+    }
+
+    static bool IsExecInImage(uintptr_t p)
+    {
+        const mem::Module& m = mem::Game();
+        if (!m.base || p < m.base || p >= m.base + m.size) return false;
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        const uintptr_t rva = p - m.base;
+        for (int i = 0; i < nt->FileHeader.NumberOfSections; ++i)
+        {
+            const uint32_t span = (sec[i].Misc.VirtualSize > sec[i].SizeOfRawData)
+                                ? sec[i].Misc.VirtualSize : sec[i].SizeOfRawData;
+            if (rva >= sec[i].VirtualAddress && rva < static_cast<uintptr_t>(sec[i].VirtualAddress) + span)
+                return (sec[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) != 0;
+        }
+        return false;
+    }
+
+    static int FindVtablesContainingFn(uintptr_t fnAddr, uintptr_t* out, int maxOut)
+    {
+        if (!fnAddr || !out || maxOut <= 0) return 0;
+        const mem::Module& m = mem::Game();
+        if (!m.base) return 0;
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(m.base);
+        const auto* nt  = reinterpret_cast<const IMAGE_NT_HEADERS64*>(m.base + dos->e_lfanew);
+        const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        int found = 0;
+        for (int si = 0; si < nt->FileHeader.NumberOfSections && found < maxOut; ++si)
+        {
+            if (sec[si].Characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+            uintptr_t b = m.base + sec[si].VirtualAddress;
+            uintptr_t e = b + sec[si].SizeOfRawData;
+            if (e > m.base + m.size) e = m.base + m.size;
+            for (uintptr_t rp = b; rp < e && found < maxOut;)
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (!VirtualQuery(reinterpret_cast<LPCVOID>(rp), &mbi, sizeof mbi)) break;
+                uintptr_t rEnd = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+                if (rEnd > e) rEnd = e;
+                if (mbi.State == MEM_COMMIT &&
+                    (mbi.Protect & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE)) &&
+                    !(mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)))
+                {
+                    for (uintptr_t p = (rp + 7) & ~7ull; p + sizeof(uintptr_t) <= rEnd && found < maxOut; p += 8)
+                    {
+                        uint64_t q = 0;
+                        if (!mem::Read64(p, &q) || q != fnAddr) continue;
+                        uintptr_t vt = p;
+                        for (unsigned back = 0; back < 128 && vt >= b + 8; ++back)
+                        {
+                            uintptr_t prevFn = 0;
+                            if (!mem::ReadPtr(vt - 8, &prevFn) || !IsExecInImage(prevFn)) break;
+                            vt -= 8;
+                        }
+                        if (std::find(out, out + found, vt) == out + found)
+                            out[found++] = vt;
+                    }
+                }
+                if (!mbi.RegionSize) break;
+                rp = rEnd;
+            }
+        }
+        return found;
+    }
+
+    // Dynamic UserManager singleton resolver (zero hardcoded RVAs; fail-closed):
+    //   "UIGamePlayControlRootHorseStable" -> static-init name symbol global ->
+    //   `lea rax, [rip+sym]; ret` stub -> vtable -> slot 17 (fallback 27) ->
+    //   depth-2 E8 callee matching `mov rcx, [rip+UserManager]; mov rcx, [rcx+0x30]`.
+    static uintptr_t ResolveUserManagerGlobal()
+    {
+        uintptr_t cachedRva = 0;
+        if (offsets_cache::Get("user_manager_global", &cachedRva))
+        {
+            const uintptr_t g = mem::Game().base + cachedRva;
+            if (ValidateTableGlobalSlot(g))
+            {
+                LOG("[sig] UserManager global +0x%llX (cache)", static_cast<unsigned long long>(cachedRva));
+                return g;
+            }
+        }
+        const uintptr_t strAddr = mem::FindStringInImage(kStr_HorseStableUi);
+        if (!strAddr) return 0;
+
+        struct SymCtx { uintptr_t strAddr; std::vector<uintptr_t> syms; } sc{ strAddr, {} };
+        mem::FindIf("48 8D 15 ?? ?? ?? ??", [](uintptr_t hit, void* ctx) -> bool {
+            auto* c = static_cast<SymCtx*>(ctx);
+            if (mem::RipAt(hit, 7) != c->strAddr) return false;
+            for (uintptr_t p = hit + 7; p + 7 <= hit + 32; ++p)
+            {
+                uint8_t b0 = 0, b1 = 0, b2 = 0;
+                if (!mem::Read8(p, &b0) || b0 != 0x48) continue;
+                if (!mem::Read8(p + 1, &b1) || b1 != 0x8D) continue;
+                if (!mem::Read8(p + 2, &b2) || b2 != 0x0D) continue;
+                const uintptr_t g = mem::RipAt(p, 7);
+                if (g && mem::IsWritableData(g) && std::find(c->syms.begin(), c->syms.end(), g) == c->syms.end())
+                    c->syms.push_back(g);
+            }
+            return false;
+        }, &sc);
+        if (sc.syms.empty()) return 0;
+
+        struct StubCtx { const std::vector<uintptr_t>* syms; std::vector<uintptr_t> stubs; } stc{ &sc.syms, {} };
+        mem::FindIf("48 8D 05 ?? ?? ?? ?? C3", [](uintptr_t hit, void* ctx) -> bool {
+            auto* c = static_cast<StubCtx*>(ctx);
+            const uintptr_t tgt = mem::RipAt(hit, 7);
+            if (tgt && std::find(c->syms->begin(), c->syms->end(), tgt) != c->syms->end())
+                c->stubs.push_back(hit);
+            return false;
+        }, &stc);
+        if (stc.stubs.empty()) return 0;
+
+        auto collectCalls = [](uintptr_t fn, size_t maxBytes) {
+            std::vector<uintptr_t> out;
+            uint8_t buf[0x80] = {};
+            const size_t n = maxBytes < sizeof buf ? maxBytes : sizeof buf;
+            if (!mem::ReadBytes(fn, buf, n)) return out;
+            for (size_t i = 0; i + 5 <= n; ++i)
+            {
+                if (buf[i] != 0xE8) continue;
+                int32_t disp = 0;
+                memcpy(&disp, buf + i + 1, 4);
+                const uintptr_t tgt = static_cast<uintptr_t>(static_cast<intptr_t>(fn + i + 5) + disp);
+                if (IsExecInImage(tgt)) out.push_back(tgt);
+            }
+            return out;
+        };
+
+        for (uintptr_t stub : stc.stubs)
+        {
+            uintptr_t vts[4] = {};
+            const int nv = FindVtablesContainingFn(stub, vts, 4);
+            for (int vi = 0; vi < nv; ++vi)
+            {
+                const unsigned trySlots[2] = { kVtSlot_HorseStable_Refresh, kVtSlot_HorseStable_RefreshAlt };
+                for (unsigned sl : trySlots)
+                {
+                    uintptr_t slotFn = 0;
+                    if (!mem::ReadPtr(vts[vi] + static_cast<uintptr_t>(sl) * 8, &slotFn) || !IsExecInImage(slotFn))
+                        continue;
+                    for (uintptr_t c1 : collectCalls(slotFn, 0x80))
+                    {
+                        for (uintptr_t c2 : collectCalls(c1, 0x80))
+                        {
+                            uint8_t hbuf[0x60] = {};
+                            uint64_t gRva = 0;
+                            if (mem::ReadBytes(c2, hbuf, sizeof hbuf) &&
+                                compat::ExtractUserManagerGlobalFromHelper(hbuf, sizeof hbuf, mem::Rva(c2), &gRva))
+                            {
+                                const uintptr_t g = mem::Game().base + static_cast<uintptr_t>(gRva);
+                                if (ValidateTableGlobalSlot(g))
+                                {
+                                    offsets_cache::Set("user_manager_global", static_cast<uintptr_t>(gRva));
+                                    LOG("[sig] UserManager global +0x%llX resolved via %s (slot=%u -> +0x%llX -> +0x%llX)",
+                                        static_cast<unsigned long long>(gRva), kStr_HorseStableUi, sl,
+                                        static_cast<unsigned long long>(mem::Rva(c1)),
+                                        static_cast<unsigned long long>(mem::Rva(c2)));
+                                    return g;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return 0;
     }
 
     static void HexOf(const uint8_t* b, size_t n, char* out, size_t outN)
@@ -747,14 +1025,43 @@ namespace ml::game
         if (mem::Count(kSig_TableGetter3840, 1) && !mem::Count(kSig_TableGetterPtr, 1))
         {
             g_table3840 = true;
-            g_f.itemTableGlobal    = GlobalFromManager(kRtti_ItemInfoManager);
-            g_f.gimmickTableGlobal = GlobalFromManager(kRtti_GimmickInfoManager);
+            g_f.itemTableGlobal      = GlobalFromManager(kRtti_ItemInfoManager);
+            g_f.gimmickTableGlobal   = GlobalFromManager(kRtti_GimmickInfoManager);
+            g_f.characterTableGlobal = GlobalFromManager(kRtti_CharacterInfoManager);
             if (!g_f.gimmickTableGlobal)
                 g_f.gimmickTableGlobal = GlobalFromTableStringXref("gimmick_table_global", kStr_GimmickInfoTable, 0);
             if (!g_f.itemTableGlobal)
                 g_f.itemTableGlobal = GlobalFromTableStringXref("item_table_global", kStr_ItemInfoTable, g_f.gimmickTableGlobal);
-            if (g_f.gimmickTableGlobal) offsets_cache::Set("gimmick_table_global", mem::Rva(g_f.gimmickTableGlobal));
-            if (g_f.itemTableGlobal)    offsets_cache::Set("item_table_global", mem::Rva(g_f.itemTableGlobal));
+            if (!g_f.characterTableGlobal)
+                g_f.characterTableGlobal = GlobalFromTableStringXref("character_table_global", kStr_CharacterInfoTable, g_f.itemTableGlobal);
+            if (g_f.gimmickTableGlobal)   offsets_cache::Set("gimmick_table_global", mem::Rva(g_f.gimmickTableGlobal));
+            if (g_f.itemTableGlobal)      offsets_cache::Set("item_table_global", mem::Rva(g_f.itemTableGlobal));
+            if (g_f.characterTableGlobal) offsets_cache::Set("character_table_global", mem::Rva(g_f.characterTableGlobal));
+            g_f.knowledgeTableGlobal = GlobalFromManager(kRtti_KnowledgeInfoManager);
+            if (!g_f.knowledgeTableGlobal)
+                g_f.knowledgeTableGlobal = GlobalFromTableVtableSlot("knowledge_table_global", kStr_KnowledgeInfoTable);
+            if (g_f.knowledgeTableGlobal)
+            {
+                offsets_cache::Set("knowledge_table_global", mem::Rva(g_f.knowledgeTableGlobal));
+                char d[64];
+                snprintf(d, sizeof d, "+0x%llX", static_cast<unsigned long long>(mem::Rva(g_f.knowledgeTableGlobal)));
+                compat::SetCompatStatus("knowledgeInfo", compat::CompatState::Ok, d);
+            }
+            else
+            {
+                compat::SetCompatStatus("knowledgeInfo", compat::CompatState::Fail, "unresolved");
+            }
+            g_f.userManagerGlobal = ResolveUserManagerGlobal();
+            if (g_f.userManagerGlobal)
+            {
+                char d[64];
+                snprintf(d, sizeof d, "+0x%llX", static_cast<unsigned long long>(mem::Rva(g_f.userManagerGlobal)));
+                compat::SetCompatStatus("UserManager", compat::CompatState::Ok, d);
+            }
+            else
+            {
+                compat::SetCompatStatus("UserManager", compat::CompatState::Fail, "unresolved");
+            }
             const uintptr_t invRttiGlobal = GlobalFromManager(kRtti_InventoryInfoManager);
             if (invRttiGlobal)
                 compat::SetCompatStatus("inventory-type", compat::CompatState::Ok, "RTTI");
@@ -762,9 +1069,11 @@ namespace ml::game
                 compat::SetCompatStatus("inventory-type", compat::CompatState::Fallback, "anchors ready");
             else
                 compat::SetCompatStatus("inventory-type", compat::CompatState::Fail, "no RTTI or anchors");
-            LOG("[sig] tables use the 1.0.0.3840 layout: iteminfo +0x%llX, gimmickinfo +0x%llX",
+            LOG("[sig] tables use the 1.0.0.3840 layout: iteminfo +0x%llX, gimmickinfo +0x%llX, characterinfo +0x%llX, knowledgeInfo +0x%llX",
                 static_cast<unsigned long long>(g_f.itemTableGlobal ? mem::Rva(g_f.itemTableGlobal) : 0),
-                static_cast<unsigned long long>(g_f.gimmickTableGlobal ? mem::Rva(g_f.gimmickTableGlobal) : 0));
+                static_cast<unsigned long long>(g_f.gimmickTableGlobal ? mem::Rva(g_f.gimmickTableGlobal) : 0),
+                static_cast<unsigned long long>(g_f.characterTableGlobal ? mem::Rva(g_f.characterTableGlobal) : 0),
+                static_cast<unsigned long long>(g_f.knowledgeTableGlobal ? mem::Rva(g_f.knowledgeTableGlobal) : 0));
         }
         else
         {
@@ -1879,6 +2188,22 @@ namespace ml::game
         return 0;
     }
 
+    uintptr_t GimmickVtable()
+    {
+        for (const auto& s : g_slots)
+            if (strcmp(s.cls, kCls_Gimmick) == 0) return s.vt;
+        return 0;
+    }
+
+    bool IsGimmickComponent(uintptr_t comp)
+    {
+        if (!comp) return false;
+        uintptr_t vt = 0;
+        if (!mem::ReadPtr(comp, &vt) || !mem::InImage(vt)) return false;
+        const char* rtti = mem::RttiShort(comp);
+        return ml::loot::guards::IsValidGimmickComponent(comp, GimmickVtable(), vt, rtti);
+    }
+
     uintptr_t Transform(uintptr_t comps) { return comps ? mem::Deref(comps, kOff_Comps_Transform) : 0; }
 
     bool WorldPos(uintptr_t e, Vec3* out)
@@ -2838,13 +3163,15 @@ namespace ml::game
         if (!strAddr) return 0;
         StrXrefVoteCtx vc{ strAddr, 0, {} };
         mem::FindIf("48 8D 05 ?? ?? ?? ??", TableStrXrefVisit, &vc);
-        std::sort(vc.votes.begin(), vc.votes.end(), [](const auto& a, const auto& b) {
-            return a.second > b.second;
+        std::sort(vc.votes.begin(), vc.votes.end(), [](const StrXrefVote& a, const StrXrefVote& b) {
+            if (a.unique != b.unique) return a.unique > b.unique;
+            if (a.raw != b.raw)       return a.raw > b.raw;
+            return a.minDist < b.minDist;
         });
         for (const auto& kv : vc.votes)
         {
-            if (IsInventoryTypeTable3840(kv.first, countOut))
-                return kv.first;
+            if (IsInventoryTypeTable3840(kv.global, countOut))
+                return kv.global;
         }
         return 0;
     }
@@ -2943,10 +3270,16 @@ namespace ml::game
                     uintptr_t g = GlobalFromManager(o.rtti);
                     if (!g)
                     {
-                        if (strcmp(o.name, "iteminfo") == 0)         g = g_f.itemTableGlobal;
-                        else if (strcmp(o.name, "gimmickinfo") == 0) g = g_f.gimmickTableGlobal;
-                        else if (strcmp(o.name, "interactioninfo") == 0) g = g_interactionTableFallback;
-                        else if (strcmp(o.name, "inventory") == 0)   g = FindInventoryTableGlobal3840(nullptr);
+                        if (strcmp(o.name, "iteminfo") == 0)              g = g_f.itemTableGlobal;
+                        else if (strcmp(o.name, "gimmickinfo") == 0)      g = g_f.gimmickTableGlobal;
+                        else if (strcmp(o.name, "characterinfo") == 0)
+                        {
+                            if (!g_f.characterTableGlobal)
+                                g_f.characterTableGlobal = GlobalFromTableStringXref("character_table_global", kStr_CharacterInfoTable, g_f.itemTableGlobal);
+                            g = g_f.characterTableGlobal;
+                        }
+                        else if (strcmp(o.name, "interactioninfo") == 0)  g = g_interactionTableFallback;
+                        else if (strcmp(o.name, "inventory") == 0)        g = FindInventoryTableGlobal3840(nullptr);
                     }
                     uintptr_t table = 0; uint32_t count = 0;
                     if (!g || !mem::ReadPtr(g, &table) || !TblCount(table, &count) || !count || count > 0x40000) continue;
@@ -2989,6 +3322,16 @@ namespace ml::game
         }
         if (rowsOut) *rowsOut = g_chrRows;
         return g_chr;
+    }
+
+    uintptr_t UserManagerGlobal()
+    {
+        return g_f.userManagerGlobal;
+    }
+
+    uintptr_t KnowledgeTableGlobal()
+    {
+        return g_f.knowledgeTableGlobal;
     }
 
     bool KeyInTable(uintptr_t global, uint32_t row, char* out, size_t n)

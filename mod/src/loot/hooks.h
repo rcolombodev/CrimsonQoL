@@ -138,4 +138,7 @@ namespace ml::loot::hooks
     // (+0x18 bucket array, +0x20 count), updating only Bucket::cap (+0x14) and
     // never modifying expands (+0x18).
     void ApplyConfiguredBucketCaps(void* holderOrComponent);
+    // Applies configured caps to the cached local server player holder if known
+    // (used when bagMaxSlots / storageMaxSlots changes live on the game thread).
+    void ApplyConfiguredBucketCapsToKnownServerHolder();
 }

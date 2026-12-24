@@ -680,6 +680,50 @@ namespace ml::compat
         return false;
     }
 
+    bool ExtractUserManagerGlobalFromHelper(const uint8_t* fnCode, size_t len, uint64_t fnRva, uint64_t* outGlobalRva)
+    {
+        if (outGlobalRva) *outGlobalRva = 0;
+        if (!fnCode || len < 11) return false;
+        // Match: 48 8B 0D <disp32>  mov rcx, [rip + UserManager]
+        //        48 8B 49 30        mov rcx, [rcx + 0x30]
+        for (size_t i = 0; i + 11 <= len; ++i)
+        {
+            if (fnCode[i] == 0x48 && fnCode[i + 1] == 0x8B && fnCode[i + 2] == 0x0D &&
+                fnCode[i + 7] == 0x48 && fnCode[i + 8] == 0x8B && fnCode[i + 9] == 0x49 && fnCode[i + 10] == 0x30)
+            {
+                const int32_t disp = ReadI32Le(fnCode + i + 3);
+                const int64_t tgt  = static_cast<int64_t>(fnRva + i + 7) + disp;
+                if (tgt > 0)
+                {
+                    if (outGlobalRva) *outGlobalRva = static_cast<uint64_t>(tgt);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool DecodeManagerSetterAndClear(const uint8_t* slot2Buf, size_t slot2Len, uint64_t slot2Rva,
+                                     const uint8_t* slot3Buf, size_t slot3Len, uint64_t slot3Rva,
+                                     uint64_t* outGlobalRva)
+    {
+        if (outGlobalRva) *outGlobalRva = 0;
+        if (!slot2Buf || slot2Len < 8 || !slot3Buf || slot3Len < 12) return false;
+        // slot[2]: 48 89 0D <disp32> C3                 mov [rip + global], rcx; ret
+        if (slot2Buf[0] != 0x48 || slot2Buf[1] != 0x89 || slot2Buf[2] != 0x0D || slot2Buf[7] != 0xC3)
+            return false;
+        // slot[3]: 48 C7 05 <disp32> 00 00 00 00 C3     mov qword ptr [rip + global], 0; ret
+        if (slot3Buf[0] != 0x48 || slot3Buf[1] != 0xC7 || slot3Buf[2] != 0x05 ||
+            slot3Buf[7] != 0x00 || slot3Buf[8] != 0x00 || slot3Buf[9] != 0x00 || slot3Buf[10] != 0x00 ||
+            slot3Buf[11] != 0xC3)
+            return false;
+        const int64_t g2 = static_cast<int64_t>(slot2Rva + 7)  + ReadI32Le(slot2Buf + 3);
+        const int64_t g3 = static_cast<int64_t>(slot3Rva + 11) + ReadI32Le(slot3Buf + 3);
+        if (g2 <= 0 || g2 != g3) return false;
+        if (outGlobalRva) *outGlobalRva = static_cast<uint64_t>(g2);
+        return true;
+    }
+
     // --------------------------------------------------------- ReadOnlyPeImage --
     bool ReadOnlyPeImage::LoadFromMemory(std::vector<uint8_t> bytes, std::string* outErr)
     {
@@ -1070,7 +1114,8 @@ namespace ml::compat
         const uint64_t strRva = FindStringInData(tableName);
         if (!strRva) return 0;
 
-        std::unordered_map<uint64_t, int> votes;
+        struct VoteStats { int unique = 0; int raw = 0; size_t minDist = SIZE_MAX; };
+        std::unordered_map<uint64_t, VoteStats> votes;
         for (const auto& s : m_info.sections)
         {
             if (!(s.characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
@@ -1089,25 +1134,238 @@ namespace ml::compat
                 for (size_t p = winStart; p + 7 <= off; ++p)
                 {
                     if (m_bytes[p] != 0x48 || m_bytes[p + 1] != 0x8B || m_bytes[p + 2] != 0x0D) continue;
+                    // Skip default-empty-row fallback pointer loads (`test rax, rax` immediately after).
+                    if (p + 10 <= secEnd && m_bytes[p + 7] == 0x48 && m_bytes[p + 8] == 0x85 && m_bytes[p + 9] == 0xC0)
+                        continue;
                     const uint64_t prva = static_cast<uint64_t>(s.virtualAddress) + (p - s.rawPtr);
                     const int64_t gSigned = static_cast<int64_t>(prva + 7) + ReadI32Le(m_bytes.data() + p + 3);
                     if (gSigned <= 0) continue;
                     const uint64_t g = static_cast<uint64_t>(gSigned);
                     if (g == excludeRva || !IsWritableDataRva(g)) continue;
-                    if (std::find(seen.begin(), seen.end(), g) != seen.end()) continue;
-                    seen.push_back(g);
-                    votes[g]++;
+                    VoteStats& st = votes[g];
+                    ++st.raw;
+                    const size_t dist = off - p;
+                    if (dist < st.minDist) st.minDist = dist;
+                    if (std::find(seen.begin(), seen.end(), g) == seen.end())
+                    {
+                        seen.push_back(g);
+                        ++st.unique;
+                    }
                 }
             }
         }
         uint64_t best = 0;
-        int bestVotes = 0;
-        for (const auto& [g, v] : votes)
+        VoteStats bestSt{};
+        for (const auto& [g, st] : votes)
         {
-            if (v > bestVotes) { best = g; bestVotes = v; }
+            if (st.unique > bestSt.unique ||
+                (st.unique == bestSt.unique && st.raw > bestSt.raw) ||
+                (st.unique == bestSt.unique && st.raw == bestSt.raw && st.minDist < bestSt.minDist))
+            {
+                best = g;
+                bestSt = st;
+            }
         }
-        if (outVotes) *outVotes = bestVotes;
+        if (outVotes) *outVotes = bestSt.unique;
         return best;
+    }
+
+    bool ReadOnlyPeImage::FindTableGlobalByVtableSlotInImage(const char* tableName,
+                                                             uint64_t* outGlobalRva,
+                                                             uint64_t* outSlot4FnRva,
+                                                             uint64_t* outSlot2FnRva) const
+    {
+        if (outGlobalRva)  *outGlobalRva  = 0;
+        if (outSlot4FnRva) *outSlot4FnRva = 0;
+        if (outSlot2FnRva) *outSlot2FnRva = 0;
+        if (!tableName || !tableName[0]) return false;
+
+        const uint64_t strRva = FindStringInData(tableName);
+        if (!strRva) return false;
+
+        uint64_t foundGlobal = 0;
+        uint64_t foundSlot4  = 0;
+        uint64_t foundSlot2  = 0;
+
+        for (const auto& s : m_info.sections)
+        {
+            if (!(s.characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+            if (s.rawPtr >= m_bytes.size() || s.rawSize < 7) continue;
+            const size_t secEnd = std::min<size_t>(m_bytes.size(), static_cast<size_t>(s.rawPtr) + s.rawSize);
+            for (size_t off = s.rawPtr; off + 7 <= secEnd; ++off)
+            {
+                // Match `4C 8D 05 <disp32>` (`lea r8, [rip + tableName]`).
+                if (m_bytes[off] != 0x4C || m_bytes[off + 1] != 0x8D || m_bytes[off + 2] != 0x05)
+                    continue;
+                const uint64_t rva = static_cast<uint64_t>(s.virtualAddress) + (off - s.rawPtr);
+                const int64_t dest = static_cast<int64_t>(rva + 7) + ReadI32Le(m_bytes.data() + off + 3);
+                if (static_cast<uint64_t>(dest) != strRva) continue;
+
+                // Walk backward to the `CC CC` function boundary (up to 0x100 bytes).
+                uint64_t fnRva = 0;
+                const size_t maxBack = std::min<size_t>(0x100, off - s.rawPtr);
+                for (size_t back = 1; back <= maxBack; ++back)
+                {
+                    const size_t p = off - back;
+                    if (p < static_cast<size_t>(s.rawPtr) + 2) break;
+                    if (m_bytes[p - 1] == 0xCC && m_bytes[p - 2] == 0xCC && m_bytes[p] != 0xCC)
+                    {
+                        fnRva = static_cast<uint64_t>(s.virtualAddress) + (p - s.rawPtr);
+                        break;
+                    }
+                }
+                if (!fnRva) continue;
+
+                const auto vts = FindVtablesBySlot(sig::kVtSlot_ManagerHeaderLoad, fnRva, 16);
+                for (uint64_t vtRva : vts)
+                {
+                    uint64_t slot2Rva = 0, slot3Rva = 0;
+                    if (!ReadPtrRva(vtRva + sig::kVtSlot_ManagerSetter * 8ull, &slot2Rva) || !IsExecRva(slot2Rva))
+                        continue;
+                    if (!ReadPtrRva(vtRva + sig::kVtSlot_ManagerClear * 8ull, &slot3Rva) || !IsExecRva(slot3Rva))
+                        continue;
+                    uint8_t s2[8] = {}, s3[12] = {};
+                    if (!ReadBytes(slot2Rva, s2, sizeof s2) || !ReadBytes(slot3Rva, s3, sizeof s3))
+                        continue;
+                    uint64_t gRva = 0;
+                    if (!DecodeManagerSetterAndClear(s2, sizeof s2, slot2Rva, s3, sizeof s3, slot3Rva, &gRva))
+                        continue;
+                    if (!IsWritableDataRva(gRva)) continue;
+                    if (foundGlobal && foundGlobal != gRva)
+                        return false; // ambiguous — fail closed
+                    foundGlobal = gRva;
+                    foundSlot4  = fnRva;
+                    foundSlot2  = slot2Rva;
+                }
+            }
+        }
+        if (!foundGlobal) return false;
+        if (outGlobalRva)  *outGlobalRva  = foundGlobal;
+        if (outSlot4FnRva) *outSlot4FnRva = foundSlot4;
+        if (outSlot2FnRva) *outSlot2FnRva = foundSlot2;
+        return true;
+    }
+
+    bool ReadOnlyPeImage::FindUserManagerGlobalInImage(uint64_t* outGlobalRva,
+                                                       uint64_t* outSlotFnRva,
+                                                       uint64_t* outHelperRva) const
+    {
+        if (outGlobalRva) *outGlobalRva = 0;
+        if (outSlotFnRva) *outSlotFnRva = 0;
+        if (outHelperRva) *outHelperRva = 0;
+
+        const uint64_t strRva = FindStringInData(sig::kStr_HorseStableUi);
+        if (!strRva) return false;
+
+        // 1. Find static-init thunk loading `UIGamePlayControlRootHorseStable` into rdx (`48 8D 15`),
+        //    followed within 28 bytes by `lea rcx, [rip + nameSymGlobal]` (`48 8D 0D`).
+        std::vector<uint64_t> symGlobals;
+        for (const auto& s : m_info.sections)
+        {
+            if (!(s.characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+            if (s.rawPtr >= m_bytes.size() || s.rawSize < 32) continue;
+            const size_t secEnd = std::min<size_t>(m_bytes.size(), static_cast<size_t>(s.rawPtr) + s.rawSize);
+            for (size_t off = s.rawPtr; off + 32 <= secEnd; ++off)
+            {
+                if (m_bytes[off] != 0x48 || m_bytes[off + 1] != 0x8D || m_bytes[off + 2] != 0x15) continue;
+                const uint64_t rva = static_cast<uint64_t>(s.virtualAddress) + (off - s.rawPtr);
+                const int64_t tgt = static_cast<int64_t>(rva + 7) + ReadI32Le(m_bytes.data() + off + 3);
+                if (static_cast<uint64_t>(tgt) != strRva) continue;
+                for (size_t k = off + 7; k + 7 <= off + 32; ++k)
+                {
+                    if (m_bytes[k] != 0x48 || m_bytes[k + 1] != 0x8D || m_bytes[k + 2] != 0x0D) continue;
+                    const uint64_t krva = static_cast<uint64_t>(s.virtualAddress) + (k - s.rawPtr);
+                    const int64_t g = static_cast<int64_t>(krva + 7) + ReadI32Le(m_bytes.data() + k + 3);
+                    if (g > 0 && IsWritableDataRva(static_cast<uint64_t>(g)))
+                        symGlobals.push_back(static_cast<uint64_t>(g));
+                }
+            }
+        }
+        if (symGlobals.empty()) return false;
+
+        // 2. Find `lea rax, [rip + nameSymGlobal]; ret` (`48 8D 05 <disp32> C3`) getter stub.
+        std::vector<uint64_t> stubs;
+        for (const auto& s : m_info.sections)
+        {
+            if (!(s.characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+            if (s.rawPtr >= m_bytes.size() || s.rawSize < 8) continue;
+            const size_t secEnd = std::min<size_t>(m_bytes.size(), static_cast<size_t>(s.rawPtr) + s.rawSize);
+            for (size_t off = s.rawPtr; off + 8 <= secEnd; ++off)
+            {
+                if (m_bytes[off] != 0x48 || m_bytes[off + 1] != 0x8D || m_bytes[off + 2] != 0x05 || m_bytes[off + 7] != 0xC3)
+                    continue;
+                const uint64_t rva = static_cast<uint64_t>(s.virtualAddress) + (off - s.rawPtr);
+                const int64_t tgt = static_cast<int64_t>(rva + 7) + ReadI32Le(m_bytes.data() + off + 3);
+                if (tgt > 0 && std::find(symGlobals.begin(), symGlobals.end(), static_cast<uint64_t>(tgt)) != symGlobals.end())
+                    stubs.push_back(rva);
+            }
+        }
+        if (stubs.empty()) return false;
+
+        auto collectCalls = [&](uint64_t fnRva, size_t maxBytes) {
+            std::vector<uint64_t> calls;
+            uint8_t buf[0x80] = {};
+            const size_t n = std::min<size_t>(maxBytes, sizeof buf);
+            if (!ReadBytes(fnRva, buf, n)) return calls;
+            for (size_t i = 0; i + 5 <= n; ++i)
+            {
+                if (buf[i] != 0xE8) continue;
+                const int64_t tgt = static_cast<int64_t>(fnRva + i + 5) + ReadI32Le(buf + i + 1);
+                if (tgt > 0 && IsExecRva(static_cast<uint64_t>(tgt)))
+                    calls.push_back(static_cast<uint64_t>(tgt));
+            }
+            return calls;
+        };
+
+        // 3. Find vtable holding the getter stub, walk back to slot 0, inspect slot 17 (fallback 27).
+        for (uint64_t stubRva : stubs)
+        {
+            const uint64_t needle = m_info.imageBase + stubRva;
+            for (const auto& s : m_info.sections)
+            {
+                if (s.characteristics & IMAGE_SCN_MEM_EXECUTE) continue;
+                if (s.rawPtr >= m_bytes.size() || s.rawSize < 16) continue;
+                const size_t secEnd = std::min<size_t>(m_bytes.size(), static_cast<size_t>(s.rawPtr) + s.rawSize);
+                const size_t start = (s.rawPtr + 7u) & ~7u;
+                for (size_t off = start; off + 8 <= secEnd; off += 8)
+                {
+                    if (ReadU64Le(m_bytes.data() + off) != needle) continue;
+                    const uint64_t slotRva = static_cast<uint64_t>(s.virtualAddress) + (off - s.rawPtr);
+                    uint64_t vtRva = slotRva;
+                    for (unsigned back = 0; back < 128 && vtRva >= 8; ++back)
+                    {
+                        uint64_t prevFn = 0;
+                        if (!ReadPtrRva(vtRva - 8, &prevFn) || !IsExecRva(prevFn)) break;
+                        vtRva -= 8;
+                    }
+                    const unsigned trySlots[2] = { sig::kVtSlot_HorseStable_Refresh, sig::kVtSlot_HorseStable_RefreshAlt };
+                    for (unsigned sl : trySlots)
+                    {
+                        uint64_t slotFn = 0;
+                        if (!ReadPtrRva(vtRva + static_cast<uint64_t>(sl) * 8, &slotFn) || !IsExecRva(slotFn))
+                            continue;
+                        for (uint64_t c1 : collectCalls(slotFn, 0x80))
+                        {
+                            for (uint64_t c2 : collectCalls(c1, 0x80))
+                            {
+                                uint8_t hbuf[0x60] = {};
+                                uint64_t gRva = 0;
+                                if (ReadBytes(c2, hbuf, sizeof hbuf) &&
+                                    ExtractUserManagerGlobalFromHelper(hbuf, sizeof hbuf, c2, &gRva) &&
+                                    IsWritableDataRva(gRva))
+                                {
+                                    if (outGlobalRva) *outGlobalRva = gRva;
+                                    if (outSlotFnRva) *outSlotFnRva = slotFn;
+                                    if (outHelperRva) *outHelperRva = c2;
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------ Offline exe probe --
@@ -1352,6 +1610,48 @@ namespace ml::compat
             }
         }
 
+        // 7. characterinfo global & UserManager global (Bloco A)
+        {
+            int itemVotes = 0, chrVotes = 0;
+            const uint64_t gimG  = img.FindTableGlobalByStringXrefInImage(sig::kStr_GimmickInfoTable, 0, nullptr);
+            const uint64_t itemG = img.FindTableGlobalByStringXrefInImage(sig::kStr_ItemInfoTable, gimG, &itemVotes);
+            const uint64_t chrG  = img.FindTableGlobalByStringXrefInImage(sig::kStr_CharacterInfoTable, itemG, &chrVotes);
+            char d[160] = {};
+            if (chrG)
+            {
+                snprintf(d, sizeof d, "global=+0x%llX (%d votes)", (unsigned long long)chrG, chrVotes);
+                printRow("characterinfo global", "FALLBACK", d);
+            }
+            else
+            {
+                printRow("characterinfo global", "FAIL", "string xref unresolved");
+            }
+
+            uint64_t umG = 0, umSlot = 0, umHelper = 0;
+            if (img.FindUserManagerGlobalInImage(&umG, &umSlot, &umHelper))
+            {
+                snprintf(d, sizeof d, "global=+0x%llX (slot=+0x%llX helper=+0x%llX)",
+                         (unsigned long long)umG, (unsigned long long)umSlot, (unsigned long long)umHelper);
+                printRow("UserManager global", "OK", d);
+            }
+            else
+            {
+                printRow("UserManager global", "FAIL", "HorseStable chain unresolved");
+            }
+
+            uint64_t knwG = 0, knwSlot4 = 0, knwSlot2 = 0;
+            if (img.FindTableGlobalByVtableSlotInImage(sig::kStr_KnowledgeInfoTable, &knwG, &knwSlot4, &knwSlot2))
+            {
+                snprintf(d, sizeof d, "global=+0x%llX (slot4=+0x%llX slot2=+0x%llX)",
+                         (unsigned long long)knwG, (unsigned long long)knwSlot4, (unsigned long long)knwSlot2);
+                printRow("knowledgeInfo global", "OK", d);
+            }
+            else
+            {
+                printRow("knowledgeInfo global", "FAIL", "vtable slot4->slot2 chain unresolved");
+            }
+        }
+
         printf("PROBE %s (%d fail)\n", fails == 0 ? "OK" : "FAILED", fails);
         return fails == 0 ? 0 : 1;
     }
@@ -1367,7 +1667,7 @@ namespace ml::compat
         };
 
         std::mutex g_compatMu;
-        CompatEntry g_compatEntries[12] = {};
+        CompatEntry g_compatEntries[16] = {};
         int g_compatCount = 0;
 
         const char* StateStr(CompatState st)

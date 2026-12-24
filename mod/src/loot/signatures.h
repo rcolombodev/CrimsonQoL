@@ -334,12 +334,21 @@ namespace ml::sig
     inline constexpr unsigned kOff_Entry3840_Name      = 0x08;
     inline constexpr unsigned kOff_Entry3840_Def       = 0x20;
     inline constexpr unsigned kVtSlot_ManagerSetter    = 2;
+    inline constexpr unsigned kVtSlot_ManagerClear     = 3;
+    inline constexpr unsigned kVtSlot_ManagerHeaderLoad = 4;
+    inline constexpr const char* kSig_ManagerClear3840 = "48 C7 05 ?? ?? ?? ?? 00 00 00 00 C3";
     inline constexpr const char* kRtti_CharacterInfoManager   = ".?AVCharacterInfoManager@pa@@";
     inline constexpr const char* kRtti_InteractionInfoManager = ".?AVInteractionInfoManager@pa@@";
     inline constexpr const char* kRtti_InventoryInfoManager   = ".?AVInventoryInfoManager@pa@@";
+    inline constexpr const char* kRtti_KnowledgeInfoManager   = ".?AVKnowledgeInfoManager@pa@@";
 
-    inline constexpr const char* kStr_ItemInfoTable    = "iteminfo";
-    inline constexpr const char* kStr_GimmickInfoTable = "gimmickinfo";
+    inline constexpr const char* kStr_ItemInfoTable      = "iteminfo";
+    inline constexpr const char* kStr_GimmickInfoTable   = "gimmickinfo";
+    inline constexpr const char* kStr_CharacterInfoTable = "characterinfo";
+    inline constexpr const char* kStr_KnowledgeInfoTable = "knowledgeInfo";
+    inline constexpr const char* kStr_HorseStableUi      = "UIGamePlayControlRootHorseStable";
+    inline constexpr unsigned    kVtSlot_HorseStable_Refresh    = 17;
+    inline constexpr unsigned    kVtSlot_HorseStable_RefreshAlt = 27;
     // The class of the object each of those table globals holds, from RTTI.
     // Used only when a patch over the getter covers the global's mov.
     inline constexpr const char* kRtti_ItemInfoManager    = ".?AVItemInfoManager@pa@@";

@@ -21,6 +21,8 @@
 #include "game.h"
 #include "hooks.h"
 #include "mem.h"
+#include "knowledge_aliases.h"
+#include "roster_aliases.h"
 #include "signatures.h"
 #include "../core/creaturedb.h"
 #include "../core/nodedb.h"
@@ -61,6 +63,7 @@ namespace ml::loot
     static long g_session[4] = {};
     static bool g_goalAutoActive = false;
     static bool g_collectorAutoActive = false;
+    static bool g_onlyMissingAutoActive = false;
     static int  g_alwaysMinTier = 0;
     static bool g_skipT1Gear = false;
 
@@ -80,10 +83,28 @@ namespace ml::loot
     static std::vector<SkippedAuditRow> g_skippedAudit;
     static uint32_t g_learnedRespawnMs[3] = { 120000, 240000, 180000 }; // plant, ore, wood
 
+    static Rules::OnlyMissingContext BuildOnlyMissingContext(const Item& it)
+    {
+        Rules::OnlyMissingContext ctx;
+        ctx.onlyMissingMode = g_onlyMissingAutoActive;
+        if (!ctx.onlyMissingMode) return ctx;
+        ctx.catalogReady = Checklist::IsCatalogReady();
+        if (!ctx.catalogReady) return ctx;
+        ctx.inCatalog  = Checklist::IsInCatalog(it.key);
+        ctx.isMissing  = ctx.inCatalog && Checklist::IsMissing(it.key);
+        ctx.allowGoals = g_goalAutoActive;
+        if (ctx.allowGoals)
+        {
+            int have = 0, need = 0;
+            ctx.isGoalNeed = Checklist::MatchesActiveGoalNeed(it, &have, &need) && have < need;
+        }
+        return ctx;
+    }
+
     static bool ShouldOverrideForGoal(const Item* it, const char* refusedRule, const Config* cfgPtr = nullptr)
     {
         if (!it || !refusedRule) return false;
-        if (!g_goalAutoActive && !g_collectorAutoActive && g_alwaysMinTier <= 0) return false;
+        if (!g_onlyMissingAutoActive && !g_goalAutoActive && !g_collectorAutoActive && g_alwaysMinTier <= 0) return false;
         // Fail-closed: never override explicit user block ("item override" / "tag never"), dev, quest, or protected items.
         if (strcmp(refusedRule, "item override") == 0 ||
             strcmp(refusedRule, "tag never") == 0 ||
@@ -103,6 +124,15 @@ namespace ml::loot
             if (!dr.loot && (strcmp(dr.rule, "item override") == 0 || strcmp(dr.rule, "tag never") == 0))
                 return false;
         }
+        // Exclusive "Loot only missing collection items" mode: never override via AlwaysMinTier
+        // or Collector Mode on owned items; only missing catalog items or active goal ingredients lift switches.
+        if (g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+        {
+            const Rules::OnlyMissingContext ctx = BuildOnlyMissingContext(*it);
+            if (it->key != 0 && ctx.inCatalog && ctx.isMissing) return true;
+            if (ctx.allowGoals && ctx.isGoalNeed) return true;
+            return false;
+        }
         if (g_alwaysMinTier > 0 && it->tier >= g_alwaysMinTier)
             return true;
         if (g_collectorAutoActive && Checklist::IsMissing(it->key))
@@ -114,6 +144,20 @@ namespace ml::loot
                 return true;
         }
         return false;
+    }
+
+    static Rules::Verdict DecideLootItem(const Item& it, const Config& cfg)
+    {
+        if (g_onlyMissingAutoActive)
+        {
+            const Rules::OnlyMissingContext ctx = BuildOnlyMissingContext(it);
+            if (ctx.catalogReady)
+                return Rules::DecideWithCollectionFilter(it, cfg, ctx);
+        }
+        Rules::Verdict r = Rules::Decide(it, cfg);
+        if (!r.loot && ShouldOverrideForGoal(&it, r.rule, &cfg))
+            r.loot = true;
+        return r;
     }
 
     static void Note(const char* fmt, ...)
@@ -3653,14 +3697,7 @@ namespace ml::loot
     // sack is an enhanced explosive and is not in this list. Issue #223.
     static bool BreakableSack(const char* node)
     {
-        if (!node || !node[0]) return false;
-        static const char* kWords[] = {
-            "gimmick_breakable_sack_", "gimmick_breakable_ex_dpf_sack_",
-            "gimmick_breakable_ex_dpf_herbsack_", "gimmick_breakable_ex_dpf_potatosack_",
-            "gimmick_breakable_ex_dpf_sweetpotatosack_", "gimmick_breakable_shops_cerealsack_" };
-        for (const char* w : kWords)
-            if (IStr(node, w)) return true;
-        return false;
+        return guards::IsBreakableSackPrefab(node);
     }
 
     // Doors, switches, gates, lamps and the operators behind puzzles, none of
@@ -4490,13 +4527,15 @@ namespace ml::loot
             const Item* ruled = c.db ? c.db : (v.act == Action::Gather ? NodeYield(c) : nullptr);
             if (ruled)
             {
-                const Rules::Verdict r = Rules::Decide(*ruled, cfg);
-                if (!r.loot && !ShouldOverrideForGoal(ruled, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                const Rules::Verdict r = DecideLootItem(*ruled, cfg);
+                if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
             }
             else if (c.key[0])
             {
                 static const char* forbidden[] = { "quest", "artifact", "sealed_", "_seal", "recipe", "puzzle", "_core", "abysscore", "visione", "abyssgear" };
                 for (const char* f : forbidden) if (IStr(c.key, f)) return skip("protected item name");
+                if (g_onlyMissingAutoActive && v.act != Action::Search && Checklist::IsCatalogReady())
+                    return skip("not in collection catalog");
                 if (v.act == Action::Take && !cfg.takeUnknownItems) return skip("not in item database");
             }
             else if (v.act == Action::Take)
@@ -4510,6 +4549,8 @@ namespace ml::loot
                 // there too and the next scan asks again.
                 if (game::ItemTableState() <= 0) return skip("item names unavailable");
                 if (game::ItemTableLazy())       return skip("item name not loaded yet");
+                if (g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+                    return skip("not in collection catalog");
                 if (!cfg.takeUnknownItems)       return skip("unnamed item");
             }
         }
@@ -4537,6 +4578,14 @@ namespace ml::loot
             break;
         case Action::Catch:
         {
+            if (g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+            {
+                const Item* it = c.species ? CatchItem(c.species) : nullptr;
+                if (!it) return skip("not in collection catalog");
+                const Rules::Verdict r = DecideLootItem(*it, cfg);
+                if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                break;
+            }
             if (c.speciesClass)
             {
                 const std::string cl = c.speciesClass;
@@ -4545,8 +4594,8 @@ namespace ml::loot
                 else                                      { if (!cfg.catchAnimals) return skip("small animals off"); }
                 if (const Item* it = CatchItem(c.species))
                 {
-                    const Rules::Verdict r = Rules::Decide(*it, cfg);
-                    if (!r.loot && !ShouldOverrideForGoal(it, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                    const Rules::Verdict r = DecideLootItem(*it, cfg);
+                    if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
                 }
                 else
                 {
@@ -4592,8 +4641,8 @@ namespace ml::loot
             // one was false.
             if (yield && !c.db)
             {
-                const Rules::Verdict r = Rules::Decide(*yield, cfg);
-                if (!r.loot && !ShouldOverrideForGoal(yield, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                const Rules::Verdict r = DecideLootItem(*yield, cfg);
+                if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
             }
             // And a node that names nothing it holds has no item rule to be
             // asked about it at all. Ask what the gimmick row says it can hand
@@ -4601,6 +4650,8 @@ namespace ml::loot
             // reaches the bag through the node it came out of.
             if (!yield)
             {
+                if (g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+                    return skip("not in collection catalog");
                 if (const char* none = TableYieldRefused(c, cfg)) return skip(none);
                 if (const char* none = KindRefused(kind)) return skip(none);
             }
@@ -4632,11 +4683,13 @@ namespace ml::loot
                 const Item* yield = NodeYield(c);
                 if (yield)
                 {
-                    const Rules::Verdict r = Rules::Decide(*yield, cfg);
-                    if (!r.loot && !ShouldOverrideForGoal(yield, r.rule)) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
+                    const Rules::Verdict r = DecideLootItem(*yield, cfg);
+                    if (!r.loot) { snprintf(v.detail, sizeof v.detail, "%s", r.detail.c_str()); v.loot = false; v.why = r.rule; return v; }
                 }
                 else
                 {
+                    if (g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+                        return skip("not in collection catalog");
                     if (const char* none = TableYieldRefused(c, cfg)) return skip(none);
                     if (const char* none = KindRefused(NodeKind(c))) return skip(none);
                     // A thing the game drives through states and triggers, that
@@ -4703,6 +4756,8 @@ namespace ml::loot
                 default: break;
                 }
             }
+            if (!v.nodeReach && !c.db && g_onlyMissingAutoActive && Checklist::IsCatalogReady())
+                return skip("not in collection catalog");
             break;
         }
         }
@@ -5101,8 +5156,7 @@ namespace ml::loot
             if (BreakUnsafe(k.d, now)) continue;
             if (WouldStealCached(k) != 0) continue;
             const uintptr_t gc = game::CompByClass(game::Comps(k.ent), kCls_Gimmick);
-            const char* gn = gc ? mem::RttiShort(gc) : nullptr;
-            if (!gn || !strstr(gn, "GimmickActorComponent")) continue;
+            if (!game::IsGimmickComponent(gc)) continue;
             g_breakTried.insert(k.eid);
             BreakTry b{ k.eid, k.pos, now, 0, "", {} };
             snprintf(b.node, sizeof b.node, "%s", k.node);
@@ -6730,6 +6784,414 @@ namespace ml::loot
         }
     }
 
+    // Automatic Mounts & Pets roster sync (OwnedMercenaryManager -> Checklist).
+    // Strictly read-only on game memory (SEH-guarded lock-free double-read) and
+    // strictly additive on Checklist ownership (never unchecks manual marks).
+    struct RosterRawItem
+    {
+        uint32_t charKey     = 0;
+        uint16_t mercInfoRow = 0xFFFF;
+        uint16_t slot        = 0xFFFF;
+    };
+
+    struct RosterSnap
+    {
+        bool          sehFaulted = false;
+        bool          consistent = false;
+        uintptr_t     playerData = 0;
+        uintptr_t     mercMgr    = 0;
+        uintptr_t     denseArr   = 0;
+        uint32_t      denseCount = 0;
+        uint64_t      hash       = 0;
+        uint32_t      itemCount  = 0;
+        RosterRawItem items[2048] = {};
+    };
+
+    static bool ReadOwnedRosterSeh(uintptr_t userMgrGlobal, uintptr_t charTableGlobal, RosterSnap* out)
+    {
+        if (!out || !userMgrGlobal || !charTableGlobal) return false;
+        out->sehFaulted = false;
+        out->consistent = false;
+        out->playerData = 0;
+        out->mercMgr    = 0;
+        out->denseArr   = 0;
+        out->denseCount = 0;
+        out->hash       = 0;
+        out->itemCount  = 0;
+
+        __try
+        {
+            if (!mem::Readable(userMgrGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t pUserMgr = *reinterpret_cast<const uintptr_t*>(userMgrGlobal);
+            if (!mem::Plausible(pUserMgr) || !mem::Readable(pUserMgr, 0x38)) return false;
+
+            const uintptr_t pUserSub = *reinterpret_cast<const uintptr_t*>(pUserMgr + 0x30);
+            if (!mem::Plausible(pUserSub) || !mem::Readable(pUserSub, 0x58)) return false;
+
+            const uintptr_t pUserCtx = *reinterpret_cast<const uintptr_t*>(pUserSub + 0x50);
+            if (!mem::Plausible(pUserCtx) || !mem::Readable(pUserCtx, 0x70)) return false;
+
+            const uintptr_t pPlayerData = *reinterpret_cast<const uintptr_t*>(pUserCtx + 0x68);
+            if (!mem::Plausible(pPlayerData) || !mem::Readable(pPlayerData, 0x120)) return false;
+            out->playerData = pPlayerData;
+
+            const uintptr_t pMercMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + 0x110);
+            if (!mem::Plausible(pMercMgr) || !mem::Readable(pMercMgr, 0x28)) return false;
+            out->mercMgr = pMercMgr;
+
+            if (!mem::Readable(charTableGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t cm = *reinterpret_cast<const uintptr_t*>(charTableGlobal);
+            if (!mem::Plausible(cm) || !mem::Readable(cm, 0x28)) return false;
+            const uintptr_t charEntries = *reinterpret_cast<const uintptr_t*>(cm + 0x18);
+            const uint32_t  charRows    = *reinterpret_cast<const uint32_t*>(cm + 0x20);
+            if (!mem::Plausible(charEntries) || !charRows || charRows > 0x40000u ||
+                !mem::Readable(charEntries, static_cast<size_t>(charRows) * 0x30u))
+                return false;
+
+            const uintptr_t arr1 = *reinterpret_cast<const uintptr_t*>(pMercMgr + 0x18);
+            const uint32_t  cnt1 = *reinterpret_cast<const uint32_t*>(pMercMgr + 0x20);
+            out->denseArr   = arr1;
+            out->denseCount = cnt1;
+
+            const uint32_t cap = cnt1 <= 2048u ? cnt1 : 2048u;
+            uint64_t h = 1469598103934665603ull;
+            if (cap > 0 && mem::Plausible(arr1) && mem::Readable(arr1, static_cast<size_t>(cap) * sizeof(uintptr_t)))
+            {
+                for (uint32_t i = 0; i < cap; ++i)
+                {
+                    const uintptr_t m = *reinterpret_cast<const uintptr_t*>(arr1 + static_cast<uintptr_t>(i) * sizeof(uintptr_t));
+                    if (!mem::Plausible(m) || !mem::Readable(m, 0xF8)) continue;
+
+                    const uint16_t charRow = *reinterpret_cast<const uint16_t*>(m + 0x24);
+                    const uint64_t instNo  = *reinterpret_cast<const uint64_t*>(m + 0x28);
+                    const uint16_t slot    = *reinterpret_cast<const uint16_t*>(m + 0xF2);
+
+                    h ^= static_cast<uint64_t>(charRow) | (static_cast<uint64_t>(slot) << 16) | (instNo << 32);
+                    h *= 1099511628211ull;
+
+                    if (charRow != 0xFFFF && charRow < charRows && out->itemCount < 2048u)
+                    {
+                        const uintptr_t ce = charEntries + static_cast<uintptr_t>(charRow) * 0x30u;
+                        const uint32_t  charKey = *reinterpret_cast<const uint32_t*>(ce + 0x00);
+                        uint16_t mercInfoRow = 0xFFFF;
+                        const uintptr_t def = *reinterpret_cast<const uintptr_t*>(ce + 0x20);
+                        if (mem::Plausible(def) && mem::Readable(def, 0xB0))
+                            mercInfoRow = *reinterpret_cast<const uint16_t*>(def + 0xA6);
+
+                        RosterRawItem& dst = out->items[out->itemCount++];
+                        dst.charKey     = charKey;
+                        dst.mercInfoRow = mercInfoRow;
+                        dst.slot        = slot;
+                    }
+                }
+            }
+            const uintptr_t arr2 = *reinterpret_cast<const uintptr_t*>(pMercMgr + 0x18);
+            const uint32_t  cnt2 = *reinterpret_cast<const uint32_t*>(pMercMgr + 0x20);
+            out->consistent = (arr1 == arr2 && cnt1 == cnt2);
+            out->hash       = h;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            out->sehFaulted = true;
+            out->consistent = false;
+        }
+        return true;
+    }
+
+    static void SyncOwnedRoster(DWORD now)
+    {
+        static bool      s_loggedInit      = false;
+        static bool      s_loggedFirstSync = false;
+        static DWORD     s_lastPollAt      = 0;
+        static bool      s_haveCommitted   = false;
+        static uintptr_t s_prevPlayerData  = 0;
+        static uintptr_t s_prevDenseArr    = 0;
+        static uint32_t  s_prevDenseCount  = 0;
+        static uint64_t  s_prevHash        = 0;
+        static RosterSnap s_snap{};
+        static std::unordered_set<uint64_t> s_loggedUnmatched;
+
+        if (s_lastPollAt != 0 && (now - s_lastPollAt) < 1000u) return;
+        s_lastPollAt = now ? now : 1;
+
+        const uintptr_t userMgrGlobal = game::UserManagerGlobal();
+        uint32_t chrRows = 0;
+        const uintptr_t charTableGlobal = game::CharacterInfoTable(&chrRows);
+
+        if (!s_loggedInit)
+        {
+            s_loggedInit = true;
+            if (userMgrGlobal && charTableGlobal)
+            {
+                LOG("[roster] ready: UserManager=+0x%llX characterinfo=+0x%llX (%u rows)",
+                    static_cast<unsigned long long>(mem::Rva(userMgrGlobal)),
+                    static_cast<unsigned long long>(mem::Rva(charTableGlobal)),
+                    chrRows);
+            }
+            else
+            {
+                LOG("[roster] disabled: UserManager=+0x%llX characterinfo=+0x%llX (fail-closed)",
+                    static_cast<unsigned long long>(userMgrGlobal ? mem::Rva(userMgrGlobal) : 0),
+                    static_cast<unsigned long long>(charTableGlobal ? mem::Rva(charTableGlobal) : 0));
+            }
+        }
+        if (!userMgrGlobal || !charTableGlobal) return;
+
+        if (!ReadOwnedRosterSeh(userMgrGlobal, charTableGlobal, &s_snap)) return;
+        if (s_snap.sehFaulted || !s_snap.consistent) return;
+
+        if (s_haveCommitted &&
+            s_snap.playerData == s_prevPlayerData &&
+            s_snap.denseArr   == s_prevDenseArr &&
+            s_snap.denseCount == s_prevDenseCount &&
+            s_snap.hash       == s_prevHash)
+        {
+            return;
+        }
+
+        std::vector<uint32_t> mountSynthKeys;
+        std::vector<uint32_t> petSynthKeys;
+        mountSynthKeys.reserve(32);
+        petSynthKeys.reserve(32);
+
+        auto pushUnique = [](std::vector<uint32_t>& vec, uint32_t k) {
+            if (std::find(vec.begin(), vec.end(), k) == vec.end())
+                vec.push_back(k);
+        };
+
+        for (uint32_t i = 0; i < s_snap.itemCount; ++i)
+        {
+            const RosterRawItem& e = s_snap.items[i];
+            if (!e.charKey) continue;
+
+            bool isMount = false;
+            const uint32_t synthKey = roster::ResolveRosterSynthKey(
+                e.charKey, e.mercInfoRow,
+                [](uint32_t sk) { return Checklist::FindMount(sk) != nullptr; },
+                [](uint32_t sk) { return Checklist::FindPet(sk) != nullptr; },
+                &isMount);
+
+            if (synthKey)
+            {
+                pushUnique(isMount ? mountSynthKeys : petSynthKeys, synthKey);
+            }
+            else if (roster::IsMountAliasMercRow(e.mercInfoRow) || roster::IsPetMercRow(e.mercInfoRow))
+            {
+                const uint64_t uniq = (static_cast<uint64_t>(e.charKey) << 16) | e.mercInfoRow;
+                if (s_loggedUnmatched.insert(uniq).second)
+                {
+                    LOG("[roster] unmatched charKey=%u m=%u slot=%u",
+                        e.charKey, static_cast<unsigned>(e.mercInfoRow), static_cast<unsigned>(e.slot));
+                }
+            }
+        }
+
+        const int newlyMounts = mountSynthKeys.empty()
+            ? 0
+            : Checklist::ObserveOwnedKeys(mountSynthKeys.data(), static_cast<int>(mountSynthKeys.size()));
+        const int newlyPets = petSynthKeys.empty()
+            ? 0
+            : Checklist::ObserveOwnedKeys(petSynthKeys.data(), static_cast<int>(petSynthKeys.size()));
+
+        s_haveCommitted  = true;
+        s_prevPlayerData = s_snap.playerData;
+        s_prevDenseArr   = s_snap.denseArr;
+        s_prevDenseCount = s_snap.denseCount;
+        s_prevHash       = s_snap.hash;
+
+        if (!s_loggedFirstSync || newlyMounts > 0 || newlyPets > 0)
+        {
+            s_loggedFirstSync = true;
+            LOG("[roster] synced: %d mounts, %d pets (newly marked: %d mounts, %d pets)",
+                static_cast<int>(mountSynthKeys.size()),
+                static_cast<int>(petSynthKeys.size()),
+                newlyMounts, newlyPets);
+        }
+    }
+
+    // --------------------------------------------------------- knowledge sync --
+    // Mirrors ReadOwnedRosterSeh / SyncOwnedRoster: reads KnowledgeManager at
+    // pPlayerData + 0x150 (pa::Vector<KnowledgeState> at +0x18, stride 24 bytes,
+    // size +0x20, capacity +0x24; int32_t learnedLevel at element +0x00) and maps
+    // learned rows directly into the 3840 knowledgeInfo table (+0x18 entries,
+    // stride 0x30, uint32_t knowledgeKey at entry +0x00). Strictly additive.
+    struct KnowledgeSnap
+    {
+        bool      sehFaulted   = false;
+        bool      consistent   = false;
+        uintptr_t playerData   = 0;
+        uintptr_t knowMgr      = 0;
+        uintptr_t vecArr       = 0;
+        uint32_t  vecSize      = 0;
+        uint32_t  vecCap       = 0;
+        uint32_t  tableRows    = 0;
+        uint32_t  learnedCount = 0;
+        uint64_t  hash         = 0;
+        uint32_t  learnedKeys[16384] = {};
+    };
+
+    static bool ReadLearnedKnowledgeSeh(uintptr_t userMgrGlobal, uintptr_t knowTableGlobal, KnowledgeSnap* out)
+    {
+        if (!out || !userMgrGlobal || !knowTableGlobal) return false;
+        out->sehFaulted   = false;
+        out->consistent   = false;
+        out->playerData   = 0;
+        out->knowMgr      = 0;
+        out->vecArr       = 0;
+        out->vecSize      = 0;
+        out->vecCap       = 0;
+        out->tableRows    = 0;
+        out->learnedCount = 0;
+        out->hash         = 0;
+
+        __try
+        {
+            if (!mem::Readable(userMgrGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t pUserMgr = *reinterpret_cast<const uintptr_t*>(userMgrGlobal);
+            if (!mem::Plausible(pUserMgr) || !mem::Readable(pUserMgr, 0x38)) return false;
+
+            const uintptr_t pUserSub = *reinterpret_cast<const uintptr_t*>(pUserMgr + 0x30);
+            if (!mem::Plausible(pUserSub) || !mem::Readable(pUserSub, 0x58)) return false;
+
+            const uintptr_t pUserCtx = *reinterpret_cast<const uintptr_t*>(pUserSub + 0x50);
+            if (!mem::Plausible(pUserCtx) || !mem::Readable(pUserCtx, 0x70)) return false;
+
+            const uintptr_t pPlayerData = *reinterpret_cast<const uintptr_t*>(pUserCtx + 0x68);
+            if (!mem::Plausible(pPlayerData) || !mem::Readable(pPlayerData, 0x158)) return false;
+            out->playerData = pPlayerData;
+
+            const uintptr_t pKnowMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + 0x150);
+            if (!mem::Plausible(pKnowMgr) || !mem::Readable(pKnowMgr, 0x28)) return false;
+            out->knowMgr = pKnowMgr;
+
+            if (!mem::Readable(knowTableGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t km = *reinterpret_cast<const uintptr_t*>(knowTableGlobal);
+            if (!mem::Plausible(km) || !mem::Readable(km, 0x28)) return false;
+            const uintptr_t knowEntries = *reinterpret_cast<const uintptr_t*>(km + 0x18);
+            const uint32_t  knowRows    = *reinterpret_cast<const uint32_t*>(km + 0x20);
+            if (!mem::Plausible(knowEntries) || !knowRows || knowRows > 0x40000u ||
+                !mem::Readable(knowEntries, static_cast<size_t>(knowRows) * 0x30u))
+                return false;
+            out->tableRows = knowRows;
+
+            const uintptr_t arr1 = *reinterpret_cast<const uintptr_t*>(pKnowMgr + 0x18);
+            const uint32_t  sz1  = *reinterpret_cast<const uint32_t*>(pKnowMgr + 0x20);
+            const uint32_t  cap1 = *reinterpret_cast<const uint32_t*>(pKnowMgr + 0x24);
+            if (!arr1 || !sz1 || sz1 > cap1 || sz1 > 0x40000u || cap1 > 0x80000u)
+                return false;
+            out->vecArr  = arr1;
+            out->vecSize = sz1;
+            out->vecCap  = cap1;
+
+            const uint32_t n = sz1 < knowRows ? sz1 : knowRows;
+            if (!mem::Plausible(arr1) || !mem::Readable(arr1, static_cast<size_t>(n) * 24u))
+                return false;
+
+            uint64_t h = 1469598103934665603ull;
+            for (uint32_t i = 0; i < n; ++i)
+            {
+                const int32_t learnedLevel = *reinterpret_cast<const int32_t*>(arr1 + static_cast<uintptr_t>(i) * 24u);
+                if (learnedLevel < 1) continue;
+
+                const uint32_t knowKey = *reinterpret_cast<const uint32_t*>(knowEntries + static_cast<uintptr_t>(i) * 0x30u);
+                if (!knowKey) continue;
+
+                h ^= static_cast<uint64_t>(knowKey) ^ (static_cast<uint64_t>(i) << 32);
+                h *= 1099511628211ull;
+                if (out->learnedCount < 16384u)
+                    out->learnedKeys[out->learnedCount++] = knowKey;
+            }
+
+            const uintptr_t arr2 = *reinterpret_cast<const uintptr_t*>(pKnowMgr + 0x18);
+            const uint32_t  sz2  = *reinterpret_cast<const uint32_t*>(pKnowMgr + 0x20);
+            out->consistent = (arr1 == arr2 && sz1 == sz2);
+            out->hash       = h;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            out->sehFaulted = true;
+            out->consistent = false;
+        }
+        return true;
+    }
+
+    static void SyncLearnedKnowledge(DWORD now)
+    {
+        static bool      s_loggedReady      = false;
+        static bool      s_loggedFirstSync  = false;
+        static DWORD     s_lastPollAt       = 0;
+        static bool      s_haveCommitted    = false;
+        static uintptr_t s_prevPlayerData   = 0;
+        static uintptr_t s_prevVecArr       = 0;
+        static uint32_t  s_prevVecSize      = 0;
+        static uint32_t  s_prevLearnedCount = 0;
+        static uint64_t  s_prevHash         = 0;
+        static KnowledgeSnap s_snap{};
+        static std::unordered_set<uint32_t> s_submittedItems;
+
+        if (s_lastPollAt != 0 && (now - s_lastPollAt) < 2000u) return;
+        s_lastPollAt = now ? now : 1;
+
+        const uintptr_t userMgrGlobal   = game::UserManagerGlobal();
+        const uintptr_t knowTableGlobal = game::KnowledgeTableGlobal();
+        if (!userMgrGlobal || !knowTableGlobal) return;
+
+        if (!ReadLearnedKnowledgeSeh(userMgrGlobal, knowTableGlobal, &s_snap)) return;
+        if (s_snap.sehFaulted || !s_snap.consistent) return;
+
+        if (!s_loggedReady)
+        {
+            s_loggedReady = true;
+            LOG("[knowledge] ready: table=+0x%llX (%u rows)",
+                static_cast<unsigned long long>(mem::Rva(knowTableGlobal)),
+                s_snap.tableRows);
+        }
+
+        if (s_haveCommitted &&
+            s_snap.playerData   == s_prevPlayerData &&
+            s_snap.vecArr       == s_prevVecArr &&
+            s_snap.vecSize      == s_prevVecSize &&
+            s_snap.learnedCount == s_prevLearnedCount &&
+            s_snap.hash         == s_prevHash)
+        {
+            return;
+        }
+
+        if (s_haveCommitted && s_snap.playerData != s_prevPlayerData)
+            s_submittedItems.clear();
+
+        const std::vector<uint32_t> mappedItems =
+            knowledge::ResolveLearnedKnowledgeItemKeys(s_snap.learnedKeys, s_snap.learnedCount);
+
+        std::vector<uint32_t> newItems;
+        newItems.reserve(mappedItems.size());
+        for (uint32_t itemKey : mappedItems)
+        {
+            if (s_submittedItems.insert(itemKey).second)
+                newItems.push_back(itemKey);
+        }
+
+        const int newlyMarked = newItems.empty()
+            ? 0
+            : Checklist::ObserveOwnedKeys(newItems.data(), static_cast<int>(newItems.size()));
+
+        s_haveCommitted    = true;
+        s_prevPlayerData   = s_snap.playerData;
+        s_prevVecArr       = s_snap.vecArr;
+        s_prevVecSize      = s_snap.vecSize;
+        s_prevLearnedCount = s_snap.learnedCount;
+        s_prevHash         = s_snap.hash;
+
+        if (!s_loggedFirstSync || newlyMarked > 0)
+        {
+            s_loggedFirstSync = true;
+            LOG("[knowledge] synced: %u learned entries -> %d mapped items (newly marked: %d items)",
+                s_snap.learnedCount,
+                static_cast<int>(mappedItems.size()),
+                newlyMarked);
+        }
+    }
+
     static void Scan(const Config& cfg, bool act, bool burst)
     {
         const DWORD now = GetTickCount();
@@ -7264,6 +7726,8 @@ namespace ml::loot
         // lock. The live config is edited by the menu under that lock, so a
         // rule map read from it here could be torn mid-edit.
         LearnFromInventory(cfg, now);
+        if (g_me) SyncOwnedRoster(now);
+        if (g_me) SyncLearnedKnowledge(now);
         // Issue #32. Pets and companions follow the filters, off by default.
         if (cfg.petFilter && g_me) PetFilterTick(cfg, now);
         // Issue #32 probe, kept behind DeleteTestName in the ini and the
@@ -7949,6 +8413,7 @@ namespace ml::loot
         const RadarOptions radarOpt = MapPins::GetOptions();
         g_goalAutoActive = radarOpt.autoLootGoals;
         g_collectorAutoActive = radarOpt.autoLootMissing;
+        g_onlyMissingAutoActive = radarOpt.autoLootOnlyMissing;
         g_alwaysMinTier = radarOpt.alwaysLootMinTier;
         g_skipT1Gear = radarOpt.skipTier1Gear;
 
@@ -8023,6 +8488,16 @@ namespace ml::loot
             if (!list[i].filled) continue;
             verdicts[i] = Decide(list[i], cfg);
             if (verdicts[i].loot) ++lootable;
+            // Verified player-owned/equipped world gear (v.own = c.mine || IsMine(c.parent))
+            // is synced once per key into Checklist so equipped items not stored inside bag
+            // buckets still count as owned on the World Map, Radar, and Checklist.
+            if (list[i].item && verdicts[i].own && list[i].db && list[i].db->key)
+            {
+                static std::unordered_set<uint32_t> s_syncedOwnedWorldGear;
+                const uint32_t ownedKey = list[i].db->key;
+                if (s_syncedOwnedWorldGear.insert(ownedKey).second)
+                    Checklist::ObserveOwnedKeys(&ownedKey, 1);
+            }
             // Anything the mod would take always gets a row, even on the rare
             // chance the ownership guess is wrong about it.
             if (verdicts[i].own && !verdicts[i].loot) continue;
@@ -8047,15 +8522,54 @@ namespace ml::loot
             const Vec3 wPos = list[i].hasWorldPos ? list[i].worldPos : toWorld(list[i].pos);
             const bool wPosValid = list[i].hasWorldPos || hasWorldOff;
             const bool isContainer = isChest || NodeKind(list[i]) == GatherKind::Container;
-            const bool isRealChest = guards::ShouldRecordKnownChest(isChest, list[i].nodeType && list[i].nodeType->pickup);
+            const char* chestPrefab = list[i].node[0] ? list[i].node : (list[i].nodeType ? list[i].nodeType->prefab.c_str() : "");
+            const bool isBreakableNode = list[i].nodeType && list[i].nodeType->breaks;
+            const bool isRealChest = guards::IsRealTreasureChestPrefab(chestPrefab, isBreakableNode);
             if (wPosValid && isRealChest)
                 NoteKnownChest(list[i].eid, itemKey, wPos, Label(list[i]), now);
-            if (wPosValid && radarOpt.autoPinChests && !list[i].banned && (isChest || miss) &&
-                !(isContainer && OpenedChests::IsOpened(wPos.x, wPos.y, wPos.z)))
+
+            const bool isWorn = (list[i].item && list[i].cat2 == 0x11) || (strcmp(verdicts[i].why, "worn by someone") == 0);
+            const bool isLiving = (list[i].ai && list[i].dead != 1) || OnLivingCreature(list[i]) || (strcmp(verdicts[i].why, "on a living creature") == 0);
+            const bool isCorpse = (list[i].ai && list[i].dead == 1);
+            const bool worldDropOrChest = !isWorn && !isLiving && !isCorpse &&
+                                          (isRealChest || list[i].item || (!list[i].gather && verdicts[i].loot));
+            bool parentIsLiving = false;
             {
-                const PinKind autoKind = isChest ? PinKind::Chest : (pk != 0 ? static_cast<PinKind>(pk) : PinKind::Collectible);
-                MapPins::AddPin(wPos.x, wPos.y, wPos.z, autoKind, itemKey,
-                                Label(list[i]), isChest ? "Chest" : "Missing", 6.0f);
+                uint32_t p = list[i].parent;
+                for (int hop = 0; p && hop < 8; ++hop)
+                {
+                    if (g_living.count(p) != 0) { parentIsLiving = true; break; }
+                    const auto lit = g_links.find(p);
+                    if (lit == g_links.end()) break;
+                    if (lit->second.alive) { parentIsLiving = true; break; }
+                    p = lit->second.parent;
+                }
+            }
+
+            if (wPosValid && radarOpt.autoPinChests)
+            {
+                guards::AutoPinInput ap{};
+                ap.isRealChest      = isRealChest;
+                ap.isBreakable      = isBreakableNode;
+                ap.isMissingItem    = miss;
+                ap.worldDropOrChest = worldDropOrChest;
+                ap.isWorn           = isWorn;
+                ap.isLiving         = isLiving;
+                ap.isCorpse         = isCorpse;
+                ap.parentIsLiving   = parentIsLiving;
+                ap.hasParent        = list[i].parent != 0;
+                ap.wasOnMe          = WasOnMe(list[i], now);
+                ap.isOpened         = (isRealChest || isContainer) && OpenedChests::IsOpened(wPos.x, wPos.y, wPos.z);
+                ap.banned           = list[i].banned;
+                ap.distance         = list[i].d;
+                ap.minRange         = cfg.minRange;
+                ap.prefab           = chestPrefab;
+                if (guards::ShouldAutoPinWorldEntity(ap))
+                {
+                    const PinKind autoKind = isRealChest ? PinKind::Chest : (pk != 0 ? static_cast<PinKind>(pk) : PinKind::Collectible);
+                    MapPins::AddPin(wPos.x, wPos.y, wPos.z, autoKind, itemKey,
+                                    Label(list[i]), isRealChest ? "Chest" : "Missing", 6.0f);
+                }
             }
 
             if (nearby.size() < 512)
@@ -8063,11 +8577,7 @@ namespace ml::loot
                 Nearby n{}; n.eid = list[i].eid; n.dist = list[i].d; n.loot = verdicts[i].loot;
                 n.x = wPos.x; n.y = wPos.y; n.z = wPos.z;
                 n.itemKey = itemKey; n.pinKind = pk; n.checklistMissing = miss;
-                const bool isWorn = (list[i].item && list[i].cat2 == 0x11) || (strcmp(verdicts[i].why, "worn by someone") == 0);
-                const bool isLiving = (list[i].ai && list[i].dead != 1) || OnLivingCreature(list[i]) || (strcmp(verdicts[i].why, "on a living creature") == 0);
-                const bool isCorpse = (list[i].ai && list[i].dead == 1);
-                n.worldDropOrChest = !isWorn && !isLiving && !isCorpse &&
-                                     (isChest || list[i].item || (!list[i].gather && verdicts[i].loot));
+                n.worldDropOrChest = worldDropOrChest;
                 strncpy(n.name, Label(list[i]), sizeof n.name - 1);
                 strncpy(n.klass, list[i].db ? list[i].db->klass.c_str() : list[i].speciesClass ? list[i].speciesClass : (list[i].gather ? "gather node" : list[i].dead == 1 ? "corpse" : ""), sizeof n.klass - 1);
                 if (verdicts[i].detail[0]) snprintf(n.verdict, sizeof n.verdict, "%s: %s", verdicts[i].why, verdicts[i].detail);
@@ -8702,8 +9212,7 @@ namespace ml::loot
                         if (g_moveSpeed > kTreeSpeedMps && held("moving too fast to break a sack")) continue;
                         if (g_changeAt && now - g_changeAt < kSettleMs && held("the world just changed; sacks wait a few seconds")) continue;
                         const uintptr_t gc = game::CompByClass(game::Comps(k.ent), kCls_Gimmick);
-                        const char* gn = gc ? mem::RttiShort(gc) : nullptr;
-                        if (!gn || !strstr(gn, "GimmickActorComponent"))
+                        if (!game::IsGimmickComponent(gc))
                         {
                             held("its gimmick component no longer reads as one");
                             continue;
@@ -8734,8 +9243,7 @@ namespace ml::loot
                     if (v.pick)
                     {
                         const uintptr_t gc = game::CompByClass(game::Comps(k.ent), kCls_Gimmick);
-                        const char* pn = gc ? mem::RttiShort(gc) : nullptr;
-                        if (!gc || !pn || !strstr(pn, "GimmickActorComponent"))
+                        if (!game::IsGimmickComponent(gc))
                         {
                             held("its gimmick component no longer reads as one");
                             continue;
@@ -8829,10 +9337,9 @@ namespace ml::loot
                         // ore, so the vein empties itself and then disappears, which
                         // the drop event on its own never made it do.
                         const uintptr_t gc = game::CompByClass(game::Comps(k.ent), kCls_Gimmick);
-                        // A component the game has freed has lost its vtable
-                        // name. Ask before driving it, not after the fault.
-                        const char* gcName = gc ? mem::RttiShort(gc) : nullptr;
-                        if (!gcName || !strstr(gcName, "GimmickActorComponent"))
+                        // A component the game has freed has lost its vtable.
+                        // Ask before driving it, not after the fault.
+                        if (!game::IsGimmickComponent(gc))
                         {
                             held("its gimmick component no longer reads as one; the area is unloading");
                             continue;
@@ -9427,6 +9934,8 @@ namespace ml::loot
             game::Eid(actor, &actorEid);
             hooks::SetKnownPlayerHolder(reinterpret_cast<void*>(h), actorEid);
             hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(h));
+            if (capChanged)
+                hooks::ApplyConfiguredBucketCapsToKnownServerHolder();
             s_lastBagMax = cfg.bagMaxSlots;
             s_lastStorageMax = cfg.storageMaxSlots;
         }

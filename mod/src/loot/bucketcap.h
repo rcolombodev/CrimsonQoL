@@ -84,6 +84,9 @@ namespace ml::loot
     }
 
     // Updates only Bucket::cap (+0x14), never touching expands (+0x18).
+    // Bucket::slotN (+0x08) is a lazy vector length grown in 100-slot chunks by
+    // Bucket::InsertItem up to the native ceiling 1460 (0x5B4, global 0x1470390A8),
+    // so configured caps up to kMaxNativeSlotCap must not be clamped to slotN.
     // Returns true if Bucket::cap was modified.
     inline bool ApplyConfiguredSingleBucketCap(void* bucketPtr, bool isBag,
                                                int bagMaxSlots, int storageMaxSlots)
@@ -91,14 +94,10 @@ namespace ml::loot
         const uintptr_t bk = reinterpret_cast<uintptr_t>(bucketPtr);
         if (!detail::PlausiblePtr(bk)) return false;
 
-        uint16_t cap = 0, slotN = 0;
+        uint16_t cap = 0;
         if (!detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &cap)) return false;
-        if (!detail::SafeRead16(bk + ml::sig::kOff_Bucket_SlotN, &slotN)) return false;
 
-        uint16_t nextCap = ComputeConfiguredBucketCap(cap, isBag, bagMaxSlots, storageMaxSlots);
-        // Never exceed the physically allocated slot array when slotN is populated.
-        if (slotN > 0 && slotN <= kMaxNativeSlotCap && nextCap > slotN)
-            nextCap = std::max<uint16_t>(cap, slotN);
+        const uint16_t nextCap = ComputeConfiguredBucketCap(cap, isBag, bagMaxSlots, storageMaxSlots);
         if (nextCap == cap) return false;
 
         return detail::SafeWrite16(bk + ml::sig::kOff_Bucket_Cap, nextCap);
@@ -231,11 +230,26 @@ namespace ml::loot
         }
     };
 
+    struct BucketCapTrace
+    {
+        bool     present = false;
+        uint16_t oldCap  = 0;
+        uint16_t newCap  = 0;
+        uint16_t slotN   = 0;
+    };
+
+    struct BucketCapSummary
+    {
+        BucketCapTrace bag{};      // Bucket 0 (kInv_BagBucket)
+        BucketCapTrace storage{};  // Bucket 3 (kInv_PersonalStorageBucketFallback)
+    };
+
     // Walks valid buckets of a holder (+0x18 array of Bucket*, +0x20 bucket count)
     // and applies configured caps without modifying expands (+0x18).
     inline int ApplyConfiguredBucketCapsWithConfig(void* holderOrComponent,
                                                    int bagMaxSlots, int storageMaxSlots,
-                                                   uint16_t* bagTypeOut = nullptr)
+                                                   uint16_t* bagTypeOut = nullptr,
+                                                   BucketCapSummary* summaryOut = nullptr)
     {
         const uintptr_t holder = reinterpret_cast<uintptr_t>(holderOrComponent);
         if (!detail::PlausiblePtr(holder)) return 0;
@@ -257,8 +271,30 @@ namespace ml::loot
                 if (detail::SafeRead16(bk + ml::sig::kOff_Bucket_Type, &bt) && bt != 0xFFFF)
                     *bagTypeOut = bt;
             }
+            BucketCapTrace* trace = nullptr;
+            if (summaryOut)
+            {
+                if (i == ml::sig::kInv_BagBucket) trace = &summaryOut->bag;
+                else if (i == ml::sig::kInv_PersonalStorageBucketFallback) trace = &summaryOut->storage;
+                if (trace)
+                {
+                    uint16_t oldCap = 0, slotN = 0;
+                    if (detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &oldCap))
+                    {
+                        detail::SafeRead16(bk + ml::sig::kOff_Bucket_SlotN, &slotN);
+                        trace->present = true;
+                        trace->oldCap  = oldCap;
+                        trace->newCap  = oldCap;
+                        trace->slotN   = slotN;
+                    }
+                }
+            }
             if (ApplyConfiguredSingleBucketCap(reinterpret_cast<void*>(bk), isBag, bagMaxSlots, storageMaxSlots))
+            {
                 ++updated;
+                if (trace)
+                    detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &trace->newCap);
+            }
         }
         return updated;
     }

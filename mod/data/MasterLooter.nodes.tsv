@@ -306,6 +306,7 @@ gimmick_breakable_cd_spot_silverwolves_part_02a_part_01_p20_muskan	stone	Stone_Q
 gimmick_breakable_cd_spot_silverwolves_part_02a_part_02_p20	stone	Stone_Quarry	Stone	name	0		0	0	0
 gimmick_breakable_cd_spot_silverwolves_part_02a_part_02_p20_muskan	stone	Stone_Quarry	Stone	name	0		0	0	0
 gimmick_breakable_ex_dpf_herbsack_01	container		Breakable sack	tag	1	Parsley	0	0	0
+gimmick_breakable_ex_dpf_herbsack_02	container		Breakable sack	tag	0		0	0	0
 gimmick_breakable_ex_dpf_potatosack_01	container		Breakable ex dpf potatosack	tag	1	Potato	0	0	0
 gimmick_breakable_ex_dpf_sack_03	container		Background breakable	tag	0		0	0	0
 gimmick_breakable_ex_dpf_sweetpotatosack_01	container		Breakable ex dpf sweetpotatosack	tag	1	SweetPotato	0	0	0
@@ -322,6 +323,7 @@ gimmick_breakable_sack_03	container		Breakable sack	tag	0		0	0	0
 gimmick_breakable_sack_03_index01	container		Breakable sack 03 index01	tag	0		0	0	0
 gimmick_breakable_sack_03_index02	container		Breakable sack 03 index02	tag	0		0	0	0
 gimmick_breakable_sack_04	container		Breakable sack	tag	0		0	0	0
+gimmick_breakable_sack_13	container		Breakable sack	tag	0		0	0	0
 gimmick_breakable_shops_cerealsack_01	container		Breakable sack	tag	1	Barley	0	0	0
 gimmick_breakable_shops_cerealsack_02	container		Breakable sack	tag	1	peas	0	0	0
 gimmick_breakable_shops_cerealsack_03	container		Breakable sack	tag	1	Bean	0	0	0

@@ -188,4 +188,75 @@ namespace ml::Rules
         for (const char* k : gear) if (item.klass == k) return true;
         return false;
     }
+
+    bool IsHardSafetyRefused(const Item& item, const Verdict& baseVerdict)
+    {
+        if (!baseVerdict.loot && baseVerdict.rule)
+        {
+            if (std::strcmp(baseVerdict.rule, "item override") == 0 ||
+                std::strcmp(baseVerdict.rule, "tag never") == 0 ||
+                std::strcmp(baseVerdict.rule, "dev item") == 0 ||
+                std::strcmp(baseVerdict.rule, "quest item") == 0 ||
+                std::strcmp(baseVerdict.rule, "quest equipment") == 0 ||
+                std::strcmp(baseVerdict.rule, "protected") == 0)
+                return true;
+        }
+        if (item.klass == "dev" ||
+            item.HasTag("quest") ||
+            item.HasTag("memory-fragment") ||
+            item.HasTag("housing-only") ||
+            (item.HasTag("gimmick") && !item.HasTag("material")) ||
+            (item.HasTag("important") && item.HasTag("no-sell")))
+            return true;
+        return false;
+    }
+
+    Verdict DecideWithCollectionFilter(const Item& item, const Config& cfg, const OnlyMissingContext& ctx)
+    {
+        const Verdict base = Decide(item, cfg);
+        if (!ctx.onlyMissingMode || !ctx.catalogReady)
+            return base;
+
+        if (IsHardSafetyRefused(item, base))
+        {
+            if (!base.loot) return base;
+            Verdict ref;
+            ref.loot = false;
+            if (item.klass == "dev") ref.rule = "dev item";
+            else if (item.HasTag("quest")) ref.rule = "quest item";
+            else if (item.HasTag("important") && item.HasTag("no-sell")) ref.rule = "quest equipment";
+            else ref.rule = "protected";
+            ref.detail = item.stringKey;
+            return ref;
+        }
+
+        const bool missingInCatalog = (item.key != 0 && ctx.inCatalog && ctx.isMissing);
+        if (missingInCatalog)
+        {
+            Verdict allow;
+            allow.loot = true;
+            allow.rule = "missing collection";
+            allow.detail = item.stringKey;
+            return allow;
+        }
+
+        if (ctx.allowGoals && ctx.isGoalNeed)
+        {
+            Verdict allow;
+            allow.loot = true;
+            allow.rule = "goal ingredient";
+            allow.detail = item.stringKey;
+            return allow;
+        }
+
+        // Keep currency/coin handling clean: coins and pouches still follow the user's Currency rule.
+        if (item.klass == "currency")
+            return base;
+
+        Verdict skip;
+        skip.loot = false;
+        skip.rule = (item.key == 0 || !ctx.inCatalog) ? "not in collection catalog" : "already in collection";
+        skip.detail = item.stringKey;
+        return skip;
+    }
 }

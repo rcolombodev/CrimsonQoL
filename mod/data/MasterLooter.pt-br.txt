@@ -1201,3 +1201,11 @@ Furniture, lamps, decorations, dyes and blueprints.	Móveis, luminárias, decora
 Every dish, potion, elixir, recipe and dye you can cook.	Todos os pratos, poções, elixires, receitas e tinturas que você pode preparar.
 Abyss artifacts, seals, relics and ancient challenges.	Artefatos do Abismo, selos, relíquias e desafios antigos.
 Saved Pins	Marcadores salvos
+Loot only missing collection items	Saquear apenas itens faltantes na coleção
+Exclusive mode: auto-loots only missing collection items (skipping already-owned items and learned recipes, books or documents synced from your save), without needing to disable category switches. Pinned Goal ingredients are still collected when auto-loot goals is on, and coins follow your Currency rule. Quests, dev items, theft and explicit Never rules remain protected.	Modo exclusivo: saqueia automaticamente apenas itens faltantes na coleção (ignorando itens já possuídos e receitas, livros ou documentos aprendidos sincronizados do save), sem precisar desligar categorias. Ingredientes de Metas Fixadas continuam sendo coletados se o saque de metas estiver ativo, e moedas seguem sua regra de Moeda. Missões, itens de dev, furtos e regras explícitas de Nunca continuam protegidos.
+Hide items with no source listed	Ocultar itens sem fonte cadastrada
+Hides items without an obtainment source listed. Selecting 'No source listed' in Source temporarily overrides this filter.	Oculta itens sem fonte de obtenção cadastrada. Selecionar 'Sem fonte cadastrada' em Fonte substitui temporariamente este filtro.
+Reset storage window	Restaurar janela do baú
+Restores the Personal Storage transfer overlay to its default position and size.	Restaura a janela de transferência do Baú Pessoal para a posição e o tamanho padrão.
+Personal Storage	Baú Pessoal
+Drag to move · Resize from corner	Arraste para mover · Redimensione pelo canto

@@ -145,10 +145,14 @@ namespace ml::events
         // invariants (mask 0x7FFFFFFE, size at +0x18, id at +0x0C, slot-2 parser).
         // NOTE: PickUp moved 0x0806 -> 0x080E on v2.07.03; 0x0806 is a different
         // 13-byte packet whose parser reads a u32 at +0x03.
-        { 0x07F8, 0x1A, 0u, "desc_discard", "TrocTrDiscardItemReq" },
-        { 0x0821, 7,    0u, "desc_search",  kDesc_Search },
-        { 0x080E, 0x0D, 0u, "desc_pickup",  kDesc_PickUp },
-        { 0x0804, 8,    0u, "desc_catch",   kDesc_Catch  },
+        { 0x07F8, 0x1A, 0u, "desc_discard",            "TrocTrDiscardItemReq" },
+        { 0x0821, 7,    0u, "desc_search",             kDesc_Search },
+        { 0x080E, 0x0D, 0u, "desc_pickup",             kDesc_PickUp },
+        { 0x0804, 8,    0u, "desc_catch",              kDesc_Catch  },
+        // Gimmick break drop (size 27): resolved dynamically by size + parser
+        // payload reads (+0x03 target, +0x07 player, +0x0B u32, +0x0F float3),
+        // never by hardcoded opcode.
+        { 0x0000, 27,   0u, "desc_gimmick_break_drop", "TrocTrDropItemOnGimmickBreakOnceTimer" },
     };
     static constexpr uint32_t kDescMaskAll = 0x7FFFFFFEu;
     static constexpr const char* kSig_RegisterDescriptorSite =
@@ -240,6 +244,23 @@ namespace ml::events
                     return true;
             return false;
         }
+        if (row == 3) // TrocTrDropItemOnGimmickBreakOnceTimer (size 27): reads u32 at +3/+7/+0x0B and lea [reg+0x0F]
+        {
+            bool r3 = false, r7 = false, rB = false, rF = false;
+            for (size_t i = 0; i + 4 <= n; ++i)
+            {
+                if (buf[i] == 0x8B && buf[i + 1] >= 0x40 && buf[i + 1] <= 0x7F)
+                {
+                    if (buf[i + 2] == 0x03) r3 = true;
+                    else if (buf[i + 2] == 0x07) r7 = true;
+                    else if (buf[i + 2] == 0x0B) rB = true;
+                }
+                if ((buf[i] == 0x48 || buf[i] == 0x4C) && buf[i + 1] == 0x8D &&
+                    buf[i + 2] >= 0x40 && buf[i + 2] <= 0x7F && buf[i + 3] == 0x0F)
+                    rF = true;
+            }
+            return r3 && r7 && rB && rF;
+        }
         return true;
     }
 
@@ -298,7 +319,7 @@ namespace ml::events
         if (offsets_cache::Get(m.cacheKey, &cachedRva))
         {
             const uintptr_t cp = mem::Game().base + cachedRva;
-            if (matchesInvariant(cp, !isDiscard && descRow < 0, isDiscard))
+            if (matchesInvariant(cp, !isDiscard && descRow < 0 && m.id != 0, isDiscard))
             {
                 if (outId)
                 {
@@ -312,19 +333,22 @@ namespace ml::events
         }
 
         EnsureRegDescTable();
-        for (uintptr_t d : g_regDescs)
+        if (m.id != 0)
         {
-            if (!matchesInvariant(d, true, isDiscard)) continue;
-            if (outId) *outId = m.id;
-            offsets_cache::Set(m.cacheKey, mem::Rva(d));
-            offsets_cache::Save();
-            LOG("[desc] %s resolved via RegisterDescriptor table +0x%llX",
-                m.cls, static_cast<unsigned long long>(mem::Rva(d)));
-            return d;
+            for (uintptr_t d : g_regDescs)
+            {
+                if (!matchesInvariant(d, true, isDiscard)) continue;
+                if (outId) *outId = m.id;
+                offsets_cache::Set(m.cacheKey, mem::Rva(d));
+                offsets_cache::Save();
+                LOG("[desc] %s resolved via RegisterDescriptor table +0x%llX",
+                    m.cls, static_cast<unsigned long long>(mem::Rva(d)));
+                return d;
+            }
         }
         if (isDiscard || descRow >= 0)
         {
-            // Fallback when descriptor id changes across patches: require unique size + parser signature.
+            // Fallback when descriptor id is omitted or changes across patches: require unique size + parser signature.
             uintptr_t unique = 0;
             int hits = 0;
             for (uintptr_t d : g_regDescs)
@@ -340,8 +364,9 @@ namespace ml::events
                 if (outId) *outId = static_cast<uint16_t>(did);
                 offsets_cache::Set(m.cacheKey, mem::Rva(unique));
                 offsets_cache::Save();
-                LOG("[desc] %s resolved via RegisterDescriptor size+InvHolder +0x%llX (id 0x%04X)",
-                    m.cls, static_cast<unsigned long long>(mem::Rva(unique)), did);
+                LOG("[desc] %s resolved via RegisterDescriptor %s +0x%llX (id 0x%04X)",
+                    m.cls, isDiscard ? "size+InvHolder" : "size+parser",
+                    static_cast<unsigned long long>(mem::Rva(unique)), did);
                 return unique;
             }
         }
@@ -443,6 +468,8 @@ namespace ml::events
         const game::Fns& f = game::F();
         for (auto& d : g_desc) d.ptr = 0;
         g_descMap.clear();
+        uintptr_t breakDropPtr = 0;
+        uint16_t breakDropId = 0;
         // The whole range every time, rather than stopping at the third
         // match: the map is what lets an unrecognised event be named.
         for (uint32_t id = 1; id <= 0x1FFF; ++id)
@@ -456,6 +483,7 @@ namespace ml::events
                 uint16_t sz = 0;
                 uint32_t metaId = 0;
                 if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || !mem::Read32(ptr + 0x0C, &metaId)) continue;
+                bool matchedCore = false;
                 for (int i = 0; i < 3; ++i)
                 {
                     const DescMeta& m = kDescMeta[i + 1];
@@ -465,7 +493,15 @@ namespace ml::events
                     g_desc[i].ptr = ptr;
                     g_descMap.push_back({ static_cast<uint16_t>(metaId), m.size, m.cls });
                     offsets_cache::Set(m.cacheKey, mem::Rva(ptr));
+                    matchedCore = true;
                     break;
+                }
+                if (!matchedCore && !breakDropPtr && sz == kDescMeta[4].size && MatchesDescParser(ptr, 3))
+                {
+                    breakDropPtr = ptr;
+                    breakDropId = static_cast<uint16_t>(metaId);
+                    g_descMap.push_back({ breakDropId, kDescMeta[4].size, kDescMeta[4].cls });
+                    offsets_cache::Set(kDescMeta[4].cacheKey, mem::Rva(ptr));
                 }
                 continue;
             }
@@ -473,6 +509,12 @@ namespace ml::events
                 uint16_t sz = 0;
                 mem::Read16(ptr + kOff_Desc_Size, &sz);
                 g_descMap.push_back({ static_cast<uint16_t>(id), sz, n });
+                if (!breakDropPtr && strstr(n, kDescMeta[4].cls))
+                {
+                    breakDropPtr = ptr;
+                    breakDropId = static_cast<uint16_t>(id);
+                    offsets_cache::Set(kDescMeta[4].cacheKey, mem::Rva(ptr));
+                }
             }
             for (auto& row : g_desc)
             {
@@ -499,6 +541,18 @@ namespace ml::events
             g_desc[i].ptr = fb;
             g_descMap.push_back({ foundId, m.size, m.cls });
         }
+        if (!breakDropPtr)
+        {
+            const DescMeta& m = kDescMeta[4];
+            uint16_t foundId = 0;
+            const uintptr_t fb = FindDescByRegisterTable(m, false, &foundId, 3);
+            if (fb && foundId)
+            {
+                breakDropPtr = fb;
+                breakDropId = foundId;
+                g_descMap.push_back({ foundId, m.size, m.cls });
+            }
+        }
         offsets_cache::Save();
         LOG("[desc] %d event descriptors in this build.", static_cast<int>(g_descMap.size()));
         // The ones that could plausibly carry mining an uncracked vein, so
@@ -516,6 +570,10 @@ namespace ml::events
             if (row.ptr) { ++g_descFound; LOG("[desc] 0x%04X size %u %s", row.id, row.size, row.cls); }
             else LOG_ERR("[desc] %s not found", row.cls);
         }
+        if (breakDropPtr)
+            LOG("[desc] 0x%04X size %u %s", breakDropId, kDescMeta[4].size, kDescMeta[4].cls);
+        else
+            LOG("[desc] %s not found (breakable sacks will not drop)", kDescMeta[4].cls);
     }
 
     static void SelfTest()
@@ -930,13 +988,10 @@ namespace ml::events
     // capture of a hand break in the saved logs.
     static bool SackBreakNow(const PendDrive& d)
     {
+        if (!game::IsGimmickComponent(d.comp))
         {
-            const char* rtti = mem::RttiShort(d.comp);
-            if (!rtti || !strstr(rtti, "GimmickActorComponent"))
-            {
-                LOG("[sack] %08X: its gimmick component no longer reads as one; nothing sent", d.target);
-                return false;
-            }
+            LOG("[sack] %08X: its gimmick component no longer reads as one; nothing sent", d.target);
+            return false;
         }
         const float pos[3] = { d.x, d.y, d.z };
         const bool brk = ml::loot::hooks::DriveGimmickEvent(d.comp, game::NameId("onbreak"),
@@ -1044,10 +1099,7 @@ namespace ml::events
         if (!ml::loot::hooks::DriveReady()) return false;
         // The driver refuses a component that was freed after the drive was
         // queued, without a fault, so that case is caught here before the stamp.
-        {
-            const char* rtti = mem::RttiShort(d.comp);
-            if (!rtti || !strstr(rtti, "GimmickActorComponent")) return false;
-        }
+        if (!game::IsGimmickComponent(d.comp)) return false;
         NoteBreakRan(d.target);
         // Stamp the time so the ore bonus knows this vein was broken by the
         // mod. The drop resolves after this returns, so a flag held only for
