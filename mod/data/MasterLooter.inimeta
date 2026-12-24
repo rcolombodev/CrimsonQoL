@@ -655,7 +655,7 @@
           "label": "Carcasses and bodies",
           "type": "float",
           "group": "Ranges",
-          "default": "12.0",
+          "default": "8.0",
           "help": "0 means no limit. Never further than the scan radius.",
           "min": 0,
           "max": 200,

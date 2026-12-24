@@ -1831,6 +1831,24 @@ static void AuditRegressionTests()
               "Audit: keeps collectible echo picture allowed");
         Check(!IsExcludedMechanismPrefab("gimmick_item_basic_onehand_battle.prefab"),
               "Audit: keeps ordinary loot prefab allowed");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/lamp/gimmick_hanglamp_01_pororin_on.prefab"),
+              "Audit: excludes gimmick_hanglamp_01_pororin_on");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/lamp/GIMMICK_HANGLAMP_01_on_chain.prefab"),
+              "Audit: excludes gimmick_hanglamp_01_on_chain (case-insensitive)");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/box/Gimmick_Basecamp_Warehouse_Box.prefab"),
+              "Audit: excludes gimmick_basecamp_warehouse_box (case-insensitive)");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/gimmick_jail_metal_spawn_01_docking_wagon_00.prefab"),
+              "Audit: excludes gimmick_jail_metal_spawn_01_docking_wagon_00");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/breakable/GIMMICK_BREAKABLE_IN_DPF_HANGER_03.prefab"),
+              "Audit: excludes gimmick_breakable_in_dpf_hanger_03 (case-insensitive)");
+        Check(!IsExcludedMechanismPrefab("Item_kusunsla_hanglamp_01_off"),
+              "Audit: keeps Item_kusunsla_hanglamp_01_off allowed");
+        Check(!IsExcludedMechanismPrefab("/object/cd_gimmick/breakable/gimmick_breakable_sack_01.prefab"),
+              "Audit: keeps gimmick_breakable_sack_01 allowed");
+        Check(!IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/collect/mine/gimmick_mine_ironstone_place_01.prefab"),
+              "Audit: keeps gimmick_mine_ironstone_place_01 allowed");
+        Check(!IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/interior/gimmick_shops_cerealbox_01.prefab"),
+              "Audit: keeps gimmick_shops_cerealbox_01 allowed");
 
         // Shared hand-only quest-lock helper used by both auto-loot and pet guard.
         Check(IsHandOnlyQuestLockPrefab("gimmick_equip_openclose_helm.prefab"),

@@ -75,15 +75,21 @@ namespace ml::loot::guards
     }
 
     // Runtime exclusion for temple/dungeon mechanism prefabs verified absent
-    // from MasterLooter.nodes.tsv / items.tsv / creatures.tsv. Targeted tokens
-    // only (never bare "temple", "dungeon", "pillar", "static", or "echo").
+    // from MasterLooter.nodes.tsv / items.tsv / creatures.tsv, plus specific
+    // non-loot gimmick prefixes confirmed in live logs. Targeted tokens only
+    // (never bare "temple", "dungeon", "pillar", "static", "echo", "hanglamp",
+    // "warehouse", "storage", "_spawn_", "hanger", or "breakable_").
     inline bool IsExcludedMechanismPrefab(const char* node)
     {
         if (!node || !node[0]) return false;
         return ContainsCI(node, "fall_pillar") ||
                ContainsCI(node, "shadowtemplepipe") ||
                ContainsCI(node, "pointcontrol_") ||
-               ContainsCI(node, "gimmick_dungeon_break_floor");
+               ContainsCI(node, "gimmick_dungeon_break_floor") ||
+               ContainsCI(node, "gimmick_hanglamp_") ||
+               ContainsCI(node, "gimmick_basecamp_warehouse_box") ||
+               ContainsCI(node, "gimmick_jail_metal_spawn_") ||
+               ContainsCI(node, "gimmick_breakable_in_dpf_hanger_");
     }
 
     // Hand-only quest-lock prefabs that must never be auto-looted or picked up

@@ -145,7 +145,7 @@ namespace ml::game
         if (g_sigN < 48) g_sigs[g_sigN++] = { name, a, a ? 1u : hits, required };
         if (a) offsets_cache::Set(name, mem::Rva(a));
         if (a && owner[0])
-            LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
+            LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; using it",
                 name, static_cast<unsigned long long>(mem::Rva(a)), owner);
         else if (a) LOG("[sig] %-14s +0x%llX", name, static_cast<unsigned long long>(mem::Rva(a)));
         else   LOG_ERR("[sig] %-14s %s (%zu hits)%s", name, hits ? "AMBIGUOUS" : "not found", hits, required ? " - required" : "");
@@ -172,7 +172,7 @@ namespace ml::game
         OwnerOf(dest, owner, sizeof owner);
         for (int i = g_sigN - 1; i >= 0; --i)
             if (g_sigs[i].name == name) { g_sigs[i].addr = j; g_sigs[i].hits = hits; break; }
-        LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; hooking on top of it",
+        LOG("[sig] %-14s +0x%llX, under a jump %s put over its entry; using it",
             name, static_cast<unsigned long long>(mem::Rva(j)), owner);
         return j;
     }
