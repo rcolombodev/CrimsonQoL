@@ -78,8 +78,7 @@ namespace ml::OpenedChests
 
         std::wstring FilePath()
         {
-            const std::wstring& d = Paths::DataDir();
-            return d.empty() ? Paths::File(L"CrimsonQoL.opened_chests.tsv") : (d + L"CrimsonQoL.opened_chests.tsv");
+            return Paths::ProfileFile(L"CrimsonQoL.opened_chests.tsv");
         }
 
         void SanitizeTabField(const char* src, char* dst, size_t n)
@@ -97,8 +96,7 @@ namespace ml::OpenedChests
 
         bool WriteFileLocked()
         {
-            const std::wstring& dir = Paths::DataDir();
-            if (!dir.empty()) CreateDirectoryW(dir.c_str(), nullptr);
+            Paths::EnsureProfileDir();
             const std::wstring path = FilePath();
             const std::wstring tmp  = path + L".tmp";
             FILE* f = _wfopen(tmp.c_str(), L"wb");
@@ -133,6 +131,7 @@ namespace ml::OpenedChests
         g_entries.clear();
         g_grid.clear();
         g_dirty = false;
+        g_dirtySince = 0;
 
         FILE* f = _wfopen(FilePath().c_str(), L"rb");
         if (!f)

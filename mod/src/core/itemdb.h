@@ -57,10 +57,20 @@ namespace ml
         // row column says, and a row without one keeps the shipped mapping.
         // Game 1.0.0.3663 puts the 1,311 DLC-only items after the base rows,
         // and the shipped table gives those no row, so until this ran ByRow
-        // named none of them. Call once; later calls are ignored.
-        struct LiveRows { int readable = 0, sameRow = 0, byKey = 0, unknown = 0; };
+        // named none of them. Subsequent calls merge monotonically when new
+        // live rows become readable without invalidating resolved mappings.
+        struct LiveRows { int readable = 0, sameRow = 0, byKey = 0, unknown = 0, added = 0; };
         LiveRows SetLiveRows(const std::vector<std::string>& keyByRow);
+        // Binds a single live (row -> stringKey) mapping on demand (e.g. for
+        // lazily-built DLC rows encountered in inventory/storage) without
+        // invalidating any already-resolved rows. Overwrites any unverified
+        // shipped fallback at `row`, and skips allocating a new snapshot when
+        // `row` is already live-verified to the same key. Returns the matching Item*.
+        const Item* BindLiveRow(int row, const char* stringKey);
         bool HasLiveRows();
+        bool IsRowLiveVerified(int row);
+        bool AllRowsLiveVerified(size_t count);
+        int  LiveSnapshotCount();
         // The game's runtime row for this item: the live row once
         // SetLiveRows has run, the shipped row before that. -1 when the item
         // has none, which before the live rows is every DLC-only item.

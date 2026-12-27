@@ -674,6 +674,9 @@ namespace ml::sig
     inline constexpr unsigned kBucketMoveRule_Stride         = 0x30; // v2.07.03: ClientMoveBucketItem +0xB69AB2 (lea [rax+rax*2]; shl 4)
     inline constexpr unsigned kOff_BucketMoveRule_From       = 0x02;
     inline constexpr unsigned kOff_BucketMoveRule_To         = 0x04;
+    // Legacy hint for PersonalStorageBucketType (gated by bidirectional BucketMoveTable
+    // rules; on current builds bucket 3 is t3 PearlCharacter and WareHouse is bucket 6).
+    // Never use as an unresolved fallback index for bucket capacity expansion.
     inline constexpr uint32_t kInv_PersonalStorageBucketFallback = 3;
     inline constexpr unsigned kOff_Slot_SubKey   = 0x0A; // u16 subKey / item instance tag passed to move packet
     inline constexpr unsigned kOff_Slot_Count    = 0x10; // i64 stack quantity

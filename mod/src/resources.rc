@@ -38,9 +38,12 @@ ML_ITEMPTBR_TSV    RCDATA "../data/MasterLooter.itemptbr.tsv"
 ML_QUESTPTBR_TSV   RCDATA "../data/MasterLooter.questptbr.tsv"
 ML_ITEMCOORDS_TSV  RCDATA "../data/MasterLooter.itemcoords.tsv"
 ML_ITEMSETS_TSV    RCDATA "../data/MasterLooter.itemsets.tsv"
-ML_MOUNTS_TSV      RCDATA "../data/MasterLooter.mounts.tsv"
-ML_PETS_TSV        RCDATA "../data/MasterLooter.pets.tsv"
-CQ_ITEMSTATS_TSV   RCDATA "../data/CrimsonQoL.itemstats.tsv"
+ML_MOUNTS_TSV        RCDATA "../data/MasterLooter.mounts.tsv"
+ML_PETS_TSV          RCDATA "../data/MasterLooter.pets.tsv"
+ML_BONDS_TSV         RCDATA "../data/MasterLooter.bonds.tsv"
+ML_BONDSYNERGIES_TSV RCDATA "../data/MasterLooter.bondsynergies.tsv"
+ML_BONDSKILLS_TSV    RCDATA "../data/MasterLooter.bondskills.tsv"
+CQ_ITEMSTATS_TSV     RCDATA "../data/CrimsonQoL.itemstats.tsv"
 
 // Bundled fonts and localization packs so the .asi works standalone (e.g. DMM).
 // Files placed under fonts\ or loc\ next to the .asi still take precedence.

@@ -1,4 +1,5 @@
 #include "rules.h"
+#include "loot/auditguards.h"
 
 #include <cstring>
 
@@ -67,6 +68,10 @@ namespace ml::Rules
             auto t = cfg.tagRule.find(tag);
             if (t != cfg.tagRule.end() && t->second > 0) continue;
             v.loot = false; v.rule = "protected"; v.detail = tag; return v;
+        }
+        if (ml::loot::guards::IsProtectedOutdoorBrazierItem(item.stringKey.c_str(), item.klass.c_str(), item.HasTag("recipe")))
+        {
+            v.loot = false; v.rule = "protected"; v.detail = "outdoor-brazier"; return v;
         }
         if (alwaysTag) { v.loot = true; v.rule = "tag always"; v.detail = alwaysTag; return v; }
 
@@ -154,6 +159,10 @@ namespace ml::Rules
             if (tag == never[1] && item.HasTag("material")) continue;
             v.rule = "protected"; v.detail = tag; return v;
         }
+        if (ml::loot::guards::IsProtectedOutdoorBrazierItem(item.stringKey.c_str(), item.klass.c_str(), item.HasTag("recipe")))
+        {
+            v.rule = "protected"; v.detail = "outdoor-brazier"; return v;
+        }
         if (item.klass == "dev") { v.rule = "dev item"; return v; }
         if (item.HasTag("important") && item.HasTag("no-sell")) { v.rule = "quest equipment"; return v; }
         const Verdict d = Decide(item, cfg);
@@ -205,6 +214,7 @@ namespace ml::Rules
             item.HasTag("quest") ||
             item.HasTag("memory-fragment") ||
             item.HasTag("housing-only") ||
+            ml::loot::guards::IsProtectedOutdoorBrazierItem(item.stringKey.c_str(), item.klass.c_str(), item.HasTag("recipe")) ||
             (item.HasTag("gimmick") && !item.HasTag("material")) ||
             (item.HasTag("important") && item.HasTag("no-sell")))
             return true;

@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <unordered_map>
 
 #include "log.h"
@@ -136,9 +138,21 @@ namespace ml::ItemDb
     }
 
     // Published once and never freed, so a reader on another thread never
-    // sees it change under it.
-    struct Live { std::vector<int> itemAt; std::vector<int> rowOf; };
+    // sees it change under it. liveAt / liveRowOf distinguish live-verified
+    // rows from shipped fallbacks (g_byRow) so any real live key can replace
+    // a stale fallback while empty/stale probes never regress verified rows.
+    struct Live
+    {
+        std::vector<int>     itemAt;
+        std::vector<uint8_t> liveAt;
+        std::vector<int>     rowOf;
+        std::vector<uint8_t> liveRowOf;
+        int readable = 0;
+        int verified = 0;
+    };
     static std::atomic<const Live*> g_live{ nullptr };
+    static std::mutex g_liveMu;
+    static std::vector<std::unique_ptr<Live>> g_livePool;
 
     const Item* ByRow(int row)
     {
@@ -155,40 +169,198 @@ namespace ml::ItemDb
 
     LiveRows SetLiveRows(const std::vector<std::string>& keyByRow)
     {
+        std::lock_guard<std::mutex> lk(g_liveMu);
         LiveRows s;
-        if (g_live.load(std::memory_order_acquire)) return s;
-        auto* live = new Live;
-        live->itemAt.assign(keyByRow.size(), -1);
-        live->rowOf.assign(g_items.size(), -1);
+        const Live* prev = g_live.load(std::memory_order_acquire);
+        auto next = std::make_unique<Live>();
+        const size_t nRows = prev ? std::max(prev->itemAt.size(), keyByRow.size()) : keyByRow.size();
+        next->itemAt.assign(nRows, -1);
+        next->liveAt.assign(nRows, 0);
+        next->rowOf.assign(g_items.size(), -1);
+        next->liveRowOf.assign(g_items.size(), 0);
+        if (prev)
+        {
+            for (size_t r = 0; r < prev->itemAt.size(); ++r)
+            {
+                next->itemAt[r] = prev->itemAt[r];
+                next->liveAt[r] = prev->liveAt[r];
+            }
+            const size_t nItems = std::min(prev->rowOf.size(), next->rowOf.size());
+            for (size_t i = 0; i < nItems; ++i)
+            {
+                next->rowOf[i] = prev->rowOf[i];
+                next->liveRowOf[i] = prev->liveRowOf[i];
+            }
+        }
+        bool changed = (prev == nullptr) || (nRows != prev->itemAt.size());
         for (size_t row = 0; row < keyByRow.size(); ++row)
         {
             const std::string& key = keyByRow[row];
             if (key.empty())
             {
-                if (row < g_byRow.size()) live->itemAt[row] = g_byRow[row];
+                if (!next->liveAt[row] && next->itemAt[row] < 0 && row < g_byRow.size())
+                    next->itemAt[row] = g_byRow[row];
                 continue;
             }
             ++s.readable;
             auto it = g_byName.find(key);
-            if (it == g_byName.end()) { ++s.unknown; continue; }
-            live->itemAt[row] = static_cast<int>(it->second);
-            if (live->rowOf[it->second] < 0) live->rowOf[it->second] = static_cast<int>(row);
+            if (it == g_byName.end())
+            {
+                ++s.unknown;
+                // A live key not in our table still supersedes any shipped fallback at this row.
+                if (!next->liveAt[row] || next->itemAt[row] >= 0)
+                {
+                    const int oldIdx = next->itemAt[row];
+                    if (oldIdx >= 0 && next->rowOf[oldIdx] == static_cast<int>(row))
+                    {
+                        next->rowOf[oldIdx] = -1;
+                        next->liveRowOf[oldIdx] = 0;
+                    }
+                    next->itemAt[row] = -1;
+                    next->liveAt[row] = 1;
+                    changed = true;
+                }
+                continue;
+            }
+            const int idx = static_cast<int>(it->second);
+            const bool wasLive = next->liveAt[row] != 0;
+            const int prevIdx = next->itemAt[row];
+            if (!wasLive || prevIdx != idx)
+            {
+                if (prevIdx >= 0 && prevIdx != idx && next->rowOf[prevIdx] == static_cast<int>(row))
+                {
+                    next->rowOf[prevIdx] = -1;
+                    next->liveRowOf[prevIdx] = 0;
+                }
+                next->itemAt[row] = idx;
+                next->liveAt[row] = 1;
+                changed = true;
+                if (prev) ++s.added;
+            }
+            if (!next->liveRowOf[it->second] || next->rowOf[it->second] != static_cast<int>(row))
+            {
+                next->rowOf[it->second] = static_cast<int>(row);
+                next->liveRowOf[it->second] = 1;
+                changed = true;
+                if (prev && wasLive && prevIdx == idx) ++s.added;
+            }
             if (g_items[it->second].row == static_cast<int>(row)) ++s.sameRow;
             else ++s.byKey;
         }
         // An item whose row was unreadable keeps the shipped row, but only
-        // where no readable row has taken that number for another item.
+        // where no live-verified row has taken that number for another item.
         for (size_t i = 0; i < g_items.size(); ++i)
         {
             const int r = g_items[i].row;
-            if (live->rowOf[i] >= 0 || r < 0) continue;
-            if (static_cast<size_t>(r) >= live->itemAt.size() || live->itemAt[r] == static_cast<int>(i)) live->rowOf[i] = r;
+            if (next->liveRowOf[i] || next->rowOf[i] >= 0 || r < 0) continue;
+            if (static_cast<size_t>(r) >= next->itemAt.size() ||
+                (!next->liveAt[r] && next->itemAt[r] == static_cast<int>(i)))
+                next->rowOf[i] = r;
         }
-        g_live.store(live, std::memory_order_release);
+        int verified = 0;
+        for (uint8_t v : next->liveAt) if (v) ++verified;
+        next->verified = verified;
+        next->readable = prev ? std::max(prev->readable, s.readable) : s.readable;
+        if (prev && !changed)
+            return s;
+        const Live* published = next.get();
+        g_livePool.push_back(std::move(next));
+        g_live.store(published, std::memory_order_release);
         return s;
     }
 
+    const Item* BindLiveRow(int row, const char* stringKey)
+    {
+        if (!stringKey || !*stringKey) return nullptr;
+        auto it = g_byName.find(stringKey);
+        if (it == g_byName.end()) return nullptr;
+        const int idx = static_cast<int>(it->second);
+        const Item* item = &g_items[idx];
+        if (row < 0 || row >= 0x10000) return item;
+
+        std::lock_guard<std::mutex> lk(g_liveMu);
+        const Live* prev = g_live.load(std::memory_order_acquire);
+        if (prev && static_cast<size_t>(row) < prev->itemAt.size() &&
+            prev->liveAt[row] && prev->itemAt[row] == idx &&
+            prev->liveRowOf[idx] && prev->rowOf[idx] == row)
+            return item;
+
+        auto next = std::make_unique<Live>();
+        const size_t minRows = std::max(static_cast<size_t>(row) + 1, g_byRow.size());
+        const size_t nRows = prev ? std::max(prev->itemAt.size(), minRows) : minRows;
+        next->itemAt.assign(nRows, -1);
+        next->liveAt.assign(nRows, 0);
+        next->rowOf.assign(g_items.size(), -1);
+        next->liveRowOf.assign(g_items.size(), 0);
+        if (prev)
+        {
+            for (size_t r = 0; r < prev->itemAt.size(); ++r)
+            {
+                next->itemAt[r] = prev->itemAt[r];
+                next->liveAt[r] = prev->liveAt[r];
+            }
+            const size_t nItems = std::min(prev->rowOf.size(), next->rowOf.size());
+            for (size_t i = 0; i < nItems; ++i)
+            {
+                next->rowOf[i] = prev->rowOf[i];
+                next->liveRowOf[i] = prev->liveRowOf[i];
+            }
+            next->readable = prev->readable;
+            next->verified = prev->verified;
+        }
+        else
+        {
+            for (size_t r = 0; r < g_byRow.size(); ++r) next->itemAt[r] = g_byRow[r];
+            for (size_t i = 0; i < g_items.size(); ++i)
+                if (g_items[i].row >= 0) next->rowOf[i] = g_items[i].row;
+        }
+        const bool wasLive = next->liveAt[row] != 0;
+        const int prevIdx = next->itemAt[row];
+        if (prevIdx >= 0 && prevIdx != idx && next->rowOf[prevIdx] == row)
+        {
+            next->rowOf[prevIdx] = -1;
+            next->liveRowOf[prevIdx] = 0;
+        }
+        next->itemAt[row] = idx;
+        next->liveAt[row] = 1;
+        if (!wasLive)
+        {
+            ++next->verified;
+            ++next->readable;
+        }
+        next->rowOf[idx] = row;
+        next->liveRowOf[idx] = 1;
+        const Live* published = next.get();
+        g_livePool.push_back(std::move(next));
+        g_live.store(published, std::memory_order_release);
+        return item;
+    }
+
     bool HasLiveRows() { return g_live.load(std::memory_order_acquire) != nullptr; }
+
+    bool IsRowLiveVerified(int row)
+    {
+        if (row < 0) return false;
+        const Live* live = g_live.load(std::memory_order_acquire);
+        return live && static_cast<size_t>(row) < live->liveAt.size() && live->liveAt[row] != 0;
+    }
+
+    bool AllRowsLiveVerified(size_t count)
+    {
+        if (count == 0) return true;
+        const Live* live = g_live.load(std::memory_order_acquire);
+        if (!live || live->liveAt.size() < count) return false;
+        if (static_cast<size_t>(live->verified) < count) return false;
+        for (size_t r = 0; r < count; ++r)
+            if (!live->liveAt[r]) return false;
+        return true;
+    }
+
+    int LiveSnapshotCount()
+    {
+        std::lock_guard<std::mutex> lk(g_liveMu);
+        return static_cast<int>(g_livePool.size());
+    }
 
     int GameRow(const Item& item)
     {

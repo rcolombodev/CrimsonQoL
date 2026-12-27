@@ -17,6 +17,7 @@
 
 #include "../core/log.h"
 #include "../core/paths.h"
+#include "pamt_dds.h"
 
 namespace ml::gui
 {
@@ -24,10 +25,12 @@ namespace ml::gui
     {
         struct IconLoc
         {
-            uint32_t offset   = 0;
-            uint32_t size     = 0;
-            uint8_t  pazIdx   = 0;
-            uint8_t  compType = 0;
+            uint32_t offset    = 0;
+            uint32_t compSize  = 0;
+            uint32_t origSize  = 0;
+            uint8_t  pazIdx    = 0;
+            uint8_t  compType  = 0;
+            uint8_t  pakSource = 0; // 0 = base 0012, 1 = dlc/dlc_01/0012
         };
 
         struct DecodedIcon
@@ -102,6 +105,30 @@ namespace ml::gui
         static D3D12_CPU_DESCRIPTOR_HANDLE g_cpuBase = {};
         static D3D12_GPU_DESCRIPTOR_HANDLE g_gpuBase = {};
 
+        static constexpr uint32_t kStaticHudAffinityKey = 0x85000001u;
+        static constexpr uint32_t kStaticMgmtAtlasKey   = 0x85000002u;
+        static constexpr uint32_t kGrey0PortraitKey     = 0x84000000u | 1000006u;
+
+        struct StaticAtlasSlot
+        {
+            UINT                        srvSlot = 0;
+            ID3D12Resource*             tex     = nullptr;
+            D3D12_CPU_DESCRIPTOR_HANDLE cpu     = {};
+            D3D12_GPU_DESCRIPTOR_HANDLE gpu     = {};
+            ImTextureID                 texId   = 0;
+            bool                        pending = false;
+            bool                        missing = false;
+        };
+
+        static StaticAtlasSlot g_staticAtlases[2];
+
+        static int StaticAtlasIndexForKey(uint32_t key)
+        {
+            if (key == kStaticHudAffinityKey) return 0;
+            if (key == kStaticMgmtAtlasKey)   return 1;
+            return -1;
+        }
+
         static std::vector<CacheSlot>                    g_slots;
         static std::unordered_map<uint32_t, KeyEntry>    g_cache;
         static std::vector<RetiredRes>                   g_retired;
@@ -124,7 +151,8 @@ namespace ml::gui
 
         static std::unordered_map<uint32_t, IconLoc>     g_iconIndex; // worker-owned after build
         static std::wstring                              g_pakDir;
-        static std::unordered_map<uint8_t, FILE*>        g_pazFiles;
+        static std::wstring                              g_dlcPakDir;
+        static std::unordered_map<uint16_t, FILE*>       g_pazFiles;
 
         static uint32_t ReadU32(const uint8_t* p)
         {
@@ -189,66 +217,35 @@ namespace ml::gui
             return {};
         }
 
-        static bool BuildIconIndex()
+        static std::wstring FindDlcPakDir()
         {
-            g_pakDir = FindPakDir();
-            if (g_pakDir.empty())
-            {
-                LOG("[icons] 0012/0.pamt not found beside game folder; using vector icon fallbacks.");
-                return false;
-            }
+            const std::wstring& dir = Paths::Dir();
+            if (dir.empty()) return {};
+            const std::wstring parentDlc = dir + L"..\\dlc\\dlc_01\\0012\\";
+            if (GetFileAttributesW((parentDlc + L"0.pamt").c_str()) != INVALID_FILE_ATTRIBUTES)
+                return parentDlc;
+            const std::wstring localDlc = dir + L"dlc\\dlc_01\\0012\\";
+            if (GetFileAttributesW((localDlc + L"0.pamt").c_str()) != INVALID_FILE_ATTRIBUTES)
+                return localDlc;
+            return {};
+        }
 
-            std::string mapText;
-            bool fromFile = false;
-            if (!Paths::ReadDataText(L"MasterLooter.itemicons.tsv", L"ML_ITEMICONS_TSV", mapText, &fromFile))
-            {
-                LOG("[icons] MasterLooter.itemicons.tsv unavailable.");
-                return false;
-            }
+        static bool IndexPamtArchive(const std::wstring& pakDir,
+                                     uint8_t pakSource,
+                                     const std::unordered_map<std::string, std::vector<uint32_t>>& nameToKeys,
+                                     bool overwriteExisting,
+                                     bool logErrors,
+                                     int* outAddedKeys,
+                                     int* outScannedDds)
+        {
+            if (outAddedKeys) *outAddedKeys = 0;
+            if (outScannedDds) *outScannedDds = 0;
 
-            // Parse TSV: key \t basename
-            std::unordered_map<std::string, std::vector<uint32_t>> nameToKeys;
-            nameToKeys.reserve(8192);
-            size_t pos = 0;
-            bool header = true;
-            while (pos < mapText.size())
-            {
-                size_t eol = mapText.find('\n', pos);
-                if (eol == std::string::npos) eol = mapText.size();
-                size_t lineLen = eol - pos;
-                if (lineLen > 0 && mapText[pos + lineLen - 1] == '\r') --lineLen;
-                if (lineLen > 0)
-                {
-                    if (header && mapText.compare(pos, 4, "key\t") == 0)
-                    {
-                        header = false;
-                    }
-                    else
-                    {
-                        header = false;
-                        const char* line = mapText.data() + pos;
-                        const char* tab = static_cast<const char*>(std::memchr(line, '\t', lineLen));
-                        if (tab)
-                        {
-                            const uint32_t key = static_cast<uint32_t>(std::strtoul(line, nullptr, 10));
-                            const size_t nameStart = static_cast<size_t>((tab + 1) - line);
-                            if (key && nameStart < lineLen)
-                            {
-                                std::string iconName = ToLowerAscii(std::string(line + nameStart, lineLen - nameStart));
-                                nameToKeys[std::move(iconName)].push_back(key);
-                            }
-                        }
-                    }
-                }
-                pos = (eol < mapText.size()) ? (eol + 1) : eol;
-            }
-
-            // Read 0012/0.pamt
-            const std::wstring pamtPath = g_pakDir + L"0.pamt";
+            const std::wstring pamtPath = pakDir + L"0.pamt";
             FILE* f = _wfopen(pamtPath.c_str(), L"rb");
             if (!f)
             {
-                LOG("[icons] failed to open 0012/0.pamt");
+                if (logErrors) LOG("[icons] failed to open 0012/0.pamt");
                 return false;
             }
             std::fseek(f, 0, SEEK_END);
@@ -311,12 +308,12 @@ namespace ml::gui
             nnames.reserve(flCount / 4 + 64);
             if (!DecodeTrie(ftPtr, ftSize, fnames) || !DecodeTrie(ntPtr, ntSize, nnames))
             {
-                LOG("[icons] trie decode failed on 0012/0.pamt");
+                if (logErrors) LOG("[icons] trie decode failed on 0012/0.pamt");
                 return false;
             }
 
-            g_iconIndex.clear();
-            g_iconIndex.reserve(nameToKeys.size());
+            int addedKeys = 0;
+            int scannedDds = 0;
             for (uint32_t fi = 0; fi < frCount; ++fi)
             {
                 const uint8_t* frec = frPtr + static_cast<size_t>(fi) * 16;
@@ -326,10 +323,12 @@ namespace ml::gui
                 auto fit = fnames.find(fto);
                 if (fit == fnames.end()) continue;
                 const std::string fpath = ToLowerAscii(fit->second);
+                const bool isUiTexRoot = (fpath == "ui/texture");
                 const bool okDir = (fpath.find("ui/texture/icon") != std::string::npos ||
                                     fpath.find("ui/texture/image/horseimage") != std::string::npos ||
                                     fpath.find("ui/texture/image/pet") != std::string::npos ||
-                                    fpath.find("ui/texture/image/portraitimage") != std::string::npos);
+                                    fpath.find("ui/texture/image/portraitimage") != std::string::npos ||
+                                    isUiTexRoot);
                 if (!okDir) continue;
 
                 for (uint32_t j = 0; j < fileCnt; ++j)
@@ -338,13 +337,17 @@ namespace ml::gui
                     const uint8_t* rec = flPtr + static_cast<size_t>(firstIdx + j) * 20;
                     const uint32_t nto      = ReadU32(rec + 0);
                     const uint32_t pazOff   = ReadU32(rec + 4);
+                    const uint32_t compSize = ReadU32(rec + 8);
                     const uint32_t origSize = ReadU32(rec + 12);
                     const uint8_t  pazIdx   = rec[16];
                     const uint8_t  compType = rec[18];
                     const uint8_t  extIdx   = rec[19];
 
-                    if (compType != 1 || origSize < 128) continue;
+                    if (compType != 1) continue;
+                    if (origSize < pamt::kDdsHeaderSize || origSize > pamt::kMaxDdsOrigSize) continue;
+                    if (compSize < pamt::kDdsHeaderSize || compSize > origSize) continue;
                     if (extIdx >= exts.size() || exts[extIdx] != ".dds") continue;
+                    ++scannedDds;
 
                     auto nit = nnames.find(nto);
                     if (nit == nnames.end()) continue;
@@ -353,32 +356,139 @@ namespace ml::gui
                     if (kit == nameToKeys.end()) continue;
 
                     IconLoc loc;
-                    loc.offset   = pazOff;
-                    loc.size     = origSize;
-                    loc.pazIdx   = pazIdx;
-                    loc.compType = compType;
+                    loc.offset    = pazOff;
+                    loc.compSize  = compSize;
+                    loc.origSize  = origSize;
+                    loc.pazIdx    = pazIdx;
+                    loc.compType  = compType;
+                    loc.pakSource = pakSource;
                     for (uint32_t key : kit->second)
-                        g_iconIndex[key] = loc;
+                    {
+                        const bool isStaticKey = (StaticAtlasIndexForKey(key) >= 0);
+                        if (isUiTexRoot != isStaticKey) continue;
+                        if (overwriteExisting)
+                        {
+                            auto res = g_iconIndex.insert_or_assign(key, loc);
+                            if (res.second) ++addedKeys;
+                        }
+                        else
+                        {
+                            // Optional DLC overlay: never clobber base entries.
+                            if (g_iconIndex.emplace(key, loc).second)
+                                ++addedKeys;
+                        }
+                    }
                 }
             }
 
+            if (outAddedKeys) *outAddedKeys = addedKeys;
+            if (outScannedDds) *outScannedDds = scannedDds;
+            return true;
+        }
+
+        static bool BuildIconIndex()
+        {
+            g_pakDir = FindPakDir();
+            if (g_pakDir.empty())
+            {
+                LOG("[icons] 0012/0.pamt not found beside game folder; using vector icon fallbacks.");
+                return false;
+            }
+
+            std::string mapText;
+            bool fromFile = false;
+            if (!Paths::ReadDataText(L"MasterLooter.itemicons.tsv", L"ML_ITEMICONS_TSV", mapText, &fromFile))
+            {
+                LOG("[icons] MasterLooter.itemicons.tsv unavailable.");
+                return false;
+            }
+
+            // Parse TSV: key \t basename
+            std::unordered_map<std::string, std::vector<uint32_t>> nameToKeys;
+            nameToKeys.reserve(8192);
+            size_t pos = 0;
+            bool header = true;
+            while (pos < mapText.size())
+            {
+                size_t eol = mapText.find('\n', pos);
+                if (eol == std::string::npos) eol = mapText.size();
+                size_t lineLen = eol - pos;
+                if (lineLen > 0 && mapText[pos + lineLen - 1] == '\r') --lineLen;
+                if (lineLen > 0)
+                {
+                    if (header && mapText.compare(pos, 4, "key\t") == 0)
+                    {
+                        header = false;
+                    }
+                    else
+                    {
+                        header = false;
+                        const char* line = mapText.data() + pos;
+                        const char* tab = static_cast<const char*>(std::memchr(line, '\t', lineLen));
+                        if (tab)
+                        {
+                            const uint32_t key = static_cast<uint32_t>(std::strtoul(line, nullptr, 10));
+                            const size_t nameStart = static_cast<size_t>((tab + 1) - line);
+                            if (key && nameStart < lineLen)
+                            {
+                                std::string iconName = ToLowerAscii(std::string(line + nameStart, lineLen - nameStart));
+                                nameToKeys[std::move(iconName)].push_back(key);
+                            }
+                        }
+                    }
+                }
+                pos = (eol < mapText.size()) ? (eol + 1) : eol;
+            }
+
+            // Static Bonds UI atlases (exact fpath == "ui/texture", pinned to dedicated fixed SRV slots)
+            // and NPC portraits (0x84000000u | charKey -> ui/texture/image/portraitimage).
+            nameToKeys["cd_hud_affinity"].push_back(kStaticHudAffinityKey);
+            nameToKeys["cd_uitexture_management"].push_back(kStaticMgmtAtlasKey);
+            nameToKeys["cd_portraitimage_nhm_unique_robot_worker_1"].push_back(kGrey0PortraitKey);
+
+            // Read base 0012/0.pamt and optional dlc/dlc_01/0012/0.pamt overlay.
+            g_iconIndex.clear();
+            g_iconIndex.reserve(nameToKeys.size());
+            int baseAdded = 0;
+            if (!IndexPamtArchive(g_pakDir, 0, nameToKeys, true, true, &baseAdded, nullptr))
+                return false;
+
+            g_dlcPakDir = FindDlcPakDir();
+            int dlcAdded = 0;
+            int dlcScanned = 0;
+            bool hasDlcArchive = false;
+            if (!g_dlcPakDir.empty())
+            {
+                hasDlcArchive = IndexPamtArchive(g_dlcPakDir, 1, nameToKeys, false, false, &dlcAdded, &dlcScanned);
+            }
+
             g_mappedCount.store(static_cast<int>(g_iconIndex.size()), std::memory_order_release);
-            LOG("[icons] indexed %d item DDS icons from 0012/0.pamt (%s)",
-                static_cast<int>(g_iconIndex.size()), fromFile ? "file" : "embedded");
+            if (hasDlcArchive)
+            {
+                LOG("[icons] indexed %d base + %d dlc_01 item DDS icons (%d dlc_01 archive DDS scanned; %s)",
+                    baseAdded, dlcAdded, dlcScanned, fromFile ? "file" : "embedded");
+            }
+            else
+            {
+                LOG("[icons] indexed %d item DDS icons from 0012/0.pamt (%s)",
+                    baseAdded, fromFile ? "file" : "embedded");
+            }
             return !g_iconIndex.empty();
         }
 
-        static FILE* OpenPaz(uint8_t pazIdx)
+        static FILE* OpenPaz(uint8_t pakSource, uint8_t pazIdx)
         {
-            auto it = g_pazFiles.find(pazIdx);
+            const uint16_t cacheKey = (static_cast<uint16_t>(pakSource) << 8) | pazIdx;
+            auto it = g_pazFiles.find(cacheKey);
             if (it != g_pazFiles.end()) return it->second;
 
+            const std::wstring& dir = (pakSource == 1 && !g_dlcPakDir.empty()) ? g_dlcPakDir : g_pakDir;
             wchar_t name[32];
             swprintf_s(name, L"%u.paz", static_cast<unsigned>(pazIdx));
-            const std::wstring path = g_pakDir + name;
+            const std::wstring path = dir + name;
             FILE* f = _wfopen(path.c_str(), L"rb");
             if (f) std::setvbuf(f, nullptr, _IONBF, 0);
-            g_pazFiles[pazIdx] = f;
+            g_pazFiles[cacheKey] = f;
             return f;
         }
 
@@ -471,6 +581,7 @@ namespace ml::gui
             g_indexReady.store(ok, std::memory_order_release);
 
             std::vector<uint8_t> rawBuf;
+            std::vector<uint8_t> decompBuf;
             int failLogs = 0;
             while (true)
             {
@@ -501,7 +612,7 @@ namespace ml::gui
                         const auto lfit = g_lastReqFrame.find(req.key);
                         if (lfit != g_lastReqFrame.end()) seenAt = lfit->second;
                     }
-                    if (seenAt + 60 < liveFrame)
+                    if (seenAt + 60 < liveFrame && StaticAtlasIndexForKey(req.key) < 0)
                     {
                         DecodedIcon sk;
                         sk.key = req.key;
@@ -516,24 +627,46 @@ namespace ml::gui
                     if (ok)
                     {
                         auto it = g_iconIndex.find(req.key);
-                        if (it != g_iconIndex.end() && it->second.compType == 1)
+                        if (it != g_iconIndex.end() &&
+                            it->second.compSize >= pamt::kDdsHeaderSize &&
+                            it->second.compSize <= it->second.origSize &&
+                            it->second.origSize <= pamt::kMaxDdsOrigSize)
                         {
-                            FILE* pf = OpenPaz(it->second.pazIdx);
+                            FILE* pf = OpenPaz(it->second.pakSource, it->second.pazIdx);
                             if (pf && _fseeki64(pf, static_cast<int64_t>(it->second.offset), SEEK_SET) == 0)
                             {
-                                rawBuf.resize(it->second.size);
-                                if (std::fread(rawBuf.data(), 1, it->second.size, pf) == it->second.size)
-                                    loaded = DecodeDds(req.key, rawBuf, dec);
+                                rawBuf.resize(it->second.compSize);
+                                if (std::fread(rawBuf.data(), 1, it->second.compSize, pf) == it->second.compSize)
+                                {
+                                    if (it->second.compSize == it->second.origSize)
+                                    {
+                                        if (it->second.compType == 0 || it->second.compType == 1)
+                                            loaded = DecodeDds(req.key, rawBuf, dec);
+                                    }
+                                    else if (pamt::AssemblePamtDdsPayload(
+                                                 it->second.compType,
+                                                 it->second.compSize,
+                                                 it->second.origSize,
+                                                 rawBuf.data(),
+                                                 rawBuf.size(),
+                                                 decompBuf))
+                                    {
+                                        loaded = DecodeDds(req.key, decompBuf, dec);
+                                    }
+                                }
                                 else if (failLogs < 5)
                                 {
                                     ++failLogs;
-                                    LOG_ERR("[icons] fread failed key=%u paz=%u off=%u sz=%u", req.key, it->second.pazIdx, it->second.offset, it->second.size);
+                                    LOG_ERR("[icons] fread failed key=%u src=%u paz=%u off=%u csz=%u osz=%u",
+                                            req.key, it->second.pakSource, it->second.pazIdx,
+                                            it->second.offset, it->second.compSize, it->second.origSize);
                                 }
                             }
                             else if (failLogs < 5)
                             {
                                 ++failLogs;
-                                LOG_ERR("[icons] open/seek failed key=%u paz=%u pf=%p", req.key, it->second.pazIdx, pf);
+                                LOG_ERR("[icons] open/seek failed key=%u src=%u paz=%u pf=%p",
+                                        req.key, it->second.pakSource, it->second.pazIdx, pf);
                             }
                         }
                     }
@@ -713,6 +846,12 @@ namespace ml::gui
         }
     }
 
+    void IconsSetStaticAtlasSlots(UINT hudAffinitySlot, UINT managementSlot)
+    {
+        g_staticAtlases[0].srvSlot = hudAffinitySlot;
+        g_staticAtlases[1].srvSlot = managementSlot;
+    }
+
     void IconsInit(ID3D12Device* dev, ID3D12DescriptorHeap* srvHeap, UINT firstSlot, UINT slotCount)
     {
         IconsShutdown();
@@ -725,6 +864,25 @@ namespace ml::gui
         g_descInc   = dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         g_cpuBase   = srvHeap->GetCPUDescriptorHandleForHeapStart();
         g_gpuBase   = srvHeap->GetGPUDescriptorHandleForHeapStart();
+
+        for (StaticAtlasSlot& sa : g_staticAtlases)
+        {
+            if (sa.srvSlot > 0)
+            {
+                const SIZE_T offsetBytes = static_cast<SIZE_T>(sa.srvSlot) * g_descInc;
+                sa.cpu.ptr = g_cpuBase.ptr + offsetBytes;
+                sa.gpu.ptr = g_gpuBase.ptr + offsetBytes;
+            }
+            else
+            {
+                sa.cpu = {};
+                sa.gpu = {};
+            }
+            sa.tex     = nullptr;
+            sa.texId   = 0;
+            sa.pending = false;
+            sa.missing = false;
+        }
 
         g_slots.assign(slotCount, CacheSlot{});
         for (UINT i = 0; i < slotCount; ++i)
@@ -753,6 +911,14 @@ namespace ml::gui
             g_readyQueue.clear();
             g_queuedKeys.clear();
             g_lastReqFrame.clear();
+        }
+
+        for (StaticAtlasSlot& sa : g_staticAtlases)
+        {
+            if (sa.tex) { sa.tex->Release(); sa.tex = nullptr; }
+            sa.texId   = 0;
+            sa.pending = false;
+            sa.missing = false;
         }
 
         for (auto& s : g_slots)
@@ -820,9 +986,11 @@ namespace ml::gui
 
         for (const DecodedIcon& dec : todo)
         {
+            const int staticIdx = StaticAtlasIndexForKey(dec.key);
             if (dec.skipped)
             {
-                g_cache.erase(dec.key);
+                if (staticIdx >= 0) g_staticAtlases[staticIdx].pending = false;
+                else g_cache.erase(dec.key);
                 std::lock_guard<std::mutex> lk(g_workMu);
                 g_queuedKeys.erase(dec.key);
                 g_lastReqFrame.erase(dec.key);
@@ -830,22 +998,43 @@ namespace ml::gui
             }
             if (dec.format == DXGI_FORMAT_UNKNOWN || dec.pixels.empty())
             {
-                KeyEntry& ke = g_cache[dec.key];
-                ke.state = KeyState::Missing;
-                ke.texId = 0;
+                if (staticIdx >= 0)
+                {
+                    g_staticAtlases[staticIdx].pending = false;
+                    g_staticAtlases[staticIdx].missing = true;
+                    g_staticAtlases[staticIdx].texId   = 0;
+                }
+                else
+                {
+                    KeyEntry& ke = g_cache[dec.key];
+                    ke.state = KeyState::Missing;
+                    ke.texId = 0;
+                }
                 std::lock_guard<std::mutex> lk(g_workMu);
                 g_queuedKeys.erase(dec.key);
                 g_lastReqFrame.erase(dec.key);
                 continue;
             }
 
-            const int slotIdx = AllocOrEvictSlot(completedFence);
-            if (slotIdx < 0)
+            int slotIdx = -1;
+            if (staticIdx < 0)
             {
-                // Push back to try next frame when in-flight fences advance.
+                slotIdx = AllocOrEvictSlot(completedFence);
+                if (slotIdx < 0)
+                {
+                    // Push back to try next frame when in-flight fences advance.
+                    std::lock_guard<std::mutex> lk(g_workMu);
+                    // Erase from queued so it can be re-requested cleanly if needed.
+                    g_cache.erase(dec.key);
+                    g_queuedKeys.erase(dec.key);
+                    g_lastReqFrame.erase(dec.key);
+                    continue;
+                }
+            }
+            else if (g_staticAtlases[staticIdx].srvSlot == 0 || g_staticAtlases[staticIdx].tex != nullptr)
+            {
+                g_staticAtlases[staticIdx].pending = false;
                 std::lock_guard<std::mutex> lk(g_workMu);
-                // Erase from queued so it can be re-requested cleanly if needed.
-                g_cache.erase(dec.key);
                 g_queuedKeys.erase(dec.key);
                 g_lastReqFrame.erase(dec.key);
                 continue;
@@ -869,7 +1058,8 @@ namespace ml::gui
                     &defaultHeap, D3D12_HEAP_FLAG_NONE, &texDesc,
                     D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&tex))))
             {
-                g_cache.erase(dec.key);
+                if (staticIdx >= 0) g_staticAtlases[staticIdx].pending = false;
+                else g_cache.erase(dec.key);
                 std::lock_guard<std::mutex> lk(g_workMu);
                 g_queuedKeys.erase(dec.key);
                 g_lastReqFrame.erase(dec.key);
@@ -907,7 +1097,8 @@ namespace ml::gui
                         D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&fallback))))
                 {
                     tex->Release();
-                    g_cache.erase(dec.key);
+                    if (staticIdx >= 0) g_staticAtlases[staticIdx].pending = false;
+                    else g_cache.erase(dec.key);
                     std::lock_guard<std::mutex> lk(g_workMu);
                     g_queuedKeys.erase(dec.key);
                     g_lastReqFrame.erase(dec.key);
@@ -920,7 +1111,8 @@ namespace ml::gui
                 {
                     fallback->Release();
                     tex->Release();
-                    g_cache.erase(dec.key);
+                    if (staticIdx >= 0) g_staticAtlases[staticIdx].pending = false;
+                    else g_cache.erase(dec.key);
                     std::lock_guard<std::mutex> lk(g_workMu);
                     g_queuedKeys.erase(dec.key);
                     g_lastReqFrame.erase(dec.key);
@@ -962,19 +1154,31 @@ namespace ml::gui
             srvDesc.ViewDimension             = D3D12_SRV_DIMENSION_TEXTURE2D;
             srvDesc.Shader4ComponentMapping   = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
             srvDesc.Texture2D.MipLevels       = 1;
-            g_dev->CreateShaderResourceView(tex, &srvDesc, g_slots[slotIdx].cpu);
 
-            CacheSlot& slot = g_slots[slotIdx];
-            slot.occupied      = true;
-            slot.key           = dec.key;
-            slot.tex           = tex;
-            slot.lastUsedFrame = g_frameIdx;
-            slot.lastUsedFence = nextSubmitFence;
+            if (staticIdx >= 0)
+            {
+                StaticAtlasSlot& sa = g_staticAtlases[staticIdx];
+                g_dev->CreateShaderResourceView(tex, &srvDesc, sa.cpu);
+                sa.tex     = tex;
+                sa.texId   = static_cast<ImTextureID>(sa.gpu.ptr);
+                sa.pending = false;
+            }
+            else
+            {
+                g_dev->CreateShaderResourceView(tex, &srvDesc, g_slots[slotIdx].cpu);
 
-            KeyEntry& ke = g_cache[dec.key];
-            ke.state = KeyState::Ready;
-            ke.slot  = slotIdx;
-            ke.texId = static_cast<ImTextureID>(slot.gpu.ptr);
+                CacheSlot& slot = g_slots[slotIdx];
+                slot.occupied      = true;
+                slot.key           = dec.key;
+                slot.tex           = tex;
+                slot.lastUsedFrame = g_frameIdx;
+                slot.lastUsedFence = nextSubmitFence;
+
+                KeyEntry& ke = g_cache[dec.key];
+                ke.state = KeyState::Ready;
+                ke.slot  = slotIdx;
+                ke.texId = static_cast<ImTextureID>(slot.gpu.ptr);
+            }
             {
                 std::lock_guard<std::mutex> lk(g_workMu);
                 g_queuedKeys.erase(dec.key);
@@ -1036,6 +1240,38 @@ namespace ml::gui
             }
         }
         return 0;
+    }
+
+    static ImTextureID GetStaticAtlasInternal(int idx, uint32_t key)
+    {
+        if (idx < 0 || idx >= 2) return 0;
+        StaticAtlasSlot& sa = g_staticAtlases[idx];
+        if (sa.texId != 0) return sa.texId;
+        if (sa.missing || sa.srvSlot == 0 || !g_dev) return 0;
+        if (!g_indexReady.load(std::memory_order_acquire)) return 0;
+
+        if (!sa.pending)
+        {
+            std::lock_guard<std::mutex> lk(g_workMu);
+            g_lastReqFrame[key] = g_frameIdx;
+            if (g_queuedKeys.insert(key).second)
+            {
+                sa.pending = true;
+                g_reqQueue.push_back(ReqItem{ key, g_frameIdx });
+                g_workCv.notify_one();
+            }
+        }
+        return 0;
+    }
+
+    ImTextureID IconsGetHudAffinityAtlas()
+    {
+        return GetStaticAtlasInternal(0, kStaticHudAffinityKey);
+    }
+
+    ImTextureID IconsGetManagementAtlas()
+    {
+        return GetStaticAtlasInternal(1, kStaticMgmtAtlasKey);
     }
 
     int IconsMappedCount()

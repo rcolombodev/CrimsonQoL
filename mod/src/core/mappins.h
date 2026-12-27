@@ -74,6 +74,7 @@ namespace ml
         float storagePosY       = -1.0f;  // 0..1 normalized personal storage overlay Y (-1 = resolution-relative default)
         float storageSizeW      = -1.0f;  // 0..1 normalized personal storage overlay W (-1 = resolution-relative default)
         float storageSizeH      = -1.0f;  // 0..1 normalized personal storage overlay H (-1 = resolution-relative default)
+        bool  mapShowAutoPins   = true;   // show automatic pins (chests/resources/creatures/collectibles) on World Map without deleting them
     };
 
     // Persistent world map pins and tactical radar configuration.
@@ -123,6 +124,17 @@ namespace ml
             float    screenY  = 0.0f;
         };
 
+        // Non-destructive Layer A visibility filter for World Map pins.
+        // Turning showAutoPins off hides automatic pins (Chest/Resource/Creature/
+        // Collectible) without deleting them, while keeping manual Custom pins and
+        // the currently followed pin visible.
+        inline bool ShouldShowWorldMapPin(PinKind kind, bool followed, bool showAutoPins)
+        {
+            if (followed) return true;
+            if (kind == PinKind::Custom) return true;
+            return showAutoPins;
+        }
+
         // Prioritizes followed pins first then closest to player, collapses duplicate pins
         // sharing the same non-zero itemKey into a single winner (never collapsing itemKey==0
         // chests across the map), and deduplicates overlapping markers of the same kind/itemKey
@@ -151,5 +163,20 @@ namespace ml
                                        float x, float y, float w, float h,
                                        float& outNormX, float& outNormY,
                                        float& outNormW, float& outNormH);
+
+        enum class CatalogPinMode : int
+        {
+            CanPin            = 0, // has nearby live pos or revealed catalog coordinates
+            CanRemoveOnly     = 1, // no real coordinates available, but an existing pin can still be removed
+            BlockedBySpoilers = 2, // catalog coordinates exist but are hidden while Spoilers are off
+            BlockedNoCoords   = 3, // no catalog coordinates and not detected nearby
+        };
+
+        inline CatalogPinMode ResolveCatalogPinMode(bool hasRealLoc, int pinCountForKey, bool hiddenBySpoilers)
+        {
+            if (hasRealLoc) return CatalogPinMode::CanPin;
+            if (pinCountForKey > 0) return CatalogPinMode::CanRemoveOnly;
+            return hiddenBySpoilers ? CatalogPinMode::BlockedBySpoilers : CatalogPinMode::BlockedNoCoords;
+        }
     }
 }

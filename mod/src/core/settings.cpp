@@ -26,6 +26,7 @@ namespace ml::Settings
     // Set while reading a file that already names LootDyes, so the version 8
     // migration leaves a value somebody wrote before first launch alone.
     static bool g_sawLootDyes = false;
+    static bool g_sawFirstRunBannerDismissed = false;
     static int          g_generation = 0;
     static std::recursive_mutex g_mutex;
 
@@ -253,6 +254,14 @@ namespace ml::Settings
         else if (k == "DupeProbe")        c.dupeProbe = Flag(v);
         else if (k == "DescriptorDump")   c.descriptorDump = Flag(v);
         else if (k == "LogFolder")        c.logFolder = Flag(v);
+        else if (k == "ActiveProfile")
+        {
+            const std::string clean = Paths::CleanProfileName(v.c_str());
+            c.activeProfile = (clean == "Default") ? std::string() : clean;
+        }
+        else if (k == "PauseTracking")               c.pauseTracking = Flag(v);
+        else if (k == "PauseOnSaveChange")           c.pauseOnSaveChange = Flag(v);
+        else if (k == "FirstRunModeBannerDismissed") { c.firstRunModeBannerDismissed = Flag(v); g_sawFirstRunBannerDismissed = true; }
         else if (k == "ConfigVersion")    c.configVersion = atoi(v.c_str());
     }
 
@@ -280,16 +289,64 @@ namespace ml::Settings
         const std::wstring& d = Paths::DataDir();
         return d.empty() ? Paths::File(fallback) : d + name;
     }
+    static std::wstring NormalizePath(const std::wstring& path)
+    {
+        if (path.empty()) return std::wstring();
+        std::wstring full = path;
+        wchar_t buf[MAX_PATH * 4] = {};
+        const DWORD n = GetFullPathNameW(path.c_str(), static_cast<DWORD>(std::size(buf)), buf, nullptr);
+        if (n > 0 && n < std::size(buf)) full.assign(buf, n);
+        for (wchar_t& ch : full)
+            if (ch == L'/') ch = L'\\';
+        while (full.size() > 3 && full.back() == L'\\')
+            full.pop_back();
+        return full;
+    }
+
+    static bool SamePath(const std::wstring& a, const std::wstring& b)
+    {
+        const std::wstring na = NormalizePath(a);
+        const std::wstring nb = NormalizePath(b);
+        return !na.empty() && !nb.empty() && _wcsicmp(na.c_str(), nb.c_str()) == 0;
+    }
+
     static std::wstring BackupDir() { return InData(L"backups", L"CrimsonQoL.backups"); }
-    static std::wstring CopyPath() { const std::wstring& d = Paths::DataDir(); return d.empty() ? std::wstring() : d + L"CrimsonQoL.ini"; }
+
+    std::wstring ResolveCopyPath(const std::wstring& dataDir, const std::wstring& pluginDir)
+    {
+        if (dataDir.empty() || SamePath(dataDir, pluginDir)) return std::wstring();
+        std::wstring d = dataDir;
+        if (d.back() != L'\\' && d.back() != L'/') d += L'\\';
+        const std::wstring candidate = d + L"CrimsonQoL.ini.backup";
+        const std::wstring primary = pluginDir.empty() ? Path() : (pluginDir + ((pluginDir.back() == L'\\' || pluginDir.back() == L'/') ? L"CrimsonQoL.ini" : L"\\CrimsonQoL.ini"));
+        return SamePath(candidate, primary) ? std::wstring() : candidate;
+    }
+
+    std::wstring CopyPath()
+    {
+        const std::wstring candidate = ResolveCopyPath(Paths::DataDir(), Paths::Dir());
+        return (!candidate.empty() && !SamePath(candidate, Path())) ? candidate : std::wstring();
+    }
+
+    static std::wstring LegacyCopyPath()
+    {
+        const std::wstring& d = Paths::DataDir();
+        if (d.empty() || SamePath(d, Paths::Dir())) return std::wstring();
+        const std::wstring candidate = d + L"CrimsonQoL.ini";
+        return SamePath(candidate, Path()) ? std::wstring() : candidate;
+    }
     static const wchar_t* const kCollectionFiles[] = {
         L"CrimsonQoL.checklist.tsv", L"CrimsonQoL.pins.tsv",
-        L"CrimsonQoL.goals.tsv", L"CrimsonQoL.routes.tsv"
+        L"CrimsonQoL.opened_chests.tsv",
+        L"CrimsonQoL.goals.tsv", L"CrimsonQoL.routes.tsv",
+        L"CrimsonQoL.bonds.tsv"
     };
     static std::wstring CollectionRoot()
     {
-        const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::Dir() : d;
+        std::wstring d = Paths::ProfileDir();
+        while (!d.empty() && (d.back() == L'\\' || d.back() == L'/'))
+            d.pop_back();
+        return d;
     }
     static std::wstring CollectionBackupPath(const std::string& stamp)
     {
@@ -369,6 +426,7 @@ namespace ml::Settings
     {
         const std::wstring snapshot = CollectionBackupPath(stamp);
         if (GetFileAttributesW((snapshot + L"\\collection.complete").c_str()) == INVALID_FILE_ATTRIBUTES) return true;
+        Paths::EnsureProfileDir();
         const std::wstring root = CollectionRoot();
         const std::wstring rollback = BackupDir() + L"\\restore-" + std::to_wstring(GetCurrentProcessId()) + L".tmp";
         RemoveCollectionFolder(rollback);
@@ -384,21 +442,55 @@ namespace ml::Settings
         return true;
     }
     static bool g_fromCopy = false;
+    static std::wstring g_copySource;
     bool RestoredFromCopy() { return g_fromCopy; }
+
+    static bool ReadCopyFallback(std::string& out, std::wstring* outSource = nullptr)
+    {
+        auto tryPath = [&](const std::wstring& p) -> bool {
+            if (p.empty()) return false;
+            out.clear();
+            if (ReadWhole(p, out) && out.find_first_not_of(" \t\r\n") != std::string::npos)
+            {
+                if (outSource) *outSource = p;
+                return true;
+            }
+            out.clear();
+            return false;
+        };
+        return tryPath(CopyPath()) || tryPath(LegacyCopyPath());
+    }
+
+    static void CleanupLegacyCopy()
+    {
+        const std::wstring legacy = LegacyCopyPath();
+        if (legacy.empty() || SamePath(legacy, Path())) return;
+        const DWORD attrs = GetFileAttributesW(legacy.c_str());
+        if (attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_DIRECTORY))
+            DeleteFileW(legacy.c_str());
+    }
+
+    static bool WriteCopyMirror(const std::string& text)
+    {
+        const std::wstring copy = CopyPath();
+        if (copy.empty() || SamePath(copy, Path())) return false;
+        if (!WriteText(copy, text)) return false;
+        CleanupLegacyCopy();
+        return true;
+    }
 
     // One key out of [MasterLooter], read the way ParseInto reads it but
     // without ApplyGeneral, whose complaints about a bad key would otherwise
     // be logged twice at every launch. An empty or missing ini falls back to
-    // the AppData copy exactly as Load does.
+    // the AppData recovery mirror (or legacy copy) exactly as Load does.
     bool PeekLogFolder()
     {
         std::string text;
         bool present = ReadFile(text) && text.find_first_not_of(" \t\r\n") != std::string::npos;
         if (!present)
         {
-            const std::wstring copy = CopyPath();
             text.clear();
-            if (copy.empty() || !ReadWhole(copy, text)) return false;
+            if (!ReadCopyFallback(text)) return false;
         }
         std::string section;
         bool on = false;
@@ -418,17 +510,21 @@ namespace ml::Settings
         }
         return on;
     }
-    // Bring the AppData copy in line with the ini in bin64, when there is one
-    // and the two differ. Only the copy of the plugin that owns the settings
-    // writes anything.
+    // Bring the AppData recovery mirror in line with the ini in bin64, when
+    // there is one and the two differ. Only the copy of the plugin that owns
+    // the settings writes anything.
     static void RefreshCopy()
     {
         const std::wstring copy = CopyPath();
         if (!g_claimed || copy.empty()) return;
         std::string now, was;
         if (!ReadFile(now) || now.find_first_not_of(" \t\r\n") == std::string::npos) return;
-        if (ReadWhole(copy, was) && was == now) return;
-        WriteText(copy, now);
+        if (ReadWhole(copy, was) && was == now)
+        {
+            CleanupLegacyCopy();
+            return;
+        }
+        WriteCopyMirror(now);
     }
 
     // "20260906-0850" on disk, "2026-09-06 08:50" on screen.
@@ -627,6 +723,108 @@ namespace ml::Settings
     // class rules that were never classes. Whatever reads a file runs this.
     //
     // `text` is the file as it was read, kept for the version 2 backup.
+    void ApplyModeToConfig(Config& c, AppMode mode)
+    {
+        if (mode == AppMode::Custom) return;
+        if (mode == AppMode::TrackerOnly)
+        {
+            c.enabled          = false;
+            c.keyToggle        = 0;
+            c.keyBurst         = 0;
+            c.bagMaxSlots      = 0;
+            c.storageMaxSlots  = 0;
+            c.oreBonus         = 0;
+            c.petFilter        = false;
+            c.stopPetLooting   = false;
+            c.stopPetBodies    = false;
+            c.petLootToStorage = false;
+            c.hideItemLog      = false;
+            c.autoArm          = false;
+            c.armContainers    = false;
+            c.gatherVeins      = false;
+            c.breakOre         = false;
+            c.showHud          = false;
+            c.notifyBagFull    = false;
+            c.notifyAutoStore  = false;
+            return;
+        }
+
+        // TrackerAndLoot or Full
+        c.enabled          = true;
+        if (c.keyToggle == 0) c.keyToggle = 0x79; // VK_F10 (preserve custom non-zero bind)
+        if (c.keyBurst  == 0) c.keyBurst  = 0x7A; // VK_F11 (preserve custom non-zero bind)
+        c.bagMaxSlots      = (mode == AppMode::Full) ? 1460 : 0;
+        c.storageMaxSlots  = (mode == AppMode::Full) ? 1460 : 0;
+        c.showHud          = true;
+        c.notifyBagFull    = true;
+        c.notifyAutoStore  = true;
+        c.autoArm          = true;
+        c.armContainers    = true;
+        c.gatherVeins      = true;
+        c.breakOre         = true;
+        if (!c.pickUpItems && !c.lootCorpses && !c.searchBodies &&
+            !c.gatherPlants && !c.gatherCrops && !c.gatherOre && !c.gatherWood)
+        {
+            c.lootCorpses    = true;
+            c.searchBodies   = true;
+            c.pickUpItems    = true;
+            c.gatherPlants   = true;
+            c.gatherCrops    = true;
+            c.gatherCampFarm = true;
+            c.gatherOre      = true;
+            c.gatherWood     = true;
+            c.catchInsects   = true;
+            c.catchFish      = true;
+            c.catchAnimals   = true;
+        }
+        c.firstRunModeBannerDismissed = true;
+    }
+
+    AppMode DetectMode(const Config& c)
+    {
+        if (!c.enabled &&
+            c.keyToggle == 0 &&
+            c.keyBurst == 0 &&
+            c.bagMaxSlots <= 0 &&
+            c.storageMaxSlots <= 0 &&
+            c.oreBonus == 0 &&
+            !c.petFilter &&
+            !c.stopPetLooting &&
+            !c.stopPetBodies &&
+            !c.petLootToStorage &&
+            !c.hideItemLog)
+        {
+            return AppMode::TrackerOnly;
+        }
+        if (!c.enabled) return AppMode::Custom;
+        if (c.keyToggle == 0 || c.keyBurst == 0) return AppMode::Custom;
+        if (!c.autoArm || !c.gatherVeins || !c.breakOre) return AppMode::Custom;
+        const bool anyCoreLoot = c.pickUpItems || c.lootCorpses || c.searchBodies ||
+                                 c.gatherPlants || c.gatherCrops || c.gatherOre || c.gatherWood;
+        if (!anyCoreLoot) return AppMode::Custom;
+        if (c.bagMaxSlots <= 0 && c.storageMaxSlots <= 0)
+            return AppMode::TrackerAndLoot;
+        if (c.bagMaxSlots == 1460 && c.storageMaxSlots == 1460)
+            return AppMode::Full;
+        return AppMode::Custom;
+    }
+
+    AppMode DetectMode()
+    {
+        std::lock_guard<std::recursive_mutex> lk(g_mutex);
+        return DetectMode(g_cfg);
+    }
+
+    void ApplyMode(AppMode mode)
+    {
+        if (mode == AppMode::Custom) return;
+        {
+            std::lock_guard<std::recursive_mutex> lk(g_mutex);
+            ApplyModeToConfig(g_cfg, mode);
+            ++g_generation;
+        }
+        Save();
+    }
     // `fromFile` is false only for a fresh config with nothing to correct.
     static bool Migrate(Config& c, const std::string& text, bool fromFile)
     {
@@ -781,7 +979,20 @@ namespace ml::Settings
             c.configVersion = 9;
             migrated = true;
         }
-        if (!fromFile) c.configVersion = 9;
+        if (fromFile && c.configVersion < 10)
+        {
+            if (!g_sawFirstRunBannerDismissed)
+                c.firstRunModeBannerDismissed = true;
+            c.configVersion = 10;
+            migrated = true;
+            LOG("Settings migrated to version 10: existing settings preserved.");
+        }
+        if (!fromFile)
+        {
+            ApplyModeToConfig(c, AppMode::TrackerOnly);
+            c.firstRunModeBannerDismissed = false;
+            c.configVersion = 10;
+        }
         return migrated;
     }
 
@@ -853,6 +1064,7 @@ namespace ml::Settings
         c.configVersion = 1; // a file that predates the version key
         g_sawGatherStoneOff = false;   // this file speaks for itself, not the last one
         g_sawLootDyes = false;
+        g_sawFirstRunBannerDismissed = false;
         bool migrated = false;
         std::string text;
         bool present = ReadFile(text);
@@ -876,11 +1088,11 @@ namespace ml::Settings
         // Nothing is written here. Claim puts the file back, and only the copy
         // of the plugin that owns the settings ever calls Claim.
         g_fromCopy = false;
+        g_copySource.clear();
         if (!present)
         {
-            const std::wstring copy = CopyPath();
             text.clear();
-            if (!copy.empty() && ReadWhole(copy, text) && !text.empty()) { present = true; g_fromCopy = true; }
+            if (ReadCopyFallback(text, &g_copySource)) { present = true; g_fromCopy = true; }
             else text.clear();
         }
         if (present) ParseInto(text, c);
@@ -986,6 +1198,8 @@ namespace ml::Settings
         if (c.dupeProbe)  { snprintf(b, sizeof b, "DupeProbe=1\n"); s += b; }
         if (c.descriptorDump) { snprintf(b, sizeof b, "DescriptorDump=1\n"); s += b; }
         snprintf(b, sizeof b, "LogFolder=%d\n", c.logFolder); s += b;
+        snprintf(b, sizeof b, "ActiveProfile=%s\nPauseTracking=%d\nPauseOnSaveChange=%d\nFirstRunModeBannerDismissed=%d\n",
+                 c.activeProfile.c_str(), c.pauseTracking, c.pauseOnSaveChange, c.firstRunModeBannerDismissed); s += b;
         s += "\n; class -> 1 loot, 0 skip (classes not listed are looted)\n[Classes]\n";
         for (const auto& kv : c.classRule) { s += kv.first; s += kv.second ? "=1\n" : "=0\n"; }
         s += "\n; class -> copper: items of that class worth less are skipped. Takes the place\n"
@@ -1036,8 +1250,7 @@ namespace ml::Settings
         ReportChanges(text, "");
         if (!g_claimed) return;
         if (WriteText(Path(), text)) g_knownTime = FileTime();
-        const std::wstring copy = CopyPath();
-        if (!copy.empty()) WriteText(copy, text);
+        WriteCopyMirror(text);
     }
 
     // --------------------------------------------------------- presets ----
@@ -1118,6 +1331,7 @@ namespace ml::Settings
         c.configVersion = 1;
         g_sawGatherStoneOff = false;
         g_sawLootDyes = false;
+        g_sawFirstRunBannerDismissed = false;
         ParseInto(text, c);
         // A preset and a backup are saved files like any other and get the
         // same corrections. Without this, loading one written before a
@@ -1134,6 +1348,9 @@ namespace ml::Settings
             // wasted breaks again.
             for (const std::string& n : g_cfg.notVeins) c.notVeins.insert(n);
             for (const auto& kv : g_cfg.nodeYields) c.nodeYields.insert(kv);
+            c.activeProfile = g_cfg.activeProfile;
+            c.pauseTracking = g_cfg.pauseTracking;
+            c.pauseOnSaveChange = g_cfg.pauseOnSaveChange;
             g_cfg = c;
             ++g_generation;
         }
@@ -1235,7 +1452,12 @@ namespace ml::Settings
         fclose(f);
         if (!readOk || bundle.compare(0, 8, "CQOLBK1\0", 8) != 0) return false;
         size_t pos = 8; uint32_t count = 0;
-        if (!GetU32(bundle, pos, count) || count != 1u + sizeof(kCollectionFiles) / sizeof(kCollectionFiles[0])) return false;
+        constexpr uint32_t kFullBundleEntries     = 1u + static_cast<uint32_t>(sizeof(kCollectionFiles) / sizeof(kCollectionFiles[0]));
+        constexpr uint32_t kPreBondsBundleEntries = kFullBundleEntries - 1u; // v1.7.0 pre-bonds bundles without CrimsonQoL.bonds.tsv
+        constexpr uint32_t kLegacyBundleEntries   = kFullBundleEntries - 2u; // pre-v1.7.0 bundles without opened_chests.tsv or bonds.tsv
+        if (!GetU32(bundle, pos, count) ||
+            (count != kFullBundleEntries && count != kPreBondsBundleEntries && count != kLegacyBundleEntries))
+            return false;
         std::map<std::string, std::string> entries;
         uint64_t total = 0;
         for (uint32_t i = 0; i < count; ++i)
@@ -1257,6 +1479,11 @@ namespace ml::Settings
             pos += static_cast<size_t>(bytes);
         }
         if (pos != bundle.size() || !entries.count("CrimsonQoL.ini") || entries["CrimsonQoL.ini"].empty()) return false;
+        if (count == kLegacyBundleEntries &&
+            (entries.count("CrimsonQoL.opened_chests.tsv") != 0 || entries.count("CrimsonQoL.bonds.tsv") != 0))
+            return false;
+        if (count == kPreBondsBundleEntries && entries.count("CrimsonQoL.bonds.tsv") != 0)
+            return false;
 
         const std::string stamp = StampNow(("-portable-" + std::to_string(GetTickCount64())).c_str());
         CreateDirectoryW(BackupDir().c_str(), nullptr);
@@ -1268,8 +1495,9 @@ namespace ml::Settings
         {
             if (!ok) break;
             std::string name; for (wchar_t c : std::wstring(filename)) name.push_back(c < 128 ? static_cast<char>(c) : '?');
-            const std::string& data = entries[name];
-            ok = WriteText(stage + L"\\" + filename, data);
+            const auto it = entries.find(name);
+            if (it == entries.end()) continue; // omitted in legacy 5-entry bundles -> cleared by authoritative restore
+            ok = WriteText(stage + L"\\" + filename, it->second);
         }
         if (ok) ok = WriteText(stage + L"\\collection.complete", "CrimsonQoL collection backup v1\n");
         if (ok) ok = MoveFileExW(stage.c_str(), CollectionBackupPath(stamp).c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
@@ -1292,6 +1520,7 @@ namespace ml::Settings
         c.configVersion = 1;
         g_sawGatherStoneOff = false;
         g_sawLootDyes = false;
+        g_sawFirstRunBannerDismissed = false;
         ParseInto(text, c);
         // A preset and a backup are saved files like any other and get the
         // same corrections. Without this, loading one written before a
@@ -1306,6 +1535,8 @@ namespace ml::Settings
             // the wasted breaks and blind gathers again.
             for (const std::string& n : g_cfg.notVeins) c.notVeins.insert(n);
             for (const auto& kv : g_cfg.nodeYields) c.nodeYields.insert(kv);
+            const std::string activeProf = Paths::ActiveProfile();
+            c.activeProfile = (activeProf == "Default") ? std::string() : activeProf;
             g_cfg = c;
             ++g_generation;
         }
@@ -1349,9 +1580,12 @@ namespace ml::Settings
         {
             Save();
             if (g_fromCopy)
+            {
+                const std::wstring src = g_copySource.empty() ? CopyPath() : g_copySource;
                 LOG("CrimsonQoL.ini was missing from bin64, so it was written back from %ls. A mod manager that removes or "
                     "reinstalls the plugin can take every file named after it. To start from defaults instead, delete that "
-                    "copy as well as CrimsonQoL.ini.", CopyPath().c_str());
+                    "copy as well as CrimsonQoL.ini.", src.c_str());
+            }
             else
                 LOG("Wrote default settings to %ls", Path().c_str());
             return;

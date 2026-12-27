@@ -32,7 +32,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cdtables  # noqa: E402
 
 OUT_HEADER = ROOT / "mod" / "src" / "loot" / "knowledge_aliases.h"
-ITEMS_TSV = ROOT / "mod" / "dist" / "MasterLooter.items.tsv"
+ITEMS_TSV_DATA = ROOT / "mod" / "data" / "MasterLooter.items.tsv"
+ITEMS_TSV = ITEMS_TSV_DATA if ITEMS_TSV_DATA.exists() else (ROOT / "mod" / "dist" / "MasterLooter.items.tsv")
 
 TARGET_TAGS = {
     "recipe-food",
@@ -50,7 +51,7 @@ EXTRA_KEEPSAKE_ITEMS = {1002526, 1002566, 1002582, 1002588, 1003257}
 
 
 def main() -> int:
-    k_rows = cdtables.load_table("knowledgeinfo", dlc=False)
+    k_rows = cdtables.load_table("knowledgeinfo", dlc=True)
     k_key_to_str = {k: cdtables.Reader(rec).cstr() for k, rec in k_rows}
 
     tsv_tags: dict[int, set[str]] = {}
@@ -126,6 +127,7 @@ def main() -> int:
         "#include <algorithm>",
         "#include <cstddef>",
         "#include <cstdint>",
+        "#include <cstring>",
         "#include <vector>",
         "",
         "namespace ml::knowledge",
@@ -222,6 +224,30 @@ def main() -> int:
         "        std::sort(out.begin(), out.end());",
         "        out.erase(std::unique(out.begin(), out.end()), out.end());",
         "        return out;",
+        "    }",
+        "",
+        "    // Strict string-key fallback for learned recipe knowledge rows whose",
+        "    // numeric knowledgeKey is absent from the static table (e.g. DLC",
+        "    // Recipe_Item_Skill_AbyssGear_* blueprints when extracted-dlc_01 is",
+        "    // unavailable). Verified 293/293 matches with 0 false positives across",
+        "    // base iteminfo inspect_data_list[*].reward_knowledge_info.",
+        "    inline const char* ResolveRecipeKnowledgeStringKey(const char* knowStringKey)",
+        "    {",
+        "        if (!knowStringKey || !knowStringKey[0]) return nullptr;",
+        "        if (std::strncmp(knowStringKey, \"Knowledge_Collection_Prop_\", 26) == 0) return nullptr;",
+        "        if (std::strncmp(knowStringKey, \"Knowledge_Recipe_\", 17) != 0) return nullptr;",
+        "        return knowStringKey + 10; // \"Recipe_...\"",
+        "    }",
+        "",
+        "    inline bool IsRecipeKnowledgeTargetClass(const char* klass)",
+        "    {",
+        "        if (!klass || !klass[0]) return false;",
+        "        return std::strcmp(klass, \"recipe-abyss-gear\") == 0 ||",
+        "               std::strcmp(klass, \"recipe-food\") == 0 ||",
+        "               std::strcmp(klass, \"recipe-potion\") == 0 ||",
+        "               std::strcmp(klass, \"recipe-furniture\") == 0 ||",
+        "               std::strcmp(klass, \"recipe-vehicle\") == 0 ||",
+        "               std::strcmp(klass, \"recipe-book\") == 0;",
         "    }",
         "}",
         "",

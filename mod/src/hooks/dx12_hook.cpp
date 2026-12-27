@@ -235,7 +235,8 @@ namespace ml::hooks
     //   0      = ImGui font atlas
     //   1      = offscreen HDR composite target
     //   2..24  = embedded UI / top-bar / card / sigil textures
-    //   25+    = lazy per-item icon cache (IconsInit)
+    //   25-26  = fixed Bonds UI atlases (cd_hud_affinity, cd_uitexture_management)
+    //   27+    = lazy per-item icon cache (IconsInit)
     static constexpr UINT kOffscreenSrvSlot           = 1;
     static constexpr UINT kCardBgSrvSlot              = 2;
     static constexpr UINT kCardFrameSrvSlot           = 3;
@@ -260,7 +261,9 @@ namespace ml::hooks
     static constexpr UINT kSigilCookingSrvSlot             = 22;
     static constexpr UINT kSigilMaterialsSrvSlot           = 23;
     static constexpr UINT kCardObsidianBgWideSrvSlot       = 24;
-    static constexpr UINT kFirstIconSrvSlot                = 25;
+    static constexpr UINT kHudAffinityAtlasSrvSlot         = 25;
+    static constexpr UINT kMgmtAtlasSrvSlot                = 26;
+    static constexpr UINT kFirstIconSrvSlot                = 27;
 
     enum CardTexIdx : int
     {
@@ -1108,6 +1111,7 @@ namespace ml::hooks
             g_srvHeap->GetGPUDescriptorHandleForHeapStart());
 
         InitCardTextures();
+        gui::IconsSetStaticAtlasSlots(kHudAffinityAtlasSrvSlot, kMgmtAtlasSrvSlot);
         gui::IconsInit(g_device, g_srvHeap, kFirstIconSrvSlot, kSrvHeapSlots - kFirstIconSrvSlot);
 
         input::Init(g_hwnd);

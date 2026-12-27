@@ -8,9 +8,12 @@
 // ml_tests so unit tests exercise the exact production predicates.
 namespace ml::loot::guards
 {
-    inline constexpr DWORD kCorpseRetryCooldownMs = 2000;
-    inline constexpr int   kCorpseMaxTries        = 3;
-    inline constexpr float kCorpseCloserDeltaM    = 2.0f;
+    inline constexpr DWORD kCorpseRetryCooldownMs  = 2000;
+    inline constexpr DWORD kCorpseDeathSettleMs    = 1000;
+    inline constexpr int   kCorpseMaxTries         = 3;
+    inline constexpr float kCorpseCloserDeltaM     = 2.0f;
+    inline constexpr float kCorpseSameSpotSlackM   = 0.5f;
+    inline constexpr float kCorpseServerMaxRangeM  = 10.0f;
 
     inline bool ContainsCI(const char* hay, const char* needle)
     {
@@ -30,12 +33,54 @@ namespace ml::loot::guards
         return false;
     }
 
+    inline bool StartsWithCI(const char* hay, const char* prefix)
+    {
+        if (!hay || !prefix || !*prefix) return false;
+        while (*prefix)
+        {
+            if (!*hay) return false;
+            if (std::tolower(static_cast<unsigned char>(*hay)) !=
+                std::tolower(static_cast<unsigned char>(*prefix)))
+                return false;
+            ++hay;
+            ++prefix;
+        }
+        return true;
+    }
+
+    inline bool EqualsCI(const char* a, const char* b)
+    {
+        if (!a || !b) return false;
+        while (*a && *b)
+        {
+            if (std::tolower(static_cast<unsigned char>(*a)) !=
+                std::tolower(static_cast<unsigned char>(*b)))
+                return false;
+            ++a;
+            ++b;
+        }
+        return *a == '\0' && *b == '\0';
+    }
+
+    // Hold the first non-burst corpse search briefly after dead==1 is first
+    // observed so the death animation finishes and Dead_Loot arms on the server.
+    // Explicit F11 burst presses bypass the settle window.
+    inline bool IsCorpseDeathSettled(DWORD now,
+                                     DWORD deadSinceMs,
+                                     bool burst,
+                                     DWORD settleMs = kCorpseDeathSettleMs)
+    {
+        if (burst || settleMs == 0) return true;
+        if (deadSinceMs == 0) return false;
+        return (now - deadSinceMs) >= settleMs;
+    }
+
     // Whether a mod-initiated corpse search may run for `curDist` at `now`.
     // Confirmed searches (hand search Seen or confirmed server payout) always
     // stay blocked. Unconfirmed retries respect the cooldown and hard cap
-    // (`kCorpseMaxTries`), and require either significantly closer approach
-    // (`curDist + 2.0f < prevDist`) or a new explicit F11 burst press
-    // (`curBurstId != 0 && curBurstId != prevBurstId`, at most once per burst).
+    // (`kCorpseMaxTries`), and allow retrying when the player moved closer,
+    // stayed in/near melee kill range (`curDist <= prevDist + 0.5f`), or
+    // pressed a new explicit F11 burst (`curBurstId != 0 && curBurstId != prevBurstId`).
     inline bool CanRetryCorpseSearch(bool confirmedSearched,
                                      bool hasAttempt,
                                      DWORD prevWhen,
@@ -48,10 +93,15 @@ namespace ml::loot::guards
                                      uint32_t curBurstId = 0)
     {
         if (confirmedSearched) return false;
+        // Never spend a corpse search attempt when clearly outside the server's
+        // interaction range, or high CorpseRange presets burn all 3 attempts
+        // while approaching from 15..75 m before the player can actually loot it.
+        if (curDist > kCorpseServerMaxRangeM) return false;
         if (!hasAttempt) return true;
         if (now - prevWhen < kCorpseRetryCooldownMs) return false;
         if (tries >= kCorpseMaxTries) return false;
         if (curDist + kCorpseCloserDeltaM < prevDist) return true;
+        if (curDist <= prevDist + kCorpseSameSpotSlackM) return true;
         if (burst && curBurstId != 0 && curBurstId != prevBurstId) return true;
         return false;
     }
@@ -69,7 +119,10 @@ namespace ml::loot::guards
     inline bool IsExcludedSpawnerPrefab(const char* node)
     {
         if (!node || !node[0]) return false;
-        if (ContainsCI(node, "poop_spawn")) return true;
+        if (ContainsCI(node, "poop_spawn") ||
+            ContainsCI(node, "domestic_insect_mercenary_spawner_01") ||
+            ContainsCI(node, "gimmick_ship_crew_mercenary_spawner_01"))
+            return true;
         return ContainsCI(node, "/99_develop/") &&
                (ContainsCI(node, "_spawner") || ContainsCI(node, "spawner"));
     }
@@ -88,8 +141,13 @@ namespace ml::loot::guards
                ContainsCI(node, "gimmick_dungeon_break_floor") ||
                ContainsCI(node, "gimmick_hanglamp_") ||
                ContainsCI(node, "gimmick_basecamp_warehouse_box") ||
+               ContainsCI(node, "gimmick_insectstorage_0001_cover") ||
                ContainsCI(node, "gimmick_jail_metal_spawn_") ||
-               ContainsCI(node, "gimmick_breakable_in_dpf_hanger_");
+               ContainsCI(node, "gimmick_breakable_in_dpf_hanger_") ||
+               ContainsCI(node, "gimmick_bigship_storage_door_0001") ||
+               ContainsCI(node, "gimmick_bigship_storage_door_set_0001") ||
+               ContainsCI(node, "gimmick_slidingame_door_01_cover_l") ||
+               ContainsCI(node, "gimmick_slidingame_door_01_cover_r");
     }
 
     // Hand-only quest-lock prefabs that must never be auto-looted or picked up
@@ -101,6 +159,94 @@ namespace ml::loot::guards
                ContainsCI(node, "reeddevil");
     }
 
+    // Whether a /00_common/equip/ (gimmick_equip_*) entity may bypass OffLimits
+    // as a loose ground pickup. Protects stationary/interactive quest racks,
+    // equipment stands, parented props, gather fixtures, and named/quest/special
+    // pieces at any cat2, while allowing ordinary unparented ground drops.
+    inline bool IsSafeUnwornEquipPickup(const char* node,
+                                        bool equipStrict,
+                                        bool hasItem,
+                                        bool isGather,
+                                        uint32_t parentEid,
+                                        uint8_t cat2,
+                                        bool hasDb,
+                                        bool isNamedOrQuest)
+    {
+        if (equipStrict) return false;
+        if (!hasItem || isGather) return false;
+        if (parentEid != 0) return false;
+        if (cat2 == 0x11) return false;
+        if (!hasDb || isNamedOrQuest) return false;
+        if (IsHandOnlyQuestLockPrefab(node)) return false;
+        if (node && node[0])
+        {
+            static constexpr const char* kUnsafeTokens[] = {
+                "_stand", "_rack", "displaystand", "weaponstand",
+                "armorstand", "armourstand", "pedestal",
+                "gimmick_equip_gimmick_", "gimmick_equip_rocket_",
+            };
+            for (const char* tok : kUnsafeTokens)
+                if (ContainsCI(node, tok)) return false;
+        }
+        return true;
+    }
+
+    // Explicit non-lootable / explosive / empty-yield props verified in
+    // MasterLooter.nodes.tsv that must never be armed, broken, or auto-picked.
+    inline bool IsExcludedNonLootPropPrefab(const char* node)
+    {
+        if (!node || !node[0]) return false;
+        if (ContainsCI(node, "gimmick_sack_02") ||
+            ContainsCI(node, "gimmick_enhanced_gunpowdersack_") ||
+            ContainsCI(node, "gimmick_breakable_baggage_") ||
+            ContainsCI(node, "gimmick_breakable_trollbag_") ||
+            ContainsCI(node, "gimmick_in_dpfo_bag_") ||
+            ContainsCI(node, "gimmick_item_collectbundle_") ||
+            ContainsCI(node, "gimmick_ocean_chest_0001") ||
+            ContainsCI(node, "gimmick_in_dff_chest_06_index0002") ||
+            ContainsCI(node, "gimmick_in_dff_chest_06_index0003"))
+            return true;
+        // gimmick_item_trade_flour_01 has empty yield (tag-sourced pickup=1),
+        // while _02 and _03 yield Trade_Flour_01 and remain lootable.
+        if (ContainsCI(node, "gimmick_item_trade_flour_01"))
+            return true;
+        return false;
+    }
+
+    // Protects outdoor/world/town/roadside decorative stone & metal braziers
+    // (12 light/furniture items lacking housing-only/gimmick tags, plus 2 big
+    // wooden braziers for defense-in-depth) from auto-loot even when Furniture,
+    // Collector Mode, or "Loot only missing collection items" is enabled.
+    // Preserves blueprints/recipes (class recipe-furniture / tag recipe),
+    // candles, lanterns, torches, keepsakes, and manual player interaction.
+    inline bool IsProtectedOutdoorBrazierItem(const char* stringKey, const char* klass, bool isRecipe)
+    {
+        if (!stringKey || !stringKey[0] || isRecipe) return false;
+        if (!EqualsCI(klass, "light")) return false;
+        return StartsWithCI(stringKey, "Item_lamp_brazier_") ||
+               StartsWithCI(stringKey, "Item_lamp_firepot_") ||
+               StartsWithCI(stringKey, "Item_lamp_dungeon_firepot_") ||
+               StartsWithCI(stringKey, "Item_cd_in_dpf_bigbazier_");
+    }
+
+    // Prefab-level exclusion for outdoor decorative stone & metal braziers so
+    // they are never armed or auto-looted even when identified. Verified 0
+    // false positives across MasterLooter.nodes.tsv; excludes recipe prefabs.
+    inline bool IsExcludedOutdoorBrazierPrefab(const char* node)
+    {
+        if (!node || !node[0]) return false;
+        if (ContainsCI(node, "recipe")) return false;
+        return ContainsCI(node, "lamp_brazier_") ||
+               ContainsCI(node, "lamp_firepot_") ||
+               ContainsCI(node, "lamp_dungeon_firepot_") ||
+               ContainsCI(node, "dpf_bigbazier_") ||
+               ContainsCI(node, "bigbrazier") ||
+               ContainsCI(node, "firebowl") ||
+               ContainsCI(node, "fire_bowl") ||
+               ContainsCI(node, "gimmick_brazier") ||
+               ContainsCI(node, "_brazier_");
+    }
+
     // Scenery/action-point/housing fixtures that never fill when armed or
     // gathered, gated strictly on untagged + unidentified objects.
     inline bool IsUntypedSceneryFixture(const char* node, bool hasTaggedType, bool identified)
@@ -110,6 +256,53 @@ namespace ml::loot::guards
                ContainsCI(node, "cd_basecamp_desk_") ||
                ContainsCI(node, "_house_module_") ||
                ContainsCI(node, "gimmick_cdfx_housing_");
+    }
+
+    // Unconditional exclusion for placed camp structures and interactive world
+    // fixtures (tents, camp flags, campfires, cooking pots/chains, wells, beds,
+    // and interior side tables including the game's `sidettable` typo). Sending
+    // synthetic arm/gather events to these structures can crash the game (e.g.
+    // gimmick_tent_graymane_05_lv5 -> 0xC0000005 at CrimsonDesert.exe+0x9552C6D).
+    // Preserves recipe/blueprint prefabs.
+    inline bool IsExcludedCampOrSceneryPrefab(const char* node)
+    {
+        if (!node || !node[0]) return false;
+        if (ContainsCI(node, "recipe")) return false;
+        static constexpr const char* kTokens[] = {
+            "gimmick_tent_", "tent_graymane_", "/tent/",
+            "gimmick_cd_flag_", "cd_flag_", "gimmick_flag_",
+            "gimmick_campfire", "gimmick_craft_cook_campfire_", "campfire_pot",
+            "cookingpot", "cookingchain", "cook_chain",
+            "gimmick_well_", "/well/",
+            "gimmick_in_dff_bed_", "gimmick_bed_",
+            "gimmick_breakable_in_dff_sidettable_", "gimmick_breakable_in_dff_sidetable_",
+            "gimmick_in_dff_sidettable_", "gimmick_in_dff_sidetable_",
+        };
+        for (const char* tok : kTokens)
+            if (ContainsCI(node, tok)) return true;
+        return false;
+    }
+
+    // Tightens blind auto-arming on untyped (`!hasNodeType`) interior/camp
+    // furniture & scenery fixtures that only waste arm calls or risk triggering
+    // unsafe synthetic gathers. Never blocks catalogued nodes (`hasNodeType`),
+    // identified items, recipes, or normal breakable containers/gathering nodes.
+    inline bool IsUntypedNonArmableFixture(const char* node, bool hasNodeType)
+    {
+        if (!node || !node[0] || hasNodeType) return false;
+        if (IsExcludedCampOrSceneryPrefab(node)) return true;
+        if (ContainsCI(node, "recipe") || ContainsCI(node, "treasure") ||
+            ContainsCI(node, "dropset") || ContainsCI(node, "collect_"))
+            return false;
+        static constexpr const char* kTokens[] = {
+            "chair", "sidetable", "sidettable", "_table_", "_table.",
+            "bench_", "stool_", "campfire", "cooking", "_flag_", "banner_",
+            "_tent_", "_bed_", "cabinet", "wardrobe", "bookshelf", "shelf_",
+            "_desk_", "counter_",
+        };
+        for (const char* tok : kTokens)
+            if (ContainsCI(node, tok)) return true;
+        return false;
     }
 
     // Whether a folder-sourced pickup row with empty itemKey should be blocked
@@ -165,19 +358,54 @@ namespace ml::loot::guards
         return cachedVtable != 0 && observedVtable != 0 && observedVtable == cachedVtable;
     }
 
-    // Breakable burlap sacks (herb, potato, sweet potato, cereal, plain sacks).
-    // Excludes explosive gunpowder sacks and carryable job baggage (gimmick_sack_02).
+    // Breakable burlap sacks & confirmed yielding breakable cereal containers.
+    // Excludes explosive gunpowder sacks, carryable job baggage (gimmick_sack_02),
+    // and empty-yield baggage/trollbag/dpfo_bag props. Never blindly matches
+    // broad *_bag_* or *_pouch_* tokens.
     inline bool IsBreakableSackPrefab(const char* node)
     {
         if (!node || !node[0]) return false;
+        if (IsExcludedNonLootPropPrefab(node)) return false;
+        if (ContainsCI(node, "gunpowder") || ContainsCI(node, "explos") || ContainsCI(node, "bomb"))
+            return false;
+
         static constexpr const char* kWords[] = {
             "gimmick_breakable_sack_", "gimmick_breakable_ex_dpf_sack_",
             "gimmick_breakable_ex_dpf_herbsack_", "gimmick_breakable_ex_dpf_potatosack_",
-            "gimmick_breakable_ex_dpf_sweetpotatosack_", "gimmick_breakable_shops_cerealsack_"
+            "gimmick_breakable_ex_dpf_sweetpotatosack_", "gimmick_breakable_shops_cerealsack_",
+            "gimmick_shops_cerealbasket_", "gimmick_shops_cerealbox_",
+            "gimmick_item_common_cerealstall_"
         };
         for (const char* w : kWords)
             if (ContainsCI(node, w)) return true;
+
+        // Regional breakable sack/cereal variants (e.g. Chapter 9 prefabs absent
+        // from MasterLooter.nodes.tsv) under gimmick_breakable_*.
+        if (ContainsCI(node, "gimmick_breakable_"))
+        {
+            static constexpr const char* kRegionalTokens[] = {
+                "_sack_", "_sack.", "_herbsack", "_potatosack", "_sweetpotatosack",
+                "_cerealsack", "_floursack", "_grainsack", "_feedsack",
+                "_cerealbasket", "_cerealbox"
+            };
+            for (const char* tok : kRegionalTokens)
+                if (ContainsCI(node, tok)) return true;
+            const size_t nlen = std::strlen(node);
+            if (nlen >= 5 && ContainsCI(node + nlen - 5, "_sack"))
+                return true;
+        }
         return false;
+    }
+
+    // Breakable wickerbasket containers that carry explicit table yields
+    // (e.g. gimmick_in_dpfo_wickerbasket_07_mushroom_01 -> Pyogo/Songyi Mushroom).
+    // Requires `breaks == true` and `hasYields == true` so empty or non-breaking
+    // decorative baskets are never touched.
+    inline bool IsBreakableYieldingWickerBasketPrefab(const char* node, bool breaks, bool hasYields)
+    {
+        if (!node || !node[0] || !breaks || !hasYields) return false;
+        if (IsExcludedNonLootPropPrefab(node)) return false;
+        return ContainsCI(node, "wickerbasket");
     }
 
     // Strict allow-list for genuine unopened treasure/reward chests.
@@ -215,7 +443,8 @@ namespace ml::loot::guards
         // when unowned instead of generic Chest dots), interior/ambient props, and treasure maps.
         static constexpr const char* kDeny[] = {
             "_cover", "breakable_", "collection_prop_", "in_dff_", "in_dpw_",
-            "in_dpfo_", "ex_dpf_", "tableset_", "treasuremap", "treasure_map", "treasureburied"
+            "in_dpfo_", "ex_dpf_", "tableset_", "treasuremap", "treasure_map", "treasureburied",
+            "gimmick_ocean_chest_0001"
         };
         for (const char* d : kDeny)
             if (std::strstr(base, d) != nullptr) return false;
@@ -276,5 +505,53 @@ namespace ml::loot::guards
         const bool eligibleChest = realChest && !isBreakable && !in.isOpened;
         const bool eligibleMissing = in.isMissingItem && in.worldDropOrChest && !in.hasParent && !isBreakable;
         return eligibleChest || eligibleMissing;
+    }
+
+    // Identifies TrocTrProcessLootingDeadDropOnceTimer's parser (size 7, 0x07EA
+    // on v2.07.03) when RTTI is stripped, distinguishing it from unrelated
+    // size-7 descriptors such as 0x0821 (which sets a 0xFFFF sentinel and calls
+    // invHolder).
+    inline bool IsCorpseSearchParserLogString(const char* s)
+    {
+        if (!s || !*s) return false;
+        return std::strstr(s, "processLootingDrop") != nullptr ||
+               std::strstr(s, "Deadbody") != nullptr;
+    }
+
+    template <typename ReadStringFn>
+    inline bool MatchesCorpseSearchParserCode(const uint8_t* code,
+                                              size_t len,
+                                              uintptr_t fnAddr,
+                                              ReadStringFn&& readStringAt)
+    {
+        if (!code || len < 7) return false;
+        bool readsTargetAt3 = false;
+        for (size_t i = 0; i + 3 <= len; ++i)
+        {
+            if (code[i] == 0x8B && code[i + 1] >= 0x40 && code[i + 1] <= 0x7F && code[i + 2] == 0x03)
+            {
+                readsTargetAt3 = true;
+                break;
+            }
+        }
+        if (!readsTargetAt3) return false;
+
+        for (size_t i = 0; i + 7 <= len; ++i)
+        {
+            if ((code[i] == 0x48 || code[i] == 0x4C) && code[i + 1] == 0x8D &&
+                (code[i + 2] & 0xC7) == 0x05)
+            {
+                int32_t rel = 0;
+                std::memcpy(&rel, code + i + 3, sizeof(rel));
+                const uintptr_t target = fnAddr + i + 7 + static_cast<intptr_t>(rel);
+                char strBuf[128] = {};
+                if (readStringAt(target, strBuf, sizeof(strBuf)) &&
+                    IsCorpseSearchParserLogString(strBuf))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

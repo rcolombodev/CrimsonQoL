@@ -69,6 +69,8 @@ namespace ml::RadarCache
         bool        missing = false;
         bool        isChest = false;
         bool        isGoalNeed = false;
+        bool        isCorpse = false;
+        bool        retired = false;
         const char* name = "";
     };
 

@@ -1,0 +1,1064 @@
+#include "loot/bonds.h"
+
+#include "core/checklist.h"
+#include "core/itemdb.h"
+#include "core/log.h"
+#include "core/paths.h"
+
+#include <Windows.h>
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <mutex>
+#include <unordered_map>
+#include <unordered_set>
+
+namespace ml::Bonds
+{
+    namespace
+    {
+        struct GiftGroupLabelEntry
+        {
+            uint32_t    key;
+            const char* en;
+            const char* ptBr;
+        };
+
+        // All 53 distinct itemgroupinfo keys referenced in MasterLooter.bonds.tsv,
+        // grounded in itemgroup.paloc (sub 0x80) with tier/variant disambiguation.
+        static constexpr GiftGroupLabelEntry kGiftGroupLabels[] = {
+            { 16971u, "Books",                      "Livros" },
+            { 16975u, "Decorative Stones",          "Pedras Ornamentais" },
+            { 16987u, "Weapon Boxes",               "Caixas de Armas" },
+            { 17019u, "Jewels",                     "Joias" },
+            { 17045u, "Equipment Recipe Books",     "Livros de Receitas de Equipamento" },
+            { 17054u, "Drinks",                     "Bebidas" },
+            { 17055u, "Drinks (Basic)",             "Bebidas (Básicas)" },
+            { 17069u, "Currency Pouches",           "Bolsas de Moedas" },
+            { 17086u, "Cooking Manuals",            "Manuais de Culinária" },
+            { 17096u, "Fine Provisions",            "Culinária Especial" },
+            { 17102u, "Medicinal Insects",          "Insetos Medicinais" },
+            { 17103u, "Alchemy Materials",          "Ingredientes de Alquimia" },
+            { 17104u, "Bottles",                    "Garrafas" },
+            { 17112u, "Leather",                    "Couro" },
+            { 17151u, "Ammunition",                 "Munição" },
+            { 17162u, "Dolls",                      "Bonecos" },
+            { 17168u, "Backpacks",                  "Mochilas" },
+            { 17249u, "Maces (Tier 4)",             "Maças (Nível 4)" },
+            { 17250u, "Maces (Tier 3)",             "Maças (Nível 3)" },
+            { 17268u, "Leather (Tier 1)",           "Couro (Nível 1)" },
+            { 17283u, "Plate Armor (Tier 4)",       "Armaduras de Placas (Nível 4)" },
+            { 17284u, "Plate Armor (Tier 3)",       "Armaduras de Placas (Nível 3)" },
+            { 17307u, "Flower Pots (Basic)",        "Vasos de Flor (Simples)" },
+            { 17335u, "Tools",                      "Ferramentas" },
+            { 17367u, "Two-Handed Swords (Tier 4)", "Espadas de Duas Mãos (Nível 4)" },
+            { 17368u, "Two-Handed Swords (Tier 3)", "Espadas de Duas Mãos (Nível 3)" },
+            { 17369u, "Two-Handed Swords (Tier 2)", "Espadas de Duas Mãos (Nível 2)" },
+            { 17370u, "Two-Handed Swords (Tier 1)", "Espadas de Duas Mãos (Nível 1)" },
+            { 17383u, "Elixirs",                    "Elixires" },
+            { 17385u, "Leather (Tier 2)",           "Couro (Nível 2)" },
+            { 17392u, "Fruits",                     "Frutas" },
+            { 17393u, "Vegetables",                 "Vegetais" },
+            { 17406u, "Ores",                       "Minérios" },
+            { 17410u, "Paintings",                  "Pinturas" },
+            { 17411u, "Griddle-Cooked Dishes",      "Culinária de Chapa" },
+            { 17432u, "Curios & Tools",             "Curiosidades e Ferramentas" },
+            { 17447u, "Cups",                       "Cálices" },
+            { 17448u, "Ceramic Jars",               "Jarros de Cerâmica" },
+            { 17449u, "Bowls",                      "Tigelas" },
+            { 17451u, "Candles",                    "Velas" },
+            { 17473u, "Pot-Cooked Dishes",          "Culinária de Caldeirão" },
+            { 17511u, "Flower Pots (Fine)",         "Vasos de Flor (Finos)" },
+            { 17518u, "Lamps",                      "Lanternas" },
+            { 17559u, "Leather (Tier 3)",           "Couro (Nível 3)" },
+            { 17581u, "Fine Cups",                  "Cálices Finos" },
+            { 17585u, "Fine Ceramics",              "Cerâmicas Finas" },
+            { 17680u, "Unpackaged Trade Goods",     "Bens de Comércio Não Embalados" },
+            { 17729u, "Masterpiece Paintings",      "Pinturas Raras" },
+            { 17740u, "Fine Curios & Tools",        "Curiosidades Finas" },
+            { 17751u, "Armor Trade Goods",          "Bens de Comércio de Armadura" },
+            { 17770u, "Military Trade Goods",       "Bens de Comércio Militar" },
+            { 17827u, "Premium Trade Goods",        "Bens de Comércio Premium" },
+            { 17850u, "Foodstuff Trade Goods",      "Bens de Comércio de Mantimentos" },
+        };
+
+        struct FacilityHintLabelEntry
+        {
+            const char* en;
+            const char* ptBr;
+        };
+
+        // All 21 distinct facility_hint values across all 57 rows of MasterLooter.bondskills.tsv.
+        static constexpr FacilityHintLabelEntry kFacilityHintLabels[] = {
+            { "All Missions",                            "Todas as Missões" },
+            { "Clothier (Weaver)",                       "Alfaiataria (Tecelão)" },
+            { "Combat",                                  "Combate" },
+            { "Forge (Blacksmith)",                      "Forja (Ferreiro)" },
+            { "Forge (Smelter)",                         "Forja (Fundidor)" },
+            { "Greymane Camp (Construction)",            "Acampamento Jubas Cinzentas (Construção)" },
+            { "Greymane Camp (Engineering)",             "Acampamento Jubas Cinzentas (Engenharia)" },
+            { "Greymane Camp (Escort)",                  "Acampamento Jubas Cinzentas (Escolta)" },
+            { "Greymane Camp (Exploration)",             "Acampamento Jubas Cinzentas (Exploração)" },
+            { "Greymane Camp (Farming)",                 "Acampamento Jubas Cinzentas (Agricultura)" },
+            { "Greymane Camp (Fishing)",                 "Acampamento Jubas Cinzentas (Pesca)" },
+            { "Greymane Camp (Hunting)",                 "Acampamento Jubas Cinzentas (Caça)" },
+            { "Greymane Camp (Investments)",             "Acampamento Jubas Cinzentas (Investimentos)" },
+            { "Greymane Camp (Jewelcrafting)",           "Acampamento Jubas Cinzentas (Joalheria)" },
+            { "Greymane Camp (Mining)",                  "Acampamento Jubas Cinzentas (Mineração)" },
+            { "Greymane Camp (Painting)",                "Acampamento Jubas Cinzentas (Pintura)" },
+            { "Greymane Camp (Ranching)",                "Acampamento Jubas Cinzentas (Pecuária)" },
+            { "Pub / Restaurant (Cook)",                 "Taverna / Restaurante (Cozinheiro)" },
+            { "Pub / Restaurant (Server)",               "Taverna / Restaurante (Garçom)" },
+            { "Sawmill (Carpenter) / Clothier (Tailor)", "Serraria (Carpinteiro) / Alfaiataria (Alfaiate)" },
+            { "Sawmill (Sawyer) / Greymane Camp",        "Serraria (Serrador) / Acampamento Jubas Cinzentas" },
+        };
+
+        static const FacilityHintLabelEntry* FindFacilityHintEntry(const std::string& hintEn)
+        {
+            if (hintEn.empty()) return nullptr;
+            for (const auto& e : kFacilityHintLabels)
+            {
+                if (hintEn == e.en) return &e;
+            }
+            return nullptr;
+        }
+
+        static std::mutex g_mu;
+        static bool       g_catalogLoaded = false;
+
+        static std::vector<BondNpc>                         g_npcs;
+        static std::unordered_map<uint32_t, size_t>         g_npcByKey;
+        static std::vector<BondSynergy>                     g_synergies;
+        static std::vector<BondSkill>                       g_skills;
+        static std::unordered_map<uint32_t, size_t>         g_skillByKey;
+        static std::unordered_map<uint32_t, std::vector<std::pair<uint32_t, uint8_t>>> g_partners;
+
+        static std::unordered_map<uint32_t, BondUserState>  g_userStates;
+        static bool       g_dirty        = false;
+        static ULONGLONG  g_dirtySince   = 0;
+        static uint64_t   g_version      = 1;
+
+        static int g_actionableTotal = 0;
+        static int g_workerTotal     = 0;
+        static int g_notableTotal    = 0;
+        static int g_hybridTotal     = 0;
+
+        static std::vector<std::string> SplitTab(const std::string& line)
+        {
+            std::vector<std::string> cols;
+            size_t start = 0;
+            while (true)
+            {
+                const size_t tab = line.find('\t', start);
+                if (tab == std::string::npos)
+                {
+                    cols.push_back(line.substr(start));
+                    break;
+                }
+                cols.push_back(line.substr(start, tab - start));
+                start = tab + 1;
+            }
+            return cols;
+        }
+
+        static std::vector<std::string> SplitSemi(const std::string& s)
+        {
+            std::vector<std::string> out;
+            if (s.empty()) return out;
+            size_t start = 0;
+            while (start <= s.size())
+            {
+                const size_t sep = s.find(';', start);
+                if (sep == std::string::npos)
+                {
+                    if (start < s.size()) out.push_back(s.substr(start));
+                    break;
+                }
+                if (sep > start) out.push_back(s.substr(start, sep - start));
+                start = sep + 1;
+            }
+            return out;
+        }
+
+        static void ParseLines(const std::string& text, std::vector<std::string>& lines)
+        {
+            size_t pos = 0;
+            while (pos < text.size())
+            {
+                size_t eol = text.find('\n', pos);
+                if (eol == std::string::npos) eol = text.size();
+                size_t len = eol - pos;
+                if (len > 0 && text[pos + len - 1] == '\r') --len;
+                lines.emplace_back(text.data() + pos, len);
+                pos = (eol < text.size()) ? (eol + 1) : eol;
+            }
+        }
+
+        static const GiftGroupLabelEntry* FindGiftGroupEntry(uint32_t groupKey)
+        {
+            for (const auto& e : kGiftGroupLabels)
+            {
+                if (e.key == groupKey) return &e;
+            }
+            return nullptr;
+        }
+
+        static void RebuildSearchBlob(BondNpc& npc)
+        {
+            std::string raw;
+            raw.reserve(256);
+            auto add = [&](const std::string& s) {
+                if (!s.empty())
+                {
+                    if (!raw.empty()) raw.push_back(' ');
+                    raw += s;
+                }
+            };
+            add(npc.nameEn);
+            add(npc.namePtBr);
+            add(npc.factionEn);
+            add(npc.factionPtBr);
+            add(npc.buffEn);
+            add(npc.buffPtBr);
+            for (uint32_t sk : npc.skillKeys)
+            {
+                auto it = g_skillByKey.find(sk);
+                if (it != g_skillByKey.end())
+                {
+                    const BondSkill& s = g_skills[it->second];
+                    add(s.nameEn);
+                    add(s.namePtBr);
+                    add(s.disciplineEn);
+                    add(s.disciplinePtBr);
+                    add(s.facilityHint);
+                    if (const auto* fh = FindFacilityHintEntry(s.facilityHint))
+                        add(fh->ptBr);
+                }
+            }
+            for (const BondGift& g : npc.gifts)
+            {
+                if (g.isGroup)
+                {
+                    if (const auto* ge = FindGiftGroupEntry(g.key))
+                    {
+                        add(ge->en);
+                        add(ge->ptBr);
+                    }
+                }
+                else
+                {
+                    if (const Item* it = ItemDb::Find(g.key))
+                        add(it->Label());
+                    const std::string& pt = Checklist::PtBrName(g.key);
+                    if (!pt.empty()) add(pt);
+                }
+            }
+            npc.loSearch    = FoldSearch(raw.c_str());
+            npc.sortKeyEn   = FoldSearch(npc.nameEn.c_str());
+            npc.sortKeyPtBr = FoldSearch((!npc.namePtBr.empty() ? npc.namePtBr : npc.nameEn).c_str());
+        }
+
+        static bool LoadCatalogLocked()
+        {
+            if (g_catalogLoaded) return true;
+
+            std::string skillsText;
+            std::string bondsText;
+            std::string synText;
+            bool f1 = false, f2 = false, f3 = false;
+            if (!Paths::ReadDataText(L"MasterLooter.bondskills.tsv", L"ML_BONDSKILLS_TSV", skillsText, &f1) ||
+                !Paths::ReadDataText(L"MasterLooter.bonds.tsv", L"ML_BONDS_TSV", bondsText, &f2) ||
+                !Paths::ReadDataText(L"MasterLooter.bondsynergies.tsv", L"ML_BONDSYNERGIES_TSV", synText, &f3))
+            {
+                LOG_ERR("[bonds] Failed to load embedded or external MasterLooter.bond*.tsv tables.");
+                return false;
+            }
+
+            g_skills.clear();
+            g_skillByKey.clear();
+            g_npcs.clear();
+            g_npcByKey.clear();
+            g_synergies.clear();
+            g_partners.clear();
+            g_actionableTotal = 0;
+            g_workerTotal     = 0;
+            g_notableTotal    = 0;
+            g_hybridTotal     = 0;
+
+            // 1. Skills
+            {
+                std::vector<std::string> lines;
+                ParseLines(skillsText, lines);
+                for (size_t i = 1; i < lines.size(); ++i)
+                {
+                    if (lines[i].empty()) continue;
+                    const auto cols = SplitTab(lines[i]);
+                    if (cols.size() < 8) continue;
+                    BondSkill s;
+                    s.skillKey       = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+                    s.internalKey    = cols[1];
+                    s.disciplineEn   = cols[2];
+                    s.disciplinePtBr = cols[3];
+                    s.nameEn         = cols[4];
+                    s.namePtBr       = cols[5];
+                    s.tier           = std::atoi(cols[6].c_str());
+                    s.facilityHint   = cols[7];
+                    if (s.skillKey == 0) continue;
+                    g_skillByKey[s.skillKey] = g_skills.size();
+                    g_skills.push_back(std::move(s));
+                }
+            }
+
+            // 2. Bonds
+            {
+                std::vector<std::string> lines;
+                ParseLines(bondsText, lines);
+                g_npcs.reserve(lines.size());
+                for (size_t i = 1; i < lines.size(); ++i)
+                {
+                    if (lines[i].empty()) continue;
+                    const auto cols = SplitTab(lines[i]);
+                    if (cols.size() < 15) continue;
+                    BondNpc npc;
+                    npc.charKey      = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+                    npc.nameEn       = cols[1];
+                    npc.namePtBr     = cols[2];
+                    npc.roles        = static_cast<uint8_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
+                    npc.marriageable = static_cast<uint8_t>(std::strtoul(cols[4].c_str(), nullptr, 10));
+                    npc.hasAffinity  = (std::atoi(cols[5].c_str()) != 0);
+
+                    for (const std::string& tok : SplitSemi(cols[6]))
+                    {
+                        if (tok.size() > 2 && tok[0] == '0' && (tok[1] == 'x' || tok[1] == 'X'))
+                        {
+                            npc.affinityGroupHashes.push_back(
+                                static_cast<uint32_t>(std::strtoul(tok.c_str() + 2, nullptr, 16)));
+                        }
+                        else if (tok.compare(0, 5, "item:") == 0 || tok.compare(0, 4, "grp:") == 0)
+                        {
+                            const bool isGrp = (tok[0] == 'g');
+                            const size_t p1 = isGrp ? 4u : 5u;
+                            const size_t p2 = tok.find(':', p1);
+                            if (p2 != std::string::npos)
+                            {
+                                BondGift g;
+                                g.isGroup = isGrp;
+                                g.key     = static_cast<uint32_t>(std::strtoul(tok.c_str() + p1, nullptr, 10));
+                                g.points  = std::atoi(tok.c_str() + p2 + 1);
+                                if (g.key != 0) npc.gifts.push_back(g);
+                            }
+                        }
+                    }
+                    std::sort(npc.gifts.begin(), npc.gifts.end(), [](const BondGift& a, const BondGift& b) {
+                        if (a.points != b.points) return a.points > b.points;
+                        if (a.isGroup != b.isGroup) return !a.isGroup; // specific items before groups on tie
+                        return a.key < b.key;
+                    });
+
+                    npc.factionEn   = cols[7];
+                    npc.factionPtBr = cols[8];
+                    for (const std::string& sk : SplitSemi(cols[9]))
+                    {
+                        const uint32_t k = static_cast<uint32_t>(std::strtoul(sk.c_str(), nullptr, 10));
+                        if (k) npc.skillKeys.push_back(k);
+                    }
+                    npc.buffEn   = cols[10];
+                    npc.buffPtBr = cols[11];
+                    for (const std::string& bk : SplitSemi(cols[12]))
+                    {
+                        const uint32_t k = static_cast<uint32_t>(std::strtoul(bk.c_str(), nullptr, 10));
+                        if (k) npc.buffKeys.push_back(k);
+                    }
+                    npc.durationS = static_cast<uint32_t>(std::strtoul(cols[13].c_str(), nullptr, 10));
+                    npc.portrait  = cols[14];
+
+                    if (npc.charKey == 0) continue;
+                    if (npc.IsActionable()) ++g_actionableTotal;
+                    if (npc.IsWorker())     ++g_workerTotal;
+                    if (npc.IsNotable())    ++g_notableTotal;
+                    if (npc.IsHybrid())     ++g_hybridTotal;
+
+                    RebuildSearchBlob(npc);
+                    g_npcByKey[npc.charKey] = g_npcs.size();
+                    g_npcs.push_back(std::move(npc));
+                }
+            }
+
+            // 3. Synergies
+            {
+                std::vector<std::string> lines;
+                ParseLines(synText, lines);
+                g_synergies.reserve(lines.size());
+                for (size_t i = 1; i < lines.size(); ++i)
+                {
+                    if (lines[i].empty()) continue;
+                    const auto cols = SplitTab(lines[i]);
+                    if (cols.size() < 4) continue;
+                    BondSynergy syn;
+                    syn.pairKey  = std::strtoull(cols[0].c_str(), nullptr, 10);
+                    syn.npcA     = static_cast<uint32_t>(std::strtoul(cols[1].c_str(), nullptr, 10));
+                    syn.npcB     = static_cast<uint32_t>(std::strtoul(cols[2].c_str(), nullptr, 10));
+                    syn.relation = static_cast<uint8_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
+                    if (!syn.npcA || !syn.npcB) continue;
+                    g_synergies.push_back(syn);
+
+                    g_partners[syn.npcA].push_back({ syn.npcB, syn.relation });
+                    g_partners[syn.npcB].push_back({ syn.npcA, syn.relation });
+
+                    auto inc = [&](uint32_t k) {
+                        auto it = g_npcByKey.find(k);
+                        if (it != g_npcByKey.end())
+                        {
+                            if (syn.relation == 0) ++g_npcs[it->second].friendlyCount;
+                            else                   ++g_npcs[it->second].hostileCount;
+                        }
+                    };
+                    inc(syn.npcA);
+                    inc(syn.npcB);
+                }
+                for (auto& kv : g_partners)
+                {
+                    auto& vec = kv.second;
+                    std::sort(vec.begin(), vec.end(), [](const auto& a, const auto& b) {
+                        if (a.second != b.second) return a.second < b.second; // Friendly (0) first
+                        return a.first < b.first;
+                    });
+                }
+            }
+
+            g_catalogLoaded = !g_npcs.empty();
+            if (g_catalogLoaded)
+            {
+                LOG_OK("[bonds] Loaded %d bonds (%d actionable, %d workers, %d notables, %d hybrids), %d synergies, %d skills.",
+                       static_cast<int>(g_npcs.size()), g_actionableTotal, g_workerTotal,
+                       g_notableTotal, g_hybridTotal, static_cast<int>(g_synergies.size()),
+                       static_cast<int>(g_skills.size()));
+            }
+            return g_catalogLoaded;
+        }
+
+        static std::wstring StateFilePath()
+        {
+            return Paths::ProfileFile(L"CrimsonQoL.bonds.tsv");
+        }
+
+        static bool SaveLocked(bool force)
+        {
+            if (!force && !g_dirty) return true;
+            Paths::EnsureProfileDir();
+            const std::wstring path = StateFilePath();
+            if (path.empty()) return false;
+            const std::wstring tmpPath = path + L".tmp";
+
+            FILE* f = _wfopen(tmpPath.c_str(), L"wb");
+            if (!f) return false;
+
+            std::string buf;
+            buf.reserve(4096);
+            buf += "# bonds_v1\n";
+            buf += "char_key\tstatus\trel_state\ttrust_live\tflags\tsource\tupdated_at\tnote\n";
+
+            std::vector<uint32_t> keys;
+            keys.reserve(g_userStates.size());
+            for (const auto& kv : g_userStates)
+            {
+                if (!kv.second.IsDefault())
+                    keys.push_back(kv.first);
+            }
+            std::sort(keys.begin(), keys.end());
+
+            for (uint32_t k : keys)
+            {
+                const BondUserState& st = g_userStates[k];
+                char hdr[128];
+                std::snprintf(hdr, sizeof hdr, "%u\t%u\t%u\t%d\t%u\t%u\t%lld\t",
+                              k,
+                              static_cast<unsigned>(st.status),
+                              static_cast<unsigned>(st.relState),
+                              static_cast<int>(st.trustLive),
+                              static_cast<unsigned>(st.flags),
+                              static_cast<unsigned>(st.source),
+                              static_cast<long long>(st.updatedAt));
+                buf += hdr;
+                buf += EscapeNote(st.note);
+                buf.push_back('\n');
+            }
+
+            const bool wrote = buf.empty() || std::fwrite(buf.data(), 1, buf.size(), f) == buf.size();
+            const bool closed = (std::fclose(f) == 0);
+            if (!wrote || !closed)
+            {
+                DeleteFileW(tmpPath.c_str());
+                return false;
+            }
+            if (!MoveFileExW(tmpPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+            {
+                DeleteFileW(tmpPath.c_str());
+                return false;
+            }
+            g_dirty = false;
+            g_dirtySince = 0;
+            return true;
+        }
+
+        static BondUserState StateOfLocked(uint32_t charKey)
+        {
+            auto it = g_userStates.find(charKey);
+            return (it != g_userStates.end()) ? it->second : BondUserState{};
+        }
+
+        static void MarkDirtyLocked()
+        {
+            if (!g_dirty) g_dirtySince = GetTickCount64();
+            g_dirty = true;
+            ++g_version;
+        }
+    } // anonymous namespace
+
+    std::string FoldSearch(const char* utf8)
+    {
+        if (!utf8 || !*utf8) return {};
+        std::string out;
+        const unsigned char* p = reinterpret_cast<const unsigned char*>(utf8);
+        while (*p)
+        {
+            const unsigned char c = *p;
+            if (c < 0x80u)
+            {
+                out.push_back(static_cast<char>(std::tolower(c)));
+                ++p;
+            }
+            else if (c == 0xC3u && p[1] != 0)
+            {
+                const unsigned char b = p[1];
+                char mapped = 0;
+                if ((b >= 0x80u && b <= 0x85u) || (b >= 0xA0u && b <= 0xA5u))      mapped = 'a';
+                else if (b == 0x87u || b == 0xA7u)                                  mapped = 'c';
+                else if ((b >= 0x88u && b <= 0x8Bu) || (b >= 0xA8u && b <= 0xABu))  mapped = 'e';
+                else if ((b >= 0x8Cu && b <= 0x8Fu) || (b >= 0xACu && b <= 0xAFu))  mapped = 'i';
+                else if (b == 0x91u || b == 0xB1u)                                  mapped = 'n';
+                else if ((b >= 0x92u && b <= 0x96u) || (b >= 0xB2u && b <= 0xB6u))  mapped = 'o';
+                else if ((b >= 0x99u && b <= 0x9Cu) || (b >= 0xB9u && b <= 0xBCu))  mapped = 'u';
+                else if (b == 0x9Du || b == 0xBDu || b == 0xBFu)                    mapped = 'y';
+                if (mapped)
+                    out.push_back(mapped);
+                else
+                {
+                    out.push_back(static_cast<char>(c));
+                    out.push_back(static_cast<char>(b));
+                }
+                p += 2;
+            }
+            else
+            {
+                out.push_back(static_cast<char>(c));
+                ++p;
+            }
+        }
+        return out;
+    }
+
+    std::string EscapeNote(const std::string& raw)
+    {
+        std::string out;
+        out.reserve(raw.size());
+        for (char c : raw)
+        {
+            switch (c)
+            {
+                case '\\': out += "\\\\"; break;
+                case '\t': out += "\\t";  break;
+                case '\r': out += "\\r";  break;
+                case '\n': out += "\\n";  break;
+                default:   out.push_back(c); break;
+            }
+        }
+        return out;
+    }
+
+    std::string UnescapeNote(const std::string& escaped)
+    {
+        std::string out;
+        out.reserve(escaped.size());
+        for (size_t i = 0; i < escaped.size(); ++i)
+        {
+            if (escaped[i] == '\\' && i + 1 < escaped.size())
+            {
+                const char nxt = escaped[++i];
+                switch (nxt)
+                {
+                    case '\\': out.push_back('\\'); break;
+                    case 't':  out.push_back('\t'); break;
+                    case 'r':  out.push_back('\r'); break;
+                    case 'n':  out.push_back('\n'); break;
+                    default:   out.push_back('\\'); out.push_back(nxt); break;
+                }
+            }
+            else
+            {
+                out.push_back(escaped[i]);
+            }
+        }
+        return out;
+    }
+
+    bool LoadCatalog()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return LoadCatalogLocked();
+    }
+
+    bool CatalogLoaded()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_catalogLoaded;
+    }
+
+    void Load()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        g_userStates.clear();
+        g_dirty = false;
+        g_dirtySince = 0;
+
+        const std::wstring path = StateFilePath();
+        if (!path.empty())
+        {
+            FILE* f = _wfopen(path.c_str(), L"rb");
+            if (f)
+            {
+                std::string text;
+                char chunk[4096];
+                size_t n = 0;
+                while ((n = std::fread(chunk, 1, sizeof chunk, f)) > 0)
+                    text.append(chunk, n);
+                std::fclose(f);
+
+                std::vector<std::string> lines;
+                ParseLines(text, lines);
+                for (const std::string& line : lines)
+                {
+                    if (line.empty() || line[0] == '#') continue;
+                    if (line.compare(0, 9, "char_key\t") == 0) continue;
+                    const auto cols = SplitTab(line);
+                    if (cols.size() < 7) continue;
+                    const uint32_t ck = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+                    if (!ck) continue;
+                    BondUserState st;
+                    st.status    = static_cast<uint8_t>(std::clamp(std::atoi(cols[1].c_str()), 0, 3));
+                    st.relState  = static_cast<uint8_t>(std::clamp(std::atoi(cols[2].c_str()), 0, 3));
+                    st.trustLive = static_cast<int16_t>(std::clamp(std::atoi(cols[3].c_str()), -1, 100));
+                    st.flags     = static_cast<uint8_t>(std::strtoul(cols[4].c_str(), nullptr, 10) & 0xFFu);
+                    st.source    = static_cast<uint8_t>(std::strtoul(cols[5].c_str(), nullptr, 10) & 0xFFu);
+                    st.updatedAt = std::strtoll(cols[6].c_str(), nullptr, 10);
+                    if (cols.size() >= 8)
+                        st.note = UnescapeNote(cols[7]);
+                    if (!st.IsDefault())
+                        g_userStates[ck] = std::move(st);
+                }
+            }
+        }
+        ++g_version;
+    }
+
+    bool Save(bool force)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return SaveLocked(force);
+    }
+
+    void SaveIfDirty(bool force)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (!g_dirty) return;
+        const ULONGLONG now = GetTickCount64();
+        if (!force && (now - g_dirtySince) < 1500) return;
+        SaveLocked(true);
+    }
+
+    void ClearAll()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_userStates.clear();
+        MarkDirtyLocked();
+        SaveLocked(true);
+    }
+
+    uint64_t Version()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_version;
+    }
+
+    const std::vector<BondNpc>& All()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_npcs;
+    }
+
+    const std::vector<BondSynergy>& Synergies()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_synergies;
+    }
+
+    const std::vector<BondSkill>& Skills()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_skills;
+    }
+
+    const BondNpc* Find(uint32_t charKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        auto it = g_npcByKey.find(charKey);
+        return (it != g_npcByKey.end()) ? &g_npcs[it->second] : nullptr;
+    }
+
+    const BondSkill* FindSkill(uint32_t skillKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        auto it = g_skillByKey.find(skillKey);
+        return (it != g_skillByKey.end()) ? &g_skills[it->second] : nullptr;
+    }
+
+    std::vector<std::pair<uint32_t, uint8_t>> PartnersOf(uint32_t charKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        auto it = g_partners.find(charKey);
+        return (it != g_partners.end()) ? it->second : std::vector<std::pair<uint32_t, uint8_t>>{};
+    }
+
+    std::vector<std::string> WorkerDisciplines()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        std::unordered_set<std::string> used;
+        for (const BondNpc& npc : g_npcs)
+        {
+            for (uint32_t sk : npc.skillKeys)
+            {
+                auto it = g_skillByKey.find(sk);
+                if (it != g_skillByKey.end())
+                    used.insert(g_skills[it->second].disciplineEn);
+            }
+        }
+        std::vector<std::string> out(used.begin(), used.end());
+        std::sort(out.begin(), out.end());
+        return out;
+    }
+
+    const char* GiftGroupLabel(uint32_t groupKey, bool ptBr)
+    {
+        if (const auto* e = FindGiftGroupEntry(groupKey))
+            return ptBr ? e->ptBr : e->en;
+        return ptBr ? "Categoria de Presente" : "Gift Category";
+    }
+
+    bool HasGiftGroupLabel(uint32_t groupKey)
+    {
+        return FindGiftGroupEntry(groupKey) != nullptr;
+    }
+
+    int GiftGroupTableCount()
+    {
+        return static_cast<int>(sizeof(kGiftGroupLabels) / sizeof(kGiftGroupLabels[0]));
+    }
+
+    std::string GiftDisplayName(const BondGift& gift, bool ptBr)
+    {
+        if (gift.isGroup)
+            return GiftGroupLabel(gift.key, ptBr);
+        if (ptBr)
+        {
+            const std::string& pt = Checklist::PtBrName(gift.key);
+            if (!pt.empty()) return pt;
+        }
+        if (const Item* it = ItemDb::Find(gift.key))
+            return it->Label();
+        return ptBr ? "Item Especial" : "Special Item";
+    }
+
+    const char* FacilityHintLabel(const std::string& hintEn, bool ptBr)
+    {
+        if (ptBr)
+        {
+            if (const auto* e = FindFacilityHintEntry(hintEn))
+                return e->ptBr;
+        }
+        return hintEn.c_str();
+    }
+
+    bool HasFacilityHintLabel(const std::string& hintEn)
+    {
+        return FindFacilityHintEntry(hintEn) != nullptr;
+    }
+
+    int FacilityHintTableCount()
+    {
+        return static_cast<int>(sizeof(kFacilityHintLabels) / sizeof(kFacilityHintLabels[0]));
+    }
+
+    std::vector<const BondNpc*> QueryNpcs(const BondFilter& filter)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+
+        const std::string q = FoldSearch(filter.query.c_str());
+        std::vector<const BondNpc*> out;
+        out.reserve(g_npcs.size());
+
+        for (const BondNpc& npc : g_npcs)
+        {
+            // Sub-tab membership (All deduplicates hybrids cleanly since g_npcs is unique by charKey)
+            if (filter.subTab == BondSubTab::All)
+            {
+                if (!npc.IsActionable()) continue;
+            }
+            else if (filter.subTab == BondSubTab::Workers)
+            {
+                if (!npc.IsWorker()) continue;
+                if (filter.workerSubFilter == 1 && (npc.roles & kRoleEmploy) == 0) continue;
+                if (filter.workerSubFilter == 2 && (npc.roles & kRoleSkillWorker) == 0) continue;
+                if (filter.workerSubFilter == 3 && (npc.roles & kRoleComrade) == 0) continue;
+                if (!filter.disciplineEn.empty())
+                {
+                    bool hasDisc = false;
+                    for (uint32_t sk : npc.skillKeys)
+                    {
+                        auto it = g_skillByKey.find(sk);
+                        if (it != g_skillByKey.end() && g_skills[it->second].disciplineEn == filter.disciplineEn)
+                        {
+                            hasDisc = true;
+                            break;
+                        }
+                    }
+                    if (!hasDisc) continue;
+                }
+            }
+            else if (filter.subTab == BondSubTab::Notables)
+            {
+                if (!npc.IsNotable()) continue;
+                if (filter.notableSubFilter == 1 && npc.durationS == 0) continue;
+                if (filter.notableSubFilter == 2 && npc.durationS > 0) continue;
+                if (filter.notableSubFilter == 3 && !npc.IsHybrid()) continue;
+            }
+            else
+            {
+                continue;
+            }
+
+            // Shared filter chips
+            const BondUserState st = StateOfLocked(npc.charKey);
+            if (filter.onlyMarriageable && npc.marriageable == 0) continue;
+            if (filter.onlyHybrids && !npc.IsHybrid()) continue;
+            if (filter.onlyFavorites && (st.flags & kFlagFavorite) == 0) continue;
+            if (filter.recruitFilter == 1 && st.status < kStatusRecruited) continue;
+            if (filter.recruitFilter == 2 && st.status >= kStatusRecruited) continue;
+
+            if (!q.empty())
+            {
+                const bool inCatalog = npc.loSearch.find(q) != std::string::npos;
+                const bool inNote = !st.note.empty() && FoldSearch(st.note.c_str()).find(q) != std::string::npos;
+                if (!inCatalog && !inNote) continue;
+            }
+
+            out.push_back(&npc);
+        }
+
+        // Sort: Favorites first, then accent-folded active localized display name
+        std::stable_sort(out.begin(), out.end(), [&](const BondNpc* a, const BondNpc* b) {
+            const bool favA = (StateOfLocked(a->charKey).flags & kFlagFavorite) != 0;
+            const bool favB = (StateOfLocked(b->charKey).flags & kFlagFavorite) != 0;
+            if (favA != favB) return favA;
+            const std::string& ka = filter.ptBr ? a->sortKeyPtBr : a->sortKeyEn;
+            const std::string& kb = filter.ptBr ? b->sortKeyPtBr : b->sortKeyEn;
+            if (ka != kb) return ka < kb;
+            return a->charKey < b->charKey;
+        });
+
+        return out;
+    }
+
+    std::vector<const BondSynergy*> QuerySynergies(const BondFilter& filter)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+
+        const std::string q = FoldSearch(filter.query.c_str());
+        std::vector<const BondSynergy*> out;
+        out.reserve(g_synergies.size());
+
+        for (const BondSynergy& syn : g_synergies)
+        {
+            if (filter.synergyRelFilter == 1 && syn.relation != 0) continue;
+            if (filter.synergyRelFilter == 2 && syn.relation != 1) continue;
+
+            auto itA = g_npcByKey.find(syn.npcA);
+            auto itB = g_npcByKey.find(syn.npcB);
+            const BondNpc* a = (itA != g_npcByKey.end()) ? &g_npcs[itA->second] : nullptr;
+            const BondNpc* b = (itB != g_npcByKey.end()) ? &g_npcs[itB->second] : nullptr;
+
+            if (filter.onlyMarriageable)
+            {
+                const bool mA = a && a->marriageable > 0;
+                const bool mB = b && b->marriageable > 0;
+                if (!mA && !mB) continue;
+            }
+            if (filter.onlyFavorites)
+            {
+                const bool fA = (StateOfLocked(syn.npcA).flags & kFlagFavorite) != 0;
+                const bool fB = (StateOfLocked(syn.npcB).flags & kFlagFavorite) != 0;
+                if (!fA && !fB) continue;
+            }
+            if (!q.empty())
+            {
+                const bool hitA = a && a->loSearch.find(q) != std::string::npos;
+                const bool hitB = b && b->loSearch.find(q) != std::string::npos;
+                if (!hitA && !hitB) continue;
+            }
+
+            out.push_back(&syn);
+        }
+
+        std::stable_sort(out.begin(), out.end(), [&](const BondSynergy* x, const BondSynergy* y) {
+            if (x->relation != y->relation) return x->relation < y->relation; // Friendly first
+            auto sortKey = [&](uint32_t ck) -> const std::string& {
+                static const std::string kEmpty;
+                auto it = g_npcByKey.find(ck);
+                if (it == g_npcByKey.end()) return kEmpty;
+                return filter.ptBr ? g_npcs[it->second].sortKeyPtBr : g_npcs[it->second].sortKeyEn;
+            };
+            const std::string& ax = sortKey(x->npcA);
+            const std::string& ay = sortKey(y->npcA);
+            if (ax != ay) return ax < ay;
+            const std::string& bx = sortKey(x->npcB);
+            const std::string& by = sortKey(y->npcB);
+            if (bx != by) return bx < by;
+            return x->pairKey < y->pairKey;
+        });
+        return out;
+    }
+
+    BondUserState StateOf(uint32_t charKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return StateOfLocked(charKey);
+    }
+
+    void SetStatus(uint32_t charKey, uint8_t status)
+    {
+        if (!charKey) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        BondUserState& st = g_userStates[charKey];
+        const uint8_t clamped = static_cast<uint8_t>(std::min<unsigned>(status, kStatusCompleted));
+        if (st.status == clamped) return;
+        st.status = clamped;
+        st.updatedAt = static_cast<int64_t>(std::time(nullptr));
+        if (st.IsDefault()) g_userStates.erase(charKey);
+        MarkDirtyLocked();
+    }
+
+    void SetRelState(uint32_t charKey, uint8_t relState)
+    {
+        if (!charKey) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        BondUserState& st = g_userStates[charKey];
+        const uint8_t clamped = static_cast<uint8_t>(std::min<unsigned>(relState, kRelDivorced));
+        if (st.relState == clamped) return;
+        st.relState = clamped;
+        st.updatedAt = static_cast<int64_t>(std::time(nullptr));
+        if (st.IsDefault()) g_userStates.erase(charKey);
+        MarkDirtyLocked();
+    }
+
+    void SetFlag(uint32_t charKey, uint8_t flagBit, bool enabled)
+    {
+        if (!charKey) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        BondUserState& st = g_userStates[charKey];
+        const uint8_t next = enabled ? static_cast<uint8_t>(st.flags | flagBit)
+                                     : static_cast<uint8_t>(st.flags & ~flagBit);
+        if (st.flags == next) return;
+        st.flags = next;
+        st.updatedAt = static_cast<int64_t>(std::time(nullptr));
+        if (st.IsDefault()) g_userStates.erase(charKey);
+        MarkDirtyLocked();
+    }
+
+    void SetNote(uint32_t charKey, const std::string& note)
+    {
+        if (!charKey) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        BondUserState& st = g_userStates[charKey];
+        if (st.note == note) return;
+        st.note = note;
+        st.updatedAt = static_cast<int64_t>(std::time(nullptr));
+        if (st.IsDefault()) g_userStates.erase(charKey);
+        MarkDirtyLocked();
+    }
+
+    void SetUserState(uint32_t charKey, const BondUserState& st)
+    {
+        if (!charKey) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (st.IsDefault())
+            g_userStates.erase(charKey);
+        else
+            g_userStates[charKey] = st;
+        MarkDirtyLocked();
+    }
+
+    int ActionableTotalCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_actionableTotal;
+    }
+
+    int RecruitedActionableCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const auto& kv : g_userStates)
+        {
+            if (kv.second.status < kStatusRecruited) continue;
+            auto it = g_npcByKey.find(kv.first);
+            if (it != g_npcByKey.end() && g_npcs[it->second].IsActionable())
+                ++count;
+        }
+        return count;
+    }
+
+    int WorkerTotalCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_workerTotal;
+    }
+
+    int NotableTotalCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_notableTotal;
+    }
+
+    int HybridTotalCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_hybridTotal;
+    }
+}

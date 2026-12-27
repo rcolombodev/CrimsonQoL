@@ -168,6 +168,47 @@ namespace ml::mem
         if (!ReadPtr(slot, &obj) || !ReadPtr(obj, &cstr)) return false;
         return ReadCString(cstr, out, n);
     }
+    bool ReadTableKeyCString(uintptr_t a, char* out, size_t n)
+    {
+        if (!Plausible(a) || !out || n == 0) return false;
+        __try
+        {
+            size_t i = 0;
+            while (i < n - 1)
+            {
+                const uint8_t b0 = *reinterpret_cast<volatile uint8_t*>(a + i);
+                if (b0 == 0) break;
+                if (b0 >= 0x20 && b0 <= 0x7E)
+                {
+                    out[i++] = static_cast<char>(b0);
+                    continue;
+                }
+                if (b0 == 0xE2)
+                {
+                    if (i + 3 > n - 1) return false;
+                    const uint8_t b1 = *reinterpret_cast<volatile uint8_t*>(a + i + 1);
+                    const uint8_t b2 = *reinterpret_cast<volatile uint8_t*>(a + i + 2);
+                    if (!IsUtf8RomanNumeral3(b0, b1, b2)) return false;
+                    out[i]     = static_cast<char>(b0);
+                    out[i + 1] = static_cast<char>(b1);
+                    out[i + 2] = static_cast<char>(b2);
+                    i += 3;
+                    continue;
+                }
+                return false;
+            }
+            if (*reinterpret_cast<volatile uint8_t*>(a + i) != 0) return false;
+            out[i] = 0;
+            return i > 0;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) { InterlockedIncrement(&g_faults); return false; }
+    }
+    bool ReadTableKeyString(uintptr_t slot, char* out, size_t n)
+    {
+        uintptr_t obj = 0, cstr = 0;
+        if (!ReadPtr(slot, &obj) || !ReadPtr(obj, &cstr)) return false;
+        return ReadTableKeyCString(cstr, out, n);
+    }
     uintptr_t Deref(uintptr_t p, unsigned off)
     {
         uintptr_t v = 0;

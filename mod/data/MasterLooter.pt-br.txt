@@ -1193,6 +1193,7 @@ Hide the menu and drag the compass directly on screen.	Oculta o menu e permite a
 Drag to move · Shift disables snap	Arraste para mover · Shift desativa o encaixe
 Done	Concluir
 Reset	Resetar
+Now	Agora
 Catalog	Catálogo
 Weapons, armor, shields, accessories and gear sets.	Armas, armaduras, escudos, acessórios e conjuntos de equipamento.
 Recipes, books, letters, notices and treasure maps.	Receitas, livros, cartas, avisos e mapas do tesouro.
@@ -1209,3 +1210,165 @@ Reset storage window	Restaurar janela do baú
 Restores the Personal Storage transfer overlay to its default position and size.	Restaura a janela de transferência do Baú Pessoal para a posição e o tamanho padrão.
 Personal Storage	Baú Pessoal
 Drag to move · Resize from corner	Arraste para mover · Redimensione pelo canto
+Backpack capacity (slots)	Capacidade da mochila (espaços)
+Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.	Define a capacidade nativa de espaços da mochila (240 a 1460, ou 0 para o padrão original). 1460 é o limite físico nativo seguro da engine para o seu save; reduzir esse valor passa a valer na próxima abertura do jogo.
+Storage chests capacity (slots)	Capacidade dos baús de armazenamento (espaços)
+Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.	Define a capacidade nativa dos baús de armazenamento (100 a 1460, ou 0 para o padrão original), preservando baús de tamanho fixo (Baú de Colecionáveis 958, Ração de Aves 50). 1460 é o limite físico nativo seguro da engine para o seu save; reduzir esse valor passa a valer na próxima abertura do jogo.
+Store in Chest	Guardar no Baú
+Store in Bag	Retirar para a Mochila
+Click to switch to: Store in Chest	Clique para alternar para: Guardar no Baú
+Click to switch to: Store in Bag	Clique para alternar para: Retirar para a Mochila
+Storing...	Guardando...
+Withdrawing...	Retirando...
+%d item(s) stored	%d item(ns) guardado(s)
+%d item(s) moved to bag	%d item(ns) movido(s) para a mochila
+Storage full or item rejected	Baú cheio ou item recusado
+Bag full or item rejected	Mochila cheia ou item recusado
+No transferable items	Nenhum item transferível
+Locked (kept in chest): %d	Bloqueados (mantidos no baú): %d
+Kept in bag: %d key, %d locked	Mantidos na mochila: %d chave, %d bloqueado(s)
+Locked items stay in chest	Itens bloqueados permanecem no baú
+Key items & locked stay in bag	Itens-chave e bloqueados permanecem na mochila
+Ready to store: %u	Prontos para guardar: %u
+Ready to move to bag: %u	Prontos para mover para a mochila: %u
+Locked (stay in bag): %u	Bloqueados (ficam na mochila): %u
+Locked (stay in chest): %u	Bloqueados (ficam no baú): %u
+Key items (stay in bag): %u	Itens-chave (ficam na mochila): %u
+Show Auto-Pins	Mostrar Auto-Pins
+Show Auto-Pins on World Map	Mostrar Auto-Pins no Mapa-Múndi
+Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible.	Mostra ou oculta temporariamente os pins automáticos (baús, recursos, criaturas e colecionáveis) no Mapa-Múndi sem apagá-los. Pins manuais personalizados e o pin seguido continuam visíveis.
+Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible. Use 'Clear Auto Pins' to permanently delete saved auto-pins.	Mostra ou oculta temporariamente os pins automáticos (baús, recursos, criaturas e colecionáveis) no Mapa-Múndi sem apagá-los. Pins manuais personalizados e o pin seguido continuam visíveis. Use 'Limpar Pinos Auto' para apagar permanentemente os auto-pins salvos.
+Mode · Tracker	Modo · Rastreador
+Mode · Loot	Modo · Saque
+Mode · Full	Modo · Completo
+Mode · Custom	Modo · Personalizado
+Operating Mode	Modo de Operação
+Choose how CrimsonQoL interacts with the game: tracker only, auto-loot, or full convenience.	Escolha como o CrimsonQoL atua no jogo: apenas rastreador, saque automático ou conveniência completa.
+Tracker-Only	Somente Rastreador
+Collection, World Map, Radar and Pins only. Auto-loot, F10/F11 hotkeys and slot expansion off.	Apenas Coleção, Mapa-Múndi, Radar e Pins. Saque automático, atalhos F10/F11 e expansão de espaços desligados.
+Tracker + Auto-Loot	Rastreador + Saque
+Enables automatic looting and gathering (F10/F11) while keeping vanilla bag and storage slot limits.	Ativa o saque e a coleta automáticos (F10/F11) mantendo a capacidade original da mochila e dos baús.
+Full (Loot + 1460 Slots)	Completo (Saque + 1460 Espaços)
+Full automatic looting plus safe native 1460-slot capacity for backpack and storage chests.	Saque automático completo + expansão nativa segura de 1460 espaços na mochila e nos baús.
+Current mode: Custom	Modo atual: Personalizado
+Individual switches or slot capacities were customized beyond the 3 presets.	Chaves individuais ou capacidades de espaço foram ajustadas além dos 3 modos prontos.
+Vanilla capacity applies fully on next save reload; clear excess items first.	A capacidade original passa a valer totalmente ao recarregar o save; esvazie os itens excedentes antes.
+Open Settings...	Abrir Configurações...
+CrimsonQoL: switched to Tracker-Only mode	CrimsonQoL: modo Somente Rastreador ativado
+CrimsonQoL: switched to Tracker + Auto-Loot mode	CrimsonQoL: modo Rastreador + Saque ativado
+CrimsonQoL: switched to Full mode (Loot + 1460 Slots)	CrimsonQoL: modo Completo ativado (Saque + 1460 Espaços)
+Default	Padrão
+Profile: %s	Perfil: %s
+PAUSED	PAUSADO
+Playthrough Profiles	Perfis de Progresso
+Separate collection progress, pins, opened chests, goals and routes per playthrough.	Separe o progresso da coleção, pins, baús abertos, metas e rotas para cada campanha.
+Tracking is paused. Collection marks, auto-pins and opened chests will not record until resumed.	Rastreio pausado. Marcações da coleção, auto-pins e baús abertos não serão gravados até retomar.
+Tracking auto-paused on save change. Confirm or switch profile, then click Resume tracking.	Rastreio pausado automaticamente ao trocar de save. Confirme ou troque o perfil e clique em Retomar rastreio.
++ New profile	+ Novo perfil
+Profile name...	Nome do perfil...
+Create	Criar
+Rename	Renomear
+Duplicate	Duplicar
+Reset progress	Resetar progresso
+Clear all marks in this profile?	Limpar todo o progresso deste perfil?
+Delete profile?	Excluir perfil?
+Pause tracking	Pausar rastreio
+Resume tracking	Retomar rastreio
+Freezes automatic checklist, chest and auto-pin recording while keeping looting and live bag counts active.	Congela a gravação automática da coleção, baús e auto-pins mantendo o saque e a contagem da mochila ativos.
+Auto-pause tracking on save change	Pausar automaticamente ao trocar de save
+Automatically pauses tracking when a save or character transition is detected until you confirm or switch profile.	Pausa o rastreio automaticamente ao detectar troca de save ou personagem até você confirmar ou trocar de perfil.
+Multi-save tip: enable 'Auto-pause tracking on save change' to avoid mixing progress across playthroughs.	Dica para múltiplos saves: ative 'Pausar automaticamente ao trocar de save' para não misturar o progresso entre campanhas.
+Enable auto-pause on save change	Ativar pausa automática ao trocar de save
+Manage profiles in Settings...	Gerenciar perfis em Configurações...
+Active profile	Perfil ativo
+New or target name	Novo nome ou destino
+Active folder: %s	Pasta ativa: %s
+Local backups and portable exports (.cqol) target the currently active profile.	Backups locais e exportações portáteis (.cqol) salvam e restauram o perfil ativo no momento.
+Default profile cannot be renamed or deleted (use Reset progress to clear it).	O perfil Padrão não pode ser renomeado nem excluído (use Resetar progresso para limpá-lo).
+Creates a clean playthrough profile and switches to it.	Cria um perfil de progresso limpo e alterna para ele.
+Renames the active profile folder.	Renomeia a pasta do perfil ativo.
+Copies all 5 collection files from the active profile into a new profile.	Copia os 5 arquivos de coleção do perfil ativo para um novo perfil.
+Clears checklist, pins, opened chests, goals and routes in the active profile. Pause tracking first if a save is loaded and you do not want live items re-synced.	Limpa coleção, pins, baús abertos, metas e rotas do perfil ativo. Pause o rastreio antes caso um save esteja aberto e você não queira ressincronizar os itens atuais.
+Switches back to Default and permanently deletes this profile folder.	Volta para o perfil Padrão e exclui permanentemente a pasta deste perfil.
+Enter a valid profile name (no slashes, '..' or reserved characters).	Digite um nome de perfil válido (sem barras, '..' ou caracteres reservados).
+A profile with that name already exists.	Já existe um perfil com esse nome.
+Switched to profile: %s	Perfil ativo alterado para: %s
+Profile created: %s	Perfil criado: %s
+Profile renamed to: %s	Perfil renomeado para: %s
+Profile duplicated to: %s	Perfil duplicado para: %s
+Profile progress cleared: %s	Progresso do perfil limpo: %s
+Profile deleted: %s	Perfil excluído: %s
+Could not create profile.	Não foi possível criar o perfil.
+Could not rename profile.	Não foi possível renomear o perfil.
+Could not duplicate profile.	Não foi possível duplicar o perfil.
+Could not delete profile.	Não foi possível excluir o perfil.
+Started in Tracker-Only Mode	Iniciado no Modo Somente Rastreador
+Auto-loot, F10/F11 hotkeys and bag expansion start off on fresh installs. Use the Mode button in the top bar anytime to enable Auto-Loot or Full mode.	Saque automático, atalhos F10/F11 e expansão de mochila iniciam desligados em instalações novas. Use o botão Modo na barra superior quando quiser ativar o Saque ou o Modo Completo.
+Choose Mode...	Escolher modo...
+Got it	Entendi
+Permanently deletes all saved automatic pins from disk (keeps manual custom pins).	Apaga permanentemente todos os pins automáticos salvos no disco (mantém os pins manuais personalizados).
+not set	Não definido
+Choose the interface language or load a custom translation file.	Escolha o idioma da interface ou carregue uma tradução personalizada.
+Interface language	Idioma da interface
+Custom code	Código personalizado
+Configure optional controller shortcuts.	Configure atalhos do controle (opcional).
+CrimsonQoL v%s for game build %s	CrimsonQoL v%s para a versão %s do jogo
+Enable Spoilers in the top bar to reveal and pin catalog coordinates.	Ative Revelações na barra superior para exibir e marcar coordenadas do catálogo.
+No catalog coordinates available (pinnable when detected nearby).	Sem coordenadas no catálogo (marcável ao detectar por perto).
+Bonds	Vínculos
+Workers	Trabalhadores
+Notables	Notáveis
+Synergies	Sinergias
+Marriageable	Casáveis
+Hybrids	Híbridos
+Recruited	Recrutados
+Recruited#singular	Recrutado
+Pending	Pendentes
+Favorites	Favoritos
+Favorite	Favorito
+Favorited	Favoritado
+All Workers	Todos os Trabalhadores
+Employable	Contratáveis
+Employable#singular	Contratável
+Skill Workers	Com Habilidades
+Skill Worker	Com Habilidades
+Comrades	Companheiros
+Comrade	Companheiro
+Greymane Comrade	Companheiro dos Jubas Cinzentas
+Worker	Trabalhador
+Notable	Notável
+Synergy Only	Apenas Sinergia
+All Disciplines	Todas as Disciplinas
+All Notables	Todos os Notáveis
+Timed Buffs	Buffs de Tempo/Status
+Instant Gifts	Presentes Instantâneos
+Friendly	Amigáveis
+Friendly#singular	Amigável
+Hostile	Hostis
+Hostile#singular	Hostil
+Unmet	Não encontrado
+Met	Conhecido
+Completed	Completo
+None	Nenhum
+Courting	Namorando
+Spouse	Cônjuge
+Divorced	Divorciado
+Unique Romance Arc	Romance Único
+Marriageable · Requires Affinity 100	Casável · Requer Afinidade 100
+Affinity & Gifts	Afinidade e Presentes
+Favorite Gifts	Presentes Favoritos
+Worker & Skills	Trabalhador e Habilidades
+Recruitment	Recrutamento
+Hire via dialogue (Employ)	Contratar via diálogo (Empregar)
+Greymane Camp Comrade (level-up skills)	Companheiro do Acampamento (habilidades por nível)
+Management Skill Worker	Trabalhador de Gestão com Habilidades
+Notable Special Buff	Buff Especial de Notável
+Instant / Gift	Instantâneo / Presente
+Synergies & Conflicts	Sinergias e Conflitos
+Personal Notes	Anotações Pessoais
+Search NPC, faction, skill, notable buff or gift...	Buscar NPC, facção, habilidade, buff ou presente...
+No bonds match	Nenhum vínculo encontrado
+No synergies match	Nenhuma sinergia encontrada
+Clear or adjust filters above.	Limpe ou ajuste os filtros acima.
+Select a Bond	Selecione um Vínculo
+Click any NPC or synergy partner to inspect details.	Clique em qualquer NPC ou parceiro de sinergia para ver detalhes.

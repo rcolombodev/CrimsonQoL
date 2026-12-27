@@ -7,6 +7,14 @@
 
 namespace ml
 {
+    enum class AppMode : int
+    {
+        TrackerOnly    = 0,
+        TrackerAndLoot = 1,
+        Full           = 2,
+        Custom         = 3
+    };
+
     struct Config
     {
         // [MasterLooter]
@@ -271,7 +279,11 @@ namespace ml
         // Load runs, so Initialize reads this one key early with
         // PeekLogFolder; a change takes effect at the next launch.
         bool  logFolder = false;
-        int   configVersion  = 9;     // bumps when a default changes in a way old files should follow; Migrate() stamps a fresh file with the same number
+        std::string activeProfile;                // empty = "Default"
+        bool  pauseTracking               = false;
+        bool  pauseOnSaveChange           = false;
+        bool  firstRunModeBannerDismissed = false;
+        int   configVersion  = 10;    // bumps when a default changes in a way old files should follow; Migrate() stamps a fresh file with the same number
 
         // [Classes] class -> 1 loot / 0 skip. Absent means loot.
         std::map<std::string, int> classRule;
@@ -316,12 +328,14 @@ namespace ml
         void Load();                 // read MasterLooter.ini (defaults when missing)
         void Save();                 // write it; a no-op before Claim()
         void Claim();                // this process owns the file; writes defaults if missing
-        // The launch found no MasterLooter.ini in bin64 and read the copy kept
-        // in %LOCALAPPDATA%\MasterLooter instead; Claim writes it back.
+        // The launch found no CrimsonQoL.ini in bin64 and read the recovery
+        // mirror (%LOCALAPPDATA%\CrimsonQoL\CrimsonQoL.ini.backup, or the
+        // legacy %LOCALAPPDATA%\CrimsonQoL\CrimsonQoL.ini) instead; Claim
+        // writes it back to bin64.
         bool RestoredFromCopy();
-        // LogFolder from the ini on disk, or from the AppData copy when bin64
-        // has none, without loading anything or writing a log line. For
-        // Initialize, which has to open the log before Load runs.
+        // LogFolder from the ini on disk, or from the AppData recovery mirror
+        // when bin64 has none, without loading anything or writing a log line.
+        // For Initialize, which has to open the log before Load runs.
         bool PeekLogFolder();
         void MarkDirty();           // save soon (debounced)
         void Poll();                 // once per frame: debounced save, reload after an external edit
@@ -354,6 +368,8 @@ namespace ml
         // them can tell a reset file from a real one; -1 when it cannot be read.
         int  BackupRuleCount(const char* stamp);
         const std::wstring& Path();
+        std::wstring CopyPath();
+        std::wstring ResolveCopyPath(const std::wstring& dataDir, const std::wstring& pluginDir);
         int  Generation();           // bumps on every load
         const char* KeyName(int vk); // human name for a virtual-key code
 
@@ -362,5 +378,11 @@ namespace ml
         // the worker copies under it once per pass instead of reading live maps.
         std::recursive_mutex& Mutex();
         Config Snapshot();
+
+        // Operating mode helpers (TrackerOnly, TrackerAndLoot, Full, or Custom).
+        AppMode DetectMode(const Config& c);
+        AppMode DetectMode();
+        void    ApplyModeToConfig(Config& c, AppMode mode);
+        void    ApplyMode(AppMode mode);
     }
 }

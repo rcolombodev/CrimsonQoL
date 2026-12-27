@@ -80,6 +80,9 @@ namespace ml
         // that must remain in the backpack even when a matching gear/misc subcategory
         // is stored into Personal Storage.
         bool         IsProtectedKeyItem(const Item& it);
+        // True for the 3 legendary golden bugs (Golden Butterfly / Golden Jewel Beetle /
+        // Golden Rhinoceros Beetle) whose shipped item rows lack the insect tag.
+        bool         IsLegendaryGoldenBug(const Item& it);
         void         ComputeSubStats(ChecklistCat cat, int* totals, int* owned);
         std::vector<std::pair<uint32_t, int64_t>> RecentHistory(int maxCount = 80);
 

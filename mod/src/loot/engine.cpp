@@ -78,6 +78,22 @@ namespace ml::loot
     static long  g_sessItems = 0;
     static long long g_sessCopper = 0;
     static int   g_sessDiscBaseline = 0;
+    static std::atomic<bool>     g_trackingPaused{ false };
+    static std::atomic<bool>     g_autoPausedBySaveChange{ false };
+    static std::atomic<uint64_t> g_trackingSyncEpoch{ 1 };
+    static bool      g_hadActiveSession   = false;
+    static uintptr_t g_lastSeenPlayerData = 0;
+
+    static void TriggerPauseOnSaveChange(const Config& cfg, const char* reason)
+    {
+        if (!cfg.pauseOnSaveChange) return;
+        g_autoPausedBySaveChange.store(true, std::memory_order_release);
+        if (!g_trackingPaused.exchange(true, std::memory_order_acq_rel))
+        {
+            LOG("[profile] tracking auto-paused on save/session transition (%s); confirm or switch profile to resume",
+                reason ? reason : "transition");
+        }
+    }
     static std::vector<TopLootAccum> g_sessTop;
     static std::vector<DepletedNode> g_depletedNodes;
     static std::vector<SkippedAuditRow> g_skippedAudit;
@@ -115,6 +131,7 @@ namespace ml::loot
             return false;
         if (it->klass == "dev" || it->HasTag("quest") ||
             it->HasTag("memory-fragment") || it->HasTag("housing-only") ||
+            guards::IsProtectedOutdoorBrazierItem(it->stringKey.c_str(), it->klass.c_str(), it->HasTag("recipe")) ||
             (it->HasTag("gimmick") && !it->HasTag("material")) ||
             (it->HasTag("important") && it->HasTag("no-sell")))
             return false;
@@ -685,6 +702,7 @@ namespace ml::loot
     static uint32_t g_burstId = 0; // monotonic id per explicit F11 burst press (worker thread)
     static std::unordered_map<uint64_t, Done>          g_done;          // recently sent
     static std::unordered_map<uint64_t, SearchAttempt> g_searchAttempt; // unconfirmed mod corpse searches
+    static std::unordered_map<uint32_t, DWORD>         g_deadSince;     // first-seen dead==1 timestamp per eid
     static std::unordered_set<uint64_t>                g_searched;      // confirmed / never again this session
     static SRWLOCK                                     g_confirmSearchLock = SRWLOCK_INIT;
     static std::vector<uint32_t>                       g_confirmedSearches; // written on server thread, drained in Scan
@@ -1954,6 +1972,7 @@ namespace ml::loot
                 g_searched.insert(eid);
                 g_retiredEid.insert(eid);
                 g_searchAttempt.erase(eid);
+                g_deadSince.erase(eid);
                 g_catchSent.erase(eid);
             }
         }
@@ -1977,6 +1996,7 @@ namespace ml::loot
                 g_searched.insert(seen[i].eid);
                 g_retiredEid.insert(seen[i].eid);
                 g_searchAttempt.erase(seen[i].eid);
+                g_deadSince.erase(seen[i].eid);
                 g_catchSent.erase(seen[i].eid);
             }
             uint16_t nodeType = 0;
@@ -2038,18 +2058,24 @@ namespace ml::loot
             const uintptr_t hr = game::LastInventoryHolder();
             if (hr != s_holder)
             {
+                const uintptr_t prevHolder = s_holder;
                 s_holder = hr;
                 g_invPrevValid = false;
                 g_bagPrevValid = false;
                 g_storeTally.clear();
                 InvalidateBagBaseline();
+                if (prevHolder != 0)
+                    TriggerPauseOnSaveChange(cfg, "inventory holder changed");
             }
         }
         static uint16_t types[4096]; static long long qty[4096];
         const int n = game::InventoryTypes(types, qty, 4096);
-        Checklist::ObserveInventoryRows(types, n);
+        if (!IsTrackingPaused())
+        {
+            Checklist::ObserveInventoryRows(types, n);
+            Checklist::SaveIfDirty(false);
+        }
         Checklist::ObserveInventoryCounts(types, qty, n);
-        Checklist::SaveIfDirty(false);
         std::vector<std::pair<uint16_t, long long>> cur(n);
         for (int i = 0; i < n; ++i) cur[i] = { types[i], qty[i] };
         std::vector<uint16_t> rose;
@@ -3700,6 +3726,13 @@ namespace ml::loot
         return guards::IsBreakableSackPrefab(node);
     }
 
+    static bool BreakableContainer(const char* node, const NodeType* type)
+    {
+        if (BreakableSack(node)) return true;
+        return type && guards::IsBreakableYieldingWickerBasketPrefab(
+            node, type->breaks, !type->yields.empty());
+    }
+
     // Doors, switches, gates, lamps and the operators behind puzzles, none of
     // which a player ever gathers. With Unidentified nodes on they read as
     // nodes nobody has learned yet. Across 46 logs on 15 October 2026 the mod
@@ -3754,6 +3787,9 @@ namespace ml::loot
         if (CraftStation(node)) return true;
         if (guards::IsExcludedSpawnerPrefab(node)) return true;
         if (guards::IsExcludedMechanismPrefab(node)) return true;
+        if (guards::IsExcludedNonLootPropPrefab(node)) return true;
+        if (guards::IsExcludedOutdoorBrazierPrefab(node)) return true;
+        if (guards::IsExcludedCampOrSceneryPrefab(node)) return true;
         // "puzzle" earns its place: the game tags gimmick_puzzle_ice_wall_break,
         // _ice_block_break, _stone_wall_break and _pickaxe_break_point as
         // collect_mine, so they read as ordinary ore and the mod would open
@@ -4046,13 +4082,53 @@ namespace ml::loot
                 LOG("%s", line);
             }
         }
-        if (g_debugLog && k.gather && k.gtid && !k.nodeType && !LearnedYield(k.gtid, k.node)) ProbeNodeIdentity(k, inter, idata, gdata);
+        if (g_debugLog && k.gather && k.gtid && !k.nodeType && !LearnedYield(k.gtid, k.node))
+        {
+            char gkey[96] = {};
+            game::GimmickKeyForType(k.gtid, gkey, sizeof gkey);
+            {
+                static std::mutex s_discNodeMu;
+                static std::unordered_set<std::string> s_discNodeSeen;
+                std::string sig = std::to_string(k.gtid) + "|" + gkey + "|" + k.node;
+                bool emit = false;
+                {
+                    std::lock_guard<std::mutex> lk(s_discNodeMu);
+                    if (s_discNodeSeen.size() < 4096 && s_discNodeSeen.insert(std::move(sig)).second)
+                        emit = true;
+                }
+                if (emit)
+                    LOG("[discover] node gtid=%u cat2=%02X key=%s prefab=%s",
+                        static_cast<unsigned>(k.gtid), static_cast<unsigned>(k.cat2),
+                        gkey[0] ? gkey : "-", k.node[0] ? k.node : "-");
+            }
+            ProbeNodeIdentity(k, inter, idata, gdata);
+        }
         if (k.tid && k.item)
         {
-            if (!game::ItemKeyForType(k.tid, k.key, sizeof k.key)) game::GimmickKeyForType(k.tid, k.key, sizeof k.key);
-            // Prefer the live key string; fall back to the row mapping only when verified.
+            const bool fromItemKey = game::ItemKeyForType(k.tid, k.key, sizeof k.key);
+            if (!fromItemKey) game::GimmickKeyForType(k.tid, k.key, sizeof k.key);
+            // Prefer the live key string; bind live row on demand when it resolves or disagrees.
             k.db = k.key[0] ? ItemDb::ByStringKey(k.key) : nullptr;
+            if (fromItemKey && k.key[0] && k.db &&
+                (!ItemDb::IsRowLiveVerified(k.tid) || ItemDb::ByRow(k.tid) != k.db))
+                ItemDb::BindLiveRow(k.tid, k.key);
             if (!k.db && game::ItemTableState() == 1) k.db = ItemDb::ByRow(k.tid);
+            if (g_debugLog && !k.db)
+            {
+                static std::mutex s_discPickMu;
+                static std::unordered_set<std::string> s_discPickSeen;
+                std::string sig = std::to_string(k.tid) + "|" + k.key + "|" + k.node;
+                bool emit = false;
+                {
+                    std::lock_guard<std::mutex> lk(s_discPickMu);
+                    if (s_discPickSeen.size() < 4096 && s_discPickSeen.insert(std::move(sig)).second)
+                        emit = true;
+                }
+                if (emit)
+                    LOG("[discover] pickup tid=%u cat2=%02X key=%s prefab=%s",
+                        static_cast<unsigned>(k.tid), static_cast<unsigned>(k.cat2),
+                        k.key[0] ? k.key : "-", k.node[0] ? k.node : "-");
+            }
         }
     }
 
@@ -4305,9 +4381,11 @@ namespace ml::loot
                 // EquipStrict in the ini brings the whole folder back for anyone
                 // whose game disagrees, so a report does not have to wait for a
                 // build.
-                const bool namedPiece = !c.db || c.db->HasTag("important") || c.db->HasTag("special");
-                if (cfg.equipStrict || c.cat2 == 0x11 || (c.cat2 == 0x01 && namedPiece))
-                    return skip("someone is wearing this; taking it would copy it");
+                const bool namedOrQuest = !c.db || c.db->HasTag("important") ||
+                                          c.db->HasTag("special") || c.db->HasTag("quest");
+                if (!guards::IsSafeUnwornEquipPickup(c.node, cfg.equipStrict, c.item, c.gather,
+                                                     c.parent, c.cat2, c.db != nullptr, namedOrQuest))
+                    return skip("someone is wearing this or it is a protected equip prop");
                 unwornEquip = true;
             }
             if (IStr(c.node, "mission")) return skip("mission object");
@@ -4494,11 +4572,12 @@ namespace ml::loot
             v.act = Action::Gather;
             v.pick = true;
         }
-        // A burlap sack never fills either, and its contents only reach the
-        // ground through the drop event a hand break raises. It is judged as a
-        // gather below, so the Containers switch and the sack's named yield
-        // decide it, and the ownership check still refuses a shop's sacks.
-        else if (c.nodeType && BreakableSack(c.node))
+        // A burlap sack (or yielding breakable mushroom wickerbasket) never fills
+        // via arming either, and its contents only reach the ground through the
+        // drop event a hand break raises. It is judged as a gather below, so the
+        // Containers switch and the node's named yield decide it, and the
+        // ownership check still refuses owned shop props.
+        else if (BreakableContainer(c.node, c.nodeType))
         {
             v.act = Action::Gather;
             v.sack = true;
@@ -4617,7 +4696,8 @@ namespace ml::loot
         }
         case Action::Gather:
         {
-            const GatherKind kind = NodeKind(c);
+            GatherKind kind = NodeKind(c);
+            if (v.sack && kind == GatherKind::Unknown) kind = GatherKind::Container;
             const Item* yield = c.db ? c.db : NodeYield(c);
             if (const char* off = SwitchRefuses(kind, yield, cfg)) return skip(off);
             if (const char* tree = TreeUnsafe(kind, c.d)) return skip(tree);
@@ -5092,11 +5172,10 @@ namespace ml::loot
     static bool BreakTestTarget(const char* node)
     {
         if (!node || !node[0] || IStr(node, "shops")) return false;
+        if (guards::IsExcludedNonLootPropPrefab(node)) return false;
+        if (BreakableSack(node)) return true;
         static const char* kWords[] = {
-            "gimmick_mon_deco_giant_spider_web_", "gimmick_mon_deco_spider_web_bottom_",
-            "gimmick_breakable_sack_", "gimmick_breakable_baggage_", "gimmick_breakable_trollbag_",
-            "gimmick_breakable_ex_dpf_sack_", "gimmick_breakable_ex_dpf_herbsack_",
-            "gimmick_breakable_ex_dpf_potatosack_", "gimmick_breakable_ex_dpf_sweetpotatosack_" };
+            "gimmick_mon_deco_giant_spider_web_", "gimmick_mon_deco_spider_web_bottom_" };
         for (const char* w : kWords)
             if (IStr(node, w)) return true;
         return false;
@@ -5388,6 +5467,9 @@ namespace ml::loot
         // the pet does, and GetInventoryHolder is asked about the pet: the game
         // gives a pet the bag its loot lands in. Never set for a chest.
         bool byPet = false;
+        // True when DropRefused is off and we are only tracking bag gains to
+        // confirm mod/companion corpse searches into g_confirmedSearches.
+        bool confirmOnly = false;
     };
     static BagWatch g_searchWatch, g_chestWatch;
 
@@ -5562,6 +5644,7 @@ namespace ml::loot
         {
             w.holder = 0;
             w.byPet = false;
+            w.confirmOnly = false;
             if (chest && target && sender)
             {
                 KnownChest kc{};
@@ -5569,7 +5652,8 @@ namespace ml::loot
                 const bool hasSenderEid = game::Eid(sender, &senderEid);
                 const bool isPlayerOrMod = (hasSenderEid && (senderEid >> 24) == game::kTagPlayer) ||
                                            ChestOpenedRecently(target) || events::SearchedRecently(target);
-                if (guards::ShouldAutoMarkOpenedChest(chest, isPlayerOrMod, ChestOpenedRecently(target), mode) &&
+                if (!IsTrackingPaused() &&
+                    guards::ShouldAutoMarkOpenedChest(chest, isPlayerOrMod, ChestOpenedRecently(target), mode) &&
                     FindKnownChest(target, &kc))
                 {
                     if (OpenedChests::MarkOpened(kc.x, kc.y, kc.z, kc.itemKey, kc.name))
@@ -5577,7 +5661,7 @@ namespace ml::loot
                             target, kc.name, kc.x, kc.y, kc.z);
                 }
             }
-            if (hooks::NeedsServerPlayerHolder() && !chest && sender)
+            if (hooks::NeedsServerPlayerHolder() && sender)
             {
                 uint32_t checkEid = 0;
                 if (game::Eid(sender, &checkEid) && hooks::MatchesKnownPlayerOwnerEid(checkEid))
@@ -5595,7 +5679,36 @@ namespace ml::loot
                 // this mod opened gets a word in the log.
                 if (!Settings::Get().dropRefusedChests || !ChestOpenedRecently(target)) return false;
             }
-            else if (!Settings::Get().dropRefused) return false;
+            else if (!Settings::Get().dropRefused)
+            {
+                // Even when DropRefused is off (default), watch bag gains for
+                // mod/companion corpse searches so g_confirmedSearches retires
+                // the corpse as soon as the server pays out. Hand searches are
+                // already tracked via events::DrainSeen.
+                if (!target || !sender) return false;
+                uint32_t eid = 0;
+                if (!game::Eid(sender, &eid)) return false;
+                if (events::SearchedRecently(target))
+                {
+                    if ((eid >> 24) != game::kTagPlayer) return false;
+                }
+                else if (events::CompanionSearchedRecently(target)) w.byPet = true;
+                else return false;
+                const uintptr_t holder = game::HolderNow(sender);
+                if (!holder) return false;
+                if (!w.byPet && hooks::MatchesKnownPlayerOwnerEid(eid))
+                {
+                    hooks::SetKnownServerPlayerHolder(reinterpret_cast<void*>(holder));
+                    hooks::ApplyConfiguredBucketCaps(reinterpret_cast<void*>(holder));
+                }
+                const int n = ServerBag(holder, ents, 4096);
+                if (n < 0) return false;
+                w.before.clear();
+                for (int i = 0; i < n; ++i) w.before[ents[i].iid] += ents[i].count;
+                w.holder = holder;
+                w.confirmOnly = true;
+                return true;
+            }
             // Every way out below says so in the log. A report that a refused
             // item stayed in the bag could not be answered from the player's
             // log while these returned without a word.
@@ -5633,7 +5746,7 @@ namespace ml::loot
             w.before.clear();
             for (int i = 0; i < n; ++i) w.before[ents[i].iid] += ents[i].count;
             w.holder = holder;
-            if (hooks::NeedsServerPlayerHolder() && !chest && sender)
+            if (hooks::NeedsServerPlayerHolder() && sender)
             {
                 uint32_t checkEid = 0;
                 if (game::Eid(sender, &checkEid) && hooks::MatchesKnownPlayerOwnerEid(checkEid))
@@ -5658,11 +5771,17 @@ namespace ml::loot
             return true;
         }
         const uintptr_t holder = w.holder;
+        const bool confirmOnly = w.confirmOnly;
         w.holder = 0;
+        w.confirmOnly = false;
         if (!holder) return false;
         const int n = ServerBag(holder, ents, 4096);
         if (n <= 0)
-        { LOG("[drop] %s %08X is not judged: the bag read %d stacks after it", what, target, n); return false; }
+        {
+            if (!confirmOnly)
+                LOG("[drop] %s %08X is not judged: the bag read %d stacks after it", what, target, n);
+            return false;
+        }
 
         // What each instance gained. An instance that was not there before
         // gained all of it.
@@ -5678,13 +5797,18 @@ namespace ml::loot
             }
         }
         if (gained.empty())
-        { LOG("[drop] %s %08X put nothing new in the bag (%d stacks before and after)", what, target, n); return true; }
+        {
+            if (!confirmOnly)
+                LOG("[drop] %s %08X put nothing new in the bag (%d stacks before and after)", what, target, n);
+            return true;
+        }
         if (!chest && target)
         {
             AcquireSRWLockExclusive(&g_confirmSearchLock);
             if (g_confirmedSearches.size() < 256) g_confirmedSearches.push_back(target);
             ReleaseSRWLockExclusive(&g_confirmSearchLock);
         }
+        if (confirmOnly) return true;
 
         // Beside the player and a little up, near where a hand drop lands.
         uint32_t senderEid = 0; game::Eid(sender, &senderEid);
@@ -6898,7 +7022,7 @@ namespace ml::loot
         return true;
     }
 
-    static void SyncOwnedRoster(DWORD now)
+    static void SyncOwnedRoster(const Config& cfg, DWORD now)
     {
         static bool      s_loggedInit      = false;
         static bool      s_loggedFirstSync = false;
@@ -6908,8 +7032,21 @@ namespace ml::loot
         static uintptr_t s_prevDenseArr    = 0;
         static uint32_t  s_prevDenseCount  = 0;
         static uint64_t  s_prevHash        = 0;
+        static uint64_t  s_seenEpoch       = 0;
         static RosterSnap s_snap{};
         static std::unordered_set<uint64_t> s_loggedUnmatched;
+
+        const uint64_t curEpoch = g_trackingSyncEpoch.load(std::memory_order_acquire);
+        if (s_seenEpoch != curEpoch)
+        {
+            s_seenEpoch      = curEpoch;
+            s_lastPollAt     = 0;
+            s_haveCommitted  = false;
+            s_prevPlayerData = 0;
+            s_prevDenseArr   = 0;
+            s_prevDenseCount = 0;
+            s_prevHash       = 0;
+        }
 
         if (s_lastPollAt != 0 && (now - s_lastPollAt) < 1000u) return;
         s_lastPollAt = now ? now : 1;
@@ -6939,6 +7076,14 @@ namespace ml::loot
 
         if (!ReadOwnedRosterSeh(userMgrGlobal, charTableGlobal, &s_snap)) return;
         if (s_snap.sehFaulted || !s_snap.consistent) return;
+
+        if (s_snap.playerData != 0)
+        {
+            if (g_lastSeenPlayerData != 0 && s_snap.playerData != g_lastSeenPlayerData)
+                TriggerPauseOnSaveChange(cfg, "PlayerData changed");
+            g_lastSeenPlayerData = s_snap.playerData;
+        }
+        if (IsTrackingPaused()) return;
 
         if (s_haveCommitted &&
             s_snap.playerData == s_prevPlayerData &&
@@ -7028,6 +7173,7 @@ namespace ml::loot
         uint32_t  learnedCount = 0;
         uint64_t  hash         = 0;
         uint32_t  learnedKeys[16384] = {};
+        uint32_t  learnedRows[16384] = {};
     };
 
     static bool ReadLearnedKnowledgeSeh(uintptr_t userMgrGlobal, uintptr_t knowTableGlobal, KnowledgeSnap* out)
@@ -7099,7 +7245,11 @@ namespace ml::loot
                 h ^= static_cast<uint64_t>(knowKey) ^ (static_cast<uint64_t>(i) << 32);
                 h *= 1099511628211ull;
                 if (out->learnedCount < 16384u)
-                    out->learnedKeys[out->learnedCount++] = knowKey;
+                {
+                    out->learnedKeys[out->learnedCount] = knowKey;
+                    out->learnedRows[out->learnedCount] = i;
+                    ++out->learnedCount;
+                }
             }
 
             const uintptr_t arr2 = *reinterpret_cast<const uintptr_t*>(pKnowMgr + 0x18);
@@ -7115,7 +7265,7 @@ namespace ml::loot
         return true;
     }
 
-    static void SyncLearnedKnowledge(DWORD now)
+    static void SyncLearnedKnowledge(const Config& cfg, DWORD now)
     {
         static bool      s_loggedReady      = false;
         static bool      s_loggedFirstSync  = false;
@@ -7126,8 +7276,23 @@ namespace ml::loot
         static uint32_t  s_prevVecSize      = 0;
         static uint32_t  s_prevLearnedCount = 0;
         static uint64_t  s_prevHash         = 0;
+        static uint64_t  s_seenEpoch        = 0;
         static KnowledgeSnap s_snap{};
         static std::unordered_set<uint32_t> s_submittedItems;
+
+        const uint64_t curEpoch = g_trackingSyncEpoch.load(std::memory_order_acquire);
+        if (s_seenEpoch != curEpoch)
+        {
+            s_seenEpoch        = curEpoch;
+            s_lastPollAt       = 0;
+            s_haveCommitted    = false;
+            s_prevPlayerData   = 0;
+            s_prevVecArr       = 0;
+            s_prevVecSize      = 0;
+            s_prevLearnedCount = 0;
+            s_prevHash         = 0;
+            s_submittedItems.clear();
+        }
 
         if (s_lastPollAt != 0 && (now - s_lastPollAt) < 2000u) return;
         s_lastPollAt = now ? now : 1;
@@ -7147,6 +7312,14 @@ namespace ml::loot
                 s_snap.tableRows);
         }
 
+        if (s_snap.playerData != 0)
+        {
+            if (g_lastSeenPlayerData != 0 && s_snap.playerData != g_lastSeenPlayerData)
+                TriggerPauseOnSaveChange(cfg, "PlayerData changed");
+            g_lastSeenPlayerData = s_snap.playerData;
+        }
+        if (IsTrackingPaused()) return;
+
         if (s_haveCommitted &&
             s_snap.playerData   == s_prevPlayerData &&
             s_snap.vecArr       == s_prevVecArr &&
@@ -7160,8 +7333,25 @@ namespace ml::loot
         if (s_haveCommitted && s_snap.playerData != s_prevPlayerData)
             s_submittedItems.clear();
 
-        const std::vector<uint32_t> mappedItems =
+        std::vector<uint32_t> mappedItems =
             knowledge::ResolveLearnedKnowledgeItemKeys(s_snap.learnedKeys, s_snap.learnedCount);
+
+        // String-key fallback for learned recipe knowledge rows not yet present in
+        // the static numeric table (e.g. the 18 row==-1 DLC Abyss Blueprints).
+        for (uint32_t i = 0; i < s_snap.learnedCount; ++i)
+        {
+            if (knowledge::LookupSingleItemKey(s_snap.learnedKeys[i]) != 0u) continue;
+            char knowName[128] = {};
+            if (!game::KeyInTable(knowTableGlobal, s_snap.learnedRows[i], knowName, sizeof knowName)) continue;
+            const char* itemStrKey = knowledge::ResolveRecipeKnowledgeStringKey(knowName);
+            if (!itemStrKey) continue;
+            const Item* it = ItemDb::ByStringKey(itemStrKey);
+            if (!it || !it->key || Checklist::IsHiddenDevItem(*it)) continue;
+            if (!knowledge::IsRecipeKnowledgeTargetClass(it->klass.c_str())) continue;
+            mappedItems.push_back(it->key);
+        }
+        std::sort(mappedItems.begin(), mappedItems.end());
+        mappedItems.erase(std::unique(mappedItems.begin(), mappedItems.end()), mappedItems.end());
 
         std::vector<uint32_t> newItems;
         newItems.reserve(mappedItems.size());
@@ -7209,6 +7399,12 @@ namespace ml::loot
         const uintptr_t mgr = game::ActorManager();
         if (!mgr)
         {
+            if (g_hadActiveSession)
+            {
+                g_hadActiveSession = false;
+                TriggerPauseOnSaveChange(cfg, "ActorManager unloaded");
+            }
+            g_deadSince.clear();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
             g_status.actorManager = false;
@@ -7664,6 +7860,11 @@ namespace ml::loot
         Vec3 mp;
         if (!g_me || !game::WorldPos(g_me, &mp))
         {
+            if (g_hadActiveSession)
+            {
+                g_hadActiveSession = false;
+                TriggerPauseOnSaveChange(cfg, "player actor unloaded");
+            }
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
             g_status.actorManager = true;
@@ -7715,6 +7916,7 @@ namespace ml::loot
                 g_bodyEid = 0;
             }
         }
+        g_hadActiveSession = true;
         g_meRoute = game::Route(g_me);
         // Where to leave what a pet's search paid: the player, since the
         // search's sender is the pet. As Damiane or Oongka the enumeration
@@ -7726,8 +7928,8 @@ namespace ml::loot
         // lock. The live config is edited by the menu under that lock, so a
         // rule map read from it here could be torn mid-edit.
         LearnFromInventory(cfg, now);
-        if (g_me) SyncOwnedRoster(now);
-        if (g_me) SyncLearnedKnowledge(now);
+        if (g_me) SyncOwnedRoster(cfg, now);
+        if (g_me) SyncLearnedKnowledge(cfg, now);
         // Issue #32. Pets and companions follow the filters, off by default.
         if (cfg.petFilter && g_me) PetFilterTick(cfg, now);
         // Issue #32 probe, kept behind DeleteTestName in the ini and the
@@ -7795,6 +7997,7 @@ namespace ml::loot
             }
         }
         if (game::ItemTableState() == 0) game::ProbeItemTable();
+        else if (game::ItemTableState() > 0) game::RefreshItemTable();
         if (game::ItemTableState() > 0) hooks::ResolveInteractionRows();
 
         // Collect world objects in scan range.
@@ -7919,6 +8122,7 @@ namespace ml::loot
                 if (now - s_holdSince <= 5000) { s_holdUntil = now + hold; snprintf(s_holdWhy, sizeof s_holdWhy, "%s", why); }
                 g_done.clear();
                 g_searchAttempt.clear();
+                g_deadSince.clear();
                 if (actorOrRestart)
                 {
                     AcquireSRWLockExclusive(&g_confirmSearchLock);
@@ -8270,6 +8474,7 @@ namespace ml::loot
             }
             Fill(k);
             ++detailed;
+            if (k.dead == 1 && k.eid) g_deadSince.emplace(k.eid, now ? now : 1);
             if (k.dead == 1 && g_catchSent.count(k.eid)) ReleaseCatchHold(k.eid, Key(k));
             if (k.tid && k.db) { if (g_tidByEid.size() > 8192) g_tidByEid.clear(); g_tidByEid[k.eid] = k.tid; }
             else if (!k.db && k.node[0])
@@ -8482,6 +8687,17 @@ namespace ml::loot
             }
         }
 
+        static std::unordered_set<uint32_t> s_syncedOwnedWorldGear;
+        static uint64_t s_worldGearEpoch = 0;
+        {
+            const uint64_t curWorldGearEpoch = g_trackingSyncEpoch.load(std::memory_order_acquire);
+            if (s_worldGearEpoch != curWorldGearEpoch)
+            {
+                s_worldGearEpoch = curWorldGearEpoch;
+                s_syncedOwnedWorldGear.clear();
+            }
+        }
+
         std::vector<Verdict> verdicts(list.size());
         for (size_t i = 0; i < list.size(); ++i)
         {
@@ -8491,21 +8707,25 @@ namespace ml::loot
             // Verified player-owned/equipped world gear (v.own = c.mine || IsMine(c.parent))
             // is synced once per key into Checklist so equipped items not stored inside bag
             // buckets still count as owned on the World Map, Radar, and Checklist.
-            if (list[i].item && verdicts[i].own && list[i].db && list[i].db->key)
+            if (!IsTrackingPaused() && list[i].item && verdicts[i].own && list[i].db && list[i].db->key)
             {
-                static std::unordered_set<uint32_t> s_syncedOwnedWorldGear;
                 const uint32_t ownedKey = list[i].db->key;
                 if (s_syncedOwnedWorldGear.insert(ownedKey).second)
                     Checklist::ObserveOwnedKeys(&ownedKey, 1);
             }
             // Anything the mod would take always gets a row, even on the rare
-            // chance the ownership guess is wrong about it.
-            if (verdicts[i].own && !verdicts[i].loot) continue;
+            // chance the ownership guess is wrong about it. Keep excluded
+            // explosive/non-loot props out of Nearby when not lootable.
+            if ((verdicts[i].own || guards::IsExcludedNonLootPropPrefab(list[i].node)) && !verdicts[i].loot) continue;
             ++listed;
+            const bool isCorpse = (list[i].dead == 1);
+            const bool isRetired = list[i].banned || g_retiredEid.count(list[i].eid) != 0 ||
+                                   g_searched.count(Key(list[i])) != 0;
             const Item* itemRef = list[i].db ? list[i].db : NodeYield(list[i]);
             if (!itemRef && list[i].species) itemRef = CatchItem(list[i].species);
             const uint32_t itemKey = itemRef ? itemRef->key : 0;
-            const bool miss = itemKey != 0 && Checklist::IsMissing(itemKey);
+            const bool miss = !(isCorpse && (!verdicts[i].loot || isRetired)) &&
+                              itemKey != 0 && Checklist::IsMissing(itemKey);
             if (miss) ++missingNearby;
             const bool isChest = list[i].nodeType && KindFromName(list[i].nodeType->kind) == GatherKind::Container;
             int pk = static_cast<int>(PinKind::Custom);
@@ -8530,7 +8750,6 @@ namespace ml::loot
 
             const bool isWorn = (list[i].item && list[i].cat2 == 0x11) || (strcmp(verdicts[i].why, "worn by someone") == 0);
             const bool isLiving = (list[i].ai && list[i].dead != 1) || OnLivingCreature(list[i]) || (strcmp(verdicts[i].why, "on a living creature") == 0);
-            const bool isCorpse = (list[i].ai && list[i].dead == 1);
             const bool worldDropOrChest = !isWorn && !isLiving && !isCorpse &&
                                           (isRealChest || list[i].item || (!list[i].gather && verdicts[i].loot));
             bool parentIsLiving = false;
@@ -8546,7 +8765,7 @@ namespace ml::loot
                 }
             }
 
-            if (wPosValid && radarOpt.autoPinChests)
+            if (!IsTrackingPaused() && wPosValid && radarOpt.autoPinChests)
             {
                 guards::AutoPinInput ap{};
                 ap.isRealChest      = isRealChest;
@@ -8578,6 +8797,8 @@ namespace ml::loot
                 n.x = wPos.x; n.y = wPos.y; n.z = wPos.z;
                 n.itemKey = itemKey; n.pinKind = pk; n.checklistMissing = miss;
                 n.worldDropOrChest = worldDropOrChest;
+                n.isCorpse = isCorpse;
+                n.retired = isRetired;
                 strncpy(n.name, Label(list[i]), sizeof n.name - 1);
                 strncpy(n.klass, list[i].db ? list[i].db->klass.c_str() : list[i].speciesClass ? list[i].speciesClass : (list[i].gather ? "gather node" : list[i].dead == 1 ? "corpse" : ""), sizeof n.klass - 1);
                 if (verdicts[i].detail[0]) snprintf(n.verdict, sizeof n.verdict, "%s: %s", verdicts[i].why, verdicts[i].detail);
@@ -8860,6 +9081,9 @@ namespace ml::loot
         if (g_searchAttempt.size() > 4096)
             for (auto it = g_searchAttempt.begin(); it != g_searchAttempt.end();)
                 it = (now - it->second.when > 600000) ? g_searchAttempt.erase(it) : std::next(it);
+        if (g_deadSince.size() > 4096)
+            for (auto it = g_deadSince.begin(); it != g_deadSince.end();)
+                it = (now - it->second > 600000) ? g_deadSince.erase(it) : std::next(it);
 
         int armedNow[32]; int armedN = 0;
         if (act && !settling && !userPause)
@@ -8894,6 +9118,7 @@ namespace ml::loot
                     if (OffLimits(k.node)) continue;
                     if (Machinery(k.node, k.nodeType, false)) continue;
                     if (guards::IsUntypedSceneryFixture(k.node, k.nodeType && k.nodeType->tagged, false)) continue;
+                    if (guards::IsUntypedNonArmableFixture(k.node, k.nodeType != nullptr)) continue;
                     if (Trap(k.node, k.nodeType, false)) continue;
                     if (Mechanism(k.node, k.nodeType, false)) continue;
                     if (AttachedPart(k.node, k.nodeType)) continue;
@@ -8905,9 +9130,10 @@ namespace ml::loot
                     if (IsMechanism(k.node)) continue;
                     // Arming one of these has never filled and never will.
                     if (StatePick(k.nodeType)) continue;
-                    // Nor has a burlap sack's. Arming one held the break back a
-                    // pass at a time while it waited for a fill. Issue #223.
-                    if (k.nodeType && BreakableSack(k.node)) continue;
+                    // Nor has a burlap sack's or yielding breakable wickerbasket's.
+                    // Arming one held the break back a pass at a time while it waited
+                    // for a fill. Issue #223.
+                    if (BreakableContainer(k.node, k.nodeType)) continue;
                     // Arming used to consult no looting switch whatsoever. It
                     // reached for a node whose kind the player had turned off,
                     // and the verdict that would have refused it never ran,
@@ -9114,6 +9340,16 @@ namespace ml::loot
                         const bool confirmed = g_searched.count(key) != 0;
                         auto sa = g_searchAttempt.find(key);
                         const bool hasAtt = (sa != g_searchAttempt.end());
+                        if (!confirmed && !hasAtt)
+                        {
+                            auto ds = g_deadSince.find(k.eid);
+                            const DWORD deadSinceMs = (ds != g_deadSince.end()) ? ds->second : 0;
+                            if (!guards::IsCorpseDeathSettled(now, deadSinceMs, burst))
+                            {
+                                held("corpse just died, waiting for death settle before first search");
+                                continue;
+                            }
+                        }
                         if (!guards::CanRetryCorpseSearch(confirmed, hasAtt,
                                                           hasAtt ? sa->second.when : 0,
                                                           hasAtt ? sa->second.dist : 0.0f,
@@ -9123,7 +9359,9 @@ namespace ml::loot
                                                           burst ? g_burstId : 0))
                         {
                             held(confirmed ? "corpse already confirmed searched"
-                                           : "corpse search cooling down or not closer than previous attempt");
+                                           : (k.d > guards::kCorpseServerMaxRangeM
+                                                  ? "corpse outside server search range"
+                                                  : "corpse search cooling down or player walked away from corpse"));
                             continue;
                         }
                     }
@@ -9618,6 +9856,12 @@ namespace ml::loot
         const uintptr_t mgr = game::ActorManager();
         if (!mgr)
         {
+            if (g_hadActiveSession)
+            {
+                g_hadActiveSession = false;
+                TriggerPauseOnSaveChange(Settings::Snapshot(), "ActorManager unloaded");
+            }
+            g_deadSince.clear();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
             g_status.actorManager = false;
@@ -9995,6 +10239,35 @@ namespace ml::loot
         g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
         g_sessTop.clear();
         g_skippedAudit.clear();
+    }
+
+    void SetTrackingPaused(bool paused)
+    {
+        g_trackingPaused.store(paused, std::memory_order_release);
+        if (!paused)
+            g_autoPausedBySaveChange.store(false, std::memory_order_release);
+    }
+
+    bool IsTrackingPaused()
+    {
+        return g_trackingPaused.load(std::memory_order_acquire);
+    }
+
+    bool WasAutoPausedBySaveChange()
+    {
+        return g_autoPausedBySaveChange.load(std::memory_order_acquire);
+    }
+
+    void ClearSaveChangeAutoPause()
+    {
+        g_autoPausedBySaveChange.store(false, std::memory_order_release);
+    }
+
+    void ResetTrackingSyncCaches()
+    {
+        g_trackingSyncEpoch.fetch_add(1, std::memory_order_acq_rel);
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
     }
 
     int CopyDepletedNodes(DepletedNode* out, int max)

@@ -5,7 +5,9 @@
 #include <atomic>
 #include <cmath>
 #include <cstring>
+#include <mutex>
 #include <string>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -1368,6 +1370,48 @@ namespace ml::game
                 return btype;
         }
         return InvTypeLookup(2);
+    }
+
+    ml::loot::BucketCapPolicy ResolveBucketCapPolicy()
+    {
+        static SRWLOCK s_lock = SRWLOCK_INIT;
+        static ml::loot::BucketCapPolicy s_cached{};
+        static bool s_storageResolved = false;
+
+        AcquireSRWLockShared(&s_lock);
+        if (s_storageResolved)
+        {
+            ml::loot::BucketCapPolicy out = s_cached;
+            ReleaseSRWLockShared(&s_lock);
+            if (out.bagType == 0xFFFF)
+                out.bagType = BagBucketType();
+            return out;
+        }
+        ReleaseSRWLockShared(&s_lock);
+
+        ml::loot::BucketCapPolicy pol{};
+        pol.bagType = BagBucketType();
+
+        InvTypeRow rows[64] = {};
+        const int n = InvTypeRows(rows, 64, nullptr);
+        for (int i = 0; i < n; ++i)
+        {
+            if (!ml::loot::IsExpandableStorageTypeName(rows[i].name)) continue;
+            uint16_t btype = (rows[i].id != 0xFFFF) ? InvTypeLookup(rows[i].id) : 0xFFFF;
+            if (btype == 0xFFFF && rows[i].idx != 0xFFFF)
+                btype = rows[i].idx;
+            if (btype != 0xFFFF && btype != pol.bagType)
+                pol.AddStorageType(btype);
+        }
+
+        if (pol.storageTypeCount > 0)
+        {
+            AcquireSRWLockExclusive(&s_lock);
+            s_cached = pol;
+            s_storageResolved = true;
+            ReleaseSRWLockExclusive(&s_lock);
+        }
+        return pol;
     }
 
     static int32_t FindBucketMoveRule(uint16_t srcBucketType, uint16_t dstBucketType, bool logMissing = true);
@@ -2795,6 +2839,8 @@ namespace ml::game
     // ------------------------------------------------------------- tables ----
     static int      g_tableState = 0;
     static unsigned g_defsOff = kOff_Table_DefsA;
+    static int      g_lastLiveReadable = 0;
+    static uint32_t g_lastLiveCount = 0;
 
     static uintptr_t DefFor(uintptr_t global, uint32_t row, unsigned defsOff)
     {
@@ -2809,7 +2855,7 @@ namespace ml::game
     {
         const uintptr_t def = DefFor(global, row, defsOff);
         if (g_table3840) keyOff = kOff_Entry3840_Name;
-        return def && mem::ReadEngineString(def + keyOff, out, n) && strlen(out) >= 2;
+        return def && mem::ReadTableKeyString(def + keyOff, out, n) && strlen(out) >= 2;
     }
 
     uint32_t ItemTableCount()
@@ -2923,6 +2969,22 @@ namespace ml::game
         }
     }
 
+    static void LogDiscoverItem(uint32_t row, const char* key)
+    {
+        if (!key || !*key || !Settings::Get().debugLog) return;
+        static std::mutex s_mu;
+        static std::unordered_set<std::string> s_seen;
+        std::string sig = std::to_string(row) + "|" + key;
+        bool emit = false;
+        {
+            std::lock_guard<std::mutex> lk(s_mu);
+            if (s_seen.size() < 4096 && s_seen.insert(std::move(sig)).second)
+                emit = true;
+        }
+        if (emit)
+            LOG("[discover] item row=%u key=%s", row, key);
+    }
+
     int ProbeItemTable()
     {
         if (g_tableState != 0) return g_tableState;
@@ -2981,6 +3043,8 @@ namespace ml::game
             // as nothing there until the live order is adopted. The live order
             // comes from each row's own key, so it holds on any build.
             const ItemDb::LiveRows lr = ItemDb::SetLiveRows(keyByRow);
+            g_lastLiveReadable = readable;
+            g_lastLiveCount = count < 0x10000 ? count : 0x10000;
             LOG("[table] iteminfo: %u rows in the 1.0.0.3663 layout, %d built, %d with a readable key, %d unreadable; shipped rows agree on %d",
                 count, built, readable, static_cast<int>(unread.size()), match);
             LOG("[table] iteminfo live rows: %d at the row our table gives them, %d found by key at another row or one our table leaves out, %d keys our table does not know",
@@ -2999,6 +3063,7 @@ namespace ml::game
                 {
                     if (keyByRow[row].empty()) continue;
                     const Item* it = ItemDb::ByStringKey(keyByRow[row].c_str());
+                    if (!it) LogDiscoverItem(row, keyByRow[row].c_str());
                     if (it && it->row == static_cast<int>(row)) continue;
                     if (!n) w = snprintf(line, sizeof line, "[table] row by key:");
                     w += snprintf(line + w, sizeof line - w, " %u=%s(%d)", row, keyByRow[row].c_str(), it ? it->row : -2);
@@ -3036,6 +3101,44 @@ namespace ml::game
         return g_tableState;
     }
     int ItemTableState() { return g_tableState; }
+    void RefreshItemTable()
+    {
+        if (g_tableState <= 0 || !(g_table3663 || g_table3840) || !g_f.itemTableGlobal || !ItemDb::Loaded()) return;
+        const uint32_t count = ItemTableCount();
+        const uint32_t capped = count < 0x10000 ? count : 0x10000;
+        if (!capped || ItemDb::AllRowsLiveVerified(capped)) return;
+        static ULONGLONG s_lastRefresh = 0;
+        const ULONGLONG now = GetTickCount64();
+        if (s_lastRefresh && now - s_lastRefresh < 15000) return;
+        s_lastRefresh = now;
+        std::vector<std::string> keyByRow(capped);
+        int readable = 0;
+        bool needsUpdate = false;
+        const bool debugLog = Settings::Get().debugLog;
+        for (uint32_t row = 0; row < capped; ++row)
+        {
+            if (!DefFor(g_f.itemTableGlobal, row, kOff_Table_DefsA)) continue;
+            char key[96];
+            if (!KeyAt(g_f.itemTableGlobal, row, kOff_Table_DefsA, key, sizeof key)) continue;
+            ++readable;
+            keyByRow[row] = key;
+            const Item* wanted = ItemDb::ByStringKey(key);
+            if (!wanted && debugLog)
+                LogDiscoverItem(row, key);
+            if (!ItemDb::IsRowLiveVerified(static_cast<int>(row)) ||
+                ItemDb::ByRow(static_cast<int>(row)) != wanted)
+                needsUpdate = true;
+        }
+        if (needsUpdate)
+        {
+            const int prev = g_lastLiveReadable;
+            const ItemDb::LiveRows lr = ItemDb::SetLiveRows(keyByRow);
+            g_lastLiveReadable = readable;
+            g_lastLiveCount = capped;
+            LOG("[table] iteminfo live rows refreshed: %d -> %d readable (+%d newly mapped, %d total by key)",
+                prev, readable, lr.added, lr.byKey);
+        }
+    }
     bool ItemTableLazy() { return g_table3663 && !g_table3840; }
     bool Tables3840() { return g_table3840; }
 

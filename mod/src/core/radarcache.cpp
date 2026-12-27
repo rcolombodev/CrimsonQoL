@@ -388,13 +388,17 @@ namespace ml::RadarCache
             for (int i = 0; i < nearbyCount; ++i)
             {
                 const LiveInput& ln = nearby[i];
+                if (ln.isCorpse && (!ln.lootable || ln.retired)) continue;
                 if (ln.isChest && openedCheck(ln.x, ln.y, ln.z)) continue;
                 const float dx = ln.x - px;
                 const float dz = ln.z - pz;
                 const float dist = std::hypot(dx, dz);
                 if (dist > range) continue;
                 const bool ownedItem = (ln.itemKey != 0 && ownedCheck(ln.itemKey));
-                if (!ln.lootable && !ln.isChest && !ln.missing && ownedItem) continue;
+                if (!ln.lootable && !ln.isChest && !ln.missing && !ln.isGoalNeed)
+                {
+                    if (ln.retired || ln.itemKey == 0 || ownedItem) continue;
+                }
                 if (ln.itemKey && !ln.isGoalNeed && !ln.isChest && !ln.lootable && !matchesFilters(ln.category, ln.tier))
                     continue;
 

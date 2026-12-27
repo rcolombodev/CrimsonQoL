@@ -35,6 +35,52 @@ namespace ml::mem
     bool ReadCString(uintptr_t a, char* out, size_t n);
     // Engine string: slot -> string object -> first qword = char*.
     bool ReadEngineString(uintptr_t slot, char* out, size_t n);
+
+    // Strict 3-byte UTF-8 Unicode Roman numeral check (U+2160..U+217F: E2 85 A0..BF,
+    // used by 5 Goblin_Merchant_Fabric_*_Ⅲ/Ⅳ/Ⅵ iteminfo string keys).
+    inline bool IsUtf8RomanNumeral3(uint8_t b0, uint8_t b1, uint8_t b2)
+    {
+        return b0 == 0xE2 && b1 == 0x85 && b2 >= 0xA0 && b2 <= 0xBF;
+    }
+
+    // Pure validator for known-offset static table keys: printable ASCII plus
+    // strict 3-byte UTF-8 Roman numerals only. Rejects arbitrary/truncated >= 0x80 bytes.
+    inline bool ValidateTableKeyCString(const char* src, char* out, size_t n)
+    {
+        if (!src || !out || n == 0) return false;
+        size_t i = 0;
+        while (i < n - 1)
+        {
+            const uint8_t b0 = static_cast<uint8_t>(src[i]);
+            if (b0 == 0) break;
+            if (b0 >= 0x20 && b0 <= 0x7E)
+            {
+                out[i++] = static_cast<char>(b0);
+                continue;
+            }
+            if (b0 == 0xE2)
+            {
+                if (i + 3 > n - 1) return false;
+                const uint8_t b1 = static_cast<uint8_t>(src[i + 1]);
+                const uint8_t b2 = static_cast<uint8_t>(src[i + 2]);
+                if (!IsUtf8RomanNumeral3(b0, b1, b2)) return false;
+                out[i]     = static_cast<char>(b0);
+                out[i + 1] = static_cast<char>(b1);
+                out[i + 2] = static_cast<char>(b2);
+                i += 3;
+                continue;
+            }
+            return false;
+        }
+        if (src[i] != 0) return false;
+        out[i] = 0;
+        return i > 0;
+    }
+
+    // Known-offset static table key readers (printable ASCII + strict UTF-8 Roman numerals).
+    // Heuristic pointer-probing callers must continue using strict-ASCII ReadCString / ReadEngineString.
+    bool ReadTableKeyCString(uintptr_t a, char* out, size_t n);
+    bool ReadTableKeyString(uintptr_t slot, char* out, size_t n);
     // Pointer chain helper: *(p + off), plausible and readable.
     uintptr_t Deref(uintptr_t p, unsigned off);
 

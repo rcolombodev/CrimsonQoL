@@ -42,6 +42,8 @@
 #include "../hooks/dx12_hook.h"
 #include "../hooks/input.h"
 #include "../hooks/xinput_hook.h"
+#include "../loot/bonds.h"
+#include "../loot/bonds_tab.h"
 #include "../loot/engine.h"
 #include "../loot/events.h"
 #include "../loot/game.h"
@@ -333,7 +335,8 @@ namespace ml::gui
     // Chamfered dark-fantasy button helper so text breathes without generic pill rounding.
     static bool PrettyButton(const char* label, bool active = false, const ImVec4* customFill = nullptr,
                              float padX = 12.0f, float padY = 6.0f, float rounding = 5.0f,
-                             const ImVec4* customBorder = nullptr, const ImVec4* customHover = nullptr)
+                             const ImVec4* customBorder = nullptr, const ImVec4* customHover = nullptr,
+                             float fixedW = 0.0f)
     {
         const ImVec4 activeFill(kCrimson.x * 0.88f, kCrimson.y * 0.88f, kCrimson.z * 0.88f, kCrimson.w);
         const ImVec4 fill = customFill ? *customFill : (active ? activeFill : ImVec4(0.086f, 0.098f, 0.122f, 0.92f));
@@ -354,7 +357,7 @@ namespace ml::gui
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
         ImGui::PushStyleColor(ImGuiCol_Border, rim);
-        const bool pressed = ImGui::Button(label);
+        const bool pressed = ImGui::Button(label, ImVec2(fixedW > 0.0f ? fixedW : 0.0f, 0.0f));
         ImGui::PopStyleColor(4);
         ImGui::PopStyleVar(3);
         return pressed;
@@ -1321,6 +1324,8 @@ namespace ml::gui
         s_popState.timeFrac = 1.0f - std::clamp(static_cast<float>(elapsed) / static_cast<float>(kPopDurationMs), 0.0f, 1.0f);
     }
 
+    static const char* ItemDisplayName(const Item* it);
+
     struct LootTickerItem
     {
         uint32_t    itemKey = 0;
@@ -1354,11 +1359,15 @@ namespace ml::gui
             int have = 0, need = 0;
             const bool hasGoal = Checklist::MatchesActiveGoalNeed(*it, &have, &need);
 
+            const char* dispName = ItemDisplayName(it);
+            const std::string resolvedName = (dispName && *dispName) ? dispName : it->name;
+
             bool merged = false;
             for (auto& cur : s_lootTicker)
             {
                 if (cur.itemKey == it->key)
                 {
+                    cur.name = resolvedName;
                     cur.count += drained[i].count;
                     cur.expiresAt = now + kLootTickerDurationMs;
                     cur.hasGoal = hasGoal;
@@ -1374,7 +1383,7 @@ namespace ml::gui
                     s_lootTicker.erase(s_lootTicker.begin());
                 LootTickerItem item;
                 item.itemKey   = it->key;
-                item.name      = it->name;
+                item.name      = resolvedName;
                 item.tier      = it->tier;
                 item.count     = drained[i].count;
                 item.expiresAt = now + kLootTickerDurationMs;
@@ -1604,19 +1613,126 @@ namespace ml::gui
         ImGui::TextColored(on ? kGood : kWarn, "%s", on ? TR(onText) : TR(offText));
     }
 
+    struct BindingRowLayout
+    {
+        float rowX     = 0.0f;
+        float rowY     = 0.0f;
+        float rowW     = 0.0f;
+        float labelW   = 0.0f;
+        float pillX    = 0.0f;
+        float pillW    = 0.0f;
+        float col3X    = 0.0f;
+        float col3W    = 0.0f;
+        float primaryW = 0.0f;
+        float clearW   = 0.0f;
+        float btnGap   = 0.0f;
+        float btnH     = 0.0f;
+        float padX     = 10.0f;
+        float padY     = 4.0f;
+    };
+
+    static BindingRowLayout CalcBindingRowLayout(const char* primaryLabel)
+    {
+        BindingRowLayout L;
+        const ImVec2 cur = ImGui::GetCursorScreenPos();
+        L.rowX   = cur.x;
+        L.rowY   = cur.y;
+        L.rowW   = std::max(320.0f * g_scale, ImGui::GetContentRegionAvail().x);
+        L.padX   = 10.0f;
+        L.padY   = 4.0f;
+        L.btnH   = ImGui::GetFontSize() + L.padY * 2.0f * g_scale;
+        L.btnGap = 6.0f * g_scale;
+
+        const float pTextW = std::max(ImGui::CalcTextSize(primaryLabel).x,
+                                      std::max(ImGui::CalcTextSize(TR("Set")).x, ImGui::CalcTextSize(TR("Rebind")).x));
+        const float cTextW = ImGui::CalcTextSize(TR("Clear")).x;
+        L.primaryW = std::ceil(std::max(74.0f * g_scale, pTextW + L.padX * 2.0f * g_scale));
+        L.clearW   = std::ceil(std::max(60.0f * g_scale, cTextW + L.padX * 2.0f * g_scale));
+        L.col3W    = L.primaryW + L.btnGap + L.clearW;
+
+        const float notSetW = ImGui::CalcTextSize(TR("not set")).x + 24.0f * g_scale;
+        L.pillW = std::ceil(std::min(184.0f * g_scale, std::max(std::max(132.0f * g_scale, notSetW), L.rowW * 0.22f)));
+
+        const float colGap = 12.0f * g_scale;
+        L.labelW = std::max(120.0f * g_scale, L.rowW - L.pillW - L.col3W - colGap * 2.0f);
+        L.pillX  = L.rowX + L.labelW + colGap;
+        L.col3X  = L.pillX + L.pillW + colGap;
+        return L;
+    }
+
+    static void DrawBindingPill(ImDrawList* dl, float x, float y, float w, float h, const char* text, bool isBound)
+    {
+        const ImVec2 p0(x, y);
+        const ImVec2 p1(x + w, y + h);
+        const float r = 3.0f * g_scale;
+        dl->AddRectFilled(p0, p1, IM_COL32(10, 12, 16, 224), r);
+        const ImU32 rimCol = isBound ? IM_COL32(196, 173, 132, 118) : IM_COL32(137, 145, 160, 56);
+        dl->AddRect(p0, p1, rimCol, r, 0, 1.0f * g_scale);
+
+        ImFont* font = ImGui::GetFont();
+        const float fontSz = ImGui::GetFontSize();
+        char fitBuf[96];
+        const float maxTextW = std::max(24.0f * g_scale, w - 14.0f * g_scale);
+        const char* shown = FitCardLabelBuf(font, fontSz, text ? text : "", maxTextW, fitBuf, sizeof fitBuf);
+        const ImVec2 tsz = font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, shown);
+        const ImVec2 tp(x + (w - tsz.x) * 0.5f, y + (h - tsz.y) * 0.5f);
+        const ImU32 txtCol = isBound
+            ? ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp)
+            : IM_COL32(142, 149, 162, 178);
+        dl->AddText(font, fontSz, tp, txtCol, shown);
+    }
+
+    static void FinishBindingRow(ImDrawList* dl, const BindingRowLayout& L, float rowBottomY, bool drawDivider)
+    {
+        if (drawDivider)
+        {
+            const float divY = rowBottomY + 5.0f * g_scale;
+            dl->AddLine(ImVec2(L.rowX, divY), ImVec2(L.rowX + L.rowW, divY), IM_COL32(196, 173, 132, 34), 1.0f * g_scale);
+            ImGui::SetCursorScreenPos(ImVec2(L.rowX, divY + 6.0f * g_scale));
+        }
+        else
+        {
+            ImGui::SetCursorScreenPos(ImVec2(L.rowX, rowBottomY + 2.0f * g_scale));
+        }
+        ImGui::Dummy(ImVec2(L.rowW, 0.0f));
+    }
+
     // One row of the key table: name, current key, rebind button, capture state.
     // Capturing a pad shortcut: hold two buttons, let go, and whatever was
     // held at the widest point is the shortcut. Waiting for the release is what
     // lets someone press them slightly apart, which everyone does.
-    static bool PadRow(const char* label, unsigned& mask, int target)
+    static bool PadRow(const char* label, unsigned& mask, int target, bool drawDivider = true)
     {
         State& st = State::Get();
         bool dirty = false;
         ImGui::PushID(target);
-        ImGui::TextUnformatted(TR(label));
-        s_rowLabel.Next();
-        ImGui::TextDisabled("%s", hooks::PadChordName(mask));
-        s_rowValue.Next();
+
+        const BindingRowLayout L = CalcBindingRowLayout(TR("Set"));
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const char* lbl = TR(label);
+        const float lblH = ImGui::CalcTextSize(lbl, nullptr, false, L.labelW).y;
+        const float rowContentH = std::max(L.btnH, lblH);
+
+        // Column 1: Action label
+        ImGui::SetCursorScreenPos(ImVec2(L.rowX, L.rowY + (rowContentH - lblH) * 0.5f));
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + L.labelW);
+        ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s", lbl);
+        ImGui::PopTextWrapPos();
+        float rowBottomY = std::max(L.rowY + rowContentH, ImGui::GetItemRectMax().y);
+
+        // Column 2: Recessed binding pill
+        const char* rawPad = hooks::PadChordName(mask);
+        const bool isBound = (mask != 0 && rawPad && std::strcmp(rawPad, "not set") != 0);
+        const char* padDisp = isBound ? rawPad : TR("not set");
+        const float btnY = L.rowY + (rowContentH - L.btnH) * 0.5f;
+        DrawBindingPill(dl, L.pillX, btnY, L.pillW, L.btnH, padDisp, isBound);
+
+        // Column 3: Uniform action buttons / capture state
+        const ImVec4 rowBorder = ml::ui::Tokens::kHairline;
+        const ImVec4 clearBorder(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, 0.44f);
+        const ImVec4 clearHover(kCrimson.x, kCrimson.y, kCrimson.z, 0.26f);
+
+        ImGui::SetCursorScreenPos(ImVec2(L.col3X, btnY));
         if (st.rebindCapture && g_rebindTarget == target)
         {
             static unsigned s_widest = 0;
@@ -1627,14 +1743,35 @@ namespace ml::gui
             if (KeyDown(VK_ESCAPE)) { s_widest = 0; st.rebindCapture = false; g_rebindTarget = -1; }
             else if (!held && bits >= 2) { mask = s_widest; s_widest = 0; dirty = true; st.rebindCapture = false; g_rebindTarget = -1; }
             else if (!held && bits == 1) { s_widest = 0; }   // one button is not a shortcut, start over
-            else if (bits) ImGui::TextColored(Accent(), TR("%s, let go to keep it"), hooks::PadChordName(s_widest));
-            else ImGui::TextColored(Accent(), TR("hold two buttons (Escape cancels)"));
+            else
+            {
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + L.col3W);
+                if (bits) ImGui::TextColored(Accent(), TR("%s, let go to keep it"), hooks::PadChordName(s_widest));
+                else ImGui::TextColored(Accent(), "%s", TR("hold two buttons (Escape cancels)"));
+                ImGui::PopTextWrapPos();
+                rowBottomY = std::max(rowBottomY, ImGui::GetItemRectMax().y);
+            }
         }
         else if (!st.rebindCapture)
         {
-            if (ImGui::SmallButton(TR("Set"))) { st.rebindCapture = true; g_rebindTarget = target; }
-            if (mask) { ImGui::SameLine(); if (ImGui::SmallButton(TR("Clear"))) { mask = 0; dirty = true; } }
+            if (PrettyButton(TR("Set"), false, nullptr, L.padX, L.padY, 3.0f, &rowBorder, nullptr, L.primaryW))
+            {
+                st.rebindCapture = true;
+                g_rebindTarget = target;
+            }
+            if (mask)
+            {
+                ImGui::SameLine(0.0f, L.btnGap);
+                if (PrettyButton(TR("Clear"), false, nullptr, L.padX, L.padY, 3.0f, &clearBorder, &clearHover, L.clearW))
+                {
+                    mask = 0;
+                    dirty = true;
+                }
+            }
+            rowBottomY = std::max(rowBottomY, ImGui::GetItemRectMax().y);
         }
+
+        FinishBindingRow(dl, L, rowBottomY, drawDivider);
         ImGui::PopID();
         return dirty;
     }
@@ -1747,28 +1884,76 @@ namespace ml::gui
         return true;
     }
 
-    static bool KeyRow(const char* label, Config& c, int target)
+    static bool KeyRow(const char* label, Config& c, int target, const char* helpText = nullptr, bool drawDivider = true)
     {
         State& st = State::Get();
         bool dirty = false;
         s_keyRowLabel[target] = label;
         int& vk = *KeySlot(c, target);
         ImGui::PushID(target);
-        ImGui::TextUnformatted(TR(label));
-        s_rowLabel.Next();
-        ImGui::Text("%s", Settings::KeyName(vk));
-        s_rowValue.Next();
+
+        const BindingRowLayout L = CalcBindingRowLayout(TR("Rebind"));
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const char* lbl = TR(label);
+        const bool hasHelp = (helpText && helpText[0]);
+        const float helpReserve = hasHelp ? (ImGui::CalcTextSize("(?)").x + 10.0f * g_scale) : 0.0f;
+        const float textWrapW = std::max(80.0f * g_scale, L.labelW - helpReserve);
+        const float lblH = ImGui::CalcTextSize(lbl, nullptr, false, textWrapW).y;
+        const float rowContentH = std::max(L.btnH, lblH);
+
+        // Column 1: Action label (+ optional inline help marker)
+        ImGui::SetCursorScreenPos(ImVec2(L.rowX, L.rowY + (rowContentH - lblH) * 0.5f));
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + textWrapW);
+        ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s", lbl);
+        ImGui::PopTextWrapPos();
+        float rowBottomY = std::max(L.rowY + rowContentH, ImGui::GetItemRectMax().y);
+        if (hasHelp)
+        {
+            ImGui::SameLine(0.0f, 6.0f * g_scale);
+            ImGui::TextDisabled("(?)");
+            if (ImGui::BeginItemTooltip())
+            {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+                ImGui::TextUnformatted(TR(helpText));
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
+
+        // Column 2: Recessed binding pill
+        const char* rawKey = Settings::KeyName(vk);
+        const bool isBound = (vk != 0 && rawKey && std::strcmp(rawKey, "not set") != 0);
+        const char* keyDisp = isBound ? rawKey : TR("not set");
+        const float btnY = L.rowY + (rowContentH - L.btnH) * 0.5f;
+        DrawBindingPill(dl, L.pillX, btnY, L.pillW, L.btnH, keyDisp, isBound);
+
+        // Column 3: Uniform action buttons / capture state
+        const ImVec4 rowBorder = ml::ui::Tokens::kHairline;
+        const ImVec4 clearBorder(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, 0.44f);
+        const ImVec4 clearHover(kCrimson.x, kCrimson.y, kCrimson.z, 0.26f);
+
+        ImGui::SetCursorScreenPos(ImVec2(L.col3X, btnY));
         if (st.rebindCapture && g_rebindTarget == target)
         {
-            ImGui::TextColored(Accent(), TR("press a key (Escape cancels)"));
-            if (s_cap.combo) ImGui::TextColored(kWarn, "%s", TR("One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held."));
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + L.col3W);
+            ImGui::TextColored(Accent(), "%s", TR("press a key (Escape cancels)"));
+            ImGui::PopTextWrapPos();
+            rowBottomY = std::max(rowBottomY, ImGui::GetItemRectMax().y);
+            if (s_cap.combo)
+            {
+                ImGui::SetCursorScreenPos(ImVec2(L.rowX, rowBottomY + 3.0f * g_scale));
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + L.rowW);
+                ImGui::TextColored(kWarn, "%s", TR("One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held."));
+                ImGui::PopTextWrapPos();
+                rowBottomY = std::max(rowBottomY, ImGui::GetItemRectMax().y);
+            }
             const int got = CaptureStep(s_cap, KeyDown);
             if (got > 0 && got != vk && TakeKey(c, target, got)) { vk = got; dirty = true; }
             if (got >= 0) { st.rebindCapture = false; g_rebindTarget = -1; s_cap = Capture{}; }
         }
         else if (!st.rebindCapture)
         {
-            if (ImGui::SmallButton(TR("Rebind")))
+            if (PrettyButton(TR("Rebind"), false, nullptr, L.padX, L.padY, 3.0f, &rowBorder, nullptr, L.primaryW))
             {
                 st.rebindCapture = true; g_rebindTarget = target;
                 s_cap = Capture{};
@@ -1778,8 +1963,19 @@ namespace ml::gui
             // September 2026: a controller player with every spare key taken by
             // other mods, and a 0 in the ini came back as the default. The
             // menu key stays, because the menu is where a key gets bound again.
-            if (target != 0 && vk) { ImGui::SameLine(); if (ImGui::SmallButton(TR("Clear"))) { vk = 0; dirty = true; } }
+            if (target != 0 && vk)
+            {
+                ImGui::SameLine(0.0f, L.btnGap);
+                if (PrettyButton(TR("Clear"), false, nullptr, L.padX, L.padY, 3.0f, &clearBorder, &clearHover, L.clearW))
+                {
+                    vk = 0;
+                    dirty = true;
+                }
+            }
+            rowBottomY = std::max(rowBottomY, ImGui::GetItemRectMax().y);
         }
+
+        FinishBindingRow(dl, L, rowBottomY, drawDivider);
         ImGui::PopID();
         return dirty;
     }
@@ -1832,8 +2028,53 @@ namespace ml::gui
         return false;
     }
 
+    static bool PrettyConfirmButton(const char* id, const char* label, const char* armedLabel,
+                                    bool needsConfirm, float padX = 12.0f, float padY = 5.0f,
+                                    float rounding = 3.0f, bool destructive = false)
+    {
+        ImGui::PushID(id);
+        bool go = false;
+        const ImVec4 neutralBorder = ml::ui::Tokens::kHairline;
+        const ImVec4 dangerBorder(kCrimsonHi.x, kCrimsonHi.y, kCrimsonHi.z, 0.48f);
+        const ImVec4 dangerHover(kCrimson.x, kCrimson.y, kCrimson.z, 0.28f);
+        const ImVec4 dangerText(0.92f, 0.68f, 0.66f, 0.96f);
+
+        auto drawUnarmed = [&]() -> bool {
+            if (destructive)
+                ImGui::PushStyleColor(ImGuiCol_Text, dangerText);
+            const bool pressed = PrettyButton(label, false, nullptr, padX, padY, rounding,
+                                              destructive ? &dangerBorder : &neutralBorder,
+                                              destructive ? &dangerHover : nullptr);
+            if (destructive)
+                ImGui::PopStyleColor();
+            return pressed;
+        };
+
+        if (!needsConfirm)
+        {
+            if (drawUnarmed()) { s_armed.clear(); go = true; }
+        }
+        else if (Armed(id))
+        {
+            if (PrettyButton(armedLabel, true, nullptr, padX, padY, rounding))
+            {
+                s_armed.clear();
+                go = true;
+            }
+        }
+        else if (drawUnarmed())
+        {
+            s_armed = id;
+            s_armedUntil = GetTickCount() + 4000;
+        }
+        ImGui::PopID();
+        return go;
+    }
+
     static bool SaveCollectionNow();
-    static void ReloadCollectionState();
+    static void ReloadCollectionState(bool stampEmptyChecklist = false);
+    static void DrawOperatingModeSection(Config& c);
+    static void DrawProfilesSection(Config& c);
 
     // Presets capture settings; backups also include the saved collection state.
     static void DrawPresets()
@@ -1955,7 +2196,8 @@ namespace ml::gui
             {
                 if (s_bakCollection[s_bakSel])
                 {
-                    ReloadCollectionState();
+                    ReloadCollectionState(true);
+                    loot::ResetTrackingSyncCaches();
                     say("Settings and collection restored.");
                 }
                 else say("Settings restored; this older backup has no collection data.");
@@ -2003,7 +2245,7 @@ namespace ml::gui
             dlg.nFilterIndex = 1; dlg.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY;
             if (GetOpenFileNameW(&dlg))
             {
-                if (Settings::ImportPortableBackup(file)) { ReloadCollectionState(); say(TR("Portable backup imported and restored.")); refresh(); }
+                if (Settings::ImportPortableBackup(file)) { ReloadCollectionState(true); loot::ResetTrackingSyncCaches(); say(TR("Portable backup imported and restored.")); refresh(); }
                 else say(TR("This file is not a valid CrimsonQoL backup, or it could not be restored."));
             }
         }
@@ -2024,6 +2266,8 @@ namespace ml::gui
     static void TabGeneral(Config& c)
     {
         bool dirty = false;
+        DrawOperatingModeSection(c);
+        DrawProfilesSection(c);
         ml::ui::Widgets::SectionCardBegin("gen_auto", TR("Automation"), nullptr, g_fontSub, g_scale);
         if (CfgToggle(TR("Auto-loot enabled"), &c.enabled,
                       "The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works."))
@@ -2036,17 +2280,19 @@ namespace ml::gui
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("gen_keys", TR("Keys"), nullptr, g_fontSub, g_scale);
-        dirty |= KeyRow("Open and close this menu", c, 0);
-        Help(TR("One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held."));
-        dirty |= KeyRow("Auto-loot on / off", c, 1);
-        dirty |= KeyRow("Loot everything in range once", c, 2);
-        dirty |= KeyRow("Watch mode (menu stays up, you keep playing)", c, 3);
-        dirty |= KeyRow("Take goods that belong to someone, on / off", c, 4);
-        Help(TR("Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu."));
-        dirty |= KeyRow("Mark nearby chest opened", c, 5);
+        dirty |= KeyRow("Open and close this menu", c, 0,
+                        "One key on its own. Ctrl and Alt combinations are never read, because these keys stay quiet while Ctrl or Alt is held.", true);
+        dirty |= KeyRow("Auto-loot on / off", c, 1, nullptr, true);
+        dirty |= KeyRow("Loot everything in range once", c, 2, nullptr, true);
+        dirty |= KeyRow("Watch mode (menu stays up, you keep playing)", c, 3, nullptr, true);
+        dirty |= KeyRow("Take goods that belong to someone, on / off", c, 4,
+                        "Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.", true);
+        dirty |= KeyRow("Mark nearby chest opened", c, 5, nullptr, false);
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Language"));
+        ml::ui::Widgets::SectionCardBegin("gen_lang", TR("Language"),
+                                          TR("Choose the interface language or load a custom translation file."),
+                                          g_fontSub, g_scale);
         {
             // The box follows the setting whenever something other than the box
             // changes it. Set only once, it kept the old code after a preset or
@@ -2084,7 +2330,46 @@ namespace ml::gui
             // the mod has no name for it.
             const Text::Lang* cur = english ? nullptr : Text::Find(c.language.c_str());
             const char* preview = english ? TR("English") : cur ? cur->name : c.language.c_str();
-            ImGui::SetNextItemWidth(240 * g_scale);
+
+            const float availW = std::max(220.0f * g_scale, ImGui::GetContentRegionAvail().x);
+            const ImVec4 fieldBg(0.086f, 0.098f, 0.122f, 0.94f);
+            const ImVec4 fieldHov(0.118f, 0.130f, 0.160f, 0.96f);
+            const ImVec4 fieldAct(0.135f, 0.145f, 0.175f, 0.98f);
+            const ImVec4 comboBtn(0.110f, 0.122f, 0.150f, 0.96f);
+            const ImVec4 comboBtnHov(kGold.x, kGold.y, kGold.z, 0.24f);
+            const ImVec4 comboBtnAct(kGold.x, kGold.y, kGold.z, 0.34f);
+            const ImVec4 langBorder = ml::ui::Tokens::kHairline;
+
+            const char* lblLang = TR("Interface language");
+            const char* lblCode = TR("Custom code");
+            const float fieldLabelW = std::ceil(std::max(ImGui::CalcTextSize(lblLang).x, ImGui::CalcTextSize(lblCode).x)) + 14.0f * g_scale;
+
+            auto pushFieldStyle = [&]() {
+                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f * g_scale, 5.0f * g_scale));
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f * g_scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * g_scale);
+                ImGui::PushStyleColor(ImGuiCol_FrameBg, fieldBg);
+                ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, fieldHov);
+                ImGui::PushStyleColor(ImGuiCol_FrameBgActive, fieldAct);
+                ImGui::PushStyleColor(ImGuiCol_Button, comboBtn);
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, comboBtnHov);
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive, comboBtnAct);
+                ImGui::PushStyleColor(ImGuiCol_Border, langBorder);
+            };
+            auto popFieldStyle = []() {
+                ImGui::PopStyleColor(7);
+                ImGui::PopStyleVar(3);
+            };
+
+            // Row 1: Styled obsidian/gold language selector combo
+            const float row1LocalX = ImGui::GetCursorPosX();
+            pushFieldStyle();
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", lblLang);
+            ImGui::SameLine();
+            ImGui::SetCursorPosX(row1LocalX + fieldLabelW);
+            const float comboW = std::min(300.0f * g_scale, std::max(180.0f * g_scale, availW - fieldLabelW));
+            ImGui::SetNextItemWidth(comboW);
             if (ImGui::BeginCombo("##builtin", preview, ImGuiComboFlags_HeightLarge))
             {
                 if (ImGui::Selectable(TR("English"), english)) pick("");
@@ -2097,19 +2382,48 @@ namespace ml::gui
                 }
                 ImGui::EndCombo();
             }
+            popFieldStyle();
 
-            ImGui::SetNextItemWidth(120 * g_scale);
-            ImGui::InputTextWithHint("##lang", TR("blank for English"), s_lang, sizeof s_lang);
+            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+
+            // Row 2: Custom language code input + aligned action buttons
+            const float row2LocalX  = ImGui::GetCursorPosX();
+            const float row2ScreenX = ImGui::GetCursorScreenPos().x;
+            const float row2MaxX    = row2ScreenX + availW;
+            pushFieldStyle();
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", lblCode);
             ImGui::SameLine();
-            if (ImGui::Button(TR("Use this language")))
+            ImGui::SetCursorPosX(row2LocalX + fieldLabelW);
+            const float codeW = std::min(150.0f * g_scale, std::max(110.0f * g_scale, availW - fieldLabelW));
+            ImGui::SetNextItemWidth(codeW);
+            ImGui::InputTextWithHint("##lang", TR("blank for English"), s_lang, sizeof s_lang);
+            popFieldStyle();
+
+            const float btnGap = 8.0f * g_scale;
+            const char* useLbl = TR("Use this language");
+            const char* tplLbl = TR("Write translation template");
+            const float useW = ImGui::CalcTextSize(useLbl).x + 24.0f * g_scale;
+            const float tplW = ImGui::CalcTextSize(tplLbl).x + 24.0f * g_scale;
+
+            if (row2MaxX - ImGui::GetItemRectMax().x >= useW + btnGap)
+                ImGui::SameLine(0.0f, btnGap);
+            else
+                ImGui::SetCursorPosX(row2LocalX + fieldLabelW);
+            if (PrettyButton(useLbl, false, nullptr, 12.0f, 5.0f, 3.0f, &langBorder))
             {
                 c.language = s_lang;
                 Text::Load(c.language.c_str());
                 g_fontsDirty = true;
                 Settings::MarkDirty();
             }
-            ImGui::SameLine();
-            if (ImGui::Button(TR("Write translation template"))) Text::WriteTemplate();
+
+            if (row2MaxX - ImGui::GetItemRectMax().x >= tplW + btnGap)
+                ImGui::SameLine(0.0f, btnGap);
+            else
+                ImGui::SetCursorPosX(row2LocalX + fieldLabelW);
+            if (PrettyButton(tplLbl, false, nullptr, 12.0f, 5.0f, 3.0f, &langBorder))
+                Text::WriteTemplate();
             if (ImGui::BeginItemTooltip())
             {
                 ImGui::TextUnformatted(TR("Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. "
@@ -2118,18 +2432,34 @@ namespace ml::gui
                 ImGui::EndTooltip();
             }
             if (Text::Rejected())
+            {
+                ImGui::Dummy(ImVec2(0.0f, 3.0f * g_scale));
                 ImGui::TextColored(kWarn, TR("%d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values."), Text::Rejected());
+            }
         }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        Section(TR("Controller"));
-        Help(TR("Two buttons at once, never one: every single button already does something in this game. "
-                "The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, "
-                "like the two shoulder buttons, or Back and a face button."));
-        dirty |= PadRow("Open and close this menu", c.padMenu, 10);
-        dirty |= PadRow("Auto-loot on / off", c.padToggle, 11);
-        dirty |= PadRow("Loot everything in range once", c.padBurst, 12);
-        dirty |= PadRow("Watch mode", c.padWatch, 13);
-        dirty |= PadRow("Take owned goods on / off", c.padOwned, 14);
+        ml::ui::Widgets::SectionCardBegin("gen_controller", nullptr, nullptr, g_fontSub, g_scale);
+        {
+            if (g_fontSub) ImGui::PushFont(g_fontSub);
+            ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s", TR("Controller"));
+            if (g_fontSub) ImGui::PopFont();
+            Help(TR("Two buttons at once, never one: every single button already does something in this game. "
+                    "The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, "
+                    "like the two shoulder buttons, or Back and a face button."));
+            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", TR("Configure optional controller shortcuts."));
+            const float hdrW = std::max(160.0f * g_scale, ImGui::GetContentRegionAvail().x);
+            const ImVec2 d0 = ImGui::GetCursorScreenPos();
+            ImGui::GetWindowDrawList()->AddLine(d0, ImVec2(d0.x + hdrW, d0.y), IM_COL32(137, 145, 160, 44), 1.0f * g_scale);
+            ImGui::Dummy(ImVec2(0.0f, 5.0f * g_scale));
+
+            dirty |= PadRow("Open and close this menu", c.padMenu, 10, true);
+            dirty |= PadRow("Auto-loot on / off", c.padToggle, 11, true);
+            dirty |= PadRow("Loot everything in range once", c.padBurst, 12, true);
+            dirty |= PadRow("Watch mode", c.padWatch, 13, true);
+            dirty |= PadRow("Take owned goods on / off", c.padOwned, 14, false);
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("gen_pace", TR("Pace"), nullptr, g_fontSub, g_scale);
         dirty |= ml::ui::Widgets::SliderIntUnit(TR("Scans per second"), &c.scansPerSec, 1, 30, "%d/s", nullptr, g_scale);
@@ -3267,7 +3597,7 @@ namespace ml::gui
     }
 
     // Unified CrimsonQoL UI state
-    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit };
+    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit, Bonds };
     static CcNavMode   s_ccNav = CcNavMode::Overview;
     static int         s_ccCat = 0;        // 0..9
     static int         s_ccSub = -1;       // -1 = all in category, -2 = Gear Sets view
@@ -3312,13 +3642,13 @@ namespace ml::gui
 
     static std::wstring GoalsPath()
     {
-        const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"CrimsonQoL.goals.tsv") : (d + L"CrimsonQoL.goals.tsv");
+        return Paths::ProfileFile(L"CrimsonQoL.goals.tsv");
     }
 
     static bool SaveWishlist()
     {
         ++s_wishlistVersion;
+        Paths::EnsureProfileDir();
         const std::wstring path = GoalsPath();
         if (path.empty()) return false;
         FILE* fp = nullptr;
@@ -3638,12 +3968,12 @@ namespace ml::gui
 
     static std::wstring RoutesPath()
     {
-        const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"CrimsonQoL.routes.tsv") : (d + L"CrimsonQoL.routes.tsv");
+        return Paths::ProfileFile(L"CrimsonQoL.routes.tsv");
     }
 
     static bool SaveCircuitsFile()
     {
+        Paths::EnsureProfileDir();
         const std::wstring path = RoutesPath();
         if (path.empty()) return false;
         FILE* fp = nullptr;
@@ -3700,18 +4030,27 @@ namespace ml::gui
     {
         const bool checklistSaved = Checklist::Save(true);
         const bool pinsSaved = MapPins::Save(true);
+        const bool chestsSaved = OpenedChests::Save(true);
+        const bool bondsSaved = Bonds::Save(true);
         EnsureWishlistLoaded();
         const bool goalsSaved = SaveWishlist();
         EnsureSavedCircuitsLoaded();
         const bool routesSaved = SaveCircuitsFile();
-        return checklistSaved && pinsSaved && goalsSaved && routesSaved;
+        return checklistSaved && pinsSaved && chestsSaved && bondsSaved && goalsSaved && routesSaved;
     }
 
-    static void ReloadCollectionState()
+    static void ReloadCollectionState(bool stampEmptyChecklist)
     {
-        Checklist::Load(false);
-        Checklist::Save(true);
+        CraftRoute::Stop();
+        const bool allowLegacy = !stampEmptyChecklist &&
+                                 Paths::IsDefaultProfileName(Paths::ActiveProfile().c_str());
+        Checklist::Load(allowLegacy);
+        if (stampEmptyChecklist)
+            Checklist::Save(true);
         MapPins::Load();
+        OpenedChests::Load();
+        Bonds::Load();
+        ResetBondsTabState();
         s_wishlistGoals.clear();
         s_wishlistLoaded = false;
         s_goalsHudVisible = true;
@@ -3719,12 +4058,508 @@ namespace ml::gui
         s_savedCircuits.clear();
         s_circuitsLoaded = false;
         EnsureSavedCircuitsLoaded();
-        s_routeActive = false;
-        s_routeStops.clear();
-        s_routeIdx = 0;
-        s_routeTitle.clear();
+        StopChainRoute();
         s_ccSelKey = 0;
         s_ccSelSetKey.clear();
+    }
+
+    // --- Operating Mode & Playthrough Profile Coordinators + UI -------------
+    static bool  s_showCapDowngradeNotice   = false;
+    static bool  s_suggestPauseOnSaveChange = false;
+    static bool  s_openTopModePopupNext     = false;
+    static char  s_profFeedback[192]        = "";
+    static DWORD s_profFeedbackUntil        = 0;
+    static bool  s_profFeedbackErr          = false;
+
+    static void SetProfileFeedback(const char* msg, bool isErr = false)
+    {
+        snprintf(s_profFeedback, sizeof s_profFeedback, "%s", msg ? msg : "");
+        s_profFeedbackUntil = GetTickCount() + 5000;
+        s_profFeedbackErr   = isErr;
+    }
+
+    static std::string ProfileDisplayName(const std::string& rawName)
+    {
+        return (rawName.empty() || rawName == "Default") ? std::string(TR("Default")) : rawName;
+    }
+
+    static void ApplyOperatingModeUI(Config& c, AppMode targetMode)
+    {
+        if (targetMode == AppMode::Custom) return;
+        const bool hadExpandedCaps = (c.bagMaxSlots > 0 || c.storageMaxSlots > 0);
+        c.firstRunModeBannerDismissed = true;
+        Settings::ApplyModeToConfig(c, targetMode);
+        Settings::MarkDirty();
+        Settings::Save();
+        const bool nowZeroCaps = (c.bagMaxSlots <= 0 && c.storageMaxSlots <= 0);
+        if (hadExpandedCaps && nowZeroCaps)
+            s_showCapDowngradeNotice = true;
+        else if (!nowZeroCaps)
+            s_showCapDowngradeNotice = false;
+
+        if (targetMode == AppMode::TrackerOnly)
+            State::Get().Notify(TR("CrimsonQoL: switched to Tracker-Only mode"));
+        else if (targetMode == AppMode::TrackerAndLoot)
+            State::Get().Notify(TR("CrimsonQoL: switched to Tracker + Auto-Loot mode"));
+        else if (targetMode == AppMode::Full)
+            State::Get().Notify(TR("CrimsonQoL: switched to Full mode (Loot + 1460 Slots)"));
+    }
+
+    static bool SwitchProfile(Config& c, const char* targetName)
+    {
+        std::string clean = Paths::CleanProfileName(targetName);
+        if (clean.empty()) clean = "Default";
+        const std::string current = Paths::ActiveProfile();
+        if (_stricmp(clean.c_str(), current.c_str()) == 0)
+        {
+            loot::ClearSaveChangeAutoPause();
+            loot::SetTrackingPaused(c.pauseTracking);
+            return true;
+        }
+
+        // 1. Flush active profile stores before switching ProfileDir
+        Checklist::Save(false);
+        MapPins::Save(false);
+        OpenedChests::Save(false);
+        Bonds::Save(false);
+        if (s_wishlistLoaded) SaveWishlist();
+        if (s_circuitsLoaded) SaveCircuitsFile();
+
+        // 2. Pause tracking during transition
+        loot::SetTrackingPaused(true);
+
+        // 3. Switch active profile path & persist ActiveProfile= in CrimsonQoL.ini
+        const std::string applied = Paths::SetActiveProfile(clean.c_str());
+        c.activeProfile = (applied == "Default") ? std::string() : applied;
+        Settings::MarkDirty();
+        Settings::Save();
+
+        // 4. Reload all 5 per-playthrough stores & clear active routes/selections
+        ReloadCollectionState(false);
+
+        // 5. Bump engine sync epoch so mounts, pets, knowledge & equipped gear re-sync
+        loot::ResetTrackingSyncCaches();
+
+        // 6. Restore pause state (unpause unless user explicitly paused)
+        loot::ClearSaveChangeAutoPause();
+        loot::SetTrackingPaused(c.pauseTracking);
+
+        char msg[192];
+        snprintf(msg, sizeof msg, TR("Switched to profile: %s"), ProfileDisplayName(applied).c_str());
+        SetProfileFeedback(msg, false);
+        State::Get().Notify(msg);
+        LOG("[profile] switched active playthrough profile: %s -> %s", current.c_str(), applied.c_str());
+        return true;
+    }
+
+    static void ResetActiveProfileProgress(Config& c)
+    {
+        loot::SetTrackingPaused(true);
+        const std::wstring dir = Paths::ProfileDir();
+        static const wchar_t* const kFiles[] = {
+            L"CrimsonQoL.checklist.tsv",
+            L"CrimsonQoL.pins.tsv",
+            L"CrimsonQoL.opened_chests.tsv",
+            L"CrimsonQoL.goals.tsv",
+            L"CrimsonQoL.routes.tsv",
+            L"CrimsonQoL.bonds.tsv",
+        };
+        for (const wchar_t* fn : kFiles)
+            DeleteFileW((dir + fn).c_str());
+
+        ReloadCollectionState(true);
+        loot::ResetTrackingSyncCaches();
+        loot::ClearSaveChangeAutoPause();
+        loot::SetTrackingPaused(c.pauseTracking);
+
+        char msg[192];
+        snprintf(msg, sizeof msg, TR("Profile progress cleared: %s"), ProfileDisplayName(Paths::ActiveProfile()).c_str());
+        SetProfileFeedback(msg, false);
+        LOG("[profile] cleared progress in active profile: %s", Paths::ActiveProfile().c_str());
+    }
+
+    static void SetUserTrackingPaused(Config& c, bool pause)
+    {
+        c.pauseTracking = pause;
+        Settings::MarkDirty();
+        Settings::Save();
+        if (!pause)
+        {
+            loot::ClearSaveChangeAutoPause();
+            loot::SetTrackingPaused(false);
+            loot::ResetTrackingSyncCaches();
+        }
+        else
+        {
+            loot::SetTrackingPaused(true);
+        }
+    }
+
+    static float CalcModeChoiceCardHeight(const char* desc, float cardW)
+    {
+        const float padX = 12.0f * g_scale;
+        const float padY = 8.0f * g_scale;
+        ImFont* titleFont = g_fontSub ? g_fontSub : ImGui::GetFont();
+        ImFont* bodyFont  = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+        const float titleRowH = std::max(titleFont->FontSize, bodyFont->FontSize + 5.0f * g_scale);
+        const float titleGap  = 4.0f * g_scale;
+        const float wrapW     = std::max(40.0f * g_scale, cardW - padX * 2.0f);
+        float descH = 0.0f;
+        if (desc && desc[0])
+        {
+            ImGui::PushFont(bodyFont);
+            const float calcH = ImGui::CalcTextSize(desc, nullptr, false, wrapW).y;
+            ImGui::PopFont();
+            const float fontH = bodyFont->CalcTextSizeA(bodyFont->FontSize, FLT_MAX, wrapW, desc).y;
+            descH = std::max(calcH, fontH);
+        }
+        const float safety = 6.0f * g_scale;
+        return std::ceil(padY + titleRowH + titleGap + descH + padY + safety);
+    }
+
+    static void DrawModeChoiceCard(const char* id, const char* title, const char* desc,
+                                   bool active, ImU32 accentCol, float cardW, float cardH,
+                                   bool& outClicked)
+    {
+        outClicked = ImGui::InvisibleButton(id, ImVec2(cardW, cardH));
+        const bool hov = ImGui::IsItemHovered();
+        const ImVec2 p0 = ImGui::GetItemRectMin();
+        const ImVec2 p1 = ImGui::GetItemRectMax();
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+
+        const ImU32 bgCol = active
+            ? IM_COL32(28, 25, 20, 242)
+            : (hov ? IM_COL32(24, 27, 34, 236) : IM_COL32(15, 17, 22, 228));
+        const ImU32 rimCol = active
+            ? accentCol
+            : (hov ? IM_COL32(200, 173, 124, 150) : IM_COL32(196, 173, 132, 72));
+        dl->AddRectFilled(p0, p1, bgCol, 4.0f * g_scale);
+        dl->AddRectFilled(p0, ImVec2(p0.x + 3.0f * g_scale, p1.y),
+                          active ? accentCol : IM_COL32(120, 108, 86, 110), 2.0f * g_scale);
+        dl->AddRect(p0, p1, rimCol, 4.0f * g_scale, 0, (active ? 1.5f : 1.0f) * g_scale);
+
+        const float padX = 12.0f * g_scale;
+        const float padY = 8.0f * g_scale;
+        ImFont* titleFont = g_fontSub ? g_fontSub : ImGui::GetFont();
+        const float titleSz = titleFont->FontSize;
+        ImFont* smFont = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+        const float smSz = smFont->FontSize;
+        const ImU32 titleCol = active
+            ? ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp)
+            : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kIvoryText);
+
+        float titleMaxW = std::max(40.0f * g_scale, cardW - padX * 2.0f);
+        if (active)
+        {
+            const char* badge = TR("ACTIVE");
+            const ImVec2 bsz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, badge);
+            const ImVec2 bp0(p1.x - bsz.x - 16.0f * g_scale, p0.y + padY + 1.0f * g_scale);
+            const ImVec2 bp1(p1.x - 8.0f * g_scale, bp0.y + bsz.y + 4.0f * g_scale);
+            dl->AddRectFilled(bp0, bp1, (accentCol & 0x00FFFFFFu) | (52u << 24), 3.0f * g_scale);
+            dl->AddRect(bp0, bp1, (accentCol & 0x00FFFFFFu) | (190u << 24), 3.0f * g_scale, 0, 1.0f * g_scale);
+            dl->AddText(smFont, smSz, ImVec2(bp0.x + 4.0f * g_scale, bp0.y + 2.0f * g_scale), accentCol, badge);
+            titleMaxW = std::max(40.0f * g_scale, bp0.x - 6.0f * g_scale - (p0.x + padX));
+        }
+
+        char titleBuf[160];
+        const char* dispTitle = FitCardLabelBuf(titleFont, titleSz, title, titleMaxW, titleBuf, sizeof titleBuf);
+        dl->AddText(titleFont, titleSz, ImVec2(p0.x + padX, p0.y + padY), titleCol, dispTitle);
+
+        ImFont* bodyFont = smFont;
+        const float bodySz = smSz;
+        const float titleRowH = std::max(titleSz, bodySz + 5.0f * g_scale);
+        const float descY = p0.y + padY + titleRowH + 4.0f * g_scale;
+        const float wrapW = std::max(40.0f * g_scale, cardW - padX * 2.0f);
+        dl->PushClipRect(ImVec2(p0.x + padX, descY), ImVec2(p1.x - padX, p1.y - 4.0f * g_scale), true);
+        dl->AddText(bodyFont, bodySz, ImVec2(p0.x + padX, descY),
+                    ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kMutedText),
+                    desc, nullptr, wrapW);
+        dl->PopClipRect();
+    }
+
+    static void DrawOperatingModeSection(Config& c)
+    {
+        ml::ui::Widgets::SectionCardBegin("gen_op_mode", TR("Operating Mode"),
+                                          TR("Choose how CrimsonQoL interacts with the game: tracker only, auto-loot, or full convenience."),
+                                          g_fontSub, g_scale);
+        const AppMode curMode = Settings::DetectMode(c);
+        const float availW = std::max(220.0f * g_scale, ImGui::GetContentRegionAvail().x);
+        const float gap = 10.0f * g_scale;
+        const bool threeCol = availW >= 660.0f * g_scale;
+        const float cardW = threeCol ? std::floor((availW - 2.0f * gap) / 3.0f) : availW;
+
+        const char* desc0 = TR("Collection, World Map, Radar and Pins only. Auto-loot, F10/F11 hotkeys and slot expansion off.");
+        const char* desc1 = TR("Enables automatic looting and gathering (F10/F11) while keeping vanilla bag and storage slot limits.");
+        const char* desc2 = TR("Full automatic looting plus safe native 1460-slot capacity for backpack and storage chests.");
+        const float h0 = CalcModeChoiceCardHeight(desc0, cardW);
+        const float h1 = CalcModeChoiceCardHeight(desc1, cardW);
+        const float h2 = CalcModeChoiceCardHeight(desc2, cardW);
+        const float cardH = std::max(h0, std::max(h1, h2));
+
+        const ImU32 colNeutral = IM_COL32(196, 178, 142, 235);
+        const ImU32 colLoot    = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kSageText);
+        const ImU32 colFull    = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp);
+
+        bool pick0 = false, pick1 = false, pick2 = false;
+        DrawModeChoiceCard("##cfg_mode_tracker", TR("Tracker-Only"), desc0,
+                           curMode == AppMode::TrackerOnly, colNeutral, cardW, cardH, pick0);
+        if (threeCol) ImGui::SameLine(0.0f, gap);
+        else ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+
+        DrawModeChoiceCard("##cfg_mode_loot", TR("Tracker + Auto-Loot"), desc1,
+                           curMode == AppMode::TrackerAndLoot, colLoot, cardW, cardH, pick1);
+        if (threeCol) ImGui::SameLine(0.0f, gap);
+        else ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+
+        DrawModeChoiceCard("##cfg_mode_full", TR("Full (Loot + 1460 Slots)"), desc2,
+                           curMode == AppMode::Full, colFull, cardW, cardH, pick2);
+
+        if (pick0) ApplyOperatingModeUI(c, AppMode::TrackerOnly);
+        if (pick1) ApplyOperatingModeUI(c, AppMode::TrackerAndLoot);
+        if (pick2) ApplyOperatingModeUI(c, AppMode::Full);
+
+        if (Settings::DetectMode(c) == AppMode::Custom)
+        {
+            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+            ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s", TR("Current mode: Custom"));
+            ImGui::SameLine(0.0f, 8.0f * g_scale);
+            ImGui::TextDisabled("%s", TR("Individual switches or slot capacities were customized beyond the 3 presets."));
+        }
+
+        if (c.bagMaxSlots > 0 || c.storageMaxSlots > 0 || s_showCapDowngradeNotice)
+        {
+            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+            ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s",
+                               TR("Vanilla capacity applies fully on next save reload; clear excess items first."));
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+    }
+
+    static void DrawProfilesSection(Config& c)
+    {
+        ml::ui::Widgets::SectionCardBegin("gen_profiles", TR("Playthrough Profiles"),
+                                          TR("Separate collection progress, pins, opened chests, goals and routes per playthrough."),
+                                          g_fontSub, g_scale);
+
+        const std::vector<std::string> profiles = Paths::ListProfiles();
+        const std::string activeProf = Paths::ActiveProfile();
+        const bool isDefault = Paths::IsDefaultProfileName(activeProf.c_str());
+        const std::string activeDisp = ProfileDisplayName(activeProf);
+
+        if (loot::IsTrackingPaused())
+        {
+            const ImVec2 bp0 = ImGui::GetCursorScreenPos();
+            const float bw = std::max(180.0f * g_scale, ImGui::GetContentRegionAvail().x);
+            const float bh = 34.0f * g_scale;
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            dl->AddRectFilled(bp0, ImVec2(bp0.x + bw, bp0.y + bh), IM_COL32(48, 34, 14, 210), 4.0f * g_scale);
+            dl->AddRect(bp0, ImVec2(bp0.x + bw, bp0.y + bh), IM_COL32(212, 154, 74, 210), 4.0f * g_scale, 0, 1.0f * g_scale);
+            ImGui::SetCursorScreenPos(ImVec2(bp0.x + 10.0f * g_scale, bp0.y + 7.0f * g_scale));
+            ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s",
+                               loot::WasAutoPausedBySaveChange()
+                                   ? TR("Tracking auto-paused on save change. Confirm or switch profile, then click Resume tracking.")
+                                   : TR("Tracking is paused. Collection marks, auto-pins and opened chests will not record until resumed."));
+            ImGui::SetCursorScreenPos(ImVec2(bp0.x, bp0.y + bh + 6.0f * g_scale));
+        }
+
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(TR("Active profile"));
+        ImGui::SameLine(0.0f, 10.0f * g_scale);
+        ImGui::SetNextItemWidth(240.0f * g_scale);
+        if (ImGui::BeginCombo("##cfg_profile_combo", activeDisp.c_str()))
+        {
+            for (const std::string& p : profiles)
+            {
+                const bool sel = (_stricmp(p.c_str(), activeProf.c_str()) == 0);
+                const std::string lbl = ProfileDisplayName(p);
+                if (ImGui::Selectable(lbl.c_str(), sel))
+                    SwitchProfile(c, p.c_str());
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+
+        static char s_profNameBuf[48] = "";
+        ImGui::SameLine(0.0f, 12.0f * g_scale);
+        ImGui::SetNextItemWidth(210.0f * g_scale);
+        ImGui::InputTextWithHint("##cfg_prof_name", TR("New or target name"), s_profNameBuf, sizeof s_profNameBuf);
+
+        ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+        const ImVec4 profBtnBorder = ml::ui::Tokens::kHairline;
+        if (PrettyButton(TR("Create"), false, nullptr, 12.0f, 5.0f, 3.0f, &profBtnBorder))
+        {
+            const std::string clean = Paths::CleanProfileName(s_profNameBuf);
+            if (clean.empty() || clean == "Default")
+                SetProfileFeedback(TR("Enter a valid profile name (no slashes, '..' or reserved characters)."), true);
+            else if (Paths::ProfileExists(clean.c_str()))
+                SetProfileFeedback(TR("A profile with that name already exists."), true);
+            else if (Paths::CreateProfile(clean.c_str()))
+            {
+                const bool wasSingle = (profiles.size() <= 1);
+                s_profNameBuf[0] = '\0';
+                SwitchProfile(c, clean.c_str());
+                if (wasSingle && !c.pauseOnSaveChange)
+                    s_suggestPauseOnSaveChange = true;
+                char msg[192];
+                snprintf(msg, sizeof msg, TR("Profile created: %s"), clean.c_str());
+                SetProfileFeedback(msg, false);
+            }
+            else
+                SetProfileFeedback(TR("Could not create profile."), true);
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Creates a clean playthrough profile and switches to it.")); ImGui::EndTooltip(); }
+
+        ImGui::SameLine(0.0f, 8.0f * g_scale);
+        ImGui::BeginDisabled(isDefault);
+        if (PrettyButton(TR("Rename"), false, nullptr, 12.0f, 5.0f, 3.0f, &profBtnBorder))
+        {
+            const std::string clean = Paths::CleanProfileName(s_profNameBuf);
+            if (clean.empty() || clean == "Default")
+                SetProfileFeedback(TR("Enter a valid profile name (no slashes, '..' or reserved characters)."), true);
+            else if (Paths::ProfileExists(clean.c_str()))
+                SetProfileFeedback(TR("A profile with that name already exists."), true);
+            else
+            {
+                Checklist::Save(false);
+                MapPins::Save(false);
+                OpenedChests::Save(false);
+                Bonds::Save(false);
+                if (s_wishlistLoaded) SaveWishlist();
+                if (s_circuitsLoaded) SaveCircuitsFile();
+                if (Paths::RenameProfile(activeProf.c_str(), clean.c_str()))
+                {
+                    c.activeProfile = clean;
+                    Settings::MarkDirty();
+                    Settings::Save();
+                    s_profNameBuf[0] = '\0';
+                    char msg[192];
+                    snprintf(msg, sizeof msg, TR("Profile renamed to: %s"), clean.c_str());
+                    SetProfileFeedback(msg, false);
+                }
+                else
+                    SetProfileFeedback(TR("Could not rename profile."), true);
+            }
+        }
+        ImGui::EndDisabled();
+        if (ImGui::BeginItemTooltip())
+        {
+            ImGui::TextUnformatted(isDefault
+                ? TR("Default profile cannot be renamed or deleted (use Reset progress to clear it).")
+                : TR("Renames the active profile folder."));
+            ImGui::EndTooltip();
+        }
+
+        ImGui::SameLine(0.0f, 8.0f * g_scale);
+        if (PrettyButton(TR("Duplicate"), false, nullptr, 12.0f, 5.0f, 3.0f, &profBtnBorder))
+        {
+            const std::string clean = Paths::CleanProfileName(s_profNameBuf);
+            if (clean.empty() || clean == "Default")
+                SetProfileFeedback(TR("Enter a valid profile name (no slashes, '..' or reserved characters)."), true);
+            else if (Paths::ProfileExists(clean.c_str()))
+                SetProfileFeedback(TR("A profile with that name already exists."), true);
+            else
+            {
+                Checklist::Save(false);
+                MapPins::Save(false);
+                OpenedChests::Save(false);
+                Bonds::Save(false);
+                if (s_wishlistLoaded) SaveWishlist();
+                if (s_circuitsLoaded) SaveCircuitsFile();
+                if (Paths::DuplicateProfile(activeProf.c_str(), clean.c_str()))
+                {
+                    const bool wasSingle = (profiles.size() <= 1);
+                    s_profNameBuf[0] = '\0';
+                    SwitchProfile(c, clean.c_str());
+                    if (wasSingle && !c.pauseOnSaveChange)
+                        s_suggestPauseOnSaveChange = true;
+                    char msg[192];
+                    snprintf(msg, sizeof msg, TR("Profile duplicated to: %s"), clean.c_str());
+                    SetProfileFeedback(msg, false);
+                }
+                else
+                    SetProfileFeedback(TR("Could not duplicate profile."), true);
+            }
+        }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Copies all 5 collection files from the active profile into a new profile.")); ImGui::EndTooltip(); }
+
+        ImGui::SameLine(0.0f, 8.0f * g_scale);
+        if (PrettyConfirmButton("prof.reset", TR("Reset progress"), TR("Clear all marks in this profile?"), true, 12.0f, 5.0f, 3.0f, true))
+            ResetActiveProfileProgress(c);
+        if (ImGui::BeginItemTooltip())
+        {
+            ImGui::TextUnformatted(TR("Clears checklist, pins, opened chests, goals and routes in the active profile. Pause tracking first if a save is loaded and you do not want live items re-synced."));
+            ImGui::EndTooltip();
+        }
+
+        ImGui::SameLine(0.0f, 8.0f * g_scale);
+        ImGui::BeginDisabled(isDefault);
+        if (PrettyConfirmButton("prof.delete", TR("Delete"), TR("Delete profile?"), true, 12.0f, 5.0f, 3.0f, true))
+        {
+            const std::string doomed = activeProf;
+            SwitchProfile(c, "Default");
+            if (Paths::DeleteProfile(doomed.c_str()))
+            {
+                char msg[192];
+                snprintf(msg, sizeof msg, TR("Profile deleted: %s"), doomed.c_str());
+                SetProfileFeedback(msg, false);
+            }
+            else
+                SetProfileFeedback(TR("Could not delete profile."), true);
+        }
+        ImGui::EndDisabled();
+        if (ImGui::BeginItemTooltip())
+        {
+            ImGui::TextUnformatted(isDefault
+                ? TR("Default profile cannot be renamed or deleted (use Reset progress to clear it).")
+                : TR("Switches back to Default and permanently deletes this profile folder."));
+            ImGui::EndTooltip();
+        }
+
+        if (s_profFeedback[0] && static_cast<LONG>(s_profFeedbackUntil - GetTickCount()) > 0)
+        {
+            ImGui::Dummy(ImVec2(0.0f, 2.0f * g_scale));
+            ImGui::TextColored(s_profFeedbackErr ? ml::ui::Tokens::kDangerText : ml::ui::Tokens::kGoldChamp,
+                               "%s", s_profFeedback);
+        }
+
+        if ((s_suggestPauseOnSaveChange || profiles.size() >= 2) && !c.pauseOnSaveChange)
+        {
+            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+            ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s",
+                               TR("Multi-save tip: enable 'Auto-pause tracking on save change' to avoid mixing progress across playthroughs."));
+        }
+
+        ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+        bool pauseUi = loot::IsTrackingPaused();
+        if (ml::ui::Widgets::Toggle(TR("Pause tracking"), &pauseUi,
+                                    TR("Freezes automatic checklist, chest and auto-pin recording while keeping looting and live bag counts active."),
+                                    g_scale))
+        {
+            SetUserTrackingPaused(c, pauseUi);
+        }
+
+        if (ml::ui::Widgets::Toggle(TR("Auto-pause tracking on save change"), &c.pauseOnSaveChange,
+                                    TR("Automatically pauses tracking when a save or character transition is detected until you confirm or switch profile."),
+                                    g_scale))
+        {
+            if (c.pauseOnSaveChange) s_suggestPauseOnSaveChange = false;
+            Settings::MarkDirty();
+            Settings::Save();
+        }
+
+        ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+        ImGui::TextDisabled(TR("Active folder: %s"), Paths::ProfileDirUtf8().c_str());
+        ImGui::SameLine(0.0f, 8.0f * g_scale);
+        ImGui::PushID("open_prof_dir");
+        if (ImGui::SmallButton(TR("Open folder")))
+        {
+            Paths::EnsureProfileDir();
+            ShellExecuteW(nullptr, L"open", Paths::ProfileDir().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        }
+        ImGui::PopID();
+        ImGui::TextDisabled("%s", TR("Local backups and portable exports (.cqol) target the currently active profile."));
+
+        ml::ui::Widgets::SectionCardEnd(g_scale);
     }
 
     static void SaveOrReplaceCircuit(const char* name, const std::vector<RouteStop>& stops)
@@ -4006,6 +4841,44 @@ namespace ml::gui
         char buf[32];
         snprintf(buf, sizeof buf, "Pet #%u", p.petKey);
         return buf;
+    }
+
+    struct MountPetCounts
+    {
+        int mountsOwn = 0, mountsTot = 0;
+        int petsOwn   = 0, petsTot   = 0;
+    };
+
+    static MountPetCounts CachedMountPetCounts()
+    {
+        static uint64_t       s_ver = UINT64_MAX;
+        static MountPetCounts s_c;
+        const uint64_t ver = Checklist::Version();
+        if (s_ver != ver)
+        {
+            s_ver = ver;
+            const auto& ms = Checklist::Mounts();
+            const auto& ps = Checklist::Pets();
+            s_c.mountsTot = static_cast<int>(ms.size());
+            s_c.mountsOwn = 0;
+            for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++s_c.mountsOwn;
+            s_c.petsTot = static_cast<int>(ps.size());
+            s_c.petsOwn = 0;
+            for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++s_c.petsOwn;
+        }
+        return s_c;
+    }
+
+    static const char* TranslateCoordSource(const std::string& src)
+    {
+        if (src == "Expedicao") return TR("Expedition");
+        if (src == "Bau")       return TR("Chest");
+        if (src == "Loja")      return TR("Shop / Vendor");
+        if (src == "Pesquisa")  return TR("Research");
+        if (src == "Ferreiro")  return TR("Blacksmith");
+        if (src == "Recuperar") return TR("Recover");
+        if (src == "Missao")    return TR("Quest");
+        return src.c_str();
     }
 
     static const Checklist::ItemSetEntry* FindSetForItem(uint32_t itemKey)
@@ -4592,7 +5465,7 @@ namespace ml::gui
         const int catCount = static_cast<int>(ChecklistCat::Count);
         // Flat index: 0=Overview, 1=MyCollection, 2..(2+catCount-1)=Category(ci),
         // then History, BagStorage, Bestiary, Wishlist, MapView, SettingsView.
-        const int totalSlots = 2 + catCount + 7;
+        const int totalSlots = 2 + catCount + 8;
         int cur = 0;
         switch (s_ccNav)
         {
@@ -4604,8 +5477,9 @@ namespace ml::gui
         case CcNavMode::Bestiary:     cur = 2 + catCount + 2; break;
         case CcNavMode::Wishlist:     cur = 2 + catCount + 3; break;
         case CcNavMode::MapView:      cur = 2 + catCount + 4; break;
-        case CcNavMode::SettingsView: cur = 2 + catCount + 5; break;
-        case CcNavMode::CraftProfit:  cur = 2 + catCount + 6; break;
+        case CcNavMode::CraftProfit:  cur = 2 + catCount + 5; break;
+        case CcNavMode::Bonds:        cur = 2 + catCount + 6; break;
+        case CcNavMode::SettingsView: cur = 2 + catCount + 7; break;
         }
         cur = (cur + delta % totalSlots + totalSlots) % totalSlots;
         if (cur == 0) { s_ccNav = CcNavMode::Overview; }
@@ -4616,8 +5490,8 @@ namespace ml::gui
             const int tail = cur - (2 + catCount);
             static constexpr CcNavMode kTail[] = {
                 CcNavMode::History, CcNavMode::BagStorage, CcNavMode::Bestiary,
-                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::SettingsView,
-                CcNavMode::CraftProfit
+                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::CraftProfit,
+                CcNavMode::Bonds, CcNavMode::SettingsView
             };
             s_ccNav = kTail[tail];
         }
@@ -5199,7 +6073,7 @@ namespace ml::gui
                 s_sidebarFooterH = 0.0f;
                 s_sidebarFooterScale = g_scale;
             }
-            const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 295.0f * g_scale;
+            const float footerReserve = (s_sidebarFooterH > 0.0f) ? s_sidebarFooterH : 330.0f * g_scale;
             const float availSideY = ImGui::GetContentRegionAvail().y;
             const float scrollH = std::max(40.0f * g_scale, availSideY - footerReserve - ImGui::GetStyle().ItemSpacing.y);
 
@@ -5236,14 +6110,11 @@ namespace ml::gui
                         for (uint32_t key : set.itemKeys) if (Checklist::IsOwned(key)) ++own;
                         if (!set.itemKeys.empty() && own == static_cast<int>(set.itemKeys.size())) ++s_sideSetsOwn;
                     }
-                    const auto& ms = Checklist::Mounts();
-                    const auto& ps = Checklist::Pets();
-                    s_sideMountsTot = static_cast<int>(ms.size());
-                    s_sideMountsOwn = 0;
-                    for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++s_sideMountsOwn;
-                    s_sidePetsTot = static_cast<int>(ps.size());
-                    s_sidePetsOwn = 0;
-                    for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++s_sidePetsOwn;
+                    const MountPetCounts mp = CachedMountPetCounts();
+                    s_sideMountsTot = mp.mountsTot;
+                    s_sideMountsOwn = mp.mountsOwn;
+                    s_sidePetsTot   = mp.petsTot;
+                    s_sidePetsOwn   = mp.petsOwn;
                     Recipes::GearCraftStats(&s_sideCraftOwn, &s_sideCraftTot);
                 }
 
@@ -5407,6 +6278,15 @@ namespace ml::gui
                 s_ccNav = CcNavMode::MapView;
             if (sideNavRow("cprof", TR("Profitable Craft"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
+            {
+                char bondsBuf[24];
+                const int bRec = Bonds::RecruitedActionableCount();
+                const int bTot = Bonds::ActionableTotalCount();
+                snprintf(bondsBuf, sizeof bondsBuf, "%d/%d", bRec, bTot);
+                const float bPct = (bTot > 0) ? (static_cast<float>(bRec) / static_cast<float>(bTot)) : 0.0f;
+                if (sideNavRow("bonds", TR("Bonds"), bondsBuf, s_ccNav == CcNavMode::Bonds, bPct, ChecklistCat::Housing, false))
+                    s_ccNav = CcNavMode::Bonds;
+            }
 
             {
                 const float availW = ImGui::GetContentRegionAvail().x;
@@ -5417,6 +6297,17 @@ namespace ml::gui
             }
             if (sideNavRow("cfgv", TR("Settings"), "", s_ccNav == CcNavMode::SettingsView, 1.0f, ChecklistCat::AbyssGear, false))
                 s_ccNav = CcNavMode::SettingsView;
+            {
+                char verBuf[48];
+                snprintf(verBuf, sizeof verBuf, "CrimsonQoL v%s", ML_VERSION_FULL);
+                if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                const float availW = ImGui::GetContentRegionAvail().x;
+                const float tw = ImGui::CalcTextSize(verBuf).x;
+                ImGui::Dummy(ImVec2(0.0f, 3.0f * g_scale));
+                if (availW > tw) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - tw) * 0.5f);
+                ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", verBuf);
+                if (g_fontSmall) ImGui::PopFont();
+            }
             s_sidebarFooterH = ImGui::GetCursorPosY() - footerStartY;
 
             // Double aged-gold inner border around the sidebar (and dividing right edge), never invading the top header
@@ -5448,7 +6339,7 @@ namespace ml::gui
                                         (IsSynthMountKey(s_ccSelKey) && Checklist::FindMount(s_ccSelKey) != nullptr) ||
                                         (IsSynthPetKey(s_ccSelKey) && Checklist::FindPet(s_ccSelKey) != nullptr) ||
                                         (!IsSynthMountKey(s_ccSelKey) && !IsSynthPetKey(s_ccSelKey) && ItemDb::Find(s_ccSelKey) != nullptr)));
-        const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && hasItemDetails);
+        const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && s_ccNav != CcNavMode::Bonds && hasItemDetails);
         const float workW   = std::max(400.0f, totalW - sideW - ImGui::GetStyle().ItemSpacing.x * (showRight ? 2.0f : 1.0f));
         const float rightW  = showRight ? std::clamp(workW * 0.38f, 320.0f * g_scale, 500.0f * g_scale) : 0.0f;
         const float centerW = std::max(340.0f, workW - rightW);
@@ -5474,6 +6365,10 @@ namespace ml::gui
             else if (s_ccNav == CcNavMode::CraftProfit)
             {
                 DrawCraftProfitView();
+            }
+            else if (s_ccNav == CcNavMode::Bonds)
+            {
+                DrawBondsTab(g_scale, g_fontHead, g_fontSmall);
             }
             else if (s_ccNav == CcNavMode::Bestiary)
             {
@@ -5848,7 +6743,7 @@ namespace ml::gui
                         Checklist::StationCoord sc{};
                         if (Checklist::FindNearestBySource("Loja", ls.hasPos ? ls.playerX : 0.0f, ls.hasPos ? ls.playerZ : 0.0f, &sc))
                         {
-                            const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), sc.source.c_str(), 0.0f);
+                            const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), TranslateCoordSource(sc.source), 0.0f);
                             if (pid) MapPins::FollowPin(pid);
                             events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
                             State::Get().Notify(TR("GPS set to nearest Shop."), 2400);
@@ -6332,6 +7227,64 @@ namespace ml::gui
                     }
                     s_ccOverviewScrollY = ImGui::GetScrollY();
                     ImDrawList* ovdl = ImGui::GetWindowDrawList();
+
+                    // First-run dismissible onboarding banner when starting fresh in Tracker-Only mode
+                    if (!c.firstRunModeBannerDismissed)
+                    {
+                        const float bw = std::max(120.0f * g_scale, ImGui::GetContentRegionAvail().x - 12.0f * g_scale);
+                        const float bh = 62.0f * g_scale;
+                        const ImVec2 bp0 = ImGui::GetCursorScreenPos();
+                        const ImVec2 bp1(bp0.x + bw, bp0.y + bh);
+                        const ImU32 goldU32 = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp);
+
+                        ovdl->AddRectFilled(bp0, bp1, IM_COL32(16, 18, 24, 244), 4.0f * g_scale);
+                        ovdl->AddRectFilled(bp0, ImVec2(bp0.x + 3.5f * g_scale, bp1.y), goldU32, 2.0f * g_scale);
+                        ovdl->AddRect(bp0, bp1, IM_COL32(216, 185, 121, 145), 4.0f * g_scale, 0, 1.0f * g_scale);
+
+                        ImFont* bTitleFont = g_fontSub ? g_fontSub : ImGui::GetFont();
+                        ImFont* bBodyFont  = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+                        const char* chooseLbl = TR("Choose Mode...");
+                        const char* gotItLbl  = TR("Got it");
+                        const float btnChooseW = ImGui::CalcTextSize(chooseLbl).x + 22.0f * g_scale;
+                        const float btnGotItW  = ImGui::CalcTextSize(gotItLbl).x + 22.0f * g_scale;
+                        const float btnCloseW  = 26.0f * g_scale;
+                        const float btnsTotalW = btnChooseW + btnGotItW + btnCloseW + 16.0f * g_scale;
+                        const float textMaxW   = std::max(80.0f * g_scale, bw - btnsTotalW - 28.0f * g_scale);
+
+                        ovdl->AddText(bTitleFont, bTitleFont->FontSize,
+                                      ImVec2(bp0.x + 14.0f * g_scale, bp0.y + 8.0f * g_scale),
+                                      goldU32, TR("Started in Tracker-Only Mode"));
+                        ovdl->PushClipRect(ImVec2(bp0.x + 14.0f * g_scale, bp0.y + 8.0f * g_scale + bTitleFont->FontSize),
+                                           ImVec2(bp0.x + 14.0f * g_scale + textMaxW, bp1.y - 4.0f * g_scale), true);
+                        ovdl->AddText(bBodyFont, bBodyFont->FontSize,
+                                      ImVec2(bp0.x + 14.0f * g_scale, bp0.y + 10.0f * g_scale + bTitleFont->FontSize),
+                                      ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kMutedText),
+                                      TR("Auto-loot, F10/F11 hotkeys and bag expansion start off on fresh installs. Use the Mode button in the top bar anytime to enable Auto-Loot or Full mode."),
+                                      nullptr, textMaxW);
+                        ovdl->PopClipRect();
+
+                        const float btnY = bp0.y + (bh - 28.0f * g_scale) * 0.5f;
+                        ImGui::SetCursorScreenPos(ImVec2(bp1.x - btnsTotalW - 8.0f * g_scale, btnY));
+                        if (PrettyButton(chooseLbl, false, nullptr, 10.0f, 4.5f, 3.0f))
+                            s_openTopModePopupNext = true;
+                        ImGui::SameLine(0.0f, 6.0f * g_scale);
+                        if (PrettyButton(gotItLbl, true, nullptr, 10.0f, 4.5f, 3.0f))
+                        {
+                            c.firstRunModeBannerDismissed = true;
+                            Settings::MarkDirty();
+                            Settings::Save();
+                        }
+                        ImGui::SameLine(0.0f, 6.0f * g_scale);
+                        if (PrettyButton("X##dismiss_first_run", false, nullptr, 8.0f, 4.5f, 3.0f))
+                        {
+                            c.firstRunModeBannerDismissed = true;
+                            Settings::MarkDirty();
+                            Settings::Save();
+                        }
+
+                        ImGui::SetCursorScreenPos(ImVec2(bp0.x, bp1.y + 10.0f * g_scale));
+                    }
+
                     // Tactical Graduated Ruler Showcase (Overall collection mastery + 4 clickable category columns)
                     const float panelH = 154.0f * g_scale;
                     const ImVec2 rp0 = ImGui::GetCursorScreenPos();
@@ -6468,11 +7421,18 @@ namespace ml::gui
                     const ImU32 hoverBgU32 = (accentU32 & 0x00FFFFFFu) | (24u << 24);
                     const ImU32 colDivU32  = (accentU32 & 0x00FFFFFFu) | (74u << 24);
 
+                    const MountPetCounts ovMp = CachedMountPetCounts();
                     for (int i = 0; i < 4; ++i)
                     {
                         const ChecklistCat cat = static_cast<ChecklistCat>(i);
-                        const float cf = stats.catTotal[i] > 0
-                            ? static_cast<float>(stats.catOwned[i]) / static_cast<float>(stats.catTotal[i])
+                        int ct = stats.catTotal[i], co = stats.catOwned[i];
+                        if (cat == ChecklistCat::MountsPets)
+                        {
+                            ct += ovMp.mountsTot + ovMp.petsTot;
+                            co += ovMp.mountsOwn + ovMp.petsOwn;
+                        }
+                        const float cf = ct > 0
+                            ? static_cast<float>(co) / static_cast<float>(ct)
                             : 0.0f;
                         const float cx0 = rp0.x + colW * i;
                         const float cx1 = (i == 3) ? rp1.x : (rp0.x + colW * (i + 1));
@@ -6543,7 +7503,7 @@ namespace ml::gui
                         char catUpper[96], catTitle[96], statBuf[40], catStat[48];
                         utf8UpperBuf(TR(Checklist::CategoryName(cat)), catUpper, sizeof catUpper);
                         FitCardLabelBuf(bodyFont, bodySz, catUpper, cellW, catTitle, sizeof catTitle);
-                        snprintf(statBuf, sizeof statBuf, "%.0f%% \xC2\xB7 %d / %d", cf * 100.0f, stats.catOwned[i], stats.catTotal[i]);
+                        snprintf(statBuf, sizeof statBuf, "%.0f%% \xC2\xB7 %d / %d", cf * 100.0f, co, ct);
                         FitCardLabelBuf(smFont, smSz, statBuf, cellW, catStat, sizeof catStat);
 
                         dl->AddText(bodyFont, bodySz, ImVec2(cellX0, line1Y), colHov ? accentU32 : ivoryU32, catTitle);
@@ -6551,7 +7511,7 @@ namespace ml::gui
 
                         // Ornate mini progress bar at cell bottom
                         ml::ui::Widgets::DrawOrnateRulerBar(dl, ImVec2(cellX0, barY0), ImVec2(cellX1, barY1),
-                                                            stats.catOwned[i] > 0 ? std::clamp(cf, 0.0f, 1.0f) : 0.0f,
+                                                            co > 0 ? std::clamp(cf, 0.0f, 1.0f) : 0.0f,
                                                             accentU32, g_scale, false);
                     }
                 }
@@ -6861,10 +7821,16 @@ namespace ml::gui
                 CollectionSection(TR("Collections progress"));
                 ImGui::TextDisabled("%s", TR("Progress by collection. Select a row to browse its items."));
                 {
+                    const MountPetCounts ovMp = CachedMountPetCounts();
                     for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
                     {
                         const ChecklistCat cat = static_cast<ChecklistCat>(ci);
-                        const int ct = stats.catTotal[ci], co = stats.catOwned[ci];
+                        int ct = stats.catTotal[ci], co = stats.catOwned[ci];
+                        if (cat == ChecklistCat::MountsPets)
+                        {
+                            ct += ovMp.mountsTot + ovMp.petsTot;
+                            co += ovMp.mountsOwn + ovMp.petsOwn;
+                        }
                         const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
                         const float rowH = 82.0f * g_scale;
                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
@@ -9137,7 +10103,7 @@ namespace ml::gui
                 };
 
                 auto renderCoordPinActions = [&](uint32_t entityKey, const char* dispName, const char* note,
-                                                 bool hasRealLoc, bool hasAnyPos, float px, float py, float pz,
+                                                 bool hasRealLoc, bool hiddenBySpoilers, float px, float py, float pz,
                                                  const char* locTitle, const char* locSub, bool isNearWorld) {
                     int pinCountForKey = 0;
                     uint32_t firstPinForKey = 0;
@@ -9172,6 +10138,7 @@ namespace ml::gui
                             s_pinToastKey = 0;
                             return;
                         }
+                        if (!hasRealLoc) return;
                         uint32_t np = firstPinForKey;
                         if (np && isNearWorld)
                         {
@@ -9193,7 +10160,7 @@ namespace ml::gui
                             MapPins::FollowPin(np);
                             Checklist::SetTrackedKey(entityKey);
                         }
-                        const bool gameOk = hasAnyPos ? events::SetWorldMapPin(px, py, pz, 0) : false;
+                        const bool gameOk = events::SetWorldMapPin(px, py, pz, 0);
                         s_pinToastKey = entityKey;
                         s_pinToastAt = GetTickCount64();
                         s_pinToastGameOk = gameOk;
@@ -9311,6 +10278,11 @@ namespace ml::gui
 
                     // Compact Pin toggle row
                     {
+                        const MapOverlayUtil::CatalogPinMode pinMode =
+                            MapOverlayUtil::ResolveCatalogPinMode(hasRealLoc, pinCountForKey, hiddenBySpoilers);
+                        const bool pinDisabled =
+                            (pinMode == MapOverlayUtil::CatalogPinMode::BlockedBySpoilers ||
+                             pinMode == MapOverlayUtil::CatalogPinMode::BlockedNoCoords);
                         char pinLbl[72];
                         if (pinCountForKey > 0) snprintf(pinLbl, sizeof pinLbl, TR("Pin on the game's map (%d)"), pinCountForKey);
                         else                    snprintf(pinLbl, sizeof pinLbl, "%s", TR("Pin on the game's map"));
@@ -9323,18 +10295,43 @@ namespace ml::gui
                             const ImVec2 bp0 = ImGui::GetCursorScreenPos();
                             const ImVec2 bp1(bp0.x + pwPin, bp0.y + pillH);
                             ImGui::PushID(static_cast<int>(entityKey) + 51000);
-                            if (ImGui::InvisibleButton("##pin_world", ImVec2(pwPin, pillH)))
+                            ImGui::BeginDisabled(pinDisabled);
+                            if (ImGui::InvisibleButton("##pin_world", ImVec2(pwPin, pillH)) && !pinDisabled)
                                 pinWorld(true);
-                            const bool hov = ImGui::IsItemHovered();
-                            const ImU32 pBg = pinCountForKey > 0
-                                ? (hov ? IM_COL32(126, 86, 32, 245) : IM_COL32(102, 68, 24, 240))
-                                : (hov ? IM_COL32(132, 24, 24, 248) : cardRecessedBg);
+                            const bool hov = !pinDisabled && ImGui::IsItemHovered();
+                            const ImU32 pBg = pinDisabled
+                                ? IM_COL32(18, 20, 26, 170)
+                                : (pinCountForKey > 0
+                                    ? (hov ? IM_COL32(126, 86, 32, 245) : IM_COL32(102, 68, 24, 240))
+                                    : (hov ? IM_COL32(132, 24, 24, 248) : cardRecessedBg));
+                            const ImU32 pRim = pinDisabled
+                                ? IM_COL32(137, 145, 160, 68)
+                                : (hov ? ImGui::ColorConvertFloat4ToU32(kGold) : cardHairlineHi);
+                            const ImU32 pIco = pinDisabled ? IM_COL32(142, 149, 162, 150) : IM_COL32(238, 232, 220, 240);
+                            const ImU32 pTxt = pinDisabled ? IM_COL32(142, 149, 162, 175) : ImGui::ColorConvertFloat4ToU32(kText);
                             dl->AddRectFilled(bp0, bp1, pBg, 5.0f * g_scale);
-                            dl->AddRect(bp0, bp1, hov ? ImGui::ColorConvertFloat4ToU32(kGold) : cardHairlineHi, 5.0f * g_scale, 0, 1.0f);
-                            DrawMiniPin(dl, ImVec2(bp0.x + 14.0f * g_scale, bp0.y + pillH * 0.5f), 5.6f * g_scale, IM_COL32(238, 232, 220, 240));
+                            dl->AddRect(bp0, bp1, pRim, 5.0f * g_scale, 0, 1.0f);
+                            DrawMiniPin(dl, ImVec2(bp0.x + 14.0f * g_scale, bp0.y + pillH * 0.5f), 5.6f * g_scale, pIco);
                             dl->AddText(ImVec2(bp0.x + 10.0f * g_scale + icoGap, bp0.y + (pillH - tsPin.y) * 0.5f),
-                                        ImGui::ColorConvertFloat4ToU32(kText), pinLbl);
+                                        pTxt, pinLbl);
+                            ImGui::EndDisabled();
                             ImGui::PopID();
+                        }
+                        if (pinMode == MapOverlayUtil::CatalogPinMode::BlockedBySpoilers)
+                        {
+                            ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                            ImGui::PushTextWrapPos(0.0f);
+                            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s",
+                                               TR("Enable Spoilers in the top bar to reveal and pin catalog coordinates."));
+                            ImGui::PopTextWrapPos();
+                        }
+                        else if (pinMode == MapOverlayUtil::CatalogPinMode::BlockedNoCoords)
+                        {
+                            ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
+                            ImGui::PushTextWrapPos(0.0f);
+                            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s",
+                                               TR("No catalog coordinates available (pinnable when detected nearby)."));
+                            ImGui::PopTextWrapPos();
                         }
                         if (g_fontSmall) ImGui::PopFont();
                         ImGui::Dummy(ImVec2(0, 4.0f * g_scale));
@@ -9714,15 +10711,17 @@ namespace ml::gui
                     }
 
                     Section(TR("Where to get it"));
-                    const bool hasLoc = (selMount ? selMount->hasCoord : selPet->hasCoord) && !spoilHide;
+                    const bool rawHasLoc = selMount ? selMount->hasCoord : selPet->hasCoord;
+                    const bool hasLoc = rawHasLoc && !spoilHide;
+                    const bool hiddenBySpoilers = rawHasLoc && spoilHide;
                     const float lx = selMount ? selMount->x : selPet->x;
                     const float ly = selMount ? selMount->y : selPet->y;
                     const float lz = selMount ? selMount->z : selPet->z;
                     const std::string& cname = selMount ? selMount->coordName : selPet->coordName;
-                    renderCoordPinActions(ek, dispName, subLbl.c_str(), hasLoc, hasLoc || ls.hasPos,
-                                          hasLoc ? lx : (ls.hasPos ? ls.playerX : 0.0f),
-                                          hasLoc ? ly : (ls.hasPos ? ls.playerY : 0.0f),
-                                          hasLoc ? lz : (ls.hasPos ? ls.playerZ : 0.0f),
+                    renderCoordPinActions(ek, dispName, subLbl.c_str(), hasLoc, hiddenBySpoilers,
+                                          hasLoc ? lx : 0.0f,
+                                          hasLoc ? ly : 0.0f,
+                                          hasLoc ? lz : 0.0f,
                                           hasLoc ? cname.c_str() : nullptr, nullptr, false);
                     const std::string& steps = selMount ? selMount->howToObtain : selPet->howToObtain;
                     if (!steps.empty() && !spoilHide)
@@ -9805,7 +10804,8 @@ namespace ml::gui
                         if (ov && ov->eid) nearHit = ov; // only live rows count as scanner detections
                     }
                     Checklist::ItemCoord staticCoord;
-                    const bool hasStaticCoord = !spoilHide && Checklist::CoordsOf(selItem->key, &staticCoord);
+                    const bool rawHasStaticCoord = Checklist::CoordsOf(selItem->key, &staticCoord);
+                    const bool hasStaticCoord = !spoilHide && rawHasStaticCoord;
 
                     // Top Item Hero Card (engraved obsidian + category sigil + 9-slice filigree + Close button)
                     const ImVec2 sc0 = ImGui::GetCursorScreenPos();
@@ -10396,9 +11396,11 @@ namespace ml::gui
 
                     ImGui::Dummy(ImVec2(0, 10.0f * g_scale));
                     CollectionSection(TR("Where to get it"));
-                    const float px = nearHit ? nearHit->x : (hasStaticCoord ? staticCoord.x : (ls.hasPos ? ls.playerX : 0.0f));
-                    const float py = nearHit ? nearHit->y : (hasStaticCoord ? staticCoord.y : (ls.hasPos ? ls.playerY : 0.0f));
-                    const float pz = nearHit ? nearHit->z : (hasStaticCoord ? staticCoord.z : (ls.hasPos ? ls.playerZ : 0.0f));
+                    const bool hasRealLoc = (nearHit != nullptr || hasStaticCoord);
+                    const bool hiddenBySpoilers = (spoilHide && !nearHit && rawHasStaticCoord);
+                    const float px = nearHit ? nearHit->x : (hasStaticCoord ? staticCoord.x : 0.0f);
+                    const float py = nearHit ? nearHit->y : (hasStaticCoord ? staticCoord.y : 0.0f);
+                    const float pz = nearHit ? nearHit->z : (hasStaticCoord ? staticCoord.z : 0.0f);
                     const char* staticLocTitle = TR("Catalog location");
                     if (hasStaticCoord)
                     {
@@ -10412,10 +11414,9 @@ namespace ml::gui
                     const char* cardLocTitle = nearHit ? TR("Detected nearby in the world")
                                                        : (hasStaticCoord ? staticLocTitle : nullptr);
                     const char* cardLocSub   = nearHit ? TranslateNearbyVerdict(nearHit->verdict)
-                                                       : (hasStaticCoord ? staticCoord.source.c_str() : nullptr);
+                                                       : (hasStaticCoord ? TranslateCoordSource(staticCoord.source) : nullptr);
                     renderCoordPinActions(selItem->key, dispName, selItem->klass.c_str(),
-                                          (nearHit != nullptr || hasStaticCoord),
-                                          (nearHit || hasStaticCoord || ls.hasPos), px, py, pz,
+                                          hasRealLoc, hiddenBySpoilers, px, py, pz,
                                           cardLocTitle, cardLocSub, (nearHit != nullptr));
                     if (hasStaticCoord && !nearHit && !spoilHide)
                     {
@@ -10427,7 +11428,7 @@ namespace ml::gui
                         {
                             char report[512];
                             snprintf(report, sizeof report, "Master Looter location report\nItem: %s (key %u)\nSource: %s\nCoordinates: X %.1f, Y %.1f, Z %.1f\nRegion: unknown",
-                                     dispName, selItem->key, staticCoord.source.c_str(), staticCoord.x, staticCoord.y, staticCoord.z);
+                                     dispName, selItem->key, TranslateCoordSource(staticCoord.source), staticCoord.x, staticCoord.y, staticCoord.z);
                             ImGui::SetClipboardText(report);
                             State::Get().Notify(TR("Location report copied to clipboard."), 2400);
                         }
@@ -11172,6 +12173,8 @@ namespace ml::gui
         ml::ui::Widgets::SectionCardBegin("map_cfg_opts", TR("Map & Pins Behavior"), nullptr, g_fontSub, g_scale);
         optChanged |= CfgToggle(TR("Tracker HUD"), &opt.trackerHud);
         optChanged |= CfgToggle(TR("Auto-Pin Chests & Missing"), &opt.autoPinChests);
+        optChanged |= CfgToggle(TR("Show Auto-Pins on World Map"), &opt.mapShowAutoPins);
+        Help("Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible. Use 'Clear Auto Pins' to permanently delete saved auto-pins.");
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
         ImGui::Spacing();
         if (PrettyButton(TR("Reset storage window"), false, nullptr, 10.0f, 4.5f, 3.0f))
@@ -11526,6 +12529,12 @@ namespace ml::gui
             // Live nearby dots (viewport-culled)
             for (int i = 0; i < nearN; ++i)
             {
+                const bool isCorpse = nearRows[i].isCorpse || (std::strcmp(nearRows[i].klass, "corpse") == 0);
+                if (isCorpse && (!nearRows[i].loot || nearRows[i].retired)) continue;
+                const bool isChest = (nearRows[i].pinKind == static_cast<int>(PinKind::Chest));
+                if (!nearRows[i].loot && !isChest && !nearRows[i].checklistMissing &&
+                    (nearRows[i].retired || nearRows[i].itemKey == 0))
+                    continue;
                 if (s_hideOwnedPins && !nearRows[i].checklistMissing && nearRows[i].itemKey && Checklist::IsOwned(nearRows[i].itemKey))
                     continue;
                 const ImVec2 sp = toScreen(nearRows[i].x, nearRows[i].z);
@@ -11628,7 +12637,7 @@ namespace ml::gui
                             hoverTip = hoverBuf;
                             if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
                             {
-                                const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, kindLbl, sc.source.c_str(), 0.0f);
+                                const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, kindLbl, TranslateCoordSource(sc.source), 0.0f);
                                 if (pid) MapPins::FollowPin(pid);
                                 events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
                             }
@@ -11795,7 +12804,7 @@ namespace ml::gui
                 Checklist::StationCoord sc{};
                 if (Checklist::FindNearestBySource("Ferreiro", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
                 {
-                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Blacksmith"), sc.source.c_str(), 0.0f);
+                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Blacksmith"), TranslateCoordSource(sc.source), 0.0f);
                     if (pid) MapPins::FollowPin(pid);
                     events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
                     s_showBlacksmithLayer = true;
@@ -11813,7 +12822,7 @@ namespace ml::gui
                 Checklist::StationCoord sc{};
                 if (Checklist::FindNearestBySource("Loja", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
                 {
-                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), sc.source.c_str(), 0.0f);
+                    const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), TranslateCoordSource(sc.source), 0.0f);
                     if (pid) MapPins::FollowPin(pid);
                     events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);
                     s_showShopLayer = true;
@@ -12302,10 +13311,16 @@ namespace ml::gui
         static loot::Nearby s_nearBuf[loot::kNearbyRows];
         static RadarCache::LiveInput s_liveBuf[loot::kNearbyRows];
         const int nearN = (ls.started && ls.actorManager) ? loot::CopyNearby(s_nearBuf, loot::kNearbyRows) : 0;
+        int liveN = 0;
         for (int i = 0; i < nearN; ++i)
         {
             const loot::Nearby& n = s_nearBuf[i];
-            RadarCache::LiveInput& li = s_liveBuf[i];
+            const bool isCorpse = n.isCorpse || (std::strcmp(n.klass, "corpse") == 0);
+            if (isCorpse && (!n.loot || n.retired)) continue;
+            const bool isChest = (n.pinKind == static_cast<int>(PinKind::Chest));
+            if (!n.loot && !isChest && !n.checklistMissing && (n.retired || n.itemKey == 0)) continue;
+
+            RadarCache::LiveInput& li = s_liveBuf[liveN++];
             li = RadarCache::LiveInput{};
             li.eid = n.eid;
             li.itemKey = n.itemKey;
@@ -12313,7 +13328,9 @@ namespace ml::gui
             li.x = n.x; li.y = n.y; li.z = n.z; li.dist = n.dist;
             li.lootable = n.loot;
             li.missing = n.checklistMissing;
-            li.isChest = (n.pinKind == static_cast<int>(PinKind::Chest));
+            li.isChest = isChest;
+            li.isCorpse = isCorpse;
+            li.retired = n.retired;
             li.name = n.name;
             if (n.itemKey)
             {
@@ -12339,7 +13356,7 @@ namespace ml::gui
 
         RadarCache::HudCache().BuildCombinedSnapshot(
             ls.hasPos, ls.playerX, ls.playerY, ls.playerZ,
-            opt, s_liveBuf, nearN, s_pinSnap, rti,
+            opt, s_liveBuf, liveN, s_pinSnap, rti,
             Checklist::Version(), OpenedChests::Version(), outMarkers);
     }
 
@@ -13370,7 +14387,7 @@ namespace ml::gui
     {
         const State& st = State::Get();
         const loot::Status s = loot::GetStatus();
-        ImGui::Text(TR("Master Looter v%s for game build %s"), ML_VERSION_FULL, ML_GAME_BUILD);
+        ImGui::Text(TR("CrimsonQoL v%s for game build %s"), ML_VERSION_FULL, ML_GAME_BUILD);
         LinkRow("Mod page", ML_MOD_PAGE);
         LinkRow("Source", ML_SOURCE_URL);
         ImGui::Text(TR("Settings: %ls"), Settings::Path().c_str());
@@ -14488,9 +15505,29 @@ namespace ml::gui
                     }
                 }
                 ImGui::Spacing();
+                bool showAutoPins = mapOptions.mapShowAutoPins;
+                if (ImGui::Checkbox(TR("Show Auto-Pins"), &showAutoPins))
+                {
+                    mapOptions.mapShowAutoPins = showAutoPins;
+                    MapPins::SetOptions(mapOptions);
+                }
+                if (ImGui::BeginItemTooltip())
+                {
+                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                    ImGui::TextUnformatted(TR("Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible."));
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndTooltip();
+                }
                 if (ImGui::SmallButton(TR("Clear Auto Pins")))
                 {
                     MapPins::ClearAutoPins();
+                }
+                if (ImGui::BeginItemTooltip())
+                {
+                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                    ImGui::TextUnformatted(TR("Permanently deletes all saved automatic pins from disk (keeps manual custom pins)."));
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndTooltip();
                 }
                 const ImVec2 panelPos = ImGui::GetWindowPos();
                 const ImVec2 panelSize = ImGui::GetWindowSize();
@@ -14585,6 +15622,7 @@ namespace ml::gui
             {
                 const MapPin& pin = pins[pi];
                 const bool followed = (options.followedPin != 0 && options.followedPin == pin.id);
+                if (!MapOverlayUtil::ShouldShowWorldMapPin(pin.kind, followed, options.mapShowAutoPins)) continue;
                 if (pin.itemKey && Checklist::IsOwned(pin.itemKey)) continue;
                 if (!followed && pin.kind == PinKind::Chest && OpenedChests::IsOpened(pin.x, pin.y, pin.z)) continue;
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
@@ -14919,8 +15957,12 @@ namespace ml::gui
             if (item.hasGoal)
                 snprintf(goalBuf, sizeof goalBuf, " [%d/%d]", item.goalHave, item.goalNeed);
 
+            const Item* liveIt = ItemDb::Find(item.itemKey);
+            const char* liveDisp = liveIt ? ItemDisplayName(liveIt) : nullptr;
+            const char* displayName = (liveDisp && *liveDisp) ? liveDisp : item.name.c_str();
+
             const ImTextureID tex = IconsGet(item.itemKey);
-            const ImVec2 nameSz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, item.name.c_str());
+            const ImVec2 nameSz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, displayName);
             const ImVec2 qtySz  = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, qtyBuf);
             const ImVec2 goalSz = item.hasGoal ? font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, goalBuf) : ImVec2(0.0f, 0.0f);
 
@@ -14953,7 +15995,7 @@ namespace ml::gui
             const float textRight = p1.x - padX;
             const float maxNameW = std::max(24.0f * g_scale, textRight - x - suffixW);
             char fittedName[256];
-            FitCardLabelBuf(font, fontSize, item.name.c_str(), maxNameW, fittedName, sizeof fittedName);
+            FitCardLabelBuf(font, fontSize, displayName, maxNameW, fittedName, sizeof fittedName);
             const ImVec2 fittedNameSz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fittedName);
             const float textY = p0.y + (rowH - fittedNameSz.y) * 0.5f;
 
@@ -15602,40 +16644,71 @@ namespace ml::gui
                 const float btnH = 32.0f * g_scale;
                 const float barBtnY = headerMin.y + (headerH - btnH) * 0.5f;
 
-                char alSwitchBuf[128];
-                snprintf(alSwitchBuf, sizeof alSwitchBuf, "%s \xC2\xB7 %s", TR("Auto-Loot"), c.enabled ? TR("ACTIVE") : TR("INACTIVE"));
-                float revW = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
-                float alW  = std::max(204.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 14.0f * g_scale);
-                float obsW = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
+                const AppMode topMode = Settings::DetectMode(c);
+                const char* modeBtnText =
+                    (topMode == AppMode::TrackerOnly)    ? TR("Mode · Tracker") :
+                    (topMode == AppMode::TrackerAndLoot) ? TR("Mode · Loot") :
+                    (topMode == AppMode::Full)           ? TR("Mode · Full") :
+                                                           TR("Mode · Custom");
+                const bool modeHasOrb = (topMode == AppMode::TrackerAndLoot || topMode == AppMode::Full);
+
+                const bool trkPaused = loot::IsTrackingPaused();
+                const std::string activeProfRaw  = Paths::ActiveProfile();
+                const std::string activeProfDisp = ProfileDisplayName(activeProfRaw);
+                char profBtnBuf[160];
+                if (trkPaused)
+                {
+                    const std::string pausedName = activeProfDisp + " \xC2\xB7 " + TR("PAUSED");
+                    snprintf(profBtnBuf, sizeof profBtnBuf, TR("Profile: %s"), pausedName.c_str());
+                }
+                else
+                {
+                    snprintf(profBtnBuf, sizeof profBtnBuf, TR("Profile: %s"), activeProfDisp.c_str());
+                }
+
+                float profW = std::clamp(ImGui::CalcTextSize(profBtnBuf).x + 34.0f * g_scale,
+                                         116.0f * g_scale, 224.0f * g_scale);
+                float revW  = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
+                float modeW = std::max(modeHasOrb ? 184.0f * g_scale : 168.0f * g_scale,
+                                       ImGui::CalcTextSize(modeBtnText).x +
+                                       (modeHasOrb ? (btnH * 1.12f + 14.0f * g_scale) : (36.0f * g_scale)));
+                float obsW  = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
                 const float tipW = btnH;
                 const float clsW = btnH;
 
-                // Protect header width for long locales (DE/RU/BG/IT) and narrow viewports:
-                // tighten padding/gaps first, then shrink text buttons cleanly so DrawTopRectButton truncates with ellipsis
-                const float maxRightW = std::max(tipW + clsW + 160.0f * g_scale,
-                                                 (winMax.x - rightMargin) - (cntEndX + 12.0f * g_scale));
-                float fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
-                if (fixedRightW > maxRightW)
+                // Protect header width for long locales and narrow viewports so buttons and centered wordmark never overlap
+                const float totalHeaderAvail = std::max(tipW + clsW + 240.0f * g_scale,
+                                                        (winMax.x - rightMargin) - (cntEndX + 12.0f * g_scale));
+                float fixedRightW = revW + modeW + obsW + tipW + clsW + 4.0f * gapX;
+                if (profW + 24.0f * g_scale + fixedRightW > totalHeaderAvail)
                 {
-                    gapX = 5.0f * g_scale;
-                    revW = std::max(84.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 20.0f * g_scale);
-                    alW  = std::max(128.0f * g_scale, ImGui::CalcTextSize(alSwitchBuf).x + btnH * 1.12f + 10.0f * g_scale);
-                    obsW = std::max(78.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 20.0f * g_scale);
-                    const float flexAvail = std::max(220.0f * g_scale, maxRightW - (tipW + clsW + 4.0f * gapX));
-                    const float flexSum = revW + alW + obsW;
+                    gapX  = 5.0f * g_scale;
+                    profW = std::clamp(ImGui::CalcTextSize(profBtnBuf).x + 22.0f * g_scale,
+                                       92.0f * g_scale, 168.0f * g_scale);
+                    revW  = std::max(84.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 20.0f * g_scale);
+                    modeW = std::max(122.0f * g_scale,
+                                     ImGui::CalcTextSize(modeBtnText).x +
+                                     (modeHasOrb ? (btnH * 1.12f + 10.0f * g_scale) : (22.0f * g_scale)));
+                    obsW  = std::max(78.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 20.0f * g_scale);
+                    const float flexAvail = std::max(280.0f * g_scale,
+                                                     totalHeaderAvail - (tipW + clsW + 4.0f * gapX + 16.0f * g_scale));
+                    const float flexSum = profW + revW + modeW + obsW;
                     if (flexSum > flexAvail && flexSum > 1.0f)
                     {
                         const float k = flexAvail / flexSum;
-                        revW = std::max(64.0f * g_scale, revW * k);
-                        alW  = std::max(96.0f * g_scale, alW * k);
-                        obsW = std::max(60.0f * g_scale, obsW * k);
+                        profW = std::max(78.0f * g_scale, profW * k);
+                        revW  = std::max(64.0f * g_scale, revW * k);
+                        modeW = std::max(96.0f * g_scale, modeW * k);
+                        obsW  = std::max(60.0f * g_scale, obsW * k);
                     }
-                    fixedRightW = revW + alW + obsW + tipW + clsW + 4.0f * gapX;
+                    fixedRightW = revW + modeW + obsW + tipW + clsW + 4.0f * gapX;
                 }
                 const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - rightMargin - fixedRightW);
-                const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, fixedStartX - 10.0f * g_scale);
+                const float profBtnX    = cntEndX + 12.0f * g_scale;
+                const float profEndX    = std::min(fixedStartX - 8.0f * g_scale, profBtnX + profW);
+                const float headerLeftClipMaxX = std::max(titleX + 40.0f * g_scale, std::min(cntEndX + 6.0f * g_scale, fixedStartX - 10.0f * g_scale));
 
-                const float gapLeftX  = cntEndX;
+                const float gapLeftX  = std::max(cntEndX, profEndX + 4.0f * g_scale);
                 const float gapRightX = fixedStartX;
 
                 // Clipped header background: alternating mirrored stone tile + double gold divider + centered glyphs
@@ -15652,6 +16725,40 @@ namespace ml::gui
                 dl->PopClipRect();
                 dl->PopClipRect();
 
+                // Top-left Profile Selector placed cleanly between "%d of %d" and centered CrimsonQoL title
+                if (profEndX > profBtnX + 48.0f * g_scale)
+                {
+                    ImGui::SetCursorScreenPos(ImVec2(profBtnX, barBtnY));
+                    const float actualProfW = profEndX - profBtnX;
+                    if (ml::ui::Widgets::DrawTopRectButton("##top_profile", profBtnBuf, ImVec2(actualProfW, btnH), g_scale, false, false, !Paths::IsDefaultProfileName(activeProfRaw.c_str())))
+                    {
+                        ImGui::SetNextWindowPos(ImVec2(profBtnX, barBtnY + btnH + 4.0f * g_scale), ImGuiCond_Appearing);
+                        ImGui::OpenPopup("##ml_profile_popup");
+                    }
+                    if (trkPaused)
+                    {
+                        const ImVec2 pp0 = ImGui::GetItemRectMin();
+                        const ImVec2 pp1 = ImGui::GetItemRectMax();
+                        dl->AddRect(pp0, pp1, IM_COL32(212, 154, 74, 230), 2.0f * g_scale, 0, 1.5f * g_scale);
+                        dl->AddCircleFilled(ImVec2(pp0.x + 8.0f * g_scale, (pp0.y + pp1.y) * 0.5f),
+                                            3.2f * g_scale, IM_COL32(228, 168, 78, 255), 12);
+                    }
+                    if (ImGui::IsItemHovered())
+                    {
+                        if (trkPaused)
+                        {
+                            ImGui::SetTooltip("%s\n%s", profBtnBuf,
+                                              loot::WasAutoPausedBySaveChange()
+                                                  ? TR("Tracking auto-paused on save change. Confirm or switch profile, then click Resume tracking.")
+                                                  : TR("Tracking is paused. Collection marks, auto-pins and opened chests will not record until resumed."));
+                        }
+                        else
+                        {
+                            ImGui::SetTooltip("%s\n%s", profBtnBuf, TR("Playthrough Profiles"));
+                        }
+                    }
+                }
+
                 // Top-right action buttons matching reference sprites
                 ImGui::SetCursorScreenPos(ImVec2(fixedStartX, barBtnY));
                 if (ml::ui::Widgets::DrawTopRectButton("##top_spoilers", TR("Spoilers"), ImVec2(revW, btnH), g_scale, false))
@@ -15663,16 +16770,31 @@ namespace ml::gui
                     ImGui::SetTooltip("%s", TR("Spoilers hidden"));
 
                 ImGui::SameLine(0.0f, gapX);
+                ImVec2 modeBtnMin(fixedStartX, barBtnY);
+                ImVec2 modeBtnMax(fixedStartX + modeW, barBtnY + btnH);
                 {
-                    if (ml::ui::Widgets::DrawTopRectButton("##top_autoloot", alSwitchBuf, ImVec2(alW, btnH), g_scale, c.enabled, !c.enabled))
+                    if (ml::ui::Widgets::DrawTopRectButton("##top_mode", modeBtnText, ImVec2(modeW, btnH), g_scale,
+                                                           modeHasOrb, false, topMode == AppMode::Full))
                     {
-                        c.enabled = !c.enabled;
-                        Settings::MarkDirty();
-                        LOG("[loot] auto-loot switched %s in the title bar", c.enabled ? "on" : "off");
-                        State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
+                        ImGui::OpenPopup("##ml_mode_popup");
                     }
-                    if (ImGui::IsItemHovered())
-                        ImGui::SetTooltip("%s", TR("Auto-loot on / off"));
+                    modeBtnMin = ImGui::GetItemRectMin();
+                    modeBtnMax = ImGui::GetItemRectMax();
+                    if (topMode == AppMode::Full)
+                    {
+                        dl->AddRect(modeBtnMin, modeBtnMax, IM_COL32(223, 194, 130, 215), 2.0f * g_scale, 0, 1.3f * g_scale);
+                    }
+                    else if (topMode == AppMode::Custom)
+                    {
+                        dl->AddRect(modeBtnMin, modeBtnMax, IM_COL32(212, 154, 74, 210), 2.0f * g_scale, 0, 1.3f * g_scale);
+                    }
+                    if (s_openTopModePopupNext)
+                    {
+                        s_openTopModePopupNext = false;
+                        ImGui::OpenPopup("##ml_mode_popup");
+                    }
+                    if (ImGui::IsItemHovered() && !ImGui::IsPopupOpen("##ml_mode_popup"))
+                        ImGui::SetTooltip("%s\n%s", modeBtnText, TR("Operating Mode"));
                 }
 
                 ImGui::SameLine(0.0f, gapX);
@@ -15690,11 +16812,223 @@ namespace ml::gui
                     open = false;
 
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f * g_scale, 12.0f * g_scale));
+                const ImGuiViewport* modeVp = ImGui::GetMainViewport();
+                const float vpMinX = modeVp ? modeVp->WorkPos.x : 0.0f;
+                const float vpMaxX = modeVp ? (modeVp->WorkPos.x + modeVp->WorkSize.x) : 1920.0f;
+                const float modePopTargetW = std::min(460.0f * g_scale, std::max(360.0f * g_scale, (vpMaxX - vpMinX) - 24.0f * g_scale));
+                if (ImGui::IsPopupOpen("##ml_mode_popup"))
+                {
+                    const float modePopX = std::max(vpMinX + 8.0f * g_scale,
+                                                    std::min(modeBtnMin.x, vpMaxX - modePopTargetW - 8.0f * g_scale));
+                    ImGui::SetNextWindowPos(ImVec2(modePopX, modeBtnMax.y + 4.0f * g_scale), ImGuiCond_Always);
+                    ImGui::SetNextWindowSizeConstraints(ImVec2(modePopTargetW, 0.0f), ImVec2(modePopTargetW + 40.0f * g_scale, FLT_MAX));
+                }
+                if (ImGui::BeginPopup("##ml_mode_popup"))
+                {
+                    if (g_fontSub) ImGui::PushFont(g_fontSub);
+                    ImGui::TextColored(kGold, "%s", TR("Operating Mode"));
+                    if (g_fontSub) ImGui::PopFont();
+                    ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+
+                    const AppMode popMode = Settings::DetectMode(c);
+                    if (popMode == AppMode::Custom)
+                    {
+                        ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s", TR("Current mode: Custom"));
+                        ImGui::Dummy(ImVec2(0.0f, 3.0f * g_scale));
+                    }
+
+                    const float popW = std::max(modePopTargetW - 28.0f * g_scale, ImGui::GetContentRegionAvail().x);
+                    const char* d0 = TR("Collection, World Map, Radar and Pins only. Auto-loot, F10/F11 hotkeys and slot expansion off.");
+                    const char* d1 = TR("Enables automatic looting and gathering (F10/F11) while keeping vanilla bag and storage slot limits.");
+                    const char* d2 = TR("Full automatic looting plus safe native 1460-slot capacity for backpack and storage chests.");
+                    const float h0 = CalcModeChoiceCardHeight(d0, popW);
+                    const float h1 = CalcModeChoiceCardHeight(d1, popW);
+                    const float h2 = CalcModeChoiceCardHeight(d2, popW);
+                    bool m0 = false, m1 = false, m2 = false;
+                    DrawModeChoiceCard("##pop_mode_0", TR("Tracker-Only"), d0,
+                                       popMode == AppMode::TrackerOnly, IM_COL32(196, 178, 142, 235), popW, h0, m0);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    DrawModeChoiceCard("##pop_mode_1", TR("Tracker + Auto-Loot"), d1,
+                                       popMode == AppMode::TrackerAndLoot, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kSageText), popW, h1, m1);
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    DrawModeChoiceCard("##pop_mode_2", TR("Full (Loot + 1460 Slots)"), d2,
+                                       popMode == AppMode::Full, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp), popW, h2, m2);
+
+                    if (m0) ApplyOperatingModeUI(c, AppMode::TrackerOnly);
+                    if (m1) ApplyOperatingModeUI(c, AppMode::TrackerAndLoot);
+                    if (m2) ApplyOperatingModeUI(c, AppMode::Full);
+
+                    if (c.bagMaxSlots > 0 || c.storageMaxSlots > 0 || s_showCapDowngradeNotice)
+                    {
+                        ImGui::Dummy(ImVec2(0.0f, 5.0f * g_scale));
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + popW);
+                        ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s",
+                                           TR("Vanilla capacity applies fully on next save reload; clear excess items first."));
+                        ImGui::PopTextWrapPos();
+                    }
+
+                    ml::ui::Widgets::GradientDivider(g_scale, 5.0f);
+                    if (PrettyButton(TR("Open Settings..."), false, nullptr, 12.0f, 5.0f, 3.0f))
+                    {
+                        s_ccNav = CcNavMode::SettingsView;
+                        s_ccCfgTab = 0;
+                        ImGui::CloseCurrentPopup();
+                    }
+                    ImGui::EndPopup();
+                }
+
+                ImGui::SetNextWindowSizeConstraints(ImVec2(320.0f * g_scale, 0.0f), ImVec2(410.0f * g_scale, FLT_MAX));
+                if (ImGui::BeginPopup("##ml_profile_popup"))
+                {
+                    if (g_fontSub) ImGui::PushFont(g_fontSub);
+                    ImGui::TextColored(kGold, "%s", TR("Playthrough Profiles"));
+                    if (g_fontSub) ImGui::PopFont();
+                    ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
+
+                    const float popW = std::max(290.0f * g_scale, ImGui::GetContentRegionAvail().x);
+                    const std::vector<std::string> profiles = Paths::ListProfiles();
+                    const std::string curProf = Paths::ActiveProfile();
+
+                    if (loot::IsTrackingPaused())
+                    {
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + popW);
+                        ImGui::TextColored(ml::ui::Tokens::kAmberWarn, "%s",
+                                           loot::WasAutoPausedBySaveChange()
+                                               ? TR("Tracking auto-paused on save change. Confirm or switch profile, then click Resume tracking.")
+                                               : TR("Tracking is paused. Collection marks, auto-pins and opened chests will not record until resumed."));
+                        ImGui::PopTextWrapPos();
+                        ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    }
+
+                    for (size_t pi = 0; pi < profiles.size(); ++pi)
+                    {
+                        const std::string& pName = profiles[pi];
+                        const bool isCur = (_stricmp(pName.c_str(), curProf.c_str()) == 0);
+                        const std::string disp = ProfileDisplayName(pName);
+                        char rowId[64];
+                        snprintf(rowId, sizeof rowId, "##pop_prof_row_%zu", pi);
+                        const float rowH = 28.0f * g_scale;
+                        const bool clicked = ImGui::InvisibleButton(rowId, ImVec2(popW, rowH));
+                        const bool hov = ImGui::IsItemHovered();
+                        const ImVec2 rp0 = ImGui::GetItemRectMin();
+                        const ImVec2 rp1 = ImGui::GetItemRectMax();
+                        ImDrawList* pdl = ImGui::GetWindowDrawList();
+                        if (isCur || hov)
+                        {
+                            pdl->AddRectFilled(rp0, rp1,
+                                               isCur ? IM_COL32(34, 29, 21, 230) : IM_COL32(24, 27, 34, 210),
+                                               3.0f * g_scale);
+                            pdl->AddRect(rp0, rp1,
+                                         isCur ? IM_COL32(216, 185, 121, 185) : IM_COL32(196, 173, 132, 95),
+                                         3.0f * g_scale, 0, 1.0f * g_scale);
+                        }
+                        const ImU32 txtCol = isCur
+                            ? ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp)
+                            : ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kIvoryText);
+                        pdl->AddText(ImVec2(rp0.x + 10.0f * g_scale, rp0.y + (rowH - ImGui::GetFontSize()) * 0.5f),
+                                     txtCol, disp.c_str());
+                        if (isCur)
+                        {
+                            const char* badge = TR("ACTIVE");
+                            ImFont* smF = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+                            const ImVec2 bsz = smF->CalcTextSizeA(smF->FontSize, FLT_MAX, 0.0f, badge);
+                            pdl->AddText(smF, smF->FontSize,
+                                         ImVec2(rp1.x - bsz.x - 10.0f * g_scale, rp0.y + (rowH - bsz.y) * 0.5f),
+                                         ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp), badge);
+                        }
+                        if (clicked)
+                            SwitchProfile(c, pName.c_str());
+                    }
+
+                    ml::ui::Widgets::GradientDivider(g_scale, 5.0f);
+                    static bool s_showInlineCreate = false;
+                    static char s_popupNewProf[48] = "";
+                    if (!s_showInlineCreate)
+                    {
+                        if (PrettyButton(TR("+ New profile"), false, nullptr, 10.0f, 4.5f, 3.0f))
+                        {
+                            s_showInlineCreate = true;
+                            s_popupNewProf[0] = '\0';
+                        }
+                    }
+                    else
+                    {
+                        ImGui::SetNextItemWidth(popW - 82.0f * g_scale);
+                        const bool enter = ImGui::InputTextWithHint("##new_prof_popup_in", TR("Profile name..."),
+                                                                    s_popupNewProf, sizeof s_popupNewProf,
+                                                                    ImGuiInputTextFlags_EnterReturnsTrue);
+                        ImGui::SameLine(0.0f, 6.0f * g_scale);
+                        if (PrettyButton(TR("Create"), true, nullptr, 10.0f, 4.5f, 3.0f) || enter)
+                        {
+                            const std::string clean = Paths::CleanProfileName(s_popupNewProf);
+                            if (clean.empty() || clean == "Default")
+                                SetProfileFeedback(TR("Enter a valid profile name (no slashes, '..' or reserved characters)."), true);
+                            else if (Paths::ProfileExists(clean.c_str()))
+                                SetProfileFeedback(TR("A profile with that name already exists."), true);
+                            else if (Paths::CreateProfile(clean.c_str()))
+                            {
+                                const bool wasSingle = (profiles.size() <= 1);
+                                s_popupNewProf[0] = '\0';
+                                s_showInlineCreate = false;
+                                SwitchProfile(c, clean.c_str());
+                                if (wasSingle && !c.pauseOnSaveChange)
+                                    s_suggestPauseOnSaveChange = true;
+                            }
+                            else
+                                SetProfileFeedback(TR("Could not create profile."), true);
+                        }
+                    }
+
+                    if (s_profFeedback[0] && static_cast<LONG>(s_profFeedbackUntil - GetTickCount()) > 0)
+                    {
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + popW);
+                        ImGui::TextColored(s_profFeedbackErr ? ml::ui::Tokens::kDangerText : ml::ui::Tokens::kGoldChamp,
+                                           "%s", s_profFeedback);
+                        ImGui::PopTextWrapPos();
+                    }
+
+                    if ((s_suggestPauseOnSaveChange || profiles.size() >= 2) && !c.pauseOnSaveChange)
+                    {
+                        ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + popW);
+                        ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s",
+                                           TR("Multi-save tip: enable 'Auto-pause tracking on save change' to avoid mixing progress across playthroughs."));
+                        ImGui::PopTextWrapPos();
+                        if (PrettyButton(TR("Enable auto-pause on save change"), false, nullptr, 10.0f, 4.0f, 3.0f))
+                        {
+                            c.pauseOnSaveChange = true;
+                            s_suggestPauseOnSaveChange = false;
+                            Settings::MarkDirty();
+                            Settings::Save();
+                        }
+                    }
+
+                    ml::ui::Widgets::GradientDivider(g_scale, 5.0f);
+                    const bool nowPaused = loot::IsTrackingPaused();
+                    if (PrettyButton(nowPaused ? TR("Resume tracking") : TR("Pause tracking"),
+                                     nowPaused, nullptr, 10.0f, 4.5f, 3.0f))
+                    {
+                        SetUserTrackingPaused(c, !nowPaused);
+                    }
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
+                    if (PrettyButton(TR("Manage profiles in Settings..."), false, nullptr, 10.0f, 4.5f, 3.0f))
+                    {
+                        s_ccNav = CcNavMode::SettingsView;
+                        s_ccCfgTab = 0;
+                        ImGui::CloseCurrentPopup();
+                    }
+                    ImGui::EndPopup();
+                }
+
                 if (ImGui::BeginPopup("##ml_shortcut_tips_popup"))
                 {
                     if (g_fontSub) ImGui::PushFont(g_fontSub);
                     ImGui::TextColored(kGold, "%s", TR("Keyboard & Mouse Shortcuts"));
                     if (g_fontSub) ImGui::PopFont();
+                    ImGui::SameLine(0.0f, 10.0f * g_scale);
+                    if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                    ImGui::TextColored(ml::ui::Tokens::kMutedText, "v%s", ML_VERSION_FULL);
+                    if (g_fontSmall) ImGui::PopFont();
                     ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
                     const std::string menuKeyStr = Settings::KeyName(c.menuKey);
                     ml::ui::Widgets::Keycap(menuKeyStr.c_str(), TR("Close"), g_scale);

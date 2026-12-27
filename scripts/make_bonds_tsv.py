@@ -1,0 +1,515 @@
+"""Extract Crimson Desert Vínculos / Bonds catalogs for CrimsonQoL.
+
+Reads offline game static-info tables and EN/PT-BR localization tables:
+  - extracted/0008/gamedata            (base staticinfo tables)
+  - extracted-probe/dlc_01/0008/gamedata (dlc_01 staticinfo overlay)
+  - extracted/0020/gamedata            (EN .paloc)
+  - extracted/0030/gamedata            (PT-BR .paloc)
+
+Emits three deterministic UTF-8 (no BOM, LF) TSV catalogs under mod/data/:
+  1. mod/data/MasterLooter.bonds.tsv          (370 deduplicated bond NPCs)
+  2. mod/data/MasterLooter.bondsynergies.tsv  (153 Friendly/Hostile pairs)
+  3. mod/data/MasterLooter.bondskills.tsv     (management worker skills 66002..66066)
+
+Run directly to extract and validate:
+  python scripts/make_bonds_tsv.py
+"""
+
+import os
+import re
+import struct
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import cdtables  # noqa: E402
+
+BASE_GD = os.path.join(ROOT, "extracted", "0008", "gamedata")
+DLC_GD = os.path.join(ROOT, "extracted-probe", "dlc_01", "0008", "gamedata")
+EN_LOC = os.path.join(ROOT, "extracted", "0020", "gamedata")
+PT_LOC = os.path.join(ROOT, "extracted", "0030", "gamedata")
+
+OUT_BONDS = os.path.join(ROOT, "mod", "data", "MasterLooter.bonds.tsv")
+OUT_SYNERGIES = os.path.join(ROOT, "mod", "data", "MasterLooter.bondsynergies.tsv")
+OUT_SKILLS = os.path.join(ROOT, "mod", "data", "MasterLooter.bondskills.tsv")
+
+# Role bitmask flags in MasterLooter.bonds.tsv
+ROLE_EMPLOY = 1            # Npc_Employ interaction
+ROLE_SKILL_WORKER = 2      # Single-block management skill worker
+ROLE_GREYMANE_COMRADE = 4  # Greymane Comrade (1-skill per level-up slot)
+ROLE_NOTABLE = 8           # Notable NPC with management buff (sub 0x35/0x36)
+ROLE_SYNERGY_ONLY = 16     # Appears only in npcfriendlyinfo.dlc_01
+
+# Tribe key for CheckTribe(Human) in tribeinfo
+HUMAN_TRIBE_KEY = 0x1B44705E
+
+# The 4 Elemental Witches with unique romance arcs (marriageable = 2)
+ELEMENTAL_WITCH_KEYS = {1002938, 1002939, 1002940, 1002941}
+
+# Only bond NPC with a dedicated portraitimage DDS in 0012/0.pamt
+GREY0_KEY = 1000006
+GREY0_PORTRAIT = "cd_portraitimage_nhm_unique_robot_worker_1"
+
+# Official EN/PT-BR discipline names (grounded in knowledge.paloc, ui.paloc, faction.paloc)
+# and verified facility hints from factionmanagement.dlc_01.
+DISCIPLINE_META = {
+    "Banking":        ("Banking",       "Contabilidade",      "Greymane Camp (Investments)"),
+    "Farming":        ("Farming",       "Agricultura",        "Greymane Camp (Farming)"),
+    "Ranching":       ("Handling",      "Criação",            "Greymane Camp (Ranching)"),
+    "Logging":        ("Logging",       "Extração de Madeira","Sawmill (Sawyer) / Greymane Camp"),
+    "Mining":         ("Mining",        "Mineração",          "Greymane Camp (Mining)"),
+    "Forging":        ("Smithing",      "Ferraria",           "Forge (Blacksmith)"),
+    "Fishing":        ("Fishing",       "Pesca",              "Greymane Camp (Fishing)"),
+    "Foodprocessing": ("Cooking",       "Culinária",          "Pub / Restaurant (Cook)"),
+    "Crafting":       ("Crafting",      "Fabricação",         "Sawmill (Carpenter) / Clothier (Tailor)"),
+    "Strengthening":  ("Escort",        "Escolta",            "Greymane Camp (Escort)"),
+    "Refining":       ("Exploration",   "Exploração",         "Greymane Camp (Exploration)"),
+    "Gathering":      ("Hunting",       "Caça",               "Greymane Camp (Hunting)"),
+    "Ornamenting":    ("Jewelcrafting", "Confecção de Joias", "Greymane Camp (Jewelcrafting)"),
+    "Building":       ("Construction",  "Construção",         "Greymane Camp (Construction)"),
+    "Engineering":    ("Engineering",   "Engenharia",         "Greymane Camp (Engineering)"),
+    "Drawing":        ("Painting",      "Pintura",            "Greymane Camp (Painting)"),
+    "Weaving":        ("Weaving",       "Tecelagem",          "Clothier (Weaver)"),
+    "Service":        ("Service",       "Atendimento",        "Pub / Restaurant (Server)"),
+    "Smelting":       ("Smelting",      "Fundição",           "Forge (Smelter)"),
+    "SuperWorker":    ("All-Rounder",   "Versátil",           "All Missions"),
+    "Worker":         ("Combat",        "Combate",            "Combat"),
+}
+
+SKILL_BLOCK_PREFIX = bytes.fromhex("0100000001000000")
+Z12 = b"\x00" * 12
+Z24 = b"\x00" * 24
+GIFT_ANCHOR_ITEM = struct.pack("<I", 1002155) + b"\x00\x00\x00\x00"
+GIFT_ANCHOR_GRP = b"\x00\x00\x00\x00" + struct.pack("<I", 17511)
+
+TAG_BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
+TAG_ANY_RE = re.compile(r"<[^>]+>")
+DIGIT_LOC_RE = re.compile(rb"[0-9]{10,20}")
+
+
+def read_strkey(rec):
+    n = struct.unpack_from("<I", rec, 0)[0]
+    return rec[4:4 + n].decode("utf-8", "replace"), 4 + n
+
+
+def load_merged_table(name):
+    out = {}
+    base_hdr = os.path.join(BASE_GD, name + ".staticinfoheader")
+    if os.path.exists(base_hdr):
+        for k, rec in cdtables._load_table(name, BASE_GD):
+            out[k] = rec
+    dlc_hdr = os.path.join(DLC_GD, name + ".dlc_01.staticinfoheader")
+    if os.path.exists(dlc_hdr):
+        for k, rec in cdtables._load_table(name + ".dlc_01", DLC_GD, name):
+            out[k] = rec
+    return out
+
+
+def clean_field(text):
+    if not text:
+        return ""
+    s = TAG_BR_RE.sub(" | ", text)
+    s = TAG_ANY_RE.sub("", s)
+    s = s.replace("\t", " ").replace("\r", " ").replace("\n", " ")
+    s = re.sub(r"\s{2,}", " ", s).strip()
+    return s
+
+
+def extract_skill_blocks(md, mgmt_skill_keys):
+    """Extract management worker skill arrays (preceded by 01000000 01000000 <count>)."""
+    blocks = []
+    pos = 0
+    n = len(md)
+    while True:
+        idx = md.find(SKILL_BLOCK_PREFIX, pos)
+        if idx == -1:
+            break
+        if idx + 12 <= n:
+            cnt = struct.unpack_from("<I", md, idx + 8)[0]
+            end = idx + 12 + 4 * cnt
+            if 1 <= cnt <= 16 and end <= n:
+                arr = list(struct.unpack_from(f"<{cnt}I", md, idx + 12))
+                if all(x in mgmt_skill_keys for x in arr):
+                    blocks.append(arr)
+        pos = idx + 1
+    return blocks
+
+
+def extract_affinity_hashes(md):
+    """Extract u32 group hashes from the DLC `01 01 <cnt> <hashes>` block."""
+    pos = 0
+    n = len(md)
+    while True:
+        idx = md.find(b"\x01\x01", pos)
+        if idx == -1:
+            return []
+        if idx >= 12 and md[idx - 12:idx] == Z12 and idx + 6 <= n:
+            cnt = struct.unpack_from("<I", md, idx + 2)[0]
+            end_h = idx + 6 + 4 * cnt
+            if 1 <= cnt <= 12 and end_h + 24 <= n and md[end_h:end_h + 24] == Z24:
+                hashes = list(struct.unpack_from(f"<{cnt}I", md, idx + 6))
+                if all(h > 0x10000 for h in hashes):
+                    return hashes
+        pos = idx + 1
+
+
+def extract_friendly_gifts(md):
+    """Extract per-NPC `_characterFriendlyItemDataList` entries: (kind, key, reward_friendly)."""
+    idx = md.find(GIFT_ANCHOR_ITEM)
+    if idx == -1:
+        idx = md.find(GIFT_ANCHOR_GRP)
+    if idx == -1:
+        return []
+    start = idx
+    while start >= 34:
+        prev = start - 30
+        it_k, grp_k = struct.unpack_from("<II", md, prev)
+        rw1, z1, _rw2, z2 = struct.unpack_from("<iiii", md, prev + 14)
+        if (it_k != 0) ^ (grp_k != 0) and -1000 <= rw1 <= 1000 and rw1 != 0 and z1 == 0 and z2 == 0:
+            start = prev
+        else:
+            break
+    cnt = struct.unpack_from("<I", md, start - 4)[0]
+    if not (1 <= cnt <= 50):
+        return []
+    entries = []
+    for i in range(cnt):
+        eo = start + i * 30
+        if eo + 30 > len(md):
+            break
+        it_k, grp_k = struct.unpack_from("<II", md, eo)
+        rw1, z1, _rw2, z2 = struct.unpack_from("<iiii", md, eo + 14)
+        if it_k and not grp_k:
+            entries.append(("item", it_k, rw1))
+        elif grp_k and not it_k:
+            entries.append(("grp", grp_k, rw1))
+    return entries
+
+
+def extract_notable_buff_meta(md, char_key):
+    """Extract (duration_s, [buff_key, ...]) immediately following locstr sub 0x36."""
+    anchor = b"\x03\x36\x00\x00\x00" + struct.pack("<I", char_key)
+    idx = md.find(anchor)
+    if idx == -1:
+        return 0, []
+    slen = struct.unpack_from("<I", md, idx + 9)[0]
+    p = idx + 13 + slen
+    if p + 12 > len(md):
+        return 0, []
+    dur, cnt = struct.unpack_from("<QI", md, p)
+    if cnt > 16 or p + 12 + 2 * cnt > len(md):
+        return int(dur), []
+    bks = list(struct.unpack_from(f"<{cnt}H", md, p + 12))
+    return int(dur), bks
+
+
+def resolve_knowledge_names(kn_rec, kn_en, kn_pt):
+    for m in DIGIT_LOC_RE.finditer(kn_rec):
+        ik = int(m.group(0))
+        if ik in kn_en:
+            return clean_field(kn_en[ik]), clean_field(kn_pt.get(ik, ""))
+    return "", ""
+
+
+def parse_skill_internal(internal_key):
+    """Return (discipline_key, tier_int) from e.g. Skill_Foodprocessing_III."""
+    body = internal_key[len("Skill_"):] if internal_key.startswith("Skill_") else internal_key
+    parts = body.split("_")
+    roman = {"I": 1, "II": 2, "III": 3}
+    if parts[-1] in roman:
+        tier = roman[parts[-1]]
+        disc_key = parts[0]
+    else:
+        tier = 0
+        disc_key = parts[0]
+    return disc_key, tier
+
+
+def format_buff(title, desc):
+    t = clean_field(title)
+    d = clean_field(desc)
+    if t and d:
+        return f"{t}: {d}"
+    return t or d
+
+
+def main():
+    # Load static-info tables (DLC overrides base)
+    chars = load_merged_table("characterinfo")
+    interactions = load_merged_table("interactioninfo")
+    skills_tbl = load_merged_table("skill")
+    factions_tbl = load_merged_table("faction")
+    kn_tbl = load_merged_table("knowledgeinfo")
+    nf_tbl = dict(cdtables._load_table("npcfriendlyinfo.dlc_01", DLC_GD, "npcfriendlyinfo"))
+    mb_tbl = dict(cdtables._load_table("managementbuffinfo.dlc_01", DLC_GD, "managementbuffinfo"))
+
+    # Load EN + PT-BR paloc tables
+    char_en = cdtables._load_paloc(os.path.join(EN_LOC, "character.paloc"))
+    char_pt = cdtables._load_paloc(os.path.join(PT_LOC, "character.paloc"))
+    kn_en = cdtables._load_paloc(os.path.join(EN_LOC, "knowledge.paloc"))
+    kn_pt = cdtables._load_paloc(os.path.join(PT_LOC, "knowledge.paloc"))
+
+    # 1. Identify Npc_Employ key and management worker skills (66002..66066)
+    inter_by_name = {read_strkey(rec)[0]: k for k, rec in interactions.items()}
+    employ_key = inter_by_name["Npc_Employ"]
+    employ_packed = struct.pack("<I", employ_key)
+
+    mgmt_skills = {
+        k: read_strkey(rec)[0]
+        for k, rec in skills_tbl.items()
+        if 66000 <= k <= 67000
+    }
+
+    # Resolve faction names via faction[+23] -> knowledgeinfo -> knowledge.paloc
+    faction_names = {}
+    for fk, rec in factions_tbl.items():
+        _, off = read_strkey(rec)
+        if off + 27 <= len(rec):
+            kn_k = struct.unpack_from("<I", rec, off + 23)[0]
+            kn_rec = kn_tbl.get(kn_k)
+            if kn_rec:
+                en_n, pt_n = resolve_knowledge_names(kn_rec, kn_en, kn_pt)
+                if en_n:
+                    faction_names[fk] = (en_n, pt_n)
+
+    # 2. Extract synergy pairs from npcfriendlyinfo.dlc_01
+    synergy_rows = []
+    synergy_npcs = set()
+    for pair_key, rec in sorted(nf_tbl.items()):
+        _, off = read_strkey(rec)
+        b0, npc_a, npc_b, rel = struct.unpack_from("<BIIB", rec, off + 8)
+        assert b0 == 0 and rel in (0, 1), (pair_key, b0, rel)
+        synergy_rows.append((pair_key, npc_a, npc_b, rel))
+        synergy_npcs.add(npc_a)
+        synergy_npcs.add(npc_b)
+
+    # 3. Classify all bond-union NPCs
+    employ_npcs = {k for k, rec in chars.items() if employ_packed in rec}
+    notable_npcs = {k >> 32 for k in char_en if (k & 0xFFFFFFFF) in (0x35, 0x36)}
+    skill_blocks_by_npc = {}
+    for k, rec in chars.items():
+        _, off = read_strkey(rec)
+        blks = extract_skill_blocks(rec[off:], mgmt_skills)
+        if blks:
+            skill_blocks_by_npc[k] = blks
+
+    actionable_npcs = employ_npcs | set(skill_blocks_by_npc) | notable_npcs
+    bond_keys = sorted(actionable_npcs | synergy_npcs)
+
+    # 4. Build bond rows
+    bond_rows = []
+    used_skill_keys = set()
+    for ck in bond_keys:
+        rec = chars[ck]
+        _, off = read_strkey(rec)
+        md = rec[off:]
+
+        name_en = clean_field(char_en.get((ck << 32) | 0x30, ""))
+        name_pt = clean_field(char_pt.get((ck << 32) | 0x30, ""))
+
+        blks = skill_blocks_by_npc.get(ck, [])
+        roles = 0
+        if ck in employ_npcs:
+            roles |= ROLE_EMPLOY
+        if len(blks) == 1:
+            roles |= ROLE_SKILL_WORKER
+        elif len(blks) > 1:
+            roles |= ROLE_GREYMANE_COMRADE
+        if ck in notable_npcs:
+            roles |= ROLE_NOTABLE
+        if roles == 0:
+            roles = ROLE_SYNERGY_ONLY
+
+        # Deduplicate skills preserving block order
+        flat_skills = []
+        seen_sk = set()
+        for blk in blks:
+            for sk_k in blk:
+                if sk_k not in seen_sk:
+                    seen_sk.add(sk_k)
+                    flat_skills.append(sk_k)
+                    used_skill_keys.add(sk_k)
+
+        # Marriageable: 2 = Elemental Witches, 1 = Human & _isMarriageable (bs[24] == md[28] == 1), 0 = No
+        tribe_key = struct.unpack_from("<I", md, 131)[0]
+        is_mar_flag = (md[28] == 1)
+        if ck in ELEMENTAL_WITCH_KEYS:
+            marriageable = 2
+        elif is_mar_flag and tribe_key == HUMAN_TRIBE_KEY:
+            marriageable = 1
+        else:
+            marriageable = 0
+
+        # Affinity groups (DLC 01 01 hashes) + resolved per-NPC gifts (_characterFriendlyItemDataList)
+        aff_hashes = extract_affinity_hashes(md)
+        gift_entries = extract_friendly_gifts(md)
+        has_affinity = 1 if (aff_hashes or gift_entries) else 0
+        aff_tokens = [f"0x{h:08x}" for h in aff_hashes]
+        for kind, gk, rw in gift_entries:
+            aff_tokens.append(f"{kind}:{gk}:+{rw}" if rw >= 0 else f"{kind}:{gk}:{rw}")
+
+        # Faction at md+155
+        fk = struct.unpack_from("<I", md, 155)[0]
+        fac_en, fac_pt = faction_names.get(fk, ("", ""))
+
+        # Notable buff text, buff keys, and duration
+        if ck in notable_npcs:
+            buff_en = format_buff(
+                char_en.get((ck << 32) | 0x35, ""),
+                char_en.get((ck << 32) | 0x36, ""),
+            )
+            buff_pt = format_buff(
+                char_pt.get((ck << 32) | 0x35, ""),
+                char_pt.get((ck << 32) | 0x36, ""),
+            )
+            duration_s, buff_keys = extract_notable_buff_meta(md, ck)
+            for bk in buff_keys:
+                assert bk in mb_tbl, (ck, bk)
+        else:
+            buff_en = ""
+            buff_pt = ""
+            duration_s = 0
+            buff_keys = []
+
+        portrait = GREY0_PORTRAIT if ck == GREY0_KEY else ""
+
+        bond_rows.append((
+            ck,
+            name_en,
+            name_pt,
+            roles,
+            marriageable,
+            has_affinity,
+            ";".join(aff_tokens),
+            fac_en,
+            fac_pt,
+            ";".join(str(s) for s in flat_skills),
+            buff_en,
+            buff_pt,
+            ";".join(str(b) for b in buff_keys),
+            duration_s,
+            portrait,
+        ))
+
+    # 5. Build management skill rows (all 57 management skills 66002..66066)
+    skill_rows = []
+    for sk_k in sorted(mgmt_skills):
+        internal_key = mgmt_skills[sk_k]
+        rec = skills_tbl[sk_k]
+        _, off = read_strkey(rec)
+        kn_k = struct.unpack_from("<I", rec, off + 25)[0]
+        name_en, name_pt = resolve_knowledge_names(kn_tbl[kn_k], kn_en, kn_pt)
+        disc_key, tier = parse_skill_internal(internal_key)
+        disc_en, disc_pt, fac_hint = DISCIPLINE_META[disc_key]
+        skill_rows.append((
+            sk_k,
+            internal_key,
+            disc_en,
+            disc_pt,
+            name_en,
+            name_pt,
+            tier,
+            fac_hint,
+        ))
+
+    # 6. Write deterministic UTF-8 (no BOM, LF) TSVs
+    def write_tsv(path, header, rows):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\t".join(header) + "\n")
+            for row in rows:
+                cols = [str(c) for c in row]
+                for c in cols:
+                    assert "\t" not in c and "\r" not in c and "\n" not in c, (path, row)
+                f.write("\t".join(cols) + "\n")
+
+    write_tsv(
+        OUT_BONDS,
+        [
+            "char_key", "name_en", "name_ptbr", "roles", "marriageable",
+            "has_affinity", "affinity_groups", "faction_en", "faction_ptbr",
+            "skills", "buff_en", "buff_ptbr", "buff_keys", "duration_s", "portrait",
+        ],
+        bond_rows,
+    )
+    write_tsv(
+        OUT_SYNERGIES,
+        ["pair_key", "npc_a", "npc_b", "relation"],
+        synergy_rows,
+    )
+    write_tsv(
+        OUT_SKILLS,
+        [
+            "skill_key", "internal_key", "discipline_en", "discipline_ptbr",
+            "name_en", "name_ptbr", "tier", "facility_hint",
+        ],
+        skill_rows,
+    )
+
+    # 7. Sanity validation
+    validate(bond_rows, synergy_rows, skill_rows, used_skill_keys)
+
+
+def validate(bond_rows, synergy_rows, skill_rows, used_skill_keys):
+    bond_keys = [r[0] for r in bond_rows]
+    bond_key_set = set(bond_keys)
+    skill_key_set = {r[0] for r in skill_rows}
+
+    assert len(bond_rows) == 370, f"expected 370 bonds, got {len(bond_rows)}"
+    assert len(bond_key_set) == 370, "duplicate char_key in bonds"
+    assert bond_keys == sorted(bond_keys), "bonds not sorted by char_key"
+
+    actionable = [r for r in bond_rows if (r[3] & 15) != 0]
+    syn_only = [r for r in bond_rows if r[3] == ROLE_SYNERGY_ONLY]
+    notables = [r for r in bond_rows if (r[3] & ROLE_NOTABLE) != 0]
+    hybrids = [r for r in bond_rows if (r[3] & ROLE_NOTABLE) != 0 and (r[3] & (ROLE_EMPLOY | ROLE_SKILL_WORKER | ROLE_GREYMANE_COMRADE)) != 0]
+    comrades = [r for r in bond_rows if (r[3] & ROLE_GREYMANE_COMRADE) != 0]
+    mar1 = [r for r in bond_rows if r[4] == 1]
+    mar2 = [r for r in bond_rows if r[4] == 2]
+
+    assert len(actionable) == 303, f"expected 303 actionable, got {len(actionable)}"
+    assert len(syn_only) == 67, f"expected 67 synergy-only, got {len(syn_only)}"
+    assert len(notables) == 32, f"expected 32 notables, got {len(notables)}"
+    assert len(hybrids) == 7, f"expected 7 hybrids, got {len(hybrids)}"
+    assert len(mar2) == 4, f"expected 4 Elemental Witches, got {len(mar2)}"
+
+    # Verify 100% EN/PT names, zero broken markup, zero unmapped skills
+    for r in bond_rows:
+        assert r[1] and r[2], f"missing name for {r[0]}: {r[1]!r} / {r[2]!r}"
+        for field in (r[1], r[2], r[7], r[8], r[10], r[11]):
+            assert "<" not in field and ">" not in field, f"markup leak in {r[0]}: {field!r}"
+        if r[9]:
+            for sk in r[9].split(";"):
+                assert int(sk) in skill_key_set, f"unmapped skill {sk} on {r[0]}"
+
+    # Synergies validation
+    assert len(synergy_rows) == 153, f"expected 153 synergy pairs, got {len(synergy_rows)}"
+    pair_keys = [r[0] for r in synergy_rows]
+    assert len(set(pair_keys)) == 153 and pair_keys == sorted(pair_keys)
+    friendly = sum(1 for r in synergy_rows if r[3] == 0)
+    hostile = sum(1 for r in synergy_rows if r[3] == 1)
+    assert friendly == 32 and hostile == 121, (friendly, hostile)
+    for pair_key, a, b, _rel in synergy_rows:
+        assert a in bond_key_set and b in bond_key_set, f"dangling synergy {pair_key}: {a}, {b}"
+
+    # Skills validation
+    assert used_skill_keys.issubset(skill_key_set), used_skill_keys - skill_key_set
+    for r in skill_rows:
+        assert r[2] and r[3] and r[4] and r[5] and r[7], f"incomplete skill row {r}"
+
+    # Check UTF-8 no BOM, LF only on emitted files
+    for p in (OUT_BONDS, OUT_SYNERGIES, OUT_SKILLS):
+        raw = open(p, "rb").read()
+        assert not raw.startswith(b"\xef\xbb\xbf"), f"BOM found in {p}"
+        assert b"\r" not in raw, f"CR found in {p}"
+        raw.decode("utf-8")
+
+    print("VALIDATION PASSED:")
+    print(f"  bonds.tsv:         {len(bond_rows)} rows ({len(actionable)} actionable, {len(syn_only)} synergy-only, "
+          f"{len(comrades)} comrades, {len(notables)} notables, {len(hybrids)} hybrids, "
+          f"marriageable: {len(mar1)} Human + {len(mar2)} Witch)")
+    print(f"  bondsynergies.tsv: {len(synergy_rows)} pairs ({friendly} Friendly + {hostile} Hostile)")
+    print(f"  bondskills.tsv:    {len(skill_rows)} skills ({len(used_skill_keys)} used by workers)")
+
+
+if __name__ == "__main__":
+    main()

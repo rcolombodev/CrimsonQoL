@@ -85,6 +85,8 @@ add_library(MasterLooter SHARED
     src/gui/menu.cpp
     src/gui/stack_link.cpp
     src/gui/storage_link.cpp
+    src/loot/bonds.cpp
+    src/loot/bonds_tab.cpp
     src/loot/mem.cpp
     src/loot/compat_resolve.cpp
     src/loot/offsets_cache.cpp
@@ -100,7 +102,7 @@ add_library(MasterLooter SHARED
 # (resources.rc, which still names each translation); rebuild when any changes.
 file(GLOB ML_LANG_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/MasterLooter.*.txt")
 set_source_files_properties(src/resources.rc PROPERTIES OBJECT_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/resource.h;${CMAKE_SOURCE_DIR}/src/version.h;${CMAKE_SOURCE_DIR}/assets/card_obsidian_bg.png;${CMAKE_SOURCE_DIR}/assets/card_obsidian_bg_wide.png;${CMAKE_SOURCE_DIR}/assets/card_filigree_frame.png;${CMAKE_SOURCE_DIR}/assets/card_shattered_glass.png;${CMAKE_SOURCE_DIR}/assets/sigil_weapon.png;${CMAKE_SOURCE_DIR}/assets/sigil_armor.png;${CMAKE_SOURCE_DIR}/assets/sigil_accessory.png;${CMAKE_SOURCE_DIR}/assets/sigil_lore.png;${CMAKE_SOURCE_DIR}/assets/sigil_mounts_pets.png;${CMAKE_SOURCE_DIR}/assets/sigil_housing.png;${CMAKE_SOURCE_DIR}/assets/sigil_cooking.png;${CMAKE_SOURCE_DIR}/assets/sigil_materials.png;${CMAKE_SOURCE_DIR}/assets/wide_banner_filigree.png;${CMAKE_SOURCE_DIR}/assets/medallion_gold.png;${CMAKE_SOURCE_DIR}/assets/thumb_frame_gold.png;${CMAKE_SOURCE_DIR}/assets/top_diamond_emblem.png;${CMAKE_SOURCE_DIR}/assets/win_baroque_corner.png;${CMAKE_SOURCE_DIR}/assets/btn_obsidian_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_emerald_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_square_obsidian.png;${CMAKE_SOURCE_DIR}/assets/header_stone_tile.png;${CMAKE_SOURCE_DIR}/assets/header_crimsonqol_glyphs.png;${CMAKE_SOURCE_DIR}/assets/btn_ruby_rect.png;${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemicons.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.questptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv;${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv;${CMAKE_SOURCE_DIR}/data/fonts/adelon.ttf;${CMAKE_SOURCE_DIR}/data/fonts/notosans_regular.ttf;${CMAKE_SOURCE_DIR}/data/fonts/notoserif.ttf;${CMAKE_SOURCE_DIR}/data/fonts/spectral-medium.ttf;${CMAKE_SOURCE_DIR}/dist/loc/CrimsonQoL.loc.eng.tsv;${CMAKE_SOURCE_DIR}/dist/loc/CrimsonQoL.loc.por-br.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.inimeta;${ML_LANG_FILES}")
+    "${CMAKE_SOURCE_DIR}/src/resource.h;${CMAKE_SOURCE_DIR}/src/version.h;${CMAKE_SOURCE_DIR}/assets/card_obsidian_bg.png;${CMAKE_SOURCE_DIR}/assets/card_obsidian_bg_wide.png;${CMAKE_SOURCE_DIR}/assets/card_filigree_frame.png;${CMAKE_SOURCE_DIR}/assets/card_shattered_glass.png;${CMAKE_SOURCE_DIR}/assets/sigil_weapon.png;${CMAKE_SOURCE_DIR}/assets/sigil_armor.png;${CMAKE_SOURCE_DIR}/assets/sigil_accessory.png;${CMAKE_SOURCE_DIR}/assets/sigil_lore.png;${CMAKE_SOURCE_DIR}/assets/sigil_mounts_pets.png;${CMAKE_SOURCE_DIR}/assets/sigil_housing.png;${CMAKE_SOURCE_DIR}/assets/sigil_cooking.png;${CMAKE_SOURCE_DIR}/assets/sigil_materials.png;${CMAKE_SOURCE_DIR}/assets/wide_banner_filigree.png;${CMAKE_SOURCE_DIR}/assets/medallion_gold.png;${CMAKE_SOURCE_DIR}/assets/thumb_frame_gold.png;${CMAKE_SOURCE_DIR}/assets/top_diamond_emblem.png;${CMAKE_SOURCE_DIR}/assets/win_baroque_corner.png;${CMAKE_SOURCE_DIR}/assets/btn_obsidian_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_emerald_rect.png;${CMAKE_SOURCE_DIR}/assets/btn_square_obsidian.png;${CMAKE_SOURCE_DIR}/assets/header_stone_tile.png;${CMAKE_SOURCE_DIR}/assets/header_crimsonqol_glyphs.png;${CMAKE_SOURCE_DIR}/assets/btn_ruby_rect.png;${CMAKE_SOURCE_DIR}/data/MasterLooter.items.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.creatures.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.nodes.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemicons.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsources.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.questptbr.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemcoords.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.bonds.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.bondsynergies.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.bondskills.tsv;${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv;${CMAKE_SOURCE_DIR}/data/fonts/adelon.ttf;${CMAKE_SOURCE_DIR}/data/fonts/notosans_regular.ttf;${CMAKE_SOURCE_DIR}/data/fonts/notoserif.ttf;${CMAKE_SOURCE_DIR}/data/fonts/spectral-medium.ttf;${CMAKE_SOURCE_DIR}/dist/loc/CrimsonQoL.loc.eng.tsv;${CMAKE_SOURCE_DIR}/dist/loc/CrimsonQoL.loc.por-br.tsv;${CMAKE_SOURCE_DIR}/data/MasterLooter.inimeta;${ML_LANG_FILES}")
 
 target_include_directories(MasterLooter PRIVATE src ${minhook_SOURCE_DIR}/src/hde)
 target_link_libraries(MasterLooter PRIVATE imgui minhook d3d12 dxgi dwmapi imm32 comdlg32 xinput9_1_0 ntdll ole32 windowscodecs bcrypt)
@@ -158,6 +160,9 @@ add_custom_command(TARGET MasterLooter POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bonds.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bondsynergies.tsv" "${CMAKE_SOURCE_DIR}/dist/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bondskills.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv" "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E copy ${ML_LANG_FILES} "${CMAKE_SOURCE_DIR}/dist/"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_SOURCE_DIR}/dist/fonts"
@@ -189,6 +194,7 @@ add_executable(ml_tests EXCLUDE_FROM_ALL
     src/core/rules.cpp
     src/core/text.cpp
     src/core/locpack.cpp
+    src/loot/bonds.cpp
     src/loot/compat_resolve.cpp
 )
 target_include_directories(ml_tests PRIVATE src)
@@ -204,6 +210,9 @@ add_custom_command(TARGET ml_tests POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.itemsets.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.mounts.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pets.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bonds.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bondsynergies.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.bondskills.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/CrimsonQoL.itemstats.tsv" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/data/MasterLooter.pt-br.txt" "$<TARGET_FILE_DIR:ml_tests>/"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/dist/loc" "$<TARGET_FILE_DIR:ml_tests>/loc"

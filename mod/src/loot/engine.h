@@ -79,6 +79,8 @@ namespace ml::loot
         bool     loot;
         bool     checklistMissing;
         bool     worldDropOrChest;
+        bool     isCorpse;
+        bool     retired;
     };
 
     struct Recent { char text[80]; DWORD when; };
@@ -172,4 +174,13 @@ namespace ml::loot
     void ForgetLearned();            // clear the learned node yields (file too)
     void SetAuto(bool on);           // same as Config.enabled, saved
     void SetLootOwned(bool on);      // same as Config.lootOwned, saved, and drops the cached verdicts
+
+    // Playthrough profile tracking gate & sync-epoch reset.
+    // While paused, additive Checklist marks, live OpenedChests auto-marks, and auto MapPins
+    // are blocked while looting and live inventory bag/storage UI counts remain responsive.
+    void SetTrackingPaused(bool paused);
+    bool IsTrackingPaused();
+    bool WasAutoPausedBySaveChange();
+    void ClearSaveChangeAutoPause();
+    void ResetTrackingSyncCaches();
 }

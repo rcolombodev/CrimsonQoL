@@ -520,6 +520,15 @@ namespace ml::Checklist
                it.HasTag("quest-item") || it.HasTag("quest");
     }
 
+    bool IsLegendaryGoldenBug(const Item& it)
+    {
+        if (it.key == 1004845u || it.key == 1004846u || it.key == 1004847u)
+            return true;
+        return it.stringKey == "Item_Golden_Butterfly" ||
+               it.stringKey == "Item_Golden_Jewel_Beetle" ||
+               it.stringKey == "Item_Golden_Rhinoceros_Beetle";
+    }
+
     int SubCategoryOf(const Item& it)
     {
         const ChecklistCat cat = CategoryOf(it);
@@ -570,7 +579,8 @@ namespace ml::Checklist
                 if (it.HasTag("kuku-core") || it.HasTag("kuku-power-core")) return 1;
                 return 0;
             case ChecklistCat::Materials:
-                if (it.HasTag("fish") || it.HasTag("seafood") || it.HasTag("insect") || it.HasTag("amphibian")) return 2;
+                if (it.HasTag("fish") || it.HasTag("seafood") || it.HasTag("insect") ||
+                    it.HasTag("amphibian") || IsLegendaryGoldenBug(it)) return 2;
                 if (it.HasTag("herb") || it.HasTag("fruit") || it.HasTag("vegetable") || it.HasTag("seed") || it.HasTag("grain")) return 1;
                 if (it.HasTag("ore") || it.HasTag("stone") || it.HasTag("wood")) return 0;
                 return 3;
@@ -581,8 +591,7 @@ namespace ml::Checklist
 
     static std::wstring ChecklistPath()
     {
-        const std::wstring& d = Paths::DataDir();
-        return d.empty() ? Paths::File(L"CrimsonQoL.checklist.tsv") : (d + L"CrimsonQoL.checklist.tsv");
+        return Paths::ProfileFile(L"CrimsonQoL.checklist.tsv");
     }
 
     static std::wstring CrimsonQoLOwnedPath()
@@ -673,15 +682,25 @@ namespace ml::Checklist
 
     void Load(bool importLegacyCollection)
     {
+        const bool allowLegacy = importLegacyCollection &&
+                                 Paths::IsDefaultProfileName(Paths::ActiveProfile().c_str());
+        {
+            std::lock_guard<std::mutex> glk(g_goalMu);
+            g_goalNeedsPinned.clear();
+            g_goalNeedsRoute.clear();
+            g_goalNeeds.clear();
+        }
         bool saveNow = false;
         {
             std::lock_guard<std::mutex> lk(g_mu);
             g_states.clear();
             g_discoveries.clear();
+            g_sessionDiscoveries.store(0, std::memory_order_relaxed);
             g_baselineDone = false;
             g_trackedKey = 0;
-            g_blockLegacyImport = !importLegacyCollection;
+            g_blockLegacyImport = !allowLegacy;
             g_dirty = false;
+            g_dirtySince = 0;
             g_importedCount = 0;
 
             const std::wstring ownPath = ChecklistPath();
@@ -740,8 +759,7 @@ namespace ml::Checklist
 
     static bool WriteFileLocked()
     {
-        const std::wstring& dir = Paths::DataDir();
-        if (!dir.empty()) CreateDirectoryW(dir.c_str(), nullptr);
+        Paths::EnsureProfileDir();
         const std::wstring path = ChecklistPath();
         const std::wstring tmp  = path + L".tmp";
         FILE* f = _wfopen(tmp.c_str(), L"wb");

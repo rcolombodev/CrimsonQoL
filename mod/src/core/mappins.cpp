@@ -20,7 +20,8 @@ namespace ml::MapPins
     static std::vector<MapPin> g_pins;
     static RadarOptions        g_opts;
     static uint32_t            g_nextId     = 1;
-    static bool                g_dirty      = false;
+    static bool                g_pinsDirty  = false;
+    static bool                g_uiDirty    = false;
     static DWORD               g_dirtySince = 0;
     static std::atomic<uint64_t> g_version{ 1 };
 
@@ -41,8 +42,19 @@ namespace ml::MapPins
 
     static std::wstring PinsPath()
     {
+        return Paths::ProfileFile(L"CrimsonQoL.pins.tsv");
+    }
+
+    static std::wstring RootPinsPath()
+    {
         const std::wstring& d = Paths::DataDir();
         return d.empty() ? Paths::File(L"CrimsonQoL.pins.tsv") : (d + L"CrimsonQoL.pins.tsv");
+    }
+
+    static std::wstring UiOptionsPath()
+    {
+        const std::wstring& d = Paths::DataDir();
+        return d.empty() ? Paths::File(L"CrimsonQoL.ui.tsv") : (d + L"CrimsonQoL.ui.tsv");
     }
 
     static void SanitizeTabField(const char* src, char* dst, size_t n)
@@ -58,167 +70,240 @@ namespace ml::MapPins
         dst[j] = 0;
     }
 
-    void Load()
+    static bool ParseUiOptionLine(const char* line, RadarOptions& dst, bool& sawMapItemOptions)
     {
-        std::lock_guard<std::mutex> lk(g_mu);
-        g_pins.clear();
-        g_opts = RadarOptions{};
-        g_nextId = 1;
-        g_dirty = false;
+        if (strncmp(line, "#OPT\t", 5) == 0)
+        {
+            int hud = 1, alert = 1, autoPin = 1;
+            float size = 190.0f, range = 55.0f;
+            unsigned long follow = 0;
+            if (sscanf(line + 5, "%d\t%f\t%f\t%d\t%d\t%lu", &hud, &size, &range, &alert, &autoPin, &follow) >= 5)
+            {
+                dst.radarHud      = hud != 0;
+                dst.hudSize       = (size >= 120.0f && size <= 360.0f) ? size : 190.0f;
+                dst.hudRange      = (range >= 15.0f && range <= 200.0f) ? range : 55.0f;
+                dst.autoPinChests = autoPin != 0;
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT2\t", 6) == 0)
+        {
+            int ls = 0, ns = 0, sd = 1, dt = 1, tc = 3, th = 1, alg = 0, alm = 0, mint = 0, st1 = 0;
+            float ad = 40.0f;
+            const int parsed = sscanf(line + 6, "%d\t%d\t%d\t%d\t%d\t%d\t%f\t%d\t%d\t%d\t%d",
+                                      &ls, &ns, &sd, &dt, &tc, &th, &ad, &alg, &alm, &mint, &st1);
+            if (parsed >= 6)
+            {
+                dst.listStyle      = (ls == 1) ? 1 : 0;
+                dst.noSpoilers     = ns != 0;
+                dst.discoveryToast = dt != 0;
+                dst.toastCorner    = (tc >= 0 && tc <= 3) ? tc : 3;
+                dst.trackerHud     = th != 0;
+                if (parsed >= 8)  dst.autoLootGoals     = (alg != 0);
+                if (parsed >= 9)  dst.autoLootMissing   = (alm != 0);
+                if (parsed >= 10) dst.alwaysLootMinTier = (mint >= 2 && mint <= 5) ? mint : 0;
+                if (parsed >= 11) dst.skipTier1Gear     = (st1 != 0);
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT3\t", 6) == 0)
+        {
+            float radius = 500.0f;
+            if (sscanf(line + 6, "%f", &radius) == 1)
+                dst.mapItemRadius = (radius >= 300.0f && radius <= 5000.0f) ? radius : 500.0f;
+            return true;
+        }
+        if (strncmp(line, "#OPT4\t", 6) == 0)
+        {
+            float radius = 500.0f;
+            unsigned long mask = (1u << 10) - 1u;
+            if (sscanf(line + 6, "%f\t%lu", &radius, &mask) >= 1)
+            {
+                dst.mapItemRadius = (radius >= 300.0f && radius <= 5000.0f) ? radius : 500.0f;
+                dst.mapItemCategoryMask = static_cast<uint32_t>(mask) & ((1u << 10) - 1u);
+            }
+            sawMapItemOptions = true;
+            return true;
+        }
+        if (strncmp(line, "#OPT5\t", 6) == 0)
+        {
+            unsigned long mask = (1u << 10) - 1u;
+            if (sscanf(line + 6, "%lu", &mask) == 1)
+                dst.discoveryCategoryMask = static_cast<uint32_t>(mask) & ((1u << 10) - 1u);
+            return true;
+        }
+        if (strncmp(line, "#OPT6\t", 6) == 0)
+        {
+            float scale = 1.0f, fScale = 1.0f, cScale = 1.0f;
+            int palette = 0;
+            const int n = sscanf(line + 6, "%f\t%d\t%f\t%f", &scale, &palette, &fScale, &cScale);
+            if (n >= 1)
+            {
+                dst.menuScale = (scale >= 0.80f && scale <= 1.25f) ? scale : 1.0f;
+                dst.menuPalette = (palette >= 0 && palette <= 5) ? palette : 0;
+                if (n >= 3) dst.fontScale = (fScale >= 0.93f && fScale <= 1.13f) ? fScale : 0.93f;
+                if (n >= 4) dst.cardScale = (cScale >= 0.90f && cScale <= 1.10f) ? cScale : 0.90f;
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT7\t", 6) == 0)
+        {
+            unsigned long favorites = 0, p0 = 0, p1 = 0, p2 = 0;
+            if (sscanf(line + 6, "%lu\t%lu\t%lu\t%lu", &favorites, &p0, &p1, &p2) == 4)
+            {
+                constexpr uint32_t validMask = (1u << 10) - 1u;
+                dst.mapItemPresetMasks[0] = static_cast<uint32_t>(p0) & validMask;
+                dst.mapItemPresetMasks[1] = static_cast<uint32_t>(p1) & validMask;
+                dst.mapItemPresetMasks[2] = static_cast<uint32_t>(p2) & validMask;
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT8\t", 6) == 0)
+        {
+            float size = 22.0f, alpha = 0.92f; int limit = 500;
+            if (sscanf(line + 6, "%f\t%f\t%d", &size, &alpha, &limit) == 3)
+            {
+                dst.mapIconSize = (size >= 12.0f && size <= 40.0f) ? size : 22.0f;
+                dst.mapIconAlpha = (alpha >= 0.35f && alpha <= 1.0f) ? alpha : 0.92f;
+                dst.mapIconLimit = std::clamp(limit, 50, 1000);
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT9\t", 6) == 0)
+        {
+            int minTier = 0, alerts = 0; unsigned long rarity = 0x3F;
+            if (sscanf(line + 6, "%d\t%lu\t%d", &minTier, &rarity, &alerts) == 3)
+            {
+                dst.mapRarityMask = static_cast<uint32_t>(rarity) & 0x3Fu;
+                dst.milestoneAlerts = alerts != 0;
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT10\t", 7) == 0)
+        {
+            return true;
+        }
+        if (strncmp(line, "#OPT11\t", 7) == 0)
+        {
+            int rot = 1, cmp = 0, st = 1, corner = 0;
+            float offX = 18.0f, offY = 22.0f, cmpX = 0.5f, cmpY = -1.0f;
+            const int parsed = sscanf(line + 7, "%d\t%d\t%d\t%d\t%f\t%f\t%f\t%f",
+                                      &rot, &cmp, &st, &corner, &offX, &offY, &cmpX, &cmpY);
+            if (parsed >= 1)
+            {
+                dst.radarRotateWithPlayer = rot != 0;
+                dst.topCompass = cmp != 0;
+                dst.radarShowStatic = st != 0;
+                if (parsed >= 4) dst.radarCorner  = (corner >= 0 && corner <= 3) ? corner : 0;
+                if (parsed >= 5) dst.radarOffsetX = (offX >= 0.0f && offX <= 1200.0f) ? offX : 18.0f;
+                if (parsed >= 6) dst.radarOffsetY = (offY >= 0.0f && offY <= 1200.0f) ? offY : 22.0f;
+                if (parsed >= 7 && std::isfinite(cmpX)) dst.compassPosX = std::clamp(cmpX, 0.0f, 1.0f);
+                if (parsed >= 8 && std::isfinite(cmpY)) dst.compassPosY = (cmpY < 0.0f) ? -1.0f : std::clamp(cmpY, 0.0f, 1.0f);
+            }
+            return true;
+        }
+        if (strncmp(line, "#OPT12\t", 7) == 0)
+        {
+            int onlyMiss = 0, hideNoSrc = 0, showAuto = 1;
+            float sx = -1.0f, sy = -1.0f, sw = -1.0f, sh = -1.0f;
+            const int parsed = sscanf(line + 7, "%d\t%d\t%f\t%f\t%f\t%f\t%d",
+                                      &onlyMiss, &hideNoSrc, &sx, &sy, &sw, &sh, &showAuto);
+            if (parsed >= 1) dst.autoLootOnlyMissing = (onlyMiss != 0);
+            if (parsed >= 2) dst.hideNoSourceItems   = (hideNoSrc != 0);
+            if (parsed >= 3 && std::isfinite(sx)) dst.storagePosX  = (sx < 0.0f) ? -1.0f : std::clamp(sx, 0.0f, 1.0f);
+            if (parsed >= 4 && std::isfinite(sy)) dst.storagePosY  = (sy < 0.0f) ? -1.0f : std::clamp(sy, 0.0f, 1.0f);
+            if (parsed >= 5 && std::isfinite(sw)) dst.storageSizeW = (sw < 0.0f) ? -1.0f : std::clamp(sw, 0.05f, 1.0f);
+            if (parsed >= 6 && std::isfinite(sh)) dst.storageSizeH = (sh < 0.0f) ? -1.0f : std::clamp(sh, 0.05f, 1.0f);
+            if (parsed >= 7) dst.mapShowAutoPins = (showAuto != 0);
+            return true;
+        }
+        return false;
+    }
 
-        FILE* f = _wfopen(PinsPath().c_str(), L"rb");
-        if (!f) return;
-
+    static bool ParseUiOptionsFile(const std::wstring& path, RadarOptions& out, bool& sawAnyOpt, bool& sawMapItemOptions)
+    {
+        FILE* f = _wfopen(path.c_str(), L"rb");
+        if (!f) return false;
+        sawAnyOpt = false;
+        sawMapItemOptions = false;
         char line[768];
-        bool sawMapItemOptions = false;
         while (fgets(line, sizeof line, f))
         {
             size_t len = strlen(line);
             while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n')) line[--len] = 0;
             if (!len) continue;
+            if (ParseUiOptionLine(line, out, sawMapItemOptions))
+                sawAnyOpt = true;
+        }
+        fclose(f);
+        return true;
+    }
+
+    static void LoadGlobalUiOptionsLocked()
+    {
+        if (g_uiDirty) return; // preserve unsaved in-memory UI edits across profile switches
+
+        RadarOptions parsed{};
+        bool sawAny = false, sawMap = false;
+        if (ParseUiOptionsFile(UiOptionsPath(), parsed, sawAny, sawMap))
+        {
+            if (!sawMap && parsed.mapItemRadius == 1500.0f)
+            {
+                parsed.mapItemRadius = 500.0f;
+                g_uiDirty = true;
+            }
+            g_opts = parsed;
+            return;
+        }
+
+        // One-time fallback read of global UI options from root CrimsonQoL.pins.tsv
+        // when CrimsonQoL.ui.tsv does not exist yet; otherwise preserve g_opts in memory.
+        if (ParseUiOptionsFile(RootPinsPath(), parsed, sawAny, sawMap) && sawAny)
+        {
+            if (!sawMap && parsed.mapItemRadius == 1500.0f)
+                parsed.mapItemRadius = 500.0f;
+            g_opts = parsed;
+            g_uiDirty = true;
+            g_dirtySince = GetTickCount();
+        }
+    }
+
+    void Load()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_pins.clear();
+        g_nextId = 1;
+        g_pinsDirty = false;
+        if (!g_uiDirty) g_dirtySince = 0;
+
+        LoadGlobalUiOptionsLocked();
+        g_opts.followedPin = 0;
+
+        FILE* f = _wfopen(PinsPath().c_str(), L"rb");
+        if (!f)
+        {
+            g_version.fetch_add(1, std::memory_order_release);
+            return;
+        }
+
+        char line[768];
+        while (fgets(line, sizeof line, f))
+        {
+            size_t len = strlen(line);
+            while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n')) line[--len] = 0;
+            if (!len) continue;
+            if (strncmp(line, "#FOLLOWED\t", 10) == 0)
+            {
+                g_opts.followedPin = static_cast<uint32_t>(strtoul(line + 10, nullptr, 10));
+                continue;
+            }
             if (strncmp(line, "#OPT\t", 5) == 0)
             {
                 int hud = 1, alert = 1, autoPin = 1;
                 float size = 190.0f, range = 55.0f;
                 unsigned long follow = 0;
-                if (sscanf(line + 5, "%d\t%f\t%f\t%d\t%d\t%lu", &hud, &size, &range, &alert, &autoPin, &follow) >= 5)
-                {
-                    g_opts.radarHud      = hud != 0;
-                    g_opts.hudSize       = (size >= 120.0f && size <= 360.0f) ? size : 190.0f;
-                    g_opts.hudRange      = (range >= 15.0f && range <= 200.0f) ? range : 55.0f;
-                    g_opts.autoPinChests = autoPin != 0;
-                    g_opts.followedPin   = static_cast<uint32_t>(follow);
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT2\t", 6) == 0)
-            {
-                int ls = 0, ns = 0, sd = 1, dt = 1, tc = 3, th = 1, alg = 0, alm = 0, mint = 0, st1 = 0;
-                float ad = 40.0f;
-                const int parsed = sscanf(line + 6, "%d\t%d\t%d\t%d\t%d\t%d\t%f\t%d\t%d\t%d\t%d",
-                                          &ls, &ns, &sd, &dt, &tc, &th, &ad, &alg, &alm, &mint, &st1);
-                if (parsed >= 6)
-                {
-                    g_opts.listStyle      = (ls == 1) ? 1 : 0;
-                    g_opts.noSpoilers     = ns != 0;
-                    g_opts.discoveryToast = dt != 0;
-                    g_opts.toastCorner    = (tc >= 0 && tc <= 3) ? tc : 3;
-                    g_opts.trackerHud     = th != 0;
-                    if (parsed >= 8)  g_opts.autoLootGoals     = (alg != 0);
-                    if (parsed >= 9)  g_opts.autoLootMissing   = (alm != 0);
-                    if (parsed >= 10) g_opts.alwaysLootMinTier = (mint >= 2 && mint <= 5) ? mint : 0;
-                    if (parsed >= 11) g_opts.skipTier1Gear     = (st1 != 0);
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT3\t", 6) == 0)
-            {
-                float radius = 500.0f;
-                if (sscanf(line + 6, "%f", &radius) == 1)
-                    g_opts.mapItemRadius = (radius >= 300.0f && radius <= 5000.0f) ? radius : 500.0f;
-                continue;
-            }
-            if (strncmp(line, "#OPT4\t", 6) == 0)
-            {
-                float radius = 500.0f;
-                unsigned long mask = (1u << 10) - 1u;
-                if (sscanf(line + 6, "%f\t%lu", &radius, &mask) >= 1)
-                {
-                    g_opts.mapItemRadius = (radius >= 300.0f && radius <= 5000.0f) ? radius : 500.0f;
-                    g_opts.mapItemCategoryMask = static_cast<uint32_t>(mask) & ((1u << 10) - 1u);
-                }
-                sawMapItemOptions = true;
-                continue;
-            }
-            if (strncmp(line, "#OPT5\t", 6) == 0)
-            {
-                unsigned long mask = (1u << 10) - 1u;
-                if (sscanf(line + 6, "%lu", &mask) == 1)
-                    g_opts.discoveryCategoryMask = static_cast<uint32_t>(mask) & ((1u << 10) - 1u);
-                continue;
-            }
-            if (strncmp(line, "#OPT6\t", 6) == 0)
-            {
-                float scale = 1.0f, fScale = 1.0f, cScale = 1.0f;
-                int palette = 0;
-                const int n = sscanf(line + 6, "%f\t%d\t%f\t%f", &scale, &palette, &fScale, &cScale);
-                if (n >= 1)
-                {
-                    g_opts.menuScale = (scale >= 0.80f && scale <= 1.25f) ? scale : 1.0f;
-                    g_opts.menuPalette = (palette >= 0 && palette <= 5) ? palette : 0;
-                    if (n >= 3) g_opts.fontScale = (fScale >= 0.93f && fScale <= 1.13f) ? fScale : 0.93f;
-                    if (n >= 4) g_opts.cardScale = (cScale >= 0.90f && cScale <= 1.10f) ? cScale : 0.90f;
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT7\t", 6) == 0)
-            {
-                unsigned long favorites = 0, p0 = 0, p1 = 0, p2 = 0;
-                if (sscanf(line + 6, "%lu\t%lu\t%lu\t%lu", &favorites, &p0, &p1, &p2) == 4)
-                {
-                    constexpr uint32_t validMask = (1u << 10) - 1u;
-                    g_opts.mapItemPresetMasks[0] = static_cast<uint32_t>(p0) & validMask;
-                    g_opts.mapItemPresetMasks[1] = static_cast<uint32_t>(p1) & validMask;
-                    g_opts.mapItemPresetMasks[2] = static_cast<uint32_t>(p2) & validMask;
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT8\t", 6) == 0)
-            {
-                float size = 22.0f, alpha = 0.92f; int limit = 500;
-                if (sscanf(line + 6, "%f\t%f\t%d", &size, &alpha, &limit) == 3)
-                {
-                    g_opts.mapIconSize = (size >= 12.0f && size <= 40.0f) ? size : 22.0f;
-                    g_opts.mapIconAlpha = (alpha >= 0.35f && alpha <= 1.0f) ? alpha : 0.92f;
-                    g_opts.mapIconLimit = std::clamp(limit, 50, 1000);
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT9\t", 6) == 0)
-            {
-                int minTier = 0, alerts = 0; unsigned long rarity = 0x3F;
-                if (sscanf(line + 6, "%d\t%lu\t%d", &minTier, &rarity, &alerts) == 3)
-                {
-                    g_opts.mapRarityMask = static_cast<uint32_t>(rarity) & 0x3Fu;
-                    g_opts.milestoneAlerts = alerts != 0;
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT10\t", 7) == 0)
-            {
-                continue;
-            }
-            if (strncmp(line, "#OPT11\t", 7) == 0)
-            {
-                int rot = 1, cmp = 0, st = 1, corner = 0;
-                float offX = 18.0f, offY = 22.0f, cmpX = 0.5f, cmpY = -1.0f;
-                const int parsed = sscanf(line + 7, "%d\t%d\t%d\t%d\t%f\t%f\t%f\t%f",
-                                          &rot, &cmp, &st, &corner, &offX, &offY, &cmpX, &cmpY);
-                if (parsed >= 1)
-                {
-                    g_opts.radarRotateWithPlayer = rot != 0;
-                    g_opts.topCompass = cmp != 0;
-                    g_opts.radarShowStatic = st != 0;
-                    if (parsed >= 4) g_opts.radarCorner  = (corner >= 0 && corner <= 3) ? corner : 0;
-                    if (parsed >= 5) g_opts.radarOffsetX = (offX >= 0.0f && offX <= 1200.0f) ? offX : 18.0f;
-                    if (parsed >= 6) g_opts.radarOffsetY = (offY >= 0.0f && offY <= 1200.0f) ? offY : 22.0f;
-                    if (parsed >= 7 && std::isfinite(cmpX)) g_opts.compassPosX = std::clamp(cmpX, 0.0f, 1.0f);
-                    if (parsed >= 8 && std::isfinite(cmpY)) g_opts.compassPosY = (cmpY < 0.0f) ? -1.0f : std::clamp(cmpY, 0.0f, 1.0f);
-                }
-                continue;
-            }
-            if (strncmp(line, "#OPT12\t", 7) == 0)
-            {
-                int onlyMiss = 0, hideNoSrc = 0;
-                float sx = -1.0f, sy = -1.0f, sw = -1.0f, sh = -1.0f;
-                const int parsed = sscanf(line + 7, "%d\t%d\t%f\t%f\t%f\t%f",
-                                          &onlyMiss, &hideNoSrc, &sx, &sy, &sw, &sh);
-                if (parsed >= 1) g_opts.autoLootOnlyMissing = (onlyMiss != 0);
-                if (parsed >= 2) g_opts.hideNoSourceItems   = (hideNoSrc != 0);
-                if (parsed >= 3 && std::isfinite(sx)) g_opts.storagePosX  = (sx < 0.0f) ? -1.0f : std::clamp(sx, 0.0f, 1.0f);
-                if (parsed >= 4 && std::isfinite(sy)) g_opts.storagePosY  = (sy < 0.0f) ? -1.0f : std::clamp(sy, 0.0f, 1.0f);
-                if (parsed >= 5 && std::isfinite(sw)) g_opts.storageSizeW = (sw < 0.0f) ? -1.0f : std::clamp(sw, 0.05f, 1.0f);
-                if (parsed >= 6 && std::isfinite(sh)) g_opts.storageSizeH = (sh < 0.0f) ? -1.0f : std::clamp(sh, 0.05f, 1.0f);
+                if (sscanf(line + 5, "%d\t%f\t%f\t%d\t%d\t%lu", &hud, &size, &range, &alert, &autoPin, &follow) >= 6)
+                    g_opts.followedPin = static_cast<uint32_t>(follow);
                 continue;
             }
             if (line[0] == '#' || strncmp(line, "id\t", 3) == 0) continue;
@@ -247,30 +332,30 @@ namespace ml::MapPins
             g_pins.push_back(pin);
         }
         fclose(f);
-        // Migrate the previous default radius (1.5 km) once, while preserving
-        // a radius the player had deliberately changed in the old setting.
-        if (!sawMapItemOptions && g_opts.mapItemRadius == 1500.0f)
+        if (g_opts.followedPin != 0)
         {
-            g_opts.mapItemRadius = 500.0f;
-            g_dirty = true;
+            const bool exists = std::any_of(g_pins.begin(), g_pins.end(), [](const MapPin& p) {
+                return p.id == g_opts.followedPin;
+            });
+            if (!exists) g_opts.followedPin = 0;
         }
         g_version.fetch_add(1, std::memory_order_release);
         LOG("[pins] loaded %d saved map pin(s)", static_cast<int>(g_pins.size()));
     }
 
-    static bool WriteFileLocked()
+    static bool WriteUiFileLocked()
     {
         const std::wstring& dir = Paths::DataDir();
         if (!dir.empty()) CreateDirectoryW(dir.c_str(), nullptr);
-        const std::wstring path = PinsPath();
+        const std::wstring path = UiOptionsPath();
         const std::wstring tmp  = path + L".tmp";
         FILE* f = _wfopen(tmp.c_str(), L"wb");
         if (!f) return false;
 
-        fputs("# MasterLooter Map Pins\n", f);
-        fprintf(f, "#OPT\t%d\t%.1f\t%.1f\t0\t%d\t%u\n",
+        fputs("# CrimsonQoL Global UI & HUD Options\n", f);
+        fprintf(f, "#OPT\t%d\t%.1f\t%.1f\t0\t%d\t0\n",
                 g_opts.radarHud ? 1 : 0, g_opts.hudSize, g_opts.hudRange,
-                g_opts.autoPinChests ? 1 : 0, g_opts.followedPin);
+                g_opts.autoPinChests ? 1 : 0);
         fprintf(f, "#OPT2\t%d\t%d\t1\t%d\t%d\t%d\t40.0\t%d\t%d\t%d\t%d\n",
                 g_opts.listStyle, g_opts.noSpoilers ? 1 : 0,
                 g_opts.discoveryToast ? 1 : 0, g_opts.toastCorner, g_opts.trackerHud ? 1 : 0,
@@ -293,13 +378,34 @@ namespace ml::MapPins
                 g_opts.radarOffsetY,
                 g_opts.compassPosX,
                 g_opts.compassPosY);
-        fprintf(f, "#OPT12\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\n",
+        fprintf(f, "#OPT12\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\t%d\n",
                 g_opts.autoLootOnlyMissing ? 1 : 0,
                 g_opts.hideNoSourceItems ? 1 : 0,
                 g_opts.storagePosX,
                 g_opts.storagePosY,
                 g_opts.storageSizeW,
-                g_opts.storageSizeH);
+                g_opts.storageSizeH,
+                g_opts.mapShowAutoPins ? 1 : 0);
+        fclose(f);
+        if (!MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
+        {
+            DeleteFileW(tmp.c_str());
+            return false;
+        }
+        g_uiDirty = false;
+        return true;
+    }
+
+    static bool WritePinsFileLocked()
+    {
+        Paths::EnsureProfileDir();
+        const std::wstring path = PinsPath();
+        const std::wstring tmp  = path + L".tmp";
+        FILE* f = _wfopen(tmp.c_str(), L"wb");
+        if (!f) return false;
+
+        fputs("# MasterLooter Map Pins\n", f);
+        fprintf(f, "#FOLLOWED\t%u\n", g_opts.followedPin);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)
         {
@@ -313,24 +419,29 @@ namespace ml::MapPins
             DeleteFileW(tmp.c_str());
             return false;
         }
-        g_dirty = false;
+        g_pinsDirty = false;
         return true;
     }
 
     bool Save(bool force)
     {
         std::lock_guard<std::mutex> lk(g_mu);
-        if (!force && !g_dirty) return true;
-        return WriteFileLocked();
+        bool ok = true;
+        if (force || g_uiDirty)
+            ok = WriteUiFileLocked() && ok;
+        if (force || g_pinsDirty)
+            ok = WritePinsFileLocked() && ok;
+        return ok;
     }
 
     void SaveIfDirty(bool force)
     {
         std::lock_guard<std::mutex> lk(g_mu);
-        if (!g_dirty) return;
+        if (!g_pinsDirty && !g_uiDirty) return;
         const DWORD now = GetTickCount();
         if (!force && (now - g_dirtySince) < 2500) return;
-        WriteFileLocked();
+        if (g_uiDirty)   WriteUiFileLocked();
+        if (g_pinsDirty) WritePinsFileLocked();
     }
 
     uint32_t AddPin(float x, float y, float z, PinKind kind, uint32_t itemKey,
@@ -372,7 +483,7 @@ namespace ml::MapPins
         memcpy(pin.name, cleanName, sizeof pin.name);
         memcpy(pin.note, cleanNote, sizeof pin.note);
         g_pins.push_back(pin);
-        g_dirty = true;
+        g_pinsDirty = true;
         g_dirtySince = GetTickCount();
         g_version.fetch_add(1, std::memory_order_release);
         return pin.id;
@@ -386,7 +497,7 @@ namespace ml::MapPins
             if (it->id != id) continue;
             g_pins.erase(it);
             if (g_opts.followedPin == id) g_opts.followedPin = 0;
-            g_dirty = true;
+            g_pinsDirty = true;
             g_dirtySince = GetTickCount();
             g_version.fetch_add(1, std::memory_order_release);
             return true;
@@ -405,7 +516,7 @@ namespace ml::MapPins
         if (newEnd != g_pins.end())
         {
             g_pins.erase(newEnd, g_pins.end());
-            g_dirty = true;
+            g_pinsDirty = true;
             g_dirtySince = GetTickCount();
             g_version.fetch_add(1, std::memory_order_release);
         }
@@ -456,7 +567,7 @@ namespace ml::MapPins
         g_opts.compassPosX = std::clamp(g_opts.compassPosX, 0.0f, 1.0f);
         if (!std::isfinite(g_opts.compassPosY) || g_opts.compassPosY < 0.0f) g_opts.compassPosY = -1.0f;
         else g_opts.compassPosY = std::clamp(g_opts.compassPosY, 0.0f, 1.0f);
-        g_dirty = true;
+        g_uiDirty = true;
         g_dirtySince = GetTickCount();
     }
 
@@ -465,7 +576,7 @@ namespace ml::MapPins
         std::lock_guard<std::mutex> lk(g_mu);
         if (g_opts.followedPin == id) return;
         g_opts.followedPin = id;
-        g_dirty = true;
+        g_pinsDirty = true;
         g_dirtySince = GetTickCount();
         g_version.fetch_add(1, std::memory_order_release);
     }

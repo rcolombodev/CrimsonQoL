@@ -30,7 +30,9 @@
 #include "core/rules.h"
 #include "core/settings.h"
 #include "core/text.h"
+#include "gui/pamt_dds.h"
 #include "loot/auditguards.h"
+#include "loot/bonds.h"
 #include "loot/breakjudge.h"
 #include "loot/bucketcap.h"
 #include "loot/compat_resolve.h"
@@ -38,6 +40,7 @@
 #include "loot/engine.h"
 #include "loot/game.h"
 #include "loot/knowledge_aliases.h"
+#include "loot/mem.h"
 #include "loot/roster_aliases.h"
 #include "loot/scanretry.h"
 #include "loot/respawn.h"
@@ -395,13 +398,29 @@ static void LiveRows()
     }
     const size_t base = keys.size();
     printf("      %zu base rows, %zu DLC-only items\n", base, dlc.size());
-    Check(base == 7068 && dlc.size() == 1311, "the shipped table has 7,068 base rows and 1,311 DLC-only items");
+    Check(base == 7073 && dlc.size() == 1311, "the shipped table has 7,073 base rows and 1,311 DLC-only items");
     const Item* hidden = ItemDb::ByRow(5);
     keys[5].clear();
-    for (const Item* it : dlc) keys.push_back(it->stringKey);
     Check(ItemDb::ByRow(static_cast<int>(base)) == nullptr, "before the live rows, the first DLC row names nothing");
+    // Simulate a lazy first probe that only saw base rows + first 100 DLC rows.
+    std::vector<std::string> partialKeys = keys;
+    for (size_t i = 0; i < 100 && i < dlc.size(); ++i) partialKeys.push_back(dlc[i]->stringKey);
+    const ItemDb::LiveRows lrPartial = ItemDb::SetLiveRows(partialKeys);
+    Check(lrPartial.readable == 7172 && lrPartial.byKey == 100, "lazy first probe maps the first 100 DLC rows");
+    Check(ItemDb::ByRow(static_cast<int>(base + 500)) == nullptr, "unbuilt DLC row 500 is still null before refresh or on-demand bind");
+    // On-demand single-row bind resolves a lazily-built DLC row immediately.
+    const Item* bound500 = ItemDb::BindLiveRow(static_cast<int>(base + 500), dlc[500]->stringKey.c_str());
+    Check(bound500 == dlc[500] && ItemDb::ByRow(static_cast<int>(base + 500)) == dlc[500] &&
+          ItemDb::GameRow(*dlc[500]) == static_cast<int>(base + 500),
+          "BindLiveRow resolves a lazily-built DLC row on demand without full rescan");
+    // Subsequent monotonic full probe merges all 1,311 DLC rows without dropping earlier bindings.
+    for (const Item* it : dlc) keys.push_back(it->stringKey);
     const ItemDb::LiveRows lr = ItemDb::SetLiveRows(keys);
-    Check(lr.readable == 8378 && lr.sameRow == 7067 && lr.byKey == 1311 && lr.unknown == 0, "every readable row is found, the DLC ones by key");
+    Check(lr.readable == 8383 && lr.sameRow == 7072 && lr.byKey == 1311 && lr.unknown == 0 && lr.added > 0,
+          "monotonic SetLiveRows refresh maps every remaining DLC row by key");
+    // A smaller/stale probe must never invalidate already-resolved DLC rows.
+    const ItemDb::LiveRows lrStale = ItemDb::SetLiveRows(partialKeys);
+    Check(lrStale.added == 0, "stale smaller SetLiveRows probe adds nothing and does not regress live rows");
     bool all = true;
     for (size_t i = 0; i < dlc.size(); ++i)
     {
@@ -410,6 +429,56 @@ static void LiveRows()
     }
     Check(all, "every DLC item is named by its live row, and its live row is what gets sent back");
     Check(hidden && ItemDb::ByRow(5) == hidden && ItemDb::GameRow(*hidden) == 5, "an unreadable row keeps the shipped mapping");
+    Check(!ItemDb::IsRowLiveVerified(5) && !ItemDb::AllRowsLiveVerified(base + dlc.size()),
+          "unreadable row 5 is marked shipped-fallback, not live-verified");
+
+    // Stale shipped fallback must be overwritten when a real live key arrives,
+    // while a subsequent empty/stale probe must never regress that live-verified slot.
+    const Item* alt = ItemDb::ByRow(6);
+    Check(alt && alt != hidden, "row 6 provides a distinct item for stale-fallback overwrite check");
+    {
+        std::vector<std::string> overwriteKeys = keys;
+        overwriteKeys[5] = alt->stringKey;
+        overwriteKeys[6].clear(); // avoid duplicate key in row 6 so rowOf[alt] stays at 5
+        const int snapsBefore = ItemDb::LiveSnapshotCount();
+        const ItemDb::LiveRows lrOver = ItemDb::SetLiveRows(overwriteKeys);
+        Check(lrOver.added > 0 && ItemDb::IsRowLiveVerified(5) && ItemDb::ByRow(5) == alt &&
+              ItemDb::GameRow(*alt) == 5 && ItemDb::GameRow(*hidden) == -1 &&
+              ItemDb::LiveSnapshotCount() == snapsBefore + 1,
+              "SetLiveRows overwrites a shipped fallback when a real live key arrives");
+
+        const int snapsAfterOver = ItemDb::LiveSnapshotCount();
+        // Empty/stale probe on row 5 (with row 6 also empty) must not regress row 5 or allocate a snapshot.
+        std::vector<std::string> emptyRow5 = keys;
+        emptyRow5[6].clear();
+        const ItemDb::LiveRows lrEmptyStale = ItemDb::SetLiveRows(emptyRow5);
+        Check(lrEmptyStale.added == 0 && ItemDb::IsRowLiveVerified(5) && ItemDb::ByRow(5) == alt &&
+              ItemDb::LiveSnapshotCount() == snapsAfterOver,
+              "empty/stale probe never regresses a live-verified row and allocates no snapshot");
+
+        // BindLiveRow must skip allocating a snapshot when row is already live-verified to the same key.
+        const Item* sameBind = ItemDb::BindLiveRow(5, alt->stringKey.c_str());
+        Check(sameBind == alt && ItemDb::LiveSnapshotCount() == snapsAfterOver,
+              "BindLiveRow skips snapshot allocation when row is already live-verified to the same key");
+
+        // Unknown live key supersedes an existing row cleanly (never stays stuck on stale item).
+        std::vector<std::string> unknownKeys = keys;
+        unknownKeys[5] = "DLC_Synthetic_Unknown_Item_PhaseA";
+        const ItemDb::LiveRows lrUnk = ItemDb::SetLiveRows(unknownKeys);
+        Check(lrUnk.unknown == 1 && ItemDb::IsRowLiveVerified(5) && ItemDb::ByRow(5) == nullptr,
+              "unknown live key supersedes prior mapping instead of leaving stale fallback");
+
+        // Restore row 5 and row 6 to their true live keys so every slot is live-verified and later tests see clean state.
+        std::vector<std::string> restoredKeys = keys;
+        restoredKeys[5] = hidden->stringKey;
+        restoredKeys[6] = alt->stringKey;
+        const ItemDb::LiveRows lrRestore = ItemDb::SetLiveRows(restoredKeys);
+        Check(lrRestore.added > 0 && ItemDb::ByRow(5) == hidden && ItemDb::GameRow(*hidden) == 5 &&
+              ItemDb::ByRow(6) == alt && ItemDb::GameRow(*alt) == 6 &&
+              ItemDb::AllRowsLiveVerified(base + dlc.size()),
+              "live refresh restores disagreed row and marks all slots live-verified");
+    }
+
     const Item* copper = ItemDb::ByStringKey("Money_Copper");
     Check(copper && ItemDb::ByRow(copper->row) == copper && ItemDb::GameRow(*copper) == copper->row, "a base item keeps its row");
     Check(ItemDb::ByRow(static_cast<int>(base + dlc.size())) == nullptr, "a row past the table names nothing");
@@ -1029,6 +1098,55 @@ static void Phase2BRadarAndChests(const std::wstring& appdata)
     Check(hasRoute && hasGoalStatic && hasFollowed && hasLive,
           "Combined snapshot preserves source kinds, goal flags, followed pin, and Auto-GPS target");
 
+    // 3b) Searched/retired corpses & itemKey==0 non-lootable rows dropped; unsearched corpses & chests preserved
+    {
+        RadarCache::LiveInput corpseMix[6]{};
+        // 0: searched/retired human corpse (itemKey=0, lootable=false) -> DROP
+        corpseMix[0].eid = 0x1001; corpseMix[0].itemKey = 0; corpseMix[0].kind = PinKind::Custom;
+        corpseMix[0].x = 12.0f; corpseMix[0].z = 12.0f; corpseMix[0].lootable = false;
+        corpseMix[0].isCorpse = true; corpseMix[0].retired = true; corpseMix[0].name = "Searched Bandit";
+        // 1: retired ambient entry with itemKey=0 -> DROP
+        corpseMix[1].eid = 0x1002; corpseMix[1].itemKey = 0; corpseMix[1].kind = PinKind::Custom;
+        corpseMix[1].x = 13.0f; corpseMix[1].z = 12.0f; corpseMix[1].lootable = false;
+        corpseMix[1].retired = true; corpseMix[1].name = "Retired Prop";
+        // 2: searched beast carcass with catch itemKey!=0 -> DROP
+        corpseMix[2].eid = 0x1003; corpseMix[2].itemKey = kNearItem; corpseMix[2].kind = PinKind::Custom;
+        corpseMix[2].x = 14.0f; corpseMix[2].z = 12.0f; corpseMix[2].lootable = false;
+        corpseMix[2].isCorpse = true; corpseMix[2].missing = true; corpseMix[2].name = "Searched Wolf";
+        // 3: unsearched, still-lootable corpse -> KEEP
+        corpseMix[3].eid = 0x1004; corpseMix[3].itemKey = 0; corpseMix[3].kind = PinKind::Custom;
+        corpseMix[3].x = 15.0f; corpseMix[3].z = 12.0f; corpseMix[3].lootable = true;
+        corpseMix[3].isCorpse = true; corpseMix[3].retired = false; corpseMix[3].name = "Fresh Corpse";
+        // 4: unopened live chest -> KEEP
+        corpseMix[4].eid = 0x1005; corpseMix[4].itemKey = 0; corpseMix[4].kind = PinKind::Chest;
+        corpseMix[4].x = 16.0f; corpseMix[4].z = 12.0f; corpseMix[4].lootable = false;
+        corpseMix[4].isChest = true; corpseMix[4].name = "Live Chest";
+        // 5: unflagged non-lootable itemKey==0 corpse row (legacy caller) -> DROP
+        corpseMix[5].eid = 0x1006; corpseMix[5].itemKey = 0; corpseMix[5].kind = PinKind::Custom;
+        corpseMix[5].x = 17.0f; corpseMix[5].z = 12.0f; corpseMix[5].lootable = false;
+        corpseMix[5].name = "Legacy Searched Corpse";
+
+        std::vector<RadarCache::RadarMarker> filtered;
+        RadarCache::RouteTargetInput noRoute{};
+        idx.BuildCombinedSnapshot(true, 10.0f, 10.0f, 10.0f, ro, corpseMix, 6, { customPin }, noRoute,
+                                  mockChkVer, OpenedChests::Version(), filtered, ownedFn, openedFn);
+        bool sawSearched = false, sawFreshCorpse = false, sawLiveChest = false, sawPin = false;
+        for (const auto& m : filtered)
+        {
+            if (std::strcmp(m.name, "Searched Bandit") == 0 ||
+                std::strcmp(m.name, "Retired Prop") == 0 ||
+                std::strcmp(m.name, "Searched Wolf") == 0 ||
+                std::strcmp(m.name, "Legacy Searched Corpse") == 0)
+                sawSearched = true;
+            if (std::strcmp(m.name, "Fresh Corpse") == 0) sawFreshCorpse = true;
+            if (std::strcmp(m.name, "Live Chest") == 0) sawLiveChest = true;
+            if (m.source == RadarCache::MarkerSource::UserPin && m.pinId == 77) sawPin = true;
+        }
+        Check(!sawSearched, "RadarCache: drops searched/retired corpses and non-lootable itemKey==0 entries");
+        Check(sawFreshCorpse && sawLiveChest && sawPin,
+              "RadarCache: preserves unsearched lootable corpses, unopened chests, and followed pins");
+    }
+
     // 4) Shared 50x50m SpatialIndex unification (HudCache == WorldMapCache == SharedCache) & FindNearestStatic
     Check(&RadarCache::HudCache() == &RadarCache::WorldMapCache() &&
           &RadarCache::HudCache() == &RadarCache::SharedCache(),
@@ -1404,6 +1522,25 @@ static void BucketCapacityTests()
     // Bucket 0 (backpack) does not treat 50 as Bird Feed exception
     Check(loot::ComputeConfiguredBucketCap(50, true, 1460, 1460) == 1460, "BucketCap: bag at 50 expands to 1460");
 
+    // InventoryInfo expandable storage allow-list (excludes Quest, Camp, Kuku, Fixed chests, etc.)
+    Check(loot::IsExpandableStorageTypeName("WareHouse") &&
+          loot::IsExpandableStorageTypeName("Housing_Dresser") &&
+          loot::IsExpandableStorageTypeName("Housing_Refrigerator") &&
+          loot::IsExpandableStorageTypeName("Housing_Symbol") &&
+          loot::IsExpandableStorageTypeName("Housing_GatheredMaterials"),
+          "BucketCap: allow-lists confirmed expandable storage chests");
+    Check(!loot::IsExpandableStorageTypeName("Quest") &&
+          !loot::IsExpandableStorageTypeName("CampWareHouse") &&
+          !loot::IsExpandableStorageTypeName("CampStraw") &&
+          !loot::IsExpandableStorageTypeName("Kuku") &&
+          !loot::IsExpandableStorageTypeName("Housing_Collecting") &&
+          !loot::IsExpandableStorageTypeName("BirdFeed") &&
+          !loot::IsExpandableStorageTypeName("Character") &&
+          !loot::IsExpandableStorageTypeName("Money") &&
+          !loot::IsExpandableStorageTypeName("InvisibleInventory") &&
+          !loot::IsExpandableStorageTypeName("Equipment"),
+          "BucketCap: rejects quest, camp, kuku, fixed-size, and non-storage buckets");
+
     // In-memory Holder (+0x18 bucket array, +0x20 count) and Bucket (+0x08 slotN, +0x14 cap, +0x18 expands)
     struct MockBucket
     {
@@ -1420,47 +1557,144 @@ static void BucketCapacityTests()
         uint16_t Expands() const { uint16_t v = 0; std::memcpy(&v, raw + sig::kOff_Bucket_Expands, sizeof v); return v; }
     };
 
-    MockBucket bks[5];
-    bks[0].Set(300,  1, 12, 240, 5);   // Bucket 0: Backpack with lazy slotN=300
-    bks[1].Set(100,  3, 20, 100, 2);   // Bucket 1: Storage with lazy slotN=100
-    bks[2].Set(1460, 4, 15, 958, 0);   // Bucket 2: Collectibles Chest (fixed 958)
-    bks[3].Set(1460, 5, 3,  50,  0);   // Bucket 3: Bird Feed (fixed 50)
-    bks[4].Set(400,  6, 0,  400, 1);   // Bucket 4: Storage with lazy slotN=400
+    // Resolved InventoryInfo policy: only Bag (bk0/type 1) and confirmed storage chests expand.
+    loot::BucketCapPolicy pol{};
+    pol.bagType = 1;
+    pol.AddStorageType(8);  // WareHouse
+    pol.AddStorageType(14); // Housing_Dresser
+    pol.AddStorageType(15); // Housing_Refrigerator
+    pol.AddStorageType(16); // Housing_Symbol
+    pol.AddStorageType(18); // Housing_GatheredMaterials
 
-    void* ptrs[5] = { bks[0].raw, bks[1].raw, bks[2].raw, bks[3].raw, bks[4].raw };
+    MockBucket bks[8];
+    bks[0].Set(300,  1,  12, 240, 5);   // Bucket 0: Backpack (Character) with lazy slotN=300
+    bks[1].Set(100,  4,  5,  60,  0);   // Bucket 1: Quest bucket -> MUST stay untouched
+    bks[2].Set(100,  7,  8,  100, 1);   // Bucket 2: CampWareHouse -> MUST stay untouched
+    bks[3].Set(100,  8,  20, 100, 2);   // Bucket 3: WareHouse (Personal Storage) -> expands
+    bks[4].Set(1460, 17, 15, 958, 0);   // Bucket 4: Housing_Collecting (fixed 958) -> untouched
+    bks[5].Set(1460, 19, 3,  50,  0);   // Bucket 5: BirdFeed (fixed 50) -> untouched
+    bks[6].Set(400,  14, 0,  400, 1);   // Bucket 6: Housing_Dresser -> expands
+    bks[7].Set(100,  99, 4,  40,  0);   // Bucket 7: Equipment/unknown bucket -> MUST stay untouched
+
+    void* ptrs[8] = {
+        bks[0].raw, bks[1].raw, bks[2].raw, bks[3].raw,
+        bks[4].raw, bks[5].raw, bks[6].raw, bks[7].raw
+    };
     uint8_t holder[0x30]{};
     uintptr_t barr = reinterpret_cast<uintptr_t>(ptrs);
-    uint32_t bn = 5;
+    uint32_t bn = 8;
     std::memcpy(holder + sig::kOff_Inv_Buckets, &barr, sizeof barr);
     std::memcpy(holder + sig::kOff_Inv_BucketN, &bn, sizeof bn);
 
     loot::BucketCapSummary summary{};
-    const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460, nullptr, &summary);
-    Check(changed == 3, "BucketCap: updates bag and normal storage across lazy slotN=100/300/400 (skips 958 and 50)");
+    const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460, nullptr, &summary, &pol);
+    Check(changed == 3, "BucketCap: updates only bag and confirmed storage chests (skips quest/camp/equip/fixed)");
     Check(bks[0].Cap() == 1460 && bks[0].Expands() == 5, "BucketCap: bag cap=1460 past slotN=300 and expands(+0x18)=5 preserved");
-    Check(bks[1].Cap() == 1460 && bks[1].Expands() == 2, "BucketCap: storage cap=1460 past slotN=100 and expands(+0x18)=2 preserved");
-    Check(bks[2].Cap() == 958  && bks[2].Expands() == 0, "BucketCap: 958 Collectibles Chest preserved and expands untouched");
-    Check(bks[3].Cap() == 50   && bks[3].Expands() == 0, "BucketCap: 50 Bird Feed preserved and expands untouched");
-    Check(bks[4].Cap() == 1460 && bks[4].Expands() == 1, "BucketCap: storage cap=1460 past slotN=400 and expands preserved");
+    Check(bks[1].Cap() == 60   && bks[1].Expands() == 0, "BucketCap: Quest bucket untouched");
+    Check(bks[2].Cap() == 100  && bks[2].Expands() == 1, "BucketCap: CampWareHouse bucket untouched");
+    Check(bks[3].Cap() == 1460 && bks[3].Expands() == 2, "BucketCap: WareHouse cap=1460 past slotN=100 and expands(+0x18)=2 preserved");
+    Check(bks[4].Cap() == 958  && bks[4].Expands() == 0, "BucketCap: 958 Collectibles Chest preserved and expands untouched");
+    Check(bks[5].Cap() == 50   && bks[5].Expands() == 0, "BucketCap: 50 Bird Feed preserved and expands untouched");
+    Check(bks[6].Cap() == 1460 && bks[6].Expands() == 1, "BucketCap: Housing_Dresser cap=1460 past slotN=400 and expands preserved");
+    Check(bks[7].Cap() == 40   && bks[7].Expands() == 0, "BucketCap: equipment/unknown bucket untouched");
     Check(summary.bag.present && summary.bag.oldCap == 240 && summary.bag.newCap == 1460 && summary.bag.slotN == 300,
           "BucketCap: summary records bk[0] old->new and slotN");
-    Check(summary.storage.present && summary.storage.oldCap == 50 && summary.storage.newCap == 50 && summary.storage.slotN == 1460,
-          "BucketCap: summary records bk[3] state");
+    Check(summary.storage.present && summary.storage.oldCap == 100 && summary.storage.newCap == 1460 && summary.storage.slotN == 100,
+          "BucketCap: summary records bk[3] old->new and slotN");
+    Check(summary.entryCount == 8, "BucketCap: summary records audit entries for all 8 buckets");
 
-    // ApplyConfiguredSingleBucketCap (ApplyInventoryExpand path)
-    MockBucket singleBag300, singleBag400, singleChest100;
+    // Unresolved InventoryInfo policy (policyTypes == 0): MUST NOT expand bucket 3
+    // (t3 PearlCharacter) or any storage bucket until InventoryInfo resolves real types.
+    // Only bucket 0 with Character type (t1) may expand.
+    {
+        MockBucket fb[7];
+        fb[0].Set(300, 1,  0, 240, 2); // bk[0] Character bag -> expands
+        fb[1].Set(100, 4,  0, 60,  0); // bk[1] Quest -> untouched
+        fb[2].Set(100, 7,  0, 100, 0); // bk[2] CampWareHouse -> untouched
+        fb[3].Set(100, 3,  0, 100, 0); // bk[3] PearlCharacter (NOT storage!) -> MUST stay 100
+        fb[4].Set(100, 12, 0, 80,  0); // bk[4] secondary -> untouched
+        fb[5].Set(100, 5,  0, 100, 0); // bk[5] other -> untouched
+        fb[6].Set(100, 8,  0, 100, 1); // bk[6] WareHouse -> deferred while policyTypes==0
+        void* fbPtrs[7] = {
+            fb[0].raw, fb[1].raw, fb[2].raw, fb[3].raw, fb[4].raw, fb[5].raw, fb[6].raw
+        };
+        uint8_t fbHolder[0x30]{};
+        uintptr_t fbArr = reinterpret_cast<uintptr_t>(fbPtrs);
+        uint32_t fbN = 7;
+        std::memcpy(fbHolder + sig::kOff_Inv_Buckets, &fbArr, sizeof fbArr);
+        std::memcpy(fbHolder + sig::kOff_Inv_BucketN, &fbN, sizeof fbN);
+
+        loot::BucketCapSummary fbSummary{};
+        const int fbChanged = loot::ApplyConfiguredBucketCapsWithConfig(fbHolder, 1460, 1460, nullptr, &fbSummary);
+        Check(fbChanged == 1 && fb[0].Cap() == 1460 && fb[0].Expands() == 2 &&
+              fb[1].Cap() == 60 && fb[2].Cap() == 100 && fb[3].Cap() == 100 &&
+              fb[4].Cap() == 80 && fb[5].Cap() == 100 && fb[6].Cap() == 100 &&
+              !fbSummary.storage.present && fbSummary.entries[3].role == loot::BucketCapRole::Skip &&
+              !fbSummary.entries[3].changed,
+              "BucketCap: policyTypes==0 expands only bk[0](t1) and skips bk[3](t3 PearlCharacter) + unresolved storage");
+
+        // Once policyTypes==5 resolves on the same holder, bk[6](t8 WareHouse) expands
+        // while bk[3](t3 PearlCharacter) remains untouched at 100.
+        loot::BucketCapSummary resolvedSummary{};
+        const int resChanged = loot::ApplyConfiguredBucketCapsWithConfig(fbHolder, 1460, 1460, nullptr, &resolvedSummary, &pol);
+        Check(resChanged == 1 && fb[6].Cap() == 1460 && fb[6].Expands() == 1 &&
+              fb[3].Cap() == 100 && fb[3].Expands() == 0 &&
+              resolvedSummary.storage.present && resolvedSummary.storage.oldCap == 100 &&
+              resolvedSummary.storage.newCap == 1460 && !resolvedSummary.entries[3].changed,
+              "BucketCap: policyTypes==5 expands bk[6](t8 WareHouse) while keeping bk[3](t3 PearlCharacter) at 100");
+
+        // Unresolved policyTypes==0 with wrong bucket 0 type (non-Character t3): must NOT bump bk[0].
+        MockBucket wrongBag0;
+        wrongBag0.Set(100, 3, 0, 100, 0);
+        void* wrongPtrs[1] = { wrongBag0.raw };
+        uint8_t wrongHolder[0x30]{};
+        uintptr_t wrongArr = reinterpret_cast<uintptr_t>(wrongPtrs);
+        uint32_t wrongN = 1;
+        std::memcpy(wrongHolder + sig::kOff_Inv_Buckets, &wrongArr, sizeof wrongArr);
+        std::memcpy(wrongHolder + sig::kOff_Inv_BucketN, &wrongN, sizeof wrongN);
+        Check(loot::ApplyConfiguredBucketCapsWithConfig(wrongHolder, 1460, 1460) == 0 && wrongBag0.Cap() == 100,
+              "BucketCap: policyTypes==0 does not bump bk[0] when its type is not Character (t1)");
+    }
+
+    // ApplyConfiguredSingleBucketCapWithPolicy (hkApplyInventoryExpand path)
+    MockBucket singleBag300, singleChest100, singleQuest60, singleCamp100, singlePearl100, singleWrongBag0;
     singleBag300.Set(300, 1, 0, 300, 7);
-    singleBag400.Set(400, 1, 0, 400, 4);
-    singleChest100.Set(100, 7, 0, 100, 3);
-    Check(loot::ApplyConfiguredSingleBucketCap(singleBag300.raw, true, 3000, 1460) &&
+    singleChest100.Set(100, 8, 0, 100, 3);
+    singleQuest60.Set(100, 4, 0, 60, 0);
+    singleCamp100.Set(100, 7, 0, 100, 1);
+    singlePearl100.Set(100, 3, 0, 100, 0);
+    singleWrongBag0.Set(100, 3, 0, 100, 0);
+
+    // Unresolved policyTypes==0 single-bucket expand checks
+    const loot::BucketCapPolicy unresolvedPol{};
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singlePearl100.raw, 3, unresolvedPol, 1460, 1460) &&
+          singlePearl100.Cap() == 100 && singlePearl100.Expands() == 0,
+          "BucketCap: single ApplyInventoryExpand (policyTypes==0) leaves bk[3](t3 PearlCharacter) untouched");
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleChest100.raw, 6, unresolvedPol, 1460, 1460) &&
+          singleChest100.Cap() == 100 && singleChest100.Expands() == 3,
+          "BucketCap: single ApplyInventoryExpand (policyTypes==0) defers bk[6](t8 WareHouse) until policy resolves");
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleWrongBag0.raw, 0, unresolvedPol, 1460, 1460) &&
+          singleWrongBag0.Cap() == 100,
+          "BucketCap: single ApplyInventoryExpand (policyTypes==0) rejects non-Character bk[0]");
+
+    // Resolved policyTypes==5 single-bucket expand checks
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singlePearl100.raw, 3, pol, 1460, 1460) &&
+          singlePearl100.Cap() == 100 && singlePearl100.Expands() == 0,
+          "BucketCap: single ApplyInventoryExpand (policyTypes==5) leaves bk[3](t3 PearlCharacter) untouched");
+    Check(loot::ApplyConfiguredSingleBucketCapWithPolicy(singleBag300.raw, 0, pol, 3000, 1460) &&
           singleBag300.Cap() == 1460 && singleBag300.Expands() == 7,
           "BucketCap: single bag (slotN=300) expands to kMaxNativeSlotCap=1460 and preserves +0x18");
-    Check(loot::ApplyConfiguredSingleBucketCap(singleBag400.raw, true, 1460, 1460) &&
-          singleBag400.Cap() == 1460 && singleBag400.Expands() == 4,
-          "BucketCap: single bag (slotN=400) expands to 1460 and preserves +0x18");
-    Check(loot::ApplyConfiguredSingleBucketCap(singleChest100.raw, false, 1460, 1200) &&
+    Check(loot::ApplyConfiguredSingleBucketCapWithPolicy(singleChest100.raw, 6, pol, 1460, 1200) &&
           singleChest100.Cap() == 1200 && singleChest100.Expands() == 3,
-          "BucketCap: single storage (slotN=100) expands to 1200 and preserves +0x18");
+          "BucketCap: single WareHouse (slotN=100) expands to 1200 and preserves +0x18");
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleQuest60.raw, 1, pol, 1460, 1460) &&
+          singleQuest60.Cap() == 60 && singleQuest60.Expands() == 0,
+          "BucketCap: single ApplyInventoryExpand leaves Quest bucket untouched");
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleCamp100.raw, 2, pol, 1460, 1460) &&
+          singleCamp100.Cap() == 100 && singleCamp100.Expands() == 1,
+          "BucketCap: single ApplyInventoryExpand leaves CampWareHouse bucket untouched");
+    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleBag300.raw, 0, pol, 0, 0),
+          "BucketCap: bagMaxSlots=0 / storageMaxSlots=0 performs no write");
 
     // Null / invalid holder safety
     Check(loot::ApplyConfiguredBucketCapsWithConfig(nullptr, 1460, 1460) == 0, "BucketCap: null holder returns 0");
@@ -1775,28 +2009,109 @@ static void AuditRegressionTests()
               "Audit: corpse search blocked inside 2000 ms cooldown");
         Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 2500, 2.0f, true),
               "Audit: F11 respects 2000 ms cooldown");
-        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 6.0f, false),
-              "Audit: corpse search does not retry without >= 2 m closer approach");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 9.0f, false),
+              "Audit: corpse search does not retry when player walked away (> prevDist + 0.5m)");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 6.0f, false),
+              "Audit: corpse search retries after cooldown when staying closer than prevDist + 0.5m");
         Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 5.0f, false),
               "Audit: corpse search retries when player moves > 2 m closer");
         Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, false),
               "Audit: normal corpse search stops at kCorpseMaxTries (3)");
         Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 3, 4000, 1.0f, true, 1, 2),
               "Audit: F11 respects hard cap kCorpseMaxTries (3)");
-        Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 1, 1),
-              "Audit: same F11 burst does not spam while standing still");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 1, 1),
+              "Audit: corpse search retries after 2000 ms cooldown while standing in range");
         Check(!CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 9.0f, true, 1, 1),
               "Audit: same F11 burst does not retry while moving away");
         Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 5.0f, true, 1, 1),
               "Audit: same F11 burst retries when player moves > 2 m closer");
-        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 1, 2),
-              "Audit: new explicit F11 burst retries unconfirmed corpse once after cooldown");
-        Check(!CanRetryCorpseSearch(false, true, 4000, 7.5f, 2, 7000, 7.5f, true, 2, 2),
-              "Audit: second F11 burst does not repeat on same corpse while standing still");
+        Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 9.0f, true, 1, 2),
+              "Audit: new explicit F11 burst retries unconfirmed corpse even further than prevDist + 0.5m");
+        Check(!CanRetryCorpseSearch(false, true, 4000, 7.5f, 2, 7000, 9.0f, true, 2, 2),
+              "Audit: second F11 burst does not repeat when moved away");
         Check(CanRetryCorpseSearch(false, true, 1000, 7.5f, 1, 4000, 7.5f, true, 0, 1),
               "Audit: explicit F11 burst can retry an unconfirmed auto-loot corpse attempt");
         Check(!CanRetryCorpseSearch(true, true, 1000, 7.5f, 1, 9000, 1.0f, true, 1, 2),
               "Audit: F11 never retries a confirmed searched corpse");
+        Check(!CanRetryCorpseSearch(false, false, 0, 0.0f, 0, 1000, 18.0f, false),
+              "Audit: corpse search does not burn attempt outside server range (>10m)");
+        Check(!CanRetryCorpseSearch(false, false, 0, 0.0f, 0, 1000, 11.5f, true, 0, 1),
+              "Audit: F11 corpse search does not burn attempt outside server range (>10m)");
+        Check(CanRetryCorpseSearch(false, false, 0, 0.0f, 0, 1000, 9.5f, false),
+              "Audit: corpse search starts once inside server interaction reach (<=10m)");
+
+        // Melee kill retry deadlock regression (prevDist = 1.5 m)
+        Check(!CanRetryCorpseSearch(false, true, 1000, 1.5f, 1, 2500, 1.5f, false),
+              "Melee corpse: blocked inside 2000 ms cooldown at 1.5 m");
+        Check(CanRetryCorpseSearch(false, true, 1000, 1.5f, 1, 3000, 1.5f, false),
+              "Melee corpse: retries after 2000 ms cooldown at same 1.5 m distance");
+        Check(CanRetryCorpseSearch(false, true, 1000, 1.5f, 1, 3000, 1.8f, false),
+              "Melee corpse: retries after 2000 ms cooldown with small 0.3 m drift (1.8 m <= 2.0 m)");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 1.5f, 1, 3000, 2.5f, false),
+              "Melee corpse: blocked when walked past +0.5 m slack (2.5 m > 2.0 m)");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 1.5f, 3, 5000, 1.5f, false),
+              "Melee corpse: stops at kCorpseMaxTries (3)");
+        Check(!CanRetryCorpseSearch(false, true, 1000, 1.5f, 1, 3000, 10.5f, false),
+              "Melee corpse: blocked beyond kCorpseServerMaxRangeM (10 m)");
+
+        // Death-settle window helper
+        Check(!IsCorpseDeathSettled(1500, 0, false),
+              "Corpse settle: unset deadSinceMs blocks non-burst first search");
+        Check(IsCorpseDeathSettled(1500, 0, true),
+              "Corpse settle: explicit F11 burst bypasses unset deadSinceMs");
+        Check(!IsCorpseDeathSettled(1000, 1000, false),
+              "Corpse settle: blocked at 0 ms after death");
+        Check(!IsCorpseDeathSettled(1999, 1000, false),
+              "Corpse settle: blocked at 999 ms after death");
+        Check(IsCorpseDeathSettled(1999, 1000, true),
+              "Corpse settle: explicit F11 burst bypasses 1000 ms settle delay");
+        Check(IsCorpseDeathSettled(2000, 1000, false),
+              "Corpse settle: allowed at 1000 ms after death");
+        Check(IsCorpseDeathSettled(3500, 1000, false),
+              "Corpse settle: allowed well after death settle window");
+        Check(!IsCorpseDeathSettled(500u, 0xFFFFFF00u, false),
+              "Corpse settle: DWORD wraparound still enforces 1000 ms delay");
+        Check(IsCorpseDeathSettled(1000u, 0xFFFFFF00u, false),
+              "Corpse settle: DWORD wraparound settles once >= 1000 ms elapsed");
+
+        // Catalog pin gating (never fall back to player standing position)
+        Check(MapOverlayUtil::ResolveCatalogPinMode(true, 0, false) == MapOverlayUtil::CatalogPinMode::CanPin,
+              "CatalogPin: real coordinates allow pinning");
+        Check(MapOverlayUtil::ResolveCatalogPinMode(true, 1, false) == MapOverlayUtil::CatalogPinMode::CanPin,
+              "CatalogPin: real coordinates with existing pin stay CanPin");
+        Check(MapOverlayUtil::ResolveCatalogPinMode(false, 1, true) == MapOverlayUtil::CatalogPinMode::CanRemoveOnly,
+              "CatalogPin: existing pin can still be removed when spoilers hide coords");
+        Check(MapOverlayUtil::ResolveCatalogPinMode(false, 1, false) == MapOverlayUtil::CatalogPinMode::CanRemoveOnly,
+              "CatalogPin: existing pin can still be removed when no coords exist");
+        Check(MapOverlayUtil::ResolveCatalogPinMode(false, 0, true) == MapOverlayUtil::CatalogPinMode::BlockedBySpoilers,
+              "CatalogPin: hidden catalog coords return BlockedBySpoilers");
+        Check(MapOverlayUtil::ResolveCatalogPinMode(false, 0, false) == MapOverlayUtil::CatalogPinMode::BlockedNoCoords,
+              "CatalogPin: missing catalog coords return BlockedNoCoords");
+    }
+
+    // (a2) gimmick_equip_ unwornEquip safety guard
+    {
+        Check(IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_onehandsword.prefab",
+                                      false, true, false, 0, 0x19, true, false),
+              "Audit: allows ordinary unparented ground-dropped gimmick_equip_ weapon");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_onehandsword.prefab",
+                                       false, true, false, 0x12345678u, 0x19, true, false),
+              "Audit: rejects parented gimmick_equip_ (rack/stand/NPC)");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_onehandsword.prefab",
+                                       false, false, true, 0, 0x00, true, false),
+              "Audit: rejects gather/non-item gimmick_equip_ prop");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_onehandsword.prefab",
+                                       false, true, false, 0, 0x00, true, true),
+              "Audit: rejects named/special/quest gimmick_equip_ at any cat2");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_openclose_helm.prefab",
+                                       false, true, false, 0, 0x19, true, false),
+              "Audit: rejects hand-only quest-lock equip_openclose prefab");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_weaponstand_01.prefab",
+                                       false, true, false, 0, 0x19, true, false),
+              "Audit: rejects stationary weaponstand gimmick_equip_ prefab");
+        Check(!IsSafeUnwornEquipPickup("/00_common/equip/gimmick_equip_rocket_helm.prefab",
+                                       false, true, false, 0, 0x19, true, false),
+              "Audit: rejects gimmick_equip_rocket_ prop");
     }
 
     // (b) Spawner / scenery / folder empty-key / cat 0x05 filters & untyped arm backoff.
@@ -1807,6 +2122,10 @@ static void AuditRegressionTests()
               "Audit: keeps manure in /99_develop/ allowed");
         Check(IsExcludedSpawnerPrefab("gimmick_item_poop_spawn_0001.prefab"),
               "Audit: excludes poop_spawn prefab");
+        Check(IsExcludedSpawnerPrefab("/object/cd_gimmick/00_common/treasurebox/domestic_insect_mercenary_spawner_01.prefab"),
+              "Audit: excludes domestic_insect_mercenary_spawner_01");
+        Check(IsExcludedSpawnerPrefab("DOMESTIC_INSECT_MERCENARY_SPAWNER_01.prefab"),
+              "Audit: excludes domestic_insect_mercenary_spawner_01 (case-insensitive)");
         Check(!IsExcludedSpawnerPrefab("gimmick_collect_herb_01.prefab"),
               "Audit: does not exclude normal herb prefab");
 
@@ -1848,6 +2167,21 @@ static void AuditRegressionTests()
               "Audit: excludes gimmick_hanglamp_01_on_chain (case-insensitive)");
         Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/box/Gimmick_Basecamp_Warehouse_Box.prefab"),
               "Audit: excludes gimmick_basecamp_warehouse_box (case-insensitive)");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_insectstorage_0001_cover.prefab"),
+              "Audit: excludes gimmick_insectstorage_0001_cover");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_insectstorage_0001_cover.prefab", false),
+              "Audit: gimmick_insectstorage_0001_cover is never a treasure chest");
+        Check(!IsExcludedSpawnerPrefab("/object/cd_gimmick/00_common/cart/gimmick_cart_grain_01.prefab") &&
+              !IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/cart/gimmick_cart_grain_01.prefab") &&
+              !IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/cart/gimmick_cart_grain_01.prefab", false),
+              "Audit: gimmick_cart_grain_01 stays out of spawner/mechanism/chest lists (handled as Camp Wagon placed housing)");
+        const Item* campWagon = ItemDb::ByPlacedPrefab("gimmick_cart_grain_01");
+        Check(campWagon != nullptr && campWagon->HasTag("housing-only"),
+              "Audit: gimmick_cart_grain_01 resolves via ByPlacedPrefab to housing-only Camp Wagon");
+        Check(!IsExcludedSpawnerPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_item_dropset_treasurebox_01.prefab") &&
+              !IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_item_dropset_treasurebox_01.prefab") &&
+              IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_item_dropset_treasurebox_01.prefab", false),
+              "Audit: real treasurebox_01 remains unblocked and recognized as a treasure chest");
         Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/gimmick_jail_metal_spawn_01_docking_wagon_00.prefab"),
               "Audit: excludes gimmick_jail_metal_spawn_01_docking_wagon_00");
         Check(IsExcludedMechanismPrefab("/object/cd_gimmick/breakable/GIMMICK_BREAKABLE_IN_DPF_HANGER_03.prefab"),
@@ -2049,7 +2383,7 @@ static void AuditRegressionTests()
               "Audit: IsValidGimmickComponent rejects non-gimmick RTTI even if vtable slot collided");
     }
 
-    // Breakable sack prefab matcher + missing herbsack_02 / sack_13 rows in nodes.tsv
+    // Breakable sack prefab matcher, OffLimits non-loot props, and Chapter 9 regional prefabs
     {
         Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_ex_dpf_herbsack_02.prefab"),
               "Audit: BreakableSack matches gimmick_breakable_ex_dpf_herbsack_02");
@@ -2057,14 +2391,46 @@ static void AuditRegressionTests()
               "Audit: BreakableSack matches gimmick_breakable_sack_13");
         Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_shops_cerealsack_01.prefab"),
               "Audit: BreakableSack matches gimmick_breakable_shops_cerealsack_01");
-        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/exterior/gimmick_sack_02.prefab"),
-              "Audit: BreakableSack rejects carryable job-baggage gimmick_sack_02");
-        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_enhanced_gunpowdersack_0001.prefab"),
-              "Audit: BreakableSack rejects explosive gunpowder sack");
-        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/interior/gimmick_shops_cerealbasket_01.prefab"),
-              "Audit: BreakableSack rejects shop cerealbasket");
-        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/gimmick_shops_cerealbox_01.prefab"),
-              "Audit: BreakableSack rejects shop cerealbox");
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/interior/gimmick_shops_cerealbasket_01.prefab"),
+              "Audit: BreakableSack matches yielding gimmick_shops_cerealbasket_01");
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/gimmick_shops_cerealbox_01.prefab"),
+              "Audit: BreakableSack matches yielding gimmick_shops_cerealbox_01");
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/item/gimmick_item_common_cerealstall_0001.prefab"),
+              "Audit: BreakableSack matches yielding gimmick_item_common_cerealstall_0001");
+        // Uncatalogued Chapter 9 / regional breakable sack variants (works without NodeType*)
+        Check(loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_ex_ch9_floursack_01.prefab") &&
+              loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_ch9_grainsack_02.prefab") &&
+              loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_camp_feedsack_01.prefab") &&
+              loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_ex_ch9_sack_04.prefab"),
+              "Audit: BreakableSack matches uncatalogued regional flour/grain/feed/sack variants");
+        // Excluded unsafe / empty-yield props
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/00_common/exterior/gimmick_sack_02.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/00_common/exterior/gimmick_sack_02.prefab"),
+              "Audit: excludes carryable job-baggage gimmick_sack_02");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_enhanced_gunpowdersack_0001.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/breakable/gimmick_enhanced_gunpowdersack_0001.prefab"),
+              "Audit: excludes explosive gimmick_enhanced_gunpowdersack_0001");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_baggage_01.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/breakable/gimmick_breakable_baggage_01.prefab"),
+              "Audit: excludes empty-yield gimmick_breakable_baggage_01");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/breakable/gimmick_breakable_trollbag_01.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/breakable/gimmick_breakable_trollbag_01.prefab"),
+              "Audit: excludes empty-yield gimmick_breakable_trollbag_01");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/gimmick_in_dpfo_bag_01.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_in_dpfo_bag_01.prefab"),
+              "Audit: excludes empty-yield gimmick_in_dpfo_bag_01");
+        Check(loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_trade_flour_01.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_trade_flour_02.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_trade_flour_03.prefab"),
+              "Audit: excludes empty-yield trade_flour_01 while keeping yielding _02/_03 lootable");
+        Check(loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_collectbundle_0001.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_common_leather_bundle_0001.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_arrowbundle_0001.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_bulletbundle_0001.prefab"),
+              "Audit: excludes empty-yield collectbundle while keeping leather/arrow/bullet bundles lootable");
+        Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/gimmick_item_basic_horse_bag.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_basic_horse_bag.prefab"),
+              "Audit: preserves yielding gimmick_item_basic_horse_bag as normal loot");
 
         FILE* nf = std::fopen("mod/data/MasterLooter.nodes.tsv", "rb");
         if (!nf) nf = std::fopen("../data/MasterLooter.nodes.tsv", "rb");
@@ -2686,8 +3052,8 @@ static void FeatureBlockQ1Q2Q3Tests(const std::wstring& appdata)
     // === Q2: Confirmed dev exclusion + legitimate dev exceptions + no-source filter ===
     {
         Check(Checklist::IsCatalogReady(), "Q2: Checklist catalog is ready");
-        Check(static_cast<int>(Checklist::Catalog().size()) == 8262,
-              "Q2: Checklist catalog denominator is 8262 after excluding 117 confirmed dev/QA/cut items");
+        Check(static_cast<int>(Checklist::Catalog().size()) == 8267,
+              "Q2: Checklist catalog denominator is 8267 after excluding 117 confirmed dev/QA/cut items");
 
         // Confirmed dev/QA/cut items excluded
         Check(!Checklist::IsInCatalog(1002710), "Q2: excludes Dev_QA0 profiling placeholder");
@@ -2800,6 +3166,1529 @@ static void FeatureBlockQ1Q2Q3Tests(const std::wstring& appdata)
     }
 }
 
+static void V1673Tests(const std::wstring& /*appdata*/)
+{
+    printf("\n[v1.6.73] DLC blueprints, Personal Storage bugs/insects, outdoor braziers, World Map auto-pins toggle\n");
+
+    // 1. All 18 row == -1 DLC Abyss Blueprints resolve cleanly via Knowledge_Recipe_* fallback
+    {
+        static constexpr uint32_t kDlcBlueprints[18] = {
+            1006090u, 1006091u, 1006092u, 1006093u, 1006094u, 1006095u,
+            1006096u, 1006097u, 1006098u, 1006099u, 1006100u, 1006101u,
+            1006102u, 1006103u, 1006104u, 1006105u, 1006106u, 1006107u,
+        };
+        int resolved = 0;
+        for (uint32_t k : kDlcBlueprints)
+        {
+            const Item* it = ItemDb::Find(k);
+            if (!it || it->row != -1 || Checklist::IsHiddenDevItem(*it)) continue;
+            const std::string knowName = "Knowledge_" + it->stringKey;
+            const char* itemKeyStr = ml::knowledge::ResolveRecipeKnowledgeStringKey(knowName.c_str());
+            if (!itemKeyStr) continue;
+            const Item* byStr = ItemDb::ByStringKey(itemKeyStr);
+            if (byStr && byStr->key == k && ml::knowledge::IsRecipeKnowledgeTargetClass(byStr->klass.c_str()))
+                ++resolved;
+        }
+        Check(resolved == 18, "v1.6.73: all 18 row==-1 DLC Abyss Blueprints resolve cleanly via Knowledge_Recipe_*");
+        Check(ml::knowledge::ResolveRecipeKnowledgeStringKey("Knowledge_Collection_Prop_Chair_01") == nullptr,
+              "v1.6.73: Knowledge_Collection_Prop_* never matches recipe knowledge fallback");
+        Check(ml::knowledge::ResolveRecipeKnowledgeStringKey("Knowledge_Permit_Her_Furniture") == nullptr,
+              "v1.6.73: non-Recipe Knowledge_* keys never match recipe knowledge fallback");
+    }
+
+    // 2. Personal Storage: 3 legendary golden bugs + 4 DLC insects route to World & Materials > Fish & Insects
+    {
+        static constexpr uint32_t kGoldenBugs[3] = { 1004845u, 1004846u, 1004847u };
+        int goldenOk = 0;
+        for (uint32_t k : kGoldenBugs)
+        {
+            const Item* it = ItemDb::Find(k);
+            if (it && Checklist::IsLegendaryGoldenBug(*it) &&
+                Checklist::CategoryOf(*it) == ChecklistCat::Materials &&
+                Checklist::SubCategoryOf(*it) == 2)
+                ++goldenOk;
+        }
+        Check(goldenOk == 3, "v1.6.73: all 3 legendary golden bugs route to World & Materials > Fish & Insects");
+
+        static constexpr uint32_t kDlcInsects[4] = { 1006478u, 1006190u, 1006479u, 1006480u };
+        int dlcInsectsOk = 0;
+        for (uint32_t k : kDlcInsects)
+        {
+            const Item* it = ItemDb::Find(k);
+            if (!it) continue;
+            const int liveRow = ItemDb::GameRow(*it);
+            if (liveRow >= 0 && ItemDb::ByRow(liveRow) == it &&
+                Checklist::CategoryOf(*it) == ChecklistCat::Materials &&
+                Checklist::SubCategoryOf(*it) == 2)
+                ++dlcInsectsOk;
+        }
+        Check(dlcInsectsOk == 4, "v1.6.73: all 4 DLC insects resolve via live rows and route to Fish & Insects");
+    }
+
+    // 3. Outdoor decorative stone & metal braziers protected from auto-loot
+    {
+        static constexpr uint32_t kProtectedBraziers[12] = {
+            1004623u, 1004624u, 1004625u, 1004626u, 1004627u, 1004628u, // 6 base metal braziers
+            1006417u, 1006418u, 1007020u, 1006431u, 1006432u, 1006433u, // 6 DLC stone braziers
+        };
+        Config cfg;
+        cfg.lootFurniture = true;
+        cfg.tagRule["furniture"] = 1;
+        cfg.tagRule["light"] = 1;
+        Rules::OnlyMissingContext missCtx;
+        missCtx.onlyMissingMode = true;
+        missCtx.catalogReady    = true;
+        missCtx.inCatalog       = true;
+        missCtx.isMissing       = true;
+        missCtx.allowGoals      = true;
+        missCtx.isGoalNeed      = true;
+
+        int blockedAll = 0;
+        for (uint32_t k : kProtectedBraziers)
+        {
+            const Item* it = ItemDb::Find(k);
+            if (!it) continue;
+            const Rules::Verdict d = Rules::Decide(*it, cfg);
+            const Rules::Verdict a = Rules::ExplicitAlways(*it, cfg);
+            const Rules::Verdict m = Rules::DecideWithCollectionFilter(*it, cfg, missCtx);
+            const bool hard = Rules::IsHardSafetyRefused(*it, d);
+            if (!d.loot && !a.loot && !m.loot && hard)
+                ++blockedAll;
+        }
+        Check(blockedAll == 12, "v1.6.73: all 12 stone & metal braziers blocked under Furniture, Tag Always, and Only-Missing");
+
+        Check(ml::loot::guards::IsExcludedOutdoorBrazierPrefab("/00_common/item/gimmick_item_lamp_brazier_02_on.prefab"),
+              "v1.6.73: outdoor brazier prefab is excluded");
+        Check(ml::loot::guards::IsExcludedOutdoorBrazierPrefab("/00_common/item/gimmick_item_lamp_dungeon_firepot_01_on.prefab"),
+              "v1.6.73: dungeon stone firepot brazier prefab is excluded");
+        Check(!ml::loot::guards::IsExcludedOutdoorBrazierPrefab("/00_common/item/recipe_item_lamp_firepot_01_on.prefab"),
+              "v1.6.73: brazier blueprint recipe prefab is not blocked");
+
+        // Legitimate blueprints, candles, and torches remain lootable
+        const Item* bpBrazier = ItemDb::Find(1004645u); // Blueprint: Tripod Brazier
+        const Item* candle    = ItemDb::Find(1001593u); // Twin Candles
+        const Item* torch     = ItemDb::Find(1004629u); // Tripod Guide Torch
+        Check(bpBrazier && Rules::Decide(*bpBrazier, cfg).loot && !Rules::IsHardSafetyRefused(*bpBrazier, Rules::Decide(*bpBrazier, cfg)),
+              "v1.6.73: Blueprint: Tripod Brazier remains lootable");
+        Check(candle && Rules::Decide(*candle, cfg).loot,
+              "v1.6.73: collectible Twin Candles remains lootable when Furniture is on");
+        Check(torch && Rules::Decide(*torch, cfg).loot,
+              "v1.6.73: Tripod Guide Torch is not false-positived by brazier guard");
+    }
+
+    // 4. World Map auto-pins non-destructive show/hide toggle + persistence
+    {
+        const RadarOptions defOpt{};
+        Check(defOpt.mapShowAutoPins, "v1.6.73: RadarOptions::mapShowAutoPins defaults to true");
+
+        Check(MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Chest, false, true), "auto-pin Chest visible when showAutoPins=true");
+        Check(!MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Chest, false, false), "auto-pin Chest hidden when showAutoPins=false");
+        Check(!MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Resource, false, false), "auto-pin Resource hidden when showAutoPins=false");
+        Check(!MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Creature, false, false), "auto-pin Creature hidden when showAutoPins=false");
+        Check(!MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Collectible, false, false), "auto-pin Collectible hidden when showAutoPins=false");
+        Check(MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Custom, false, false), "manual Custom pin stays visible when showAutoPins=false");
+        Check(MapOverlayUtil::ShouldShowWorldMapPin(PinKind::Chest, true, false), "followed auto-pin stays visible when showAutoPins=false");
+
+        const RadarOptions orig = MapPins::GetOptions();
+        const uint32_t chestId  = MapPins::AddPin(111.0f, 10.0f, 222.0f, PinKind::Chest, 0, "Test Chest Pin");
+        const uint32_t customId = MapPins::AddPin(133.0f, 10.0f, 244.0f, PinKind::Custom, 0, "Test Custom Pin");
+
+        RadarOptions hidden = orig;
+        hidden.mapShowAutoPins = false;
+        MapPins::SetOptions(hidden);
+        Check(MapPins::Save(true), "v1.6.73: MapPins::Save persists mapShowAutoPins=false");
+        MapPins::Load();
+        const RadarOptions afterHide = MapPins::GetOptions();
+        MapPin foundChest{}, foundCustom{};
+        Check(!afterHide.mapShowAutoPins, "v1.6.73: MapPins::Load restores mapShowAutoPins=false");
+        Check(MapPins::FindPin(chestId, &foundChest) && MapPins::FindPin(customId, &foundCustom),
+              "v1.6.73: hiding auto-pins does NOT delete saved auto-pins or custom pins from disk");
+
+        // Destructive ClearAutoPins still deletes Chest pin while keeping Custom pin
+        MapPins::ClearAutoPins();
+        Check(!MapPins::FindPin(chestId, &foundChest) && MapPins::FindPin(customId, &foundCustom),
+              "v1.6.73: ClearAutoPins still deletes auto-pins while keeping Custom pins");
+
+        MapPins::RemovePin(customId);
+        MapPins::SetOptions(orig);
+        MapPins::Save(true);
+    }
+
+    // 5. dlc_01 unhandled gimmick prefab exclusions (spawner, mechanisms, non-loot chests)
+    {
+        using namespace ml::loot::guards;
+        Check(IsExcludedSpawnerPrefab("/object/cd_gimmick/00_common/ships/gimmick_ship_crew_mercenary_spawner_01.prefab"),
+              "v1.6.73: excludes gimmick_ship_crew_mercenary_spawner_01");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/ships/gimmick_bigship_storage_door_0001.prefab"),
+              "v1.6.73: excludes gimmick_bigship_storage_door_0001");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/ships/gimmick_bigship_storage_door_set_0001.prefab"),
+              "v1.6.73: excludes gimmick_bigship_storage_door_set_0001");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/gimmick_slidingame_door_01_cover_l.prefab"),
+              "v1.6.73: excludes gimmick_slidingame_door_01_cover_l");
+        Check(IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/gimmick_slidingame_door_01_cover_r.prefab"),
+              "v1.6.73: excludes gimmick_slidingame_door_01_cover_r");
+        Check(IsExcludedNonLootPropPrefab("/object/cd_gimmick/00_common/gimmick_ocean_chest_0001.prefab"),
+              "v1.6.73: excludes gimmick_ocean_chest_0001 as non-loot prop");
+        Check(IsExcludedNonLootPropPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_in_dff_chest_06_index0002.prefab"),
+              "v1.6.73: excludes gimmick_in_dff_chest_06_index0002 as non-loot prop");
+        Check(IsExcludedNonLootPropPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_in_dff_chest_06_index0003.prefab"),
+              "v1.6.73: excludes gimmick_in_dff_chest_06_index0003 as non-loot prop");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/gimmick_ocean_chest_0001.prefab", false),
+              "v1.6.73: IsRealTreasureChestPrefab rejects gimmick_ocean_chest_0001 even when isBreakable=false");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_in_dff_chest_06_index0002.prefab", false),
+              "v1.6.73: IsRealTreasureChestPrefab rejects gimmick_in_dff_chest_06_index0002");
+        Check(IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_treasurebox_01.prefab", false),
+              "v1.6.73: IsRealTreasureChestPrefab still allows genuine treasure boxes");
+    }
+
+    // 6. Strict UTF-8 Roman-numeral table key validation (5 Goblin_Merchant_Fabric_*_Ⅲ/Ⅳ/Ⅵ iteminfo rows)
+    {
+        struct RomanRow { uint32_t key; const char* utf8Key; };
+        static constexpr RomanRow kRomanRows[5] = {
+            { 1000186u, "Goblin_Merchant_Fabric_Armor_\xE2\x85\xA2" }, // Ⅲ
+            { 1000283u, "Goblin_Merchant_Fabric_Cloak_\xE2\x85\xA3" }, // Ⅳ
+            { 1000189u, "Goblin_Merchant_Fabric_Armor_\xE2\x85\xA5" }, // Ⅵ
+            { 1000284u, "Goblin_Merchant_Fabric_Cloak_\xE2\x85\xA5" }, // Ⅵ
+            { 1000187u, "Goblin_Merchant_Fabric_Armor_\xE2\x85\xA3" }, // Ⅳ
+        };
+        char out[128] = {};
+        int matched = 0;
+        for (const RomanRow& rr : kRomanRows)
+        {
+            if (mem::ValidateTableKeyCString(rr.utf8Key, out, sizeof out) &&
+                std::strcmp(out, rr.utf8Key) == 0)
+            {
+                const Item* it = ItemDb::ByStringKey(out);
+                if (it && it->key == rr.key) ++matched;
+            }
+        }
+        Check(matched == 5, "v1.6.73: ValidateTableKeyCString accepts all 5 UTF-8 Roman-numeral Goblin_Merchant_Fabric keys and matches ItemDb");
+        Check(mem::ValidateTableKeyCString("Arrow", out, sizeof out) && std::strcmp(out, "Arrow") == 0,
+              "v1.6.73: ValidateTableKeyCString accepts standard printable ASCII key");
+        // Reject invalid/random >= 0x80 bytes, non-Roman UTF-8, truncated sequences, and control bytes
+        Check(!mem::ValidateTableKeyCString("", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects empty string");
+        Check(!mem::ValidateTableKeyCString("Bad\x80Key", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects lone 0x80 byte");
+        Check(!mem::ValidateTableKeyCString("Bad\xFFKey", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects random 0xFF byte");
+        Check(!mem::ValidateTableKeyCString("Bad\xC3\xA9Key", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects non-Roman 2-byte UTF-8");
+        Check(!mem::ValidateTableKeyCString("Bad\xE2\x85\x9F", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects byte below U+2160 Roman range");
+        Check(!mem::ValidateTableKeyCString("Bad\xE2\x85\xC0", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects byte above U+217F Roman range");
+        Check(!mem::ValidateTableKeyCString("Bad\xE2\x85", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects truncated 3-byte UTF-8 sequence");
+        Check(!mem::ValidateTableKeyCString("Bad\x01Key", out, sizeof out),
+              "v1.6.73: ValidateTableKeyCString rejects control byte");
+        char tiny[6] = {};
+        Check(!mem::ValidateTableKeyCString("ABC\xE2\x85\xA2", tiny, sizeof tiny),
+              "v1.6.73: ValidateTableKeyCString rejects mid-UTF-8 buffer truncation");
+    }
+}
+
+static void PamtDdsLz4Tests()
+{
+    printf("\n[PAMT/LZ4 DDS] raw LZ4 block decoder & 128+LZ4 DDS header assembly\n");
+    using namespace ml::gui::pamt;
+
+    // 1. Clean raw LZ4 round-trip: literals + non-overlapping match + overlapping RLE + final literals
+    const uint8_t lz4Good[] = {
+        0x42, 'A', 'B', 'C', 'D', 0x04, 0x00, // "ABCD" + "ABCDAB" (10)
+        0x16, 'Z', 0x01, 0x00,                 // "Z" + "ZZZZZZZZZZ" (11)
+        0x20, '!', '?'                         // "!?" (2) -> total 23
+    };
+    const char expected23[] = "ABCDABCDABZZZZZZZZZZZ!?";
+    uint8_t outBuf[32] = {};
+    Check(DecompressLz4Block(lz4Good, sizeof lz4Good, outBuf, 23) &&
+          std::memcmp(outBuf, expected23, 23) == 0,
+          "PAMT/LZ4: decodes literals, non-overlapping match, and overlapping RLE cleanly");
+
+    // 2. Exact output size check (reject under-sized and over-sized dstLen)
+    Check(!DecompressLz4Block(lz4Good, sizeof lz4Good, outBuf, 22),
+          "PAMT/LZ4: rejects under-sized output buffer");
+    Check(!DecompressLz4Block(lz4Good, sizeof lz4Good, outBuf, 24),
+          "PAMT/LZ4: rejects over-sized expected output size");
+
+    // 3. Truncated input rejection
+    const uint8_t truncLitExt[]  = { 0xF0, 0xFF };
+    const uint8_t truncLitBody[] = { 0x40, 'A', 'B' };
+    const uint8_t truncOffset[]  = { 0x10, 'A', 0x01 };
+    const uint8_t truncMatchEx[] = { 0x1F, 'A', 0x01, 0x00, 0xFF };
+    Check(!DecompressLz4Block(truncLitExt,  sizeof truncLitExt,  outBuf, 32), "PAMT/LZ4: rejects truncated literal length extension");
+    Check(!DecompressLz4Block(truncLitBody, sizeof truncLitBody, outBuf, 4),  "PAMT/LZ4: rejects truncated literal body");
+    Check(!DecompressLz4Block(truncOffset,  sizeof truncOffset,  outBuf, 8),  "PAMT/LZ4: rejects truncated 1-byte match offset");
+    Check(!DecompressLz4Block(truncMatchEx, sizeof truncMatchEx, outBuf, 32), "PAMT/LZ4: rejects truncated match length extension");
+
+    // 4. Invalid match-offset rejection (offset == 0 and offset > di)
+    const uint8_t badOffZero[] = { 0x10, 'A', 0x00, 0x00 };
+    const uint8_t badOffPast[] = { 0x20, 'A', 'B', 0x05, 0x00 };
+    Check(!DecompressLz4Block(badOffZero, sizeof badOffZero, outBuf, 5), "PAMT/LZ4: rejects zero match offset");
+    Check(!DecompressLz4Block(badOffPast, sizeof badOffPast, outBuf, 6), "PAMT/LZ4: rejects match offset beyond emitted output");
+
+    // Helper to build a valid DDS header (DXT5)
+    auto makeDxt5Header = [](uint32_t w, uint32_t h, uint32_t pol) {
+        std::vector<uint8_t> hdr(kDdsHeaderSize, 0);
+        std::memcpy(hdr.data(), "DDS ", 4);
+        const uint32_t dwSize = 124u;
+        const uint32_t fourCC = 0x35545844u; // DXT5
+        std::memcpy(hdr.data() + 4,  &dwSize, 4);
+        std::memcpy(hdr.data() + 12, &h,      4);
+        std::memcpy(hdr.data() + 16, &w,      4);
+        std::memcpy(hdr.data() + 20, &pol,    4);
+        std::memcpy(hdr.data() + 84, &fourCC, 4);
+        return hdr;
+    };
+
+    // 5. compSize == origSize passthrough (uncompressed 256x256 DXT5)
+    {
+        std::vector<uint8_t> raw = makeDxt5Header(256, 256, 65536);
+        raw.resize(kDdsHeaderSize + 65536, 0x5Au);
+        std::vector<uint8_t> assembled;
+        Check(AssemblePamtDdsPayload(1, static_cast<uint32_t>(raw.size()), static_cast<uint32_t>(raw.size()),
+                                     raw.data(), raw.size(), assembled) &&
+              assembled == raw,
+              "PAMT/LZ4: compSize == origSize passthrough preserves bytes identically");
+    }
+
+    // 6. 512x512 DXT5 128+LZ4 assembly (itemicon_gachaimage_recipepaper_01/_00/_treasurebos_00 layout)
+    {
+        constexpr uint32_t kPayload = 262144u;
+        constexpr uint32_t kOrig    = kDdsHeaderSize + kPayload; // 262,272
+        std::vector<uint8_t> hdr = makeDxt5Header(512, 512, kPayload);
+        std::vector<uint8_t> comp = hdr;
+        // 16 literal bytes + match(offset=16, len=262128) => exactly 262,144 bytes
+        comp.push_back(0xFF); // litLen = 15+, matchLen = 15+4+...
+        comp.push_back(1);    // litLen = 16
+        for (uint8_t b = 0; b < 16; ++b) comp.push_back(static_cast<uint8_t>(0xA0u + b));
+        comp.push_back(16);   // offset low = 16
+        comp.push_back(0);    // offset high = 0
+        uint32_t rem = (kPayload - 16u) - 19u; // 262,109
+        while (rem >= 255u) { comp.push_back(255u); rem -= 255u; }
+        comp.push_back(static_cast<uint8_t>(rem));
+
+        std::vector<uint8_t> assembled;
+        Check(AssemblePamtDdsPayload(1, static_cast<uint32_t>(comp.size()), kOrig,
+                                     comp.data(), comp.size(), assembled),
+              "PAMT/LZ4: 512x512 DXT5 128+LZ4 payload assembles cleanly");
+        Check(assembled.size() == kOrig && std::memcmp(assembled.data(), hdr.data(), kDdsHeaderSize) == 0,
+              "PAMT/LZ4: preserves 128-byte DDS header verbatim");
+        bool bodyOk = (assembled.size() == kOrig);
+        for (size_t i = 0; i < kPayload && bodyOk; ++i)
+            if (assembled[kDdsHeaderSize + i] != static_cast<uint8_t>(0xA0u + (i & 15u))) bodyOk = false;
+        Check(bodyOk, "PAMT/LZ4: decompressed 262,144-byte DXT5 body matches expected blocks");
+
+        // Unexpected compType with compSize < origSize must fail cleanly
+        Check(!AssemblePamtDdsPayload(2, static_cast<uint32_t>(comp.size()), kOrig,
+                                      comp.data(), comp.size(), assembled) && assembled.empty(),
+              "PAMT/LZ4: rejects unexpected compType != 1 when compSize < origSize");
+
+        // Mismatched dwPitchOrLinearSize or bad magic rejected
+        std::vector<uint8_t> badPol = comp;
+        const uint32_t wrongPol = 65536u;
+        std::memcpy(badPol.data() + 20, &wrongPol, 4);
+        Check(!AssemblePamtDdsPayload(1, static_cast<uint32_t>(badPol.size()), kOrig,
+                                      badPol.data(), badPol.size(), assembled),
+              "PAMT/LZ4: rejects mismatched dwPitchOrLinearSize in DDS header");
+        std::vector<uint8_t> badMagic = comp;
+        badMagic[0] = 'X';
+        Check(!AssemblePamtDdsPayload(1, static_cast<uint32_t>(badMagic.size()), kOrig,
+                                      badMagic.data(), badMagic.size(), assembled),
+              "PAMT/LZ4: rejects invalid DDS magic");
+    }
+}
+
+static void V170ProfilesAndModesTests(const std::wstring& appdata)
+{
+    printf("\n[v1.7.0] Named Playthrough Profiles, ConfigVersion=10 Modes, Global UI Split, 5-entry .cqol Compat\n");
+
+    const std::wstring ccDir = appdata + L"\\CrimsonQoL";
+    CreateDirectoryW(ccDir.c_str(), nullptr);
+
+    auto writeTextW = [](const std::wstring& p, const std::string& s) -> bool {
+        FILE* f = _wfopen(p.c_str(), L"wb");
+        if (!f) return false;
+        const bool ok = s.empty() || fwrite(s.data(), 1, s.size(), f) == s.size();
+        fclose(f);
+        return ok;
+    };
+
+    // 1. Paths profile sanitization, "Default" root, named profile subfolder, CRUD, and empty LOCALAPPDATA fallback
+    {
+        Check(Paths::CleanProfileName("").empty(), "Paths: empty profile name rejected");
+        Check(Paths::CleanProfileName("   ").empty(), "Paths: whitespace-only profile name rejected");
+        Check(Paths::CleanProfileName("..").empty(), "Paths: '..' traversal rejected");
+        Check(Paths::CleanProfileName("../evil").empty(), "Paths: '../evil' traversal rejected");
+        Check(Paths::CleanProfileName("..\\evil").empty(), "Paths: '..\\evil' traversal rejected");
+        Check(Paths::CleanProfileName("a..b").empty(), "Paths: interior '..' rejected");
+        Check(Paths::CleanProfileName("foo/bar").empty(), "Paths: forward slash rejected");
+        Check(Paths::CleanProfileName("foo\\bar").empty(), "Paths: backslash rejected");
+        Check(Paths::CleanProfileName("bad:name").empty(), "Paths: colon rejected");
+        Check(Paths::CleanProfileName("bad*name").empty(), "Paths: asterisk rejected");
+        Check(Paths::CleanProfileName("bad?name").empty(), "Paths: question mark rejected");
+        Check(Paths::CleanProfileName("bad<name>").empty(), "Paths: angle brackets rejected");
+        Check(Paths::CleanProfileName("bad|name").empty(), "Paths: pipe rejected");
+        Check(Paths::CleanProfileName("trailing.").empty(), "Paths: trailing dot rejected");
+        Check(Paths::CleanProfileName("CON").empty(), "Paths: reserved DOS device name CON rejected");
+        Check(Paths::CleanProfileName("  default  ") == "Default", "Paths: 'default' normalizes to 'Default'");
+        Check(Paths::CleanProfileName("  Kliff NG+ 2  ") == "Kliff NG+ 2", "Paths: trims spaces on valid profile name");
+
+        Paths::DeleteProfile("AlphaRun");
+        Paths::DeleteProfile("BetaRun");
+        Paths::DeleteProfile("BetaRenamed");
+
+        Check(Paths::SetActiveProfile("../evil") == "Default", "Paths: SetActiveProfile falls back to Default on invalid input");
+        Check(Paths::ActiveProfile() == "Default", "Paths: ActiveProfile returns Default");
+        Check(Paths::ProfileDir() == Paths::DataDir() && !Paths::DataDir().empty(),
+              "Paths: Default profile maps directly to root DataDir()");
+
+        Check(!Paths::CreateProfile("Default") && !Paths::CreateProfile("default"),
+              "Paths: CreateProfile refuses Default collision");
+        Check(!Paths::RenameProfile("Default", "Other"), "Paths: RenameProfile disallows renaming Default");
+        Check(!Paths::DeleteProfile("Default"), "Paths: DeleteProfile disallows deleting Default");
+
+        Check(Paths::CreateProfile("AlphaRun"), "Paths: CreateProfile creates AlphaRun");
+        Check(!Paths::CreateProfile("AlphaRun"), "Paths: CreateProfile refuses duplicate collision");
+        Check(Paths::SetActiveProfile("AlphaRun") == "AlphaRun", "Paths: SetActiveProfile switches to AlphaRun");
+        Check(Paths::ProfileDir() == Paths::DataDir() + L"profiles\\AlphaRun\\",
+              "Paths: named profile resolves to DataDir()\\profiles\\<name>\\");
+
+        // Write a marker file inside AlphaRun and duplicate to BetaRun
+        Check(writeTextW(Paths::ProfileFile(L"CrimsonQoL.goals.tsv"), "#hud=1\n1001593\t2\n"),
+              "Paths: write goals.tsv inside AlphaRun");
+        Check(Paths::DuplicateProfile("AlphaRun", "BetaRun"), "Paths: DuplicateProfile copies AlphaRun -> BetaRun");
+        Check(!Paths::DuplicateProfile("AlphaRun", "BetaRun"), "Paths: DuplicateProfile refuses overwriting existing BetaRun");
+        Check(!Paths::DuplicateProfile("AlphaRun", "Default"), "Paths: DuplicateProfile refuses overwriting Default");
+
+        const auto listed = Paths::ListProfiles();
+        Check(listed.size() >= 3 && listed[0] == "Default" &&
+              std::find(listed.begin(), listed.end(), "AlphaRun") != listed.end() &&
+              std::find(listed.begin(), listed.end(), "BetaRun") != listed.end(),
+              "Paths: ListProfiles puts Default first followed by sorted valid profiles");
+
+        Check(Paths::SetActiveProfile("BetaRun") == "BetaRun", "Paths: switch to BetaRun");
+        Check(GetFileAttributesW(Paths::ProfileFile(L"CrimsonQoL.goals.tsv").c_str()) != INVALID_FILE_ATTRIBUTES,
+              "Paths: DuplicateProfile copied goals.tsv into BetaRun");
+        Check(Paths::RenameProfile("BetaRun", "BetaRenamed") && Paths::ActiveProfile() == "BetaRenamed",
+              "Paths: RenameProfile renames active profile and updates ActiveProfile()");
+
+        // Deleting the active non-Default profile must switch cleanly back to Default first
+        Check(Paths::DeleteProfile("BetaRenamed"), "Paths: DeleteProfile deletes active BetaRenamed");
+        Check(Paths::ActiveProfile() == "Default", "Paths: deleting active profile switches back to Default");
+        Check(!Paths::ProfileExists("BetaRenamed"), "Paths: deleted profile folder is gone");
+        Check(Paths::DeleteProfile("AlphaRun"), "Paths: clean up AlphaRun");
+
+        // Empty LOCALAPPDATA fallback
+        SetEnvironmentVariableW(L"LOCALAPPDATA", nullptr);
+        Paths::RefreshDataDir();
+        Check(Paths::DataDir().empty(), "Paths: DataDir() is empty when LOCALAPPDATA is unset");
+        Paths::SetActiveProfile("Default");
+        Check(Paths::ProfileDir() == Paths::Dir(),
+              "Paths: Default ProfileDir falls back to Paths::Dir() when LOCALAPPDATA is empty");
+        Paths::SetActiveProfile("NoAppDataRun");
+        Check(Paths::ProfileDir() == Paths::Dir() + L"CrimsonQoL.profiles\\NoAppDataRun\\",
+              "Paths: named ProfileDir falls back to Dir()\\CrimsonQoL.profiles\\<name>\\ when LOCALAPPDATA is empty");
+
+        // Restore LOCALAPPDATA
+        SetEnvironmentVariableW(L"LOCALAPPDATA", appdata.c_str());
+        Paths::RefreshDataDir();
+        Paths::SetActiveProfile("Default");
+        Check(!Paths::DataDir().empty() && Paths::ProfileDir() == Paths::DataDir(),
+              "Paths: DataDir() and Default ProfileDir restored cleanly");
+    }
+
+    // 2. Settings ConfigVersion=10 migration & AppMode (TrackerOnly, TrackerAndLoot, Full, Custom)
+    {
+        const std::wstring iniPath  = Settings::Path();
+        const std::wstring copyPath = Settings::CopyPath();
+        const std::wstring legacyCopyPath = Paths::DataDir() + L"CrimsonQoL.ini";
+
+        // 2a. Fresh install (no CrimsonQoL.ini in Dir() or DataDir()) -> TrackerOnly
+        DeleteFileW(iniPath.c_str());
+        if (!copyPath.empty()) DeleteFileW(copyPath.c_str());
+        DeleteFileW(legacyCopyPath.c_str());
+        Settings::Load();
+        Config fresh = Settings::Snapshot();
+        Check(fresh.configVersion == 10, "v10 fresh install: ConfigVersion=10");
+        Check(!fresh.enabled && fresh.keyToggle == 0 && fresh.keyBurst == 0 &&
+              fresh.bagMaxSlots == 0 && fresh.storageMaxSlots == 0 && fresh.oreBonus == 0 &&
+              !fresh.petFilter && !fresh.stopPetLooting && !fresh.stopPetBodies &&
+              !fresh.petLootToStorage && !fresh.hideItemLog &&
+              !fresh.autoArm && !fresh.armContainers && !fresh.gatherVeins && !fresh.breakOre &&
+              !fresh.showHud && !fresh.notifyBagFull && !fresh.notifyAutoStore &&
+              !fresh.firstRunModeBannerDismissed,
+              "v10 fresh install: all TrackerOnly fields off and FirstRunModeBannerDismissed=0");
+        Check(Settings::DetectMode(fresh) == AppMode::TrackerOnly,
+              "v10 fresh install: DetectMode() == AppMode::TrackerOnly");
+
+        // 2b. Legacy ConfigVersion=9 (Enabled=1 / omitted legacy defaults) -> preserved + bumped to 10
+        Check(writeTextW(iniPath, "[MasterLooter]\r\nConfigVersion=9\r\nEnabled=1\r\n"),
+              "write legacy v9 Enabled=1 ini");
+        Settings::Load();
+        Config upg = Settings::Snapshot();
+        Check(upg.configVersion == 10, "v9 -> v10 upgrade: ConfigVersion bumped to 10");
+        Check(upg.enabled && upg.bagMaxSlots == 1460 && upg.storageMaxSlots == 1460 &&
+              upg.keyToggle == 0x79 && upg.keyBurst == 0x7A &&
+              upg.autoArm && upg.gatherVeins && upg.breakOre &&
+              upg.firstRunModeBannerDismissed,
+              "v9 -> v10 upgrade: legacy v9 settings preserved and FirstRunModeBannerDismissed=1");
+        Check(Settings::DetectMode(upg) == AppMode::Full,
+              "v9 -> v10 upgrade: legacy default config detected as AppMode::Full");
+
+        // 2c. Minimal hand-written v9 tracker-only INI -> stays TrackerOnly + migrates cleanly to 10
+        Check(writeTextW(iniPath,
+                         "[MasterLooter]\r\nConfigVersion=9\r\nEnabled=0\r\nKeyToggle=0\r\nKeyBurst=0\r\nBagMaxSlots=0\r\nStorageMaxSlots=0\r\n"),
+              "write minimal hand-written v9 tracker-only ini");
+        Settings::Load();
+        Config minTracker = Settings::Snapshot();
+        Check(minTracker.configVersion == 10 && !minTracker.enabled &&
+              minTracker.keyToggle == 0 && minTracker.keyBurst == 0 &&
+              minTracker.bagMaxSlots == 0 && minTracker.storageMaxSlots == 0,
+              "minimal v9 tracker-only ini: migrates to v10 without flipping anything on");
+        Check(Settings::DetectMode(minTracker) == AppMode::TrackerOnly,
+              "minimal v9 tracker-only ini: DetectMode() == AppMode::TrackerOnly");
+
+        // 2d. ApplyMode / DetectMode transitions + custom keybind preservation + Custom detection
+        Settings::ApplyMode(AppMode::TrackerAndLoot);
+        Config lootCfg = Settings::Snapshot();
+        Check(Settings::DetectMode(lootCfg) == AppMode::TrackerAndLoot &&
+              lootCfg.enabled && lootCfg.keyToggle == 0x79 && lootCfg.keyBurst == 0x7A &&
+              lootCfg.bagMaxSlots == 0 && lootCfg.storageMaxSlots == 0 &&
+              lootCfg.firstRunModeBannerDismissed,
+              "ApplyMode(TrackerAndLoot): sets loot switches with vanilla 0 slot caps");
+
+        // Custom non-zero keybind preserved when switching between TrackerAndLoot and Full
+        {
+            std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+            Settings::Get().keyToggle = 0x77; // VK_F8
+        }
+        Settings::ApplyMode(AppMode::Full);
+        Config fullCfg = Settings::Snapshot();
+        Check(Settings::DetectMode(fullCfg) == AppMode::Full &&
+              fullCfg.enabled && fullCfg.keyToggle == 0x77 && fullCfg.keyBurst == 0x7A &&
+              fullCfg.bagMaxSlots == 1460 && fullCfg.storageMaxSlots == 1460,
+              "ApplyMode(Full): sets 1460 caps and preserves custom non-zero KeyToggle");
+
+        // Custom mode detected when settings deviate from the 3 presets
+        fullCfg.bagMaxSlots = 600;
+        Check(Settings::DetectMode(fullCfg) == AppMode::Custom,
+              "DetectMode: custom BagMaxSlots=600 detected as AppMode::Custom");
+        Config pausedAuto = Settings::Snapshot();
+        pausedAuto.enabled = false; // Enabled=0 while KeyToggle/BagMaxSlots remain non-zero
+        Check(Settings::DetectMode(pausedAuto) == AppMode::Custom,
+              "DetectMode: Enabled=0 with active keybinds/caps detected as AppMode::Custom");
+
+        Settings::ApplyMode(AppMode::TrackerOnly);
+        Check(Settings::DetectMode() == AppMode::TrackerOnly &&
+              Settings::Snapshot().keyToggle == 0 && Settings::Snapshot().bagMaxSlots == 0,
+              "ApplyMode(TrackerOnly): cleanly returns from Full to TrackerOnly");
+
+        // Verify PT-BR translations load cleanly for key v1.7.0 UI strings
+        Text::Load("pt-br");
+        Check(strcmp(TR("Mode · Tracker"), "Modo · Rastreador") == 0 &&
+              strcmp(TR("Mode · Loot"), "Modo · Saque") == 0 &&
+              strcmp(TR("Mode · Full"), "Modo · Completo") == 0 &&
+              strcmp(TR("Mode · Custom"), "Modo · Personalizado") == 0 &&
+              strcmp(TR("Playthrough Profiles"), "Perfis de Progresso") == 0 &&
+              strcmp(TR("Started in Tracker-Only Mode"), "Iniciado no Modo Somente Rastreador") == 0,
+              "v1.7.0 PT-BR localization resolves Top Bar, Settings, and Banner strings cleanly");
+        Text::Load("");
+    }
+
+    // 3. MapPins::Load() missing-file g_version bump + global g_opts split (CrimsonQoL.ui.tsv + fallback)
+    {
+        Paths::SetActiveProfile("Default");
+        Paths::DeleteProfile("PinsSwitchProf");
+        DeleteFileW((ccDir + L"\\CrimsonQoL.ui.tsv").c_str());
+        DeleteFileW((ccDir + L"\\CrimsonQoL.pins.tsv").c_str());
+
+        // One-time fallback read of g_opts from legacy root CrimsonQoL.pins.tsv when ui.tsv does not exist
+        Check(writeTextW(ccDir + L"\\CrimsonQoL.pins.tsv",
+                         "# MasterLooter Map Pins\n"
+                         "#OPT6\t1.15\t4\t1.02\t0.98\n"
+                         "#OPT12\t1\t1\t0.2000\t0.1000\t0.3000\t0.4000\t0\n"
+                         "id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n"
+                         "1\t12.00\t5.00\t24.00\t0\t0\t1700000000\tDefaultPin\tRoot\n"),
+              "write legacy root CrimsonQoL.pins.tsv with #OPT6 and #OPT12");
+        MapPins::Load();
+        const RadarOptions fbOpt = MapPins::GetOptions();
+        Check(std::fabs(fbOpt.menuScale - 1.15f) < 0.01f && fbOpt.menuPalette == 4 &&
+              fbOpt.autoLootOnlyMissing && fbOpt.hideNoSourceItems && !fbOpt.mapShowAutoPins &&
+              MapPins::Snapshot().size() == 1,
+              "MapPins: one-time fallback reads global g_opts from root pins.tsv when ui.tsv is missing");
+        Check(MapPins::Save(true) &&
+              GetFileAttributesW((ccDir + L"\\CrimsonQoL.ui.tsv").c_str()) != INVALID_FILE_ATTRIBUTES,
+              "MapPins: Save writes global CrimsonQoL.ui.tsv at root");
+
+        // Switch to a brand-new profile with NO pins.tsv: g_version MUST bump and g_opts MUST stay intact
+        Check(Paths::CreateProfile("PinsSwitchProf"), "create PinsSwitchProf");
+        Paths::SetActiveProfile("PinsSwitchProf");
+        const uint64_t verBeforeMissingLoad = MapPins::Version();
+        MapPins::Load();
+        const uint64_t verAfterMissingLoad = MapPins::Version();
+        const RadarOptions profOpt = MapPins::GetOptions();
+        Check(verAfterMissingLoad > verBeforeMissingLoad,
+              "MapPins::Load unconditionally bumps g_version even when profile pins.tsv is missing");
+        Check(MapPins::Snapshot().empty() && profOpt.followedPin == 0,
+              "MapPins::Load clears pins and followedPin on empty profile");
+        Check(std::fabs(profOpt.menuScale - 1.15f) < 0.01f && profOpt.menuPalette == 4 &&
+              profOpt.autoLootOnlyMissing && profOpt.hideNoSourceItems,
+              "MapPins::Load preserves global UI options across profile switch");
+
+        // Saving pins on non-Default profile must NOT overwrite Default's root pins.tsv
+        Check(MapPins::AddPin(500.0f, 20.0f, 600.0f, PinKind::Custom, 0, "ProfBPin", "") != 0,
+              "add pin to PinsSwitchProf");
+        Check(MapPins::Save(true), "save PinsSwitchProf pins");
+
+        Paths::SetActiveProfile("Default");
+        MapPins::Load();
+        const auto defPins = MapPins::Snapshot();
+        Check(defPins.size() == 1 && strcmp(defPins[0].name, "DefaultPin") == 0,
+              "saving pins on non-Default profile leaves Default's root CrimsonQoL.pins.tsv intact");
+
+        // Restore clean default RadarOptions
+        MapPins::SetOptions(RadarOptions{});
+        MapPins::Save(true);
+        Paths::DeleteProfile("PinsSwitchProf");
+    }
+
+    // 4. Checklist::Load(false) resets sessionDiscoveries/goalNeeds and blocks legacy owned.tsv for non-Default
+    {
+        const auto& all = ItemDb::All();
+        if (all.size() >= 5)
+        {
+            const Item& legacyItem = all[0];
+            const Item& liveItem   = all[3];
+
+            Paths::SetActiveProfile("Default");
+            Paths::DeleteProfile("CleanChecklistProf");
+            DeleteFileW((ccDir + L"\\CrimsonQoL.checklist.tsv").c_str());
+
+            // Mock legacy root CrimsonQoL.owned.tsv
+            Check(writeTextW(ccDir + L"\\CrimsonQoL.owned.tsv",
+                             std::to_string(legacyItem.key) + "\t1\t-1\t1700000000\n"),
+                  "write mock root CrimsonQoL.owned.tsv");
+
+            // Load Default, establish baseline, then trigger a discovery so SessionDiscoveryCount() > 0
+            Checklist::Load(true);
+            Check(Checklist::IsOwned(legacyItem.key), "Default profile imports legacy owned.tsv when checklist.tsv absent");
+            const uint16_t baseRow = static_cast<uint16_t>(ItemDb::GameRow(legacyItem) >= 0 ? ItemDb::GameRow(legacyItem) : 0);
+            const uint16_t liveRow = static_cast<uint16_t>(ItemDb::GameRow(liveItem) >= 0 ? ItemDb::GameRow(liveItem) : 1);
+            Checklist::ObserveInventoryRows(&baseRow, 1); // completes baseline
+            Checklist::ObserveInventoryRows(&liveRow, 1); // post-baseline discovery increments g_sessionDiscoveries
+            Checklist::SetGoalNeeds({ { liveItem.key, "", 3 } }, Checklist::GoalNeedSource::Goals);
+            Check(Checklist::SessionDiscoveryCount() >= 1 && !Checklist::GoalNeedsSnapshot().empty(),
+                  "session discoveries and goal needs active before profile switch");
+
+            // Switch to fresh non-Default profile: must NOT import legacy owned.tsv (even if true is passed!),
+            // and must reset g_sessionDiscoveries and g_goalNeeds*
+            Check(Paths::CreateProfile("CleanChecklistProf"), "create CleanChecklistProf");
+            Paths::SetActiveProfile("CleanChecklistProf");
+            Checklist::Load(false);
+            Check(!Checklist::IsOwned(legacyItem.key) && Checklist::ImportedLastCount() == 0,
+                  "Checklist::Load(false) on non-Default profile blocks legacy owned.tsv import");
+            Check(Checklist::SessionDiscoveryCount() == 0 && Checklist::GoalNeedsSnapshot().empty(),
+                  "Checklist::Load(false) resets g_sessionDiscoveries and g_goalNeeds");
+
+            Checklist::Load(true);
+            Check(!Checklist::IsOwned(legacyItem.key) && Checklist::ImportedLastCount() == 0,
+                  "Checklist::Load(true) also blocks legacy owned.tsv when ActiveProfile != Default");
+
+            Paths::DeleteProfile("CleanChecklistProf");
+            Paths::SetActiveProfile("Default");
+            DeleteFileW((ccDir + L"\\CrimsonQoL.owned.tsv").c_str());
+        }
+    }
+
+    // 5. .cqol portable backup: 6-entry round-trip (with opened_chests.tsv) + 5-entry legacy backward compatibility
+    {
+        Paths::DeleteProfile("BackupProf");
+        Check(Paths::CreateProfile("BackupProf"), "create BackupProf");
+        Paths::SetActiveProfile("BackupProf");
+        Settings::Claim(); // enable live INI writes inside test temp workspace
+
+        Checklist::Load(false);
+        MapPins::Load();
+        OpenedChests::Load();
+
+        const auto& all = ItemDb::All();
+        const uint32_t testKey = all.empty() ? 1001593u : all[0].key;
+        Checklist::SetManual(testKey, 1);
+        Checklist::Save(true);
+        MapPins::AddPin(42.0f, 10.0f, 84.0f, PinKind::Custom, testKey, "BackupPin", "");
+        MapPins::Save(true);
+        OpenedChests::MarkOpened(333.0f, 15.0f, 444.0f, testKey, "ExportedChest");
+        OpenedChests::Save(true);
+
+        const std::wstring cqol6Path = ccDir + L"\\test_v170_6entry.cqol";
+        Check(Settings::ExportPortableBackup(cqol6Path.c_str()), "ExportPortableBackup writes 6-entry .cqol");
+
+        // Clear chests & checklist in BackupProf, then re-import 6-entry bundle
+        OpenedChests::ClearAll();
+        OpenedChests::Save(true);
+        Checklist::SetManual(testKey, -1);
+        Checklist::Save(true);
+        Check(Settings::ImportPortableBackup(cqol6Path.c_str()), "ImportPortableBackup restores 6-entry .cqol");
+        Checklist::Load(false);
+        OpenedChests::Load();
+        Check(Checklist::IsOwned(testKey) && OpenedChests::IsOpened(333.0f, 15.0f, 444.0f) &&
+              Paths::ActiveProfile() == "BackupProf",
+              "6-entry .cqol restores checklist and opened_chests into active profile while keeping ActiveProfile");
+
+        // Build a legacy 5-entry CQOLBK1 bundle (missing CrimsonQoL.opened_chests.tsv)
+        const std::wstring cqol5Path = ccDir + L"\\test_legacy_5entry.cqol";
+        {
+            FILE* f = _wfopen(cqol5Path.c_str(), L"wb");
+            Check(f != nullptr, "create legacy 5-entry .cqol file");
+            if (f)
+            {
+                const char magic[8] = { 'C','Q','O','L','B','K','1','\0' };
+                fwrite(magic, 1, 8, f);
+                auto putU32 = [&](uint32_t v) {
+                    const uint8_t b[4] = {
+                        static_cast<uint8_t>(v & 0xFFu),
+                        static_cast<uint8_t>((v >> 8) & 0xFFu),
+                        static_cast<uint8_t>((v >> 16) & 0xFFu),
+                        static_cast<uint8_t>((v >> 24) & 0xFFu)
+                    };
+                    fwrite(b, 1, 4, f);
+                };
+                auto putU64 = [&](uint64_t v) {
+                    uint8_t b[8];
+                    for (int i = 0; i < 8; ++i) b[i] = static_cast<uint8_t>((v >> (i * 8)) & 0xFFu);
+                    fwrite(b, 1, 8, f);
+                };
+                auto putEntry = [&](const std::string& name, const std::string& data) {
+                    const uint8_t n = static_cast<uint8_t>(name.size());
+                    fwrite(&n, 1, 1, f);
+                    fwrite(name.data(), 1, name.size(), f);
+                    putU64(static_cast<uint64_t>(data.size()));
+                    if (!data.empty()) fwrite(data.data(), 1, data.size(), f);
+                };
+                putU32(5u); // legacy 5-entry count
+                putEntry("CrimsonQoL.ini", "[MasterLooter]\nConfigVersion=9\nEnabled=0\nKeyToggle=0\nKeyBurst=0\nBagMaxSlots=0\nStorageMaxSlots=0\n");
+                putEntry("CrimsonQoL.checklist.tsv",
+                         "# MasterLooter Checklist progression\n#NO_LEGACY_IMPORT\t1\nkey\tseen\tmanual\tfound\n" +
+                         std::to_string(testKey) + "\t1\t-1\t1700000000\n");
+                putEntry("CrimsonQoL.pins.tsv", "# MasterLooter Map Pins\nid\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n");
+                putEntry("CrimsonQoL.goals.tsv", "#hud=1\n");
+                putEntry("CrimsonQoL.routes.tsv", "");
+                fclose(f);
+            }
+        }
+        Check(Settings::ImportPortableBackup(cqol5Path.c_str()),
+              "ImportPortableBackup accepts legacy 5-entry .cqol missing opened_chests.tsv");
+        Checklist::Load(false);
+        OpenedChests::Load();
+        Check(Checklist::IsOwned(testKey) && OpenedChests::Count() == 0 &&
+              Settings::DetectMode() == AppMode::TrackerOnly,
+              "legacy 5-entry .cqol restores checklist/settings cleanly and clears opened_chests");
+
+        // Cleanup temporary test artifacts
+        DeleteFileW(cqol6Path.c_str());
+        DeleteFileW(cqol5Path.c_str());
+        Paths::DeleteProfile("BackupProf");
+        Paths::SetActiveProfile("Default");
+        DeleteFileW(Settings::Path().c_str());
+        DeleteFileW((ccDir + L"\\CrimsonQoL.ini").c_str());
+        DeleteFileW((ccDir + L"\\CrimsonQoL.ini.backup").c_str());
+        DeleteFileW((ccDir + L"\\CrimsonQoL.ui.tsv").c_str());
+    }
+}
+
+static void IniBackupMirrorTests(const std::wstring& appdata)
+{
+    auto writeTextW = [](const std::wstring& path, const std::string& body) -> bool {
+        FILE* f = _wfopen(path.c_str(), L"wb");
+        if (!f) return false;
+        const bool ok = fwrite(body.data(), 1, body.size(), f) == body.size();
+        fclose(f);
+        return ok;
+    };
+    auto readTextW = [](const std::wstring& path, std::string& out) -> bool {
+        out.clear();
+        FILE* f = _wfopen(path.c_str(), L"rb");
+        if (!f) return false;
+        char buf[4096];
+        size_t n = 0;
+        while ((n = fread(buf, 1, sizeof buf, f)) > 0) out.append(buf, n);
+        fclose(f);
+        return true;
+    };
+    auto existsW = [](const std::wstring& path) -> bool {
+        return !path.empty() && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    };
+
+    SetEnvironmentVariableW(L"LOCALAPPDATA", appdata.c_str());
+    Paths::RefreshDataDir();
+
+    const std::wstring iniPath    = Settings::Path();
+    const std::wstring backupPath = Paths::DataDir() + L"CrimsonQoL.ini.backup";
+    const std::wstring legacyPath = Paths::DataDir() + L"CrimsonQoL.ini";
+
+    // 1. CopyPath() resolves to CrimsonQoL.ini.backup when DataDir differs from plugin dir,
+    //    and returns empty when both resolve to the same dir or LOCALAPPDATA is unset.
+    Check(Settings::CopyPath() == backupPath && Settings::CopyPath() != iniPath,
+          "IniMirror: CopyPath() resolves to DataDir()\\CrimsonQoL.ini.backup");
+    Check(Settings::ResolveCopyPath(Paths::Dir(), Paths::Dir()).empty(),
+          "IniMirror: ResolveCopyPath() is empty when dataDir == pluginDir");
+    {
+        std::wstring altSame = Paths::Dir();
+        for (wchar_t& ch : altSame)
+        {
+            if (ch == L'\\') ch = L'/';
+            else if (ch >= L'A' && ch <= L'Z') ch = static_cast<wchar_t>(ch - L'A' + L'a');
+        }
+        while (altSame.size() > 3 && altSame.back() == L'/') altSame.pop_back();
+        Check(Settings::ResolveCopyPath(altSame, Paths::Dir()).empty(),
+              "IniMirror: ResolveCopyPath() is empty for case/slash-normalized same dir");
+    }
+    SetEnvironmentVariableW(L"LOCALAPPDATA", nullptr);
+    Paths::RefreshDataDir();
+    Check(Settings::CopyPath().empty(),
+          "IniMirror: CopyPath() is empty when LOCALAPPDATA is unset");
+    SetEnvironmentVariableW(L"LOCALAPPDATA", appdata.c_str());
+    Paths::RefreshDataDir();
+    Check(Settings::CopyPath() == backupPath,
+          "IniMirror: CopyPath() restored after restoring LOCALAPPDATA");
+
+    // 2. Primary missing -> restores from CrimsonQoL.ini.backup
+    DeleteFileW(iniPath.c_str());
+    DeleteFileW(backupPath.c_str());
+    DeleteFileW(legacyPath.c_str());
+    Check(writeTextW(backupPath,
+                     "[MasterLooter]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=23.5\r\nBagMaxSlots=1460\r\nStorageMaxSlots=1460\r\n"),
+          "IniMirror: wrote backup mirror for restore test");
+    Check(Settings::PeekLogFolder(),
+          "IniMirror: PeekLogFolder() reads CrimsonQoL.ini.backup when primary is missing");
+    Settings::Load();
+    {
+        Config restored = Settings::Snapshot();
+        Check(Settings::RestoredFromCopy() && restored.enabled && restored.logFolder &&
+              restored.bagMaxSlots == 1460 && std::fabs(restored.scanRange - 23.5f) < 0.01f,
+              "IniMirror: Settings::Load() restores from CrimsonQoL.ini.backup when primary is missing");
+    }
+    Settings::Claim();
+    Check(existsW(iniPath), "IniMirror: Claim() writes restored config back to primary CrimsonQoL.ini");
+
+    // 3. Primary empty/whitespace -> PeekLogFolder() falls back to backup mirror and hot-reload skips corruption
+    Check(writeTextW(iniPath, "   \r\n\t\n"), "IniMirror: wrote whitespace-only primary ini");
+    Check(Settings::PeekLogFolder(),
+          "IniMirror: PeekLogFolder() falls back to CrimsonQoL.ini.backup when primary is whitespace-only");
+    Settings::Load();
+    Check(std::fabs(Settings::Snapshot().scanRange - 23.5f) < 0.01f,
+          "IniMirror: Load() keeps current settings when primary is empty during runtime reload");
+
+    // 4. Legacy fallback: primary missing & .ini.backup missing (and whitespace-only) -> restores from DataDir()\CrimsonQoL.ini
+    DeleteFileW(iniPath.c_str());
+    DeleteFileW(backupPath.c_str());
+    Check(writeTextW(legacyPath,
+                     "[MasterLooter]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=19.0\r\n"),
+          "IniMirror: wrote legacy DataDir()\\CrimsonQoL.ini");
+    Check(Settings::PeekLogFolder(),
+          "IniMirror: PeekLogFolder() falls back to legacy DataDir()\\CrimsonQoL.ini");
+    Check(writeTextW(backupPath, "  \r\n"), "IniMirror: wrote whitespace-only backup to verify legacy fallthrough");
+    Check(Settings::PeekLogFolder(),
+          "IniMirror: PeekLogFolder() falls through whitespace-only .ini.backup to legacy copy");
+    Settings::Load();
+    {
+        Config leg = Settings::Snapshot();
+        Check(Settings::RestoredFromCopy() && leg.enabled && leg.logFolder &&
+              std::fabs(leg.scanRange - 19.0f) < 0.01f,
+              "IniMirror: Settings::Load() restores from legacy DataDir()\\CrimsonQoL.ini");
+    }
+    Settings::Claim();
+    {
+        std::string priText, bakText;
+        Check(existsW(iniPath) && readTextW(iniPath, priText) && priText.find("ScanRange=19") != std::string::npos,
+              "IniMirror: Claim() restores primary CrimsonQoL.ini from legacy copy");
+        Check(existsW(backupPath) && readTextW(backupPath, bakText) && bakText == priText,
+              "IniMirror: Claim() writes matching CrimsonQoL.ini.backup");
+        Check(!existsW(legacyPath),
+              "IniMirror: Claim() removes stale legacy DataDir()\\CrimsonQoL.ini after writing .ini.backup");
+    }
+
+    // 5. Save() and RefreshCopy() write .ini.backup, clean stale legacy copy, and never delete primary
+    Check(writeTextW(legacyPath, "[MasterLooter]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
+          "IniMirror: re-created stale legacy copy before Save()");
+    Settings::Save();
+    {
+        std::string priText, bakText;
+        Check(existsW(iniPath) && readTextW(iniPath, priText) && !priText.empty(),
+              "IniMirror: Save() keeps primary CrimsonQoL.ini intact");
+        Check(existsW(backupPath) && readTextW(backupPath, bakText) && bakText == priText,
+              "IniMirror: Save() mirrors exact bytes to CrimsonQoL.ini.backup");
+        Check(!existsW(legacyPath),
+              "IniMirror: Save() removes stale legacy DataDir()\\CrimsonQoL.ini");
+    }
+
+    Check(writeTextW(legacyPath, "[MasterLooter]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
+          "IniMirror: re-created stale legacy copy before Load()/RefreshCopy()");
+    Settings::Load();
+    Check(existsW(iniPath) && existsW(backupPath) && !existsW(legacyPath),
+          "IniMirror: RefreshCopy() removes stale legacy copy while keeping primary and .ini.backup");
+
+    // When LOCALAPPDATA is unset, Save() must still keep primary intact and never delete it
+    SetEnvironmentVariableW(L"LOCALAPPDATA", nullptr);
+    Paths::RefreshDataDir();
+    Check(Settings::CopyPath().empty(), "IniMirror: CopyPath() disabled when LOCALAPPDATA unset");
+    Settings::Save();
+    {
+        std::string priText;
+        Check(existsW(iniPath) && readTextW(iniPath, priText) && !priText.empty(),
+              "IniMirror: Save() never deletes primary CrimsonQoL.ini when LOCALAPPDATA is empty");
+    }
+
+    // Restore LOCALAPPDATA and clean temporary test files
+    SetEnvironmentVariableW(L"LOCALAPPDATA", appdata.c_str());
+    Paths::RefreshDataDir();
+    DeleteFileW(iniPath.c_str());
+    DeleteFileW(backupPath.c_str());
+    DeleteFileW(legacyPath.c_str());
+}
+
+static void P0StabilityAndGuardTests()
+{
+    using namespace ml::loot;
+    using namespace ml::loot::guards;
+
+    // 1. Camp / tent / flag / campfire / cooking chain / well / bed / sidettable exclusions
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/tent/gimmick_tent_graymane_05_lv5.prefab"),
+          "P0Camp: blocks gimmick_tent_graymane_05_lv5");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_tent_graymane_01.prefab"),
+          "P0Camp: blocks gimmick_tent_graymane_01");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_cd_flag_graymane_stand_03_0001.prefab"),
+          "P0Camp: blocks gimmick_cd_flag_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_flag_camp_01.prefab"),
+          "P0Camp: blocks gimmick_flag_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_campfire_01.prefab"),
+          "P0Camp: blocks gimmick_campfire*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_craft_cook_campfire_01.prefab"),
+          "P0Camp: blocks gimmick_craft_cook_campfire_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_campfire_pot_01.prefab"),
+          "P0Camp: blocks campfire_pot");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_cookingchain_01.prefab"),
+          "P0Camp: blocks cookingchain");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_well_bucket_01.prefab"),
+          "P0Camp: blocks gimmick_well_*");
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/well/gimmick_bucket_01.prefab"),
+          "P0Camp: blocks /well/ path");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_in_dff_bed_01.prefab"),
+          "P0Camp: blocks gimmick_in_dff_bed_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_breakable_in_dff_sidettable_01.prefab"),
+          "P0Camp: blocks gimmick_breakable_in_dff_sidettable_ (game typo)");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_breakable_in_dff_sidetable_01.prefab"),
+          "P0Camp: blocks gimmick_breakable_in_dff_sidetable_");
+
+    // Preserve recipes and normal loot/gather/breakable prefabs
+    Check(!IsExcludedCampOrSceneryPrefab("Recipe_Paper_HousingObject_Tent_Graymane"),
+          "P0Camp: preserves tent recipe/blueprint");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_breakable_shops_cerealsack_05.prefab"),
+          "P0Camp: preserves breakable cereal sack");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_breakable_box_01.prefab"),
+          "P0Camp: preserves breakable box");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_item_dropset_food_0006.prefab"),
+          "P0Camp: preserves dropset food box");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_collect_her_rock_b_0005.prefab"),
+          "P0Camp: preserves ore vein");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_herb_silverleaf_01.prefab"),
+          "P0Camp: preserves herb node");
+    Check(!IsExcludedCampOrSceneryPrefab("gimmick_item_trade_cheese_01.prefab"),
+          "P0Camp: preserves trade cheese");
+
+    // Untyped auto-arm tightening
+    Check(IsUntypedNonArmableFixture("gimmick_in_dff_chair_01.prefab", false),
+          "P0Arm: blocks untyped chair from blind arming");
+    Check(IsUntypedNonArmableFixture("gimmick_in_dff_table_02.prefab", false),
+          "P0Arm: blocks untyped table from blind arming");
+    Check(IsUntypedNonArmableFixture("gimmick_camp_banner_01.prefab", false),
+          "P0Arm: blocks untyped banner from blind arming");
+    Check(!IsUntypedNonArmableFixture("gimmick_in_dff_chair_01.prefab", true),
+          "P0Arm: never blocks catalogued nodeType");
+    Check(!IsUntypedNonArmableFixture("gimmick_breakable_box_01.prefab", false),
+          "P0Arm: preserves untyped breakable box");
+    Check(!IsUntypedNonArmableFixture("gimmick_breakable_barrel_02.prefab", false),
+          "P0Arm: preserves untyped breakable barrel");
+    Check(!IsUntypedNonArmableFixture("gimmick_collect_ore_iron_01.prefab", false),
+          "P0Arm: preserves untyped collect_ ore node");
+
+    // 2. ApplyInventoryExpand cap-restore math (maxCap >= 1460, maxCap < 1460, normal delta, corrupt expands)
+    {
+        // Case A: maxCap >= 1460 -> without restore, expands (+0x18) underflows to ~64136!
+        uint16_t rawCap = 1460, rawReq = 0, rawExp = 0;
+        SimulateGameApplyInventoryExpand(rawCap, rawReq, rawExp, 50, 1460, 10);
+        Check(rawExp > kMaxPlausibleExpands && rawExp == static_cast<uint16_t>(60 - 1460),
+              "P0Expand: unguarded maxCap=1460 reproduces uint16 +0x18 underflow");
+
+        // With VanillaBucketCapCache + PlanVanillaCapRestoreForExpand -> exact vanilla +0x18!
+        VanillaBucketCapCache cache;
+        constexpr uintptr_t kBk = 0x20001000ull;
+        uint16_t cap = 50, req = 0, exp = 0;
+        cache.RecordIfMissing(kBk, cap);
+        cap = 1460; // QoL inflated +0x14
+
+        uint16_t saved = 0;
+        const bool hasSaved = cache.Find(kBk, &saved);
+        const ExpandRestorePlan plan = PlanVanillaCapRestoreForExpand(cap, exp, hasSaved, saved);
+        Check(plan.shouldRestore && plan.restoreCap == 50 && !plan.corruptExpands,
+              "P0Expand: maxCap>=1460 plans restore to vanillaCap=50");
+        if (plan.shouldRestore) cap = plan.restoreCap;
+        SimulateGameApplyInventoryExpand(cap, req, exp, 50, 1460, 10);
+        Check(cap == 60 && req == 10 && exp == 10,
+              "P0Expand: maxCap>=1460 preserves exact vanilla cap=60 req=10 expands=10");
+        cache.Set(kBk, cap);
+        cap = ComputeConfiguredBucketCapForRole(cap, BucketCapRole::Bag, 1460, 0);
+        Check(cap == 1460, "P0Expand: maxCap>=1460 re-applies target cap=1460");
+
+        // Second delta (+20) after cache updated to 60
+        Check(cache.Find(kBk, &saved) && saved == 60, "P0Expand: cache tracks updated vanillaCap=60");
+        const ExpandRestorePlan plan2 = PlanVanillaCapRestoreForExpand(cap, exp, true, saved);
+        Check(plan2.shouldRestore && plan2.restoreCap == 60, "P0Expand: second delta restores to 60");
+        cap = plan2.restoreCap;
+        SimulateGameApplyInventoryExpand(cap, req, exp, 50, 1460, 20);
+        Check(cap == 80 && req == 30 && exp == 30,
+              "P0Expand: sequential delta keeps cap=80 req=30 expands=30");
+    }
+    {
+        // Case B: maxCap < 1460 (e.g. 240) -> without restore, expansion is silently dropped from +0x18!
+        uint16_t rawCap = 1460, rawReq = 0, rawExp = 0;
+        SimulateGameApplyInventoryExpand(rawCap, rawReq, rawExp, 50, 240, 10);
+        Check(rawExp == 0 && rawReq == 10,
+              "P0Expand: unguarded maxCap<1460 reproduces silent +0x18 drop");
+
+        // With restore -> exact vanilla cap=60, req=10, expands=10, then clamped cleanly at 240
+        VanillaBucketCapCache cache;
+        constexpr uintptr_t kBk = 0x20002000ull;
+        uint16_t cap = 50, req = 0, exp = 0;
+        cache.RecordIfMissing(kBk, cap);
+        cap = 1460;
+
+        uint16_t saved = 0;
+        const bool hasSaved = cache.Find(kBk, &saved);
+        const ExpandRestorePlan plan = PlanVanillaCapRestoreForExpand(cap, exp, hasSaved, saved);
+        Check(plan.shouldRestore && plan.restoreCap == 50, "P0Expand: maxCap<1460 plans restore to 50");
+        cap = plan.restoreCap;
+        SimulateGameApplyInventoryExpand(cap, req, exp, 50, 240, 10);
+        Check(cap == 60 && req == 10 && exp == 10,
+              "P0Expand: maxCap<1460 preserves vanilla cap=60 req=10 expands=10");
+        cache.Set(kBk, cap);
+        cap = ComputeConfiguredBucketCapForRole(cap, BucketCapRole::Bag, 1460, 0);
+        Check(cap == 1460, "P0Expand: maxCap<1460 re-applies target cap=1460");
+
+        // Clamp delta exceeding maxCap=240
+        const bool hasSaved2 = cache.Find(kBk, &saved);
+        Check(hasSaved2 && saved == 60, "P0Expand: cache tracks vanillaCap=60");
+        cap = PlanVanillaCapRestoreForExpand(cap, exp, hasSaved2, saved).restoreCap;
+        SimulateGameApplyInventoryExpand(cap, req, exp, 50, 240, 300);
+        Check(cap == 240 && req == 310 && exp == 190,
+              "P0Expand: maxCap=240 clamps vanilla delta cleanly (expands=190, cap=240)");
+    }
+    {
+        // Case C: Already-corrupted expands (> 4096) flagged once and never mutated
+        VanillaBucketCapCache cache;
+        constexpr uintptr_t kBk = 0x20003000ull;
+        const ExpandRestorePlan plan = PlanVanillaCapRestoreForExpand(1460, 64136, false, 0, true, 50);
+        Check(plan.corruptExpands && !plan.shouldRestore,
+              "P0Expand: detects corrupted expands=64136 without guessing restore from corrupted value");
+        Check(cache.MarkCorruptWarned(kBk) && !cache.MarkCorruptWarned(kBk),
+              "P0Expand: logs corruption warning exactly once per bucket");
+    }
+
+    // 3. Transition PendingPlayerHolderCache + stale-want adoption (rejects NPCs & wrong player EIDs)
+    {
+        struct FakeActor  { uint8_t pad[0x60]; uint32_t eid; };
+        struct FakeBucket { uint8_t pad[0x20]; };
+        struct FakeHolder { uintptr_t vtbl; FakeActor* owner; uintptr_t pad10; FakeBucket** buckets; uint32_t bucketN; };
+
+        FakeActor  actNew{}; actNew.eid = 0xA0100067u;
+        FakeActor  actMerc{}; actMerc.eid = 0xA0100004u;
+        FakeActor  actNpc{}; actNpc.eid = 0xB0100012u;
+        FakeBucket bkSrv{};
+        FakeBucket* bkArr[1] = { &bkSrv };
+        FakeHolder hSrv{ 0, &actNew, 0, bkArr, 1 };
+        FakeHolder hCli{ 0, &actNew, 0, bkArr, 1 };
+        FakeHolder hMerc{ 0, &actMerc, 0, bkArr, 1 };
+        FakeHolder hNpc{ 0, &actNpc, 0, bkArr, 1 };
+
+        PendingPlayerHolderCache pending;
+        Check(!pending.Record(reinterpret_cast<uintptr_t>(&hNpc), actNpc.eid, 0xA0),
+              "P0Holder: rejects non-player NPC holder (0xB0 tag)");
+        Check(!pending.Record(reinterpret_cast<uintptr_t>(&hNpc), 0, 0xA0),
+              "P0Holder: rejects zero ownerEid");
+        Check(pending.Record(reinterpret_cast<uintptr_t>(&hMerc), actMerc.eid, 0xA0),
+              "P0Holder: caches 0xA0-tagged companion without expanding it");
+        Check(pending.Record(reinterpret_cast<uintptr_t>(&hSrv), actNew.eid, 0xA0),
+              "P0Holder: caches transition server holder A0100067");
+
+        // While active want is still A0100001, nothing matches
+        Check(pending.TakeMatchingServer(0xA0100001u, reinterpret_cast<uintptr_t>(&hCli)) == 0,
+              "P0Holder: does not adopt A0100067 while want is still A0100001");
+
+        // FindHolderForBucket resolves bkSrv for A0100067 (not for A0100001)
+        uint32_t bIdx = UINT32_MAX;
+        Check(pending.FindHolderForBucket(&bkSrv, 0xA0100001u, &bIdx) == 0 && bIdx == UINT32_MAX,
+              "P0Holder: FindHolderForBucket rejects stale want EID");
+        Check(pending.FindHolderForBucket(&bkSrv, 0xA0100067u, &bIdx) == reinterpret_cast<uintptr_t>(&hSrv) && bIdx == 0,
+              "P0Holder: FindHolderForBucket locates pending A0100067 server holder");
+
+        // When client switches to A0100067, TakeMatchingServer adopts hSrv (never hCli or hMerc)
+        const uintptr_t adopted = pending.TakeMatchingServer(0xA0100067u, reinterpret_cast<uintptr_t>(&hCli));
+        Check(adopted == reinterpret_cast<uintptr_t>(&hSrv),
+              "P0Holder: adopts cached server holder A0100067 on actor switch");
+        Check(pending.TakeMatchingServer(0xA0100067u, reinterpret_cast<uintptr_t>(&hCli)) == 0,
+              "P0Holder: adopted entry removed from pending cache (mercenary untouched)");
+    }
+
+    // 4. P1: Breakable yielding mushroom wickerbasket routing
+    Check(IsBreakableYieldingWickerBasketPrefab(
+              "/object/cd_gimmick/00_common/interior/gimmick_in_dpfo_wickerbasket_07_mushroom_01.prefab", true, true),
+          "P1Wicker: routes yielding breakable mushroom wickerbasket_07");
+    Check(IsBreakableYieldingWickerBasketPrefab("gimmick_in_dpfo_wickerbasket_08_mushroom_01.prefab", true, true),
+          "P1Wicker: routes yielding breakable mushroom wickerbasket_08");
+    Check(!IsBreakableYieldingWickerBasketPrefab("gimmick_in_dpfo_wickerbasket_07.prefab", true, false),
+          "P1Wicker: skips empty breakable wickerbasket with no yields");
+    Check(!IsBreakableYieldingWickerBasketPrefab("gimmick_in_dpfo_wickerbasket_09.prefab", false, true),
+          "P1Wicker: skips non-breaking wickerbasket_09");
+    Check(!IsBreakableYieldingWickerBasketPrefab("gimmick_breakable_box_01.prefab", true, true),
+          "P1Wicker: ignores non-wickerbasket containers");
+}
+
+static void BondsV170Tests(const std::wstring& appdata)
+{
+    printf("\n[v1.7.0] Bonds Catalog, Gift Groups, Sparse Persistence, .cqol Compat, Search & Isolation\n");
+    const std::wstring ccDir = appdata + L"\\CrimsonQoL";
+
+    Check(ItemDb::Load(), "Bonds: ItemDb loaded");
+    Check(Bonds::LoadCatalog(), "Bonds: LoadCatalog succeeds");
+
+    // 1. Exact catalog counts
+    const auto& all = Bonds::All();
+    const auto& syns = Bonds::Synergies();
+    const auto& sks = Bonds::Skills();
+    Check(static_cast<int>(all.size()) == 370, "Bonds: 370 total NPCs");
+    Check(Bonds::ActionableTotalCount() == 303, "Bonds: 303 actionable NPCs");
+    Check(Bonds::WorkerTotalCount() == 278, "Bonds: 278 workers");
+    Check(Bonds::NotableTotalCount() == 32, "Bonds: 32 notables");
+    Check(Bonds::HybridTotalCount() == 7, "Bonds: 7 hybrids");
+    Check(static_cast<int>(syns.size()) == 153, "Bonds: 153 synergy pairs");
+    Check(static_cast<int>(sks.size()) == 57, "Bonds: 57 management skills");
+
+    int synFriendly = 0, synHostile = 0;
+    for (const auto& s : syns)
+    {
+        if (s.relation == 0) ++synFriendly;
+        else if (s.relation == 1) ++synHostile;
+    }
+    Check(synFriendly == 32 && synHostile == 121, "Bonds: 32 Friendly + 121 Hostile pairs");
+
+    int marHuman = 0, marWitch = 0, giftMapped = 0, unresolvedGroups = 0;
+    bool rawGrpOrHexLeak = false;
+    for (const auto& npc : all)
+    {
+        if (npc.marriageable == 1) ++marHuman;
+        else if (npc.marriageable == 2) ++marWitch;
+        if (!npc.gifts.empty()) ++giftMapped;
+        for (const auto& g : npc.gifts)
+        {
+            if (g.isGroup)
+            {
+                if (!Bonds::HasGiftGroupLabel(g.key)) ++unresolvedGroups;
+            }
+            const std::string en = Bonds::GiftDisplayName(g, false);
+            const std::string pt = Bonds::GiftDisplayName(g, true);
+            if (en.find("grp:") != std::string::npos || pt.find("grp:") != std::string::npos ||
+                en.find("0x") != std::string::npos || pt.find("0x") != std::string::npos)
+                rawGrpOrHexLeak = true;
+        }
+    }
+    Check(marHuman == 153 && marWitch == 4 && (marHuman + marWitch) == 157,
+          "Bonds: 157 marriageable (153 Human + 4 Elemental Witches)");
+    Check(giftMapped == 359, "Bonds: 359 gift-mapped NPCs");
+    Check(Bonds::GiftGroupTableCount() == 53 && unresolvedGroups == 0 && !rawGrpOrHexLeak,
+          "Bonds: all 53 gift groups resolved with zero raw grp:/0x leaks");
+
+    // Verify all 7 Orcs with bs[24]==1 are strictly marriageable == 0
+    const uint32_t kOrcKeys[] = { 450u, 516u, 519u, 4914u, 1001168u, 1003527u, 1004033u };
+    bool allOrcsExcluded = true;
+    for (uint32_t ok : kOrcKeys)
+    {
+        const auto* p = Bonds::Find(ok);
+        if (!p || p->marriageable != 0) allOrcsExcluded = false;
+    }
+    Check(allOrcsExcluded, "Bonds: all 7 Orcs (Valgash/Garkhan/Renee/etc.) excluded from marriageable");
+
+    // Verify Grey-0 portrait & synthetic key
+    const auto* grey0 = Bonds::Find(1000006u);
+    Check(grey0 != nullptr &&
+          grey0->portrait == "cd_portraitimage_nhm_unique_robot_worker_1" &&
+          grey0->PortraitIconKey() == (0x84000000u | 1000006u),
+          "Bonds: 1000006 Grey-0 portrait and 0x84000000u key verified");
+
+    // 2. Sparse persistence round-trip + Checklist::ComputeStats() invariance
+    Paths::DeleteProfile("BondsTestProf");
+    Check(Paths::CreateProfile("BondsTestProf"), "Bonds: create BondsTestProf");
+    Paths::SetActiveProfile("BondsTestProf");
+    Settings::Claim();
+    Checklist::Load(false);
+    const ChecklistStats statsBefore = Checklist::ComputeStats();
+    Bonds::Load();
+    Check(Bonds::RecruitedActionableCount() == 0, "Bonds: fresh profile starts at 0 recruited");
+
+    Bonds::BondUserState st1;
+    st1.status    = Bonds::kStatusCompleted;
+    st1.relState  = Bonds::kRelSpouse;
+    st1.trustLive = 87;
+    st1.flags     = Bonds::kFlagFavorite | Bonds::kFlagRomanceOverride;
+    st1.source    = Bonds::kSourceLive;
+    st1.updatedAt = 1766000123LL;
+    st1.note      = "Line1\tTabbed\r\nLine2\\Backslash\\end";
+    Bonds::SetUserState(439u, st1);          // Lauren (Hybrid, actionable)
+    Bonds::SetStatus(441u, Bonds::kStatusRecruited); // Rhett (Synergy-Only, must NOT increment actionable counter)
+    Check(Bonds::RecruitedActionableCount() == 1,
+          "Bonds: RecruitedActionableCount counts actionable Lauren and excludes synergy-only Rhett");
+    Check(Bonds::Save(true), "Bonds: sparse save succeeds");
+
+    // Verify # bonds_v1 header on disk
+    {
+        FILE* f = _wfopen(Paths::ProfileFile(L"CrimsonQoL.bonds.tsv").c_str(), L"rb");
+        char hdr[64] = {};
+        if (f) { std::fgets(hdr, sizeof hdr, f); std::fclose(f); }
+        Check(std::strncmp(hdr, "# bonds_v1", 10) == 0, "Bonds: file starts with # bonds_v1 header");
+    }
+
+    // Reload from disk and verify exact round-trip
+    Bonds::Load();
+    const auto reloaded = Bonds::StateOf(439u);
+    Check(reloaded.status == Bonds::kStatusCompleted &&
+          reloaded.relState == Bonds::kRelSpouse &&
+          reloaded.trustLive == 87 &&
+          reloaded.flags == (Bonds::kFlagFavorite | Bonds::kFlagRomanceOverride) &&
+          reloaded.source == Bonds::kSourceLive &&
+          reloaded.updatedAt == 1766000123LL &&
+          reloaded.note == "Line1\tTabbed\r\nLine2\\Backslash\\end",
+          "Bonds: sparse TSV round-trip preserves status/rel_state/trust_live/flags/source/escaped note");
+
+    const ChecklistStats statsAfter = Checklist::ComputeStats();
+    Check(statsBefore.total == statsAfter.total &&
+          statsBefore.owned == statsAfter.owned &&
+          statsBefore.missing == statsAfter.missing,
+          "Bonds: mutating Bonds state leaves Checklist::ComputeStats() invariant");
+
+    // 3. Search, sub-tabs, chips, and hybrid deduplication in All
+    {
+        Bonds::BondFilter fAll;
+        fAll.subTab = Bonds::BondSubTab::All;
+        const auto resAll = Bonds::QueryNpcs(fAll);
+        std::unordered_set<uint32_t> seenAll;
+        int matthiasHits = 0;
+        for (const auto* n : resAll)
+        {
+            seenAll.insert(n->charKey);
+            if (n->charKey == 50901u) ++matthiasHits;
+        }
+        Check(static_cast<int>(resAll.size()) == 303 &&
+              seenAll.size() == 303u && matthiasHits == 1,
+              "Bonds: All sub-tab returns 303 deduplicated actionable NPCs (50901 Matthias once)");
+
+        Bonds::BondFilter fHyb;
+        fHyb.subTab = Bonds::BondSubTab::All;
+        fHyb.onlyHybrids = true;
+        Check(static_cast<int>(Bonds::QueryNpcs(fHyb).size()) == 7, "Bonds: onlyHybrids filter returns 7");
+
+        Bonds::BondFilter fMar;
+        fMar.subTab = Bonds::BondSubTab::All;
+        fMar.onlyMarriageable = true;
+        Check(!Bonds::QueryNpcs(fMar).empty(), "Bonds: onlyMarriageable filter returns human/witch NPCs");
+
+        Bonds::BondFilter fFav;
+        fFav.subTab = Bonds::BondSubTab::All;
+        fFav.onlyFavorites = true;
+        const auto resFav = Bonds::QueryNpcs(fFav);
+        Check(resFav.size() == 1 && resFav[0]->charKey == 439u, "Bonds: onlyFavorites returns Lauren");
+
+        // Accent-folded search (Portuguese diacritics & gift group search)
+        Bonds::BondFilter fAccent;
+        fAccent.subTab = Bonds::BondSubTab::All;
+        fAccent.query = "Culinaria"; // folds to match "Culinária"
+        Check(!Bonds::QueryNpcs(fAccent).empty(), "Bonds: accent-folded search 'Culinaria' matches PT-BR 'Culinária'");
+
+        Bonds::BondFilter fGift;
+        fGift.subTab = Bonds::BondSubTab::All;
+        fGift.query = "Calices"; // folds to match "Cálices" gift group
+        Check(!Bonds::QueryNpcs(fGift).empty(), "Bonds: accent-folded search 'Calices' matches gift group 'Cálices'");
+
+        Bonds::BondFilter fSynFr;
+        fSynFr.subTab = Bonds::BondSubTab::Synergies;
+        fSynFr.synergyRelFilter = 1;
+        Check(static_cast<int>(Bonds::QuerySynergies(fSynFr).size()) == 32, "Bonds: Synergies Friendly filter = 32");
+        fSynFr.synergyRelFilter = 2;
+        Check(static_cast<int>(Bonds::QuerySynergies(fSynFr).size()) == 121, "Bonds: Synergies Hostile filter = 121");
+    }
+
+    // 4. .cqol backwards-compatibility matrix: 7-entry full + 6-entry pre-bonds + 5-entry legacy
+    {
+        const std::wstring cqol7 = ccDir + L"\\test_v170_7entry_bonds.cqol";
+        Check(Settings::ExportPortableBackup(cqol7.c_str()), "Bonds .cqol: ExportPortableBackup writes 7-entry bundle");
+
+        Bonds::ClearAll();
+        Check(Bonds::StateOf(439u).IsDefault(), "Bonds .cqol: ClearAll clears bonds before 7-entry import");
+        Check(Settings::ImportPortableBackup(cqol7.c_str()), "Bonds .cqol: ImportPortableBackup restores 7-entry bundle");
+        Bonds::Load();
+        Check(Bonds::StateOf(439u).status == Bonds::kStatusCompleted &&
+              Bonds::StateOf(439u).note == "Line1\tTabbed\r\nLine2\\Backslash\\end",
+              "Bonds .cqol: 7-entry import restores CrimsonQoL.bonds.tsv cleanly");
+
+        // Synthesize a 6-entry pre-bonds .cqol (has opened_chests.tsv, lacks bonds.tsv)
+        const std::wstring cqol6 = ccDir + L"\\test_v170_6entry_prebonds.cqol";
+        {
+            FILE* f = _wfopen(cqol6.c_str(), L"wb");
+            Check(f != nullptr, "Bonds .cqol: create 6-entry pre-bonds bundle");
+            if (f)
+            {
+                const char magic[8] = { 'C','Q','O','L','B','K','1','\0' };
+                std::fwrite(magic, 1, 8, f);
+                auto putU32 = [&](uint32_t v) {
+                    const uint8_t b[4] = {
+                        static_cast<uint8_t>(v & 0xFFu), static_cast<uint8_t>((v >> 8) & 0xFFu),
+                        static_cast<uint8_t>((v >> 16) & 0xFFu), static_cast<uint8_t>((v >> 24) & 0xFFu)
+                    };
+                    std::fwrite(b, 1, 4, f);
+                };
+                auto putU64 = [&](uint64_t v) {
+                    uint8_t b[8];
+                    for (int i = 0; i < 8; ++i) b[i] = static_cast<uint8_t>((v >> (i * 8)) & 0xFFu);
+                    std::fwrite(b, 1, 8, f);
+                };
+                auto putEntry = [&](const std::string& name, const std::string& data) {
+                    const uint8_t n = static_cast<uint8_t>(name.size());
+                    std::fwrite(&n, 1, 1, f);
+                    std::fwrite(name.data(), 1, name.size(), f);
+                    putU64(static_cast<uint64_t>(data.size()));
+                    if (!data.empty()) std::fwrite(data.data(), 1, data.size(), f);
+                };
+                putU32(6u);
+                putEntry("CrimsonQoL.ini", "[MasterLooter]\nConfigVersion=10\nEnabled=0\n");
+                putEntry("CrimsonQoL.checklist.tsv", "# MasterLooter Checklist progression\n#NO_LEGACY_IMPORT\t1\nkey\tseen\tmanual\tfound\n");
+                putEntry("CrimsonQoL.pins.tsv", "");
+                putEntry("CrimsonQoL.opened_chests.tsv", "# MasterLooter Opened Chests\nx\ty\tz\tkey\tname\n10.0\t2.0\t20.0\t0\tPreBondsChest\n");
+                putEntry("CrimsonQoL.goals.tsv", "");
+                putEntry("CrimsonQoL.routes.tsv", "");
+                std::fclose(f);
+            }
+        }
+        Check(Settings::ImportPortableBackup(cqol6.c_str()),
+              "Bonds .cqol: ImportPortableBackup accepts 6-entry pre-bonds bundle missing CrimsonQoL.bonds.tsv");
+        OpenedChests::Load();
+        Bonds::Load();
+        Check(OpenedChests::IsOpened(10.0f, 2.0f, 20.0f) && Bonds::StateOf(439u).IsDefault(),
+              "Bonds .cqol: 6-entry import preserves opened_chests and cleanly clears missing bonds.tsv");
+
+        DeleteFileW(cqol7.c_str());
+        DeleteFileW(cqol6.c_str());
+    }
+
+    Paths::SetActiveProfile("Default");
+    Paths::DeleteProfile("BondsTestProf");
+}
+
+static void V170LiveFixTests()
+{
+    // 1. Regression test for v2.07.03 corpse-looting descriptor parser matcher:
+    //    real 0x07EA (TrocTrProcessLootingDeadDropOnceTimer) must match, while
+    //    unrelated size-7 descriptor 0x0821 (with B8 FF FF 00 00 sentinel) must be rejected.
+    {
+        // Synthetic code matching 0x07EA (+0x30A67E0): reads u32 at [rax+0x03] and
+        // loads RIP-relative log string referencing Deadbody / processLootingDrop.
+        const uintptr_t kFnAddr = 0x1430A67E0ull;
+        const uintptr_t kDeadbodyStrAddr = 0x1460EDA00ull;
+        const uintptr_t kLootingDropStrAddr = 0x1460EDA88ull;
+
+        std::vector<uint8_t> code07EA(0x30, 0x90);
+        // +0x00: 49 8B 40 18 (mov rax, [r8+0x18])
+        code07EA[0] = 0x49; code07EA[1] = 0x8B; code07EA[2] = 0x40; code07EA[3] = 0x18;
+        // +0x04: 8B 48 03 (mov ecx, [rax+0x03])
+        code07EA[4] = 0x8B; code07EA[5] = 0x48; code07EA[6] = 0x03;
+        // +0x10: 48 8D 05 <rel32> -> kDeadbodyStrAddr
+        code07EA[0x10] = 0x48; code07EA[0x11] = 0x8D; code07EA[0x12] = 0x05;
+        const int32_t relDead = static_cast<int32_t>(kDeadbodyStrAddr - (kFnAddr + 0x10 + 7));
+        std::memcpy(code07EA.data() + 0x13, &relDead, sizeof(relDead));
+
+        auto mockRead = [&](uintptr_t addr, char* out, size_t cap) -> bool {
+            if (addr == kDeadbodyStrAddr)
+            {
+                std::snprintf(out, cap, "Actor[%%lld/%%lld/%%S] Deadbody not found");
+                return true;
+            }
+            if (addr == kLootingDropStrAddr)
+            {
+                std::snprintf(out, cap, "Actor[%%lld/%%lld/%%S]processLootingDrop failed");
+                return true;
+            }
+            return false;
+        };
+
+        Check(ml::loot::guards::MatchesCorpseSearchParserCode(code07EA.data(), code07EA.size(), kFnAddr, mockRead),
+              "Corpse desc matcher: real 0x07EA parser with [rax+3] + Deadbody LEA matches");
+
+        // Also verify matching via processLootingDrop string alone
+        const int32_t relDrop = static_cast<int32_t>(kLootingDropStrAddr - (kFnAddr + 0x10 + 7));
+        std::memcpy(code07EA.data() + 0x13, &relDrop, sizeof(relDrop));
+        Check(ml::loot::guards::MatchesCorpseSearchParserCode(code07EA.data(), code07EA.size(), kFnAddr, mockRead),
+              "Corpse desc matcher: 0x07EA parser with processLootingDrop LEA matches");
+
+        // Real 0x0821 (+0x30AB890) snippet: has B8 FF FF 00 00 + 8B 55 03, NO Deadbody/processLootingDrop
+        const uint8_t code0821[] = {
+            0x49, 0x8B, 0x68, 0x18,       // mov rbp, [r8+0x18]
+            0xB8, 0xFF, 0xFF, 0x00, 0x00, // mov eax, 0xFFFF
+            0x66, 0x89, 0x44, 0x24, 0x60, // mov [rsp+0x60], ax
+            0x8B, 0x55, 0x03,             // mov edx, [rbp+0x03]
+            0x48, 0x8D, 0x05, 0x7C, 0xE8, 0xC6, 0x02, // lea rax, [unrelated rdata]
+            0xC3
+        };
+        Check(!ml::loot::guards::MatchesCorpseSearchParserCode(code0821, sizeof(code0821), 0x1430AB890ull, mockRead),
+              "Corpse desc matcher: rejects false-positive 0x0821 size-7 descriptor");
+
+        // Reject when target read at +0x03 is absent even if string matches
+        std::vector<uint8_t> noReadAt3 = code07EA;
+        noReadAt3[4] = 0x90; noReadAt3[5] = 0x90; noReadAt3[6] = 0x90;
+        Check(!ml::loot::guards::MatchesCorpseSearchParserCode(noReadAt3.data(), noReadAt3.size(), kFnAddr, mockRead),
+              "Corpse desc matcher: rejects parser that does not read target u32 at +0x03");
+    }
+
+    // 2. Bonds localized PT-BR alphabetical sorting (accent-folded; Edelyn & Oldren)
+    {
+        Check(Bonds::LoadCatalog(), "Bonds live fixes: catalog loaded");
+
+        Bonds::BondFilter fPt;
+        fPt.subTab = Bonds::BondSubTab::All;
+        fPt.ptBr   = true;
+        const auto ptList = Bonds::QueryNpcs(fPt);
+        Check(ptList.size() == 303u, "Bonds PT-BR sort: actionable list has 303 NPCs");
+
+        bool ptSorted = true;
+        int idxEdelynPt = -1, idxOldrenPt = -1, idxAbbessPt = -1, idxAdrianPt = -1, idxAldenPt = -1, idxAlexiusPt = -1;
+        for (size_t i = 0; i < ptList.size(); ++i)
+        {
+            if (i > 0 && ptList[i - 1]->sortKeyPtBr > ptList[i]->sortKeyPtBr)
+                ptSorted = false;
+            const uint32_t ck = ptList[i]->charKey;
+            if (ck == 1002092u) idxEdelynPt = static_cast<int>(i);
+            else if (ck == 1002280u) idxOldrenPt = static_cast<int>(i);
+            else if (ptList[i]->nameEn == "Abbess Marina") idxAbbessPt = static_cast<int>(i);
+            else if (ptList[i]->nameEn == "Adrian Alfonso") idxAdrianPt = static_cast<int>(i);
+            else if (ptList[i]->nameEn == "Alden") idxAldenPt = static_cast<int>(i);
+            else if (ptList[i]->nameEn == "Alexius") idxAlexiusPt = static_cast<int>(i);
+        }
+        Check(ptSorted, "Bonds PT-BR sort: all 303 NPCs strictly ordered by accent-folded PT-BR display name");
+        Check(idxEdelynPt > idxAdrianPt && idxAbbessPt >= 0 && idxAdrianPt > idxAbbessPt,
+              "Bonds PT-BR sort: Edelyn (EN Adeline) sorts under E, NOT between Abadessa Marina and Adrian Alfonso");
+        Check(idxOldrenPt > idxAlexiusPt && idxAldenPt >= 0 && idxAlexiusPt > idxAldenPt,
+              "Bonds PT-BR sort: Oldren (EN Aldwin) sorts under O, NOT between Alden and Alexius");
+
+        // Verify EN mode sorts by EN display name (Adeline and Aldwin under A)
+        Bonds::BondFilter fEn;
+        fEn.subTab = Bonds::BondSubTab::All;
+        fEn.ptBr   = false;
+        const auto enList = Bonds::QueryNpcs(fEn);
+        bool enSorted = true;
+        int idxAdelineEn = -1, idxAdrianEn = -1, idxAldwinEn = -1, idxAlexiusEn = -1;
+        for (size_t i = 0; i < enList.size(); ++i)
+        {
+            if (i > 0 && enList[i - 1]->sortKeyEn > enList[i]->sortKeyEn)
+                enSorted = false;
+            if (enList[i]->charKey == 1002092u) idxAdelineEn = static_cast<int>(i);
+            else if (enList[i]->nameEn == "Adrian Alfonso") idxAdrianEn = static_cast<int>(i);
+            else if (enList[i]->charKey == 1002280u) idxAldwinEn = static_cast<int>(i);
+            else if (enList[i]->nameEn == "Alexius") idxAlexiusEn = static_cast<int>(i);
+        }
+        Check(enSorted && idxAdelineEn >= 0 && idxAdelineEn < idxAdrianEn &&
+              idxAldwinEn >= 0 && idxAldwinEn < idxAlexiusEn,
+              "Bonds EN sort: Adeline and Aldwin sort under A in EN mode");
+
+        // Verify Synergies sort: Friendly before Hostile, alphabetically by PT-BR npcA/npcB
+        Bonds::BondFilter fSyn;
+        fSyn.subTab = Bonds::BondSubTab::Synergies;
+        fSyn.ptBr   = true;
+        const auto synPt = Bonds::QuerySynergies(fSyn);
+        bool synOrdered = !synPt.empty();
+        for (size_t i = 1; i < synPt.size(); ++i)
+        {
+            if (synPt[i - 1]->relation > synPt[i]->relation) { synOrdered = false; break; }
+            if (synPt[i - 1]->relation == synPt[i]->relation)
+            {
+                const auto* a0 = Bonds::Find(synPt[i - 1]->npcA);
+                const auto* a1 = Bonds::Find(synPt[i]->npcA);
+                if (a0 && a1 && a0->sortKeyPtBr > a1->sortKeyPtBr) { synOrdered = false; break; }
+            }
+        }
+        Check(synOrdered, "Bonds Synergies PT-BR sort: Friendly before Hostile and alphabetically ordered");
+    }
+
+    // 3. Full PT-BR coverage for every distinct facility_hint across all 57 skill rows
+    {
+        const auto& skills = Bonds::Skills();
+        Check(skills.size() == 57u, "Bonds facility_hint: 57 skills loaded");
+        std::unordered_set<std::string> distinctHints;
+        int missing = 0;
+        int untranslated = 0;
+        for (const auto& sk : skills)
+        {
+            if (sk.facilityHint.empty()) { ++missing; continue; }
+            distinctHints.insert(sk.facilityHint);
+            if (!Bonds::HasFacilityHintLabel(sk.facilityHint)) ++missing;
+            const char* pt = Bonds::FacilityHintLabel(sk.facilityHint, true);
+            if (!pt || !*pt || sk.facilityHint == pt) ++untranslated;
+        }
+        Check(distinctHints.size() == 21u && Bonds::FacilityHintTableCount() == 21,
+              "Bonds facility_hint: all 21 distinct facility hints cataloged");
+        Check(missing == 0 && untranslated == 0,
+              "Bonds facility_hint: 100% PT-BR translation coverage with zero English leaks across all 57 skills");
+        Check(strcmp(Bonds::FacilityHintLabel("Clothier (Weaver)", true), "Alfaiataria (Tecelão)") == 0 &&
+              strcmp(Bonds::FacilityHintLabel("Sawmill (Carpenter) / Clothier (Tailor)", true),
+                     "Serraria (Carpinteiro) / Alfaiataria (Alfaiate)") == 0 &&
+              strcmp(Bonds::FacilityHintLabel("Clothier (Weaver)", false), "Clothier (Weaver)") == 0,
+              "Bonds facility_hint: spot-checked PT-BR and EN returns match expected labels");
+    }
+
+    // 4. Singular/plural PT-BR keys and zero duplicate keys in MasterLooter.pt-br.txt
+    {
+        Text::Load("pt-br");
+        Check(strcmp(TR("Employable"), "Contratáveis") == 0 &&
+              strcmp(TR("Employable#singular"), "Contratável") == 0 &&
+              strcmp(TR("Recruited"), "Recrutados") == 0 &&
+              strcmp(TR("Recruited#singular"), "Recrutado") == 0 &&
+              strcmp(TR("Friendly"), "Amigáveis") == 0 &&
+              strcmp(TR("Friendly#singular"), "Amigável") == 0 &&
+              strcmp(TR("Hostile"), "Hostis") == 0 &&
+              strcmp(TR("Hostile#singular"), "Hostil") == 0,
+              "Bonds PT-BR singular/plural keys resolve accurately without collisions");
+        Text::Load("");
+
+        std::string ptRaw;
+        bool fromFile = false;
+        Check(Paths::ReadDataText(L"MasterLooter.pt-br.txt", L"ML_LANG_PT_BR", ptRaw, &fromFile),
+              "MasterLooter.pt-br.txt readable for duplicate-key audit");
+        std::unordered_set<std::string> seenKeys;
+        int dupCount = 0;
+        size_t pos = 0;
+        while (pos < ptRaw.size())
+        {
+            size_t eol = ptRaw.find('\n', pos);
+            if (eol == std::string::npos) eol = ptRaw.size();
+            std::string line = ptRaw.substr(pos, eol - pos);
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            pos = (eol < ptRaw.size()) ? (eol + 1) : ptRaw.size();
+            if (line.empty() || line[0] == '#') continue;
+            const size_t tab = line.find('\t');
+            const std::string key = (tab == std::string::npos) ? line : line.substr(0, tab);
+            if (!seenKeys.insert(key).second) ++dupCount;
+        }
+        Check(dupCount == 0 && seenKeys.size() > 1300u,
+              "MasterLooter.pt-br.txt has zero duplicate keys");
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
@@ -2850,6 +4739,13 @@ int main(int argc, char** argv)
     KnowledgeSyncTests();
     WorldMapOverlayFixTests();
     FeatureBlockQ1Q2Q3Tests(appdata);
+    V1673Tests(appdata);
+    PamtDdsLz4Tests();
+    V170ProfilesAndModesTests(appdata);
+    IniBackupMirrorTests(appdata);
+    P0StabilityAndGuardTests();
+    BondsV170Tests(appdata);
+    V170LiveFixTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

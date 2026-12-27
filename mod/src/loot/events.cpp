@@ -4,9 +4,12 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
+#include "auditguards.h"
 #include "engine.h"
 #include "game.h"
 #include "hooks.h"
@@ -44,7 +47,7 @@ namespace ml::events
     // class names are source symbols and do not. Ids are re-derived at self test.
     struct Desc { uint16_t id; uint16_t size; uintptr_t ptr; const char* cls; };
     static Desc g_desc[3] = {
-        { 0x07E8, 7,    0, kDesc_Search },
+        { 0x07EA, 7,    0, kDesc_Search },
         { 0x080E, 0x0D, 0, kDesc_PickUp },
         { 0x0804, 8,    0, kDesc_Catch  },
     };
@@ -143,10 +146,11 @@ namespace ml::events
     static constexpr DescMeta kDescMeta[] = {
         // v2.07.03: resolved dynamically via RTTI first, then RegisterDescriptor
         // invariants (mask 0x7FFFFFFE, size at +0x18, id at +0x0C, slot-2 parser).
-        // NOTE: PickUp moved 0x0806 -> 0x080E on v2.07.03; 0x0806 is a different
-        // 13-byte packet whose parser reads a u32 at +0x03.
+        // NOTE: Search moved 0x07E8 -> 0x07EA and PickUp moved 0x0806 -> 0x080E
+        // on v2.07.03; 0x0821 is an unrelated size-7 descriptor whose parser
+        // initializes a 0xFFFF sentinel and calls invHolder.
         { 0x07F8, 0x1A, 0u, "desc_discard",            "TrocTrDiscardItemReq" },
-        { 0x0821, 7,    0u, "desc_search",             kDesc_Search },
+        { 0x07EA, 7,    0u, "desc_search",             kDesc_Search },
         { 0x080E, 0x0D, 0u, "desc_pickup",             kDesc_PickUp },
         { 0x0804, 8,    0u, "desc_catch",              kDesc_Catch  },
         // Gimmick break drop (size 27): resolved dynamically by size + parser
@@ -213,17 +217,27 @@ namespace ml::events
         if (!HasPacketParser(desc)) return false;
         const uintptr_t fn = ResolveParserFn(desc);
         if (!fn || !mem::InImage(fn)) return true;
-        uint8_t buf[0xD0] = {};
+        uint8_t buf[0x240] = {};
         size_t n = 0;
-        const size_t want = (row == 1) ? 0x60 : (row == 0 ? 0x90 : 0xD0);
+        const size_t want = (row == 1) ? 0x60 : (row == 0 ? 0x240 : 0xD0);
         for (; n < want; ++n)
             if (!mem::Read8(fn + n, &buf[n])) break;
-        if (row == 0) // Search (size 7): initializes 0xFFFF sentinel before reading u32 at +0x03
+        if (row == 0) // Search (size 7, 0x07EA on v2.07.03): reads u32 target at +0x03 and logs Deadbody / processLootingDrop
         {
-            for (size_t i = 0; i + 5 <= n; ++i)
-                if (buf[i] == 0xB8 && buf[i + 1] == 0xFF && buf[i + 2] == 0xFF && buf[i + 3] == 0x00 && buf[i + 4] == 0x00)
-                    return true;
-            return false;
+            return ml::loot::guards::MatchesCorpseSearchParserCode(
+                buf, n, fn, [](uintptr_t target, char* out, size_t outCap) -> bool {
+                    if (!mem::InImage(target) || outCap < 2) return false;
+                    size_t k = 0;
+                    for (; k + 1 < outCap; ++k)
+                    {
+                        uint8_t ch = 0;
+                        if (!mem::Read8(target + k, &ch)) break;
+                        out[k] = static_cast<char>(ch);
+                        if (ch == '\0') break;
+                    }
+                    out[k] = '\0';
+                    return k > 0;
+                });
         }
         if (row == 1) // PickUp (size 13): reads byte mode at +0x03 and u32 target at +0x04
         {
@@ -1605,6 +1619,57 @@ namespace ml::events
         return out;
     }
 
+    // Resolves a runtime inventory row id for Personal Storage categorization and
+    // transfers. Falls back to live iteminfo string-key lookup + ItemDb::BindLiveRow
+    // so lazily-built row == -1 DLC items (e.g. the 4 DLC insects) resolve even if
+    // ProbeItemTable ran before they were built. Rate-limits warnings so unresolved
+    // rows are never skipped silently.
+    static const Item* ResolveStorageItem(uint16_t tid, const char* context)
+    {
+        if (const Item* it = ItemDb::ByRow(tid))
+            return it;
+        char keyBuf[96] = {};
+        if (game::ItemKeyForType(tid, keyBuf, sizeof keyBuf))
+        {
+            if (const Item* it = ItemDb::BindLiveRow(tid, keyBuf))
+                return it;
+            if (Settings::Get().debugLog)
+            {
+                static std::mutex s_discStorageMu;
+                static std::unordered_set<std::string> s_discStorageSeen;
+                std::string sig = std::to_string(tid) + "|" + keyBuf;
+                bool emit = false;
+                {
+                    std::lock_guard<std::mutex> lk(s_discStorageMu);
+                    if (s_discStorageSeen.size() < 4096 && s_discStorageSeen.insert(std::move(sig)).second)
+                        emit = true;
+                }
+                if (emit)
+                    LOG("[discover] storage tid=%u key=%s", static_cast<unsigned>(tid), keyBuf);
+            }
+        }
+        static struct WarnSlot { uint16_t tid = 0; DWORD at = 0; } s_warn[16];
+        const DWORD now = GetTickCount();
+        WarnSlot* slot = nullptr;
+        for (WarnSlot& w : s_warn)
+        {
+            if (w.tid == tid) { slot = &w; break; }
+            if (!slot && w.tid == 0) slot = &w;
+        }
+        if (!slot) slot = &s_warn[tid & 15u];
+        if (slot->tid != tid || (now - slot->at) >= 30000u)
+        {
+            slot->tid = tid;
+            slot->at = now;
+            LOG_ERR("[storage] %s skipped unresolved item row %u (tableState=%d, liveKey=%s)",
+                    context ? context : "storage",
+                    static_cast<unsigned>(tid),
+                    game::ItemTableState(),
+                    keyBuf[0] ? keyBuf : "<unreadable>");
+        }
+        return nullptr;
+    }
+
     static void RecordSubcatEntry(StorageSubcatCount& dst, const Item& it, uintptr_t addr, bool protectKeys)
     {
         if (protectKeys && Checklist::IsProtectedKeyItem(it)) ++dst.keyProtected;
@@ -1623,7 +1688,7 @@ namespace ml::events
             const bool inBag = (e.bucket == static_cast<int>(kInv_BagBucket));
             const bool inChest = (storageBucketIdx != UINT32_MAX && e.bucket == static_cast<int>(storageBucketIdx));
             if (!inBag && !inChest) continue;
-            const Item* it = ItemDb::ByRow(e.tid);
+            const Item* it = ResolveStorageItem(e.tid, "summary");
             if (!it) continue;
             const int cat = static_cast<int>(Checklist::CategoryOf(*it));
             const int sub = Checklist::SubCategoryOf(*it);
@@ -1753,7 +1818,7 @@ namespace ml::events
         {
             const game::InvEntry& e = entries[i];
             if (e.bucket != srcBucketIdx) continue;
-            const Item* it = ItemDb::ByRow(e.tid);
+            const Item* it = ResolveStorageItem(e.tid, "transfer");
             if (!it) continue;
             if (static_cast<int>(Checklist::CategoryOf(*it)) != targetCat) continue;
             if (Checklist::SubCategoryOf(*it) != targetSub) continue;

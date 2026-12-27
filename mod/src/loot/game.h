@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "bucketcap.h"
 #include "compat_resolve.h"
 
 // What the loot engine knows about the running game: resolved functions and
@@ -109,6 +110,7 @@ namespace ml::game
     uint16_t PersonalStorageInvKey();
     uint16_t PersonalStorageBucketType(uint32_t* bucketIndexOut = nullptr);
     uint16_t BagBucketType();
+    ml::loot::BucketCapPolicy ResolveBucketCapPolicy();
     bool IsSlotLocked(uintptr_t slotAddr);
     uintptr_t FindStorageContainerByKey(uint64_t dstUniqueKey);
     bool CallMovePersonalStorageItem(uint16_t slotIdx, int64_t count, uint16_t itemTypeId,
@@ -385,6 +387,7 @@ namespace ml::game
     // State: 0 not probed, 1 rows verified, 2 names readable but rows differ,
     // -1 unavailable. Call after ItemDb::Load and once the game has loaded.
     int  ProbeItemTable();
+    void RefreshItemTable();
     int  ItemTableState();
     // True when the game builds table rows lazily (exe 1.0.0.3663 on), so a
     // missing key can mean a row not built yet rather than a nameless item.

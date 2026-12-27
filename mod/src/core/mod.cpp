@@ -19,6 +19,7 @@
 #include "settings.h"
 #include "state.h"
 #include "../hooks/dx12_hook.h"
+#include "../loot/bonds.h"
 #include "../loot/engine.h"
 #include "../version.h"
 
@@ -721,6 +722,8 @@ namespace ml::Mod
         LOG("Mod page %s | source %s", ML_MOD_PAGE, ML_SOURCE_URL);
 
         Settings::Load();
+        Paths::SetActiveProfile(Settings::Get().activeProfile.c_str());
+        loot::SetTrackingPaused(Settings::Get().pauseTracking);
         Text::Load(Settings::Get().language.c_str());
 
         if (MH_Initialize() != MH_OK)
@@ -921,13 +924,14 @@ namespace ml::Mod
             else LOG_ERR("Gather node table unavailable: neither compiled into the plugin nor next to it as MasterLooter.nodes.tsv; gather nodes fall back to learning what they yield.");
             if (CreatureDb::Load()) LOG_OK("Creature table loaded (%s): %d creatures.", CreatureDb::Source(), CreatureDb::Count());
             else LOG_ERR("Creature table unavailable: neither compiled into the plugin nor next to it as MasterLooter.creatures.tsv; creatures cannot be told apart by species.");
-            Checklist::Load();
+            Checklist::Load(Paths::ActiveProfile() == "Default");
             Checklist::Preload();
             Recipes::BuildIndex(); // pre-index every recipe before dataReady is published
             if (Checklist::ImportedLastCount() > 0)
                 LOG_OK("Checklist imported %d marks from CrimsonQoL.", Checklist::ImportedLastCount());
             MapPins::Load();
             OpenedChests::Load();
+            Bonds::Load();
 
             State::Get().dataReady.store(true, std::memory_order_release);
 
@@ -954,6 +958,7 @@ namespace ml::Mod
                 Checklist::Save(false);
                 MapPins::Save(false);
                 OpenedChests::Save(false);
+                Bonds::Save(false);
             }
             Settings::Save();
             Log::Shutdown();
@@ -970,6 +975,8 @@ namespace ml::Mod
         {
             Checklist::Save(false);
             MapPins::Save(false);
+            OpenedChests::Save(false);
+            Bonds::Save(false);
         }
         Settings::Save();
         hooks::RemoveDX12Hooks();
