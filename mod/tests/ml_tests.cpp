@@ -6319,9 +6319,11 @@ static void Stage3V170Tests(const std::wstring& appdata)
         Trade::ResetForTests();
         Check(Trade::LoadCatalog(), "Stage3: Trade::LoadCatalog loads MasterLooter.trade.tsv cleanly");
         const auto& outposts = Trade::Outposts();
-        Check(outposts.size() == 16, "Stage3: all 16 TradeManager outposts loaded (13 base + 3 dlc_01)");
-        Check(Trade::DistinctGoodCount() == 67 && Trade::DistinctSoldGoodCount() == 43,
-              "Stage3: all 67 distinct trade goods (43 sold) loaded");
+        Check(outposts.size() == 149 && Trade::OutpostCount() == 16 && Trade::WildTraderCount() == 133,
+              "Stage3: all 16 TradeManager outposts and 133 wild trading stalls loaded (149 total)");
+        Check(Trade::DistinctGoodCount() == 68 && Trade::DistinctSoldGoodCount() == 68 &&
+              Trade::HasSeller(1001715) && Trade::HasSeller(1005098),
+              "Stage3: all 68 distinct trade goods loaded and sold across outposts/wild stalls");
 
         bool allNamed = true;
         bool allHaveSells = true;
@@ -6390,6 +6392,15 @@ static void Stage3V170Tests(const std::wstring& appdata)
                                                [](const Trade::TradeOutpost& op) { return op.storeKey == 5504; });
         Check(spDiscovered.size() == 1 && spDiscovered[0].outpost->storeKey == 5504 && spDiscovered[0].discovered,
               "Stage3: Spoiler Mode allows searching discovered Trade Managers");
+
+        // Location filter separates major outposts from wild roadside trading stalls
+        const auto onlyOutposts = Trade::Query("", Trade::MatchFilter::Sells, false, {}, Trade::LocationFilter::Outposts);
+        const auto onlyWild     = Trade::Query("", Trade::MatchFilter::Sells, false, {}, Trade::LocationFilter::Wild);
+        Check(onlyOutposts.size() == 16 && onlyWild.size() == 133,
+              "Stage3: LocationFilter separates 16 outposts and 133 wild trading stalls");
+        const auto wildChoc = Trade::Query("prickly pear chocolate", Trade::MatchFilter::Sells, false, {}, Trade::LocationFilter::Wild);
+        Check(!wildChoc.empty() && wildChoc[0].outpost->isWild,
+              "Stage3: Wild trading stall query finds Packaged Prickly Pear Chocolate seller");
     }
 
     // 4. New Stage 3 PT-BR translations resolve cleanly

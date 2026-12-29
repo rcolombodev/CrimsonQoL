@@ -1462,3 +1462,8 @@ Pet rules: Active	Regras de pet: Ativas
 Pet rules: Free	Regras de pet: Livres
 Preset reverted to previous settings	Perfil revertido para as configurações anteriores
 Pace reset to defaults	Ritmo restaurado para o padrão
+Outposts	Postos
+Wild Stalls	Comerciantes de rua
+Wild Stall	Comerciante de rua
+%d location(s) · %d trade goods	%d local(is) · %d mercadorias
+Click to see where this item is sold	Clique para ver onde este item é vendido

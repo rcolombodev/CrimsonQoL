@@ -39,6 +39,7 @@ namespace ml::Trade
         std::string managerEn;
         std::string managerPtBr;
         bool        locSpoiler = false;
+        bool        isWild     = false;
         std::vector<TradeOffer> sells;
         std::vector<TradeOffer> buys;
 
@@ -54,6 +55,13 @@ namespace ml::Trade
         Sells = 0, // goods sold by outposts (default)
         Buys  = 1, // goods bought / demanded by outposts
         All   = 2, // both sold and bought goods
+    };
+
+    enum class LocationFilter : int
+    {
+        All      = 0, // both major outposts and wild trading stalls
+        Outposts = 1, // major TradeManager outposts only
+        Wild     = 2, // wild roadside trading stalls only
     };
 
     struct TradeMatch
@@ -78,6 +86,9 @@ namespace ml::Trade
     const TradeGood*                 FindGood(uint32_t itemKey);
     int                              DistinctGoodCount();
     int                              DistinctSoldGoodCount();
+    int                              OutpostCount();
+    int                              WildTraderCount();
+    bool                             HasSeller(uint32_t itemKey);
 
     // Display helpers respecting Spoiler Mode (masking unmet managers and their outpost/region).
     std::string DisplayOutpostName(const TradeOutpost& op, bool ptBr, bool spoilerMode, bool discovered);
@@ -92,5 +103,6 @@ namespace ml::Trade
     std::vector<TradeMatch> Query(const std::string& rawQuery,
                                   MatchFilter filter,
                                   bool spoilerMode,
-                                  const std::function<bool(const TradeOutpost&)>& discoveredFn = {});
+                                  const std::function<bool(const TradeOutpost&)>& discoveredFn = {},
+                                  LocationFilter locFilter = LocationFilter::All);
 }

@@ -20,7 +20,10 @@ namespace ml::Trade
         static std::vector<TradeOutpost>               g_outposts;
         static std::unordered_map<uint32_t, size_t>    g_outpostByKey;
         static std::unordered_map<uint32_t, TradeGood> g_goods;
+        static std::unordered_set<uint32_t>            g_soldKeys;
         static int                                     g_distinctSold = 0;
+        static int                                     g_outpostCount = 0;
+        static int                                     g_wildCount    = 0;
 
         static void SplitTabs(const std::string& line, std::vector<std::string>& out)
         {
@@ -152,9 +155,11 @@ namespace ml::Trade
         g_outposts.clear();
         g_outpostByKey.clear();
         g_goods.clear();
+        g_soldKeys.clear();
         g_distinctSold = 0;
+        g_outpostCount = 0;
+        g_wildCount    = 0;
 
-        std::unordered_set<uint32_t> soldKeys;
         std::vector<std::string> cols;
         size_t pos = 0;
         while (pos < raw.size())
@@ -186,6 +191,7 @@ namespace ml::Trade
                 op.managerEn   = cols[12];
                 op.managerPtBr = cols[13];
                 op.locSpoiler  = (std::atoi(cols[14].c_str()) != 0);
+                op.isWild      = (cols.size() >= 16) && (std::atoi(cols[15].c_str()) != 0);
 
                 op.normOutpost = FoldSearchText(op.outpostEn + " " + op.outpostPtBr);
                 op.normRegion  = FoldSearchText(op.regionEn + " " + op.regionPtBr);
@@ -194,6 +200,8 @@ namespace ml::Trade
 
                 if (op.storeKey != 0)
                 {
+                    if (op.isWild) ++g_wildCount;
+                    else           ++g_outpostCount;
                     g_outpostByKey[op.storeKey] = g_outposts.size();
                     g_outposts.push_back(std::move(op));
                 }
@@ -222,7 +230,7 @@ namespace ml::Trade
                     if (isSell)
                     {
                         g_outposts[it->second].sells.push_back(off);
-                        soldKeys.insert(ik);
+                        g_soldKeys.insert(ik);
                     }
                     else
                     {
@@ -232,11 +240,12 @@ namespace ml::Trade
             }
         }
 
-        g_distinctSold = static_cast<int>(soldKeys.size());
+        g_distinctSold = static_cast<int>(g_soldKeys.size());
         g_loaded = !g_outposts.empty();
-        LOG("[trade] Loaded %d trade outposts, %d distinct trade goods (%d sold) from %s.",
-            static_cast<int>(g_outposts.size()), static_cast<int>(g_goods.size()),
-            g_distinctSold, fromFile ? "MasterLooter.trade.tsv" : "embedded RCDATA");
+        LOG("[trade] Loaded %d trade locations (%d outposts, %d wild stalls), %d distinct trade goods (%d sold) from %s.",
+            static_cast<int>(g_outposts.size()), g_outpostCount, g_wildCount,
+            static_cast<int>(g_goods.size()), g_distinctSold,
+            fromFile ? "MasterLooter.trade.tsv" : "embedded RCDATA");
         return g_loaded;
     }
 
@@ -253,7 +262,10 @@ namespace ml::Trade
         g_outposts.clear();
         g_outpostByKey.clear();
         g_goods.clear();
+        g_soldKeys.clear();
         g_distinctSold = 0;
+        g_outpostCount = 0;
+        g_wildCount    = 0;
     }
 
     const std::vector<TradeOutpost>& Outposts()
@@ -281,6 +293,21 @@ namespace ml::Trade
     int DistinctSoldGoodCount()
     {
         return g_distinctSold;
+    }
+
+    int OutpostCount()
+    {
+        return g_outpostCount;
+    }
+
+    int WildTraderCount()
+    {
+        return g_wildCount;
+    }
+
+    bool HasSeller(uint32_t itemKey)
+    {
+        return g_soldKeys.find(itemKey) != g_soldKeys.end();
     }
 
     std::string DisplayOutpostName(const TradeOutpost& op, bool ptBr, bool spoilerMode, bool discovered)
@@ -319,7 +346,8 @@ namespace ml::Trade
     std::vector<TradeMatch> Query(const std::string& rawQuery,
                                   MatchFilter filter,
                                   bool spoilerMode,
-                                  const std::function<bool(const TradeOutpost&)>& discoveredFn)
+                                  const std::function<bool(const TradeOutpost&)>& discoveredFn,
+                                  LocationFilter locFilter)
     {
         std::vector<TradeMatch> out;
         if (!g_loaded) return out;
@@ -329,6 +357,8 @@ namespace ml::Trade
 
         for (const TradeOutpost& op : g_outposts)
         {
+            if (locFilter == LocationFilter::Outposts && op.isWild) continue;
+            if (locFilter == LocationFilter::Wild && !op.isWild) continue;
             const bool discovered = !spoilerMode
                 ? true
                 : (discoveredFn ? discoveredFn(op) : Bonds::IsNpcVisible(op.charKey, true));
@@ -390,12 +420,13 @@ namespace ml::Trade
             }
         }
 
-        // Put outposts with direct sold-good matches first, then discovered, then storeKey order.
+        // Put outposts with direct sold-good matches first, then discovered, then major outposts before wild stalls, then storeKey order.
         std::stable_sort(out.begin(), out.end(), [&](const TradeMatch& a, const TradeMatch& b) {
             const bool aSell = !a.matchedSells.empty();
             const bool bSell = !b.matchedSells.empty();
             if (aSell != bSell) return aSell > bSell;
             if (a.discovered != b.discovered) return a.discovered > b.discovered;
+            if (a.outpost->isWild != b.outpost->isWild) return a.outpost->isWild < b.outpost->isWild;
             return a.outpost->storeKey < b.outpost->storeKey;
         });
 

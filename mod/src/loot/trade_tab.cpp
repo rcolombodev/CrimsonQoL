@@ -18,8 +18,9 @@ namespace ml::gui
 {
     namespace
     {
-        static char               s_tradeQuery[128] = "";
-        static Trade::MatchFilter s_tradeFilter     = Trade::MatchFilter::Sells;
+        static char                  s_tradeQuery[128] = "";
+        static Trade::MatchFilter    s_tradeFilter     = Trade::MatchFilter::Sells;
+        static Trade::LocationFilter s_locFilter       = Trade::LocationFilter::All;
 
         static bool IsPtBrUi()
         {
@@ -32,6 +33,7 @@ namespace ml::gui
     {
         s_tradeQuery[0] = '\0';
         s_tradeFilter = Trade::MatchFilter::Sells;
+        s_locFilter   = Trade::LocationFilter::All;
     }
 
     static void DrawTradeTabInner(float scale, ImFont* headFont, ImFont* smallFont)
@@ -91,12 +93,19 @@ namespace ml::gui
         if (ml::ui::Widgets::FilterChip(TR("All"), s_tradeFilter == Trade::MatchFilter::All, uAccent, scale, 11.0f, 4.5f))
             s_tradeFilter = Trade::MatchFilter::All;
 
-        const std::vector<Trade::TradeMatch> matches = Trade::Query(s_tradeQuery, s_tradeFilter, spoilerMode);
+        ImGui::SameLine(0.0f, 16.0f * scale);
+        if (ml::ui::Widgets::FilterChip(TR("Outposts"), s_locFilter == Trade::LocationFilter::Outposts, uAccent, scale, 10.0f, 4.5f))
+            s_locFilter = (s_locFilter == Trade::LocationFilter::Outposts) ? Trade::LocationFilter::All : Trade::LocationFilter::Outposts;
+        ImGui::SameLine(0.0f, 6.0f * scale);
+        if (ml::ui::Widgets::FilterChip(TR("Wild Stalls"), s_locFilter == Trade::LocationFilter::Wild, uEmerald, scale, 10.0f, 4.5f))
+            s_locFilter = (s_locFilter == Trade::LocationFilter::Wild) ? Trade::LocationFilter::All : Trade::LocationFilter::Wild;
+
+        const std::vector<Trade::TradeMatch> matches = Trade::Query(s_tradeQuery, s_tradeFilter, spoilerMode, {}, s_locFilter);
 
         ImGui::SameLine(0.0f, 14.0f * scale);
         if (!spoilerMode)
         {
-            ImGui::TextColored(kGoldDim, TR("%d outpost(s) · %d trade goods"),
+            ImGui::TextColored(kGoldDim, TR("%d location(s) · %d trade goods"),
                                static_cast<int>(matches.size()),
                                s_tradeFilter == Trade::MatchFilter::Sells ? Trade::DistinctSoldGoodCount() : Trade::DistinctGoodCount());
         }
@@ -149,10 +158,15 @@ namespace ml::gui
                 ImGui::BeginGroup();
                 ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerW);
 
-                // Outpost Title + Region pill
+                // Outpost Title + Region pill + Wild Stall badge
                 ImGui::TextColored(kAccent, "%s", outpostName.c_str());
                 ImGui::SameLine(0.0f, 10.0f * scale);
                 ImGui::TextColored(kEmerald, "[%s]", regionName.c_str());
+                if (op.isWild && (!spoilerMode || m.discovered))
+                {
+                    ImGui::SameLine(0.0f, 8.0f * scale);
+                    ImGui::TextColored(kGoldDim, "[%s]", TR("Wild Stall"));
+                }
 
                 if (smallFont) ImGui::PushFont(smallFont);
                 ImGui::TextColored(kMuted, "%s: %s  ·  %s",
@@ -202,24 +216,49 @@ namespace ml::gui
                     }
                 }
 
-                // Bought / demanded trade goods
+                // Bought / demanded trade goods (clickable chips jump to where sold)
                 if (!m.matchedBuys.empty())
                 {
                     ImGui::Spacing();
                     ImGui::TextColored(kGoldDim, "%s (%d):", TR("Buys / Demand"), static_cast<int>(m.matchedBuys.size()));
-                    std::string line;
-                    for (size_t i = 0; i < m.matchedBuys.size(); ++i)
+                    const float maxChipX = p0.x + padL + innerW;
+                    bool first = true;
+                    for (const Trade::TradeOffer* offer : m.matchedBuys)
                     {
-                        const Trade::TradeGood* g = Trade::FindGood(m.matchedBuys[i]->itemKey);
+                        const Trade::TradeGood* g = Trade::FindGood(offer->itemKey);
                         if (!g) continue;
-                        if (!line.empty()) line += "  ·  ";
-                        line += Trade::DisplayGoodName(*g, ptBr);
+                        const std::string gName = Trade::DisplayGoodName(*g, ptBr);
+                        char chip[224];
+                        std::snprintf(chip, sizeof chip, "%s##tgb_%u", gName.c_str(), offer->itemKey);
+
+                        const float chipW = ImGui::CalcTextSize(chip, nullptr, true).x + 16.0f * scale;
+                        if (!first && ImGui::GetItemRectMax().x + chipW + 6.0f * scale < maxChipX)
+                            ImGui::SameLine(0.0f, 6.0f * scale);
+                        first = false;
+
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.14f, 0.08f, 0.88f));
+                        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.28f, 0.22f, 0.11f, 0.96f));
+                        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.34f, 0.27f, 0.14f, 1.0f));
+                        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kAccent.x, kAccent.y, kAccent.z, 0.52f));
+                        ImGui::PushStyleColor(ImGuiCol_Text, ml::ui::Tokens::kIvoryText);
+                        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f * scale);
+                        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * scale);
+                        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f * scale, 3.0f * scale));
+                        if (ImGui::Button(chip))
+                        {
+                            std::snprintf(s_tradeQuery, sizeof s_tradeQuery, "%s", gName.c_str());
+                            s_tradeFilter = Trade::HasSeller(offer->itemKey)
+                                ? Trade::MatchFilter::Sells
+                                : Trade::MatchFilter::All;
+                        }
+                        if (ImGui::BeginItemTooltip())
+                        {
+                            ImGui::TextUnformatted(TR("Click to see where this item is sold"));
+                            ImGui::EndTooltip();
+                        }
+                        ImGui::PopStyleVar(3);
+                        ImGui::PopStyleColor(5);
                     }
-                    if (smallFont) ImGui::PushFont(smallFont);
-                    ImGui::PushStyleColor(ImGuiCol_Text, ml::ui::Tokens::kIvoryText);
-                    ImGui::TextWrapped("%s", line.c_str());
-                    ImGui::PopStyleColor();
-                    if (smallFont) ImGui::PopFont();
                 }
 
                 ImGui::PopTextWrapPos();

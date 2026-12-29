@@ -10,7 +10,7 @@ Emits one deterministic UTF-8 (no BOM, LF) TSV catalog:
   mod/data/MasterLooter.trade.tsv
 
 Record types:
-  O  store_key  store_strkey  node_key  char_key  npc_key  outpost_en  outpost_ptbr  region_en  region_ptbr  guild_en  guild_ptbr  manager_en  manager_ptbr  loc_spoiler
+  O  store_key  store_strkey  node_key  char_key  npc_key  outpost_en  outpost_ptbr  region_en  region_ptbr  guild_en  guild_ptbr  manager_en  manager_ptbr  loc_spoiler  is_wild
   I  item_key   name_en       name_ptbr
   L  store_key  mode          item_key  stock
 
@@ -63,6 +63,50 @@ TITLE_SUBREGIONS = [
     ("Demeniss", ("Demeniss", "Demeniss")),
     ("Delesyia", ("Delesyia", "Delesyia")),
 ]
+
+WILD_REGIONS = [
+    (re.compile(r"\bCrimson Desert\b", re.I), ("Crimson Desert", "Deserto Escarlate")),
+    (re.compile(r"\bnorthern Pywel\b", re.I), ("Northern Pywel", "Norte de Pywel")),
+    (re.compile(r"\bsouthern Pywel\b", re.I), ("Southern Pywel", "Sul de Pywel")),
+    (re.compile(r"\beastern Pywel\b", re.I), ("Eastern Pywel", "Leste de Pywel")),
+    (re.compile(r"\bwestern Pywel\b", re.I), ("Western Pywel", "Oeste de Pywel")),
+    (re.compile(r"\bDelesyia\b", re.I), ("Delesyia", "Delesyia")),
+    (re.compile(r"\bDemeniss\b", re.I), ("Demeniss", "Demeniss")),
+    (re.compile(r"\bHernand\b", re.I), ("Hernand", "Hernand")),
+    (re.compile(r"\bPailune\b", re.I), ("Pailune", "Pailune")),
+]
+
+WILD_EN_LOC_RE = re.compile(
+    r"trad(?:e|es|ing)(?: a variety of)?(?: trade)? goods "
+    r"(?:at|near|along|in|by|outside|beside|on|across|around|amidst)\s+"
+    r"(?:the\s+)?([^.,;<]+)",
+    re.I,
+)
+WILD_PT_LOC_RE = re.compile(
+    r"(?:comercializa|negocia)(?: diversas| diversos| variados| variadas| uma variedade de| vários| várias)? "
+    r"(?:mercadorias?|bens de comércio)\s+"
+    r"(?:bem no meio d[aeo]s?|nos acessos [aà]o?s?|à beira d[aeo]s? estrada\s+n[ao]|à beira d[aeo]s?|"
+    r"nas proximidades d[aeo]s?|nos arredores d[aeo]s?|ao longo d[aeo]s?|perto d[aeo]s?|"
+    r"n[ao]s?|em|próximo [aà]s?|junto [aà]s?)\s+([^.,;<]+)",
+    re.I,
+)
+
+
+WILD_NAME_OVERRIDES = {
+    7802: ("Road by Flame Knights' Castle", "Estrada do Castelo dos Cavaleiros da Chama"),
+}
+
+
+def tidy_loc_phrase(s, max_len=68):
+    s = clean_field(re.sub(r"<br\s*/?>", " ", s))
+    s = re.sub(r"\s+(?:who|which|where|that|always|situated|located|an area|a lively|a safe|home to).*$", "", s, flags=re.I)
+    s = s.strip(" .,;:-")
+    if len(s) > max_len:
+        cut = s.rfind(" ", 0, max_len)
+        s = (s[:cut] if cut > 20 else s[:max_len]).rstrip(" .,;:-")
+    if s and s[0].islower():
+        s = s[0].upper() + s[1:]
+    return s
 
 
 def read_strkey(rec):
@@ -141,7 +185,10 @@ def main():
     kn_pt = cdtables._load_paloc(os.path.join(PT_LOC, "knowledge.paloc"))
 
     tm_keys = sorted(k for k, r in stores.items() if "TradeManager" in read_strkey(r)[0])
+    wild_keys = sorted(k for k, r in stores.items() if "Street_Trader" in read_strkey(r)[0])
+    all_keys = sorted(tm_keys + wild_keys)
     tm_set = set(tm_keys)
+    all_set = set(all_keys)
 
     # Link store_key -> (char_key, npc_key, char_kn_key) via characterinfo[md+221] -> npcinfo[md+19]
     store_to_char = {}
@@ -157,19 +204,19 @@ def main():
             nmd = nr[noff:]
             if len(nmd) >= 23:
                 stk = struct.unpack_from("<I", nmd, 19)[0]
-                if stk in tm_set:
+                if stk in all_set:
                     char_kn = struct.unpack_from("<I", md, 105)[0] if len(md) >= 109 else 0
                     assert stk not in store_to_char, f"Multiple NPCs linked to store {stk}"
                     store_to_char[stk] = (ck, nk, char_kn)
 
     # Link store_key -> factionnode(s) via factionnode[body+28] == store_key
-    store_to_nodes = {k: [] for k in tm_keys}
+    store_to_nodes = {k: [] for k in all_keys}
     for fnk, rec in sorted(fnodes.items()):
         fsk, off = read_strkey(rec)
         body = rec[off:]
         if len(body) >= 32:
             stk = struct.unpack_from("<I", body, 28)[0]
-            if stk in tm_set:
+            if stk in all_set:
                 kk = struct.unpack_from("<I", body, 12)[0]
                 texts = resolve_knowledge_texts(kn_tbl[kk], kn_en, kn_pt) if kk in kn_tbl else []
                 n_en, n_pt = texts[0] if texts else ("", "")
@@ -183,7 +230,8 @@ def main():
     multi_node_resolved = 0
     unlinked_node_count = 0
 
-    for stk in tm_keys:
+    for stk in all_keys:
+        is_wild = 0 if stk in tm_set else 1
         st_sk, off = read_strkey(stores[stk])
         md = stores[stk][off:]
         sells, buys = parse_store_entries(md)
@@ -221,18 +269,24 @@ def main():
 
         # Resolve region EN/PT-BR from verified sources (npc title, character bio, node prefix)
         reg_en, reg_pt = "", ""
-        bio_en = ""
+        bio_en, bio_pt = "", ""
         if char_kn in kn_tbl:
             ktexts = resolve_knowledge_texts(kn_tbl[char_kn], kn_en, kn_pt)
             if len(ktexts) >= 2:
-                bio_en = ktexts[1][0]
+                bio_en, bio_pt = ktexts[1][0], ktexts[1][1]
             elif ktexts:
-                bio_en = ktexts[0][0]
+                bio_en, bio_pt = ktexts[0][0], ktexts[0][1]
 
         for pat, (r_en, r_pt) in REGION_FROM_BIO:
             if pat.search(bio_en):
                 reg_en, reg_pt = r_en, r_pt
                 break
+
+        if not reg_en and is_wild:
+            for pat, (r_en, r_pt) in WILD_REGIONS:
+                if pat.search(bio_en):
+                    reg_en, reg_pt = r_en, r_pt
+                    break
 
         if not reg_en:
             for needle, (r_en, r_pt) in TITLE_SUBREGIONS:
@@ -246,6 +300,23 @@ def main():
                     reg_en, reg_pt = r_en, r_pt
                     break
 
+        # Extract landmark location from wild trader bio when no factionnode FK exists
+        if is_wild and not outpost_en:
+            if stk in WILD_NAME_OVERRIDES:
+                loc_en, loc_pt = WILD_NAME_OVERRIDES[stk]
+                outpost_en = f"Trading Stall — {loc_en}"
+                outpost_pt = f"Posto Comercial de Rua — {loc_pt}"
+            else:
+                bio_en_clean = clean_field(re.sub(r"<br\s*/?>", " ", bio_en))
+                bio_pt_clean = clean_field(re.sub(r"<br\s*/?>", " ", bio_pt))
+                em = WILD_EN_LOC_RE.search(bio_en_clean)
+                pm = WILD_PT_LOC_RE.search(bio_pt_clean)
+                loc_en = tidy_loc_phrase(em.group(1)) if em else ""
+                loc_pt = tidy_loc_phrase(pm.group(1)) if pm else ""
+                if loc_en:
+                    outpost_en = f"Trading Stall — {loc_en}"
+                    outpost_pt = f"Posto Comercial de Rua — {loc_pt or loc_en}"
+
         # Fallback outpost label when no factionnode FK exists (e.g. DLC island trading posts)
         if not outpost_en:
             if title_en and reg_en and reg_en.lower() not in title_en.lower():
@@ -254,13 +325,16 @@ def main():
             else:
                 outpost_en = title_en or st_sk
                 outpost_pt = title_pt or outpost_en
+        elif is_wild and not outpost_en.startswith("Trading Stall"):
+            outpost_en = f"Trading Stall — {outpost_en}"
+            outpost_pt = f"Posto Comercial de Rua — {outpost_pt or outpost_en}"
         if not outpost_pt:
             outpost_pt = outpost_en
 
         assert outpost_en and outpost_pt, f"Missing outpost name for {stk}"
         assert reg_en and reg_pt, f"Missing region for {stk} ({st_sk})"
 
-        # None of the 16 TradeManager regions/guilds are Greymane/Witch/Marni spoiler-only,
+        # None of the regions/guilds are Greymane/Witch/Marni spoiler-only,
         # but Spoiler Mode in the UI still respects Bonds::IsNpcVisible(char_key) for unmet managers.
         loc_spoiler = 0
 
@@ -271,6 +345,7 @@ def main():
             guild_en, guild_pt,
             mgr_en, mgr_pt,
             loc_spoiler,
+            is_wild,
         ))
 
         for mode, pairs in (("S", sells), ("B", buys)):
@@ -284,7 +359,7 @@ def main():
     # Write deterministic UTF-8 (no BOM, LF) TSV
     lines = [
         "# CrimsonQoL Trade Outpost & Trade Goods Catalog (generated by scripts/make_trade_tsv.py)",
-        "# O\tstore_key\tstore_strkey\tnode_key\tchar_key\tnpc_key\toutpost_en\toutpost_ptbr\tregion_en\tregion_ptbr\tguild_en\tguild_ptbr\tmanager_en\tmanager_ptbr\tloc_spoiler",
+        "# O\tstore_key\tstore_strkey\tnode_key\tchar_key\tnpc_key\toutpost_en\toutpost_ptbr\tregion_en\tregion_ptbr\tguild_en\tguild_ptbr\tmanager_en\tmanager_ptbr\tloc_spoiler\tis_wild",
         "# I\titem_key\tname_en\tname_ptbr",
         "# L\tstore_key\tmode\titem_key\tstock",
     ]
@@ -303,7 +378,7 @@ def main():
     sell_distinct = len({ik for _, m, ik, _ in link_rows if m == "S"})
     buy_distinct = len({ik for _, m, ik, _ in link_rows if m == "B"})
     print(f"Wrote {OUT_TSV}")
-    print(f"  Outposts: {len(outpost_rows)} (node_key 1:1={exact_node_count}, title-disambiguated={multi_node_resolved}, no-node-FK={unlinked_node_count})")
+    print(f"  Locations: {len(outpost_rows)} (outposts={len(tm_keys)}, wild_stalls={len(wild_keys)}, node_key 1:1={exact_node_count}, title-disambiguated={multi_node_resolved}, no-node-FK={unlinked_node_count})")
     print(f"  Distinct trade goods: {len(item_catalog)} (sold={sell_distinct}, bought={buy_distinct}, links={len(link_rows)})")
     print(f"  EN/PT-BR coverage: {len(item_catalog)}/{len(item_catalog)} goods, {len(outpost_rows)}/{len(outpost_rows)} outposts")
 
