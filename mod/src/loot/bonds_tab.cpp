@@ -73,49 +73,17 @@ namespace ml::gui
         static std::vector<Bonds::BondReward>         s_cachedRewards;
         static std::unordered_set<uint32_t>           s_revealedGifts;
 
-        // Isolated Ceremony Pool (Trust 50+) threshold & eligibility helper.
-        // Kept in one parameterized block for easy adjustment or removal if patched.
-        struct CeremonyPoolConfig
-        {
-            int trustThreshold   = 50;
-            int trustRequestJump = 50;
-        };
-        inline constexpr CeremonyPoolConfig kCeremonyPoolCfg{};
-
-        enum class CeremonyPoolStatus : uint8_t
-        {
-            None             = 0,
-            EligibleInPool   = 1,
-            IneligibleInPool = 2,
-            IneligibleAtRisk = 3,
-        };
-
         static int s_ceremonyFilter      = 0; // 0 = Off, 1 = All 50+, 2 = Eligible 50+, 3 = Ineligible 50+
         static int s_poolEligibleCount   = 0;
         static int s_poolIneligibleCount = 0;
 
-        static CeremonyPoolStatus EvaluateCeremonyPool(const Bonds::BondNpc& npc,
-                                                         const Bonds::BondLiveState& live,
-                                                         const CeremonyPoolConfig& cfg = kCeremonyPoolCfg)
-        {
-            if (!live.synced || !live.hasLiveFriendly || live.IsUsingRomanceAffinity())
-                return CeremonyPoolStatus::None;
-            // Stage 1 verified 180 eligible (176 Human + 4 Witches), 0 child/minor leaks, 17 Orcs excluded.
-            const bool isEligible = (npc.marriageable > 0) && !npc.IsCheatOnly();
-            if (live.liveFriendly >= cfg.trustThreshold)
-                return isEligible ? CeremonyPoolStatus::EligibleInPool : CeremonyPoolStatus::IneligibleInPool;
-            if (!isEligible && live.liveFriendly >= 0 && (live.liveFriendly + cfg.trustRequestJump) >= cfg.trustThreshold)
-                return CeremonyPoolStatus::IneligibleAtRisk;
-            return CeremonyPoolStatus::None;
-        }
-
-        static bool CeremonyPoolMatchesFilter(CeremonyPoolStatus status, int filterMode)
+        static bool CeremonyPoolMatchesFilter(Bonds::CeremonyPoolStatus status, int filterMode)
         {
             if (filterMode == 0) return true;
-            if (filterMode == 1) return status == CeremonyPoolStatus::EligibleInPool ||
-                                        status == CeremonyPoolStatus::IneligibleInPool;
-            if (filterMode == 2) return status == CeremonyPoolStatus::EligibleInPool;
-            if (filterMode == 3) return status == CeremonyPoolStatus::IneligibleInPool;
+            if (filterMode == 1) return status == Bonds::CeremonyPoolStatus::EligibleInPool ||
+                                        status == Bonds::CeremonyPoolStatus::IneligibleInPool;
+            if (filterMode == 2) return status == Bonds::CeremonyPoolStatus::EligibleInPool;
+            if (filterMode == 3) return status == Bonds::CeremonyPoolStatus::IneligibleInPool;
             return true;
         }
 
@@ -447,9 +415,10 @@ namespace ml::gui
                 for (const auto* npc : s_cachedNpcs)
                 {
                     if (!npc) continue;
-                    const CeremonyPoolStatus ps = EvaluateCeremonyPool(*npc, Bonds::LiveStateOf(npc->charKey));
-                    if (ps == CeremonyPoolStatus::EligibleInPool)        ++s_poolEligibleCount;
-                    else if (ps == CeremonyPoolStatus::IneligibleInPool) ++s_poolIneligibleCount;
+                    const Bonds::CeremonyPoolStatus ps =
+                        Bonds::EvaluateCeremonyPool(*npc, Bonds::StateOf(npc->charKey), Bonds::LiveStateOf(npc->charKey));
+                    if (ps == Bonds::CeremonyPoolStatus::EligibleInPool)        ++s_poolEligibleCount;
+                    else if (ps == Bonds::CeremonyPoolStatus::IneligibleInPool) ++s_poolIneligibleCount;
                 }
                 if (s_ceremonyFilter != 0)
                 {
@@ -457,8 +426,8 @@ namespace ml::gui
                         std::remove_if(s_cachedNpcs.begin(), s_cachedNpcs.end(),
                                        [](const Bonds::BondNpc* npc) {
                                            if (!npc) return true;
-                                           const CeremonyPoolStatus ps =
-                                               EvaluateCeremonyPool(*npc, Bonds::LiveStateOf(npc->charKey));
+                                           const Bonds::CeremonyPoolStatus ps =
+                                               Bonds::EvaluateCeremonyPool(*npc, Bonds::StateOf(npc->charKey), Bonds::LiveStateOf(npc->charKey));
                                            return !CeremonyPoolMatchesFilter(ps, s_ceremonyFilter);
                                        }),
                         s_cachedNpcs.end());
@@ -991,7 +960,8 @@ namespace ml::gui
                 }
                 else
                 {
-                    ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s", TR("Affinity & Gifts"));
+                    ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s",
+                                       (npc.hasAffinity || !npc.gifts.empty()) ? TR("Affinity & Gifts") : TR("Trust"));
                 }
                 if (affTex)
                     ImGui::SetCursorScreenPos(ImVec2(rp0.x, std::max(ImGui::GetCursorScreenPos().y, rp0.y + iconSz + 3.0f * scale)));
@@ -1064,12 +1034,12 @@ namespace ml::gui
 
                 // Isolated Ceremony Pool (Trust 50+) status & ineligible warning
                 {
-                    const CeremonyPoolStatus poolSt = EvaluateCeremonyPool(npc, live);
-                    if (poolSt == CeremonyPoolStatus::IneligibleInPool || poolSt == CeremonyPoolStatus::IneligibleAtRisk)
+                    const Bonds::CeremonyPoolStatus poolSt = Bonds::EvaluateCeremonyPool(npc, st, live);
+                    if (poolSt == Bonds::CeremonyPoolStatus::IneligibleInPool || poolSt == Bonds::CeremonyPoolStatus::IneligibleAtRisk)
                     {
                         if (smallFont) ImGui::PushFont(smallFont);
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
-                        if (poolSt == CeremonyPoolStatus::IneligibleInPool)
+                        if (poolSt == Bonds::CeremonyPoolStatus::IneligibleInPool)
                             ImGui::TextColored(ImVec4(0.92f, 0.56f, 0.44f, 0.96f), "%s",
                                                TR("Ceremony Pool (50+): ineligible NPC."));
                         else
@@ -1516,22 +1486,19 @@ namespace ml::gui
             const float smMidY = hdrStart.y + std::max(0.0f, (headH - smH) * 0.5f);
             float curX = afterTitleX + 12.0f * scale;
 
-            // Exact order: Recruited: X · In camp: Y · Met: Z  (Spoiler: Recruited: X · In camp: Y/??? · Met: Z/???)
+            // Exact order: Recruited: X/100 · In camp: Y/W · Met: Z/A  (Spoiler: Recruited: X/??? · In camp: Y/??? · Met: Z/???)
             {
                 const int recNonComrade = Bonds::RecruitedNonComradeCount();
                 const int inCamp        = Bonds::RecruitedWorkerCount();
+                const int inCampTotal   = Bonds::VisibleWorkerCount(false, s_filter.showCheatOnly);
                 const int metTotal      = Bonds::DiscoveredCount();
-                char hdrCntBuf[160];
-                if (showCounts)
-                    std::snprintf(hdrCntBuf, sizeof hdrCntBuf, "%s: %d · %s: %d · %s: %d",
-                                  TR("Recruited"), recNonComrade,
-                                  TR("In camp"), inCamp,
-                                  TR("Met"), metTotal);
-                else
-                    std::snprintf(hdrCntBuf, sizeof hdrCntBuf, "%s: %d · %s: %d/??? · %s: %d/???",
-                                  TR("Recruited"), recNonComrade,
-                                  TR("In camp"), inCamp,
-                                  TR("Met"), metTotal);
+                const int namedTotal    = Bonds::VisibleAllNamedCount(false, s_filter.showCheatOnly);
+                char hdrCntBuf[192];
+                Bonds::FormatTopRowCounters(hdrCntBuf, sizeof hdrCntBuf,
+                                            showCounts,
+                                            TR("Recruited"), recNonComrade,
+                                            TR("In camp"), inCamp, inCampTotal,
+                                            TR("Met"), metTotal, namedTotal);
                 ImGui::SetCursorScreenPos(ImVec2(curX, smMidY));
                 ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", hdrCntBuf);
                 if (ImGui::IsItemHovered())
@@ -1714,7 +1681,7 @@ namespace ml::gui
             ImGui::PopID();
         }
 
-        // --- Search (dynamically aligned to Filter Row 1 right edge, e.g. Pool 50+ / Grupo 50+) ---
+        // --- Search (dynamically aligned to Filter Row 1 right edge, e.g. Hide Max Trust / Ocultar Conf. Máx.) ---
         static float s_bondsFilterRow1Span = 0.0f;
         ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
         const float fallbackSearchW = std::max(220.0f * scale, std::floor(availW * 0.50f));
@@ -1757,6 +1724,20 @@ namespace ml::gui
 
             if (s_filter.subTab != Bonds::BondSubTab::Synergies)
             {
+                char shopLbl[64];
+                std::snprintf(shopLbl, sizeof shopLbl, "%s##bonds_shopkeepers", TR("Shopkeepers"));
+                WrapSameLine(MeasureCatalogButtonW(shopLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(shopLbl, s_filter.onlyShopkeepers,
+                                          IM_COL32(118, 184, 156, 240), scale, 9.0f, 24.0f))
+                {
+                    s_filter.onlyShopkeepers = !s_filter.onlyShopkeepers;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                trackRow1Right();
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Active store vendors. Opening a shop does not count as greeting or raise Trust."));
+
                 char topHybLbl[64];
                 std::snprintf(topHybLbl, sizeof topHybLbl, "%s##bonds_top_hybrids", TR("Hybrids"));
                 WrapSameLine(MeasureCatalogButtonW(topHybLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
@@ -1833,29 +1814,22 @@ namespace ml::gui
                 trackRow1Right();
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("%s", TR("Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible."));
+            }
 
-                char shopLbl[64];
-                std::snprintf(shopLbl, sizeof shopLbl, "%s##bonds_shopkeepers", TR("Shopkeepers"));
-                WrapSameLine(MeasureCatalogButtonW(shopLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
-                if (DrawCatalogToggleChip(shopLbl, s_filter.onlyShopkeepers,
-                                          IM_COL32(118, 184, 156, 240), scale, 9.0f, 24.0f))
-                {
-                    s_filter.onlyShopkeepers = !s_filter.onlyShopkeepers;
-                    s_cacheDirty = true;
-                    s_reconcileSel = true;
-                }
-                trackRow1Right();
-                if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", TR("Active store vendors. Opening a shop does not count as greeting or raise Trust."));
+            if (row1MaxX > rowStartX + 40.0f * scale)
+                s_bondsFilterRow1Span = row1MaxX - rowStartX;
 
-                // Ceremony Pool (Trust 50+) filter / counter (counts hidden in Spoiler Mode)
+            if (s_filter.subTab != Bonds::BondSubTab::Synergies)
+            {
+                ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
+
+                // Ceremony Pool (Trust 50+) filter / counter on its own row (counts hidden in Spoiler Mode)
                 char poolLbl[80];
                 if (showCounts)
                     std::snprintf(poolLbl, sizeof poolLbl, "%s (%d/%d)##bonds_pool50",
-                                  TR("Pool 50+"), s_poolEligibleCount, s_poolIneligibleCount);
+                                  TR("Festival 50+"), s_poolEligibleCount, s_poolIneligibleCount);
                 else
-                    std::snprintf(poolLbl, sizeof poolLbl, "%s##bonds_pool50", TR("Pool 50+"));
-                WrapSameLine(MeasureCatalogButtonW(poolLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                    std::snprintf(poolLbl, sizeof poolLbl, "%s##bonds_pool50", TR("Festival 50+"));
                 if (DrawCatalogToggleChip(poolLbl, s_ceremonyFilter != 0,
                                           IM_COL32(224, 168, 98, 240), scale, 9.0f, 24.0f))
                 {
@@ -1863,16 +1837,11 @@ namespace ml::gui
                     s_cacheDirty = true;
                     s_reconcileSel = true;
                 }
-                trackRow1Right();
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("%s", TR("Ceremony Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode."));
-            }
 
-            if (row1MaxX > rowStartX + 40.0f * scale)
-                s_bondsFilterRow1Span = row1MaxX - rowStartX;
-
-            if (s_filter.subTab != Bonds::BondSubTab::Synergies && s_ceremonyFilter != 0)
-            {
+                if (s_ceremonyFilter != 0)
+                {
                     char elLbl[64], inLbl[64];
                     if (showCounts)
                     {
@@ -1900,6 +1869,7 @@ namespace ml::gui
                         s_cacheDirty = true;
                         s_reconcileSel = true;
                     }
+                }
             }
             if (smallFont) ImGui::PopFont();
             ImGui::PopID();

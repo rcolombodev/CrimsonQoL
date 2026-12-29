@@ -8740,7 +8740,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     }
                     const std::vector<SetViewRow>& srows = s_cachedSetRows;
                     ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
-                    if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                    if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar))
                     {
                         ImDrawList* sdl = ImGui::GetWindowDrawList();
                         int scrollTargetIndex = -1;
@@ -9158,7 +9158,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const std::vector<EntRow>& normalMountRows = s_cachedNormalMounts;
                     const std::vector<EntRow>& legendaryMountRows = s_cachedLegendaryMounts;
                     ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
-                    if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                    if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar))
                     {
                         ImDrawList* edl = ImGui::GetWindowDrawList();
                         if (opt.listStyle == 0)
@@ -9769,7 +9769,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
                 ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
 
-                if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
+                if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar))
                 {
                     if (s_ccRestoreCenterScroll && s_ccSetBack.nav == CcNavMode::Category)
                     {

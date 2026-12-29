@@ -656,7 +656,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1004900	Evander	Evander	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Satyros Island	Ilha dos Sátiros	0	1
 1004901	Reyard	Reyard	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Auronui Island	Ilha de Auronui	0	1
 200010138	Zadkiel	Zadkiel	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66061				0		Southern Pywel	Sul de Pywel	0	0
-200010154	Boris	Boris, o Bebum	11	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30;item:53:+100;grp:17069:+5			66020;66021;66051;66061	Boris Buff: Increases speed of staff for its duration.	Efeito de Boris, o Beberrão: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16986	21600		Pailune	Pailune	0	0
+200010154	Boris	Boris, o Bebum	11	0	0				66020;66021;66051;66061	Boris Buff: Increases speed of staff for its duration.	Efeito de Boris, o Beberrão: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16986	21600		Pailune	Pailune	0	0
 200010161	Theodore	Theodore	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
 200010162	Figo	Figo	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
 200010163	Ingbert	Ingbert	32	0	0								0		Southern Pywel	Sul de Pywel	0	0

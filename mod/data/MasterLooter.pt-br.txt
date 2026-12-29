@@ -1422,7 +1422,7 @@ Hide Max Trust	Ocultar Conf. Máx.
 Shopkeepers	Mercadores
 Shopkeeper	Mercador
 Shop	Loja
-Pool 50+	Grupo 50+
+Festival 50+	Festival 50+
 Eligible	Elegíveis
 Ineligible	Inelegíveis
 Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible.	Oculta NPCs com Confiança 100+. Mantém visíveis NPCs abaixo de 100, não encontrados e em romance (Afinidade).

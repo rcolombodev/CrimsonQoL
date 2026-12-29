@@ -1035,7 +1035,7 @@ namespace ml::Bonds
             if (filter.onlyFavorites && (st.flags & kFlagFavorite) == 0) continue;
             if (filter.metFilter == 1 && effStatus == kStatusUnmet) continue;
             if (filter.metFilter == 2 && effStatus != kStatusUnmet) continue;
-            if (filter.recruitFilter == 1 && effStatus < kStatusRecruited) continue;
+            if (filter.recruitFilter == 1 && (effStatus < kStatusRecruited || (npc.roles & kRoleComrade) != 0)) continue;
             if (filter.recruitFilter == 2 && effStatus >= kStatusRecruited) continue;
             if (filter.onlyShopkeepers && !npc.IsShopkeeper()) continue;
             if (filter.hideMaxTrust && lv.synced && !lv.IsUsingRomanceAffinity() &&

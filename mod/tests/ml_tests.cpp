@@ -5277,7 +5277,7 @@ static void BondsPhase2LiveSyncTests()
             if (n->charKey == 409u) saw409 = true;
             if (n->charKey == 439u) saw439 = true;
         }
-        Check(saw409 && saw439, "Bonds Phase 2: QueryNpcs Recruited filter includes both manual(439) and live(409)");
+        Check(!saw409 && saw439, "Bonds Phase 2: QueryNpcs Recruited filter includes manual(439) and excludes comrade(409) [v1.7.1]");
 
         // Manual note, favorite, and override on 439 strictly preserved
         const auto st439 = Bonds::StateOf(439u);
@@ -5646,6 +5646,77 @@ static void BondsOption3Tests()
               Bonds::DiscoveredCount() == 3,
               "Bonds Stage 2: Recruited excludes kRoleComrade, In camp combines roster without double-count, Met counts all unique met");
 
+        // v1.7.1: QueryNpcs with recruitFilter == 1 aligns with RecruitedNonComradeCount() (excludes kRoleComrade)
+        {
+            Bonds::BondFilter fRec;
+            fRec.subTab = Bonds::BondSubTab::All;
+            fRec.recruitFilter = 1;
+            const auto recAll = Bonds::QueryNpcs(fRec);
+            Check(static_cast<int>(recAll.size()) == Bonds::RecruitedNonComradeCount() &&
+                  recAll.size() == 1 && recAll[0]->charKey == workerKey,
+                  "Bonds v1.7.1: recruitFilter==1 (All) matches RecruitedNonComradeCount() and excludes kRoleComrade");
+            fRec.subTab = Bonds::BondSubTab::Workers;
+            const auto recWork = Bonds::QueryNpcs(fRec);
+            Check(static_cast<int>(recWork.size()) == Bonds::RecruitedNonComradeCount() &&
+                  recWork.size() == 1 && recWork[0]->charKey == workerKey,
+                  "Bonds v1.7.1: recruitFilter==1 (Workers) matches RecruitedNonComradeCount() and excludes kRoleComrade");
+        }
+
+        // v1.7.1: Festival Pool (EvaluateCeremonyPool) excludes recruited workers (Boris 200010154) and Greymane Comrades
+        {
+            const Bonds::BondNpc* boris = nullptr;
+            const Bonds::BondNpc* comrade = nullptr;
+            for (const auto& n : allNpcs)
+            {
+                if (!boris && n.charKey == 200010154u) boris = &n;
+                if (!comrade && (n.roles & Bonds::kRoleComrade) != 0 && n.marriageable == 0) comrade = &n;
+            }
+            Check(boris != nullptr && comrade != nullptr,
+                  "Bonds v1.7.1: found Boris (200010154) and a non-marriageable kRoleComrade NPC");
+            if (boris && comrade)
+            {
+                Bonds::BondUserState emptySt{};
+                Bonds::BondUserState recSt{};
+                recSt.status = Bonds::kStatusRecruited;
+
+                Bonds::BondLiveState borisLive{};
+                borisLive.synced = true;
+                borisLive.liveKnown = true;
+                borisLive.liveRecruited = true;
+                borisLive.hasLiveFriendly = true;
+                borisLive.liveFriendly = 75;
+                Check(Bonds::EvaluateCeremonyPool(*boris, emptySt, borisLive) == Bonds::CeremonyPoolStatus::None,
+                      "Bonds v1.7.1: Boris (liveRecruited=true, liveFriendly>=50) excluded from Festival Pool");
+
+                Bonds::BondLiveState borisManualLive = borisLive;
+                borisManualLive.liveRecruited = false;
+                Check(Bonds::EvaluateCeremonyPool(*boris, recSt, borisManualLive) == Bonds::CeremonyPoolStatus::None,
+                      "Bonds v1.7.1: Boris (manual Recruited, liveFriendly>=50) excluded from Festival Pool");
+                Check(Bonds::EvaluateCeremonyPool(*boris, emptySt, borisManualLive) == Bonds::CeremonyPoolStatus::IneligibleInPool,
+                      "Bonds v1.7.1: unrecruited non-marriageable Boris at Trust 75 is IneligibleInPool");
+
+                Bonds::BondLiveState comradeLive{};
+                comradeLive.synced = true;
+                comradeLive.liveKnown = true;
+                comradeLive.hasLiveFriendly = true;
+                comradeLive.liveFriendly = 80;
+                Check(Bonds::EvaluateCeremonyPool(*comrade, emptySt, comradeLive) == Bonds::CeremonyPoolStatus::None,
+                      "Bonds v1.7.1: kRoleComrade NPC (liveFriendly>=50, marriageable==0) excluded from Festival Pool");
+            }
+        }
+
+        // v1.7.1: kCampRecruitCap and top-row counter formatter (Spoilers OFF vs ON)
+        {
+            char bufOff[192]{};
+            char bufOn[192]{};
+            Bonds::FormatTopRowCounters(bufOff, sizeof bufOff, true, "Recruited", 58, "In camp", 72, 114, "Met", 210, 814);
+            Bonds::FormatTopRowCounters(bufOn, sizeof bufOn, false, "Recruited", 58, "In camp", 72, 114, "Met", 210, 814);
+            Check(Bonds::kCampRecruitCap == 100 &&
+                  strcmp(bufOff, "Recruited: 58/100 \xC2\xB7 In camp: 72/114 \xC2\xB7 Met: 210/814") == 0 &&
+                  strcmp(bufOn,  "Recruited: 58/??? \xC2\xB7 In camp: 72/??? \xC2\xB7 Met: 210/???") == 0,
+                  "Bonds v1.7.1: kCampRecruitCap==100 and top-row counter formatter match Spoilers OFF/ON specs");
+        }
+
         // Exclusive Trust vs. Affinity meter (Trust vanishes once Affinity > 0)
         Bonds::BondLiveState lv{};
         lv.synced = true;
@@ -5716,7 +5787,7 @@ static void BondsOption3Tests()
         Check(strcmp(TR("In camp"), "No acampamento") == 0 &&
               strcmp(TR("Hide Max Trust"), "Ocultar Conf. Máx.") == 0 &&
               strcmp(TR("Shopkeepers"), "Mercadores") == 0 &&
-              strcmp(TR("Pool 50+"), "Grupo 50+") == 0,
+              strcmp(TR("Festival 50+"), "Festival 50+") == 0,
               "Bonds Stage 2: new PT-BR localization keys resolve accurately");
         Text::Load("");
 

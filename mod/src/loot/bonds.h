@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <utility>
 #include <vector>
@@ -343,6 +345,64 @@ namespace ml::Bonds
         if (!ptBr) return "";
         if (npc.nameEn.empty() || npc.namePtBr.empty() || npc.nameEn == npc.namePtBr) return "";
         return npc.nameEn.c_str();
+    }
+
+    // Endgame tester-confirmed camp recruit cap (exe check at 0x142484B00 is Denuvo-virtualized).
+    inline constexpr int kCampRecruitCap = 100;
+
+    // Isolated Ceremony Pool (Trust 50+) threshold & eligibility helper.
+    // Kept in one parameterized block for easy adjustment or removal if patched.
+    struct CeremonyPoolConfig
+    {
+        int trustThreshold   = 50;
+        int trustRequestJump = 50;
+    };
+    inline constexpr CeremonyPoolConfig kCeremonyPoolCfg{};
+
+    enum class CeremonyPoolStatus : uint8_t
+    {
+        None             = 0,
+        EligibleInPool   = 1,
+        IneligibleInPool = 2,
+        IneligibleAtRisk = 3,
+    };
+
+    inline CeremonyPoolStatus EvaluateCeremonyPool(const BondNpc& npc,
+                                                   const BondUserState& st,
+                                                   const BondLiveState& live,
+                                                   const CeremonyPoolConfig& cfg = kCeremonyPoolCfg)
+    {
+        if (!live.synced || !live.hasLiveFriendly || live.IsUsingRomanceAffinity())
+            return CeremonyPoolStatus::None;
+        if ((npc.roles & kRoleComrade) != 0 ||
+            live.liveRecruited ||
+            EffectiveStatus(st, live) >= kStatusRecruited)
+            return CeremonyPoolStatus::None;
+        // Stage 1 verified 180 eligible (176 Human + 4 Witches), 0 child/minor leaks, 17 Orcs excluded.
+        const bool isEligible = (npc.marriageable > 0) && !npc.IsCheatOnly();
+        if (live.liveFriendly >= cfg.trustThreshold)
+            return isEligible ? CeremonyPoolStatus::EligibleInPool : CeremonyPoolStatus::IneligibleInPool;
+        if (!isEligible && live.liveFriendly >= 0 && (live.liveFriendly + cfg.trustRequestJump) >= cfg.trustThreshold)
+            return CeremonyPoolStatus::IneligibleAtRisk;
+        return CeremonyPoolStatus::None;
+    }
+
+    inline void FormatTopRowCounters(char* buf, std::size_t bufSize,
+                                     bool showCounts,
+                                     const char* recruitedLbl, int recruitedCount,
+                                     const char* inCampLbl, int inCampCount, int inCampTotal,
+                                     const char* metLbl, int metCount, int metTotal)
+    {
+        if (showCounts)
+            std::snprintf(buf, bufSize, "%s: %d/%d \xC2\xB7 %s: %d/%d \xC2\xB7 %s: %d/%d",
+                          recruitedLbl, recruitedCount, kCampRecruitCap,
+                          inCampLbl, inCampCount, inCampTotal,
+                          metLbl, metCount, metTotal);
+        else
+            std::snprintf(buf, bufSize, "%s: %d/??? \xC2\xB7 %s: %d/??? \xC2\xB7 %s: %d/???",
+                          recruitedLbl, recruitedCount,
+                          inCampLbl, inCampCount,
+                          metLbl, metCount);
     }
 
     // Subtle reminder note when a Marriageable NPC is currently employed/recruited.
