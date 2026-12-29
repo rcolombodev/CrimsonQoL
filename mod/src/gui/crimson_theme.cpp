@@ -1463,66 +1463,6 @@ namespace ml::ui
             return IM_COL32(r, g, b, a);
         }
 
-        bool DrawTopAccentOrbButton(const char* id, const char* label, ImVec2 size, float scale, ImU32 accent)
-        {
-            const char* labelEnd = label ? ImGui::FindRenderedTextEnd(label) : "";
-            ImFont* font = ImGui::GetFont();
-            const float fontSize = ImGui::GetFontSize();
-            const ImVec2 btnSize = ImGui::CalcItemSize(size, 184.0f * scale, 32.0f * scale);
-            const bool pressed = ImGui::InvisibleButton(id, btnSize);
-            const bool hov  = ImGui::IsItemHovered();
-            const bool held = ImGui::IsItemActive();
-            const ImVec2 p0 = ImGui::GetItemRectMin();
-            const ImVec2 p1 = ImGui::GetItemRectMax();
-            const float w = p1.x - p0.x;
-            const float h = p1.y - p0.y;
-            if (w <= 1.0f || h <= 1.0f) return pressed;
-
-            const int ar = static_cast<int>(accent & 0xFF);
-            const int ag = static_cast<int>((accent >> 8) & 0xFF);
-            const int ab = static_cast<int>((accent >> 16) & 0xFF);
-            auto mix = [&](int base, int c, float t) { return static_cast<int>(base + (c - base) * t); };
-            const float tint = held ? 0.26f : (hov ? 0.22f : 0.16f);
-            const ImU32 bgTop = IM_COL32(mix(15, ar, tint * 1.5f), mix(17, ag, tint * 1.5f), mix(21, ab, tint * 1.5f), 250);
-            const ImU32 bgBot = IM_COL32(mix(10, ar, tint * 0.6f), mix(12, ag, tint * 0.6f), mix(15, ab, tint * 0.6f), 250);
-            const float rd = 3.0f * scale;
-            ImDrawList* dl = ImGui::GetWindowDrawList();
-            dl->AddRectFilled(p0, p1, bgBot, rd);
-            dl->AddRectFilledMultiColor(ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f), bgTop, bgTop, bgBot, bgBot);
-            const ImU32 rim = IM_COL32(ar, ag, ab, hov ? 235 : 195);
-            dl->AddRect(p0, p1, rim, rd, 0, 1.3f * scale);
-            dl->AddRect(ImVec2(p0.x + 2.5f * scale, p0.y + 2.5f * scale), ImVec2(p1.x - 2.5f * scale, p1.y - 2.5f * scale),
-                        IM_COL32(223, 194, 130, hov ? 90 : 46), rd, 0, 1.0f);
-
-            // Orb / gem
-            const ImVec2 oc(p0.x + h * 0.56f, p0.y + h * 0.5f);
-            const float r = h * 0.25f;
-            dl->AddCircleFilled(oc, r * 1.9f, IM_COL32(ar, ag, ab, 34), 32);
-            dl->AddCircleFilled(oc, r * 1.35f, IM_COL32(ar, ag, ab, 52), 32);
-            dl->AddCircleFilled(oc, r * 1.12f, IM_COL32(8, 9, 12, 255), 32);
-            dl->AddCircle(oc, r * 1.12f, IM_COL32(200, 168, 107, 230), 32, 1.2f * scale);
-            dl->AddCircleFilled(oc, r, IM_COL32(mix(ar, 0, 0.35f), mix(ag, 0, 0.35f), mix(ab, 0, 0.35f), 255), 32);
-            dl->AddCircleFilled(ImVec2(oc.x, oc.y + r * 0.12f), r * 0.78f, IM_COL32(ar, ag, ab, 255), 32);
-            dl->AddCircleFilled(ImVec2(oc.x - r * 0.3f, oc.y - r * 0.34f), r * 0.32f,
-                                IM_COL32(mix(ar, 255, 0.7f), mix(ag, 255, 0.7f), mix(ab, 255, 0.7f), 225), 16);
-
-            if (label && label != labelEnd)
-            {
-                const float offsetX = h * 1.12f;
-                const float maxTextW = std::max(8.0f, w - offsetX - 8.0f * scale);
-                char fitted[128];
-                bool truncated = false;
-                FitTextToWidthBuf(font, fontSize, label, labelEnd, maxTextW, fitted, sizeof fitted, &truncated);
-                const ImVec2 tsz = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, fitted);
-                const ImVec2 tp(p0.x + offsetX, p0.y + (h - tsz.y) * 0.5f + (held ? 0.5f * scale : 0.0f));
-                dl->AddText(font, fontSize, ImVec2(tp.x + 1.0f * scale, tp.y + 1.0f * scale), IM_COL32(6, 7, 10, 200), fitted);
-                dl->AddText(font, fontSize, tp, IM_COL32(234, 227, 210, 255), fitted);
-                if (hov && truncated)
-                    ImGui::SetTooltip("%.*s", static_cast<int>(labelEnd - label), label);
-            }
-            return pressed;
-        }
-
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
                                bool isEmeraldActive, bool isRubyInactive, bool isSelected, int hueVariant)
         {

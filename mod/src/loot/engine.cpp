@@ -1054,7 +1054,6 @@ namespace ml::loot
     }
     static std::unordered_map<uint32_t, uint16_t> g_nodeType; // eid -> gather node type, from the last scans
     static std::unordered_map<uintptr_t, uint32_t> g_actorEid; // node actor -> eid, from the last scans
-    static std::unordered_map<uint32_t, DWORD> g_slotProbeAt;  // eid -> last gimmick slot dump
 
     // Atomic because the game thread reads it too, to ask the game which bag
     // this actor uses.
@@ -1786,17 +1785,6 @@ namespace ml::loot
     {
         const DWORD m = events::MercenaryActiveAt();
         return m && (now - m) < kPetOutMs;
-    }
-
-    // Whether a pet is told no before it reaches for a loose item the rules
-    // refuse: the condition hook is in and one of the two switches that
-    // answer through it is on. Then a refused loose item that lands in the
-    // bag was not the pet's, whatever event it came in on, and it is the
-    // player's to keep. A mercenary is the exception until a session shows it
-    // asks the same question, so while one is out the old caution holds.
-    static bool PetPrevented(const Config& cfg, DWORD now)
-    {
-        return hooks::PetLootingHooked() && (cfg.petFilter || cfg.stopPetLooting) && !MercenaryOutRecently(now);
     }
 
     // SkipCarriedGear, issue #129, sherlucky1 on the Nexus posts tab: leave a

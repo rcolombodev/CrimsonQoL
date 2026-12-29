@@ -19,7 +19,6 @@ namespace ml::input
     static CRITICAL_SECTION g_cs;
     static bool  g_csReady = false;
     static float g_vx = 0, g_vy = 0;         // client coordinates
-    static bool  g_centered = false;
     static bool  g_rawButtons = false;       // the game asked for no legacy button messages
     static int   g_pendingButtons[5][2];     // per button: down count, up count since last feed
     static float g_pendingWheel = 0;
@@ -353,7 +352,6 @@ namespace ml::input
         for (auto& b : g_pendingButtons) b[0] = b[1] = 0;
         g_pendingWheel = 0;
         Unlock();
-        g_centered = true;
         g_topSaid = false;
         ReportOnOpen(w, h);
     }

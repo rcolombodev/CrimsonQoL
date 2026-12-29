@@ -435,12 +435,6 @@ namespace ml::gui
         return outBuf;
     }
 
-    static std::string FitCardLabel(ImFont* font, float size, const std::string& text, float maxWidth)
-    {
-        char buf[512];
-        return FitCardLabelBuf(font, size, text.c_str(), maxWidth, buf, sizeof buf);
-    }
-
     static void SplitCardLabelTwoLinesBuf(ImFont* font, float size, const char* text, float maxWidth,
                                           char* out1, size_t out1Sz, char* out2, size_t out2Sz)
     {

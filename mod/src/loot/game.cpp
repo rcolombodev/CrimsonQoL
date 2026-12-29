@@ -3041,7 +3041,6 @@ namespace ml::game
     static int      g_tableState = 0;
     static unsigned g_defsOff = kOff_Table_DefsA;
     static int      g_lastLiveReadable = 0;
-    static uint32_t g_lastLiveCount = 0;
 
     static uintptr_t DefFor(uintptr_t global, uint32_t row, unsigned defsOff)
     {
@@ -3245,7 +3244,6 @@ namespace ml::game
             // comes from each row's own key, so it holds on any build.
             const ItemDb::LiveRows lr = ItemDb::SetLiveRows(keyByRow);
             g_lastLiveReadable = readable;
-            g_lastLiveCount = count < 0x10000 ? count : 0x10000;
             LOG("[table] iteminfo: %u rows in the 1.0.0.3663 layout, %d built, %d with a readable key, %d unreadable; shipped rows agree on %d",
                 count, built, readable, static_cast<int>(unread.size()), match);
             LOG("[table] iteminfo live rows: %d at the row our table gives them, %d found by key at another row or one our table leaves out, %d keys our table does not know",
@@ -3335,7 +3333,6 @@ namespace ml::game
             const int prev = g_lastLiveReadable;
             const ItemDb::LiveRows lr = ItemDb::SetLiveRows(keyByRow);
             g_lastLiveReadable = readable;
-            g_lastLiveCount = capped;
             LOG("[table] iteminfo live rows refreshed: %d -> %d readable (+%d newly mapped, %d total by key)",
                 prev, readable, lr.added, lr.byKey);
         }

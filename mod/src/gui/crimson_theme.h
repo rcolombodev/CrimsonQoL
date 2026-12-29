@@ -23,7 +23,6 @@ namespace ml::ui
 
         inline constexpr ImVec4 kSageGood    { 0.369f, 0.612f, 0.463f, 1.00f }; // #5E9C76
         inline constexpr ImVec4 kSageText    { 0.612f, 0.878f, 0.706f, 1.00f }; // #9CE0B4 (textual over green badges)
-        inline constexpr ImVec4 kTier2Text   { 0.431f, 0.722f, 0.541f, 1.00f }; // #6EB88A (Tier 2 Uncommon textual)
         inline constexpr ImVec4 kAmberWarn   { 0.831f, 0.604f, 0.290f, 1.00f }; // #D49A4A
         inline constexpr ImVec4 kSetOrange   { 0.851f, 0.424f, 0.169f, 1.00f }; // #D96C2B (Armor Sets frame/filigree burnt orange)
 
@@ -214,8 +213,6 @@ namespace ml::ui
         // Top header bar obsidian-gold rectangular button (btn_emerald_rect 3-slice when active,
         // btn_ruby_rect 3-slice when inactive orb, btn_obsidian_rect 9-slice otherwise).
         // When isSelected is true (and no orb), draws a highlighted accent-bordered active state.
-        // Procedural accent-colored orb + tinted obsidian button (Mode selector for non-Full modes).
-        bool DrawTopAccentOrbButton(const char* id, const char* label, ImVec2 size, float scale, ImU32 accent);
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
                                bool isEmeraldActive = false, bool isRubyInactive = false,
                                bool isSelected = false, int hueVariant = 0);

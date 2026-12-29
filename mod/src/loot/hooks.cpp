@@ -3321,7 +3321,6 @@ namespace ml::loot::hooks
     static volatile LONG   g_activeStoreEid = 0;
     static volatile LONG   g_activeStoreAt = 0;
     static volatile LONG   g_lastManualSellAt = 0;
-    static volatile LONG   g_lastServerSellErr = 0;
     static volatile LONG   g_lastSelfSellAt = 0;
 
     void NoteActiveStoreEid(uint32_t npcEid)
@@ -3405,7 +3404,6 @@ namespace ml::loot::hooks
         uint32_t* r = oSellInner(a1, errOut, a3, a4, a5Vec, a6Flag);
         uint32_t err = 0;
         if (errOut) mem::Read32(reinterpret_cast<uintptr_t>(errOut), &err);
-        InterlockedExchange(&g_lastServerSellErr, static_cast<LONG>(err));
         const DWORD now = GetTickCount() | 1ul;
         uint32_t nEid = 0;
         if (a4) mem::Read32(reinterpret_cast<uintptr_t>(a4), &nEid);

@@ -1776,11 +1776,6 @@ namespace ml::Checklist
         return out;
     }
 
-    static void EnsureSourcesLocked()
-    {
-        SourcesOf(0); // ensure g_sourcesLoaded initialized when invoked via helper below
-    }
-
     void Preload()
     {
         // Trigger SourcesOf initialization outside or cleanly before locking g_mu, or share g_mu cleanly

@@ -99,8 +99,6 @@ namespace ml::gui
 
         static ID3D12Device*         g_dev        = nullptr;
         static ID3D12DescriptorHeap* g_srvHeap    = nullptr;
-        static UINT                  g_firstSlot  = 0;
-        static UINT                  g_slotCount  = 0;
         static UINT                  g_descInc    = 0;
         static D3D12_CPU_DESCRIPTOR_HANDLE g_cpuBase = {};
         static D3D12_GPU_DESCRIPTOR_HANDLE g_gpuBase = {};
@@ -136,7 +134,6 @@ namespace ml::gui
         static uint64_t g_frameIdx       = 1;
         static std::atomic<uint64_t> g_curFrameAtomic{ 1 };
         static uint64_t g_curSubmitFence = 1;
-        static uint64_t g_completedFence = 0;
 
         static std::mutex                                g_workMu;
         static std::condition_variable                   g_workCv;
@@ -859,8 +856,6 @@ namespace ml::gui
 
         g_dev       = dev;
         g_srvHeap   = srvHeap;
-        g_firstSlot = firstSlot;
-        g_slotCount = slotCount;
         g_descInc   = dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         g_cpuBase   = srvHeap->GetCPUDescriptorHandleForHeapStart();
         g_gpuBase   = srvHeap->GetGPUDescriptorHandleForHeapStart();
@@ -949,7 +944,6 @@ namespace ml::gui
 
         g_dev        = nullptr;
         g_srvHeap    = nullptr;
-        g_slotCount  = 0;
         g_indexReady.store(false, std::memory_order_release);
         g_mappedCount.store(0, std::memory_order_release);
     }
@@ -959,7 +953,6 @@ namespace ml::gui
         ++g_frameIdx;
         g_curFrameAtomic.store(g_frameIdx, std::memory_order_release);
         g_curSubmitFence = nextSubmitFence;
-        g_completedFence = completedFence;
         ReclaimRetired(completedFence);
     }
 
@@ -967,7 +960,6 @@ namespace ml::gui
     {
         if (!g_dev || !cmdList || g_slots.empty()) return;
         g_curSubmitFence = nextSubmitFence;
-        g_completedFence = completedFence;
         ReclaimRetired(completedFence);
 
         std::vector<DecodedIcon> todo;
