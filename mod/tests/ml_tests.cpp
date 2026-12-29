@@ -6164,8 +6164,15 @@ static void Stage3V170Tests(const std::wstring& appdata)
         }
 
         Settings::ApplyLootPresetToConfig(c, LootPreset::FastFarm);
-        Check(Settings::DetectLootPreset(c) == LootPreset::FastFarm,
-              "Stage3: Fast Farm preset matches immediately after apply");
+        Check(Settings::DetectLootPreset(c) == LootPreset::FastFarm &&
+              c.gatherUnknown && c.lootContainers && c.lootDyes && c.lootFurniture,
+              "Stage3: Fast Farm preset enables all collect toggles and matches immediately after apply");
+        {
+            Config mod = c;
+            mod.lootContainers = false;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Fast Farm preset clears when lootContainers is manually toggled");
+        }
         {
             Config mod = c;
             mod.scanRange = 140.0f;
