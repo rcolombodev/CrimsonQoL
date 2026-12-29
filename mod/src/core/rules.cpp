@@ -73,6 +73,10 @@ namespace ml::Rules
         {
             v.loot = false; v.rule = "protected"; v.detail = "outdoor-brazier"; return v;
         }
+        if (ml::loot::guards::IsProtectedPlacedHousingItem(item.stringKey.c_str(), item.klass.c_str(), item.HasTag("recipe")))
+        {
+            v.loot = false; v.rule = "protected"; v.detail = "housing-fixture"; return v;
+        }
         if (alwaysTag) { v.loot = true; v.rule = "tag always"; v.detail = alwaysTag; return v; }
 
         if (item.klass == "dev") { v.loot = false; v.rule = "dev item"; return v; }

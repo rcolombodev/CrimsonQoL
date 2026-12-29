@@ -23,6 +23,7 @@
 #include "core/farmstats.h"
 #include "core/locpack.h"
 #include "core/mappins.h"
+#include "core/nodedb.h"
 #include "core/openedchests.h"
 #include "core/radarcache.h"
 #include "core/recipes.h"
@@ -1548,8 +1549,9 @@ static void BucketCapacityTests()
     // Bucket 0 (backpack) does not treat 50 as Bird Feed exception
     Check(loot::ComputeConfiguredBucketCap(50, true, 1460, 1460) == 1460, "BucketCap: bag at 50 expands to 1460");
 
-    // InventoryInfo expandable storage allow-list (excludes Quest, Camp, Kuku, Fixed chests, etc.)
-    Check(loot::IsExpandableStorageTypeName("WareHouse") &&
+    // InventoryInfo expandable storage allow-list (includes CampWareHouse; excludes Quest, Bank, Kuku, Fixed chests, etc.)
+    Check(loot::IsExpandableStorageTypeName("CampWareHouse") &&
+          loot::IsExpandableStorageTypeName("WareHouse") &&
           loot::IsExpandableStorageTypeName("Housing_Dresser") &&
           loot::IsExpandableStorageTypeName("Housing_Refrigerator") &&
           loot::IsExpandableStorageTypeName("Housing_Symbol") &&
@@ -1558,9 +1560,9 @@ static void BucketCapacityTests()
           loot::IsExpandableStorageTypeName("SpagnolaWareHouse") &&
           loot::IsExpandableStorageTypeName("DragnarWareHouse") &&
           loot::IsExpandableStorageTypeName("xamacawarehouse"),
-          "BucketCap: allow-lists confirmed base, housing, and dlc_01 island storage chests");
+          "BucketCap: allow-lists confirmed camp, base, housing, and dlc_01 island storage chests");
     Check(!loot::IsExpandableStorageTypeName("Quest") &&
-          !loot::IsExpandableStorageTypeName("CampWareHouse") &&
+          !loot::IsExpandableStorageTypeName("Bank") &&
           !loot::IsExpandableStorageTypeName("CampStraw") &&
           !loot::IsExpandableStorageTypeName("Kuku") &&
           !loot::IsExpandableStorageTypeName("Housing_Collecting") &&
@@ -1569,7 +1571,7 @@ static void BucketCapacityTests()
           !loot::IsExpandableStorageTypeName("Money") &&
           !loot::IsExpandableStorageTypeName("InvisibleInventory") &&
           !loot::IsExpandableStorageTypeName("Equipment"),
-          "BucketCap: rejects quest, camp, kuku, fixed-size, and non-storage buckets");
+          "BucketCap: rejects quest, bank, camp straw, kuku, fixed-size, and non-storage buckets");
     {
         loot::BucketCapPolicy dlcPol{};
         dlcPol.bagType = 1;
@@ -1607,6 +1609,7 @@ static void BucketCapacityTests()
     // Resolved InventoryInfo policy: only Bag (bk0/type 1) and confirmed storage chests expand.
     loot::BucketCapPolicy pol{};
     pol.bagType = 1;
+    pol.AddStorageType(7);  // CampWareHouse
     pol.AddStorageType(8);  // WareHouse
     pol.AddStorageType(14); // Housing_Dresser
     pol.AddStorageType(15); // Housing_Refrigerator
@@ -1616,7 +1619,7 @@ static void BucketCapacityTests()
     MockBucket bks[8];
     bks[0].Set(300,  1,  12, 240, 5);   // Bucket 0: Backpack (Character) with lazy slotN=300
     bks[1].Set(100,  4,  5,  60,  0);   // Bucket 1: Quest bucket -> MUST stay untouched
-    bks[2].Set(100,  7,  8,  100, 1);   // Bucket 2: CampWareHouse -> MUST stay untouched
+    bks[2].Set(100,  7,  8,  100, 1);   // Bucket 2: CampWareHouse -> expands
     bks[3].Set(100,  8,  20, 100, 2);   // Bucket 3: WareHouse (Personal Storage) -> expands
     bks[4].Set(1460, 17, 15, 958, 0);   // Bucket 4: Housing_Collecting (fixed 958) -> untouched
     bks[5].Set(1460, 19, 3,  50,  0);   // Bucket 5: BirdFeed (fixed 50) -> untouched
@@ -1635,10 +1638,10 @@ static void BucketCapacityTests()
 
     loot::BucketCapSummary summary{};
     const int changed = loot::ApplyConfiguredBucketCapsWithConfig(holder, 1460, 1460, nullptr, &summary, &pol);
-    Check(changed == 3, "BucketCap: updates only bag and confirmed storage chests (skips quest/camp/equip/fixed)");
+    Check(changed == 4, "BucketCap: updates only bag and confirmed storage chests (skips quest/equip/fixed)");
     Check(bks[0].Cap() == 1460 && bks[0].Expands() == 5, "BucketCap: bag cap=1460 past slotN=300 and expands(+0x18)=5 preserved");
     Check(bks[1].Cap() == 60   && bks[1].Expands() == 0, "BucketCap: Quest bucket untouched");
-    Check(bks[2].Cap() == 100  && bks[2].Expands() == 1, "BucketCap: CampWareHouse bucket untouched");
+    Check(bks[2].Cap() == 1460 && bks[2].Expands() == 1, "BucketCap: CampWareHouse cap=1460 past slotN=100 and expands(+0x18)=1 preserved");
     Check(bks[3].Cap() == 1460 && bks[3].Expands() == 2, "BucketCap: WareHouse cap=1460 past slotN=100 and expands(+0x18)=2 preserved");
     Check(bks[4].Cap() == 958  && bks[4].Expands() == 0, "BucketCap: 958 Collectibles Chest preserved and expands untouched");
     Check(bks[5].Cap() == 50   && bks[5].Expands() == 0, "BucketCap: 50 Bird Feed preserved and expands untouched");
@@ -1647,7 +1650,7 @@ static void BucketCapacityTests()
     Check(summary.bag.present && summary.bag.oldCap == 240 && summary.bag.newCap == 1460 && summary.bag.slotN == 300,
           "BucketCap: summary records bk[0] old->new and slotN");
     Check(summary.storage.present && summary.storage.oldCap == 100 && summary.storage.newCap == 1460 && summary.storage.slotN == 100,
-          "BucketCap: summary records bk[3] old->new and slotN");
+          "BucketCap: summary records first matched storage bucket old->new and slotN");
     Check(summary.entryCount == 8, "BucketCap: summary records audit entries for all 8 buckets");
 
     // Unresolved InventoryInfo policy (policyTypes == 0): MUST NOT expand bucket 3
@@ -6320,6 +6323,107 @@ static void Stage3V170Tests(const std::wstring& appdata)
     }
 }
 
+static void AutoPinBagAndContainerLabelTests()
+{
+    ItemDb::Load();
+
+    // 1. Instant-use bag/camp upgrades (1002756, 1002779) are skipped by RebuildFromCoords,
+    //    while valid collectible coordinates remain searchable by FindNearestStatic.
+    {
+        RadarCache::SpatialIndex idx;
+        constexpr uint32_t kValidItem = 2111089;
+        std::vector<Checklist::CoordEntry> coords = {
+            { 1002756,    "Expedicao", -10498.0f, 450.0f, -4413.0f },
+            { 1002779,    "Expedicao", -10498.0f, 450.0f, -4413.0f },
+            { kValidItem, "Bau",       -10400.0f, 450.0f, -4400.0f },
+        };
+        idx.RebuildFromCoords(coords);
+        Check(idx.Stats().indexedNodes == 1,
+              "AutoPinBag: RebuildFromCoords skips instant-use bag upgrades 1002756 & 1002779");
+
+        RadarCache::StaticQuery sq{};
+        sq.px = -10493.1f; sq.pz = -4374.3f;
+        sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+        sq.rarityMask = 0x3Fu;
+        sq.hideOwned = false; sq.hideOpenedChests = false; sq.acquireOnly = true;
+        RadarCache::StaticNode nearest{};
+        Check(idx.FindNearestStatic(sq, 0.0f, Checklist::Version(), OpenedChests::Version(), &nearest) &&
+              nearest.key == kValidItem,
+              "AutoPinBag: FindNearestStatic skips instant-use bag upgrades and pins valid collectible");
+    }
+
+    // 2. Display-only container label cleanup via NodeDb::FormatDisplayName
+    {
+        char buf[96] = "";
+        NodeType dff{};
+        dff.prefab = "gimmick_in_dff_chest_12a";
+        dff.kind = "container";
+        dff.name = "In dff chest 12a";
+        Check(strcmp(NodeDb::FormatDisplayName(dff, buf, sizeof buf), "Chest") == 0,
+              "ContainerLabel: In dff chest 12a formats cleanly as Chest");
+
+        NodeType noisyBarrel{};
+        noisyBarrel.kind = "container";
+        noisyBarrel.name = "Box barrel 01 hellhound";
+        Check(strcmp(NodeDb::FormatDisplayName(noisyBarrel, buf, sizeof buf), "Container") == 0,
+              "ContainerLabel: noisy non-chest container formats as Container");
+
+        NodeType cleanChest{};
+        cleanChest.kind = "container";
+        cleanChest.name = "Wooden Chest";
+        Check(strcmp(NodeDb::FormatDisplayName(cleanChest, buf, sizeof buf), "Wooden Chest") == 0,
+              "ContainerLabel: normal container keeps clean name without node suffix");
+
+        NodeType gatherOre{};
+        gatherOre.kind = "ore";
+        gatherOre.name = "Copper Ore";
+        Check(strcmp(NodeDb::FormatDisplayName(gatherOre, buf, sizeof buf), "Copper Ore node") == 0,
+              "ContainerLabel: non-container gather node stays intact");
+    }
+}
+
+static void PlacedInteriorHousingGuardTests()
+{
+    ItemDb::Load();
+    Config cfg{};
+    cfg.lootFurniture = true;
+
+    // 1. Untagged interior housing pieces are blocked as protected: housing-fixture even with furniture=1
+    const Item* bed = ItemDb::Find(1005659);   // Captain's Bed of Dignity
+    const Item* tbl = ItemDb::Find(1005662);   // Shoreline Memories Table
+    const Item* bp  = ItemDb::Find(1006206);   // Blueprint: Captain's Bed of Dignity
+    Check(bed != nullptr && tbl != nullptr && bp != nullptr,
+          "HousingGuard: Captain's Bed, Shoreline Table, and Bed Blueprint exist in ItemDb");
+    if (bed)
+    {
+        const auto v = Rules::Decide(*bed, cfg);
+        Check(!v.loot && strcmp(v.rule, "protected") == 0 && v.detail == "housing-fixture",
+              "HousingGuard: Captain's Bed of Dignity (1005659) blocked under furniture=1");
+    }
+    if (tbl)
+    {
+        const auto v = Rules::Decide(*tbl, cfg);
+        Check(!v.loot && strcmp(v.rule, "protected") == 0 && v.detail == "housing-fixture",
+              "HousingGuard: Shoreline Memories Table (1005662) blocked under furniture=1");
+    }
+    if (bp)
+    {
+        const auto v = Rules::Decide(*bp, cfg);
+        Check(v.loot,
+              "HousingGuard: Blueprint: Captain's Bed of Dignity (1006206) remains lootable");
+    }
+
+    // 2. Prefab-level guard blocks interior bed/chair/table prefabs while keeping recipes allowed
+    Check(loot::guards::IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/in_dff_ocean_bed_0001.prefab"),
+          "HousingGuard: IsExcludedCampOrSceneryPrefab blocks in_dff_ocean_bed_0001");
+    Check(loot::guards::IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/gimmick_breakable_in_dff_chair_08.prefab"),
+          "HousingGuard: IsExcludedCampOrSceneryPrefab blocks gimmick_breakable_in_dff_chair_08");
+    Check(loot::guards::IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/gimmick_breakable_in_dff_table_01.prefab"),
+          "HousingGuard: IsExcludedCampOrSceneryPrefab blocks gimmick_breakable_in_dff_table_01");
+    Check(!loot::guards::IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/recipe_in_dff_ocean_bed_0001.prefab"),
+          "HousingGuard: IsExcludedCampOrSceneryPrefab preserves recipe prefab");
+}
+
 int main(int argc, char** argv)
 {
     if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
@@ -6381,6 +6485,8 @@ int main(int argc, char** argv)
     BondsOption3Tests();
     Qol4FeaturesTests(appdata);
     Stage3V170Tests(appdata);
+    AutoPinBagAndContainerLabelTests();
+    PlacedInteriorHousingGuardTests();
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

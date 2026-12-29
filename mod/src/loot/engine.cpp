@@ -4913,8 +4913,7 @@ namespace ml::loot
         if (c.nodeType)
         {
             static char named[96];
-            snprintf(named, sizeof named, "%s node", c.nodeType->name.c_str());
-            return named;
+            return NodeDb::FormatDisplayName(*c.nodeType, named, sizeof named);
         }
         if (c.gather)
         {

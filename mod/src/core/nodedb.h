@@ -1,4 +1,6 @@
 #pragma once
+#include <cctype>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -75,5 +77,44 @@ namespace ml
         const NodeType* ByPrefab(const char* path);
         // The key ByPrefab looks up: basename, lower case, no extension or wrapper.
         std::string PrefabKey(const char* path);
+        // Display-only label formatting for a node without an item DB row:
+        // - Non-containers keep "<name> node".
+        // - Containers omit " node" and replace noisy internal engine names with "Chest"/"Container".
+        inline const char* FormatDisplayName(const NodeType& nt, char* buf, size_t cap)
+        {
+            if (!buf || cap == 0) return "";
+            if (nt.kind == "container")
+            {
+                std::string lo;
+                lo.reserve(nt.name.size());
+                for (unsigned char ch : nt.name)
+                    lo.push_back(static_cast<char>(std::tolower(ch)));
+
+                const bool noisy =
+                    lo.empty() ||
+                    lo.rfind("in ", 0) == 0 ||
+                    lo.rfind("ex ", 0) == 0 ||
+                    lo.rfind("cd ", 0) == 0 ||
+                    lo.find("in dff") != std::string::npos ||
+                    lo.find("ex dff") != std::string::npos ||
+                    lo.find("gimmick") != std::string::npos ||
+                    lo.find("index0") != std::string::npos ||
+                    lo.find("kwe") != std::string::npos ||
+                    lo.find("hellhound") != std::string::npos;
+
+                if (noisy)
+                {
+                    const bool isChest = (lo.find("chest") != std::string::npos);
+                    std::snprintf(buf, cap, "%s", isChest ? "Chest" : "Container");
+                }
+                else
+                {
+                    std::snprintf(buf, cap, "%s", nt.name.c_str());
+                }
+                return buf;
+            }
+            std::snprintf(buf, cap, "%s node", nt.name.c_str());
+            return buf;
+        }
     }
 }

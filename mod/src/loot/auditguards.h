@@ -48,6 +48,15 @@ namespace ml::loot::guards
         return true;
     }
 
+    inline bool EndsWithCI(const char* hay, const char* suffix)
+    {
+        if (!hay || !suffix || !*suffix) return false;
+        const size_t hlen = std::strlen(hay);
+        const size_t slen = std::strlen(suffix);
+        if (slen > hlen) return false;
+        return StartsWithCI(hay + (hlen - slen), suffix);
+    }
+
     inline bool EqualsCI(const char* a, const char* b)
     {
         if (!a || !b) return false;
@@ -229,6 +238,30 @@ namespace ml::loot::guards
                StartsWithCI(stringKey, "Item_cd_in_dpf_bigbazier_");
     }
 
+    // Protects untagged placed interior housing furniture & cabin decorations
+    // (e.g. Captain's Bed of Dignity, Shoreline Memories Table, Rowboat Bookshelf,
+    // and Seahorse/Ship interior ornaments lacking housing-only/gimmick tags)
+    // from auto-loot even when Furniture is enabled. Strictly preserves blueprints/recipes.
+    inline bool IsProtectedPlacedHousingItem(const char* stringKey, const char* klass, bool isRecipe)
+    {
+        if (!stringKey || !stringKey[0] || isRecipe) return false;
+        if (StartsWithCI(stringKey, "Recipe_")) return false;
+        if (klass && ContainsCI(klass, "recipe")) return false;
+        const bool housingClass =
+            EqualsCI(klass, "furniture") ||
+            EqualsCI(klass, "ornament") ||
+            EqualsCI(klass, "storage") ||
+            EqualsCI(klass, "flower-pot") ||
+            EqualsCI(klass, "cooking-facility") ||
+            EqualsCI(klass, "light");
+        if (!housingClass) return false;
+        return StartsWithCI(stringKey, "Item_in_dff_") ||
+               StartsWithCI(stringKey, "Item_in_dpf_") ||
+               StartsWithCI(stringKey, "Item_in_dpw_") ||
+               StartsWithCI(stringKey, "Item_in_dpfo_") ||
+               EndsWithCI(stringKey, "_housing");
+    }
+
     // Prefab-level exclusion for outdoor decorative stone & metal braziers so
     // they are never armed or auto-looted even when identified. Verified 0
     // false positives across MasterLooter.nodes.tsv; excludes recipe prefabs.
@@ -274,7 +307,8 @@ namespace ml::loot::guards
             "gimmick_campfire", "gimmick_craft_cook_campfire_", "campfire_pot",
             "cookingpot", "cookingchain", "cook_chain",
             "gimmick_well_", "/well/",
-            "gimmick_in_dff_bed_", "gimmick_bed_",
+            "gimmick_in_dff_bed_", "gimmick_bed_", "in_dff_ocean_bed_", "in_dff_bed_",
+            "gimmick_breakable_in_dff_chair_", "gimmick_breakable_in_dff_table_",
             "gimmick_breakable_in_dff_sidettable_", "gimmick_breakable_in_dff_sidetable_",
             "gimmick_in_dff_sidettable_", "gimmick_in_dff_sidetable_",
             "chimney_fireplace", "gimmick_seotda_", "gimmick_minigame_",

@@ -143,7 +143,7 @@ set_target_properties(MasterLooter PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAM
 
 if(MSVC)
     target_compile_options(MasterLooter PRIVATE /guard:cf $<$<CONFIG:Release>:/GL>)
-    target_link_options(MasterLooter PRIVATE /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /guard:cf $<$<CONFIG:Release>:/LTCG>)
+    target_link_options(MasterLooter PRIVATE /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /guard:cf $<$<CONFIG:Release>:/LTCG> $<$<CONFIG:Release>:/Brepro> $<$<CONFIG:Release>:/PDBALTPATH:%_PDB%>)
 endif()
 
 # Stage a ready-to-copy folder: CrimsonQoL.asi, the data tables it also carries inside

@@ -2592,11 +2592,12 @@ namespace ml::hooks
     static bool PatchVtableSlot(void** vtable, int index, void* newFn, void** origOut)
     {
         DWORD old = 0;
-        if (!VirtualProtect(&vtable[index], sizeof(void*), PAGE_EXECUTE_READWRITE, &old))
+        if (!VirtualProtect(&vtable[index], sizeof(void*), PAGE_READWRITE, &old))
             return false;
         *origOut = vtable[index];
         vtable[index] = newFn;
-        VirtualProtect(&vtable[index], sizeof(void*), old, &old);
+        DWORD dummy = 0;
+        VirtualProtect(&vtable[index], sizeof(void*), old, &dummy);
         return true;
     }
 

@@ -451,16 +451,16 @@ namespace ml::loot
     }
 
     // Strict allow-list of InventoryInfo row names that represent expandable
-    // player storage chests (base WareHouse + housing chests + dlc_01 island
-    // warehouses). Excludes Money, Character (bag), Pearl*, Quest, Wagon,
-    // PetAndVehicle, CampWareHouse (camp-specific storage with separate UI/slot
-    // error), Bank, CampStraw, Recovery, Kuku, InvisibleInventory,
+    // player storage chests (base WareHouse + CampWareHouse + housing chests +
+    // dlc_01 island warehouses). Excludes Money, Character (bag), Pearl*, Quest,
+    // Wagon, PetAndVehicle, Bank, CampStraw, Recovery, Kuku, InvisibleInventory,
     // Housing_Collecting (fixed 958), BirdFeed (fixed 50), Ship, and any
     // equipment/unknown buckets.
     inline bool IsExpandableStorageTypeName(const char* invTypeName)
     {
         if (!invTypeName || !invTypeName[0]) return false;
         static constexpr const char* kAllowed[] = {
+            "CampWareHouse",
             "WareHouse",
             "Housing_Dresser",
             "Housing_Refrigerator",

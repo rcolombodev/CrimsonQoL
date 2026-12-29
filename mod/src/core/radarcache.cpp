@@ -95,6 +95,11 @@ namespace ml::RadarCache
             const std::string locName = LocPack::CopyItemName(ce.key);
             if (const Item* it = ItemDb::Find(ce.key))
             {
+                // Instant-use permanent bag/camp-expansion tokens (e.g. FarmSlot_Expansion_2/3,
+                // Inventory_Expansion_*) are consumed immediately on grant and never persist in
+                // inventory/storage, so live scans cannot detect prior ownership.
+                if (it->klass == "bag" && it->HasTag("use-immediately"))
+                    continue;
                 sn.tier = std::clamp(it->tier, 0, 5);
                 sn.category = static_cast<int>(Checklist::CategoryOf(*it));
                 if (!locName.empty())
