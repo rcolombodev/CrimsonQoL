@@ -6104,6 +6104,77 @@ static void Stage3V170Tests(const std::wstring& appdata)
         }
     }
 
+    // 1b. #10 Quick Preset reversible snapshot toggle machine
+    {
+        Config orig{};
+        orig.scanRange = 93.0f;
+        orig.lootRange = 47.0f;
+        orig.catchFish = false;
+        orig.drawWells = true;
+        orig.lootDyes  = true;
+
+        Config c = orig;
+        LootPresetSnapshot snap{};
+        Check(Settings::DetectLootPreset(c) == LootPreset::None,
+              "UI3 #10: initial custom config matches no preset");
+
+        // Custom -> Safe captures original snapshot
+        auto r1 = Settings::ToggleLootPreset(c, snap, LootPreset::Safe);
+        Check(r1 == LootPresetToggleResult::Applied && snap.valid &&
+              Settings::DetectLootPreset(c) == LootPreset::Safe,
+              "UI3 #10: Custom -> Safe applies Safe and stores original snapshot");
+
+        // Safe -> Balanced keeps original Custom snapshot (does NOT overwrite with Safe)
+        auto r2 = Settings::ToggleLootPreset(c, snap, LootPreset::Balanced);
+        Check(r2 == LootPresetToggleResult::Applied && snap.valid &&
+              Settings::DetectLootPreset(c) == LootPreset::Balanced,
+              "UI3 #10: Safe -> Balanced switches preset while keeping original snapshot");
+
+        // Balanced -> click Balanced again restores original Custom snapshot
+        auto r3 = Settings::ToggleLootPreset(c, snap, LootPreset::Balanced);
+        Check(r3 == LootPresetToggleResult::Restored && !snap.valid &&
+              Settings::DetectLootPreset(c) == LootPreset::None &&
+              c.scanRange == orig.scanRange && c.lootRange == orig.lootRange &&
+              c.catchFish == orig.catchFish && c.drawWells == orig.drawWells &&
+              c.lootDyes == orig.lootDyes,
+              "UI3 #10: clicking active Balanced restores original Custom state and clears snapshot");
+
+        // Manual edit invalidation
+        (void)Settings::ToggleLootPreset(c, snap, LootPreset::FastFarm);
+        Check(snap.valid, "UI3 #10: snapshot set before manual edit");
+        Config beforeEdit = c;
+        c.lootRange = 55.0f;
+        Check(Settings::LootPresetFieldsDiffer(c, beforeEdit),
+              "UI3 #10: LootPresetFieldsDiffer detects manual edit");
+        Settings::ClearLootPresetSnapshot(snap);
+        Check(!snap.valid, "UI3 #10: snapshot cleared after invalidation");
+    }
+
+    // 1c. #12 Rhythm / Pace factory-default reset leaves unrelated settings untouched
+    {
+        const Config defaults{};
+        Config c{};
+        c.scansPerSec   = 18;
+        c.perScan       = 12;
+        c.burstPerKey   = 7;
+        c.retryAfterMs  = 12500;
+        c.scanRange     = 111.0f;
+        c.lootOwned     = true;
+        c.bagMaxSlots   = 600;
+
+        Check(Settings::ResetPaceToDefaults(c),
+              "UI3 #12: ResetPaceToDefaults reports change when Rhythm differs");
+        Check(c.scansPerSec  == defaults.scansPerSec &&
+              c.perScan      == defaults.perScan &&
+              c.burstPerKey  == defaults.burstPerKey &&
+              c.retryAfterMs == defaults.retryAfterMs,
+              "UI3 #12: all 4 Rhythm fields restored to default-constructed Config values");
+        Check(c.scanRange == 111.0f && c.lootOwned && c.bagMaxSlots == 600,
+              "UI3 #12: unrelated settings remain untouched by Rhythm reset");
+        Check(!Settings::ResetPaceToDefaults(c),
+              "UI3 #12: second ResetPaceToDefaults reports no change");
+    }
+
     // 2. Map filter overlay position clamping, default fallback, and INI round-trip
     {
         const OverlayPos def1080 = Settings::ClampMapFilterOverlayPos(-1.0f, -1.0f, 1920.0f, 1080.0f, 218.0f, 260.0f, 1.0f);

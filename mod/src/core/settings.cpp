@@ -909,6 +909,142 @@ namespace ml::Settings
         return LootPreset::None;
     }
 
+    void CaptureLootPresetSnapshot(LootPresetSnapshot& snap, const Config& c)
+    {
+        snap.valid          = true;
+        snap.lootOwned      = c.lootOwned;
+        snap.skipQuestItems = c.skipQuestItems;
+        snap.skipQuestGear  = c.skipQuestGear;
+        snap.pickUpItems    = c.pickUpItems;
+        snap.lootCorpses    = c.lootCorpses;
+        snap.searchBodies   = c.searchBodies;
+        snap.gatherPlants   = c.gatherPlants;
+        snap.gatherCrops    = c.gatherCrops;
+        snap.gatherOre      = c.gatherOre;
+        snap.gatherWood     = c.gatherWood;
+        snap.gatherUnknown  = c.gatherUnknown;
+        snap.catchInsects   = c.catchInsects;
+        snap.catchFish      = c.catchFish;
+        snap.catchAnimals   = c.catchAnimals;
+        snap.lootContainers = c.lootContainers;
+        snap.lootDyes       = c.lootDyes;
+        snap.lootFurniture  = c.lootFurniture;
+        snap.autoArm        = c.autoArm;
+        snap.gatherVeins    = c.gatherVeins;
+        snap.breakOre       = c.breakOre;
+        snap.drawWells      = c.drawWells;
+        snap.scanRange      = c.scanRange;
+        snap.lootRange      = c.lootRange;
+        snap.gatherRange    = c.gatherRange;
+        snap.catchRange     = c.catchRange;
+        snap.corpseRange    = c.corpseRange;
+    }
+
+    void RestoreLootPresetSnapshot(Config& c, LootPresetSnapshot& snap)
+    {
+        if (!snap.valid) return;
+        c.lootOwned      = snap.lootOwned;
+        c.skipQuestItems = snap.skipQuestItems;
+        c.skipQuestGear  = snap.skipQuestGear;
+        c.pickUpItems    = snap.pickUpItems;
+        c.lootCorpses    = snap.lootCorpses;
+        c.searchBodies   = snap.searchBodies;
+        c.gatherPlants   = snap.gatherPlants;
+        c.gatherCrops    = snap.gatherCrops;
+        c.gatherOre      = snap.gatherOre;
+        c.gatherWood     = snap.gatherWood;
+        c.gatherUnknown  = snap.gatherUnknown;
+        c.catchInsects   = snap.catchInsects;
+        c.catchFish      = snap.catchFish;
+        c.catchAnimals   = snap.catchAnimals;
+        c.lootContainers = snap.lootContainers;
+        c.lootDyes       = snap.lootDyes;
+        c.lootFurniture  = snap.lootFurniture;
+        c.autoArm        = snap.autoArm;
+        c.gatherVeins    = snap.gatherVeins;
+        c.breakOre       = snap.breakOre;
+        c.drawWells      = snap.drawWells;
+        c.scanRange      = snap.scanRange;
+        c.lootRange      = snap.lootRange;
+        c.gatherRange    = snap.gatherRange;
+        c.catchRange     = snap.catchRange;
+        c.corpseRange    = snap.corpseRange;
+        snap.valid       = false;
+    }
+
+    void ClearLootPresetSnapshot(LootPresetSnapshot& snap)
+    {
+        snap.valid = false;
+    }
+
+    bool LootPresetFieldsDiffer(const Config& a, const Config& b)
+    {
+        return a.lootOwned      != b.lootOwned
+            || a.skipQuestItems != b.skipQuestItems
+            || a.skipQuestGear  != b.skipQuestGear
+            || a.pickUpItems    != b.pickUpItems
+            || a.lootCorpses    != b.lootCorpses
+            || a.searchBodies   != b.searchBodies
+            || a.gatherPlants   != b.gatherPlants
+            || a.gatherCrops    != b.gatherCrops
+            || a.gatherOre      != b.gatherOre
+            || a.gatherWood     != b.gatherWood
+            || a.gatherUnknown  != b.gatherUnknown
+            || a.catchInsects   != b.catchInsects
+            || a.catchFish      != b.catchFish
+            || a.catchAnimals   != b.catchAnimals
+            || a.lootContainers != b.lootContainers
+            || a.lootDyes       != b.lootDyes
+            || a.lootFurniture  != b.lootFurniture
+            || a.autoArm        != b.autoArm
+            || a.gatherVeins    != b.gatherVeins
+            || a.breakOre       != b.breakOre
+            || a.drawWells      != b.drawWells
+            || !NearFloat(a.scanRange,   b.scanRange)
+            || !NearFloat(a.lootRange,   b.lootRange)
+            || !NearFloat(a.gatherRange, b.gatherRange)
+            || !NearFloat(a.catchRange,  b.catchRange)
+            || !NearFloat(a.corpseRange, b.corpseRange);
+    }
+
+    LootPresetToggleResult ToggleLootPreset(Config& c, LootPresetSnapshot& snap, LootPreset clicked)
+    {
+        if (clicked == LootPreset::None)
+            return LootPresetToggleResult::Unchanged;
+
+        const LootPreset active = DetectLootPreset(c);
+        if (clicked == active)
+        {
+            if (snap.valid)
+            {
+                RestoreLootPresetSnapshot(c, snap);
+                return LootPresetToggleResult::Restored;
+            }
+            return LootPresetToggleResult::Unchanged;
+        }
+
+        // Preserve any original pre-preset snapshot when switching directly between active presets.
+        if (active == LootPreset::None && !snap.valid)
+            CaptureLootPresetSnapshot(snap, c);
+
+        ApplyLootPresetToConfig(c, clicked);
+        return LootPresetToggleResult::Applied;
+    }
+
+    bool ResetPaceToDefaults(Config& c)
+    {
+        const Config defaults{};
+        const bool changed = (c.scansPerSec  != defaults.scansPerSec)
+                          || (c.perScan      != defaults.perScan)
+                          || (c.burstPerKey  != defaults.burstPerKey)
+                          || (c.retryAfterMs != defaults.retryAfterMs);
+        c.scansPerSec  = defaults.scansPerSec;
+        c.perScan      = defaults.perScan;
+        c.burstPerKey  = defaults.burstPerKey;
+        c.retryAfterMs = defaults.retryAfterMs;
+        return changed;
+    }
+
     OverlayPos ClampMapFilterOverlayPos(float savedX, float savedY,
                                         float displayW, float displayH,
                                         float panelW, float panelH,

@@ -23,6 +23,44 @@ namespace ml
         FastFarm = 3
     };
 
+    enum class LootPresetToggleResult : int
+    {
+        Applied   = 0,
+        Restored  = 1,
+        Unchanged = 2
+    };
+
+    struct LootPresetSnapshot
+    {
+        bool  valid          = false;
+        bool  lootOwned      = false;
+        bool  skipQuestItems = true;
+        bool  skipQuestGear  = true;
+        bool  pickUpItems    = true;
+        bool  lootCorpses    = true;
+        bool  searchBodies   = true;
+        bool  gatherPlants   = true;
+        bool  gatherCrops    = true;
+        bool  gatherOre      = true;
+        bool  gatherWood     = true;
+        bool  gatherUnknown  = false;
+        bool  catchInsects   = false;
+        bool  catchFish      = false;
+        bool  catchAnimals   = false;
+        bool  lootContainers = false;
+        bool  lootDyes       = false;
+        bool  lootFurniture  = false;
+        bool  autoArm        = true;
+        bool  gatherVeins    = false;
+        bool  breakOre       = true;
+        bool  drawWells      = false;
+        float scanRange      = 0.0f;
+        float lootRange      = 0.0f;
+        float gatherRange    = 0.0f;
+        float catchRange     = 0.0f;
+        float corpseRange    = 0.0f;
+    };
+
     struct OverlayPos
     {
         float x = 0.0f;
@@ -405,8 +443,17 @@ namespace ml
         void    ApplyMode(AppMode mode);
 
         // Quick Loot Preset helpers (Safe, Balanced, FastFarm, or None when customized).
-        LootPreset DetectLootPreset(const Config& c);
-        void       ApplyLootPresetToConfig(Config& c, LootPreset preset);
+        LootPreset             DetectLootPreset(const Config& c);
+        void                   ApplyLootPresetToConfig(Config& c, LootPreset preset);
+        void                   CaptureLootPresetSnapshot(LootPresetSnapshot& snap, const Config& c);
+        void                   RestoreLootPresetSnapshot(Config& c, LootPresetSnapshot& snap);
+        void                   ClearLootPresetSnapshot(LootPresetSnapshot& snap);
+        bool                   LootPresetFieldsDiffer(const Config& a, const Config& b);
+        LootPresetToggleResult ToggleLootPreset(Config& c, LootPresetSnapshot& snap, LootPreset clicked);
+
+        // Restores only the Pace / Rhythm fields to factory defaults from a default-constructed Config.
+        // Returns true if any field changed.
+        bool                   ResetPaceToDefaults(Config& c);
 
         // Computes clamped screen-space position for the draggable World Map filter overlay.
         // Negative or non-finite saved coordinates fall back to the default right-side position.

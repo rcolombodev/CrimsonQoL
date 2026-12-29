@@ -1454,3 +1454,11 @@ No matching trade goods or discovered outposts found. Meet Trade Managers in-gam
 No matching trade outposts or trade goods found.	Nenhum posto comercial ou mercadoria correspondente encontrado.
 Trade Manager	Gerente Comercial
 Click to find all outposts trading this item	Clique para ver todos os postos que negociam este item
+Anti-steal protection: Active	Proteção contra furto: Ativa
+Anti-steal protection: Off	Proteção contra furto: Desativada
+Quest items: Protected	Itens de missão: Protegidos
+Quest items: Exposed	Itens de missão: Expostos
+Pet rules: Active	Regras de pet: Ativas
+Pet rules: Free	Regras de pet: Livres
+Preset reverted to previous settings	Perfil revertido para as configurações anteriores
+Pace reset to defaults	Ritmo restaurado para o padrão

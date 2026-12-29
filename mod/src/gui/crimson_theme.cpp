@@ -223,12 +223,20 @@ namespace ml::ui
         struct CardState { ImVec2 topLeft; float width; float padX; float padY; float prevWorkMaxX; float prevContentMaxX; };
         static CardState s_cardStack[8];
         static int       s_cardDepth = 0;
+        static float     s_cardExtraPadX = 0.0f;
+        static float     s_cardExtraPadY = 0.0f;
+
+        void SetSectionCardExtraPad(float extraPadX, float extraPadY)
+        {
+            s_cardExtraPadX = extraPadX;
+            s_cardExtraPadY = extraPadY;
+        }
 
         void SectionCardBegin(const char* id, const char* title, const char* subtitle, ImFont* headFont, float scale)
         {
             // Safe inset derived from measured card_filigree_frame geometry (dstCorner=40*scale => straight~8.7px, scroll~35.6x32px)
-            const float padX = 20.0f * scale;
-            const float padY = 17.0f * scale;
+            const float padX = (20.0f + s_cardExtraPadX) * scale;
+            const float padY = (17.0f + s_cardExtraPadY) * scale;
             const float w = std::max(200.0f, ImGui::GetContentRegionAvail().x);
             const float innerW = std::max(140.0f, w - padX * 2.0f);
             ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -693,9 +701,17 @@ namespace ml::ui
             const float cY = std::min(baseDst, h * 0.35f);
 
             // Measured card_filigree_frame.png (512x640, cornerPx=156):
-            // straight edges L=34, R=34, T=31, B=32; corner scroll bounding box 139x125.
+            // straight edges L=34, R=34, T=31, B=32; solid mid-rail bg band (min alpha 255) at (20, 19);
+            // corner scroll bounding box 139x125.
             constexpr float kInvCorner = 1.0f / 156.0f;
             FrameMetrics m{};
+            const float bgL = cX * (20.0f * kInvCorner);
+            const float bgR = cX * (20.0f * kInvCorner);
+            const float bgT = cY * (19.0f * kInvCorner);
+            const float bgB = cY * (19.0f * kInvCorner);
+            m.bgMin         = ImVec2(p0.x + bgL, p0.y + bgT);
+            m.bgMax         = ImVec2(std::max(m.bgMin.x, p1.x - bgR),
+                                     std::max(m.bgMin.y, p1.y - bgB));
             m.straightL     = cX * (34.0f * kInvCorner);
             m.straightR     = cX * (34.0f * kInvCorner);
             m.straightT     = cY * (31.0f * kInvCorner);
@@ -746,9 +762,17 @@ namespace ml::ui
             const float cY = std::min(baseDst, h * 0.35f);
 
             // Measured wide_banner_filigree.png (512x128, cornerPx=42):
-            // straight edges L=12, R=12, T=14, B=14; corner scroll bounding box 27x31.
+            // straight edges L=12, R=12, T=14, B=14; solid mid-rail bg band (min alpha >=252) at (9, 8);
+            // corner scroll bounding box 27x31.
             constexpr float kInvCorner = 1.0f / 42.0f;
             FrameMetrics m{};
+            const float bgL = cX * (9.0f * kInvCorner);
+            const float bgR = cX * (9.0f * kInvCorner);
+            const float bgT = cY * (8.0f * kInvCorner);
+            const float bgB = cY * (8.0f * kInvCorner);
+            m.bgMin         = ImVec2(p0.x + bgL, p0.y + bgT);
+            m.bgMax         = ImVec2(std::max(m.bgMin.x, p1.x - bgR),
+                                     std::max(m.bgMin.y, p1.y - bgB));
             m.straightL     = cX * (12.0f * kInvCorner);
             m.straightR     = cX * (12.0f * kInvCorner);
             m.straightT     = cY * (14.0f * kInvCorner);
@@ -768,6 +792,48 @@ namespace ml::ui
 
             m.cornerClearX = std::max(40.0f * scale, w - 2.0f * (m.cornerScrollW + 4.0f * scale));
             return m;
+        }
+
+        void ComputeCardBgRect(ImVec2 p0, ImVec2 p1, float dstCornerPx, ImVec2* outMin, ImVec2* outMax)
+        {
+            const float w = std::max(0.0f, p1.x - p0.x);
+            const float h = std::max(0.0f, p1.y - p0.y);
+            const float cX = std::min(dstCornerPx, w * 0.35f);
+            const float cY = std::min(dstCornerPx, h * 0.35f);
+            constexpr float kInvCorner = 1.0f / 156.0f;
+            const float bgL = cX * (20.0f * kInvCorner);
+            const float bgT = cY * (19.0f * kInvCorner);
+            const ImVec2 mn(p0.x + bgL, p0.y + bgT);
+            const ImVec2 mx(std::max(mn.x, p1.x - bgL), std::max(mn.y, p1.y - bgT));
+            if (outMin) *outMin = mn;
+            if (outMax) *outMax = mx;
+        }
+
+        void ComputeButtonInnerRect(ImVec2 p0, ImVec2 p1, ImVec2 texSize, float cornerPx,
+                                    float dstCornerPx, float innerPx, ImVec2* outMin, ImVec2* outMax)
+        {
+            const float w = std::max(0.0f, p1.x - p0.x);
+            const float h = std::max(0.0f, p1.y - p0.y);
+            float inX = 0.0f;
+            float inY = 0.0f;
+            if (cornerPx > 0.0f && dstCornerPx > 0.0f)
+            {
+                const float cX = std::min(dstCornerPx, w * 0.35f);
+                const float cY = std::min(dstCornerPx, h * 0.35f);
+                inX = cX * (innerPx / cornerPx);
+                inY = cY * (innerPx / cornerPx);
+            }
+            else if (texSize.x > 0.0f && texSize.y > 0.0f)
+            {
+                inX = w * (innerPx / texSize.x);
+                inY = h * (innerPx / texSize.y);
+            }
+            const ImVec2 mn(std::min(p0.x + inX, (p0.x + p1.x) * 0.5f),
+                            std::min(p0.y + inY, (p0.y + p1.y) * 0.5f));
+            const ImVec2 mx(std::max(mn.x, p1.x - inX),
+                            std::max(mn.y, p1.y - inY));
+            if (outMin) *outMin = mn;
+            if (outMax) *outMax = mx;
         }
 
         void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,
@@ -888,35 +954,44 @@ namespace ml::ui
             if (w <= 1.0f || h <= 1.0f) return;
             if (!IsRectVisibleInDrawList(dl, p0, p1)) return;
 
+            const FrameMetrics fm = ComputeCardFrameMetrics(p0, p1, scale);
+            const ImVec2 bg0 = fm.bgMin;
+            const ImVec2 bg1 = fm.bgMax;
+            const float bw = bg1.x - bg0.x;
+            const float bh = bg1.y - bg0.y;
             const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex();
             const ImU32 bgTint = owned ? IM_COL32(138, 144, 154, 205) : IM_COL32(255, 255, 255, 250);
-            if (bgTex)
+            if (bw > 1.0f && bh > 1.0f)
             {
-                ImVec2 uv0, uv1;
-                ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);
-                dl->AddImage(bgTex, p0, p1, uv0, uv1, bgTint);
-            }
-            else
-            {
-                dl->AddRectFilled(p0, p1, owned ? IM_COL32(11, 13, 17, 210) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
-            }
-
-            if (sigilType >= 0)
-            {
-                // Center the category sigil in the card body (between top and bottom)
-                float cx = (p0.x + p1.x) * 0.5f;
-                float cy = (p0.y + p1.y) * 0.5f;
-                float sigilSz = 0.0f;
-                if (w >= h * 1.35f)
+                if (bgTex)
                 {
-                    // Wide Hero Card: anchor sigil behind the left thumbnail slot
-                    cx = p0.x + h * 0.5f;
-                    cy = p0.y + h * 0.5f;
-                    sigilSz = std::min(h * 0.88f, w * 0.45f);
+                    ImVec2 uv0, uv1;
+                    ComputeCoverUV(bw, bh, 512.0f, 640.0f, &uv0, &uv1);
+                    dl->AddImage(bgTex, bg0, bg1, uv0, uv1, bgTint);
                 }
                 else
                 {
-                    sigilSz = std::min(w * 0.88f, h * 0.88f);
+                    dl->AddRectFilled(bg0, bg1, owned ? IM_COL32(11, 13, 17, 210) : IM_COL32(14, 16, 21, 248), 4.0f * scale);
+                }
+            }
+
+            if (sigilType >= 0 && bw > 1.0f && bh > 1.0f)
+            {
+                // Center the category sigil in the card body (clipped strictly inside bgMin..bgMax)
+                dl->PushClipRect(bg0, bg1, true);
+                float cx = (bg0.x + bg1.x) * 0.5f;
+                float cy = (bg0.y + bg1.y) * 0.5f;
+                float sigilSz = 0.0f;
+                if (bw >= bh * 1.35f)
+                {
+                    // Wide Hero Card: anchor sigil behind the left thumbnail slot
+                    cx = bg0.x + bh * 0.5f;
+                    cy = bg0.y + bh * 0.5f;
+                    sigilSz = std::min(bh * 0.88f, bw * 0.45f);
+                }
+                else
+                {
+                    sigilSz = std::min(bw * 0.88f, bh * 0.88f);
                 }
 
                 // Blend 55% obsidian stone gray (#9E9A92) + 45% tierCol (or cool gray #7A808A when owned)
@@ -950,6 +1025,7 @@ namespace ml::ui
                 {
                     DrawBaseRunicCircle(dl, ImVec2(cx, cy), sigilSz * 0.44f, sigilTint);
                 }
+                dl->PopClipRect();
             }
 
             if (drawFrame)
@@ -964,18 +1040,25 @@ namespace ml::ui
             if (w <= 1.0f || h <= 1.0f) return;
             if (!IsRectVisibleInDrawList(dl, p0, p1)) return;
 
-            dl->AddRectFilled(p0, p1, IM_COL32(16, 18, 23, 244), 3.0f * scale);
-            if (w > h * 1.75f && ml::hooks::GetCardObsidianBgWideTex())
+            const FrameMetrics fm = ComputeSectionCardMetrics(p0, p1, scale);
+            const ImVec2 bg0 = fm.bgMin;
+            const ImVec2 bg1 = fm.bgMax;
+            const float bw = bg1.x - bg0.x;
+            const float bh = bg1.y - bg0.y;
+            if (bw > 1.0f && bh > 1.0f)
             {
-                const int seed = static_cast<int>(static_cast<int>(p0.x * 0.13f + p0.y * 0.29f) & 0x7FF);
-                DrawTexturedObsidianPanorama(dl, ImVec2(p0.x + 1.0f, p0.y + 1.0f), ImVec2(p1.x - 1.0f, p1.y - 1.0f),
-                                             seed, IM_COL32(236, 238, 245, 224), scale);
-            }
-            else if (const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex())
-            {
-                ImVec2 uv0, uv1;
-                ComputeCoverUV(w, h, 512.0f, 640.0f, &uv0, &uv1);
-                dl->AddImage(bgTex, p0, p1, uv0, uv1, IM_COL32(236, 238, 245, 208));
+                dl->AddRectFilled(bg0, bg1, IM_COL32(16, 18, 23, 244), 2.0f * scale);
+                if (bw > bh * 1.75f && ml::hooks::GetCardObsidianBgWideTex())
+                {
+                    const int seed = static_cast<int>(static_cast<int>(p0.x * 0.13f + p0.y * 0.29f) & 0x7FF);
+                    DrawTexturedObsidianPanorama(dl, bg0, bg1, seed, IM_COL32(236, 238, 245, 224), scale);
+                }
+                else if (const ImTextureID bgTex = ml::hooks::GetCardObsidianBgTex())
+                {
+                    ImVec2 uv0, uv1;
+                    ComputeCoverUV(bw, bh, 512.0f, 640.0f, &uv0, &uv1);
+                    dl->AddImage(bgTex, bg0, bg1, uv0, uv1, IM_COL32(236, 238, 245, 208));
+                }
             }
 
             const ImTextureID frameTex = ml::hooks::GetCardFiligreeFrameTex();
@@ -1449,9 +1532,15 @@ namespace ml::ui
 
                 if (hov && !held)
                 {
-                    dl->AddRect(ImVec2(p0.x + 2.0f * scale, p0.y + 2.0f * scale),
-                                ImVec2(p1.x - 2.0f * scale, p1.y - 2.0f * scale),
-                                IM_COL32(223, 194, 130, 72), 0.0f, 0, std::max(0.8f, 1.0f * scale));
+                    // Measured btn_ruby_rect / btn_emerald_rect (512x91): inner rail ends at ~7px (y) / ~7.5px (x).
+                    const ImVec2 texSz = isEmeraldActive
+                        ? ml::hooks::GetBtnEmeraldRectSize()
+                        : ml::hooks::GetBtnRubyRectSize();
+                    const float yScale = h / std::max(1.0f, texSz.y);
+                    const float inPad = std::max(2.0f * scale, yScale * 7.5f);
+                    dl->AddRect(ImVec2(p0.x + inPad, p0.y + inPad),
+                                ImVec2(p1.x - inPad, p1.y - inPad),
+                                IM_COL32(223, 194, 130, 72), 1.5f * scale, 0, std::max(0.8f, 1.0f * scale));
                 }
 
                 if (label && label != labelEnd)
@@ -1479,16 +1568,17 @@ namespace ml::ui
                 const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
                 const ImVec4 activeWash = ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive);
                 const ImU32 accentRim   = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, isSelected ? 0.92f : 0.38f));
-                const ImU32 accentFill  = ImGui::ColorConvertFloat4ToU32(ImVec4(activeWash.x, activeWash.y, activeWash.z, isSelected ? 0.62f : 0.0f));
                 const ImU32 accentHov   = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.14f));
+                const ImVec2 texSz = obTex ? ml::hooks::GetBtnObsidianRectSize() : ImVec2(512.0f, 63.0f);
+                const float cornerPx = texSz.y * 0.36f;
+                const float dstCorner = 12.0f * scale;
 
                 if (obTex)
                 {
-                    const ImVec2 texSz = ml::hooks::GetBtnObsidianRectSize();
                     const ImU32 plateTint = isSelected
                         ? IM_COL32(255, 248, 232, 255)
                         : texTint;
-                    DrawImage9Slice(dl, obTex, p0, p1, texSz, texSz.y * 0.36f, plateTint, 12.0f * scale);
+                    DrawImage9Slice(dl, obTex, p0, p1, texSz, cornerPx, plateTint, dstCorner);
                 }
                 else
                 {
@@ -1496,29 +1586,36 @@ namespace ml::ui
                     dl->AddRect(p0, p1, accentRim, 2.0f * scale, 0, 1.5f * scale);
                 }
 
-                if (isSelected)
+                // Measured btn_obsidian_rect (512x63): outer rail 2px, inner rail 5..6px, interior starts at 8px.
+                // Corner filigree scrollwork protrudes diagonally past the inner rail, so round fill corners & clip indicator bar.
+                ImVec2 in0 = p0, in1 = p1;
+                ComputeButtonInnerRect(p0, p1, texSz, cornerPx, dstCorner, 8.0f, &in0, &in1);
+                const float innerRounding = std::max(0.0f, std::min(in1.x - in0.x, in1.y - in0.y) * 0.24f);
+                const float scrollClearX  = std::min(dstCorner, w * 0.35f) * (16.0f / std::max(1.0f, cornerPx));
+
+                if (isSelected && in1.x > in0.x + 2.0f && in1.y > in0.y + 2.0f)
                 {
-                    dl->AddRectFilled(ImVec2(p0.x + 2.0f * scale, p0.y + 2.0f * scale),
-                                      ImVec2(p1.x - 2.0f * scale, p1.y - 2.0f * scale),
-                                      accentFill);
-                    dl->AddRect(ImVec2(p0.x + 1.0f * scale, p0.y + 1.0f * scale),
-                                ImVec2(p1.x - 1.0f * scale, p1.y - 1.0f * scale),
-                                accentRim, 0.0f, 0, std::max(1.2f, 1.5f * scale));
-                    // Crisp accent bottom bar so the active sub-tab reads unmistakably
-                    const float barH = std::max(2.0f, 2.6f * scale);
-                    dl->AddRectFilled(ImVec2(p0.x + 4.0f * scale, p1.y - barH - 1.0f * scale),
-                                      ImVec2(p1.x - 4.0f * scale, p1.y - 1.0f * scale),
-                                      ImGui::ColorConvertFloat4ToU32(accent));
+                    const ImU32 selFill = ImGui::ColorConvertFloat4ToU32(ImVec4(activeWash.x, activeWash.y, activeWash.z, 0.34f));
+                    dl->AddRectFilled(in0, in1, selFill, innerRounding);
+                    const ImU32 innerRim = ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.56f));
+                    dl->AddRect(in0, in1, innerRim, innerRounding, 0, std::max(0.9f, 1.1f * scale));
+                    // Crisp accent bottom indicator strictly inside inner straight rails & clear of bottom corner filigree
+                    const float barH = std::max(1.8f, 2.2f * scale);
+                    const float barX0 = in0.x + scrollClearX;
+                    const float barX1 = in1.x - scrollClearX;
+                    if (barX1 > barX0 + 4.0f * scale)
+                    {
+                        dl->AddRectFilled(ImVec2(barX0, in1.y - barH),
+                                          ImVec2(barX1, in1.y),
+                                          ImGui::ColorConvertFloat4ToU32(accent), barH * 0.5f);
+                    }
                 }
-                else if (hov && !held)
+                else if (hov && !held && in1.x > in0.x + 2.0f && in1.y > in0.y + 2.0f)
                 {
-                    dl->AddRectFilled(ImVec2(p0.x + 3.0f * scale, p0.y + 3.0f * scale),
-                                      ImVec2(p1.x - 3.0f * scale, p1.y - 3.0f * scale),
-                                      accentHov);
-                    dl->AddRect(ImVec2(p0.x + 2.0f * scale, p0.y + 2.0f * scale),
-                                ImVec2(p1.x - 2.0f * scale, p1.y - 2.0f * scale),
-                                ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.42f)),
-                                0.0f, 0, std::max(0.8f, 1.0f * scale));
+                    dl->AddRectFilled(in0, in1, accentHov, innerRounding);
+                    dl->AddRect(in0, in1,
+                                ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.36f)),
+                                innerRounding, 0, std::max(0.8f, 1.0f * scale));
                 }
 
                 if (label && label != labelEnd)
@@ -1573,23 +1670,19 @@ namespace ml::ui
                 dl->AddRect(p0, p1, IM_COL32(200, 168, 107, 235), 2.0f * scale, 0, 1.5f * scale);
             }
 
-            if (dangerHover && hov)
+            // Measured btn_square_obsidian (160x160): outer rail 1..2px, inner rail 7..8px, interior starts at 10px.
+            ImVec2 sqIn0 = p0, sqIn1 = p1;
+            ComputeButtonInnerRect(p0, p1, ImVec2(160.0f, 160.0f), 0.0f, 0.0f, 10.0f, &sqIn0, &sqIn1);
+            const float sqRound = std::max(0.0f, std::min(sqIn1.x - sqIn0.x, sqIn1.y - sqIn0.y) * 0.22f);
+            if (dangerHover && hov && sqIn1.x > sqIn0.x + 1.0f && sqIn1.y > sqIn0.y + 1.0f)
             {
-                dl->AddRectFilled(ImVec2(p0.x + 2.5f * scale, p0.y + 2.5f * scale),
-                                  ImVec2(p1.x - 2.5f * scale, p1.y - 2.5f * scale),
-                                  IM_COL32(150, 28, 34, held ? 95 : 68));
-                dl->AddRect(ImVec2(p0.x + 1.5f * scale, p0.y + 1.5f * scale),
-                            ImVec2(p1.x - 1.5f * scale, p1.y - 1.5f * scale),
-                            IM_COL32(216, 86, 82, 170), 0.0f, 0, std::max(0.8f, 1.0f * scale));
+                dl->AddRectFilled(sqIn0, sqIn1, IM_COL32(150, 28, 34, held ? 84 : 58), sqRound);
+                dl->AddRect(sqIn0, sqIn1, IM_COL32(216, 86, 82, 165), sqRound, 0, std::max(0.8f, 1.0f * scale));
             }
-            else if (hov && !held)
+            else if (hov && !held && sqIn1.x > sqIn0.x + 1.0f && sqIn1.y > sqIn0.y + 1.0f)
             {
-                dl->AddRectFilled(ImVec2(p0.x + 2.5f * scale, p0.y + 2.5f * scale),
-                                  ImVec2(p1.x - 2.5f * scale, p1.y - 2.5f * scale),
-                                  IM_COL32(223, 194, 130, 20));
-                dl->AddRect(ImVec2(p0.x + 1.5f * scale, p0.y + 1.5f * scale),
-                            ImVec2(p1.x - 1.5f * scale, p1.y - 1.5f * scale),
-                            IM_COL32(223, 194, 130, 88), 0.0f, 0, std::max(0.8f, 1.0f * scale));
+                dl->AddRectFilled(sqIn0, sqIn1, IM_COL32(223, 194, 130, 18), sqRound);
+                dl->AddRect(sqIn0, sqIn1, IM_COL32(223, 194, 130, 82), sqRound, 0, std::max(0.8f, 1.0f * scale));
             }
 
             if (symbol && symbol[0])

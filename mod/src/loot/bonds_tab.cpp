@@ -271,8 +271,12 @@ namespace ml::gui
             const ImVec2 center(p0.x + size * 0.5f, p0.y + size * 0.5f);
             const float rounding = 5.0f * scale;
 
-            // Recessed obsidian plate
-            dl->AddRectFilled(p0, p1, IM_COL32(15, 17, 22, 245), rounding);
+            // Recessed obsidian plate (inset strictly under opaque thumb_frame_gold rails: 7/20 of dstCorner)
+            const float thumbDstCorner = std::min(10.0f * scale, size * 0.30f);
+            const float plateIn = thumbDstCorner * (7.0f / 20.0f);
+            dl->AddRectFilled(ImVec2(p0.x + plateIn, p0.y + plateIn),
+                              ImVec2(p1.x - plateIn, p1.y - plateIn),
+                              IM_COL32(15, 17, 22, 245), std::max(0.0f, rounding - plateIn));
 
             const ImTextureID thumbFrame = hooks::GetThumbFrameGoldTex();
             const uint32_t portKey = npc.PortraitIconKey();
@@ -353,8 +357,8 @@ namespace ml::gui
                 const ImU32 bgCol = (st.status == Bonds::kStatusCompleted)
                     ? IM_COL32(204, 162, 68, 255)
                     : IM_COL32(46, 152, 82, 255);
-                dl->AddCircleFilled(bc, r + 1.0f * scale, IM_COL32(12, 14, 18, 245));
-                dl->AddCircleFilled(bc, r, bgCol);
+                dl->AddCircleFilled(bc, r, bgCol, 20);
+                dl->AddCircle(bc, r, IM_COL32(12, 14, 18, 220), 20, std::max(1.0f, 1.1f * scale));
                 dl->AddLine(ImVec2(bc.x - r * 0.42f, bc.y + r * 0.04f),
                             ImVec2(bc.x - r * 0.10f, bc.y + r * 0.36f),
                             IM_COL32(250, 248, 240, 255), std::max(1.4f, 1.8f * scale));
@@ -2255,7 +2259,7 @@ namespace ml::gui
                             const bool eitherSel = (s_selCharKey == syn.npcA || s_selCharKey == syn.npcB);
 
                             ml::ui::Widgets::DrawTexturedObsidianPanorama(
-                                dl, r0, r1, idx,
+                                dl, fm.bgMin, fm.bgMax, idx,
                                 eitherSel ? IM_COL32(235, 224, 198, 235) : IM_COL32(205, 205, 212, 215), scale);
                             const ImU32 frameCol = isFriendly ? IM_COL32(118, 178, 134, eitherSel ? 225 : 130)
                                                               : IM_COL32(188, 82, 86, eitherSel ? 225 : 130);
@@ -2387,7 +2391,7 @@ namespace ml::gui
                 {
                     // Deterministic layout: exactly ONE item per card (InvisibleButton) and a fixed
                     // ItemSpacing.y, so clipper stride == real stride and GetScrollMaxY() never oscillates.
-                    const float cardH = 82.0f * scale;
+                    const float cardH = 92.0f * scale;
                     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, 6.0f * scale));
                     const float stride = cardH + ImGui::GetStyle().ItemSpacing.y;
                     ImGuiListClipper clip;
@@ -2412,9 +2416,9 @@ namespace ml::gui
                             const bool hovered = ImGui::IsItemHovered();
                             if (clicked) SelectNpc(npc.charKey);
 
-                            // Obsidian card background + aged-gold banner frame
+                            // Obsidian card background (strictly inside mid-rail bounds) + aged-gold banner frame
                             ml::ui::Widgets::DrawTexturedObsidianPanorama(
-                                dl, c0, c1, static_cast<int>(npc.charKey),
+                                dl, fm.bgMin, fm.bgMax, static_cast<int>(npc.charKey),
                                 isSel ? IM_COL32(246, 232, 198, 245) : (hovered ? IM_COL32(232, 226, 214, 235) : IM_COL32(204, 206, 214, 220)),
                                 scale);
                             const ImU32 frameTint = isSel ? IM_COL32(246, 214, 136, 255)
@@ -2520,7 +2524,7 @@ namespace ml::gui
 
                             // Line 2: Faction + Role badges (generous vertical separation from Name & Line 3)
                             float p2x = tx0;
-                            const float y2 = y1 + std::max(nts.y + 5.0f * scale, 21.0f * scale);
+                            const float y2 = y1 + std::max(nts.y + 6.0f * scale, 22.0f * scale);
                             auto cardPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg) {
                                 const float estW = ImGui::CalcTextSize(txt).x + 12.0f * scale;
                                 if (p2x + estW > maxTx) return;
@@ -2582,7 +2586,7 @@ namespace ml::gui
 
                             // Line 3: Compact region subtitle + top skills OR notable buff title (clear of bottom frame)
                             const float line3H = ImGui::GetTextLineHeight();
-                            const float y3 = std::min(y2 + 22.0f * scale, safeBot - line3H);
+                            const float y3 = std::min(y2 + 26.0f * scale, safeBot - line3H);
                             dl->PushClipRect(ImVec2(tx0, y3 - 1.0f), ImVec2(maxTx, safeBot + 1.0f), true);
                             const char* regSub = RegionLabel(npc, st, live, ptBr, spoilerMode);
                             std::string subLine;

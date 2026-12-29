@@ -25,6 +25,7 @@ namespace ml::ui
         inline constexpr ImVec4 kSageText    { 0.612f, 0.878f, 0.706f, 1.00f }; // #9CE0B4 (textual over green badges)
         inline constexpr ImVec4 kTier2Text   { 0.431f, 0.722f, 0.541f, 1.00f }; // #6EB88A (Tier 2 Uncommon textual)
         inline constexpr ImVec4 kAmberWarn   { 0.831f, 0.604f, 0.290f, 1.00f }; // #D49A4A
+        inline constexpr ImVec4 kSetOrange   { 0.851f, 0.424f, 0.169f, 1.00f }; // #D96C2B (Armor Sets frame/filigree burnt orange)
 
         inline constexpr ImVec4 kIvoryText   { 0.918f, 0.902f, 0.863f, 1.00f }; // #EAE6DC (never #FFFFFF)
         inline constexpr ImVec4 kDisabledText{ 0.745f, 0.725f, 0.686f, 1.00f }; // #BEB9AF (>= 5.2:1 over obsidian inside BeginDisabled)
@@ -63,6 +64,7 @@ namespace ml::ui
         void GradientDivider(float scale, float padY = 4.0f);
 
         // Elevated thematic section card with 1px champagne hairline and subtle 1-line caption.
+        void SetSectionCardExtraPad(float extraPadX, float extraPadY);
         void SectionCardBegin(const char* id, const char* title, const char* subtitle, ImFont* headFont, float scale);
         void SectionCardEnd(float scale, ImU32 accentCol = 0);
 
@@ -92,6 +94,8 @@ namespace ml::ui
         // Real measured 9-slice frame geometry (derived from PNG opaque border & corner-scroll footprints).
         struct FrameMetrics
         {
+            ImVec2 bgMin;         // Mid-rail opaque band bounds (strictly under the filigree rails: zero bleed, zero gap)
+            ImVec2 bgMax;
             ImVec2 innerMin;      // Strictly inside straight frame bars (for overlays, accent stripes, footers, progress bars)
             ImVec2 innerMax;
             ImVec2 contentMin;    // Generous safe inset clear of frame bars & corner ornaments (for text, buttons, pills, dividers)
@@ -109,6 +113,11 @@ namespace ml::ui
         FrameMetrics ComputeCardFrameMetrics(ImVec2 p0, ImVec2 p1, float scale);
         FrameMetrics ComputeSectionCardMetrics(ImVec2 p0, ImVec2 p1, float scale);
         FrameMetrics ComputeBannerFrameMetrics(ImVec2 p0, ImVec2 p1, float scale);
+        // Computes solid mid-rail bg bounds for card_filigree_frame.png rendered with an arbitrary dstCornerPx.
+        void ComputeCardBgRect(ImVec2 p0, ImVec2 p1, float dstCornerPx, ImVec2* outMin, ImVec2* outMax);
+        // Computes interior fill bounds strictly inside the inner straight rail of a 9-slice button texture.
+        void ComputeButtonInnerRect(ImVec2 p0, ImVec2 p1, ImVec2 texSize, float cornerPx,
+                                    float dstCornerPx, float innerPx, ImVec2* outMin, ImVec2* outMax);
 
         // 9-slice textured quad renderer: preserves fixed corners and stretches only straight edges & center.
         void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,

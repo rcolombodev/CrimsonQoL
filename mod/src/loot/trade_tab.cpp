@@ -229,9 +229,9 @@ namespace ml::gui
                 const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeBannerFrameMetrics(p0, p1, scale);
                 dl->ChannelsSetCurrent(0);
 
-                // Signature textured obsidian panorama + sculpted filigree banner frame
+                // Signature textured obsidian panorama (strictly inside mid-rail bounds) + sculpted filigree banner frame
                 ml::ui::Widgets::DrawTexturedObsidianPanorama(
-                    dl, p0, p1, static_cast<int>(op.storeKey),
+                    dl, fm.bgMin, fm.bgMax, static_cast<int>(op.storeKey),
                     m.discovered ? IM_COL32(228, 224, 214, 232) : IM_COL32(188, 194, 206, 212),
                     scale);
                 const ImU32 frameTint = m.discovered
