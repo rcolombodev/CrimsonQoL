@@ -3322,9 +3322,7 @@ namespace ml::loot::hooks
     static volatile LONG   g_activeStoreAt = 0;
     static volatile LONG   g_lastManualSellAt = 0;
     static volatile LONG   g_lastServerSellErr = 0;
-    static volatile LONG   g_lastServerSellAt = 0;
     static volatile LONG   g_lastSelfSellAt = 0;
-    static thread_local int t_selfSell = 0;
 
     void NoteActiveStoreEid(uint32_t npcEid)
     {
@@ -3377,16 +3375,13 @@ namespace ml::loot::hooks
 
     static uint64_t hkSellParse(void* a, void* b, void* c, void* d)
     {
-        const bool isSelf = (t_selfSell != 0);
         const uintptr_t p = reinterpret_cast<uintptr_t>(c);
-        uintptr_t sender = 0, buf = 0; uint16_t total = 0; uint32_t npcEid = 0, key0 = 0; uint16_t slot0 = 0; uint64_t qty0 = 0;
-        bool hasMeta = false, hasEntry = false;
-        if (!isSelf && p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
+        uintptr_t sender = 0, buf = 0; uint16_t total = 0; uint32_t npcEid = 0;
+        bool hasMeta = false;
+        if (p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
             mem::Read16(p + 0x10, &total) && buf && total >= 16)
         {
             hasMeta = mem::Read32(buf + 10, &npcEid) && npcEid != 0 && sender != 0;
-            if (total >= 30)
-                hasEntry = mem::Read32(buf + 16, &key0) && mem::Read16(buf + 20, &slot0) && mem::Read64(buf + 22, &qty0);
         }
         const uint64_t r = oSellParse(a, b, c, d);
         if (hasMeta)
@@ -3395,9 +3390,6 @@ namespace ml::loot::hooks
             if (b) mem::Read32(reinterpret_cast<uintptr_t>(b), &err);
             if (err == 0 && sender)
                 InterlockedExchange64(&g_lastMerchantSender, static_cast<LONG64>(sender));
-            if (Settings::Get().debugLog && hasEntry)
-                LOG("[sell] srv 0x%04X npc=%08X key=%u slot=%u qty=%llu err=0x%08X",
-                    g_sellId, npcEid, key0, slot0, static_cast<unsigned long long>(qty0), err);
         }
         return r;
     }
@@ -3415,9 +3407,7 @@ namespace ml::loot::hooks
         if (errOut) mem::Read32(reinterpret_cast<uintptr_t>(errOut), &err);
         InterlockedExchange(&g_lastServerSellErr, static_cast<LONG>(err));
         const DWORD now = GetTickCount() | 1ul;
-        InterlockedExchange(&g_lastServerSellAt, static_cast<LONG>(now));
-        uint32_t pEid = 0, nEid = 0;
-        if (a3) mem::Read32(reinterpret_cast<uintptr_t>(a3), &pEid);
+        uint32_t nEid = 0;
         if (a4) mem::Read32(reinterpret_cast<uintptr_t>(a4), &nEid);
         if (err == 0 && nEid)
         {
@@ -3431,8 +3421,10 @@ namespace ml::loot::hooks
         {
             ClearActiveStoreEid();
         }
-        if (Settings::Get().debugLog)
-            LOG("[sell] inner p=%08X npc=%08X err=0x%08X", pEid, nEid, err);
+        else if (err != 0 && Settings::Get().debugLog)
+        {
+            LOG_ERR("[sell] inner rejected npc=%08X err=0x%08X", nEid, err);
+        }
         return r;
     }
 

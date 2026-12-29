@@ -263,7 +263,6 @@ namespace ml::Settings
         else if (k == "AutoSellRefused")    c.autoSellRefused = Flag(v);
         else if (k == "AutoSellDuplicates") c.autoSellDuplicates = Flag(v);
         else if (k == "AutoSellMaxBatch")   c.autoSellMaxBatch = Clamp(v, 1, 1000);
-        else if (k == "SellTestName")       c.sellTestName = v;
         else if (k == "BreakTest")        c.breakTest = Clamp(v, 0, 2);
         else if (k == "EquipStrict")      c.equipStrict = Flag(v);
         else if (k == "DupeProbe")        c.dupeProbe = Flag(v);
@@ -1448,7 +1447,6 @@ namespace ml::Settings
         if (!c.deleteTestName.empty()) { snprintf(b, sizeof b, "DeleteTestName=%s\n", c.deleteTestName.c_str()); s += b; }
         snprintf(b, sizeof b, "AutoSellMode=%d\nAutoSellMaxTier=%d\nAutoSellTypes=%s\nAutoSellRefused=%d\nAutoSellDuplicates=%d\nAutoSellMaxBatch=%d\n",
                  c.autoSellMode, c.autoSellMaxTier, c.autoSellTypes.c_str(), c.autoSellRefused, c.autoSellDuplicates, c.autoSellMaxBatch); s += b;
-        if (!c.sellTestName.empty()) { snprintf(b, sizeof b, "SellTestName=%s\n", c.sellTestName.c_str()); s += b; }
         if (c.breakTest) { snprintf(b, sizeof b, "BreakTest=%d\n", c.breakTest); s += b; }
         if (c.equipStrict) { snprintf(b, sizeof b, "EquipStrict=1\n"); s += b; }
         if (c.dupeProbe)  { snprintf(b, sizeof b, "DupeProbe=1\n"); s += b; }

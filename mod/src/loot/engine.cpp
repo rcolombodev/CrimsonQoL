@@ -8574,58 +8574,6 @@ namespace ml::loot
         // Issue #32. Pets and companions follow the filters, off by default.
         if (cfg.petFilter && g_me) PetFilterTick(cfg, now);
         if (cfg.autoSellMode > 0 && g_me) AutoSellTick(cfg, now);
-        // One-shot sell probe (DebugLog=1 + SellTestName=<item> + merchant seen once this session).
-        {
-            static int s_sp = 0; static DWORD s_sAt = 0; static uint16_t s_sTid = 0;
-            static long long s_sWas = 0; static long long s_sCop = 0;
-            if (cfg.debugLog && !cfg.sellTestName.empty() && g_me && events::LastMerchantEid() != 0 && s_sp == 0)
-            {
-                static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
-                const int n = game::InventoryEntries(BagActor(), ents, 4096);
-                const int bn = game::InventoryBuckets(BagActor(), bks, 64);
-                int pick = -1;
-                for (int i = 0; i < n; ++i)
-                {
-                    if (ents[i].bucket < bn && bks[ents[i].bucket].type != 1) continue;
-                    const Item* it = ItemDb::ByRow(ents[i].tid);
-                    if (it && !it->name.empty() && _stricmp(it->name.c_str(), cfg.sellTestName.c_str()) == 0)
-                        if (pick < 0 || ents[i].count < ents[pick].count) pick = i;
-                }
-                if (pick < 0) { LOG_ERR("[selltest] nothing in bag (type=1) called %s", cfg.sellTestName.c_str()); s_sp = 9; }
-                else
-                {
-                    const Item* it = ItemDb::ByRow(ents[pick].tid);
-                    const uint16_t btype = ents[pick].bucket < bn ? bks[ents[pick].bucket].type : 0xFFFF;
-                    s_sTid = ents[pick].tid;
-                    s_sWas = 0;
-                    for (int i = 0; i < n; ++i) if (ents[i].tid == s_sTid && (ents[i].bucket < bn && bks[ents[i].bucket].type == 1)) s_sWas += ents[i].count;
-                    s_sCop = game::BagCount(0);
-                    if (it && events::SellItem(it->key, static_cast<uint16_t>(ents[pick].slot), 1, g_meEid, events::LastMerchantEid()))
-                    {
-                        LOG("[selltest] queued 1 %s (key %u bucket %d type %u slot %d) via merchant %08X (was %lld)",
-                            cfg.sellTestName.c_str(), it->key, ents[pick].bucket, btype, ents[pick].slot, events::LastMerchantEid(), s_sWas);
-                        s_sAt = now; s_sp = 1;
-                    }
-                    else
-                    {
-                        LOG_ERR("[selltest] failed to queue %s (descriptor ready=%d)", cfg.sellTestName.c_str(), events::SellDescriptorReady() ? 1 : 0);
-                        s_sp = 9;
-                    }
-                }
-            }
-            else if (s_sp == 1 && events::LastSellSentAt() >= s_sAt && now - static_cast<DWORD>(events::LastSellSentAt()) > 3000)
-            {
-                static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
-                const int n = game::InventoryEntries(BagActor(), ents, 4096);
-                const int bn = game::InventoryBuckets(BagActor(), bks, 64);
-                long long have = 0;
-                for (int i = 0; i < n; ++i)
-                    if (ents[i].tid == s_sTid && ents[i].bucket < bn && bks[ents[i].bucket].type == 1)
-                        have += ents[i].count;
-                LOG("[selltest] %s: %lld now, was %lld, err=0x%08X", cfg.sellTestName.c_str(), have, s_sWas, events::LastSellErr());
-                s_sp = 9;
-            }
-        }
         // Issue #32 probe, kept behind DeleteTestName in the ini and the
         // verbose log: delete two of a named item once through the same path
         // the pet filter uses, and say what the inventory did. The dumps

@@ -292,8 +292,6 @@ namespace ml
         bool        autoSellRefused = false;   // also sell items refused by loot rules
         bool        autoSellDuplicates = false;// keep 1 copy of unstackable gear, sell extras
         int         autoSellMaxBatch = 20;     // safety cap per merchant open (1..1000)
-        // With DebugLog=1 and merchant open, sell 1 unit of this item once per session.
-        std::string sellTestName;
         // Research, 11 October 2026. Sacks and spider webs never fill, and the
         // pair the mod drives at a vein is absent from every one of their
         // charts, so whether either can be broken from here is a question for

@@ -98,7 +98,6 @@ namespace ml::events
     struct PendDelete { uint64_t aval; uint16_t tid, c; uint64_t dval; uint16_t count; uint32_t player, route; bool set; };
     static PendDelete g_pendDel[16]; static int g_pendDelN = 0;
     struct PendSell { uint32_t itemKey; uint16_t slot; uint64_t amount; uint32_t playerEid, npcEid; };
-    static PendSell g_pendSell[16]; static int g_pendSellN = 0;
     static volatile LONG g_lastSellAt = 0;
     static volatile LONG g_lastSellErr = 0;
     static uint16_t g_openStoreId = 0;
@@ -1617,10 +1616,8 @@ namespace ml::events
         dn = g_pendDrvN; memcpy(drvs, g_pendDrv, sizeof(PendDrive) * dn); g_pendDrvN = 0;
         pn = g_pendPinN; memcpy(pins, g_pendPin, sizeof(PendPin) * pn); g_pendPinN = 0;
         PendDelete dels[16]; const int xn = g_pendDelN; memcpy(dels, g_pendDel, sizeof(PendDelete) * xn); g_pendDelN = 0;
-        PendSell sells[16]; const int sn = g_pendSellN; memcpy(sells, g_pendSell, sizeof(PendSell) * sn); g_pendSellN = 0;
         Unlock();
         for (int i = 0; i < xn; ++i) DeleteNow(dels[i]);
-        for (int i = 0; i < sn; ++i) SellNow(sells[i]);
         for (int i = 0; i < rn; ++i) ArmNow(arms[i].node, arms[i].mode, arms[i].arg3, arms[i].ctx, arms[i].ent, arms[i].target);
         for (int i = 0; i < an; ++i) SendNow(acts[i].act, acts[i].eid, acts[i].player, acts[i].route, acts[i].mode,
                                              acts[i].skinInter, acts[i].skinChr);
