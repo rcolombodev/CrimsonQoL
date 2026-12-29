@@ -127,6 +127,36 @@ namespace ml::ui
         void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                          ImU32 tierCol, float scale, bool owned = false);
 
+        // Subtle inner hover wash strictly clipped inside fm.innerMin..fm.innerMax (call before artwork/frame).
+        void DrawRarityCardHoverWash(ImDrawList* dl, const FrameMetrics& fm, float scale);
+
+        // Selection / hover inner border strictly clipped inside fm.innerMin..fm.innerMax
+        // (call BEFORE DrawTexturedRarityCardFrame so it never bleeds over rails or ornate corner scrolls).
+        void DrawRarityCardStateBorder(ImDrawList* dl, const FrameMetrics& fm,
+                                       bool selected, bool hovered,
+                                       ImU32 selCol, ImU32 hovCol, float scale,
+                                       bool drawInnerSelHighlight = false);
+
+        // Shared sidebar card grid metrics matching the Conjuntos (Sets) grid layout.
+        inline constexpr float kCardGridPreScrollGap = 10.0f;
+        inline constexpr float kCardGridTopPad       = 4.0f;
+        inline constexpr float kCardGridOuterPad     = 14.0f;
+        inline constexpr float kCardGridGap          = 15.0f;
+        inline constexpr float kCardGridMinCardW     = 202.0f;
+        inline constexpr float kCardGridAspect       = 1.24f;
+
+        struct CardGridLayout
+        {
+            float gap;
+            float outerPad;
+            int   cols;
+            float tileW;
+            float tileH;
+            float startX;
+        };
+
+        CardGridLayout ComputeCardGridLayout(float baseX, float availW, float scale, float cardScale);
+
         // Translucent frosted veil + tempered-glass shatter web overlay (clipped strictly inside innerRect).
         void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
 

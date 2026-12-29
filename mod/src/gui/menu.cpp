@@ -8739,7 +8739,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         });
                     }
                     const std::vector<SetViewRow>& srows = s_cachedSetRows;
-                    ImGui::Dummy(ImVec2(0.0f, 10.0f * g_scale));
+                    ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
                     if (ImGui::BeginChild("##cc_sets_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* sdl = ImGui::GetWindowDrawList();
@@ -8751,18 +8751,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         }
                         if (opt.listStyle == 0)
                         {
-                            ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
-                            const float gap = 15.0f * g_scale;
-                            const float baseX = ImGui::GetCursorPosX();
-                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
-                            const float outerPad = 14.0f * g_scale;
-                            const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
-                            const float minCardW = 202.0f * g_scale * g_cardScale;
-                            const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
-                            const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
-                            const float tileH = tileW * 1.24f;
-                            const float totalGridW = static_cast<float>(cols) * tileW + static_cast<float>(cols - 1) * gap;
-                            const float startX = baseX + std::max(outerPad, (availW - totalGridW) * 0.5f);
+                            ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridTopPad * g_scale));
+                            const ml::ui::Widgets::CardGridLayout gl = ml::ui::Widgets::ComputeCardGridLayout(
+                                ImGui::GetCursorPosX(), ImGui::GetContentRegionAvail().x, g_scale, g_cardScale);
+                            const float gap = gl.gap;
+                            const int cols = gl.cols;
+                            const float tileW = gl.tileW;
+                            const float tileH = gl.tileH;
+                            const float startX = gl.startX;
                             const float topH = 30.0f * g_scale;
                             const float footerH = 58.0f * g_scale;
                             const float pGap = 6.0f * g_scale;
@@ -8806,7 +8802,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                         const ImU32 setOrangeHov = IM_COL32(238, 134, 68, 240);
                                         ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setOrangeCol, ml::ui::Sigil::Armor, g_scale, sDone, false);
                                         if (hov && !sSel)
-                                            sdl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
+                                            ml::ui::Widgets::DrawRarityCardHoverWash(sdl, fm, g_scale);
 
                                         // Clipped dark bottom title band + progress bar strictly inside innerRect (before filigree frame)
                                         const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
@@ -8819,16 +8815,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                             sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f0.x + barW, f0.y + 2.0f * g_scale),
                                                                sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
 
+                                        ml::ui::Widgets::DrawRarityCardStateBorder(sdl, fm, sSel, hov,
+                                                                                   ImGui::ColorConvertFloat4ToU32(kGold), setOrangeHov,
+                                                                                   g_scale, true);
                                         ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setOrangeCol, g_scale, false);
-                                        if (sSel)
-                                        {
-                                            sdl->AddRect(fm.innerMin, fm.innerMax, ImGui::ColorConvertFloat4ToU32(kGold), 2.5f * g_scale, 0, 2.0f * g_scale);
-                                            sdl->AddRect(ImVec2(fm.innerMin.x + 1.5f * g_scale, fm.innerMin.y + 1.5f * g_scale),
-                                                         ImVec2(fm.innerMax.x - 1.5f * g_scale, fm.innerMax.y - 1.5f * g_scale),
-                                                         IM_COL32(238, 224, 190, 210), 2.0f * g_scale, 0, 1.0f * g_scale);
-                                        }
-                                        else if (hov)
-                                            sdl->AddRect(fm.innerMin, fm.innerMax, setOrangeHov, 2.5f * g_scale, 0, 1.5f * g_scale);
 
                                         // Centered progress pill at top safe area (no set-level tier badge)
                                         const float topBadgeY = fm.innerMin.y + 6.0f * g_scale;
@@ -9167,22 +9157,23 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const std::vector<EntRow>& erows = s_cachedEntRows;
                     const std::vector<EntRow>& normalMountRows = s_cachedNormalMounts;
                     const std::vector<EntRow>& legendaryMountRows = s_cachedLegendaryMounts;
-                    ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
+                    ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
                     if (ImGui::BeginChild("##cc_mp_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                     {
                         ImDrawList* edl = ImGui::GetWindowDrawList();
+                        if (opt.listStyle == 0)
+                            ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridTopPad * g_scale));
                         auto drawEntityRows = [&](const std::vector<EntRow>& rows)
                         {
                         if (opt.listStyle == 0)
                         {
-                            const float gap = 15.0f * g_scale;
-                            const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
-                            const float outerPad = 14.0f * g_scale;
-                            const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
-                            const float minCardW = 202.0f * g_scale * g_cardScale;
-                            const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
-                            const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
-                            const float tileH = tileW * 1.24f;
+                            const ml::ui::Widgets::CardGridLayout gl = ml::ui::Widgets::ComputeCardGridLayout(
+                                ImGui::GetCursorPosX(), ImGui::GetContentRegionAvail().x, g_scale, g_cardScale);
+                            const float gap = gl.gap;
+                            const int cols = gl.cols;
+                            const float tileW = gl.tileW;
+                            const float tileH = gl.tileH;
+                            const float startX = gl.startX;
                             const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                             ImGuiListClipper clipper;
@@ -9199,7 +9190,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                         const bool owned = Checklist::IsOwned(er.key);
                                         const bool spoilHide = (opt.noSpoilers && !owned);
                                         const bool sel = (s_ccSelKey == er.key);
-                                        if (col > 0) ImGui::SameLine(0.0f, gap);
+                                        if (col == 0) ImGui::SetCursorPosX(startX);
+                                        else          ImGui::SameLine(0.0f, gap);
                                         ImGui::PushID(static_cast<int>(er.key));
                                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
                                         const ImVec2 p1(p0.x + tileW, p0.y + tileH);
@@ -9229,7 +9221,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                             : (legendaryMount ? TierColor(5) : TierColor(1));
                                         ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, spoilHide ? ml::ui::Sigil::None : ml::ui::Sigil::MountsPets, g_scale, owned, false);
                                         if (hov && !sel)
-                                            edl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
+                                            ml::ui::Widgets::DrawRarityCardHoverWash(edl, fm, g_scale);
 
                                         const float footerH = 40.0f * g_scale;
                                         const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
@@ -9245,11 +9237,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                         DrawKeyVisual(edl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f), ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
                                                       er.key, ChecklistCat::MountsPets, mpTc, nullptr, true, owned, 7.0f, 1.0f, spoilHide);
 
+                                        ml::ui::Widgets::DrawRarityCardStateBorder(edl, fm, sel, hov,
+                                                                                   ImGui::ColorConvertFloat4ToU32(kGold), mpTc,
+                                                                                   g_scale, false);
                                         ml::ui::Widgets::DrawTexturedRarityCardFrame(edl, p0, p1, mpTc, g_scale, false);
-                                        if (sel)
-                                            edl->AddRect(fm.innerMin, fm.innerMax, ImGui::ColorConvertFloat4ToU32(kGold), 2.5f * g_scale, 0, 2.0f * g_scale);
-                                        else if (hov)
-                                            edl->AddRect(fm.innerMin, fm.innerMax, mpTc, 2.5f * g_scale, 0, 1.5f * g_scale);
                                         DrawCheckBadge(edl, bc, 10.5f * g_scale, owned, false);
 
                                         const char* nm = spoilHide ? "???" : er.name.c_str();
@@ -9419,10 +9410,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         };
                         if (inMountsMode)
                         {
+                            const float hdrIndent = (opt.listStyle == 0) ? (ml::ui::Widgets::kCardGridOuterPad * g_scale) : 0.0f;
+                            if (hdrIndent > 0.0f) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + hdrIndent);
                             ImGui::TextColored(kGold, "%s", TR("Normal mounts"));
                             drawEntityRows(normalMountRows);
                             ImGui::Spacing();
                             ImGui::Separator();
+                            if (hdrIndent > 0.0f) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + hdrIndent);
                             ImGui::TextColored(kGold, "%s", TR("Legendary mounts"));
                             drawEntityRows(legendaryMountRows);
                         }
@@ -9773,7 +9767,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     ml::ui::Widgets::SectionCardEnd(g_scale);
                 }
 
-                ImGui::Dummy(ImVec2(0.0f, 8.0f * g_scale));
+                ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
 
                 if (ImGui::BeginChild("##cc_items_scroll", ImVec2(0, 0), ImGuiChildFlags_None))
                 {
@@ -9786,17 +9780,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     ImDrawList* idl = ImGui::GetWindowDrawList();
                     if (opt.listStyle == 0)
                     {
-                        const float gap = 15.0f * g_scale;
-                        const float baseX = ImGui::GetCursorPosX();
-                        const float availW = std::max(1.0f, ImGui::GetContentRegionAvail().x);
-                        const float outerPad = 14.0f * g_scale;
-                        const float usableW = std::max(1.0f, availW - 2.0f * outerPad);
-                        const float minCardW = 202.0f * g_scale * g_cardScale;
-                        const int cols = std::max(1, static_cast<int>((usableW + gap) / (minCardW + gap)));
-                        const float tileW = std::max(80.0f * g_scale, (usableW - gap * static_cast<float>(cols - 1)) / static_cast<float>(cols));
-                        const float tileH = tileW * 1.24f;
-                        const float totalGridW = static_cast<float>(cols) * tileW + static_cast<float>(cols - 1) * gap;
-                        const float startX = baseX + std::max(outerPad, (availW - totalGridW) * 0.5f);
+                        ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridTopPad * g_scale));
+                        const ml::ui::Widgets::CardGridLayout gl = ml::ui::Widgets::ComputeCardGridLayout(
+                            ImGui::GetCursorPosX(), ImGui::GetContentRegionAvail().x, g_scale, g_cardScale);
+                        const float gap = gl.gap;
+                        const int cols = gl.cols;
+                        const float tileW = gl.tileW;
+                        const float tileH = gl.tileH;
+                        const float startX = gl.startX;
                         const int totalRows = (static_cast<int>(rows.size()) + cols - 1) / cols;
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                         static Checklist::GridSnapshot s_gridSnap;
@@ -9881,7 +9872,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     // Layer 1: Obsidian stone background + category sigil (filigree frame drawn after artwork & shattered glass)
                                     ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
                                     if (hov && !sel)
-                                        idl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
+                                        ml::ui::Widgets::DrawRarityCardHoverWash(idl, fm, g_scale);
 
                                     const float footerH = 58.0f * g_scale;
                                     const float topPad  = std::max(28.0f * g_scale, (bc.y - p0.y) + 12.0f * g_scale);
@@ -9912,12 +9903,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                                                  IM_COL32(10, 11, 15, fTopA), IM_COL32(10, 11, 15, fTopA),
                                                                  IM_COL32(10, 11, 15, fBotA), IM_COL32(10, 11, 15, fBotA));
 
-                                    // Layer 3: 9-slice filigree frame on top of inner background, artwork, shattered glass, and footer band
+                                    // Layer 2d: Selection / hover inner border strictly clipped inside innerRect and UNDERNEATH filigree frame
+                                    ml::ui::Widgets::DrawRarityCardStateBorder(idl, fm, sel, hov,
+                                                                               spoilHide ? IM_COL32(134, 118, 91, 210) : tc, tc,
+                                                                               g_scale, false);
+
+                                    // Layer 3: 9-slice filigree frame on top of inner background, artwork, shattered glass, footer band, and state border
                                     ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale, owned);
-                                    if (sel)
-                                        idl->AddRect(fm.innerMin, fm.innerMax, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 2.5f * g_scale, 0, 2.0f * g_scale);
-                                    else if (hov)
-                                        idl->AddRect(fm.innerMin, fm.innerMax, tc, 2.5f * g_scale, 0, 1.5f * g_scale);
 
                                     // Layer 4: Top-left/center badges, checkmark & centered footer title ON TOP of frame & shattered glass
                                     bool hasStaticGrid = false;
@@ -12879,8 +12871,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             const ImVec2 mouse = ImGui::GetIO().MousePos;
             const char* hoverTip = nullptr;
             char hoverBuf[192] = "";
+            bool rightClickHandled = false;
 
-            // Live nearby dots (viewport-culled)
+            // Live nearby dots (viewport-culled + right-click to pin / unpin)
             for (int i = 0; i < nearN; ++i)
             {
                 const bool isCorpse = nearRows[i].isCorpse || (std::strcmp(nearRows[i].klass, "corpse") == 0);
@@ -12900,8 +12893,37 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 dl->AddCircleFilled(sp, nearRows[i].checklistMissing ? 5.0f : 3.2f, col);
                 if (hovered && std::fabs(mouse.x - sp.x) <= 6.0f && std::fabs(mouse.y - sp.y) <= 6.0f)
                 {
-                    snprintf(hoverBuf, sizeof hoverBuf, "%s (%.1fm)%s", nearRows[i].name, nearRows[i].dist, nearRows[i].checklistMissing ? " [Checklist]" : "");
+                    snprintf(hoverBuf, sizeof hoverBuf, "%s (%.1fm)%s\n%s",
+                             nearRows[i].name, nearRows[i].dist,
+                             nearRows[i].checklistMissing ? " [Checklist]" : "",
+                             TR("Right-click to pin / unpin"));
                     hoverTip = hoverBuf;
+                    if (!rightClickHandled && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+                    {
+                        rightClickHandled = true;
+                        const char* displayName = nearRows[i].name[0] ? nearRows[i].name : TR(MapPins::KindName(pk));
+                        uint32_t matchPinId = 0;
+                        for (const MapPin& pin : pins)
+                        {
+                            const float dx = pin.x - nearRows[i].x;
+                            const float dz = pin.z - nearRows[i].z;
+                            if (dx * dx + dz * dz <= 9.0f)
+                            {
+                                const bool sameItem = (nearRows[i].itemKey != 0 && pin.itemKey == nearRows[i].itemKey);
+                                const bool sameName = (displayName[0] && std::strcmp(pin.name, displayName) == 0);
+                                if (sameItem || sameName)
+                                {
+                                    matchPinId = pin.id;
+                                    break;
+                                }
+                            }
+                        }
+                        if (matchPinId != 0)
+                            MapPins::RemovePin(matchPinId);
+                        else
+                            MapPins::AddPin(nearRows[i].x, nearRows[i].y, nearRows[i].z, pk, nearRows[i].itemKey, displayName, "", 3.0f);
+                        MapPins::SaveIfDirty(false);
+                    }
                 }
             }
 
@@ -12989,8 +13011,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const float d = s.hasPos ? hypotf(sc.x - s.playerX, sc.z - s.playerZ) : 0.0f;
                             snprintf(hoverBuf, sizeof hoverBuf, "%s (%.0fm)\n%s", kindLbl, d, TR("Right-click to set GPS"));
                             hoverTip = hoverBuf;
-                            if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+                            if (!rightClickHandled && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
                             {
+                                rightClickHandled = true;
                                 const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, kindLbl, TranslateCoordSource(sc.source), 0.0f);
                                 if (pid) MapPins::FollowPin(pid);
                                 events::SetWorldMapPin(sc.x, sc.y, sc.z, 0);

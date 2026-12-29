@@ -901,6 +901,68 @@ namespace ml::ui
                 dl->AddRect(p0, p1, frameTint, 4.0f * scale, 0, 1.5f * scale);
         }
 
+        void DrawRarityCardHoverWash(ImDrawList* dl, const FrameMetrics& fm, float scale)
+        {
+            if (!dl) return;
+            if (fm.innerMax.x <= fm.innerMin.x + 1.0f || fm.innerMax.y <= fm.innerMin.y + 1.0f) return;
+            dl->PushClipRect(fm.innerMin, fm.innerMax, true);
+            dl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * scale);
+            dl->PopClipRect();
+        }
+
+        void DrawRarityCardStateBorder(ImDrawList* dl, const FrameMetrics& fm,
+                                       bool selected, bool hovered,
+                                       ImU32 selCol, ImU32 hovCol, float scale,
+                                       bool drawInnerSelHighlight)
+        {
+            if (!dl || (!selected && !hovered)) return;
+            if (fm.innerMax.x <= fm.innerMin.x + 1.0f || fm.innerMax.y <= fm.innerMin.y + 1.0f) return;
+            dl->PushClipRect(fm.innerMin, fm.innerMax, true);
+            if (selected)
+            {
+                const float thick = 2.0f * scale;
+                const float half = thick * 0.5f;
+                const ImVec2 b0(fm.innerMin.x + half, fm.innerMin.y + half);
+                const ImVec2 b1(fm.innerMax.x - half, fm.innerMax.y - half);
+                if (b1.x > b0.x && b1.y > b0.y)
+                    dl->AddRect(b0, b1, selCol, 2.5f * scale, 0, thick);
+                if (drawInnerSelHighlight)
+                {
+                    const float inOff = 1.5f * scale + half;
+                    const ImVec2 i0(fm.innerMin.x + inOff, fm.innerMin.y + inOff);
+                    const ImVec2 i1(fm.innerMax.x - inOff, fm.innerMax.y - inOff);
+                    if (i1.x > i0.x && i1.y > i0.y)
+                        dl->AddRect(i0, i1, IM_COL32(238, 224, 190, 210), 2.0f * scale, 0, 1.0f * scale);
+                }
+            }
+            else if (hovered)
+            {
+                const float thick = 1.5f * scale;
+                const float half = thick * 0.5f;
+                const ImVec2 b0(fm.innerMin.x + half, fm.innerMin.y + half);
+                const ImVec2 b1(fm.innerMax.x - half, fm.innerMax.y - half);
+                if (b1.x > b0.x && b1.y > b0.y)
+                    dl->AddRect(b0, b1, hovCol, 2.5f * scale, 0, thick);
+            }
+            dl->PopClipRect();
+        }
+
+        CardGridLayout ComputeCardGridLayout(float baseX, float availW, float scale, float cardScale)
+        {
+            CardGridLayout g{};
+            g.gap = kCardGridGap * scale;
+            g.outerPad = kCardGridOuterPad * scale;
+            const float safeAvailW = std::max(1.0f, availW);
+            const float usableW = std::max(1.0f, safeAvailW - 2.0f * g.outerPad);
+            const float minCardW = kCardGridMinCardW * scale * cardScale;
+            g.cols = std::max(1, static_cast<int>((usableW + g.gap) / (minCardW + g.gap)));
+            g.tileW = std::max(80.0f * scale, (usableW - g.gap * static_cast<float>(g.cols - 1)) / static_cast<float>(g.cols));
+            g.tileH = g.tileW * kCardGridAspect;
+            const float totalGridW = static_cast<float>(g.cols) * g.tileW + static_cast<float>(g.cols - 1) * g.gap;
+            g.startX = baseX + std::max(g.outerPad, (safeAvailW - totalGridW) * 0.5f);
+            return g;
+        }
+
         void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale)
         {
             if (!dl) return;
