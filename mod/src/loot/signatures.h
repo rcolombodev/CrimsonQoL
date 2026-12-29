@@ -502,6 +502,8 @@ namespace ml::sig
     inline constexpr unsigned kOff_Bucket_Used        = 0x12; // u16, occupied slots
     inline constexpr unsigned kOff_Bucket_Cap         = 0x14; // u16, how many it holds
     inline constexpr unsigned kOff_Bucket_Expands     = 0x18; // u16, saved expansion count (never modify)
+    inline constexpr unsigned kOff_InvInfo_BaseSlots  = 0x0E; // u16, InventoryInfo default/base slot count
+    inline constexpr unsigned kOff_InvInfo_MaxCap     = 0x12; // u16, InventoryInfo vanilla max slot cap
     inline constexpr unsigned kOff_Slot_TypeId        = 0x08; // u16, 0xFFFF empty
     inline constexpr uint16_t kInv_MaxNativeSlots     = 1460; // 0x5B4 physical slot array ceiling
     inline constexpr uint16_t kInv_FixedCollectibles  = 958;  // Collectibles Chest fixed size
@@ -520,6 +522,60 @@ namespace ml::sig
     // expansion by type and recalculates Bucket::cap (+0x14).
     inline constexpr const char* kSig_SetInventoryExpand =
         "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 18 41 0F B7 F1 8B 49 20 48 8B FA 4C 8D 14 C8";
+    // ServerExpandInvItem (RVA +0x2FB6000 on 2.07.03): server-side quest/exchange/item
+    // inventory expansion handler taking InventoryHolder* in rcx. Calls ClampExpandDelta
+    // directly twice and returns eErrNoInvalidCount (298648703) if clamped delta == 0
+    // while bucket->cap (+0x14) != InventoryInfo->maxCap (+0x12).
+    inline constexpr const char* kSig_ServerExpandInvItem =
+        "48 89 5C 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 70 FF FF FF 48 81 EC 90 01 00 00 41 8B D9 45 0F B7 F0 4C 8B EA 4C 8B E1";
+    // ServerApplyExpandMem (RVA +0x2FC2FD0 on 2.07.03): server-side inventory expansion
+    // apply-to-memory handler taking InventoryHolder* in rcx. Inlines ClampExpandDelta
+    // and adds the clamped delta directly to +0x14/+0x18.
+    inline constexpr const char* kSig_ServerApplyExpandMem =
+        "48 89 5C 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 D9 48 81 EC B0 00 00 00 48 8B F2 45 33 F6 4C 8B 79 08 65 48 8B 04 25 58 00 00 00 4C 8B 20";
+    // HolderExpandInv (RVA +0xB697D0 on 2.07.03): holder-level inventory expansion
+    // handler taking InventoryHolder* in rcx. Inlines ClampExpandDelta and updates
+    // +0x16/+0x14/+0x18 directly.
+    inline constexpr const char* kSig_HolderExpandInv =
+        "48 89 5C 24 08 48 89 6C 24 10 4C 89 44 24 18 56 57 41 56 48 83 EC 30 48 8B F2 48 8B F9 41 0F B7 D1 48 8D 4C 24 60 E8 ?? ?? ?? ?? B8 FF FF 00 00 0F B7 5C 24 60 66 3B C3";
+    // HolderExpandSlotNoLock (RVA +0xC92A1D0 in .text on 2.07.03; thunk 0x1424655C0,
+    // locked caller 0x1424618B0 @ 0x142461902): holder-level inventory expansion taking
+    // (InventoryHolder* rcx, uint32_t* outErr rdx, uint16_t invType r8w, uint16_t delta r9w).
+    // When delta == 0, checks InventoryInfo->maxCap == bucket->cap and returns
+    // eErrNoInvalidCount (298648703) on mismatch; otherwise calls ClampExpandDelta
+    // and updates +0x14/+0x16/+0x18 directly.
+    inline constexpr const char* kSig_HolderExpandSlotNoLock =
+        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 41 18 48 89 D7 8B 49 20 41 0F B7 F1 48 8D 14 C8 48 39 D0 74 ?? 48 8B 18 66 44 39 43 10 74 ?? 48 83 C0 08 48 39 D0 75 ??";
+    // CheckInventoryMaxSlotCount [420] (RVA +0x25F0A20 in .impdata on 2.07.03):
+    // condition node `uint8_t(void* condNode /* rcx */, void* execCtx /* rdx */)`:
+    // reads `invType = *(u16*)(rcx + 0x18)` and `actor = *(void**)(rdx + 0x828)`,
+    // resolves the server actor's bucket cap (+0x14) vs InventoryInfo->maxCap (+0x12),
+    // and returns 1 (cap != maxCap, auto-expand branch), 0 (cap == maxCap, sellable
+    // Medium Bag 1003852 branch), or 2 (null/invalid actor or lock lookup failure).
+    inline constexpr const char* kSig_CheckInventoryMaxSlotCount =
+        "48 89 5C 24 08 48 89 74 24 10 57 48 81 EC 80 00 00 00 "
+        "48 8B F9 48 8B 8A 28 08 00 00 48 85 C9 75 07 B0 02 E9 ?? ?? ?? ?? "
+        "48 8D 54 24 48 E8 ?? ?? ?? ?? 90 48 8D 35 ?? ?? ?? ?? "
+        "80 7C 24 58 00 75 04 B3 02 EB ?? "
+        "48 8D 54 24 28 48 8B 4C 24 50 E8 ?? ?? ?? ?? 90 "
+        "80 7C 24 38 00 75 04 B3 02 EB ?? "
+        "0F B7 57 18 48 8B 4C 24 30 E8 ?? ?? ?? ?? 0F B7 D8";
+    // GetActorBucketCap (RVA +0xB40D3F0 in .text on 2.07.03; thunk 0x141A63E20):
+    // `uint16_t(void* actor /* rcx */, uint16_t invType /* dx */)` — resolves the
+    // actor's InventoryHolder, locks it, finds bucket matching invType, and returns
+    // `bucket->cap (+0x14)`.
+    inline constexpr const char* kSig_GetActorBucketCap =
+        "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 0F B7 DA E8 ?? ?? ?? ?? "
+        "48 89 C6 31 FF 48 85 C0 74 ?? 48 8B 40 08 48 8D 50 08 48 85 C0 48 0F 44 D7 "
+        "48 8B 12 48 8D 4C 24 40 E8 ?? ?? ?? ?? 90 48 8B 46 18 8B 4E 20 48 8D 14 C8";
+    // VendorExpandPrecheck call site inside BuyFromShop (0x143075F50, call at
+    // RVA +0x307640D..+0x307641A in .impdata on 2.07.03): calls GetActorBucketCap
+    // (`E8 rel32` at +0x08, return address at +0x0D) solely to store `currentCap`
+    // in `[rsp+70h]` for `InventoryInfo->maxCap < currentCap + effectDelta * buyCount`
+    // (`eErrNoTryOverExpandInventorySlot` at 0x143076691).
+    inline constexpr const char* kSig_VendorExpandPrecheck =
+        "41 0F B7 D4 48 8B 4D 08 E8 ?? ?? ?? ?? 66 89 44 24 70 "
+        "48 8B 3B 8B 4B 08 48 8D 34 8F 48 3B FE 0F 84 ?? ?? ?? ??";
 
     // The game builds the ownership call's first argument the same way at six
     // of its nine call sites: mov rcx,[actor+0x68]; mov rcx,[rcx+0x120]. If
@@ -683,4 +739,21 @@ namespace ml::sig
     inline constexpr unsigned kOff_Player_Comps  = 0x68;
     inline constexpr unsigned kOff_Comps_InvCtrl = 0x110;
     inline constexpr unsigned kOff_Slot_Locked   = 0xA1; // u8 non-zero when slot is locked
+
+    // --- Bonds Phase 2 read-only live sync anchors (RTTI-free, v2.07.03+) ----
+    // 1) FriendlyManager (PlayerData + 0x140): GetFriendly, GetAffinity, Save loop.
+    //    Each pattern has a unique match across CrimsonDesert.exe; offsets are
+    //    extracted dynamically from the matched instructions (zero hardcoded RVAs).
+    inline constexpr const char* kSig_BondsGetFriendly =
+        "48 8B 41 68 48 8B B8 ?? ?? 00 00 48 8B 42 68 4C 8B 40 20 41 0F B7 50 30 48 8B 0D ?? ?? ?? ??";
+    inline constexpr const char* kSig_BondsGetAffinity =
+        "48 8B 41 68 48 8B B0 ?? ?? 00 00 49 8B 40 68 48 8B 50 20 0F B7 52 30 48 8B 0D ?? ?? ?? ??";
+    inline constexpr const char* kSig_BondsFriendlySaveLoop =
+        "48 8B 78 08 8B 40 10 48 6B F0 ?? 48 03 F7 48 3B FE";
+    // 2) FieldManager marital vector (PlayerData + 0x168 -> +0x2B0/+0x2B8, stride 0x38,
+    //    charRow +0x0C, maritalState +0x0E [0=Single, 1=Dating, 2=Married, 3=Divorced]).
+    inline constexpr const char* kSig_BondsIsNpcMarriedLoop =
+        "4C 8B 87 ?? ?? 00 00 44 8B 8F ?? ?? 00 00 49 C1 E1 04 4D 03 C8 4D 3B C1 74 ?? 49 8B 00 41 8B 48 08 48 6B D1 ??";
+    inline constexpr const char* kSig_BondsFindMaritalByRowLoop =
+        "41 39 83 ?? ?? 00 00 76 ?? 48 C1 E1 04 49 03 8B ?? ?? 00 00 48 8B 01 8B 49 08 48 6B D1 ?? 48 03 D0 48 3B C2";
 }

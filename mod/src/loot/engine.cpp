@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -13,6 +14,7 @@
 #include <vector>
 
 #include "auditguards.h"
+#include "bonds.h"
 #include "breakjudge.h"
 #include "compat_resolve.h"
 #include "scanretry.h"
@@ -7382,6 +7384,519 @@ namespace ml::loot
         }
     }
 
+    // --------------------------------------------------------- bonds live sync --
+    // Strictly read-only Phase 2 live sync for Bonds / Vínculos (SEH-guarded,
+    // lock-free double-read consistency checks, zero writes to game memory or
+    // Phase 1 manual BondUserState). Reads:
+    //   1) FriendlyManager (pPlayerData + friendlyMgrOff):
+    //        +friendlyMapOff: Friendly HashMap (exp @ +friendlyEntryExpOff, charRow @ +friendlyEntryRowOff)
+    //        +affinityVecOff: Vector<HashMap> per playable character (Romance Affinity)
+    //   2) OwnedMercenaryManager (pPlayerData + 0x110): hired workers/comrades
+    //   3) FieldManager (pPlayerData + fieldMgrOff -> +maritalVecPtrOff/+maritalVecCountOff):
+    //        per-playable Vector<MaritalEntry> (charRow @ +maritalCharRowOff, state @ +maritalStateOff)
+    struct BondsRawFriendly
+    {
+        uint32_t charKey = 0;
+        int16_t  score   = 0;
+        bool     isAff   = false;
+    };
+
+    struct BondsRawMarital
+    {
+        uint32_t charKey = 0;
+        uint8_t  state   = 0;
+    };
+
+    struct BondsRawSnap
+    {
+        bool      sehFaulted     = false;
+        bool      consistent     = false;
+        uintptr_t playerData     = 0;
+        uint64_t  hash           = 0;
+
+        uint32_t  friendlyCount  = 0;
+        uint32_t  recruitedCount = 0;
+        uint32_t  maritalCount   = 0;
+
+        // Optional DebugLog-only probe for FactionManager (+0x188 -> +0x18)
+        bool      probeFactionOk = false;
+        uint32_t  probeFactions  = 0;
+        uint32_t  probeMgmtCount = 0;
+
+        BondsRawFriendly friendly[4096] = {};
+        uint32_t         recruited[2048] = {};
+        BondsRawMarital  marital[512]   = {};
+    };
+
+    static bool ReadFriendlyHashMapSeh(uintptr_t mapAddr,
+                                       uintptr_t charEntries, uint32_t charRows,
+                                       unsigned entryStride, unsigned expOff, unsigned rowOff,
+                                       bool isAffinity,
+                                       BondsRawSnap* out, uint64_t* ioHash)
+    {
+        if (!mem::Plausible(mapAddr) || !mem::Readable(mapAddr, 0x20))
+            return false;
+
+        const uint32_t itemCount1 = *reinterpret_cast<const uint32_t*>(mapAddr + 0x04);
+        const uint32_t version1   = *reinterpret_cast<const uint32_t*>(mapAddr + 0x0C);
+        const uintptr_t nodes1    = *reinterpret_cast<const uintptr_t*>(mapAddr + 0x18);
+
+        if (itemCount1 > 0x4000u) return false;
+        if (itemCount1 > 0)
+        {
+            if (!mem::Plausible(nodes1) || !mem::Readable(nodes1, static_cast<size_t>(itemCount1) * sizeof(uintptr_t)))
+                return false;
+
+            const uint32_t cap = itemCount1 <= 4096u ? itemCount1 : 4096u;
+            for (uint32_t i = 0; i < cap; ++i)
+            {
+                const uintptr_t node = *reinterpret_cast<const uintptr_t*>(nodes1 + static_cast<uintptr_t>(i) * sizeof(uintptr_t));
+                if (!mem::Plausible(node) || !mem::Readable(node, 0x18)) continue;
+
+                const uint32_t  nodeKey  = *reinterpret_cast<const uint32_t*>(node + 0x04);
+                const uintptr_t elemPtr  = *reinterpret_cast<const uintptr_t*>(node + 0x08);
+                const uint32_t  elemCnt  = *reinterpret_cast<const uint32_t*>(node + 0x10);
+                if (!elemCnt || elemCnt > 64u || !mem::Plausible(elemPtr) ||
+                    !mem::Readable(elemPtr, static_cast<size_t>(elemCnt) * entryStride))
+                    continue;
+
+                const uint32_t eCap = elemCnt <= 16u ? elemCnt : 16u;
+                for (uint32_t j = 0; j < eCap; ++j)
+                {
+                    const uintptr_t elem = elemPtr + static_cast<uintptr_t>(j) * entryStride;
+                    const int64_t   rawExp  = *reinterpret_cast<const int64_t*>(elem + expOff);
+                    const uint16_t  charRow = *reinterpret_cast<const uint16_t*>(elem + rowOff);
+
+                    uint32_t ck = nodeKey;
+                    if (charRow != 0xFFFF && charRow < charRows)
+                    {
+                        const uint32_t rowKey = *reinterpret_cast<const uint32_t*>(charEntries + static_cast<uintptr_t>(charRow) * 0x30u);
+                        if (rowKey != 0) ck = rowKey;
+                    }
+                    if (!ck) continue;
+
+                    const int16_t score = Bonds::ClampLiveScore(rawExp);
+                    *ioHash ^= static_cast<uint64_t>(ck) ^
+                               (static_cast<uint64_t>(static_cast<uint16_t>(score)) << 32) ^
+                               (isAffinity ? 0x1000000000000ull : 0ull);
+                    *ioHash *= 1099511628211ull;
+
+                    if (out->friendlyCount < 4096u)
+                    {
+                        BondsRawFriendly& dst = out->friendly[out->friendlyCount++];
+                        dst.charKey = ck;
+                        dst.score   = score;
+                        dst.isAff   = isAffinity;
+                    }
+                }
+            }
+        }
+
+        const uint32_t itemCount2 = *reinterpret_cast<const uint32_t*>(mapAddr + 0x04);
+        const uint32_t version2   = *reinterpret_cast<const uint32_t*>(mapAddr + 0x0C);
+        const uintptr_t nodes2    = *reinterpret_cast<const uintptr_t*>(mapAddr + 0x18);
+        return (itemCount1 == itemCount2 && version1 == version2 && nodes1 == nodes2);
+    }
+
+    static bool ReadLiveBondsSeh(uintptr_t userMgrGlobal,
+                                 uintptr_t charTableGlobal,
+                                 const compat::BondsLiveLayout& layout,
+                                 bool doDebugProbe,
+                                 BondsRawSnap* out)
+    {
+        if (!out || !userMgrGlobal || !charTableGlobal) return false;
+        out->sehFaulted     = false;
+        out->consistent     = false;
+        out->playerData     = 0;
+        out->hash           = 0;
+        out->friendlyCount  = 0;
+        out->recruitedCount = 0;
+        out->maritalCount   = 0;
+        out->probeFactionOk = false;
+        out->probeFactions  = 0;
+        out->probeMgmtCount = 0;
+
+        __try
+        {
+            if (!mem::Readable(userMgrGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t pUserMgr = *reinterpret_cast<const uintptr_t*>(userMgrGlobal);
+            if (!mem::Plausible(pUserMgr) || !mem::Readable(pUserMgr, 0x38)) return false;
+
+            const uintptr_t pUserSub = *reinterpret_cast<const uintptr_t*>(pUserMgr + 0x30);
+            if (!mem::Plausible(pUserSub) || !mem::Readable(pUserSub, 0x58)) return false;
+
+            const uintptr_t pUserCtx = *reinterpret_cast<const uintptr_t*>(pUserSub + 0x50);
+            if (!mem::Plausible(pUserCtx) || !mem::Readable(pUserCtx, 0x70)) return false;
+
+            const uintptr_t pPlayerData = *reinterpret_cast<const uintptr_t*>(pUserCtx + 0x68);
+            if (!mem::Plausible(pPlayerData) || !mem::Readable(pPlayerData, 0x198)) return false;
+            out->playerData = pPlayerData;
+
+            if (!mem::Readable(charTableGlobal, sizeof(uintptr_t))) return false;
+            const uintptr_t cm = *reinterpret_cast<const uintptr_t*>(charTableGlobal);
+            if (!mem::Plausible(cm) || !mem::Readable(cm, 0x28)) return false;
+            const uintptr_t charEntries = *reinterpret_cast<const uintptr_t*>(cm + 0x18);
+            const uint32_t  charRows    = *reinterpret_cast<const uint32_t*>(cm + 0x20);
+            if (!mem::Plausible(charEntries) || !charRows || charRows > 0x40000u ||
+                !mem::Readable(charEntries, static_cast<size_t>(charRows) * 0x30u))
+                return false;
+
+            uint64_t h = 1469598103934665603ull;
+            bool ok = true;
+
+            // 1) FriendlyManager (Friendly + per-playable Romance Affinity)
+            if (layout.friendlyValid)
+            {
+                const uintptr_t pFriendlyMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + layout.friendlyMgrOff);
+                if (mem::Plausible(pFriendlyMgr) && mem::Readable(pFriendlyMgr, layout.affinityVecOff + 0x10))
+                {
+                    if (!ReadFriendlyHashMapSeh(pFriendlyMgr + layout.friendlyMapOff,
+                                                charEntries, charRows,
+                                                layout.friendlyEntryStride,
+                                                layout.friendlyEntryExpOff,
+                                                layout.friendlyEntryRowOff,
+                                                false, out, &h))
+                    {
+                        ok = false;
+                    }
+
+                    const uintptr_t affPtr1 = *reinterpret_cast<const uintptr_t*>(pFriendlyMgr + layout.affinityVecOff);
+                    const uint32_t  affCnt1 = *reinterpret_cast<const uint32_t*>(pFriendlyMgr + layout.affinityVecOff + 0x08);
+                    if (ok && affCnt1 > 0 && affCnt1 <= 16u &&
+                        mem::Plausible(affPtr1) && mem::Readable(affPtr1, static_cast<size_t>(affCnt1) * 0x20u))
+                    {
+                        for (uint32_t p = 0; p < affCnt1; ++p)
+                        {
+                            if (!ReadFriendlyHashMapSeh(affPtr1 + static_cast<uintptr_t>(p) * 0x20u,
+                                                        charEntries, charRows,
+                                                        layout.friendlyEntryStride,
+                                                        layout.friendlyEntryExpOff,
+                                                        layout.friendlyEntryRowOff,
+                                                        true, out, &h))
+                            {
+                                ok = false;
+                                break;
+                            }
+                        }
+                    }
+                    const uintptr_t affPtr2 = *reinterpret_cast<const uintptr_t*>(pFriendlyMgr + layout.affinityVecOff);
+                    const uint32_t  affCnt2 = *reinterpret_cast<const uint32_t*>(pFriendlyMgr + layout.affinityVecOff + 0x08);
+                    if (affPtr1 != affPtr2 || affCnt1 != affCnt2) ok = false;
+                }
+            }
+
+            // 2) OwnedMercenaryManager (pPlayerData + 0x110): hired workers & comrades
+            {
+                const uintptr_t pMercMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + 0x110);
+                if (mem::Plausible(pMercMgr) && mem::Readable(pMercMgr, 0x28))
+                {
+                    const uintptr_t arr1 = *reinterpret_cast<const uintptr_t*>(pMercMgr + 0x18);
+                    const uint32_t  cnt1 = *reinterpret_cast<const uint32_t*>(pMercMgr + 0x20);
+                    const uint32_t  cap  = cnt1 <= 2048u ? cnt1 : 2048u;
+                    if (cap > 0 && mem::Plausible(arr1) && mem::Readable(arr1, static_cast<size_t>(cap) * sizeof(uintptr_t)))
+                    {
+                        for (uint32_t i = 0; i < cap; ++i)
+                        {
+                            const uintptr_t m = *reinterpret_cast<const uintptr_t*>(arr1 + static_cast<uintptr_t>(i) * sizeof(uintptr_t));
+                            if (!mem::Plausible(m) || !mem::Readable(m, 0x38)) continue;
+                            const uint16_t charRow = *reinterpret_cast<const uint16_t*>(m + 0x24);
+                            const uint64_t instNo  = *reinterpret_cast<const uint64_t*>(m + 0x28);
+                            if (charRow == 0xFFFF || charRow >= charRows || instNo == 0xFFFFFFFFFFFFFFFFull) continue;
+                            const uint32_t ck = *reinterpret_cast<const uint32_t*>(charEntries + static_cast<uintptr_t>(charRow) * 0x30u);
+                            if (!ck) continue;
+
+                            h ^= static_cast<uint64_t>(ck) ^ 0x2000000000000ull;
+                            h *= 1099511628211ull;
+                            if (out->recruitedCount < 2048u)
+                                out->recruited[out->recruitedCount++] = ck;
+                        }
+                    }
+                    const uintptr_t arr2 = *reinterpret_cast<const uintptr_t*>(pMercMgr + 0x18);
+                    const uint32_t  cnt2 = *reinterpret_cast<const uint32_t*>(pMercMgr + 0x20);
+                    if (arr1 != arr2 || cnt1 != cnt2) ok = false;
+                }
+            }
+
+            // 3) FieldManager marital vector (pPlayerData + fieldMgrOff -> +maritalVecPtrOff/+maritalVecCountOff)
+            if (layout.maritalValid)
+            {
+                const uintptr_t pFieldMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + layout.fieldMgrOff);
+                if (mem::Plausible(pFieldMgr) && mem::Readable(pFieldMgr, layout.maritalVecCountOff + 4u))
+                {
+                    const uintptr_t outerPtr1 = *reinterpret_cast<const uintptr_t*>(pFieldMgr + layout.maritalVecPtrOff);
+                    const uint32_t  outerCnt1 = *reinterpret_cast<const uint32_t*>(pFieldMgr + layout.maritalVecCountOff);
+                    if (outerCnt1 > 0 && outerCnt1 <= 16u &&
+                        mem::Plausible(outerPtr1) && mem::Readable(outerPtr1, static_cast<size_t>(outerCnt1) * 0x10u))
+                    {
+                        for (uint32_t p = 0; p < outerCnt1; ++p)
+                        {
+                            const uintptr_t slot = outerPtr1 + static_cast<uintptr_t>(p) * 0x10u;
+                            const uintptr_t innerPtr = *reinterpret_cast<const uintptr_t*>(slot + 0x00);
+                            const uint32_t  innerCnt = *reinterpret_cast<const uint32_t*>(slot + 0x08);
+                            if (!innerCnt || innerCnt > 2048u || !mem::Plausible(innerPtr) ||
+                                !mem::Readable(innerPtr, static_cast<size_t>(innerCnt) * layout.maritalEntryStride))
+                                continue;
+
+                            for (uint32_t j = 0; j < innerCnt; ++j)
+                            {
+                                const uintptr_t ent = innerPtr + static_cast<uintptr_t>(j) * layout.maritalEntryStride;
+                                const uint16_t  charRow = *reinterpret_cast<const uint16_t*>(ent + layout.maritalCharRowOff);
+                                const uint8_t   mState  = *reinterpret_cast<const uint8_t*>(ent + layout.maritalStateOff);
+                                if (charRow == 0xFFFF || charRow >= charRows || mState > Bonds::kRelDivorced) continue;
+                                const uint32_t ck = *reinterpret_cast<const uint32_t*>(charEntries + static_cast<uintptr_t>(charRow) * 0x30u);
+                                if (!ck) continue;
+
+                                h ^= static_cast<uint64_t>(ck) ^ (static_cast<uint64_t>(mState) << 32) ^ 0x3000000000000ull;
+                                h *= 1099511628211ull;
+                                if (out->maritalCount < 512u)
+                                {
+                                    BondsRawMarital& dst = out->marital[out->maritalCount++];
+                                    dst.charKey = ck;
+                                    dst.state   = mState;
+                                }
+                            }
+                        }
+                    }
+                    const uintptr_t outerPtr2 = *reinterpret_cast<const uintptr_t*>(pFieldMgr + layout.maritalVecPtrOff);
+                    const uint32_t  outerCnt2 = *reinterpret_cast<const uint32_t*>(pFieldMgr + layout.maritalVecCountOff);
+                    if (outerPtr1 != outerPtr2 || outerCnt1 != outerCnt2) ok = false;
+                }
+            }
+
+            // 4) Optional read-only DebugLog diagnostic probe for FactionManager (+0x188 -> +0x18)
+            if (doDebugProbe)
+            {
+                const uintptr_t pFactionMgr = *reinterpret_cast<const uintptr_t*>(pPlayerData + 0x188);
+                if (mem::Plausible(pFactionMgr) && mem::Readable(pFactionMgr, 0x20))
+                {
+                    const uintptr_t pFacData = *reinterpret_cast<const uintptr_t*>(pFactionMgr + 0x18);
+                    if (mem::Plausible(pFacData) && mem::Readable(pFacData, 0x40))
+                    {
+                        const uint32_t mgmtCnt = *reinterpret_cast<const uint32_t*>(pFacData + 0x28);
+                        const uint32_t facCnt  = *reinterpret_cast<const uint32_t*>(pFacData + 0x38);
+                        if (mgmtCnt <= 512u && facCnt <= 512u)
+                        {
+                            out->probeFactionOk = true;
+                            out->probeFactions  = facCnt;
+                            out->probeMgmtCount = mgmtCnt;
+                        }
+                    }
+                }
+            }
+
+            out->consistent = ok;
+            out->hash       = h;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            out->sehFaulted = true;
+            out->consistent = false;
+        }
+        return true;
+    }
+
+    static void SyncLiveBonds(const Config& cfg, DWORD now)
+    {
+        static bool      s_loggedInit       = false;
+        static bool      s_loggedFirstSync  = false;
+        static bool      s_loggedDebugProbe = false;
+        static DWORD     s_lastPollAt       = 0;
+        static bool      s_haveCommitted    = false;
+        static uintptr_t s_prevPlayerData   = 0;
+        static uint64_t  s_prevHash         = 0;
+        static uint64_t  s_seenEpoch        = 0;
+        static BondsRawSnap s_snap{};
+        static std::unordered_set<uint32_t> s_loggedUnmatched;
+
+        const uint64_t curEpoch = g_trackingSyncEpoch.load(std::memory_order_acquire);
+        if (s_seenEpoch != curEpoch)
+        {
+            s_seenEpoch        = curEpoch;
+            s_lastPollAt       = 0;
+            s_haveCommitted    = false;
+            s_prevPlayerData   = 0;
+            s_prevHash         = 0;
+            s_loggedDebugProbe = false;
+        }
+
+        if (s_lastPollAt != 0 && (now - s_lastPollAt) < 1500u) return;
+        s_lastPollAt = now ? now : 1;
+
+        const uintptr_t userMgrGlobal = game::UserManagerGlobal();
+        uint32_t chrRows = 0;
+        const uintptr_t charTableGlobal = game::CharacterInfoTable(&chrRows);
+        const compat::BondsLiveLayout& layout = game::BondsLayout();
+        const bool canRead = (userMgrGlobal != 0 && charTableGlobal != 0 &&
+                              (layout.friendlyValid || layout.maritalValid));
+
+        if (!s_loggedInit)
+        {
+            s_loggedInit = true;
+            if (canRead)
+            {
+                LOG("[bonds-live] ready: UserManager=+0x%llX characterinfo=+0x%llX (%u rows) FriendlyMgr=+0x%X(%s) FieldMgr=+0x%X(%s)",
+                    static_cast<unsigned long long>(mem::Rva(userMgrGlobal)),
+                    static_cast<unsigned long long>(mem::Rva(charTableGlobal)),
+                    chrRows,
+                    layout.friendlyMgrOff, layout.friendlyValid ? "ok" : "off",
+                    layout.fieldMgrOff, layout.maritalValid ? "ok" : "off");
+            }
+            else
+            {
+                LOG("[bonds-live] disabled: UserManager=+0x%llX characterinfo=+0x%llX friendly=%d marital=%d (fail-closed)",
+                    static_cast<unsigned long long>(userMgrGlobal ? mem::Rva(userMgrGlobal) : 0),
+                    static_cast<unsigned long long>(charTableGlobal ? mem::Rva(charTableGlobal) : 0),
+                    layout.friendlyValid ? 1 : 0,
+                    layout.maritalValid ? 1 : 0);
+            }
+        }
+
+        if (!canRead)
+        {
+            Bonds::ClearLiveState(Bonds::LiveSyncStatus::Unavailable);
+            return;
+        }
+
+        const bool wantProbe = cfg.debugLog && !s_loggedDebugProbe;
+        if (!ReadLiveBondsSeh(userMgrGlobal, charTableGlobal, layout, wantProbe, &s_snap))
+        {
+            if (s_haveCommitted)
+            {
+                s_haveCommitted  = false;
+                s_prevPlayerData = 0;
+                s_prevHash       = 0;
+                Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+            }
+            else
+            {
+                Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+            }
+            return;
+        }
+        if (s_snap.sehFaulted || !s_snap.consistent) return;
+
+        if (wantProbe && s_snap.probeFactionOk)
+        {
+            s_loggedDebugProbe = true;
+            LOG("[bonds-live] probe: FactionManager(+0x188->+0x18) factions=%u managements=%u",
+                s_snap.probeFactions, s_snap.probeMgmtCount);
+        }
+
+        if (s_haveCommitted &&
+            s_snap.playerData == s_prevPlayerData &&
+            s_snap.hash       == s_prevHash)
+        {
+            return;
+        }
+
+        Bonds::LoadCatalog();
+        const int64_t tsNow = static_cast<int64_t>(std::time(nullptr));
+
+        std::unordered_map<uint32_t, Bonds::BondLiveState> liveMap;
+        liveMap.reserve(1024);
+
+        uint32_t unmatchedFriendly = 0;
+        uint32_t sampleUnmatched[5] = {};
+        uint32_t sampleUnmatchedN = 0;
+
+        // 1) Friendly & Romance Affinity records
+        for (uint32_t i = 0; i < s_snap.friendlyCount; ++i)
+        {
+            const BondsRawFriendly& rf = s_snap.friendly[i];
+            const Bonds::BondNpc* npc = Bonds::Find(rf.charKey);
+            if (!npc)
+            {
+                ++unmatchedFriendly;
+                if (s_loggedUnmatched.size() < 5 && s_loggedUnmatched.insert(rf.charKey).second && sampleUnmatchedN < 5)
+                    sampleUnmatched[sampleUnmatchedN++] = rf.charKey;
+                continue;
+            }
+            Bonds::BondLiveState& dst = liveMap[rf.charKey];
+            dst.synced    = true;
+            dst.liveKnown = true;
+            dst.updatedAt = tsNow;
+            if (rf.isAff)
+            {
+                if (!dst.hasLiveAffinity || rf.score > dst.liveAffinity)
+                    dst.liveAffinity = rf.score;
+                dst.hasLiveAffinity = true;
+            }
+            else
+            {
+                if (!dst.hasLiveFriendly || rf.score > dst.liveFriendly)
+                    dst.liveFriendly = rf.score;
+                dst.hasLiveFriendly = true;
+            }
+        }
+
+        // 2) Recruited workers / comrades from OwnedMercenaryManager
+        for (uint32_t i = 0; i < s_snap.recruitedCount; ++i)
+        {
+            const uint32_t ck = s_snap.recruited[i];
+            const Bonds::BondNpc* npc = Bonds::Find(ck);
+            if (!npc || !npc->IsWorker()) continue;
+            Bonds::BondLiveState& dst = liveMap[ck];
+            dst.synced        = true;
+            dst.liveKnown     = true;
+            dst.liveRecruited = true;
+            dst.updatedAt     = tsNow;
+        }
+
+        // 3) Marriage / Dating / Spouse / Divorced from FieldManager marital vector
+        for (uint32_t i = 0; i < s_snap.maritalCount; ++i)
+        {
+            const BondsRawMarital& rm = s_snap.marital[i];
+            const Bonds::BondNpc* npc = Bonds::Find(rm.charKey);
+            if (!npc) continue;
+            Bonds::BondLiveState& dst = liveMap[rm.charKey];
+            dst.synced            = true;
+            dst.liveKnown         = true;
+            dst.hasLiveMarriage   = true;
+            dst.liveMarriageState = Bonds::MergeMaritalState(dst.liveMarriageState, rm.state);
+            dst.updatedAt         = tsNow;
+        }
+
+        std::vector<std::pair<uint32_t, Bonds::BondLiveState>> entries;
+        entries.reserve(liveMap.size());
+        Bonds::BondLiveSnapshot summary{};
+        summary.status     = Bonds::LiveSyncStatus::Active;
+        summary.lastSyncAt = tsNow;
+        for (const auto& kv : liveMap)
+        {
+            const Bonds::BondLiveState& ls = kv.second;
+            ++summary.matchedCount;
+            if (ls.hasLiveFriendly) ++summary.friendlyCount;
+            if (ls.HasDisplayScore() && ls.DisplayScore() != 0) ++summary.nonZeroCount;
+            if (ls.hasLiveAffinity) ++summary.affinityCount;
+            if (ls.liveRecruited) ++summary.recruitedCount;
+            if (ls.hasLiveMarriage && ls.liveMarriageState != Bonds::kRelNone) ++summary.marriageCount;
+            entries.emplace_back(kv.first, ls);
+        }
+
+        Bonds::ApplyLiveSnapshot(Bonds::LiveSyncStatus::Active, entries, summary);
+
+        s_haveCommitted  = true;
+        s_prevPlayerData = s_snap.playerData;
+        s_prevHash       = s_snap.hash;
+
+        if (!s_loggedFirstSync || summary.matchedCount > 0 || summary.recruitedCount > 0 || summary.marriageCount > 0)
+        {
+            s_loggedFirstSync = true;
+            LOG("[bonds-live] synced: matched=%d (friendly=%d, nonzero=%d, affinity=%d, recruited=%d, marriage=%d) raw_friendly=%u unmatched=%u",
+                summary.matchedCount, summary.friendlyCount, summary.nonZeroCount,
+                summary.affinityCount, summary.recruitedCount, summary.marriageCount,
+                s_snap.friendlyCount, unmatchedFriendly);
+            if (sampleUnmatchedN > 0)
+            {
+                char ub[128] = {};
+                int w = 0;
+                for (uint32_t k = 0; k < sampleUnmatchedN; ++k)
+                    w += snprintf(ub + w, sizeof ub - w, "%s%u", k ? "," : "", sampleUnmatched[k]);
+                LOG("[bonds-live] sample unmatched non-bond charKeys (capped): %s", ub);
+            }
+        }
+    }
+
     static void Scan(const Config& cfg, bool act, bool burst)
     {
         const DWORD now = GetTickCount();
@@ -7404,6 +7919,10 @@ namespace ml::loot
                 g_hadActiveSession = false;
                 TriggerPauseOnSaveChange(cfg, "ActorManager unloaded");
             }
+            const auto& bl = game::BondsLayout();
+            Bonds::ClearLiveState((game::UserManagerGlobal() && (bl.friendlyValid || bl.maritalValid))
+                                      ? Bonds::LiveSyncStatus::WaitingSave
+                                      : Bonds::LiveSyncStatus::Unavailable);
             g_deadSince.clear();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
@@ -7930,6 +8449,7 @@ namespace ml::loot
         LearnFromInventory(cfg, now);
         if (g_me) SyncOwnedRoster(cfg, now);
         if (g_me) SyncLearnedKnowledge(cfg, now);
+        if (g_me) SyncLiveBonds(cfg, now);
         // Issue #32. Pets and companions follow the filters, off by default.
         if (cfg.petFilter && g_me) PetFilterTick(cfg, now);
         // Issue #32 probe, kept behind DeleteTestName in the ini and the
@@ -9134,6 +9654,10 @@ namespace ml::loot
                     // Arming one held the break back a pass at a time while it waited
                     // for a fill. Issue #223.
                     if (BreakableContainer(k.node, k.nodeType)) continue;
+                    if (guards::IsEmptyYieldBreakableContainer(
+                            k.nodeType != nullptr,
+                            k.nodeType && k.nodeType->breaks,
+                            k.nodeType && !k.nodeType->yields.empty())) continue;
                     // Arming used to consult no looting switch whatsoever. It
                     // reached for a node whose kind the player had turned off,
                     // and the verdict that would have refused it never ran,
@@ -10266,6 +10790,10 @@ namespace ml::loot
     void ResetTrackingSyncCaches()
     {
         g_trackingSyncEpoch.fetch_add(1, std::memory_order_acq_rel);
+        const auto& bl = game::BondsLayout();
+        Bonds::ClearLiveState((game::UserManagerGlobal() && (bl.friendlyValid || bl.maritalValid))
+                                  ? Bonds::LiveSyncStatus::WaitingSave
+                                  : Bonds::LiveSyncStatus::Unavailable);
         std::lock_guard<std::mutex> lk(g_mu);
         g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
     }

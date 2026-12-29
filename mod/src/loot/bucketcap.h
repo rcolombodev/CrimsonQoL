@@ -26,24 +26,75 @@ namespace ml::loot
         bool     shouldRestore  = false;
         uint16_t restoreCap     = 0;
         bool     corruptExpands = false;
+        bool     usedDerived    = false;
     };
 
+    // Returns the authoritative vanilla expansion count for a bucket:
+    //  - On server holders (ServerApplyExpandMem / ApplyInventoryExpand /
+    //    ServerExpandInvItem / HolderExpandInv / HolderExpandSlotNoLock),
+    //    +0x18 (savedExpands) is the exact clamped applied expansion sum while
+    //    +0x1A (setExpands) is 0.
+    //  - On client holders synced via SetInventoryExpand, +0x1A holds the
+    //    synced base expansion while subsequent HolderExpandInv adds to +0x18.
+    //  - Corrupted +0x18 (> kMaxPlausibleExpands) is returned verbatim so
+    //    corruption detection is never masked.
+    inline uint16_t EffectiveBucketExpands(uint16_t savedExpands, uint16_t setExpands = 0)
+    {
+        if (savedExpands > kMaxPlausibleExpands)
+            return savedExpands;
+        if (setExpands > 0 && setExpands <= kMaxPlausibleExpands)
+        {
+            const uint32_t sum = static_cast<uint32_t>(savedExpands) + static_cast<uint32_t>(setExpands);
+            return (sum <= 0xFFFFu) ? static_cast<uint16_t>(sum) : savedExpands;
+        }
+        return savedExpands;
+    }
+
+    // Chooses the vanilla cap baseline to store in VanillaBucketCapCache.
+    // Prefers authoritative `min(baseSlots + currentExpands, maxCap)` whenever
+    // `hasBaseSlots` is true and expands are not corrupt; never records a cap
+    // exceeding `maxCap` (when `maxCap > 0`) so inflated caps cannot poison
+    // the baseline cache. Returns false if no safe vanilla cap can be recorded.
+    inline bool ComputeSafeVanillaBaseline(uint16_t observedCap,
+                                           uint16_t currentExpands,
+                                           bool hasBaseSlots,
+                                           uint16_t baseSlots,
+                                           uint16_t maxCap,
+                                           uint16_t* outVanillaCap)
+    {
+        if (!outVanillaCap) return false;
+        if (hasBaseSlots && baseSlots > 0 && currentExpands <= kMaxPlausibleExpands)
+        {
+            uint32_t derived = static_cast<uint32_t>(baseSlots) + static_cast<uint32_t>(currentExpands);
+            if (maxCap > 0 && derived > static_cast<uint32_t>(maxCap))
+                derived = static_cast<uint32_t>(maxCap);
+            if (derived > 0 && derived <= 0xFFFFu)
+            {
+                *outVanillaCap = static_cast<uint16_t>(derived);
+                return true;
+            }
+        }
+        if (observedCap == 0) return false;
+        if (maxCap > 0 && observedCap > maxCap) return false;
+        *outVanillaCap = observedCap;
+        return true;
+    }
+
     // Plans whether Bucket::cap (+0x14) must be temporarily restored to its true
-    // unmodded vanilla cap before calling the game's ApplyInventoryExpand
-    // (0x14277D000 -> ClampExpandDelta 0x14D6C04F0). Without this restore:
-    //  - When InventoryInfo.maxCap >= 1460, ClampExpandDelta computes
-    //    min(base + reqExpands + delta, maxCap) - cap(1460) < 0, causing
-    //    `add word ptr [rdi+0x18], ax` to underflow saved expands to ~64136.
-    //  - When InventoryInfo.maxCap < 1460, ClampExpandDelta returns 0 and
-    //    silently drops the expansion from +0x18 while +0x16 still increments.
-    // Already-corrupted expands (> kMaxPlausibleExpands) are flagged for
-    // diagnostics only and never silently mutated.
+    // unmodded vanilla cap before calling any game expansion routine
+    // (ClampExpandDelta 0x14D6C04F0 / ServerExpandInvItem 0x142FB6000 / etc.).
+    // Authoritative precedence: when `hasBaseSlots` is true and expands are not
+    // corrupt, `derivedVanilla = min(baseSlots + currentExpands, maxCap)` always
+    // takes precedence over `savedVanillaCap` so a stale or poisoned cache entry
+    // can never override the true vanilla cap. `savedVanillaCap` is used strictly
+    // as a fallback when `hasBaseSlots` is unavailable or `corruptExpands` is true.
     inline ExpandRestorePlan PlanVanillaCapRestoreForExpand(uint16_t currentCap,
                                                             uint16_t currentExpands,
                                                             bool hasSavedVanilla,
                                                             uint16_t savedVanillaCap,
                                                             bool hasBaseSlots = false,
-                                                            uint16_t baseSlots = 0)
+                                                            uint16_t baseSlots = 0,
+                                                            uint16_t maxCap = 0)
     {
         ExpandRestorePlan plan{};
         if (currentExpands > kMaxPlausibleExpands)
@@ -51,17 +102,26 @@ namespace ml::loot
 
         uint16_t vanillaCap = 0;
         bool known = false;
-        if (hasSavedVanilla)
+        if (hasBaseSlots && baseSlots > 0 && !plan.corruptExpands)
         {
-            vanillaCap = savedVanillaCap;
-            known = true;
-        }
-        else if (hasBaseSlots && !plan.corruptExpands)
-        {
-            const uint32_t sum = static_cast<uint32_t>(baseSlots) + static_cast<uint32_t>(currentExpands);
-            if (sum <= 0xFFFFu)
+            uint32_t derived = static_cast<uint32_t>(baseSlots) + static_cast<uint32_t>(currentExpands);
+            if (maxCap > 0 && derived > static_cast<uint32_t>(maxCap))
+                derived = static_cast<uint32_t>(maxCap);
+            if (derived > 0 && derived <= 0xFFFFu)
             {
-                vanillaCap = static_cast<uint16_t>(sum);
+                vanillaCap = static_cast<uint16_t>(derived);
+                known = true;
+                plan.usedDerived = true;
+            }
+        }
+        else if (hasSavedVanilla)
+        {
+            uint16_t candidate = savedVanillaCap;
+            if (maxCap > 0 && candidate > maxCap)
+                candidate = maxCap;
+            if (candidate > 0)
+            {
+                vanillaCap = candidate;
                 known = true;
             }
         }
@@ -72,6 +132,56 @@ namespace ml::loot
             plan.restoreCap = vanillaCap;
         }
         return plan;
+    }
+
+    // Pure read-only evaluation for CheckInventoryMaxSlotCount [420] (0x1425F0A20)
+    // when a known player bucket's cap (+0x14) is inflated above InventoryInfo->maxCap (+0x12).
+    // Returns:
+    //   1 when derivedVanilla != maxCap (not maxed -> auto-expand +3 branch)
+    //   0 when derivedVanilla == maxCap (maxed -> sellable Medium Bag 1003852 branch)
+    //   origResult unchanged if uninflated, invalid (origResult > 1), maxCap == 0,
+    //   baseSlots == 0, or expands are corrupt.
+    inline uint8_t EvaluateCheckInventoryMaxSlotCount(uint8_t origResult,
+                                                      uint16_t currentCap,
+                                                      uint16_t currentExpands,
+                                                      uint16_t baseSlots,
+                                                      uint16_t maxCap)
+    {
+        if (origResult > 1u || baseSlots == 0 || maxCap == 0 || currentCap <= maxCap)
+            return origResult;
+        if (currentExpands > kMaxPlausibleExpands)
+            return origResult;
+        uint32_t derived = static_cast<uint32_t>(baseSlots) + static_cast<uint32_t>(currentExpands);
+        if (derived > static_cast<uint32_t>(maxCap))
+            derived = static_cast<uint32_t>(maxCap);
+        return (static_cast<uint16_t>(derived) != maxCap) ? 1u : 0u;
+    }
+
+    // Pure read-only evaluation for the vendor expansion pre-check cap read
+    // (0x143076415 -> GetActorBucketCap 0x14B40D3F0).
+    // The vendor handler computes `InventoryInfo->maxCap < currentCap + delta * buyCount`
+    // and returns `eErrNoTryOverExpandInventorySlot` (0x147034A78) when true.
+    // When a known player's bucket cap (+0x14) is inflated above `maxCap` and
+    // expands are uncorrupted, returns `derivedVanilla = min(baseSlots + currentExpands, maxCap)`:
+    //   - Players below 240 real slots (e.g. 50/240 inflated to 1460) see 50 and can buy.
+    //   - Players at 240 real slots (50+190=240 inflated to 1460) see 240 and stay
+    //     blocked just like vanilla (vendors do not grant a sellable fallback bag).
+    inline uint16_t EvaluateVendorExpandCapPrecheck(uint16_t origCap,
+                                                    uint16_t currentCap,
+                                                    uint16_t currentExpands,
+                                                    uint16_t baseSlots,
+                                                    uint16_t maxCap)
+    {
+        if (baseSlots == 0 || maxCap == 0)
+            return origCap;
+        if (origCap <= maxCap || currentCap <= maxCap)
+            return origCap;
+        if (currentExpands > kMaxPlausibleExpands)
+            return origCap;
+        uint32_t derived = static_cast<uint32_t>(baseSlots) + static_cast<uint32_t>(currentExpands);
+        if (derived > static_cast<uint32_t>(maxCap))
+            derived = static_cast<uint32_t>(maxCap);
+        return static_cast<uint16_t>(derived);
     }
 
     // Exact mirror of CrimsonDesert.exe ClampExpandDelta (0x14D6C04F0) +
@@ -97,6 +207,54 @@ namespace ml::loot
         cap        = static_cast<uint16_t>(cap + static_cast<uint16_t>(clampedDelta));
         reqExpands = static_cast<uint16_t>(reqExpands + delta);
         expands    = static_cast<uint16_t>(expands + static_cast<uint16_t>(clampedDelta));
+    }
+
+    // Exact mirror of CrimsonDesert.exe ServerExpandInvItem (0x142FB6000):
+    // calls ClampExpandDelta (0x142FB6385), then if clampedDelta == 0 checks
+    // InventoryInfo.maxCap == bucket.cap (0x142FB6A34) and returns
+    // eErrNoInvalidCount (298648703 / 0x11CD047F) on mismatch.
+    inline constexpr uint32_t kErrNoInvalidCount = 298648703u; // 0x11CD047F
+
+    inline uint32_t SimulateGameServerExpandInvItem(uint16_t& cap,
+                                                    uint16_t& reqExpands,
+                                                    uint16_t& expands,
+                                                    uint16_t baseSlots,
+                                                    uint16_t maxCap,
+                                                    uint16_t delta)
+    {
+        int16_t firstClamped = 0;
+        if (static_cast<int16_t>(maxCap) >= static_cast<int16_t>(cap))
+        {
+            const int32_t desired = static_cast<int32_t>(static_cast<int16_t>(baseSlots))
+                                  + static_cast<int32_t>(static_cast<int16_t>(reqExpands))
+                                  + static_cast<int32_t>(static_cast<int16_t>(delta));
+            const int32_t limit = static_cast<int32_t>(static_cast<int16_t>(maxCap));
+            const int16_t target = static_cast<int16_t>(desired < limit ? desired : limit);
+            firstClamped = static_cast<int16_t>(target - static_cast<int16_t>(cap));
+        }
+        const uint16_t bx = static_cast<uint16_t>(firstClamped);
+        if (bx == 0)
+            return (cap == maxCap) ? 0u : kErrNoInvalidCount;
+        SimulateGameApplyInventoryExpand(cap, reqExpands, expands, baseSlots, maxCap, bx);
+        return 0u;
+    }
+
+    // Exact mirror of CrimsonDesert.exe HolderExpandSlotNoLock (0x14C92A1D0,
+    // thunk 0x1424655C0, locked caller 0x1424618B0): when delta == 0, checks
+    // InventoryInfo->maxCap (+0x12) == bucket->cap (+0x14) and returns
+    // eErrNoInvalidCount (298648703 / 0x11CD047F) on mismatch; otherwise calls
+    // ClampExpandDelta (0x14D6C04F0) and updates +0x14/+0x16/+0x18 directly.
+    inline uint32_t SimulateGameHolderExpandSlotNoLock(uint16_t& cap,
+                                                       uint16_t& reqExpands,
+                                                       uint16_t& expands,
+                                                       uint16_t baseSlots,
+                                                       uint16_t maxCap,
+                                                       uint16_t delta)
+    {
+        if (delta == 0)
+            return (cap == maxCap) ? 0u : kErrNoInvalidCount;
+        SimulateGameApplyInventoryExpand(cap, reqExpands, expands, baseSlots, maxCap, delta);
+        return 0u;
     }
 
     // Fixed-size cache of true unmodded vanilla caps per Bucket* pointer so
@@ -293,10 +451,12 @@ namespace ml::loot
     }
 
     // Strict allow-list of InventoryInfo row names that represent expandable
-    // player storage chests. Excludes Money, Character (bag), Pearl*, Quest,
-    // Wagon, PetAndVehicle, CampWareHouse, Bank, CampStraw, Recovery, Kuku,
-    // InvisibleInventory, Housing_Collecting (fixed 958), BirdFeed (fixed 50),
-    // Ship, and any equipment/unknown buckets.
+    // player storage chests (base WareHouse + housing chests + dlc_01 island
+    // warehouses). Excludes Money, Character (bag), Pearl*, Quest, Wagon,
+    // PetAndVehicle, CampWareHouse (camp-specific storage with separate UI/slot
+    // error), Bank, CampStraw, Recovery, Kuku, InvisibleInventory,
+    // Housing_Collecting (fixed 958), BirdFeed (fixed 50), Ship, and any
+    // equipment/unknown buckets.
     inline bool IsExpandableStorageTypeName(const char* invTypeName)
     {
         if (!invTypeName || !invTypeName[0]) return false;
@@ -306,6 +466,9 @@ namespace ml::loot
             "Housing_Refrigerator",
             "Housing_Symbol",
             "Housing_GatheredMaterials",
+            "XamacaWareHouse",
+            "SpagnolaWareHouse",
+            "DragnarWareHouse",
         };
         for (const char* name : kAllowed)
             if (EqualsCI(invTypeName, name)) return true;
@@ -315,7 +478,7 @@ namespace ml::loot
     struct BucketCapPolicy
     {
         uint16_t bagType = 0xFFFF;
-        uint16_t storageTypes[8] = {};
+        uint16_t storageTypes[16] = {};
         uint8_t  storageTypeCount = 0;
 
         void AddStorageType(uint16_t t)
@@ -323,7 +486,7 @@ namespace ml::loot
             if (t == 0xFFFF) return;
             for (uint8_t i = 0; i < storageTypeCount; ++i)
                 if (storageTypes[i] == t) return;
-            if (storageTypeCount < 8)
+            if (storageTypeCount < 16)
                 storageTypes[storageTypeCount++] = t;
         }
 
@@ -437,6 +600,17 @@ namespace ml::loot
             __try { *reinterpret_cast<volatile uint16_t*>(addr) = val; return true; }
             __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
         }
+    }
+
+    // Pre-check before calling CrimsonDesert.exe own_check (+0x29AE731..+0x29AE735):
+    // own_check reads rcx = [target + 0x68] (kOff_Ent_Comps) and dereferences
+    // [rcx + 0x20] without null-checking rcx. Verifying comps != 0 avoids the
+    // first-chance 0xC0000005 AV when an entity tears down concurrently.
+    inline bool HasValidOwnCheckTargetComps(uintptr_t target)
+    {
+        if (!target) return false;
+        uintptr_t comps = 0;
+        return detail::SafeReadPtr(target + ml::sig::kOff_Ent_Comps, &comps) && comps != 0;
     }
 
     // Updates only Bucket::cap (+0x14), never touching expands (+0x18).

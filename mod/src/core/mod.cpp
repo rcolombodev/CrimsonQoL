@@ -20,6 +20,7 @@
 #include "state.h"
 #include "../hooks/dx12_hook.h"
 #include "../loot/bonds.h"
+#include "../loot/trade.h"
 #include "../loot/engine.h"
 #include "../version.h"
 
@@ -932,6 +933,7 @@ namespace ml::Mod
             MapPins::Load();
             OpenedChests::Load();
             Bonds::Load();
+            Trade::LoadCatalog();
 
             State::Get().dataReady.store(true, std::memory_order_release);
 

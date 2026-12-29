@@ -26,9 +26,10 @@ namespace ml
 
     struct CheckEntryState
     {
-        bool    seen   = false;
-        int     manual = -1; // -1 = auto (owned when seen), 1 = force owned, 0 = force missing
-        int64_t found  = 0;  // Unix timestamp when first obtained
+        bool    seen     = false;
+        int     manual   = -1;    // -1 = auto (owned when seen), 1 = force owned, 0 = force missing
+        int64_t found    = 0;     // Unix timestamp when first obtained
+        bool    deferred = false; // temporary hide/defer from Nearest & active unobtained guidance
 
         bool IsOwned() const { return manual == 1 || (manual == -1 && seen); }
     };
@@ -118,11 +119,20 @@ namespace ml
 
         bool IsOwned(uint32_t key);
         bool IsMissing(uint32_t key);
+        bool IsDeferred(uint32_t key);
+        bool IsNearestEligible(uint32_t key);
+        int  DeferredCount();
         CheckEntryState StateOf(uint32_t key);
 
         // Cycles manual override (-1 -> 1 -> 0 -> -1) or sets it explicitly.
         void SetManual(uint32_t key, int manual);
         void CycleManual(uint32_t key);
+        // Temporarily hides/defers an unobtained item from Nearest selection,
+        // HUD/compass/route guidance, and the default active unobtained view.
+        // Auto-clears when the item is obtained (live or manual).
+        void SetDeferred(uint32_t key, bool deferred);
+        // Unhides all currently hidden/deferred items at once. Returns count cleared.
+        int  ClearAllDeferred();
 
         ChecklistStats ComputeStats();
 

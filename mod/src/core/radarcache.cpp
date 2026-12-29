@@ -31,6 +31,11 @@ namespace ml::RadarCache
             return Checklist::IsOwned(key);
         }
 
+        bool DefaultDeferred(uint32_t key)
+        {
+            return Checklist::IsDeferred(key);
+        }
+
         bool DefaultOpened(float x, float y, float z)
         {
             return OpenedChests::IsOpened(x, y, z);
@@ -56,6 +61,7 @@ namespace ml::RadarCache
                hideOwned == q.hideOwned &&
                hideOpenedChests == q.hideOpenedChests &&
                acquireOnly == q.acquireOnly &&
+               hideDeferred == q.hideDeferred &&
                checklistVer == cVer &&
                openedChestsVer == oVer &&
                indexGen == idxGen;
@@ -146,7 +152,8 @@ namespace ml::RadarCache
                                                              uint64_t checklistVer,
                                                              uint64_t openedChestsVer,
                                                              const OwnedFn& isOwnedFn,
-                                                             const OpenedChestFn& isOpenedFn)
+                                                             const OpenedChestFn& isOpenedFn,
+                                                             const DeferredFn& isDeferredFn)
     {
         const int32_t cx = QuantizeCoord(q.px);
         const int32_t cz = QuantizeCoord(q.pz);
@@ -165,6 +172,7 @@ namespace ml::RadarCache
 
         const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
         const OpenedChestFn& openedCheck = isOpenedFn ? isOpenedFn : OpenedChestFn(DefaultOpened);
+        const DeferredFn& deferredCheck = isDeferredFn ? isDeferredFn : DeferredFn(DefaultDeferred);
 
         size_t targetIdx = 0;
         for (size_t i = 0; i < kQuerySlots; ++i)
@@ -205,6 +213,7 @@ namespace ml::RadarCache
                     if (q.minTier > 0 && sn.tier < q.minTier) continue;
 
                     if (q.hideOwned && ownedCheck(sn.key)) continue;
+                    if (q.hideDeferred && deferredCheck(sn.key)) continue;
                     if (q.hideOpenedChests && sn.isChest && openedCheck(sn.x, sn.y, sn.z)) continue;
 
                     target.nodes.push_back(sn);
@@ -222,6 +231,7 @@ namespace ml::RadarCache
         target.key.hideOwned = q.hideOwned;
         target.key.hideOpenedChests = q.hideOpenedChests;
         target.key.acquireOnly = q.acquireOnly;
+        target.key.hideDeferred = q.hideDeferred;
         target.key.checklistVer = checklistVer;
         target.key.openedChestsVer = openedChestsVer;
         target.key.indexGen = m_indexGen;
@@ -239,7 +249,8 @@ namespace ml::RadarCache
                                          StaticNode* outNode,
                                          float* outDist,
                                          const OwnedFn& isOwnedFn,
-                                         const OpenedChestFn& isOpenedFn) const
+                                         const OpenedChestFn& isOpenedFn,
+                                         const DeferredFn& isDeferredFn) const
     {
         (void)checklistVer;
         (void)openedChestsVer;
@@ -247,6 +258,7 @@ namespace ml::RadarCache
 
         const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
         const OpenedChestFn& openedCheck = isOpenedFn ? isOpenedFn : OpenedChestFn(DefaultOpened);
+        const DeferredFn& deferredCheck = isDeferredFn ? isDeferredFn : DeferredFn(DefaultDeferred);
 
         bool found = false;
         float bestD2 = (maxRadius > 0.0f) ? (maxRadius * maxRadius) : 1e24f;
@@ -281,6 +293,7 @@ namespace ml::RadarCache
                 if (d2 >= bestD2) continue;
 
                 if (q.hideOwned && ownedCheck(sn.key)) continue;
+                if (q.hideDeferred && deferredCheck(sn.key)) continue;
                 if (q.hideOpenedChests && sn.isChest && openedCheck(sn.x, sn.y, sn.z)) continue;
 
                 found = true;
@@ -304,7 +317,8 @@ namespace ml::RadarCache
                                              std::vector<RadarMarker>& outMarkers,
                                              const OwnedFn& isOwnedFn,
                                              const OpenedChestFn& isOpenedFn,
-                                             const GoalNeedFn& isGoalNeedFn)
+                                             const GoalNeedFn& isGoalNeedFn,
+                                             const DeferredFn& isDeferredFn)
     {
         (void)py;
         outMarkers.clear();
@@ -312,6 +326,7 @@ namespace ml::RadarCache
         const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
         const OpenedChestFn& openedCheck = isOpenedFn ? isOpenedFn : OpenedChestFn(DefaultOpened);
         const GoalNeedFn& goalCheck = isGoalNeedFn ? isGoalNeedFn : GoalNeedFn(DefaultGoalNeed);
+        const DeferredFn& deferredCheck = isDeferredFn ? isDeferredFn : DeferredFn(DefaultDeferred);
 
         const float range = std::clamp(opt.hudRange, 15.0f, 300.0f);
 
@@ -337,8 +352,9 @@ namespace ml::RadarCache
             sq.hideOwned = true;
             sq.hideOpenedChests = true;
             sq.acquireOnly = true;
+            sq.hideDeferred = true;
 
-            const std::vector<StaticNode>& statics = QueryStatic(sq, checklistVer, openedChestsVer, ownedCheck, openedCheck);
+            const std::vector<StaticNode>& statics = QueryStatic(sq, checklistVer, openedChestsVer, ownedCheck, openedCheck, deferredCheck);
             outMarkers.reserve(statics.size() + static_cast<size_t>(std::max(0, nearbyCount)) + pins.size() + 1);
             for (const StaticNode& sn : statics)
             {
@@ -395,10 +411,13 @@ namespace ml::RadarCache
                 const float dist = std::hypot(dx, dz);
                 if (dist > range) continue;
                 const bool ownedItem = (ln.itemKey != 0 && ownedCheck(ln.itemKey));
+                const bool deferredItem = (ln.itemKey != 0 && deferredCheck(ln.itemKey));
+                if (deferredItem && !ln.lootable && !ln.isChest && !ln.isGoalNeed) continue;
                 if (!ln.lootable && !ln.isChest && !ln.missing && !ln.isGoalNeed)
                 {
                     if (ln.retired || ln.itemKey == 0 || ownedItem) continue;
                 }
+                if (ln.missing && deferredItem && !ln.lootable && !ln.isChest && !ln.isGoalNeed) continue;
                 if (ln.itemKey && !ln.isGoalNeed && !ln.isChest && !ln.lootable && !matchesFilters(ln.category, ln.tier))
                     continue;
 
@@ -409,7 +428,7 @@ namespace ml::RadarCache
                     existing->dx = dx; existing->dz = dz; existing->dist = dist;
                     existing->isLootable = existing->isLootable || ln.lootable;
                     existing->isGoalNeed = existing->isGoalNeed || ln.isGoalNeed || goalCheck(ln.itemKey);
-                    existing->isMissing = existing->isMissing || ln.missing;
+                    existing->isMissing = existing->isMissing || (ln.missing && !deferredItem);
                     continue;
                 }
 
@@ -422,7 +441,7 @@ namespace ml::RadarCache
                 m.tier = ln.tier;
                 m.category = ln.category;
                 m.isChest = ln.isChest;
-                m.isMissing = ln.missing;
+                m.isMissing = ln.missing && !deferredItem;
                 m.isGoalNeed = ln.isGoalNeed || goalCheck(ln.itemKey);
                 m.isLootable = ln.lootable;
                 CopyStr(m.name, sizeof m.name, ln.name);
@@ -437,6 +456,7 @@ namespace ml::RadarCache
             {
                 const bool followed = (opt.followedPin != 0 && opt.followedPin == pin.id);
                 if (!followed && pin.itemKey != 0 && ownedCheck(pin.itemKey)) continue;
+                if (!followed && pin.itemKey != 0 && deferredCheck(pin.itemKey)) continue;
                 if (!followed && pin.kind == PinKind::Chest && openedCheck(pin.x, pin.y, pin.z)) continue;
 
                 const float dx = pin.x - px;
@@ -483,7 +503,8 @@ namespace ml::RadarCache
         }
 
         // 4) Active CraftingRouteTracker (Auto-GPS Phase 2A) target — always included for radar rim & compass.
-        if (hasPos && routeTarget.active)
+        if (hasPos && routeTarget.active &&
+            (routeTarget.isStation || !routeTarget.itemKey || !deferredCheck(routeTarget.itemKey)))
         {
             const float dx = routeTarget.x - px;
             const float dz = routeTarget.z - pz;

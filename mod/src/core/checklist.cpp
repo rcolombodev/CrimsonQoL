@@ -638,22 +638,26 @@ namespace ml::Checklist
             *p2++ = 0;
             char* p3 = strchr(p2, '\t');
             if (p3) *p3++ = 0;
+            char* p4 = p3 ? strchr(p3, '\t') : nullptr;
+            if (p4) *p4++ = 0;
 
             const uint32_t key = static_cast<uint32_t>(strtoul(line, nullptr, 10));
             if (!key) continue;
-            const bool    seen   = atoi(p1) != 0;
-            const int     rawMan = atoi(p2);
-            const int     manual = (rawMan == 0 || rawMan == 1) ? rawMan : -1;
-            const int64_t found  = p3 ? _strtoi64(p3, nullptr, 10) : 0;
+            const bool    seen     = atoi(p1) != 0;
+            const int     rawMan   = atoi(p2);
+            const int     manual   = (rawMan == 0 || rawMan == 1) ? rawMan : -1;
+            const int64_t found    = p3 ? _strtoi64(p3, nullptr, 10) : 0;
+            const bool    deferred = p4 ? (atoi(p4) != 0) : false;
 
             auto it = g_states.find(key);
             if (it == g_states.end())
             {
                 CheckEntryState st;
-                st.seen   = seen;
-                st.manual = manual;
-                st.found  = found;
-                if (st.seen || st.manual != -1 || st.found)
+                st.seen     = seen;
+                st.manual   = manual;
+                st.found    = found;
+                st.deferred = deferred && !st.IsOwned();
+                if (st.seen || st.manual != -1 || st.found || st.deferred)
                 {
                     g_states.emplace(key, st);
                     ++imported;
@@ -671,6 +675,16 @@ namespace ml::Checklist
                 if (found > 0 && (it->second.found == 0 || found < it->second.found))
                 {
                     it->second.found = found;
+                    changed = true;
+                }
+                if (it->second.IsOwned() && it->second.deferred)
+                {
+                    it->second.deferred = false;
+                    changed = true;
+                }
+                else if (forceOverwrite && deferred && !it->second.IsOwned() && !it->second.deferred)
+                {
+                    it->second.deferred = true;
                     changed = true;
                 }
                 if (changed) ++imported;
@@ -768,12 +782,13 @@ namespace ml::Checklist
         fputs("# MasterLooter Checklist progression\n", f);
         if (g_blockLegacyImport) fputs("#NO_LEGACY_IMPORT\t1\n", f);
         fprintf(f, "#TRACKED\t%u\n", g_trackedKey);
-        fputs("key\tseen\tmanual\tfound\n", f);
+        fputs("key\tseen\tmanual\tfound\tdeferred\n", f);
         for (const auto& kv : g_states)
         {
             const CheckEntryState& s = kv.second;
-            if (!s.seen && s.manual == -1 && s.found == 0) continue;
-            fprintf(f, "%u\t%d\t%d\t%lld\n", kv.first, s.seen ? 1 : 0, s.manual, static_cast<long long>(s.found));
+            if (!s.seen && s.manual == -1 && s.found == 0 && !s.deferred) continue;
+            fprintf(f, "%u\t%d\t%d\t%lld\t%d\n", kv.first, s.seen ? 1 : 0, s.manual,
+                    static_cast<long long>(s.found), s.deferred ? 1 : 0);
         }
         fclose(f);
         if (!MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
@@ -938,6 +953,7 @@ namespace ml::Checklist
             {
                 st.seen = true;
                 if (st.found == 0) st.found = nowSec;
+                if (st.deferred && st.IsOwned()) st.deferred = false;
                 anyNew = true;
                 if (g_baselineDone && !wasOwned)
                 {
@@ -945,6 +961,11 @@ namespace ml::Checklist
                     if (g_discoveries.size() < 32)
                         g_discoveries.push_back(it->key);
                 }
+            }
+            else if (st.deferred && st.IsOwned())
+            {
+                st.deferred = false;
+                anyNew = true;
             }
         }
         g_baselineDone = true;
@@ -974,9 +995,15 @@ namespace ml::Checklist
             {
                 st.seen = true;
                 if (st.found == 0) st.found = nowSec;
+                if (st.deferred && st.IsOwned()) st.deferred = false;
                 anyDirty = true;
                 if (!wasOwned && st.IsOwned())
                     ++newlyOwned;
+            }
+            else if (st.deferred && st.IsOwned())
+            {
+                st.deferred = false;
+                anyDirty = true;
             }
         }
         if (anyDirty)
@@ -1000,6 +1027,34 @@ namespace ml::Checklist
         return !IsOwned(key);
     }
 
+    bool IsDeferred(uint32_t key)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        const auto it = g_states.find(key);
+        return it != g_states.end() && it->second.deferred && !it->second.IsOwned();
+    }
+
+    bool IsNearestEligible(uint32_t key)
+    {
+        if (!key) return false;
+        std::lock_guard<std::mutex> lk(g_mu);
+        const auto it = g_states.find(key);
+        if (it == g_states.end()) return true;
+        return !it->second.IsOwned() && !it->second.deferred;
+    }
+
+    int DeferredCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        int count = 0;
+        for (const auto& kv : g_states)
+        {
+            if (kv.second.deferred && !kv.second.IsOwned())
+                ++count;
+        }
+        return count;
+    }
+
     CheckEntryState StateOf(uint32_t key)
     {
         std::lock_guard<std::mutex> lk(g_mu);
@@ -1013,9 +1068,11 @@ namespace ml::Checklist
         const int norm = (manual == 0 || manual == 1) ? manual : -1;
         std::lock_guard<std::mutex> lk(g_mu);
         CheckEntryState& st = g_states[key];
-        if (st.manual == norm) return;
+        const bool clearDef = (st.deferred && (norm == 1 || (norm == -1 && st.seen)));
+        if (st.manual == norm && !clearDef) return;
         st.manual = norm;
         if (norm == 1 && st.found == 0) st.found = static_cast<int64_t>(time(nullptr));
+        if (st.IsOwned() && st.deferred) st.deferred = false;
         g_dirty = true;
         g_dirtySince = GetTickCount();
         BumpVersionLocked();
@@ -1030,9 +1087,61 @@ namespace ml::Checklist
         else if (st.manual == 1) st.manual = 0;
         else st.manual = -1;
         if (st.manual == 1 && st.found == 0) st.found = static_cast<int64_t>(time(nullptr));
+        if (st.IsOwned() && st.deferred) st.deferred = false;
         g_dirty = true;
         g_dirtySince = GetTickCount();
         BumpVersionLocked();
+    }
+
+    void SetDeferred(uint32_t key, bool deferred)
+    {
+        if (!key) return;
+        std::lock_guard<std::mutex> lk(g_mu);
+        auto it = g_states.find(key);
+        if (deferred)
+        {
+            if (it != g_states.end() && it->second.IsOwned())
+            {
+                if (!it->second.deferred) return;
+                it->second.deferred = false;
+            }
+            else
+            {
+                CheckEntryState& st = g_states[key];
+                if (st.deferred) return;
+                st.deferred = true;
+                if (g_trackedKey == key) g_trackedKey = 0;
+            }
+        }
+        else
+        {
+            if (it == g_states.end() || !it->second.deferred) return;
+            it->second.deferred = false;
+        }
+        g_dirty = true;
+        g_dirtySince = GetTickCount();
+        BumpVersionLocked();
+    }
+
+    int ClearAllDeferred()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        int cleared = 0;
+        for (auto& kv : g_states)
+        {
+            if (kv.second.deferred)
+            {
+                kv.second.deferred = false;
+                ++cleared;
+            }
+        }
+        if (cleared > 0)
+        {
+            g_dirty = true;
+            g_dirtySince = GetTickCount();
+            BumpVersionLocked();
+        }
+        return cleared;
     }
 
     ChecklistStats ComputeStats()

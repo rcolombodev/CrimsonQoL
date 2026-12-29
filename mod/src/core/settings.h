@@ -15,6 +15,20 @@ namespace ml
         Custom         = 3
     };
 
+    enum class LootPreset : int
+    {
+        None     = 0,
+        Safe     = 1,
+        Balanced = 2,
+        FastFarm = 3
+    };
+
+    struct OverlayPos
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+    };
+
     struct Config
     {
         // [MasterLooter]
@@ -283,6 +297,11 @@ namespace ml
         bool  pauseTracking               = false;
         bool  pauseOnSaveChange           = false;
         bool  firstRunModeBannerDismissed = false;
+        // World Map item-filter overlay visibility, collapse state, and persisted position (-1 = default).
+        bool  mapFilterOverlayVisible     = true;
+        bool  mapFilterOverlayCollapsed   = false;
+        float mapFilterOverlayX           = -1.0f;
+        float mapFilterOverlayY           = -1.0f;
         int   configVersion  = 10;    // bumps when a default changes in a way old files should follow; Migrate() stamps a fresh file with the same number
 
         // [Classes] class -> 1 loot / 0 skip. Absent means loot.
@@ -384,5 +403,16 @@ namespace ml
         AppMode DetectMode();
         void    ApplyModeToConfig(Config& c, AppMode mode);
         void    ApplyMode(AppMode mode);
+
+        // Quick Loot Preset helpers (Safe, Balanced, FastFarm, or None when customized).
+        LootPreset DetectLootPreset(const Config& c);
+        void       ApplyLootPresetToConfig(Config& c, LootPreset preset);
+
+        // Computes clamped screen-space position for the draggable World Map filter overlay.
+        // Negative or non-finite saved coordinates fall back to the default right-side position.
+        OverlayPos ClampMapFilterOverlayPos(float savedX, float savedY,
+                                            float displayW, float displayH,
+                                            float panelW, float panelH,
+                                            float scale);
     }
 }

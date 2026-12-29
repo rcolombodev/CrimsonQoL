@@ -1094,7 +1094,7 @@ Gloves	Luvas
 Goods	Mercadoria
 Helm	Elmo
 Herb	Erva
-Hide	Couro
+Hide	Ocultar
 Honey	Mel
 Household Item	Utensílio
 Ingredient	Ingrediente
@@ -1372,3 +1372,85 @@ No synergies match	Nenhuma sinergia encontrada
 Clear or adjust filters above.	Limpe ou ajuste os filtros acima.
 Select a Bond	Selecione um Vínculo
 Click any NPC or synergy partner to inspect details.	Clique em qualquer NPC ou parceiro de sinergia para ver detalhes.
+Live	Ao vivo
+Live: active	Ao vivo: ativo
+Live: waiting for save	Ao vivo: aguardando save
+Live: unavailable	Ao vivo: indisponível
+Affinity / Trust	Afinidade / Confiança
+Romance Affinity	Afinidade de Romance
+Hidden	Ocultos
+Hide from Nearest	Ocultar de Próximos
+Show in Nearest	Mostrar em Próximos
+Unhide	Mostrar
+Review items hidden from Nearest and unhide them with one click.	Revise os itens ocultados de Próximos e reexiba-os com um clique.
+Spoiler Mode	Modo spoiler
+met	conhecidos
+Release from employment to unlock marriage.	Dispense do emprego para liberar o casamento.
+Reset all	Redefinir todos
+Reset filters	Limpar filtros
+Unhide all items hidden from Nearest.	Reexibir todos os itens ocultados de Próximos.
+Currently recruited workers & comrades (vanilla caps hired workers at 100).	Trabalhadores e companheiros recrutados no momento (o limite do jogo para trabalhadores contratados é 100).
+Hides unmet NPCs (except Favorites) and all catalog/Greymane counts.	Oculta NPCs ainda não encontrados (exceto Favoritos) e todas as contagens do catálogo e dos Jubas Cinzentas.
+Shows NPCs who are both Workers and Notables (camp skills + Notable buff/gift). Note: employing a marriageable worker blocks marriage until you release them.	Exibe NPCs que são Trabalhadores e Notáveis ao mesmo tempo (habilidades de acampamento + buff/presente de Notável). Nota: empregar um trabalhador casável bloqueia o casamento até dispensá-lo.
+Shows marriageable NPCs (Affinity 100 or unique romance arc). Note: employing a marriageable worker blocks marriage until you release them.	Exibe NPCs casáveis (Afinidade 100 ou romance único). Nota: empregar um trabalhador casável bloqueia o casamento até dispensá-lo.
+Meet NPCs in-game, favorite them, or disable Spoiler Mode.	Encontre NPCs no jogo, favorite-os ou desative o Modo spoiler.
+All Named	Todos Nomeados
+Named NPC	NPC Nomeado
+Cheat-only	Apenas cheat
+Show Cheat-Only	Mostrar apenas cheat
+Shows ONLY quest/story NPCs that carry worker data but cannot be hired without cheats (including ones you already met, recruited, or favorited). Click again to return to the full list.	Exibe APENAS NPCs de missão/história com dados de trabalhador que não podem ser contratados sem cheats (inclusive os já encontrados, recrutados ou favoritados). Clique novamente para voltar à lista completa.
+Workers: NPCs you can hire or recruit as camp workers, plus Greymane Comrades (camp skills and worker roles). Marriageable workers cannot be married while employed.	Trabalhadores: NPCs que você pode contratar ou recrutar como trabalhadores do acampamento, além dos Companheiros Greymane (habilidades de acampamento e funções). Trabalhadores casáveis não podem se casar enquanto estiverem empregados.
+Notables: key named NPCs with special Notable buffs/effects or unique Trust gifts, including the 7 Hybrid Worker + Notable NPCs.	Notáveis: NPCs nomeados importantes com buffs/efeitos Notáveis especiais ou presentes de confiança únicos, incluindo os 7 NPCs híbridos Trabalhador + Notável.
+Synergies: NPC pairs and relationships that grant bonuses or cause conflicts when placed or recruited together.	Sinergias: pares e relações de NPCs que concedem bônus ou causam conflitos quando alocados ou recrutados juntos.
+Write here...	Escreva aqui...
+Has Trust Gift	Tem presente de confiança
+Unique 100%	Único 100%
+Witch Pool	Pool de Bruxa
+Class Pool	Pool de Classe
+All Regions	Todas as Regiões
+Unknown Location	Local desconhecido
+Trust Rewards	Recompensas de Confiança
+Hidden in Spoiler Mode until you meet this NPC.	Oculto no Modo spoiler até você encontrar este NPC.
+Reveal gift	Revelar presente
+Guaranteed at Max Trust	Garantido na Confiança Máx.
+Witch Tier III pool	Pool Grau III das Bruxas
+Shared class pool — favorite-item gifting	Pool compartilhado de classe — presentes favoritos
+Search NPC, region, faction, skill, buff or gift...	Buscar NPC, região, facção, habilidade, buff ou presente...
+In camp	No acampamento
+Trust	Confiança
+Hide Max Trust	Ocultar Conf. Máx.
+Shopkeepers	Mercadores
+Shopkeeper	Mercador
+Shop	Loja
+Pool 50+	Grupo 50+
+Eligible	Elegíveis
+Ineligible	Inelegíveis
+Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible.	Oculta NPCs com Confiança 100+. Mantém visíveis NPCs abaixo de 100, não encontrados e em romance (Afinidade).
+Active store vendors. Opening a shop does not count as greeting or raise Trust.	Vendedores de lojas ativas. Abrir uma loja não conta como cumprimentar nem aumenta a Confiança.
+Ceremony Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode.	Grupo de Cerimônia (Confiança 50+): mostra contagens de Elegíveis / Inelegíveis e filtra NPCs com 50+ de Confiança. Contagens ficam ocultas no Modo spoiler.
+Ceremony Pool (50+): ineligible NPC.	Grupo de Cerimônia (50+): NPC inelegível.
+Warning: a single +50 Trust request can push this ineligible NPC into the Ceremony Pool (50+).	Aviso: um único pedido de +50 de Confiança pode colocar este NPC inelegível no Grupo de Cerimônia (50+).
+Recruited: hired workers (excludes Greymane Comrades).\nIn camp: combined workers + comrades roster (no double-counting).\nMet: unique NPCs met in your catalog.	Recrutados: trabalhadores contratados (exclui Companheiros Greymane).\nNo acampamento: total combinado de trabalhadores + companheiros (sem contagem dupla).\nConhecidos: NPCs únicos encontrados no catálogo.
+Spoilers hidden. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	Spoilers ocultos. Alternar este botão também envia seu estado ao Modo spoiler de Vínculos (que pode ser alternado de forma independente).
+Hide spoilers across tabs. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	Oculta spoilers entre as abas. Alternar este botão também envia seu estado ao Modo spoiler de Vínculos (que pode ser alternado de forma independente).
+Hides unmet NPCs (except Favorites) and all catalog/Greymane counts. Top-bar Spoilers pushes its state here on toggle, but this button toggles independently.	Oculta NPCs ainda não encontrados (exceto Favoritos) e todas as contagens do catálogo e dos Jubas Cinzentas. O botão Spoilers da barra superior envia seu estado aqui ao alternar, mas este botão alterna de forma independente.
+Active preset (matches current looting settings)	Predefinição ativa (corresponde às configurações atuais de coleta)
+Show Map Filter Overlay	Mostrar painel de filtros no Mapa
+Shows or hides the floating item-type filter panel over the native World Map. You can also collapse or hide it directly from the panel header and drag it anywhere on screen.	Mostra ou oculta o painel flutuante de filtros de itens sobre o Mapa-Múndi nativo. Você também pode recolhê-lo ou ocultá-lo diretamente no cabeçalho do painel e arrastá-lo para qualquer lugar da tela.
+Reset map filter overlay	Redefinir painel do mapa
+Restores the World Map filter overlay to visible, expanded, and its default top-right position.	Restaura o painel de filtros do Mapa-Múndi para visível, expandido e na posição padrão superior direita.
+Expand map filter	Expandir filtros do mapa
+Collapse map filter	Recolher filtros do mapa
+Hide overlay (re-enable in Settings -> Map)	Ocultar painel (reative em Configurações -> Mapa)
+Trade Outposts	Postos Comerciais
+Search any Packaged Trade Good, outpost, region, or Trade Manager (EN/PT-BR).	Busque qualquer Mercadoria Embalada, posto comercial, região ou Gerente Comercial (EN/PT-BR).
+Trade outpost catalog could not be loaded.	Não foi possível carregar o catálogo de postos comerciais.
+Search trade good, outpost, region, or manager...	Buscar mercadoria, posto, região ou gerente...
+Sells	Vende
+Buys / Demand	Compra / Demanda
+%d outpost(s) · %d trade goods	%d posto(s) · %d mercadorias
+Spoiler Mode: unmet managers & outposts masked	Modo spoiler: gerentes e postos não encontrados ocultos
+No matching trade goods or discovered outposts found. Meet Trade Managers in-game or disable Spoiler Mode.	Nenhuma mercadoria ou posto descoberto correspondente. Encontre os Gerentes Comerciais no jogo ou desative o Modo spoiler.
+No matching trade outposts or trade goods found.	Nenhum posto comercial ou mercadoria correspondente encontrado.
+Trade Manager	Gerente Comercial
+Click to find all outposts trading this item	Clique para ver todos os postos que negociam este item

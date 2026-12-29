@@ -43,6 +43,8 @@ ML_PETS_TSV          RCDATA "../data/MasterLooter.pets.tsv"
 ML_BONDS_TSV         RCDATA "../data/MasterLooter.bonds.tsv"
 ML_BONDSYNERGIES_TSV RCDATA "../data/MasterLooter.bondsynergies.tsv"
 ML_BONDSKILLS_TSV    RCDATA "../data/MasterLooter.bondskills.tsv"
+ML_BONDREWARDS_TSV   RCDATA "../data/MasterLooter.bondrewards.tsv"
+ML_TRADE_TSV         RCDATA "../data/MasterLooter.trade.tsv"
 CQ_ITEMSTATS_TSV     RCDATA "../data/CrimsonQoL.itemstats.tsv"
 
 // Bundled fonts and localization packs so the .asi works standalone (e.g. DMM).

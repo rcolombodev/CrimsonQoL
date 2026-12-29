@@ -54,6 +54,7 @@ namespace ml::RadarCache
         bool     hideOwned = true;
         bool     hideOpenedChests = true;
         bool     acquireOnly = true;
+        bool     hideDeferred = true;
     };
 
     struct LiveInput
@@ -118,9 +119,10 @@ namespace ml::RadarCache
     class SpatialIndex
     {
     public:
-        using OwnedFn      = std::function<bool(uint32_t)>;
+        using OwnedFn       = std::function<bool(uint32_t)>;
         using OpenedChestFn = std::function<bool(float, float, float)>;
-        using GoalNeedFn   = std::function<bool(uint32_t)>;
+        using GoalNeedFn    = std::function<bool(uint32_t)>;
+        using DeferredFn    = std::function<bool(uint32_t)>;
 
         // Builds the quantized 50m spatial hash grid from explicit coordinates (great for tests).
         void RebuildFromCoords(const std::vector<Checklist::CoordEntry>& coords);
@@ -134,7 +136,8 @@ namespace ml::RadarCache
                                                    uint64_t checklistVer,
                                                    uint64_t openedChestsVer,
                                                    const OwnedFn& isOwnedFn = {},
-                                                   const OpenedChestFn& isOpenedFn = {});
+                                                   const OpenedChestFn& isOpenedFn = {},
+                                                   const DeferredFn& isDeferredFn = {});
 
         // Finds the closest matching static node within maxRadius (XZ) around (q.px, q.pz)
         // using the 50m spatial hash grid (pruning cells farther than current best distance).
@@ -145,7 +148,8 @@ namespace ml::RadarCache
                                StaticNode* outNode,
                                float* outDist = nullptr,
                                const OwnedFn& isOwnedFn = {},
-                               const OpenedChestFn& isOpenedFn = {}) const;
+                               const OpenedChestFn& isOpenedFn = {},
+                               const DeferredFn& isDeferredFn = {}) const;
 
         // Combines cached static markers, live nearby entities, user MapPins, and the active CraftRoute target.
         void BuildCombinedSnapshot(bool hasPos, float px, float py, float pz,
@@ -158,7 +162,8 @@ namespace ml::RadarCache
                                    std::vector<RadarMarker>& outMarkers,
                                    const OwnedFn& isOwnedFn = {},
                                    const OpenedChestFn& isOpenedFn = {},
-                                   const GoalNeedFn& isGoalNeedFn = {});
+                                   const GoalNeedFn& isGoalNeedFn = {},
+                                   const DeferredFn& isDeferredFn = {});
 
         CacheStats Stats() const;
 
@@ -174,6 +179,7 @@ namespace ml::RadarCache
             bool     hideOwned = true;
             bool     hideOpenedChests = true;
             bool     acquireOnly = true;
+            bool     hideDeferred = true;
             uint64_t checklistVer = 0;
             uint64_t openedChestsVer = 0;
             uint64_t indexGen = 0;

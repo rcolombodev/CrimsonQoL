@@ -43,6 +43,7 @@
 #include "loot/mem.h"
 #include "loot/roster_aliases.h"
 #include "loot/scanretry.h"
+#include "loot/trade.h"
 #include "loot/respawn.h"
 
 using namespace ml;
@@ -1413,6 +1414,31 @@ static void CraftGraphTests()
     Check(CraftRoute::PickNearest(t, true, 90, 0) == 0, "CraftRoute: nearest target wins");
     Check(CraftRoute::PickNearest(t, false, 0, 0) == 2 || CraftRoute::PickNearest(t, false, 0, 0) == 2, "CraftRoute: no position falls back to lowest key");
     Check(CraftRoute::PickNearest({}, true, 0, 0) == -1, "CraftRoute: empty list");
+
+    // BuildLive resolves localized/catalog root item names and leaves unknown keys empty for "?" fallback.
+    Recipes::BuildIndex();
+    uint32_t liveKey = 0;
+    std::string liveCatalogName;
+    for (const Item& it : ItemDb::All())
+    {
+        if (!it.key || it.name.empty()) continue;
+        if (Recipes::Find(it.key)) { liveKey = it.key; liveCatalogName = it.name; break; }
+    }
+    Check(liveKey != 0, "CraftGraph::BuildLive: catalog contains a craftable item");
+    if (liveKey != 0)
+    {
+        const CraftGraph::Result live = CraftGraph::BuildLive(liveKey, 1);
+        Check(live.hasRecipe && !live.root.name.empty() && live.root.name != "?",
+              "CraftGraph::BuildLive: populates root.name instead of empty/?");
+        const std::string locName = LocPack::CopyItemName(liveKey);
+        const char* curLang = Text::Language();
+        const std::string ptName = (curLang && _strnicmp(curLang, "pt", 2) == 0) ? Checklist::PtBrName(liveKey) : std::string();
+        const std::string expected = !locName.empty() ? locName : (!ptName.empty() ? ptName : liveCatalogName);
+        Check(live.root.name == expected, "CraftGraph::BuildLive: root.name matches resolved catalog/localized name");
+    }
+    const CraftGraph::Result unknown = CraftGraph::BuildLive(0xFFFFFFFFu, 1);
+    Check(!unknown.hasRecipe && unknown.root.name.empty(),
+          "CraftGraph::BuildLive: unknown key leaves root.name empty for fallback");
 }
 
 static void ItemStatsTests()
@@ -1527,8 +1553,12 @@ static void BucketCapacityTests()
           loot::IsExpandableStorageTypeName("Housing_Dresser") &&
           loot::IsExpandableStorageTypeName("Housing_Refrigerator") &&
           loot::IsExpandableStorageTypeName("Housing_Symbol") &&
-          loot::IsExpandableStorageTypeName("Housing_GatheredMaterials"),
-          "BucketCap: allow-lists confirmed expandable storage chests");
+          loot::IsExpandableStorageTypeName("Housing_GatheredMaterials") &&
+          loot::IsExpandableStorageTypeName("XamacaWareHouse") &&
+          loot::IsExpandableStorageTypeName("SpagnolaWareHouse") &&
+          loot::IsExpandableStorageTypeName("DragnarWareHouse") &&
+          loot::IsExpandableStorageTypeName("xamacawarehouse"),
+          "BucketCap: allow-lists confirmed base, housing, and dlc_01 island storage chests");
     Check(!loot::IsExpandableStorageTypeName("Quest") &&
           !loot::IsExpandableStorageTypeName("CampWareHouse") &&
           !loot::IsExpandableStorageTypeName("CampStraw") &&
@@ -1540,6 +1570,23 @@ static void BucketCapacityTests()
           !loot::IsExpandableStorageTypeName("InvisibleInventory") &&
           !loot::IsExpandableStorageTypeName("Equipment"),
           "BucketCap: rejects quest, camp, kuku, fixed-size, and non-storage buckets");
+    {
+        loot::BucketCapPolicy dlcPol{};
+        dlcPol.bagType = 1;
+        dlcPol.AddStorageType(8);  // WareHouse
+        dlcPol.AddStorageType(14); // Housing_Dresser
+        dlcPol.AddStorageType(15); // Housing_Refrigerator
+        dlcPol.AddStorageType(16); // Housing_Symbol
+        dlcPol.AddStorageType(18); // Housing_GatheredMaterials
+        dlcPol.AddStorageType(22); // XamacaWareHouse (dlc_01)
+        dlcPol.AddStorageType(23); // SpagnolaWareHouse (dlc_01)
+        dlcPol.AddStorageType(24); // DragnarWareHouse (dlc_01)
+        Check(dlcPol.storageTypeCount == 8 &&
+              loot::ClassifyBucketForCap(9, 22, dlcPol) == loot::BucketCapRole::Storage &&
+              loot::ClassifyBucketForCap(10, 23, dlcPol) == loot::BucketCapRole::Storage &&
+              loot::ClassifyBucketForCap(11, 24, dlcPol) == loot::BucketCapRole::Storage,
+              "BucketCap: BucketCapPolicy classifies all 3 dlc_01 warehouses (keys 22/23/24) as Storage");
+    }
 
     // In-memory Holder (+0x18 bucket array, +0x20 count) and Bucket (+0x08 slotN, +0x14 cap, +0x18 expands)
     struct MockBucket
@@ -4080,6 +4127,38 @@ static void P0StabilityAndGuardTests()
           "P0Camp: blocks gimmick_breakable_in_dff_sidettable_ (game typo)");
     Check(IsExcludedCampOrSceneryPrefab("gimmick_breakable_in_dff_sidetable_01.prefab"),
           "P0Camp: blocks gimmick_breakable_in_dff_sidetable_");
+    Check(IsExcludedCampOrSceneryPrefab("/object/00_common/gimmick/str/gimmick_module_a_chimney_fireplace_0015.prefab"),
+          "P1Camp: blocks gimmick_module_a_chimney_fireplace_*");
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/pipe/gimmick_chimney_fireplace_exit_0001.prefab"),
+          "P1Camp: blocks gimmick_chimney_fireplace_exit_*");
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/interior/gimmick_seotda_table_01.prefab"),
+          "P1Camp: blocks gimmick_seotda_table_01");
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/card/gimmick_minigame_seotda_coin_set_01.prefab"),
+          "P1Camp: blocks gimmick_minigame_*");
+    Check(IsExcludedCampOrSceneryPrefab("/object/cd_gimmick/00_common/jail/gimmick_beastjail_wolf_01.prefab"),
+          "P1Camp: blocks gimmick_beastjail_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_pot_cookpot_02.prefab"),
+          "P1Camp: blocks gimmick_pot_cookpot_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_pivotactor.prefab"),
+          "P1Camp: blocks gimmick_pivotactor");
+    Check(IsExcludedCampOrSceneryPrefab("cd_preset_shop_npctable_inn_01.prefab"),
+          "P1Camp: blocks cd_preset_shop_npctable_inn_*");
+    Check(IsExcludedCampOrSceneryPrefab("cd_preset_shop_npctable_blacksmith_01.prefab"),
+          "P1Camp: blocks cd_preset_shop_npctable_blacksmith_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_window_open_single_01.prefab"),
+          "P1Camp: blocks gimmick_window_open_*");
+    Check(IsExcludedCampOrSceneryPrefab("gimmick_chain_50cm.prefab"),
+          "P1Camp: blocks gimmick_chain_*");
+
+    // Empty-yield breakable containers skipped in [arm] while yielding mushroom wickerbaskets remain allowed
+    Check(IsEmptyYieldBreakableContainer(true, true, false),
+          "P1Arm: skips catalogued breakable container with empty yields (clothesbasket/wickerbasket_01)");
+    Check(!IsEmptyYieldBreakableContainer(true, true, true),
+          "P1Arm: preserves yielding breakable mushroom wickerbasket");
+    Check(!IsEmptyYieldBreakableContainer(true, false, false),
+          "P1Arm: does not treat non-breakable container as empty-yield breakable");
+    Check(!IsEmptyYieldBreakableContainer(false, true, false),
+          "P1Arm: does not match untyped node without nodeType");
 
     // Preserve recipes and normal loot/gather/breakable prefabs
     Check(!IsExcludedCampOrSceneryPrefab("Recipe_Paper_HousingObject_Tent_Graymane"),
@@ -4194,6 +4273,269 @@ static void P0StabilityAndGuardTests()
         Check(cache.MarkCorruptWarned(kBk) && !cache.MarkCorruptWarned(kBk),
               "P0Expand: logs corruption warning exactly once per bucket");
     }
+    {
+        // Case D: ServerExpandInvItem (0x142FB6000) Morrow repro — bx == 0 & InventoryInfo.maxCap != cap(1460)
+        // triggers eErrNoInvalidCount (298648703 / 0x11CD047F) when unguarded!
+        uint16_t rawCap = 1460, rawReq = 150, rawExp = 150;
+        const uint32_t rawErr = SimulateGameServerExpandInvItem(rawCap, rawReq, rawExp, 50, 600, 10);
+        Check(rawErr == kErrNoInvalidCount && rawCap == 1460 && rawExp == 150,
+              "P0ServerExpand: unguarded inflated cap=1460 reproduces eErrNoInvalidCount (298648703)");
+
+        // Guarded below vanilla maxCap (vanilla cap=200 < maxCap=600, inflated to 1460):
+        // pre-call restore -> 200, ServerExpandInvItem succeeds (err=0, cap=210, exp=160), cache updated -> 210, re-apply -> 1460
+        VanillaBucketCapCache cache;
+        constexpr uintptr_t kBkBelow = 0x20004000ull;
+        uint16_t cap = 200, req = 150, exp = 150;
+        cache.RecordIfMissing(kBkBelow, cap);
+        cap = 1460;
+
+        uint16_t saved = 0;
+        const bool hasSaved = cache.Find(kBkBelow, &saved);
+        const ExpandRestorePlan plan = PlanVanillaCapRestoreForExpand(cap, exp, hasSaved, saved);
+        Check(plan.shouldRestore && plan.restoreCap == 200,
+              "P0ServerExpand: plans restore to vanilla cap=200 before ServerExpandInvItem");
+        cap = plan.restoreCap;
+        const uint32_t err1 = SimulateGameServerExpandInvItem(cap, req, exp, 50, 600, 10);
+        Check(err1 == 0u && cap == 210 && req == 160 && exp == 160,
+              "P0ServerExpand: guarded below-maxCap succeeds (err=0, cap=210, req=160, exp=160)");
+        cache.Set(kBkBelow, cap);
+        cap = ComputeConfiguredBucketCapForRole(cap, BucketCapRole::Bag, 1460, 1460);
+        Check(cap == 1460, "P0ServerExpand: re-applies configured cap=1460 after below-maxCap expand");
+
+        // Guarded ALREADY AT vanilla maxCap (vanilla cap=600 == maxCap=600, inflated to 1460):
+        // bx == 0, but restored cap == maxCap -> cmove clears eErrNoInvalidCount -> err == 0!
+        constexpr uintptr_t kBkAtMax = 0x20004100ull;
+        uint16_t maxCapBk = 600, maxReq = 550, maxExp = 550;
+        cache.RecordIfMissing(kBkAtMax, maxCapBk);
+        maxCapBk = 1460;
+        uint16_t unguardedMax = 1460, unguardedReq = 550, unguardedExp = 550;
+        Check(SimulateGameServerExpandInvItem(unguardedMax, unguardedReq, unguardedExp, 50, 600, 10) == kErrNoInvalidCount,
+              "P0ServerExpand: unguarded at-vanilla-maxCap (600 inflated to 1460) fails with eErrNoInvalidCount");
+        uint16_t savedMax = 0;
+        Check(cache.Find(kBkAtMax, &savedMax) && savedMax == 600,
+              "P0ServerExpand: cache holds vanilla cap=600 at maxCap");
+        const ExpandRestorePlan planMax = PlanVanillaCapRestoreForExpand(maxCapBk, maxExp, true, savedMax);
+        Check(planMax.shouldRestore && planMax.restoreCap == 600,
+              "P0ServerExpand: restores at-maxCap bucket to 600 so maxCap == bucket.cap holds");
+        maxCapBk = planMax.restoreCap;
+        const uint32_t errMax = SimulateGameServerExpandInvItem(maxCapBk, maxReq, maxExp, 50, 600, 10);
+        Check(errMax == 0u && maxCapBk == 600 && maxExp == 550,
+              "P0ServerExpand: guarded at-maxCap bx==0 check passes (err=0, no logout)");
+        cache.Set(kBkAtMax, maxCapBk);
+        maxCapBk = ComputeConfiguredBucketCapForRole(maxCapBk, BucketCapRole::Bag, 1460, 1460);
+        Check(maxCapBk == 1460, "P0ServerExpand: re-applies configured cap=1460 after at-maxCap no-op");
+
+        // Case E: ServerApplyExpandMem (0x142FC2FD0) & HolderExpandInv (0x140B697D0) multi-bucket holder restore
+        constexpr uintptr_t kBkStor = 0x20004200ull;
+        uint16_t sCap = 100, sReq = 0, sExp = 0;
+        cache.RecordIfMissing(kBkStor, sCap);
+        sCap = 1460;
+        uint16_t savedStor = 0;
+        Check(cache.Find(kBkStor, &savedStor) && savedStor == 100,
+              "P0HolderExpand: tracks storage bucket vanilla cap=100");
+        sCap = PlanVanillaCapRestoreForExpand(sCap, sExp, true, savedStor).restoreCap;
+        SimulateGameApplyInventoryExpand(sCap, sReq, sExp, 100, 1460, 20);
+        Check(sCap == 120 && sReq == 20 && sExp == 20,
+              "P0HolderExpand: storage expand preserves exact vanilla cap=120 req=20 exp=20 without underflow");
+        cache.Set(kBkStor, sCap);
+        sCap = ComputeConfiguredBucketCapForRole(sCap, BucketCapRole::Storage, 1460, 1460);
+        Check(sCap == 1460, "P0HolderExpand: storage bucket re-applies target cap=1460");
+
+        // Case E2: 6th expand path HolderExpandSlotNoLock (0x14C92A1D0, thunk 0x1424655C0)
+        // delta == 0 && cap != maxCap -> eErrNoInvalidCount (298648703) without restore; succeeds with restore.
+        {
+            uint16_t rawCap6 = 1460, rawReq6 = 190, rawExp6 = 190;
+            Check(SimulateGameHolderExpandSlotNoLock(rawCap6, rawReq6, rawExp6, 50, 240, 0) == kErrNoInvalidCount &&
+                  rawCap6 == 1460 && rawExp6 == 190,
+                  "P0HolderExpandSlotNoLock: unguarded delta==0 with inflated cap=1460 != maxCap=240 returns 298648703");
+
+            constexpr uintptr_t kBk6Max = 0x20004300ull;
+            uint16_t cap6 = 240, req6 = 190, exp6 = 190;
+            cache.RecordIfMissing(kBk6Max, cap6);
+            cap6 = 1460;
+            uint16_t saved6 = 0;
+            Check(cache.Find(kBk6Max, &saved6) && saved6 == 240,
+                  "P0HolderExpandSlotNoLock: cache tracks vanilla cap=240 at maxCap");
+            const ExpandRestorePlan plan6 = PlanVanillaCapRestoreForExpand(cap6, exp6, true, saved6);
+            Check(plan6.shouldRestore && plan6.restoreCap == 240,
+                  "P0HolderExpandSlotNoLock: restores inflated 1460 -> vanilla 240 before delta==0 check");
+            cap6 = plan6.restoreCap;
+            const uint32_t err6 = SimulateGameHolderExpandSlotNoLock(cap6, req6, exp6, 50, 240, 0);
+            Check(err6 == 0u && cap6 == 240 && req6 == 190 && exp6 == 190,
+                  "P0HolderExpandSlotNoLock: guarded delta==0 passes with err=0 (no eErrNoInvalidCount)");
+            cache.Set(kBk6Max, cap6);
+            cap6 = ComputeConfiguredBucketCapForRole(cap6, BucketCapRole::Bag, 1460, 1460);
+            Check(cap6 == 1460, "P0HolderExpandSlotNoLock: re-applies configured cap=1460 after delta==0");
+
+            constexpr uintptr_t kBk6Grow = 0x20004400ull;
+            uint16_t gCap = 100, gReq = 50, gExp = 50;
+            cache.RecordIfMissing(kBk6Grow, gCap);
+            gCap = 1460;
+            uint16_t savedGrow = 0;
+            Check(cache.Find(kBk6Grow, &savedGrow) && savedGrow == 100,
+                  "P0HolderExpandSlotNoLock: tracks vanilla cap=100 for delta>0 path");
+            gCap = PlanVanillaCapRestoreForExpand(gCap, gExp, true, savedGrow).restoreCap;
+            const uint32_t errGrow = SimulateGameHolderExpandSlotNoLock(gCap, gReq, gExp, 50, 240, 8);
+            Check(errGrow == 0u && gCap == 108 && gReq == 58 && gExp == 58,
+                  "P0HolderExpandSlotNoLock: guarded delta>0 applies exact vanilla +8 (cap=108 req=58 exp=58)");
+            cache.Set(kBk6Grow, gCap);
+            gCap = ComputeConfiguredBucketCapForRole(gCap, BucketCapRole::Bag, 1460, 1460);
+            Check(gCap == 1460, "P0HolderExpandSlotNoLock: re-applies configured cap=1460 after delta>0");
+        }
+
+        // Case E3: Regression — Error 298648703 (ThePako sequence):
+        // InitBuckets(50) -> inflate to 1460 (and 697) -> >20m SetKnownPlayerHolder(nullptr)
+        // (g_vanillaCaps preserved) -> RecordHolderVanillaCaps(false) -> ServerExpandInvItem(+3).
+        {
+            const uint16_t kTargets[2] = { 1460, 697 };
+            for (int ti = 0; ti < 2; ++ti)
+            {
+                const uint16_t targetCap = kTargets[ti];
+                VanillaBucketCapCache pakoCache;
+                constexpr uintptr_t kBkPako = 0x20005000ull;
+                uint16_t cap = 50, req = 0, exp = 0;
+
+                // 1. InitBuckets(50) records baseline=50
+                uint16_t initBase = 0;
+                Check(ComputeSafeVanillaBaseline(cap, exp, true, 50, 240, &initBase) && initBase == 50,
+                      "P0Pako: InitBuckets computes safe vanilla baseline=50");
+                pakoCache.Set(kBkPako, initBase);
+
+                // 2. QoL inflates bucket->cap to targetCap (1460 or 697)
+                cap = ComputeConfiguredBucketCapForRole(cap, BucketCapRole::Bag, targetCap, 0);
+                Check(cap == targetCap, "P0Pako: bag inflated to configured target cap");
+
+                // 3. Transient >20m scan pause (SetKnownPlayerHolder(nullptr) does NOT clear g_vanillaCaps)
+                //    followed by RecordHolderVanillaCaps(false) on the still-inflated bucket:
+                uint16_t reRec = 0;
+                Check(ComputeSafeVanillaBaseline(cap, exp, true, 50, 240, &reRec) && reRec == 50,
+                      "P0Pako: RecordHolderVanillaCaps derives vanilla=50 instead of inflated cap");
+                pakoCache.RecordIfMissing(kBkPako, reRec);
+                uint16_t saved = 0;
+                Check(pakoCache.Find(kBkPako, &saved) && saved == 50,
+                      "P0Pako: g_vanillaCaps remains unpoisoned (50) across >20m pause + re-record");
+
+                // Also verify cold-cache RecordIfMissing with hasBaseSlots=false rejects cap > maxCap:
+                uint16_t rejectVal = 0;
+                Check(!ComputeSafeVanillaBaseline(cap, exp, false, 0, 240, &rejectVal),
+                      "P0Pako: ComputeSafeVanillaBaseline refuses to record cap > maxCap when baseSlots unavailable");
+
+                // 4. ServerExpandInvItem(+3): restore 1460/697 -> 50, expand 50 -> 53 (err=0, +0x18=3), re-apply targetCap
+                const ExpandRestorePlan plan =
+                    PlanVanillaCapRestoreForExpand(cap, exp, true, saved, true, 50, 240);
+                Check(plan.shouldRestore && plan.restoreCap == 50 && plan.usedDerived && !plan.corruptExpands,
+                      "P0Pako: pre-call restore plans 50 via authoritative derivedVanilla");
+                cap = plan.restoreCap;
+                const uint32_t err = SimulateGameServerExpandInvItem(cap, req, exp, 50, 240, 3);
+                Check(err == 0u && cap == 53 && req == 3 && exp == 3,
+                      "P0Pako: ServerExpandInvItem(+3) succeeds with err=0, cap=53, +0x18=3");
+
+                uint16_t postBase = 0;
+                Check(ComputeSafeVanillaBaseline(cap, exp, true, 50, 240, &postBase) && postBase == 53,
+                      "P0Pako: post-call baseline updates to 53");
+                pakoCache.Set(kBkPako, postBase);
+                cap = ComputeConfiguredBucketCapForRole(cap, BucketCapRole::Bag, targetCap, 0);
+                Check(cap == targetCap, "P0Pako: re-applies configured target cap after +3 expand");
+            }
+        }
+
+        // Case E4: Poisoned savedVanilla (1460 / 697) fed directly into PlanVanillaCapRestoreForExpand
+        // with hasBaseSlots=true, baseSlots=50, currentExpands=0, maxCap=240 -> derivedVanilla=50 MUST win!
+        {
+            const ExpandRestorePlan plan1460 =
+                PlanVanillaCapRestoreForExpand(1460, 0, true, 1460, true, 50, 240);
+            Check(plan1460.shouldRestore && plan1460.restoreCap == 50 && plan1460.usedDerived && !plan1460.corruptExpands,
+                  "P0Authoritative: derivedVanilla=50 overrides poisoned savedVanilla=1460");
+
+            const ExpandRestorePlan plan697 =
+                PlanVanillaCapRestoreForExpand(697, 0, true, 697, true, 50, 240);
+            Check(plan697.shouldRestore && plan697.restoreCap == 50 && plan697.usedDerived && !plan697.corruptExpands,
+                  "P0Authoritative: derivedVanilla=50 overrides poisoned savedVanilla=697");
+
+            // Fallback to savedVanilla when hasBaseSlots=false still clamps against maxCap if maxCap > 0
+            const ExpandRestorePlan planFallback =
+                PlanVanillaCapRestoreForExpand(1460, 0, true, 1460, false, 0, 240);
+            Check(planFallback.shouldRestore && planFallback.restoreCap == 240 && !planFallback.usedDerived,
+                  "P0Authoritative: fallback savedVanilla clamps against maxCap=240 when baseSlots unavailable");
+
+            // EffectiveBucketExpands: server (+0x18) vs client SetInventoryExpand (+0x1A) vs corrupt
+            Check(EffectiveBucketExpands(190, 0) == 190 &&
+                  EffectiveBucketExpands(0, 190) == 190 &&
+                  EffectiveBucketExpands(3, 10) == 13 &&
+                  EffectiveBucketExpands(64136, 0) == 64136,
+                  "P0Authoritative: EffectiveBucketExpands handles server +0x18, client +0x1A, and corrupt values");
+        }
+
+        // Case E5: Vanilla-maxed player (baseSlots=50, currentExpands=190, maxCap=240, cap=1460)
+        // restores to 240 (err==0 on delta==0) AND CheckInventoryMaxSlotCount [420] returns 0 (Medium Bag 1003852),
+        // while a 50-slot inflated player returns 1 (auto-expand +3).
+        {
+            uint16_t maxCapBk = 1460, maxReq = 190, maxExp = 190;
+            const ExpandRestorePlan planMax =
+                PlanVanillaCapRestoreForExpand(maxCapBk, maxExp, true, 1460, true, 50, 240);
+            Check(planMax.shouldRestore && planMax.restoreCap == 240 && planMax.usedDerived,
+                  "P0MaxedBag: derivedVanilla restores vanilla-maxed inflated cap 1460 -> 240");
+            maxCapBk = planMax.restoreCap;
+            const uint32_t errZero = SimulateGameHolderExpandSlotNoLock(maxCapBk, maxReq, maxExp, 50, 240, 0);
+            Check(errZero == 0u && maxCapBk == 240 && maxExp == 190,
+                  "P0MaxedBag: HolderExpandSlotNoLock(delta=0) succeeds with err=0 at restored cap=240");
+            const uint32_t errItem = SimulateGameServerExpandInvItem(maxCapBk, maxReq, maxExp, 50, 240, 3);
+            Check(errItem == 0u && maxCapBk == 240 && maxExp == 190,
+                  "P0MaxedBag: ServerExpandInvItem(delta=3) at vanilla maxCap=240 succeeds with err=0");
+
+            // CheckInventoryMaxSlotCount [420] read-only helper:
+            // Vanilla-maxed (50 + 190 == 240) with inflated cap=1460: original sees 1460 != 240 -> 1,
+            // helper overrides to 0 so player receives sellable Medium Bag (1003852).
+            Check(EvaluateCheckInventoryMaxSlotCount(1, 1460, 190, 50, 240) == 0u,
+                  "P0CheckMaxSlot: vanilla-maxed inflated player (50+190=240, cap=1460) returns 0 (Medium Bag)");
+            // Unmaxed (50 + 0 == 50 != 240) with inflated cap=1460: returns 1 (auto-expand +3).
+            Check(EvaluateCheckInventoryMaxSlotCount(1, 1460, 0, 50, 240) == 1u,
+                  "P0CheckMaxSlot: 50-slot inflated player (50+0=50 != 240, cap=1460) returns 1 (auto-expand +3)");
+            // Partially expanded (50 + 187 == 237 != 240) with inflated cap=1460: returns 1.
+            Check(EvaluateCheckInventoryMaxSlotCount(1, 1460, 187, 50, 240) == 1u,
+                  "P0CheckMaxSlot: 237-slot inflated player returns 1 (auto-expand +3)");
+            // Safety fail-closed checks: orig=2, uninflated cap<=maxCap, corrupt expands -> orig unchanged.
+            Check(EvaluateCheckInventoryMaxSlotCount(2, 1460, 190, 50, 240) == 2u &&
+                  EvaluateCheckInventoryMaxSlotCount(0, 240, 190, 50, 240) == 0u &&
+                  EvaluateCheckInventoryMaxSlotCount(1, 50, 0, 50, 240) == 1u &&
+                  EvaluateCheckInventoryMaxSlotCount(1, 1460, 64136, 50, 240) == 1u,
+                  "P0CheckMaxSlot: fail-closed preserves origResult for null(2), uninflated, or corrupt expands");
+
+            // VendorExpandPrecheck read-only helper (0x143076415 -> 0x14B40D3F0):
+            // 50 real slots inflated to 1460 -> reports 50 so vendor +1 bag (50+1 <= 240) succeeds.
+            Check(EvaluateVendorExpandCapPrecheck(1460, 1460, 0, 50, 240) == 50u,
+                  "P0VendorPrecheck: 50-slot inflated player reports derivedVanilla=50 (buy allowed)");
+            // 239 real slots inflated to 1460 -> reports 239 (+1 -> 240 allowed, +2 -> 241 blocked).
+            Check(EvaluateVendorExpandCapPrecheck(1460, 1460, 189, 50, 240) == 239u,
+                  "P0VendorPrecheck: 239-slot inflated player reports derivedVanilla=239");
+            // 240 real slots (vanilla-maxed) inflated to 1460 -> reports 240 so vendor +1 stays blocked like vanilla.
+            Check(EvaluateVendorExpandCapPrecheck(1460, 1460, 190, 50, 240) == 240u,
+                  "P0VendorPrecheck: vanilla-maxed inflated player reports 240 (buy blocked like vanilla)");
+            // Fail-closed: uninflated cap<=maxCap, zero base/max, or corrupt expands -> origCap unchanged.
+            Check(EvaluateVendorExpandCapPrecheck(240, 240, 190, 50, 240) == 240u &&
+                  EvaluateVendorExpandCapPrecheck(50, 50, 0, 50, 240) == 50u &&
+                  EvaluateVendorExpandCapPrecheck(1460, 1460, 64136, 50, 240) == 1460u &&
+                  EvaluateVendorExpandCapPrecheck(1460, 1460, 0, 0, 240) == 1460u &&
+                  EvaluateVendorExpandCapPrecheck(1460, 1460, 0, 50, 0) == 1460u,
+                  "P0VendorPrecheck: fail-closed preserves origCap for uninflated, zero, or corrupt expands");
+        }
+    }
+    {
+        // Case F: P2 WouldSteal null kOff_Ent_Comps (+0x68) guard
+        struct FakeEnt { uint8_t pad[0x68]; uintptr_t comps; };
+        FakeEnt deadEnt{};
+        deadEnt.comps = 0;
+        uintptr_t dummyComps = 0x12345678ull;
+        FakeEnt liveEnt{};
+        liveEnt.comps = reinterpret_cast<uintptr_t>(&dummyComps);
+
+        Check(!HasValidOwnCheckTargetComps(0),
+              "P2WouldSteal: rejects null target pointer");
+        Check(!HasValidOwnCheckTargetComps(reinterpret_cast<uintptr_t>(&deadEnt)),
+              "P2WouldSteal: rejects target with null kOff_Ent_Comps (+0x68) before own_check");
+        Check(HasValidOwnCheckTargetComps(reinterpret_cast<uintptr_t>(&liveEnt)),
+              "P2WouldSteal: accepts target with valid non-null kOff_Ent_Comps (+0x68)");
+    }
 
     // 3. Transition PendingPlayerHolderCache + stale-want adoption (rejects NPCs & wrong player EIDs)
     {
@@ -4266,11 +4608,12 @@ static void BondsV170Tests(const std::wstring& appdata)
     const auto& all = Bonds::All();
     const auto& syns = Bonds::Synergies();
     const auto& sks = Bonds::Skills();
-    Check(static_cast<int>(all.size()) == 370, "Bonds: 370 total NPCs");
+    Check(static_cast<int>(all.size()) == 684, "Bonds: 684 total deduplicated unique named NPCs");
     Check(Bonds::ActionableTotalCount() == 303, "Bonds: 303 actionable NPCs");
     Check(Bonds::WorkerTotalCount() == 278, "Bonds: 278 workers");
     Check(Bonds::NotableTotalCount() == 32, "Bonds: 32 notables");
     Check(Bonds::HybridTotalCount() == 7, "Bonds: 7 hybrids");
+    Check(Bonds::CheatOnlyTotalCount() == 48, "Bonds: 48 cheat-only recruitables");
     Check(static_cast<int>(syns.size()) == 153, "Bonds: 153 synergy pairs");
     Check(static_cast<int>(sks.size()) == 57, "Bonds: 57 management skills");
 
@@ -4302,11 +4645,11 @@ static void BondsV170Tests(const std::wstring& appdata)
                 rawGrpOrHexLeak = true;
         }
     }
-    Check(marHuman == 153 && marWitch == 4 && (marHuman + marWitch) == 157,
-          "Bonds: 157 marriageable (153 Human + 4 Elemental Witches)");
-    Check(giftMapped == 359, "Bonds: 359 gift-mapped NPCs");
-    Check(Bonds::GiftGroupTableCount() == 53 && unresolvedGroups == 0 && !rawGrpOrHexLeak,
-          "Bonds: all 53 gift groups resolved with zero raw grp:/0x leaks");
+    Check(marHuman == 176 && marWitch == 4 && (marHuman + marWitch) == 180,
+          "Bonds: 180 marriageable (176 Human + 4 Elemental Witches)");
+    Check(giftMapped == 595, "Bonds: 595 gift-mapped NPCs");
+    Check(Bonds::GiftGroupTableCount() == 64 && unresolvedGroups == 0 && !rawGrpOrHexLeak,
+          "Bonds: all 64 gift groups resolved with zero raw grp:/0x leaks");
 
     // Verify all 7 Orcs with bs[24]==1 are strictly marriageable == 0
     const uint32_t kOrcKeys[] = { 450u, 516u, 519u, 4914u, 1001168u, 1003527u, 1004033u };
@@ -4387,9 +4730,9 @@ static void BondsV170Tests(const std::wstring& appdata)
             seenAll.insert(n->charKey);
             if (n->charKey == 50901u) ++matthiasHits;
         }
-        Check(static_cast<int>(resAll.size()) == 303 &&
-              seenAll.size() == 303u && matthiasHits == 1,
-              "Bonds: All sub-tab returns 303 deduplicated actionable NPCs (50901 Matthias once)");
+        Check(static_cast<int>(resAll.size()) == 636 &&
+              seenAll.size() == 636u && matthiasHits == 1,
+              "Bonds: All Named sub-tab returns 636 non-cheat-only deduplicated NPCs (50901 Matthias once)");
 
         Bonds::BondFilter fHyb;
         fHyb.subTab = Bonds::BondSubTab::All;
@@ -4563,8 +4906,9 @@ static void V170LiveFixTests()
         Bonds::BondFilter fPt;
         fPt.subTab = Bonds::BondSubTab::All;
         fPt.ptBr   = true;
+        fPt.showCheatOnly = true;
         const auto ptList = Bonds::QueryNpcs(fPt);
-        Check(ptList.size() == 303u, "Bonds PT-BR sort: actionable list has 303 NPCs");
+        Check(ptList.size() == 684u, "Bonds PT-BR sort: All Named list (incl. cheat-only) has 684 NPCs");
 
         bool ptSorted = true;
         int idxEdelynPt = -1, idxOldrenPt = -1, idxAbbessPt = -1, idxAdrianPt = -1, idxAldenPt = -1, idxAlexiusPt = -1;
@@ -4580,7 +4924,7 @@ static void V170LiveFixTests()
             else if (ptList[i]->nameEn == "Alden") idxAldenPt = static_cast<int>(i);
             else if (ptList[i]->nameEn == "Alexius") idxAlexiusPt = static_cast<int>(i);
         }
-        Check(ptSorted, "Bonds PT-BR sort: all 303 NPCs strictly ordered by accent-folded PT-BR display name");
+        Check(ptSorted, "Bonds PT-BR sort: all 684 NPCs strictly ordered by accent-folded PT-BR display name");
         Check(idxEdelynPt > idxAdrianPt && idxAbbessPt >= 0 && idxAdrianPt > idxAbbessPt,
               "Bonds PT-BR sort: Edelyn (EN Adeline) sorts under E, NOT between Abadessa Marina and Adrian Alfonso");
         Check(idxOldrenPt > idxAlexiusPt && idxAldenPt >= 0 && idxAlexiusPt > idxAldenPt,
@@ -4590,6 +4934,7 @@ static void V170LiveFixTests()
         Bonds::BondFilter fEn;
         fEn.subTab = Bonds::BondSubTab::All;
         fEn.ptBr   = false;
+        fEn.showCheatOnly = true;
         const auto enList = Bonds::QueryNpcs(fEn);
         bool enSorted = true;
         int idxAdelineEn = -1, idxAdrianEn = -1, idxAldwinEn = -1, idxAlexiusEn = -1;
@@ -4689,6 +5034,1221 @@ static void V170LiveFixTests()
     }
 }
 
+static void BondsPhase2LiveSyncTests()
+{
+    // 1. Pure binary layout extractors: positive match + negative rejections
+    {
+        auto writeU32 = [](uint8_t* p, uint32_t v) {
+            p[0] = static_cast<uint8_t>(v & 0xFFu);
+            p[1] = static_cast<uint8_t>((v >> 8) & 0xFFu);
+            p[2] = static_cast<uint8_t>((v >> 16) & 0xFFu);
+            p[3] = static_cast<uint8_t>((v >> 24) & 0xFFu);
+        };
+
+        const uint64_t chrTableRva = 0x070AB110ull;
+        const uint64_t gfRva = 0x01A70322ull;
+        const uint64_t gaRva = 0x01A7048Aull;
+
+        uint8_t gfBuf[0x80] = {};
+        // +0x00: mov rax, [rcx+0x68]; mov rdi, [rax+0x140]
+        gfBuf[0] = 0x48; gfBuf[1] = 0x8B; gfBuf[2] = 0x41; gfBuf[3] = 0x68;
+        gfBuf[4] = 0x48; gfBuf[5] = 0x8B; gfBuf[6] = 0xB8; writeU32(gfBuf + 7, 0x140u);
+        // +0x18: mov rcx, [rip+disp32] -> chrTableRva
+        gfBuf[0x18] = 0x48; gfBuf[0x19] = 0x8B; gfBuf[0x1A] = 0x0D;
+        writeU32(gfBuf + 0x1B, static_cast<uint32_t>(chrTableRva - (gfRva + 0x18 + 7)));
+        // +0x66: mov rbx, [rax+0x08]
+        gfBuf[0x66] = 0x48; gfBuf[0x67] = 0x8B; gfBuf[0x68] = 0x58; gfBuf[0x69] = 0x08;
+
+        uint8_t gaBuf[0x90] = {};
+        gaBuf[0] = 0x48; gaBuf[1] = 0x8B; gaBuf[2] = 0x41; gaBuf[3] = 0x68;
+        gaBuf[4] = 0x48; gaBuf[5] = 0x8B; gaBuf[6] = 0xB0; writeU32(gaBuf + 7, 0x140u);
+        gaBuf[0x17] = 0x48; gaBuf[0x18] = 0x8B; gaBuf[0x19] = 0x0D;
+        writeU32(gaBuf + 0x1A, static_cast<uint32_t>(chrTableRva - (gaRva + 0x17 + 7)));
+        gaBuf[0x7F] = 0x48; gaBuf[0x80] = 0x8B; gaBuf[0x81] = 0x58; gaBuf[0x82] = 0x08;
+
+        uint8_t faBuf[0x40] = {};
+        // shl rdi, 5; add rdi, [r11+0x38]
+        faBuf[0x10] = 0x48; faBuf[0x11] = 0xC1; faBuf[0x12] = 0xE7; faBuf[0x13] = 0x05;
+        faBuf[0x14] = 0x49; faBuf[0x15] = 0x03; faBuf[0x16] = 0x7B; faBuf[0x17] = 0x38;
+
+        uint8_t svPre[0x20] = {};
+        // lea r15, [rsi+0x18]
+        svPre[0x04] = 0x4C; svPre[0x05] = 0x8D; svPre[0x06] = 0x7E; svPre[0x07] = 0x18;
+
+        uint8_t svLoop[0x40] = {};
+        const uint8_t svPat[] = { 0x48, 0x8B, 0x78, 0x08, 0x8B, 0x40, 0x10, 0x48, 0x6B, 0xF0, 0x78, 0x48, 0x03, 0xF7, 0x48, 0x3B, 0xFE };
+        memcpy(svLoop, svPat, sizeof svPat);
+        svLoop[0x2D] = 0x0F; svLoop[0x2E] = 0xB7; svLoop[0x2F] = 0x57; svLoop[0x30] = 0x64;
+
+        compat::BondsLiveLayout out{};
+        Check(compat::ExtractFriendlyOffsetsFromCode(gfBuf, sizeof gfBuf, gfRva,
+                                                     gaBuf, sizeof gaBuf, gaRva,
+                                                     faBuf, sizeof faBuf,
+                                                     svPre, sizeof svPre,
+                                                     svLoop, sizeof svLoop,
+                                                     chrTableRva, &out) &&
+              out.friendlyValid &&
+              out.friendlyMgrOff == 0x140u &&
+              out.friendlyMapOff == 0x18u &&
+              out.affinityVecOff == 0x38u &&
+              out.friendlyEntryStride == 0x78u &&
+              out.friendlyEntryExpOff == 0x08u &&
+              out.friendlyEntryRowOff == 0x64u,
+              "Bonds Phase 2: ExtractFriendlyOffsetsFromCode positive match extracts all offsets");
+
+        // Negative 1: wrong characterinfo global RVA rejected
+        compat::BondsLiveLayout bad{};
+        Check(!compat::ExtractFriendlyOffsetsFromCode(gfBuf, sizeof gfBuf, gfRva,
+                                                      gaBuf, sizeof gaBuf, gaRva,
+                                                      faBuf, sizeof faBuf,
+                                                      svPre, sizeof svPre,
+                                                      svLoop, sizeof svLoop,
+                                                      chrTableRva + 0x100u, &bad) && !bad.friendlyValid,
+              "Bonds Phase 2: ExtractFriendlyOffsetsFromCode rejects mismatched characterinfo RVA");
+
+        // Negative 2: GetAffinity FriendlyMgr offset disagrees with GetFriendly
+        uint8_t gaBad[0x90] = {};
+        memcpy(gaBad, gaBuf, sizeof gaBuf);
+        writeU32(gaBad + 7, 0x148u);
+        bad = {};
+        Check(!compat::ExtractFriendlyOffsetsFromCode(gfBuf, sizeof gfBuf, gfRva,
+                                                      gaBad, sizeof gaBad, gaRva,
+                                                      faBuf, sizeof faBuf,
+                                                      svPre, sizeof svPre,
+                                                      svLoop, sizeof svLoop,
+                                                      chrTableRva, &bad) && !bad.friendlyValid,
+              "Bonds Phase 2: ExtractFriendlyOffsetsFromCode rejects disagreed FriendlyManager offset");
+
+        // Marital extractor positive + negative checks
+        uint8_t imPre[0x20] = {};
+        imPre[0] = 0x48; imPre[1] = 0x8B; imPre[2] = 0x41; imPre[3] = 0x68;
+        imPre[4] = 0x48; imPre[5] = 0x8B; imPre[6] = 0xB8; writeU32(imPre + 7, 0x168u);
+
+        uint8_t imLoop[0x50] = {};
+        imLoop[0] = 0x4C; imLoop[1] = 0x8B; imLoop[2] = 0x87; writeU32(imLoop + 3, 0x2B0u);
+        imLoop[7] = 0x44; imLoop[8] = 0x8B; imLoop[9] = 0x8F; writeU32(imLoop + 10, 0x2B8u);
+        imLoop[0x0E] = 0x49; imLoop[0x0F] = 0xC1; imLoop[0x10] = 0xE1; imLoop[0x11] = 0x04;
+        imLoop[0x21] = 0x48; imLoop[0x22] = 0x6B; imLoop[0x23] = 0xD1; imLoop[0x24] = 0x38;
+        imLoop[0x3C] = 0x80; imLoop[0x3D] = 0x78; imLoop[0x3E] = 0x0E; imLoop[0x3F] = 0x02;
+
+        uint8_t fmPre[0x20] = {};
+        fmPre[0] = 0x48; fmPre[1] = 0x8B; fmPre[2] = 0x41; fmPre[3] = 0x68;
+        fmPre[0x0A] = 0x4C; fmPre[0x0B] = 0x8B; fmPre[0x0C] = 0x98; writeU32(fmPre + 0x0D, 0x168u);
+
+        uint8_t fmLoop[0x40] = {};
+        fmLoop[0] = 0x41; fmLoop[1] = 0x39; fmLoop[2] = 0x83; writeU32(fmLoop + 3, 0x2B8u);
+        fmLoop[0x0D] = 0x49; fmLoop[0x0E] = 0x03; fmLoop[0x0F] = 0x8B; writeU32(fmLoop + 0x10, 0x2B0u);
+        fmLoop[0x1A] = 0x48; fmLoop[0x1B] = 0x6B; fmLoop[0x1C] = 0xD1; fmLoop[0x1D] = 0x38;
+        fmLoop[0x27] = 0x66; fmLoop[0x28] = 0x44; fmLoop[0x29] = 0x3B; fmLoop[0x2A] = 0x40; fmLoop[0x2B] = 0x0C;
+
+        Check(compat::ExtractMaritalOffsetsFromCode(imPre, sizeof imPre, imLoop, sizeof imLoop,
+                                                    fmPre, sizeof fmPre, fmLoop, sizeof fmLoop, &out) &&
+              out.maritalValid &&
+              out.fieldMgrOff == 0x168u &&
+              out.maritalVecPtrOff == 0x2B0u &&
+              out.maritalVecCountOff == 0x2B8u &&
+              out.maritalEntryStride == 0x38u &&
+              out.maritalCharRowOff == 0x0Cu &&
+              out.maritalStateOff == 0x0Eu,
+              "Bonds Phase 2: ExtractMaritalOffsetsFromCode positive match extracts all offsets");
+
+        // Negative: mismatched stride rejected
+        uint8_t fmBadLoop[0x40] = {};
+        memcpy(fmBadLoop, fmLoop, sizeof fmLoop);
+        fmBadLoop[0x1D] = 0x40;
+        bad = {};
+        Check(!compat::ExtractMaritalOffsetsFromCode(imPre, sizeof imPre, imLoop, sizeof imLoop,
+                                                     fmPre, sizeof fmPre, fmBadLoop, sizeof fmBadLoop, &bad) && !bad.maritalValid,
+              "Bonds Phase 2: ExtractMaritalOffsetsFromCode rejects stride mismatch");
+    }
+
+    // 2. Pure clamping, marital priority merge, and non-destructive EffectiveStatus/EffectiveRelState
+    {
+        Check(Bonds::ClampLiveScore(-500) == -100 &&
+              Bonds::ClampLiveScore(-100) == -100 &&
+              Bonds::ClampLiveScore(0) == 0 &&
+              Bonds::ClampLiveScore(67) == 67 &&
+              Bonds::ClampLiveScore(100) == 100 &&
+              Bonds::ClampLiveScore(9999) == 100,
+              "Bonds Phase 2: ClampLiveScore bounds [-100, 100]");
+
+        Check(Bonds::MergeMaritalState(Bonds::kRelNone, Bonds::kRelDivorced) == Bonds::kRelDivorced &&
+              Bonds::MergeMaritalState(Bonds::kRelDivorced, Bonds::kRelCourting) == Bonds::kRelCourting &&
+              Bonds::MergeMaritalState(Bonds::kRelCourting, Bonds::kRelSpouse) == Bonds::kRelSpouse &&
+              Bonds::MergeMaritalState(Bonds::kRelSpouse, Bonds::kRelCourting) == Bonds::kRelSpouse &&
+              Bonds::MergeMaritalState(Bonds::kRelCourting, 99u) == Bonds::kRelCourting,
+              "Bonds Phase 2: MergeMaritalState prioritizes Spouse > Courting > Divorced > Single");
+
+        Bonds::BondUserState manual{};
+        Bonds::BondLiveState live{};
+        live.synced = true;
+        live.liveKnown = true;
+        live.hasLiveFriendly = true;
+        live.liveFriendly = 45;
+        Check(Bonds::EffectiveStatus(manual, live) == Bonds::kStatusMet,
+              "Bonds Phase 2: unset manual status enriched to Met by live known");
+
+        live.liveRecruited = true;
+        Check(Bonds::EffectiveStatus(manual, live) == Bonds::kStatusRecruited,
+              "Bonds Phase 2: unset manual status enriched to Recruited by live worker");
+
+        // Explicit manual overrides are strictly preserved
+        manual.status = Bonds::kStatusCompleted;
+        Check(Bonds::EffectiveStatus(manual, live) == Bonds::kStatusCompleted,
+              "Bonds Phase 2: manual Completed status preserved over live Recruited");
+        manual.status = Bonds::kStatusMet;
+        Check(Bonds::EffectiveStatus(manual, live) == Bonds::kStatusMet,
+              "Bonds Phase 2: manual Met override preserved over live Recruited");
+
+        // Marital merge preserves manual override and switches DisplayScore to Romance Affinity when Dating/Married
+        Bonds::BondUserState relManual{};
+        live.hasLiveMarriage = true;
+        live.liveMarriageState = Bonds::kRelSpouse;
+        live.hasLiveAffinity = true;
+        live.liveAffinity = 88;
+        Check(Bonds::EffectiveRelState(relManual, live) == Bonds::kRelSpouse &&
+              live.IsUsingRomanceAffinity() && live.DisplayScore() == 88,
+              "Bonds Phase 2: unset relState enriched to Spouse and DisplayScore prefers Romance Affinity");
+
+        relManual.relState = Bonds::kRelDivorced;
+        Check(Bonds::EffectiveRelState(relManual, live) == Bonds::kRelDivorced,
+              "Bonds Phase 2: explicit manual relState override preserved over live Spouse");
+    }
+
+    // 3. End-to-end live snapshot apply, key matching, manual preservation, and clean unload reset
+    {
+        Check(Bonds::LoadCatalog(), "Bonds Phase 2: catalog loaded");
+        Bonds::ClearAll();
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+
+        // Set manual note + favorite + override on 439 (Lauren), keep 409 (Ryan) unset
+        Bonds::SetNote(439u, "Keep my manual note intact");
+        Bonds::SetFlag(439u, Bonds::kFlagFavorite, true);
+        Bonds::SetStatus(439u, Bonds::kStatusCompleted);
+        const int beforeRec = Bonds::RecruitedActionableCount();
+        Check(beforeRec == 1, "Bonds Phase 2: baseline recruited count = 1 (manual Lauren)");
+
+        Bonds::BondLiveState ryanLive{};
+        ryanLive.synced = true;
+        ryanLive.liveKnown = true;
+        ryanLive.hasLiveFriendly = true;
+        ryanLive.liveFriendly = 55;
+        ryanLive.liveRecruited = true;
+
+        Bonds::BondLiveState laurenLive{};
+        laurenLive.synced = true;
+        laurenLive.liveKnown = true;
+        laurenLive.hasLiveFriendly = true;
+        laurenLive.liveFriendly = 100;
+        laurenLive.hasLiveMarriage = true;
+        laurenLive.liveMarriageState = Bonds::kRelCourting;
+
+        Bonds::BondLiveSnapshot sum{};
+        sum.status = Bonds::LiveSyncStatus::Active;
+        sum.matchedCount = 2;
+        sum.friendlyCount = 2;
+        sum.nonZeroCount = 2;
+        sum.recruitedCount = 1;
+        sum.marriageCount = 1;
+        Bonds::ApplyLiveSnapshot(Bonds::LiveSyncStatus::Active,
+                                 { { 409u, ryanLive }, { 439u, laurenLive } }, sum);
+
+        // Ryan (409) matched by charKey -> counted in RecruitedActionableCount & recruit filter,
+        // while manual BondUserState stays untouched/default!
+        Check(Bonds::LiveSummary().status == Bonds::LiveSyncStatus::Active &&
+              Bonds::LiveSummary().matchedCount == 2 &&
+              Bonds::LiveStateOf(409u).liveFriendly == 55 &&
+              Bonds::LiveStateOf(409u).liveRecruited &&
+              Bonds::StateOf(409u).IsDefault(),
+              "Bonds Phase 2: ApplyLiveSnapshot matches Ryan(409) without mutating manual BondUserState");
+        Check(Bonds::RecruitedActionableCount() == 2,
+              "Bonds Phase 2: live recruited Ryan(409) increments RecruitedActionableCount to 2");
+
+        Bonds::BondFilter fRec;
+        fRec.subTab = Bonds::BondSubTab::All;
+        fRec.recruitFilter = 1;
+        const auto recList = Bonds::QueryNpcs(fRec);
+        bool saw409 = false, saw439 = false;
+        for (const auto* n : recList)
+        {
+            if (n->charKey == 409u) saw409 = true;
+            if (n->charKey == 439u) saw439 = true;
+        }
+        Check(saw409 && saw439, "Bonds Phase 2: QueryNpcs Recruited filter includes both manual(439) and live(409)");
+
+        // Manual note, favorite, and override on 439 strictly preserved
+        const auto st439 = Bonds::StateOf(439u);
+        Check(st439.status == Bonds::kStatusCompleted &&
+              (st439.flags & Bonds::kFlagFavorite) != 0 &&
+              st439.note == "Keep my manual note intact",
+              "Bonds Phase 2: manual note, favorite, and status override strictly preserved after live sync");
+
+        // Unload/profile switch reset clears live data without touching manual data
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+        Check(Bonds::LiveSummary().status == Bonds::LiveSyncStatus::WaitingSave &&
+              Bonds::LiveSummary().matchedCount == 0 &&
+              !Bonds::LiveStateOf(409u).synced &&
+              Bonds::RecruitedActionableCount() == 1 &&
+              Bonds::StateOf(439u).note == "Keep my manual note intact",
+              "Bonds Phase 2: ClearLiveState cleanly resets live data on unload while keeping manual state intact");
+
+        Bonds::ClearAll();
+    }
+
+    // 4. Phase 2 PT-BR localization keys
+    {
+        Text::Load("pt-br");
+        Check(strcmp(TR("Live"), "Ao vivo") == 0 &&
+              strcmp(TR("Live: active"), "Ao vivo: ativo") == 0 &&
+              strcmp(TR("Live: waiting for save"), "Ao vivo: aguardando save") == 0 &&
+              strcmp(TR("Live: unavailable"), "Ao vivo: indisponível") == 0 &&
+              strcmp(TR("Affinity / Trust"), "Afinidade / Confiança") == 0 &&
+              strcmp(TR("Romance Affinity"), "Afinidade de Romance") == 0,
+              "Bonds Phase 2: all new PT-BR live-sync keys resolve accurately");
+        Text::Load("");
+    }
+}
+
+static void BondsOption3Tests()
+{
+    printf("\n[v1.7.0] Bonds Option 3: Expanded Named NPCs, Regions, Cheat-Only, Trust Rewards & Spoiler Masking\n");
+    Check(Bonds::LoadCatalog(), "Bonds Option 3: catalog loaded");
+    Bonds::ClearAll();
+    Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+
+    // 1. Backward-compatible 15-column legacy TSV parsing + Option 3 19-column + reward TSV parsing
+    {
+        Bonds::BondNpc legacyNpc;
+        const std::string legacyLine =
+            "999001\tLegacy Hero\tHerói Legado\t3\t1\t1\titem:53:+100\tHernand\tHernand\t66002\t\t\t\t0\t";
+        Check(Bonds::ParseBondLineForTest(legacyLine, legacyNpc) &&
+              legacyNpc.charKey == 999001u &&
+              legacyNpc.regionEn.empty() && !legacyNpc.locationSpoiler && !legacyNpc.isDlcOnly &&
+              !legacyNpc.IsCheatOnly() && !legacyNpc.IsNamedNpc(),
+              "Bonds Option 3: legacy 15-column bonds TSV line parses cleanly with safe defaults");
+
+        Bonds::BondNpc extNpc;
+        const std::string extLine =
+            "999002\tExtended NPC\tNPC Estendido\t96\t0\t1\titem:53:+100\tGreymanes\tJubas Cinzentas\t\t\t\t\t0\t\tGreymane Camp\tAcampamento dos Jubas Cinzentas\t1\t1";
+        Check(Bonds::ParseBondLineForTest(extLine, extNpc) &&
+              extNpc.charKey == 999002u &&
+              extNpc.IsNamedNpc() && extNpc.IsCheatOnly() &&
+              extNpc.regionEn == "Greymane Camp" &&
+              extNpc.regionPtBr == "Acampamento dos Jubas Cinzentas" &&
+              extNpc.locationSpoiler && extNpc.isDlcOnly,
+              "Bonds Option 3: extended 19-column bonds TSV line parses kRoleNamedNpc, kRoleCheatOnly, region & flags");
+
+        Bonds::BondReward rw;
+        const std::string rewLine =
+            "3631\t1\t1000276\t1000088\t1\t100.0\tThe Claw\tA Garra\tMax Trust unique gift\tPresente único de Confiança Máx.";
+        Check(Bonds::ParseRewardLineForTest(rewLine, rw) &&
+              rw.charKey == 3631u && rw.rewardKind == Bonds::kRewardUniqueGuaranteed &&
+              rw.dropsetKey == 1000276u && rw.itemKey == 1000088u && rw.qty == 1 &&
+              rw.ratePct > 99.9f && rw.itemEn == "The Claw",
+              "Bonds Option 3: reward TSV line parses reward_kind, dropset, item, qty, rate_pct");
+    }
+
+    // 2. Trust rewards verification: Adeline -> Saint's Necklace (archetype_pool 3.0%), Patrigio -> The Claw (unique 100%), Witches -> witch_pool
+    {
+        const auto& allRew = Bonds::AllRewards();
+        Check(!allRew.empty(), "Bonds Option 3: MasterLooter.bondrewards.tsv loaded non-empty");
+
+        // Adeline (1002092) -> Saint's Necklace (1000972, archetype_pool, 3.0%)
+        const auto adelineRews = Bonds::RewardsOf(1002092u);
+        bool sawSaintsNecklace = false;
+        for (const auto& r : adelineRews)
+        {
+            if (r.itemKey == 1000972u && r.rewardKind == Bonds::kRewardArchetypePool &&
+                r.ratePct >= 2.95f && r.ratePct <= 3.05f && r.itemEn == "Saint's Necklace")
+                sawSaintsNecklace = true;
+        }
+        Check(sawSaintsNecklace, "Bonds Option 3: Adeline (1002092) carries Saint's Necklace (1000972) as archetype_pool 3.0%");
+
+        // Patrigio (3631) -> The Claw (1000088, unique_guaranteed, 100.0%)
+        const auto patRews = Bonds::RewardsOf(3631u);
+        bool sawTheClaw = false;
+        for (const auto& r : patRews)
+        {
+            if (r.itemKey == 1000088u && r.rewardKind == Bonds::kRewardUniqueGuaranteed &&
+                r.ratePct >= 99.9f && r.itemEn == "The Claw")
+                sawTheClaw = true;
+        }
+        Check(sawTheClaw, "Bonds Option 3: Patrigio (3631) carries The Claw (1000088) as unique_guaranteed 100%");
+
+        // Other guaranteed unique NPCs: Barden Middler(620), Shakatu(4276), Gareth(1003524), Varke(1003525), Abbess Marina(200020032)
+        const uint32_t kUniqueCheck[] = { 620u, 3631u, 4276u, 1003524u, 1003525u, 200020032u };
+        bool allUniqueOk = true;
+        for (uint32_t uk : kUniqueCheck)
+        {
+            const auto* n = Bonds::Find(uk);
+            if (!n || !n->HasUniqueReward()) allUniqueOk = false;
+        }
+        Check(allUniqueOk, "Bonds Option 3: Barden Middler/Patrigio/Shakatu/Gareth/Varke/Abbess Marina carry unique_guaranteed rewards");
+
+        // All 4 Elemental Witches carry witch_pool (reward_kind == 2)
+        const uint32_t kWitches[] = { 1002938u, 1002939u, 1002940u, 1002941u };
+        bool allWitchesOk = true;
+        for (uint32_t wk : kWitches)
+        {
+            const auto* n = Bonds::Find(wk);
+            if (!n || !n->HasWitchReward() || !n->locationSpoiler) allWitchesOk = false;
+        }
+        Check(allWitchesOk, "Bonds Option 3: all 4 Elemental Witches carry witch_pool rewards and spoiler-flagged sanctuary region");
+
+        // Confirm zero rt!=0 knowledge/chip noise in Scholar (175229) & Wandering Mercenary (175226)
+        bool noiseFree = true;
+        for (const auto& r : allRew)
+        {
+            if (r.dropsetKey == 175226u && r.itemKey >= 1002990u && r.itemKey <= 1003040u) noiseFree = false;
+            if (r.dropsetKey == 175229u && r.itemKey == 41001u) noiseFree = false;
+        }
+        Check(noiseFree, "Bonds Option 3: Scholar (175229) & Wandering Mercenary (175226) free of rt!=0 knowledge/chip noise");
+    }
+
+    // 3. Cheat-only classification & Show Cheat-Only default OFF (preserving already met/favorited entries)
+    {
+        const auto* bernor  = Bonds::Find(1000926u);
+        const auto* markan  = Bonds::Find(1004253u);
+        const auto* rosa    = Bonds::Find(1001779u);
+        const auto* vera    = Bonds::Find(1000895u);
+        const auto* natah   = Bonds::Find(1002490u);
+        const auto* eli     = Bonds::Find(1003529u);
+        const auto* adeline = Bonds::Find(1002092u);
+        const auto* caspar  = Bonds::Find(1002090u);
+        const auto* ella    = Bonds::Find(1002093u);
+
+        Check(bernor && !bernor->IsCheatOnly() && markan && !markan->IsCheatOnly(),
+              "Bonds Option 3: Bernor (1000926) and Markan (1004253) are NOT flagged cheat-only");
+        Check(rosa && rosa->IsCheatOnly() && vera && vera->IsCheatOnly() &&
+              natah && natah->IsCheatOnly() && eli && eli->IsCheatOnly() &&
+              adeline && adeline->IsCheatOnly() && caspar && caspar->IsCheatOnly() && ella && ella->IsCheatOnly(),
+              "Bonds Option 3: Adeline/Caspar/Ella + Rosa/Vera/Natah/Eli are flagged kRoleCheatOnly");
+
+        // Default showCheatOnly = false hides unmet/unfavorited cheat-only NPCs
+        Bonds::BondFilter fDef;
+        fDef.subTab = Bonds::BondSubTab::All;
+        Check(!fDef.showCheatOnly, "Bonds Option 3: BondFilter::showCheatOnly defaults to false");
+        const auto defList = Bonds::QueryNpcs(fDef);
+        bool sawAdelineDef = false, sawBernorDef = false;
+        for (const auto* n : defList)
+        {
+            if (n->charKey == 1002092u) sawAdelineDef = true;
+            if (n->charKey == 1000926u) sawBernorDef = true;
+        }
+        Check(!sawAdelineDef && sawBernorDef,
+              "Bonds Option 3: default Show Cheat-Only OFF hides unmet Adeline while keeping Bernor");
+
+        // Once met or favorited via cheats, Adeline/Rosa stay visible even with Show Cheat-Only OFF!
+        Bonds::SetStatus(1002092u, Bonds::kStatusMet);
+        Bonds::SetFlag(1001779u, Bonds::kFlagFavorite, true);
+        const auto afterCheatList = Bonds::QueryNpcs(fDef);
+        bool sawAdelineMet = false, sawRosaFav = false, sawCasparHidden = false;
+        for (const auto* n : afterCheatList)
+        {
+            if (n->charKey == 1002092u) sawAdelineMet = true;
+            if (n->charKey == 1001779u) sawRosaFav = true;
+            if (n->charKey == 1002090u) sawCasparHidden = true;
+        }
+        Check(sawAdelineMet && sawRosaFav && !sawCasparHidden,
+              "Bonds Option 3: Show Cheat-Only OFF preserves already-met Adeline & favorited Rosa while hiding unmet Caspar");
+
+        // Turning Show Cheat-Only ON reveals all 684 NPCs (incl. Caspar)
+        Bonds::BondFilter fOn = fDef;
+        fOn.showCheatOnly = true;
+        const auto onList = Bonds::QueryNpcs(fOn);
+        Check(static_cast<int>(onList.size()) == 684,
+              "Bonds Option 3: Show Cheat-Only ON reveals all 684 NPCs");
+
+        // Exclusive "Show Cheat-Only" button (UI sets showCheatOnly + onlyCheatOnly): ONLY cheat NPCs, immediately
+        Bonds::BondFilter fEx = fDef;
+        fEx.showCheatOnly = true;
+        fEx.onlyCheatOnly = true;
+        const auto exList = Bonds::QueryNpcs(fEx);
+        bool exAllCheat = !exList.empty(), exSawAdeline = false;
+        for (const auto* n : exList)
+        {
+            if (!n->IsCheatOnly()) exAllCheat = false;
+            if (n->charKey == 1002092u) exSawAdeline = true;
+        }
+        Check(exAllCheat && exSawAdeline &&
+              static_cast<int>(exList.size()) == Bonds::CheatOnlyTotalCount() &&
+              exList.size() < onList.size() && exList.size() != afterCheatList.size(),
+              "Bonds Cheat-Only fix: exclusive toggle lists ONLY cheat-only NPCs (incl. Adeline) and visibly changes the list");
+
+        // Cache-key regression: toggling the flag alone must change the query result (UI marks cache dirty on click)
+        Bonds::BondFilter fOff = fEx;
+        fOff.showCheatOnly = false;
+        fOff.onlyCheatOnly = false;
+        Check(Bonds::QueryNpcs(fOff).size() == afterCheatList.size(),
+              "Bonds Cheat-Only fix: turning the toggle off restores the default list");
+
+        // Tab + region dropdown follow the exclusive flag
+        Bonds::BondFilter fExW = fEx;
+        fExW.subTab = Bonds::BondSubTab::Workers;
+        for (const auto* n : Bonds::QueryNpcs(fExW))
+            if (!n->IsCheatOnly()) { Check(false, "Bonds Cheat-Only fix: Workers tab exclusive list has non-cheat NPC"); break; }
+        int exRegCount = 0, allRegCount = 0;
+        for (const auto& ro : Bonds::RegionOptions(false, true, true)) exRegCount += ro.count;
+        for (const auto& ro : Bonds::RegionOptions(false, true, false)) allRegCount += ro.count;
+        Check(exRegCount > 0 && exRegCount < allRegCount,
+              "Bonds Cheat-Only fix: region options restricted to cheat-only NPCs when exclusive");
+        Bonds::ClearAll();
+    }
+
+    // 4. Has Trust Gift filter & Region filter
+    {
+        Bonds::BondFilter fUnique;
+        fUnique.subTab = Bonds::BondSubTab::All;
+        fUnique.trustGiftFilter = 2; // Unique 100%
+        fUnique.showCheatOnly = true;
+        const auto uList = Bonds::QueryNpcs(fUnique);
+        bool allHaveUnique = !uList.empty();
+        bool sawPatrigio = false;
+        for (const auto* n : uList)
+        {
+            if (!n->HasUniqueReward()) allHaveUnique = false;
+            if (n->charKey == 3631u) sawPatrigio = true;
+        }
+        Check(allHaveUnique && sawPatrigio && static_cast<int>(uList.size()) == 15,
+              "Bonds Option 3: trustGiftFilter=2 (Unique 100%) returns all 15 unique gift NPCs incl. Patrigio");
+
+        Bonds::BondFilter fWitch;
+        fWitch.subTab = Bonds::BondSubTab::All;
+        fWitch.trustGiftFilter = 3; // Witch Pool
+        Check(static_cast<int>(Bonds::QueryNpcs(fWitch).size()) == 4,
+              "Bonds Option 3: trustGiftFilter=3 (Witch Pool) returns all 4 Elemental Witches");
+
+        Bonds::BondFilter fReg;
+        fReg.subTab = Bonds::BondSubTab::All;
+        fReg.regionEn = "Hernand";
+        const auto hList = Bonds::QueryNpcs(fReg);
+        bool allHernand = !hList.empty();
+        for (const auto* n : hList)
+            if (n->regionEn != "Hernand") allHernand = false;
+        Check(allHernand, "Bonds Option 3: Region filter 'Hernand' returns only Hernand NPCs");
+    }
+
+    // 5. Strict Spoiler Mode masking of unmet NPCs, counts, spoiler regions, and Trust gift previews
+    {
+        Bonds::ClearAll();
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+
+        const auto* ryan     = Bonds::Find(409u);     // Greymane Camp (locationSpoiler = true)
+        const auto* patrigio = Bonds::Find(3631u);    // Unique reward (The Claw)
+        Check(ryan && ryan->locationSpoiler && patrigio && patrigio->HasUniqueReward(),
+              "Bonds Option 3 Spoiler: Ryan (Greymane Camp) has locationSpoiler and Patrigio has unique gift");
+
+        // Favorite both while still UNMET: they stay visible as Favorites, but spoiler region & gift MUST stay masked!
+        Bonds::SetFlag(409u, Bonds::kFlagFavorite, true);
+        Bonds::SetFlag(3631u, Bonds::kFlagFavorite, true);
+
+        const auto stRyanUnmet = Bonds::StateOf(409u);
+        const auto lvEmpty     = Bonds::LiveStateOf(409u);
+        const auto stPatUnmet  = Bonds::StateOf(3631u);
+        Check(Bonds::ShouldMaskLocation(*ryan, stRyanUnmet, lvEmpty, true) &&
+              !Bonds::ShouldMaskLocation(*ryan, stRyanUnmet, lvEmpty, false),
+              "Bonds Option 3 Spoiler: Greymane Camp masked on unmet Ryan in Spoiler Mode");
+        Check(Bonds::ShouldMaskTrustGift(*patrigio, stPatUnmet, lvEmpty, true) &&
+              !Bonds::ShouldMaskTrustGift(*patrigio, stPatUnmet, lvEmpty, false),
+              "Bonds Option 3 Spoiler: Trust gift preview masked on unmet Patrigio in Spoiler Mode");
+
+        // Spoiler regions excluded from RegionOptions when all their NPCs are unmet
+        const auto spRegs = Bonds::RegionOptions(true, false);
+        bool sawGreymaneCamp = false;
+        for (const auto& r : spRegs)
+            if (r.regionEn == "Greymane Camp") sawGreymaneCamp = true;
+        Check(!sawGreymaneCamp, "Bonds Option 3 Spoiler: RegionOptions hides Greymane Camp while all its NPCs are unmet");
+
+        // trustGiftFilter in Spoiler Mode must NOT leak unmet favorited Patrigio's hidden gift
+        Bonds::BondFilter fSpGift;
+        fSpGift.subTab = Bonds::BondSubTab::All;
+        fSpGift.spoilerMode = true;
+        fSpGift.trustGiftFilter = 2;
+        Check(Bonds::QueryNpcs(fSpGift).empty(),
+              "Bonds Option 3 Spoiler: trustGiftFilter does not leak hidden gift of unmet favorited Patrigio");
+
+        // Meeting Ryan & Patrigio unmasks both their location and Trust gift!
+        Bonds::SetStatus(409u, Bonds::kStatusMet);
+        Bonds::SetStatus(3631u, Bonds::kStatusMet);
+        Check(!Bonds::ShouldMaskLocation(*ryan, Bonds::StateOf(409u), lvEmpty, true),
+              "Bonds Option 3 Spoiler: meeting Ryan reveals Greymane Camp");
+        Check(!Bonds::ShouldMaskTrustGift(*patrigio, Bonds::StateOf(3631u), lvEmpty, true),
+              "Bonds Option 3 Spoiler: meeting Patrigio reveals The Claw Trust gift");
+        Check(Bonds::QueryNpcs(fSpGift).size() == 1u && Bonds::QueryNpcs(fSpGift)[0]->charKey == 3631u,
+              "Bonds Option 3 Spoiler: met Patrigio appears in Unique Trust Gift filter");
+
+        Bonds::ClearAll();
+    }
+
+    // 6. Option 3 PT-BR localization strings
+    {
+        Text::Load("pt-br");
+        Check(strcmp(TR("All Named"), "Todos Nomeados") == 0 &&
+              strcmp(TR("Cheat-only"), "Apenas cheat") == 0 &&
+              strcmp(TR("Show Cheat-Only"), "Mostrar apenas cheat") == 0 &&
+              strcmp(TR("Has Trust Gift"), "Tem presente de confiança") == 0 &&
+              strcmp(TR("Trust Rewards"), "Recompensas de Confiança") == 0 &&
+              strcmp(TR("Reveal gift"), "Revelar presente") == 0 &&
+              strcmp(TR("Unknown Location"), "Local desconhecido") == 0,
+              "Bonds Option 3: all new PT-BR UI keys resolve accurately");
+        Text::Load("");
+    }
+
+    // 7. v1.7.0 Stage 2: kRoleShopkeeper, IsSynergyOnly() mask, header counters, exclusive Trust/Affinity, Hide Max Trust & Shopkeepers
+    {
+        const auto& allNpcs = Bonds::All();
+        int shopCount = 0, synOnlyCount = 0, synOnlyWithShop = 0;
+        for (const auto& n : allNpcs)
+        {
+            if (n.IsShopkeeper()) ++shopCount;
+            if (n.IsSynergyOnly()) ++synOnlyCount;
+            if (n.IsSynergyOnly() && n.IsShopkeeper()) ++synOnlyWithShop;
+        }
+        Check(Bonds::kRoleShopkeeper == 128u && shopCount == 276,
+              "Bonds Stage 2: kRoleShopkeeper (128u) matches 276/684 active store vendors");
+        Check(synOnlyCount == 67 && synOnlyWithShop == 47,
+              "Bonds Stage 2: IsSynergyOnly() mask ignores kRoleCheatOnly | kRoleShopkeeper (67 total, 47 shopkeepers)");
+
+        // Unit check IsSynergyOnly() bitmask combinations
+        Bonds::BondNpc probe{};
+        probe.roles = Bonds::kRoleSynergyOnly;
+        Check(probe.IsSynergyOnly(), "Bonds Stage 2: pure synergy-only role passes IsSynergyOnly()");
+        probe.roles = static_cast<uint8_t>(Bonds::kRoleSynergyOnly | Bonds::kRoleShopkeeper);
+        Check(probe.IsSynergyOnly() && probe.IsShopkeeper(), "Bonds Stage 2: synergy-only + shopkeeper passes both");
+        probe.roles = static_cast<uint8_t>(Bonds::kRoleSynergyOnly | Bonds::kRoleCheatOnly | Bonds::kRoleShopkeeper);
+        Check(probe.IsSynergyOnly() && probe.IsCheatOnly() && probe.IsShopkeeper(),
+              "Bonds Stage 2: synergy-only + cheat-only + shopkeeper passes all three");
+        probe.roles = static_cast<uint8_t>(Bonds::kRoleSynergyOnly | Bonds::kRoleEmploy);
+        Check(!probe.IsSynergyOnly(), "Bonds Stage 2: synergy-only + employ is NOT synergy-only");
+
+        // Header counters: Recruited excludes kRoleComrade; In camp combines workers+comrades; Met counts all unique met NPCs
+        Bonds::ClearAll();
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+        uint32_t workerKey = 0, comradeKey = 0, namedKey = 0;
+        for (const auto& n : allNpcs)
+        {
+            if (!workerKey && n.IsWorker() && (n.roles & Bonds::kRoleComrade) == 0 && !n.IsCheatOnly())
+                workerKey = n.charKey;
+            if (!comradeKey && (n.roles & Bonds::kRoleComrade) != 0)
+                comradeKey = n.charKey;
+            if (!namedKey && !n.IsActionable() && !n.IsCheatOnly())
+                namedKey = n.charKey;
+        }
+        Check(workerKey && comradeKey && namedKey, "Bonds Stage 2: found worker, comrade, and non-actionable named NPC");
+        Bonds::SetStatus(workerKey, Bonds::kStatusRecruited);
+        Bonds::SetStatus(comradeKey, Bonds::kStatusRecruited);
+        Bonds::SetStatus(namedKey, Bonds::kStatusMet);
+        Check(Bonds::RecruitedNonComradeCount() == 1 &&
+              Bonds::RecruitedWorkerCount() == 2 &&
+              Bonds::DiscoveredCount() == 3,
+              "Bonds Stage 2: Recruited excludes kRoleComrade, In camp combines roster without double-count, Met counts all unique met");
+
+        // Exclusive Trust vs. Affinity meter (Trust vanishes once Affinity > 0)
+        Bonds::BondLiveState lv{};
+        lv.synced = true;
+        lv.hasLiveFriendly = true;
+        lv.liveFriendly = 100;
+        Check(!lv.IsUsingRomanceAffinity() && lv.DisplayScore() == 100,
+              "Bonds Stage 2: Trust 100 used before Affinity is gained");
+        lv.hasLiveAffinity = true;
+        lv.liveAffinity = 0;
+        Check(!lv.IsUsingRomanceAffinity() && lv.DisplayScore() == 100,
+              "Bonds Stage 2: Affinity 0 while single keeps Trust active");
+        lv.liveAffinity = 12;
+        Check(lv.IsUsingRomanceAffinity() && lv.DisplayScore() == 12,
+              "Bonds Stage 2: gaining Affinity (>0) switches exclusively to Romance Affinity");
+
+        // Hide Max Trust filter: hides >= 100 Trust, keeps < 100, unmet, and NPCs moved to Affinity
+        Bonds::ClearAll();
+        Bonds::BondLiveState lvMax{};
+        lvMax.synced = true; lvMax.liveKnown = true; lvMax.hasLiveFriendly = true; lvMax.liveFriendly = 100;
+        Bonds::BondLiveState lvMid{};
+        lvMid.synced = true; lvMid.liveKnown = true; lvMid.hasLiveFriendly = true; lvMid.liveFriendly = 75;
+        Bonds::BondLiveState lvRom{};
+        lvRom.synced = true; lvRom.liveKnown = true; lvRom.hasLiveFriendly = true; lvRom.liveFriendly = 100;
+        lvRom.hasLiveAffinity = true; lvRom.liveAffinity = 25;
+        Bonds::BondLiveSnapshot snap{};
+        snap.status = Bonds::LiveSyncStatus::Active;
+        snap.matchedCount = 3;
+        Bonds::ApplyLiveSnapshot(Bonds::LiveSyncStatus::Active,
+                                 { { 3412u, lvMax }, { 3438u, lvMid }, { 628u, lvRom } }, snap);
+
+        Bonds::BondFilter fHmt;
+        fHmt.subTab = Bonds::BondSubTab::All;
+        fHmt.hideMaxTrust = true;
+        const auto hmtRes = Bonds::QueryNpcs(fHmt);
+        bool sawMax = false, sawMid = false, sawRom = false, sawUnmet = false;
+        for (const auto* n : hmtRes)
+        {
+            if (n->charKey == 3412u) sawMax = true;
+            if (n->charKey == 3438u) sawMid = true;
+            if (n->charKey == 628u)  sawRom = true;
+            if (n->charKey == 441u)  sawUnmet = true;
+        }
+        Check(!sawMax && sawMid && sawRom && sawUnmet,
+              "Bonds Stage 2: Hide Max Trust hides Trust>=100 (Alden) while keeping <100 (Alfred), Affinity (Alec), and unmet (Rhett)");
+
+        // Shopkeepers filter + honors Spoiler Mode
+        Bonds::BondFilter fShop;
+        fShop.subTab = Bonds::BondSubTab::All;
+        fShop.onlyShopkeepers = true;
+        fShop.showCheatOnly = true;
+        const auto shopRes = Bonds::QueryNpcs(fShop);
+        Check(static_cast<int>(shopRes.size()) == 276,
+              "Bonds Stage 2: onlyShopkeepers with Show Cheat-Only returns 276 active vendors");
+        fShop.spoilerMode = true;
+        fShop.showCheatOnly = false;
+        const auto shopSpRes = Bonds::QueryNpcs(fShop);
+        bool sawAldenSp = false, sawUnmetShopSp = false;
+        for (const auto* n : shopSpRes)
+        {
+            if (n->charKey == 3412u) sawAldenSp = true;
+            if (n->charKey == 441u)  sawUnmetShopSp = true;
+        }
+        Check(sawAldenSp && !sawUnmetShopSp,
+              "Bonds Stage 2: onlyShopkeepers honors Spoiler Mode (keeps live-known Alden, hides unmet Rhett)");
+
+        // New PT-BR Stage 2 keys
+        Text::Load("pt-br");
+        Check(strcmp(TR("In camp"), "No acampamento") == 0 &&
+              strcmp(TR("Hide Max Trust"), "Ocultar Conf. Máx.") == 0 &&
+              strcmp(TR("Shopkeepers"), "Mercadores") == 0 &&
+              strcmp(TR("Pool 50+"), "Grupo 50+") == 0,
+              "Bonds Stage 2: new PT-BR localization keys resolve accurately");
+        Text::Load("");
+
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+        Bonds::ClearAll();
+    }
+}
+
+static void Qol4FeaturesTests(const std::wstring& appdata)
+{
+    (void)appdata;
+
+    // 1. Checklist temporary hide / defer from Nearest, unhide, persistence round-trip, and auto-clear on obtain
+    {
+        ItemDb::Load();
+        Checklist::Load(false);
+        const auto& items = ItemDb::All();
+        Check(items.size() >= 3, "QoL4: ItemDb loaded for defer tests");
+        // Pick 3 items guaranteed unowned (or force manual=0) so SetDeferred applies cleanly
+        uint32_t kDefA = 0, kDefB = 0, kKeep = 0;
+        for (const auto& it : items)
+        {
+            if (it.key == 0 || Checklist::IsOwned(it.key)) continue;
+            if (!kDefA) kDefA = it.key;
+            else if (!kDefB) kDefB = it.key;
+            else if (!kKeep) { kKeep = it.key; break; }
+        }
+        Check(kDefA && kDefB && kKeep, "QoL4: found 3 unowned items for defer tests");
+        Checklist::SetManual(kDefA, -1);
+        Checklist::SetManual(kDefB, -1);
+        Checklist::SetManual(kKeep, -1);
+        Checklist::SetDeferred(kDefA, false);
+        Checklist::SetDeferred(kDefB, false);
+        Checklist::SetDeferred(kKeep, false);
+
+        Checklist::SetTrackedKey(kDefA);
+        Checklist::SetDeferred(kDefA, true);
+        Check(Checklist::IsDeferred(kDefA) && !Checklist::IsNearestEligible(kDefA),
+              "QoL4: deferring item marks it deferred and excludes it from Nearest eligibility");
+        Check(Checklist::TrackedKey() == 0,
+              "QoL4: deferring the currently tracked item clears active tracked guidance");
+        Check(Checklist::DeferredCount() >= 1,
+              "QoL4: DeferredCount reflects deferred items");
+
+        // SpatialIndex FindNearestStatic skips deferred item A and picks next closest item
+        RadarCache::SpatialIndex idx;
+        std::vector<Checklist::CoordEntry> coords = {
+            { kDefA, "Loja", 10.0f, 0.0f, 0.0f },
+            { kKeep, "Bau",  30.0f, 0.0f, 0.0f },
+        };
+        idx.RebuildFromCoords(coords);
+        RadarCache::StaticQuery sq{};
+        sq.px = 0.0f; sq.pz = 0.0f; sq.radius = 200.0f;
+        sq.hideOwned = true; sq.hideDeferred = true; sq.hideOpenedChests = false; sq.acquireOnly = true;
+        RadarCache::StaticNode nearest{};
+        Check(idx.FindNearestStatic(sq, 200.0f, Checklist::Version(), OpenedChests::Version(), &nearest) &&
+              nearest.key == kKeep,
+              "QoL4: SpatialIndex::FindNearestStatic skips deferred item and returns next closest");
+
+        // BuildCombinedSnapshot excludes deferred pin unless followed and skips deferred route target
+        RadarOptions rOpt{};
+        rOpt.hudRange = 200.0f;
+        rOpt.radarShowStatic = true;
+        std::vector<MapPin> pins;
+        MapPin pDef{};
+        pDef.id = 99; pDef.itemKey = kDefA; pDef.kind = PinKind::Collectible;
+        pDef.x = 12.0f; pDef.y = 0.0f; pDef.z = 0.0f;
+        pins.push_back(pDef);
+        RadarCache::RouteTargetInput rti{};
+        rti.active = true; rti.itemKey = kDefA; rti.x = 12.0f; rti.y = 0.0f; rti.z = 0.0f;
+        std::vector<RadarCache::RadarMarker> markers;
+        idx.BuildCombinedSnapshot(true, 0.0f, 0.0f, 0.0f, rOpt, nullptr, 0, pins, rti,
+                                  Checklist::Version(), OpenedChests::Version(), markers);
+        bool sawDefA = false;
+        for (const auto& m : markers)
+            if (m.itemKey == kDefA) sawDefA = true;
+        Check(!sawDefA, "QoL4: BuildCombinedSnapshot hides deferred item from static, pin, and route markers");
+
+        // Persistence round-trip
+        Check(Checklist::Save(true), "QoL4: Checklist::Save persists deferred state");
+        Checklist::Load(false);
+        Check(Checklist::IsDeferred(kDefA), "QoL4: deferred state survives Save/Load round-trip");
+
+        // Unhide / re-enable
+        Checklist::SetDeferred(kDefA, false);
+        Check(!Checklist::IsDeferred(kDefA) && Checklist::IsNearestEligible(kDefA),
+              "QoL4: unhiding restores item to Nearest eligibility");
+
+        // Auto-clear on manual mark-obtained
+        Checklist::SetDeferred(kDefB, true);
+        Check(Checklist::IsDeferred(kDefB), "QoL4: item B deferred before manual obtain");
+        Checklist::SetManual(kDefB, 1);
+        Check(!Checklist::IsDeferred(kDefB) && Checklist::IsOwned(kDefB),
+              "QoL4: manual mark-obtained auto-clears deferred state");
+        Checklist::SetManual(kDefB, -1);
+
+        // Auto-clear on live ObserveOwnedKeys
+        Checklist::SetDeferred(kDefA, true);
+        Check(Checklist::IsDeferred(kDefA), "QoL4: item A deferred before live obtain");
+        Checklist::ObserveOwnedKeys(&kDefA, 1);
+        Check(!Checklist::IsDeferred(kDefA) && Checklist::IsOwned(kDefA),
+              "QoL4: live ObserveOwnedKeys auto-clears deferred state");
+        Checklist::SetManual(kDefA, 0);
+        Checklist::SetManual(kDefA, -1);
+
+        // Reset all (ClearAllDeferred) clears all hidden items and persists across Save/Load
+        Checklist::SetDeferred(kDefB, true);
+        Checklist::SetDeferred(kKeep, true);
+        Check(Checklist::DeferredCount() >= 2 && Checklist::IsDeferred(kDefB) && Checklist::IsDeferred(kKeep),
+              "QoL4: both items deferred before ClearAllDeferred");
+        const int clearedAll = Checklist::ClearAllDeferred();
+        Check(clearedAll >= 2 && Checklist::DeferredCount() == 0 &&
+              !Checklist::IsDeferred(kDefB) && !Checklist::IsDeferred(kKeep) &&
+              Checklist::IsNearestEligible(kDefB) && Checklist::IsNearestEligible(kKeep),
+              "QoL4: ClearAllDeferred unhides all deferred items immediately");
+        Check(Checklist::ClearAllDeferred() == 0, "QoL4: second ClearAllDeferred returns 0");
+        Check(Checklist::Save(true), "QoL4: Save after ClearAllDeferred succeeds");
+        Checklist::Load(false);
+        Check(Checklist::DeferredCount() == 0 && !Checklist::IsDeferred(kDefB) && !Checklist::IsDeferred(kKeep),
+              "QoL4: ClearAllDeferred persists cleanly across Save/Load reload");
+    }
+
+    // 2. Bonds Spoiler Mode: persistence, hides Unmet, keeps Favorite/manual/live-known, masks totals & synergies
+    {
+        Bonds::LoadCatalog();
+        Bonds::ClearAll();
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+
+        Check(!Bonds::SpoilerMode(), "QoL4: Bonds Spoiler Mode defaults to OFF");
+        const int fullTotal = Bonds::ActionableTotalCount();
+        const int fullSyn   = Bonds::VisibleSynergyCount(false);
+        Check(fullTotal > 10 && fullSyn > 0, "QoL4: Bonds catalog populated for spoiler tests");
+
+        // Find one actionable NPC for Favorite, one for manual Met, one for liveKnown, and one synergy pair
+        const auto& allNpcs = Bonds::All();
+        uint32_t favKey = 0, metKey = 0, liveKey = 0;
+        for (const auto& n : allNpcs)
+        {
+            if (!n.IsActionable()) continue;
+            if (!favKey) favKey = n.charKey;
+            else if (!metKey) metKey = n.charKey;
+            else if (!liveKey) { liveKey = n.charKey; break; }
+        }
+        Check(favKey && metKey && liveKey, "QoL4: found 3 distinct actionable NPCs");
+
+        Bonds::SetFlag(favKey, Bonds::kFlagFavorite, true);
+        Bonds::SetStatus(metKey, Bonds::kStatusMet);
+        Bonds::BondLiveState lv{};
+        lv.synced = true;
+        lv.liveKnown = true;
+        Bonds::BondLiveSnapshot sum{};
+        sum.status = Bonds::LiveSyncStatus::Active;
+        sum.matchedCount = 1;
+        Bonds::ApplyLiveSnapshot(Bonds::LiveSyncStatus::Active, { { liveKey, lv } }, sum);
+
+        Bonds::SetSpoilerMode(true);
+        Check(Bonds::Save(true), "QoL4: Bonds::Save persists Spoiler Mode");
+        Bonds::Load();
+        Check(Bonds::SpoilerMode(), "QoL4: Bonds Spoiler Mode survives Save/Load round-trip");
+
+        Bonds::BondFilter fSp;
+        fSp.subTab = Bonds::BondSubTab::All;
+        fSp.spoilerMode = true;
+        const auto spList = Bonds::QueryNpcs(fSp);
+        bool sawFav = false, sawMet = false, sawLive = false;
+        for (const auto* n : spList)
+        {
+            if (n->charKey == favKey) sawFav = true;
+            if (n->charKey == metKey) sawMet = true;
+            if (n->charKey == liveKey) sawLive = true;
+        }
+        Check(sawFav && sawMet && sawLive && static_cast<int>(spList.size()) == 3,
+              "QoL4: Spoiler Mode keeps only Favorite, manual Met, and live-known NPCs");
+        Check(Bonds::DiscoveredActionableCount() == 2 &&
+              Bonds::VisibleActionableCount(true) == 3 &&
+              Bonds::VisibleActionableCount(true) < fullTotal,
+              "QoL4: Spoiler Mode discovered/visible counts hide unmet total denominator");
+
+        // EffectiveSpoilerMode & ShouldShowCounts helpers + Greymane Comrade hiding under Spoiler Mode
+        Check(!Bonds::EffectiveSpoilerMode(false, false) &&
+              Bonds::EffectiveSpoilerMode(true, false) &&
+              Bonds::EffectiveSpoilerMode(false, true) &&
+              Bonds::EffectiveSpoilerMode(true, true),
+              "QoL4: EffectiveSpoilerMode activates when either Bonds or global Spoilers is ON");
+        Check(Bonds::ShouldShowCounts(false) && !Bonds::ShouldShowCounts(true),
+              "QoL4: ShouldShowCounts hides all totals/counts when Spoiler Mode is ON");
+
+        {
+            Bonds::BondFilter fCom;
+            fCom.subTab = Bonds::BondSubTab::Workers;
+            fCom.workerSubFilter = 3; // Greymane Comrades
+            fCom.spoilerMode = true;
+            const auto comVisible = Bonds::QueryNpcs(fCom);
+            bool anyUnmetComrade = false;
+            for (const auto* n : comVisible)
+                if (!Bonds::IsNpcVisible(n->charKey, true)) anyUnmetComrade = true;
+            Check(!anyUnmetComrade && static_cast<int>(comVisible.size()) <= 3,
+                  "QoL4: Spoiler Mode hides unmet Greymane Comrades");
+        }
+
+        // RecruitedWorkerCount: includes recruited workers/hybrids/comrades, excludes Notable-only and Synergy-only
+        {
+            uint32_t notableOnlyKey = 0, workerKey = 0;
+            for (const auto& n : allNpcs)
+            {
+                if (!notableOnlyKey && n.IsNotable() && !n.IsWorker()) notableOnlyKey = n.charKey;
+                if (!workerKey && n.IsWorker()) workerKey = n.charKey;
+                if (notableOnlyKey && workerKey) break;
+            }
+            Check(notableOnlyKey != 0 && workerKey != 0, "QoL4: found notable-only and worker NPCs");
+            Bonds::SetStatus(notableOnlyKey, Bonds::kStatusCompleted);
+            Check(Bonds::RecruitedWorkerCount() == 0,
+                  "QoL4: RecruitedWorkerCount excludes Notable-only NPCs marked Completed");
+            Bonds::SetStatus(workerKey, Bonds::kStatusRecruited);
+            Check(Bonds::RecruitedWorkerCount() == 1,
+                  "QoL4: RecruitedWorkerCount counts recruited workers/comrades");
+            Bonds::SetStatus(notableOnlyKey, Bonds::kStatusUnmet);
+            Bonds::SetStatus(workerKey, Bonds::kStatusUnmet);
+        }
+
+        // Synergies hidden if either endpoint is unmet under Spoiler Mode
+        const auto& syns = Bonds::Synergies();
+        uint32_t sA = 0, sB = 0;
+        for (const auto& s : syns)
+        {
+            if (!Bonds::IsNpcVisible(s.npcA, true) && !Bonds::IsNpcVisible(s.npcB, true))
+            {
+                sA = s.npcA;
+                sB = s.npcB;
+                break;
+            }
+        }
+        if (sA && sB)
+        {
+            Bonds::SetStatus(sA, Bonds::kStatusMet);
+            Bonds::BondFilter fSyn;
+            fSyn.subTab = Bonds::BondSubTab::Synergies;
+            fSyn.spoilerMode = true;
+            auto synOut = Bonds::QuerySynergies(fSyn);
+            bool leakedPair = false;
+            for (const auto* s : synOut)
+                if (s->npcA == sA && s->npcB == sB) leakedPair = true;
+            Check(!leakedPair, "QoL4: Spoiler Mode hides synergy pair when partner is unmet");
+            Check(!Bonds::IsNpcVisible(sB, true), "QoL4: drawer partner visibility predicate hides unmet NPC");
+
+            Bonds::SetStatus(sB, Bonds::kStatusMet);
+            synOut = Bonds::QuerySynergies(fSyn);
+            bool sawBothMet = false;
+            for (const auto* s : synOut)
+                if (s->npcA == sA && s->npcB == sB) sawBothMet = true;
+            Check(sawBothMet, "QoL4: Spoiler Mode reveals synergy pair once both NPCs are met");
+        }
+        else
+        {
+            Check(false, "QoL4: found an unmet synergy pair for Spoiler Mode test");
+        }
+
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+        Bonds::ClearAll();
+    }
+
+    // 3. Language-gated SecondaryName subtitle (hidden in EN, shown in PT-BR when different, search matches both)
+    {
+        const Bonds::BondNpc* adeline = Bonds::Find(1002092u);
+        Check(adeline != nullptr, "QoL4: Adeline (1002092) exists in Bonds catalog");
+        if (adeline)
+        {
+            Check(strcmp(Bonds::SecondaryNameForDisplay(*adeline, false), "") == 0,
+                  "QoL4: SecondaryName hidden in EN mode");
+            const char* subPt = Bonds::SecondaryNameForDisplay(*adeline, true);
+            Check(adeline->nameEn == adeline->namePtBr ? strcmp(subPt, "") == 0
+                                                       : strcmp(subPt, adeline->nameEn.c_str()) == 0,
+                  "QoL4: SecondaryName shown in PT-BR mode when distinct");
+
+            // Search matches both nameEn and namePtBr regardless of UI language
+            Bonds::BondFilter fEn;
+            fEn.ptBr = false;
+            fEn.showCheatOnly = true;
+            fEn.query = adeline->namePtBr;
+            const auto hitPtInEn = Bonds::QueryNpcs(fEn);
+            bool foundByPtInEn = false;
+            for (const auto* n : hitPtInEn)
+                if (n->charKey == adeline->charKey) foundByPtInEn = true;
+            fEn.query = adeline->nameEn;
+            const auto hitEnInEn = Bonds::QueryNpcs(fEn);
+            bool foundByEnInEn = false;
+            for (const auto* n : hitEnInEn)
+                if (n->charKey == adeline->charKey) foundByEnInEn = true;
+            Check(foundByPtInEn && foundByEnInEn,
+                  "QoL4: search matches both EN and PT-BR names regardless of active UI language");
+        }
+    }
+
+    // 4. Employed + Marriageable reminder predicate
+    {
+        Bonds::BondNpc npc{};
+        npc.marriageable = 1;
+        Bonds::BondUserState st{};
+        Bonds::BondLiveState lv{};
+        Check(!Bonds::ShouldShowEmployedMarriageNote(npc, st, lv),
+              "QoL4: marriage note hidden when unmet and not employed");
+        st.status = Bonds::kStatusRecruited;
+        Check(Bonds::ShouldShowEmployedMarriageNote(npc, st, lv),
+              "QoL4: marriage note shown when marriageable and manually Recruited");
+        st.status = Bonds::kStatusMet;
+        lv.synced = true;
+        lv.liveRecruited = true;
+        Check(Bonds::ShouldShowEmployedMarriageNote(npc, st, lv),
+              "QoL4: marriage note shown when marriageable and liveRecruited");
+        npc.marriageable = 0;
+        Check(!Bonds::ShouldShowEmployedMarriageNote(npc, st, lv),
+              "QoL4: marriage note hidden when NPC is not marriageable");
+    }
+
+    // 5. New PT-BR keys resolve and have zero duplicate keys in MasterLooter.pt-br.txt
+    {
+        Text::Load("pt-br");
+        Check(strcmp(TR("Hidden"), "Ocultos") == 0 &&
+              strcmp(TR("Hide from Nearest"), "Ocultar de Próximos") == 0 &&
+              strcmp(TR("Show in Nearest"), "Mostrar em Próximos") == 0 &&
+              strcmp(TR("Unhide"), "Mostrar") == 0 &&
+              strcmp(TR("Spoiler Mode"), "Modo spoiler") == 0 &&
+              strcmp(TR("met"), "conhecidos") == 0 &&
+              strcmp(TR("Release from employment to unlock marriage."), "Dispense do emprego para liberar o casamento.") == 0,
+              "QoL4: all new PT-BR localization keys resolve accurately");
+        Text::Load("");
+    }
+}
+
+static void Stage3V170Tests(const std::wstring& appdata)
+{
+    (void)appdata;
+    // 1. Loot Preset exact matching & manual change clearing
+    {
+        Config c{};
+        Settings::ApplyLootPresetToConfig(c, LootPreset::Safe);
+        Check(Settings::DetectLootPreset(c) == LootPreset::Safe,
+              "Stage3: Safe preset matches immediately after apply");
+        {
+            Config mod = c;
+            mod.lootRange = 22.0f;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Safe preset clears when lootRange is manually edited");
+        }
+        {
+            Config mod = c;
+            mod.drawWells = true;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Safe preset clears when drawWells is manually toggled");
+        }
+        {
+            Config mod = c;
+            mod.catchFish = true;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Safe preset clears when catchFish is manually toggled");
+        }
+
+        Settings::ApplyLootPresetToConfig(c, LootPreset::Balanced);
+        Check(Settings::DetectLootPreset(c) == LootPreset::Balanced,
+              "Stage3: Balanced preset matches immediately after apply");
+        {
+            Config mod = c;
+            mod.breakOre = false;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Balanced preset clears when breakOre is manually toggled");
+        }
+        {
+            Config mod = c;
+            mod.gatherRange = 40.0f;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Balanced preset clears when gatherRange is manually edited");
+        }
+
+        Settings::ApplyLootPresetToConfig(c, LootPreset::FastFarm);
+        Check(Settings::DetectLootPreset(c) == LootPreset::FastFarm,
+              "Stage3: Fast Farm preset matches immediately after apply");
+        {
+            Config mod = c;
+            mod.scanRange = 140.0f;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Fast Farm preset clears when scanRange is manually edited");
+        }
+        {
+            Config mod = c;
+            mod.lootOwned = true;
+            Check(Settings::DetectLootPreset(mod) == LootPreset::None,
+                  "Stage3: Fast Farm preset clears when lootOwned is manually toggled");
+        }
+    }
+
+    // 2. Map filter overlay position clamping, default fallback, and INI round-trip
+    {
+        const OverlayPos def1080 = Settings::ClampMapFilterOverlayPos(-1.0f, -1.0f, 1920.0f, 1080.0f, 218.0f, 260.0f, 1.0f);
+        Check(def1080.x > 1600.0f && def1080.x < 1700.0f && def1080.y > 140.0f && def1080.y < 145.0f,
+              "Stage3: unset map filter overlay falls back to default top-right position");
+
+        const float qnan = std::numeric_limits<float>::quiet_NaN();
+        const OverlayPos nanPos = Settings::ClampMapFilterOverlayPos(qnan, qnan, 1920.0f, 1080.0f, 218.0f, 260.0f, 1.0f);
+        Check(nanPos.x == def1080.x && nanPos.y == def1080.y,
+              "Stage3: NaN saved map filter overlay coords fall back cleanly to default");
+
+        const OverlayPos clampedHi = Settings::ClampMapFilterOverlayPos(5000.0f, 3000.0f, 1280.0f, 720.0f, 218.0f, 260.0f, 1.0f);
+        Check(clampedHi.x >= 8.0f && clampedHi.x <= 1280.0f - 218.0f - 8.0f + 0.01f &&
+              clampedHi.y >= 8.0f && clampedHi.y <= 720.0f - 260.0f - 8.0f + 0.01f,
+              "Stage3: off-screen map filter overlay coords clamp inside viewport");
+
+        const OverlayPos valid = Settings::ClampMapFilterOverlayPos(320.5f, 190.0f, 1920.0f, 1080.0f, 218.0f, 260.0f, 1.0f);
+        Check(valid.x == 320.5f && valid.y == 190.0f,
+              "Stage3: in-bounds map filter overlay coords are preserved exactly");
+
+        // INI persistence round-trip
+        {
+            const std::wstring iniPath = Settings::Path();
+            const std::wstring copyPath = Settings::CopyPath();
+            DeleteFileW(iniPath.c_str());
+            DeleteFileW(copyPath.c_str());
+            Settings::Load();
+            Settings::Claim();
+            {
+                std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+                Config& wc = Settings::Get();
+                wc.mapFilterOverlayVisible   = false;
+                wc.mapFilterOverlayCollapsed = true;
+                wc.mapFilterOverlayX         = 412.5f;
+                wc.mapFilterOverlayY         = 225.0f;
+            }
+            Settings::Save();
+            {
+                std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+                Config& wc = Settings::Get();
+                wc.mapFilterOverlayVisible   = true;
+                wc.mapFilterOverlayCollapsed = false;
+                wc.mapFilterOverlayX         = -1.0f;
+                wc.mapFilterOverlayY         = -1.0f;
+            }
+            Settings::Load();
+            const Config rt = Settings::Snapshot();
+            Check(!rt.mapFilterOverlayVisible && rt.mapFilterOverlayCollapsed &&
+                  rt.mapFilterOverlayX > 412.0f && rt.mapFilterOverlayX < 413.0f &&
+                  rt.mapFilterOverlayY > 224.5f && rt.mapFilterOverlayY < 225.5f,
+                  "Stage3: map filter overlay visibility/collapse/position survive INI Save/Load round-trip");
+            DeleteFileW(iniPath.c_str());
+            DeleteFileW(copyPath.c_str());
+        }
+    }
+
+    // 3. Trade Outpost catalog integrity, accent-folded search, and Spoiler Mode masking
+    {
+        Trade::ResetForTests();
+        Check(Trade::LoadCatalog(), "Stage3: Trade::LoadCatalog loads MasterLooter.trade.tsv cleanly");
+        const auto& outposts = Trade::Outposts();
+        Check(outposts.size() == 16, "Stage3: all 16 TradeManager outposts loaded (13 base + 3 dlc_01)");
+        Check(Trade::DistinctGoodCount() == 67 && Trade::DistinctSoldGoodCount() == 43,
+              "Stage3: all 67 distinct trade goods (43 sold) loaded");
+
+        bool allNamed = true;
+        bool allHaveSells = true;
+        for (const Trade::TradeOutpost& op : outposts)
+        {
+            if (op.outpostEn.empty() || op.outpostPtBr.empty() ||
+                op.regionEn.empty() || op.regionPtBr.empty() ||
+                op.managerEn.empty() || op.managerPtBr.empty())
+                allNamed = false;
+            if (op.sells.empty())
+                allHaveSells = false;
+            for (const Trade::TradeOffer& offer : op.sells)
+            {
+                const Trade::TradeGood* g = Trade::FindGood(offer.itemKey);
+                if (!g || g->nameEn.empty() || g->namePtBr.empty())
+                    allNamed = false;
+            }
+        }
+        Check(allNamed && allHaveSells,
+              "Stage3: every Trade Outpost and trade good has non-empty EN and PT-BR names");
+
+        // Accent-folded EN/PT-BR search matches
+        const auto hitStation = Trade::Query("estacao mecaloop", Trade::MatchFilter::Sells, false);
+        Check(hitStation.size() == 1 && hitStation[0].outpost->storeKey == 5504,
+              "Stage3: accent-folded PT-BR outpost search 'estacao mecaloop' matches store 5504");
+
+        const auto hitIsland = Trade::Query("ilha dos satiros", Trade::MatchFilter::Sells, false);
+        Check(hitIsland.size() == 1 && hitIsland[0].outpost->storeKey == 7951,
+              "Stage3: accent-folded PT-BR region search 'ilha dos satiros' matches DLC island store 7951");
+
+        const auto hitPepper = Trade::Query("pimenta", Trade::MatchFilter::Sells, false);
+        bool found5504 = false;
+        for (const auto& m : hitPepper)
+            if (m.outpost->storeKey == 5504 && !m.matchedSells.empty()) found5504 = true;
+        Check(found5504, "Stage3: PT-BR trade good search 'pimenta' finds store 5504 selling Packaged Black Pepper");
+
+        const auto hitCeramica = Trade::Query("ceramica", Trade::MatchFilter::All, false);
+        Check(!hitCeramica.empty(), "Stage3: accent-folded PT-BR good search 'ceramica' matches Packaged Ceramic");
+
+        // Spoiler Mode masking & anti-leak search guard
+        const Trade::TradeOutpost* op5504 = Trade::FindOutpost(5504);
+        Check(op5504 != nullptr, "Stage3: FindOutpost(5504) returns Mechaloop Ironcrawler Station");
+        if (op5504)
+        {
+            Check(Trade::DisplayOutpostName(*op5504, false, true, false) == "???" &&
+                  Trade::DisplayRegionName(*op5504, false, true, false) == "???" &&
+                  Trade::DisplayManagerName(*op5504, false, true, false) == "???",
+                  "Stage3: Spoiler Mode masks outpost, region, and manager when undiscovered");
+            Check(Trade::DisplayOutpostName(*op5504, false, true, true) == "Mechaloop Ironcrawler Station" &&
+                  Trade::DisplayRegionName(*op5504, false, true, true) == "Delesyia" &&
+                  Trade::DisplayManagerName(*op5504, false, true, true) == "Grond",
+                  "Stage3: Spoiler Mode reveals outpost, region, and manager once discovered");
+        }
+
+        const auto leakCheck = Trade::Query("Grond", Trade::MatchFilter::All, true,
+                                            [](const Trade::TradeOutpost&) { return false; });
+        Check(leakCheck.empty(),
+              "Stage3: Spoiler Mode blocks manager-name search from leaking undiscovered outposts");
+
+        const auto spGoodHit = Trade::Query("Black Pepper", Trade::MatchFilter::Sells, true,
+                                            [](const Trade::TradeOutpost&) { return false; });
+        Check(!spGoodHit.empty() && !spGoodHit[0].discovered,
+              "Stage3: Spoiler Mode still resolves trade-good matches with discovered=false so metadata stays masked");
+
+        const auto spDiscovered = Trade::Query("Grond", Trade::MatchFilter::All, true,
+                                               [](const Trade::TradeOutpost& op) { return op.storeKey == 5504; });
+        Check(spDiscovered.size() == 1 && spDiscovered[0].outpost->storeKey == 5504 && spDiscovered[0].discovered,
+              "Stage3: Spoiler Mode allows searching discovered Trade Managers");
+    }
+
+    // 4. New Stage 3 PT-BR translations resolve cleanly
+    {
+        Text::Load("pt-br");
+        Check(strcmp(TR("Trade Outposts"), "Postos Comerciais") == 0 &&
+              strcmp(TR("Show Map Filter Overlay"), "Mostrar painel de filtros no Mapa") == 0 &&
+              strcmp(TR("Collapse map filter"), "Recolher filtros do mapa") == 0,
+              "Stage3: new PT-BR translations resolve cleanly");
+        Text::Load("");
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
@@ -4746,6 +6306,10 @@ int main(int argc, char** argv)
     P0StabilityAndGuardTests();
     BondsV170Tests(appdata);
     V170LiveFixTests();
+    BondsPhase2LiveSyncTests();
+    BondsOption3Tests();
+    Qol4FeaturesTests(appdata);
+    Stage3V170Tests(appdata);
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

@@ -42,6 +42,8 @@ namespace ml::hooks
     ImTextureID GetBtnObsidianRectTex();
     ImTextureID GetBtnEmeraldRectTex();
     ImTextureID GetBtnRubyRectTex();
+    // variant: 1 = cyan, 2 = orange, 3 = purple (hue-shifted emerald button).
+    ImTextureID GetBtnModeHueRectTex(int variant);
     ImTextureID GetBtnSquareObsidianTex();
     ImTextureID GetHeaderStoneTileTexture(int& outW, int& outH);
     ImTextureID GetHeaderCrimsonQoLGlyphsTexture(int& outW, int& outH);

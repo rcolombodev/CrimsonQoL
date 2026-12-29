@@ -44,6 +44,7 @@
 #include "../hooks/xinput_hook.h"
 #include "../loot/bonds.h"
 #include "../loot/bonds_tab.h"
+#include "../loot/trade_tab.h"
 #include "../loot/engine.h"
 #include "../loot/events.h"
 #include "../loot/game.h"
@@ -58,6 +59,7 @@
 namespace ml::gui
 {
     static ImVec4  g_mapTypePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
+    static bool    g_mapFilterResetPending = false;
     static ImVec4  g_storagePanelRect(0.0f, 0.0f, 0.0f, 0.0f);
     static bool    g_storageResetPending = false;
     static float   g_scale = 1.0f;
@@ -168,7 +170,7 @@ namespace ml::gui
                 { "grain", "Gr\xC3\xA3o", "Grain" },
                 { "helm", "Elmo", "Helm" },
                 { "herb", "Erva", "Herb" },
-                { "hide", "Couro", "Hide" },
+                { "hide", "Couro", "Hide" }, // material class (leather) - intentional
                 { "honey", "Mel", "Honey" },
                 { "household", "Utens\xC3\xADlio", "Household Item" },
                 { "ingredient", "Ingrediente", "Ingredient" },
@@ -1164,7 +1166,7 @@ namespace ml::gui
             if (!nearRows[i].worldDropOrChest) continue; // ONLY items dropped on map or in chests
             const uint32_t k = nearRows[i].itemKey;
             if (!k) continue;
-            if (Checklist::IsOwned(k)) continue; // Collected items never appear in the nearby cards
+            if (!Checklist::IsNearestEligible(k)) continue; // Collected or deferred items never appear in the nearby cards
             const Item* it = ItemDb::Find(k);
             if (!IsPopInGearItem(it)) continue; // ONLY Sets or Tier 3+ Weapons, Armor, Accessories, Shields
             bool dup = false;
@@ -1190,9 +1192,9 @@ namespace ml::gui
         if (s_popState.active)
         {
             s_popStableKeys.erase(std::remove_if(s_popStableKeys.begin(), s_popStableKeys.end(),
-                [](uint32_t key) { return Checklist::IsOwned(key); }), s_popStableKeys.end());
+                [](uint32_t key) { return !Checklist::IsNearestEligible(key); }), s_popStableKeys.end());
             s_popState.items.erase(std::remove_if(s_popState.items.begin(), s_popState.items.end(),
-                [](const PopInItem& item) { return Checklist::IsOwned(item.key); }), s_popState.items.end());
+                [](const PopInItem& item) { return !Checklist::IsNearestEligible(item.key); }), s_popState.items.end());
             if (s_popState.items.empty())
             {
                 s_popState.active = false;
@@ -2694,44 +2696,47 @@ namespace ml::gui
 
         // Top Quick Presets + Live Safety Badges strip
         {
+            const LootPreset activePreset = Settings::DetectLootPreset(c);
+            const bool isSafe     = (activePreset == LootPreset::Safe);
+            const bool isBalanced = (activePreset == LootPreset::Balanced);
+            const bool isFastFarm = (activePreset == LootPreset::FastFarm);
+
             ImGui::TextColored(kGoldDim, "%s", TR("Quick Presets"));
             ImGui::SameLine(0.0f, 12.0f * g_scale);
-            if (PrettyButton(TR("Safe"), false, nullptr, 12.0f, 4.5f, 5.0f))
+            if (PrettyButton(TR("Safe"), isSafe, nullptr, 12.0f, 4.5f, 5.0f, isSafe ? &kGold : nullptr))
             {
-                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
-                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
-                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
-                c.gatherUnknown = false; c.catchInsects = false; c.catchFish = false; c.catchAnimals = false;
-                c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
-                c.gatherVeins = false; c.drawWells = false;
-                c.scanRange = 40.0f; c.lootRange = 20.0f; c.gatherRange = 20.0f; c.catchRange = 15.0f; c.corpseRange = 25.0f;
+                Settings::ApplyLootPresetToConfig(c, LootPreset::Safe);
                 dirty = true;
                 State::Get().Notify(TR("Preset applied: Safe"));
             }
-            ImGui::SameLine();
-            if (PrettyButton(TR("Balanced"), false, nullptr, 12.0f, 4.5f, 3.0f))
+            if (isSafe && ImGui::BeginItemTooltip())
             {
-                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
-                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
-                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
-                c.gatherUnknown = false; c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
-                c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
-                c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
-                c.scanRange = 80.0f; c.lootRange = 40.0f; c.gatherRange = 35.0f; c.catchRange = 25.0f; c.corpseRange = 40.0f;
+                ImGui::TextUnformatted(TR("Active preset (matches current looting settings)"));
+                ImGui::EndTooltip();
+            }
+            ImGui::SameLine();
+            if (PrettyButton(TR("Balanced"), isBalanced, nullptr, 12.0f, 4.5f, 3.0f, isBalanced ? &kGold : nullptr))
+            {
+                Settings::ApplyLootPresetToConfig(c, LootPreset::Balanced);
                 dirty = true;
                 State::Get().Notify(TR("Preset applied: Balanced"));
             }
-            ImGui::SameLine();
-            if (PrettyButton(TR("Fast Farm"), false, nullptr, 12.0f, 4.5f, 5.0f))
+            if (isBalanced && ImGui::BeginItemTooltip())
             {
-                c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
-                c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
-                c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
-                c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
-                c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
-                c.scanRange = 150.0f; c.lootRange = 75.0f; c.gatherRange = 65.0f; c.catchRange = 45.0f; c.corpseRange = 75.0f;
+                ImGui::TextUnformatted(TR("Active preset (matches current looting settings)"));
+                ImGui::EndTooltip();
+            }
+            ImGui::SameLine();
+            if (PrettyButton(TR("Fast Farm"), isFastFarm, nullptr, 12.0f, 4.5f, 5.0f, isFastFarm ? &kGold : nullptr))
+            {
+                Settings::ApplyLootPresetToConfig(c, LootPreset::FastFarm);
                 dirty = true;
                 State::Get().Notify(TR("Preset applied: Fast Farm"));
+            }
+            if (isFastFarm && ImGui::BeginItemTooltip())
+            {
+                ImGui::TextUnformatted(TR("Active preset (matches current looting settings)"));
+                ImGui::EndTooltip();
             }
 
             ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
@@ -3597,7 +3602,7 @@ namespace ml::gui
     }
 
     // Unified CrimsonQoL UI state
-    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit, Bonds };
+    enum class CcNavMode { Overview = 0, MyCollection, Category, History, Wishlist, BagStorage, Bestiary, MapView, SettingsView, CraftProfit, Bonds, TradeOutposts };
     static CcNavMode   s_ccNav = CcNavMode::Overview;
     static int         s_ccCat = 0;        // 0..9
     static int         s_ccSub = -1;       // -1 = all in category, -2 = Gear Sets view
@@ -3607,7 +3612,7 @@ namespace ml::gui
     {
         bool valid = false;
         CcNavMode nav = CcNavMode::Overview;
-        int cat = 0, sub = -1, onlyMissing = 0, onlyNearby = 0, sortMode = 0, originFilter = 0, tierFilter = 0;
+        int cat = 0, sub = -1, onlyMissing = 0, onlyNearby = 0, onlyDeferred = 0, sortMode = 0, originFilter = 0, tierFilter = 0;
         uint32_t itemKey = 0;
         float centerScrollY = 0.0f;
         char query[96] = {};
@@ -3843,7 +3848,7 @@ namespace ml::gui
         s_lastChk = now;
 
         const RouteStop& cur = s_routeStops[s_routeIdx];
-        bool advance = (cur.key && Checklist::IsOwned(cur.key));
+        bool advance = (cur.key && (Checklist::IsOwned(cur.key) || Checklist::IsDeferred(cur.key)));
         if (!advance)
         {
             const loot::Status ls = loot::GetStatus();
@@ -3869,7 +3874,8 @@ namespace ml::gui
         if (CraftRoute::Active())
         {
             const CraftRoute::Status crs = CraftRoute::GetStatus();
-            if (crs.active && crs.hasTarget)
+            if (crs.active && crs.hasTarget &&
+                (crs.phase == CraftRoute::Phase::Crafting || !crs.targetKey || !Checklist::IsDeferred(crs.targetKey)))
             {
                 out.active = true;
                 out.kind = NavTargetKind::CraftRoute;
@@ -3884,16 +3890,19 @@ namespace ml::gui
         if (s_routeActive && s_routeIdx < s_routeStops.size())
         {
             const RouteStop& rs = s_routeStops[s_routeIdx];
-            out.active = true;
-            out.kind = NavTargetKind::ChainRoute;
-            out.pinId = opt.followedPin;
-            out.itemKey = rs.key;
-            out.hasCoords = true;
-            out.x = rs.x; out.y = rs.y; out.z = rs.z;
-            out.routeIndex = s_routeIdx + 1;
-            out.routeTotal = s_routeStops.size();
-            out.label = rs.name;
-            return out;
+            if (!rs.key || !Checklist::IsDeferred(rs.key))
+            {
+                out.active = true;
+                out.kind = NavTargetKind::ChainRoute;
+                out.pinId = opt.followedPin;
+                out.itemKey = rs.key;
+                out.hasCoords = true;
+                out.x = rs.x; out.y = rs.y; out.z = rs.z;
+                out.routeIndex = s_routeIdx + 1;
+                out.routeTotal = s_routeStops.size();
+                out.label = rs.name;
+                return out;
+            }
         }
         if (opt.followedPin)
         {
@@ -3908,7 +3917,7 @@ namespace ml::gui
                     if (Checklist::TrackedKey() == fp.itemKey) Checklist::SetTrackedKey(0);
                     events::ClearWorldMapDestination();
                 }
-                else
+                else if (!(fp.itemKey && Checklist::IsDeferred(fp.itemKey)))
                 {
                     out.active = true;
                     out.kind = NavTargetKind::FollowedPin;
@@ -3923,6 +3932,8 @@ namespace ml::gui
         }
         if (const uint32_t tk = Checklist::TrackedKey())
         {
+            if (!Checklist::IsDeferred(tk))
+            {
             if (const Item* ti = ItemDb::Find(tk))
             {
                 out.active = true;
@@ -3953,6 +3964,7 @@ namespace ml::gui
                     }
                 }
                 return out;
+            }
             }
         }
         return out;
@@ -4051,6 +4063,7 @@ namespace ml::gui
         OpenedChests::Load();
         Bonds::Load();
         ResetBondsTabState();
+        ResetTradeTabState();
         s_wishlistGoals.clear();
         s_wishlistLoaded = false;
         s_goalsHudVisible = true;
@@ -4195,7 +4208,19 @@ namespace ml::gui
         }
     }
 
-    static float CalcModeChoiceCardHeight(const char* desc, float cardW)
+    // Per-mode accent: Tracker = cyan, Loot = vivid orange, Full = green, Custom = purple.
+static ImU32 ModeAccentColor(AppMode m)
+{
+    switch (m)
+    {
+    case AppMode::TrackerOnly:    return IM_COL32( 64, 196, 232, 255);
+    case AppMode::TrackerAndLoot: return IM_COL32(255, 138,  36, 255);
+    case AppMode::Full:           return IM_COL32( 82, 204, 126, 255);
+    default:                      return IM_COL32(168, 108, 232, 255);
+    }
+}
+
+static float CalcModeChoiceCardHeight(const char* desc, float cardW)
     {
         const float padX = 12.0f * g_scale;
         const float padY = 8.0f * g_scale;
@@ -4296,9 +4321,9 @@ namespace ml::gui
         const float h2 = CalcModeChoiceCardHeight(desc2, cardW);
         const float cardH = std::max(h0, std::max(h1, h2));
 
-        const ImU32 colNeutral = IM_COL32(196, 178, 142, 235);
-        const ImU32 colLoot    = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kSageText);
-        const ImU32 colFull    = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp);
+        const ImU32 colNeutral = ModeAccentColor(AppMode::TrackerOnly);
+        const ImU32 colLoot    = ModeAccentColor(AppMode::TrackerAndLoot);
+        const ImU32 colFull    = ModeAccentColor(AppMode::Full);
 
         bool pick0 = false, pick1 = false, pick2 = false;
         DrawModeChoiceCard("##cfg_mode_tracker", TR("Tracker-Only"), desc0,
@@ -5345,6 +5370,12 @@ namespace ml::gui
         }
         if (ImGui::MenuItem(owned ? TR("Unmark owned") : TR("Mark as owned")))
             Checklist::CycleManual(it->key);
+        if (!owned && !spoilHide)
+        {
+            const bool isDef = Checklist::IsDeferred(it->key);
+            if (ImGui::MenuItem(isDef ? TR("Show in Nearest") : TR("Hide from Nearest")))
+                Checklist::SetDeferred(it->key, !isDef);
+        }
         if (ImGui::MenuItem(isTrk ? TR("Untrack") : TR("Track on top bar")))
             Checklist::SetTrackedKey(isTrk ? 0 : it->key);
         Checklist::ItemCoord cChk{};
@@ -5465,21 +5496,22 @@ namespace ml::gui
         const int catCount = static_cast<int>(ChecklistCat::Count);
         // Flat index: 0=Overview, 1=MyCollection, 2..(2+catCount-1)=Category(ci),
         // then History, BagStorage, Bestiary, Wishlist, MapView, SettingsView.
-        const int totalSlots = 2 + catCount + 8;
+        const int totalSlots = 2 + catCount + 9;
         int cur = 0;
         switch (s_ccNav)
         {
-        case CcNavMode::Overview:     cur = 0; break;
-        case CcNavMode::MyCollection: cur = 1; break;
-        case CcNavMode::Category:     cur = 2 + std::clamp(s_ccCat, 0, catCount - 1); break;
-        case CcNavMode::History:      cur = 2 + catCount + 0; break;
-        case CcNavMode::BagStorage:   cur = 2 + catCount + 1; break;
-        case CcNavMode::Bestiary:     cur = 2 + catCount + 2; break;
-        case CcNavMode::Wishlist:     cur = 2 + catCount + 3; break;
-        case CcNavMode::MapView:      cur = 2 + catCount + 4; break;
-        case CcNavMode::CraftProfit:  cur = 2 + catCount + 5; break;
-        case CcNavMode::Bonds:        cur = 2 + catCount + 6; break;
-        case CcNavMode::SettingsView: cur = 2 + catCount + 7; break;
+        case CcNavMode::Overview:      cur = 0; break;
+        case CcNavMode::MyCollection:  cur = 1; break;
+        case CcNavMode::Category:      cur = 2 + std::clamp(s_ccCat, 0, catCount - 1); break;
+        case CcNavMode::Bonds:         cur = 2 + catCount + 0; break;
+        case CcNavMode::TradeOutposts: cur = 2 + catCount + 1; break;
+        case CcNavMode::History:       cur = 2 + catCount + 2; break;
+        case CcNavMode::BagStorage:    cur = 2 + catCount + 3; break;
+        case CcNavMode::Bestiary:      cur = 2 + catCount + 4; break;
+        case CcNavMode::Wishlist:      cur = 2 + catCount + 5; break;
+        case CcNavMode::MapView:       cur = 2 + catCount + 6; break;
+        case CcNavMode::CraftProfit:   cur = 2 + catCount + 7; break;
+        case CcNavMode::SettingsView:  cur = 2 + catCount + 8; break;
         }
         cur = (cur + delta % totalSlots + totalSlots) % totalSlots;
         if (cur == 0) { s_ccNav = CcNavMode::Overview; }
@@ -5489,9 +5521,9 @@ namespace ml::gui
         {
             const int tail = cur - (2 + catCount);
             static constexpr CcNavMode kTail[] = {
-                CcNavMode::History, CcNavMode::BagStorage, CcNavMode::Bestiary,
-                CcNavMode::Wishlist, CcNavMode::MapView, CcNavMode::CraftProfit,
-                CcNavMode::Bonds, CcNavMode::SettingsView
+                CcNavMode::Bonds, CcNavMode::TradeOutposts, CcNavMode::History, CcNavMode::BagStorage,
+                CcNavMode::Bestiary, CcNavMode::Wishlist, CcNavMode::MapView,
+                CcNavMode::CraftProfit, CcNavMode::SettingsView
             };
             s_ccNav = kTail[tail];
         }
@@ -5737,9 +5769,10 @@ namespace ml::gui
         }
 
         static char s_query[96] = "";
-        static int  s_onlyMissing = 0; // 0 = all, 1 = missing only (off by default)
-        static int  s_onlyNearby  = 0;
-        static int  s_sortMode    = 0; // 0 = name, 1 = nearby first, 2 = tier desc
+        static int  s_onlyMissing  = 0; // 0 = all, 1 = missing only (off by default)
+        static int  s_onlyNearby   = 0;
+        static int  s_onlyDeferred = 0; // 0 = normal, 1 = hidden/deferred items only
+        static int  s_sortMode     = 0; // 0 = name, 1 = nearby first, 2 = tier desc
 
         RadarOptions opt = MapPins::GetOptions();
         bool optChanged = false;
@@ -5829,7 +5862,7 @@ namespace ml::gui
             else
             {
                 s_ovNearSlots.erase(std::remove_if(s_ovNearSlots.begin(), s_ovNearSlots.end(),
-                    [](const loot::Nearby& item) { return item.itemKey && Checklist::IsOwned(item.itemKey); }),
+                    [](const loot::Nearby& item) { return item.itemKey && !Checklist::IsNearestEligible(item.itemKey); }),
                     s_ovNearSlots.end());
                 // Update distance/coords in place if still detected, else recompute live 2D distance from true world player pos
                 for (auto& sl : s_ovNearSlots)
@@ -5861,7 +5894,7 @@ namespace ml::gui
                     if (movedFar) s_ovNearSlots.clear();
                     std::vector<loot::Nearby> cands;
                     auto addCandidate = [&](const loot::Nearby& candidate) {
-                        if (!candidate.itemKey || Checklist::IsOwned(candidate.itemKey) || findOvSlotByKey(candidate.itemKey)) return;
+                        if (!candidate.itemKey || !Checklist::IsNearestEligible(candidate.itemKey) || findOvSlotByKey(candidate.itemKey)) return;
                         for (auto& c : cands)
                         {
                             if (c.itemKey != candidate.itemKey) continue;
@@ -6255,6 +6288,10 @@ namespace ml::gui
             // The continuous obsidian stone background drawn at (w0, w1) spans behind both
             // the clipped scroll area above and this fixed JOURNAL footer.
             sidebarSection("JOURNAL");
+            if (sideNavRow("bonds", TR("Bonds"), "", s_ccNav == CcNavMode::Bonds, 1.0f, ChecklistCat::Housing, false))
+                s_ccNav = CcNavMode::Bonds;
+            if (sideNavRow("trade", TR("Trade Outposts"), "", s_ccNav == CcNavMode::TradeOutposts, 1.0f, ChecklistCat::Materials, false))
+                s_ccNav = CcNavMode::TradeOutposts;
             if (sideNavRow("hist", TR("History"), ownedBuf, s_ccNav == CcNavMode::History, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::History;
             if (sideNavRow("bags", TR("My Bag & Storages"), "", s_ccNav == CcNavMode::BagStorage, 1.0f, ChecklistCat::Keys, false))
@@ -6278,15 +6315,6 @@ namespace ml::gui
                 s_ccNav = CcNavMode::MapView;
             if (sideNavRow("cprof", TR("Profitable Craft"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
-            {
-                char bondsBuf[24];
-                const int bRec = Bonds::RecruitedActionableCount();
-                const int bTot = Bonds::ActionableTotalCount();
-                snprintf(bondsBuf, sizeof bondsBuf, "%d/%d", bRec, bTot);
-                const float bPct = (bTot > 0) ? (static_cast<float>(bRec) / static_cast<float>(bTot)) : 0.0f;
-                if (sideNavRow("bonds", TR("Bonds"), bondsBuf, s_ccNav == CcNavMode::Bonds, bPct, ChecklistCat::Housing, false))
-                    s_ccNav = CcNavMode::Bonds;
-            }
 
             {
                 const float availW = ImGui::GetContentRegionAvail().x;
@@ -6339,7 +6367,7 @@ namespace ml::gui
                                         (IsSynthMountKey(s_ccSelKey) && Checklist::FindMount(s_ccSelKey) != nullptr) ||
                                         (IsSynthPetKey(s_ccSelKey) && Checklist::FindPet(s_ccSelKey) != nullptr) ||
                                         (!IsSynthMountKey(s_ccSelKey) && !IsSynthPetKey(s_ccSelKey) && ItemDb::Find(s_ccSelKey) != nullptr)));
-        const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && s_ccNav != CcNavMode::Bonds && hasItemDetails);
+        const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && s_ccNav != CcNavMode::Bonds && s_ccNav != CcNavMode::TradeOutposts && hasItemDetails);
         const float workW   = std::max(400.0f, totalW - sideW - ImGui::GetStyle().ItemSpacing.x * (showRight ? 2.0f : 1.0f));
         const float rightW  = showRight ? std::clamp(workW * 0.38f, 320.0f * g_scale, 500.0f * g_scale) : 0.0f;
         const float centerW = std::max(340.0f, workW - rightW);
@@ -6369,6 +6397,10 @@ namespace ml::gui
             else if (s_ccNav == CcNavMode::Bonds)
             {
                 DrawBondsTab(g_scale, g_fontHead, g_fontSmall);
+            }
+            else if (s_ccNav == CcNavMode::TradeOutposts)
+            {
+                DrawTradeTab(g_scale, g_fontHead, g_fontSmall);
             }
             else if (s_ccNav == CcNavMode::Bestiary)
             {
@@ -7652,7 +7684,7 @@ namespace ml::gui
                         // 1) Absorb pop-in Set / Tier 3+ gear & live scanner hits near the player right now
                         for (const loot::Nearby& sl : s_ovNearSlots)
                         {
-                            if (!sl.itemKey || Checklist::IsOwned(sl.itemKey)) continue;
+                            if (!sl.itemKey || !Checklist::IsNearestEligible(sl.itemKey)) continue;
                             const Item* it = ItemDb::Find(sl.itemKey);
                             if (!IsPopInGearItem(it)) continue;
                             upsertMiss(sl.itemKey, sl.dist, sl.x, sl.y, sl.z, sl.eid != 0);
@@ -7660,7 +7692,7 @@ namespace ml::gui
                         for (int i = 0; i < s_nearN; ++i)
                         {
                             const uint32_t k = s_nearRows[i].itemKey;
-                            if (!k || Checklist::IsOwned(k)) continue;
+                            if (!k || !Checklist::IsNearestEligible(k)) continue;
                             const Item* it = ItemDb::Find(k);
                             if (!it) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
@@ -7680,11 +7712,12 @@ namespace ml::gui
                         sq.hideOwned = true;
                         sq.hideOpenedChests = false;
                         sq.acquireOnly = true;
+                        sq.hideDeferred = true;
                         const auto& nodes = idx.QueryStatic(sq, Checklist::Version(), OpenedChests::Version());
                         for (const RadarCache::StaticNode& sn : nodes)
                         {
                             const Item* it = ItemDb::Find(sn.key);
-                            if (!it || Checklist::IsOwned(it->key)) continue;
+                            if (!it || !Checklist::IsNearestEligible(it->key)) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
                             if (!(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
                             const float d = hypotf(sn.x - ls.playerX, sn.z - ls.playerZ);
@@ -7699,6 +7732,23 @@ namespace ml::gui
                     }
                     CollectionSection(TR("Next missing nearby"));
                     ImGui::TextDisabled("%s", TR("Not yet obtained in this collection. Distances are straight-line; the game map computes the route."));
+                    const int ovHiddenCount = Checklist::DeferredCount();
+                    if (ovHiddenCount > 0)
+                    {
+                        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                        ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s: %d", TR("Hidden"), ovHiddenCount);
+                        ImGui::SameLine(0.0f, 8.0f * g_scale);
+                        char ovRstLbl[64];
+                        snprintf(ovRstLbl, sizeof ovRstLbl, "%s##ov_reset_all_hidden", TR("Reset all"));
+                        if (ml::ui::Widgets::FilterChip(ovRstLbl, false, IM_COL32(196, 152, 92, 240), g_scale, 9.0f, 2.5f))
+                        {
+                            if (Checklist::ClearAllDeferred() > 0)
+                                Checklist::Save(true);
+                        }
+                        if (ImGui::IsItemHovered())
+                            ImGui::SetTooltip("%s", TR("Unhide all items hidden from Nearest."));
+                        if (g_fontSmall) ImGui::PopFont();
+                    }
                     if (s_ovMiss.empty())
                     {
                         ml::ui::Widgets::DrawEmptyState(TR("Next missing nearby"), TR("No missing items with coordinates found near you yet."), g_fontSub, g_scale, 78.0f);
@@ -7800,16 +7850,25 @@ namespace ml::gui
                             if (hov && titleTrunc)
                                 ImGui::SetTooltip("%s", rawTitle);
 
-                            const float btnW = mTileW;
+                            const float btnGap = 4.0f * g_scale;
+                            const float hideBtnW = std::max(54.0f * g_scale, mTileW * 0.36f);
+                            const float guideBtnW = std::max(40.0f * g_scale, mTileW - hideBtnW - btnGap);
                             const float btnH = 26.0f * g_scale;
                             ImGui::SetCursorScreenPos(ImVec2(p0.x, p1.y + 4.0f * g_scale));
-                            if (ml::ui::Widgets::DrawTopRectButton("##guide_btn", TR("Guide"), ImVec2(btnW, btnH), g_scale, false))
+                            if (ml::ui::Widgets::DrawTopRectButton("##guide_btn", TR("Guide"), ImVec2(guideBtnW, btnH), g_scale, false))
                             {
                                 const uint32_t pid = MapPins::AddPin(mc.x, mc.y, mc.z, PinKind::Collectible, it->key, ItemDisplayName(it), "", 4.0f);
                                 if (pid) MapPins::FollowPin(pid);
                                 Checklist::SetTrackedKey(it->key);
                                 events::SetWorldMapPin(mc.x, mc.y, mc.z, 0);
                             }
+                            ImGui::SetCursorScreenPos(ImVec2(p0.x + guideBtnW + btnGap, p1.y + 4.0f * g_scale));
+                            if (ml::ui::Widgets::DrawTopRectButton("##defer_btn", TR("Hide"), ImVec2(hideBtnW, btnH), g_scale, false))
+                            {
+                                Checklist::SetDeferred(it->key, true);
+                            }
+                            if (ImGui::IsItemHovered())
+                                ImGui::SetTooltip("%s", TR("Hide from Nearest"));
                             ImGui::EndGroup();
                             ImGui::PopID();
                         }
@@ -8008,8 +8067,10 @@ namespace ml::gui
                 const bool canCraftBrowse = (inCraftMode || (s_ccNav == CcNavMode::Category &&
                                             (curCat == ChecklistCat::Cooking || curCat == ChecklistCat::Housing)));
 
+                const int deferredCount = Checklist::DeferredCount();
                 int activeFilterCount = 0;
                 if (s_onlyMissing != 0) ++activeFilterCount;
+                if (s_onlyDeferred != 0) ++activeFilterCount;
                 if (!inSetsMode && !inMountsMode && !inPetsMode)
                 {
                     if (s_onlyNearby != 0) ++activeFilterCount;
@@ -8219,7 +8280,7 @@ namespace ml::gui
                 };
 
                 bool forceNearRefresh = false;
-                const bool hasTransientFilter = (s_query[0] != 0 || s_onlyMissing != 0 ||
+                const bool hasTransientFilter = (s_query[0] != 0 || s_onlyMissing != 0 || s_onlyDeferred != 0 ||
                                            (!inSetsMode && !inMountsMode && !inPetsMode && (s_onlyNearby != 0 || s_originFilter != 0 || s_tierFilter != 0)) ||
                                            (canCraftBrowse && ((inCraftMode && s_craftStation != 0) || s_craftReadyOnly || s_craftProfitOnly)));
                 const bool hasHideNoSrcChip = (!inSetsMode && !inMountsMode && !inPetsMode && opt.hideNoSourceItems && s_originFilter != 9);
@@ -8228,6 +8289,7 @@ namespace ml::gui
                     s_query[0] = 0;
                     s_onlyMissing = 0;
                     s_onlyNearby = 0;
+                    s_onlyDeferred = 0;
                     s_originFilter = 0;
                     s_tierFilter = 0;
                     s_craftStation = 0;
@@ -8249,12 +8311,23 @@ namespace ml::gui
                 if (ImGui::BeginPopup("##cc_filters_popup"))
                 {
                     if (ml::ui::Widgets::FilterChip(TR("Only missing"), s_onlyMissing != 0, chipGold, g_scale, 10.0f, 4.0f))
+                    {
                         s_onlyMissing = !s_onlyMissing;
+                        if (s_onlyMissing) s_onlyDeferred = 0;
+                    }
                     if (!inSetsMode && !inMountsMode && !inPetsMode)
                     {
                         ImGui::SameLine();
                         if (ml::ui::Widgets::FilterChip(TR("Nearby only"), s_onlyNearby != 0, chipGold, g_scale, 10.0f, 4.0f))
                             s_onlyNearby = !s_onlyNearby;
+                        ImGui::SameLine();
+                        char defPopLbl[64];
+                        snprintf(defPopLbl, sizeof defPopLbl, "%s (%d)", TR("Hidden"), deferredCount);
+                        if (ml::ui::Widgets::FilterChip(defPopLbl, s_onlyDeferred != 0, IM_COL32(196, 152, 92, 240), g_scale, 10.0f, 4.0f))
+                        {
+                            s_onlyDeferred = !s_onlyDeferred;
+                            if (s_onlyDeferred) s_onlyMissing = 0;
+                        }
                     }
                     if ((s_onlyNearby || s_sortMode == 1) && !inSetsMode)
                     {
@@ -8348,6 +8421,33 @@ namespace ml::gui
                 ImGui::PopStyleColor(2);
                 ImGui::PopStyleVar(2);
 
+                // Always show a compact one-click Hidden (N) chip (+ Reset all when hidden items exist)
+                if (!inSetsMode && !inMountsMode && !inPetsMode && (deferredCount > 0 || s_onlyDeferred != 0) && !hasAnyFilter)
+                {
+                    char defChipLbl[64];
+                    snprintf(defChipLbl, sizeof defChipLbl, "%s (%d)", TR("Hidden"), deferredCount);
+                    if (ml::ui::Widgets::FilterChip(defChipLbl, s_onlyDeferred != 0, IM_COL32(196, 152, 92, 240), g_scale, 9.0f, 3.0f))
+                    {
+                        s_onlyDeferred = !s_onlyDeferred;
+                        if (s_onlyDeferred) s_onlyMissing = 0;
+                    }
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("%s", TR("Review items hidden from Nearest and unhide them with one click."));
+                    if (deferredCount > 0)
+                    {
+                        ImGui::SameLine(0.0f, 5.0f * g_scale);
+                        char rstDefLbl[64];
+                        snprintf(rstDefLbl, sizeof rstDefLbl, "%s##reset_all_hidden", TR("Reset all"));
+                        if (ml::ui::Widgets::FilterChip(rstDefLbl, false, IM_COL32(196, 118, 92, 240), g_scale, 9.0f, 3.0f))
+                        {
+                            if (Checklist::ClearAllDeferred() > 0)
+                                Checklist::Save(true);
+                            s_onlyDeferred = 0;
+                        }
+                        if (ImGui::IsItemHovered())
+                            ImGui::SetTooltip("%s", TR("Unhide all items hidden from Nearest."));
+                    }
+                }
                 // Active filters: at most 1 row of removable chips (e.g. "Tier 4 x")
                 if (hasAnyFilter)
                 {
@@ -8377,6 +8477,49 @@ namespace ml::gui
                     if (s_onlyMissing != 0)
                     {
                         if (tryActiveChip("act_miss", TR("Only missing"), chipGold)) s_onlyMissing = 0;
+                    }
+                    if (s_onlyDeferred != 0)
+                    {
+                        char defActLbl[64];
+                        snprintf(defActLbl, sizeof defActLbl, "%s (%d)", TR("Hidden"), deferredCount);
+                        if (tryActiveChip("act_def", defActLbl, IM_COL32(196, 152, 92, 240))) s_onlyDeferred = 0;
+                        if (deferredCount > 0)
+                        {
+                            char rstActLbl[64];
+                            snprintf(rstActLbl, sizeof rstActLbl, "%s##reset_all_hidden_act", TR("Reset all"));
+                            const float rw = ImGui::CalcTextSize(TR("Reset all")).x + 18.0f * g_scale;
+                            const float nextX = firstChip ? ImGui::GetCursorScreenPos().x : (ImGui::GetItemRectMax().x + spacingX);
+                            if (firstChip || nextX + rw + clrReserve <= rowMaxX)
+                            {
+                                if (!firstChip) ImGui::SameLine(0.0f, 5.0f * g_scale);
+                                firstChip = false;
+                                if (ml::ui::Widgets::FilterChip(rstActLbl, false, IM_COL32(196, 118, 92, 240), g_scale, 9.0f, 3.0f))
+                                {
+                                    if (Checklist::ClearAllDeferred() > 0)
+                                        Checklist::Save(true);
+                                    s_onlyDeferred = 0;
+                                }
+                                if (ImGui::IsItemHovered())
+                                    ImGui::SetTooltip("%s", TR("Unhide all items hidden from Nearest."));
+                            }
+                        }
+                    }
+                    else if (!inSetsMode && !inMountsMode && !inPetsMode && deferredCount > 0)
+                    {
+                        char defQuickLbl[64];
+                        snprintf(defQuickLbl, sizeof defQuickLbl, "%s (%d)", TR("Hidden"), deferredCount);
+                        const float cw = ImGui::CalcTextSize(defQuickLbl).x + 18.0f * g_scale;
+                        const float nextX = firstChip ? ImGui::GetCursorScreenPos().x : (ImGui::GetItemRectMax().x + spacingX);
+                        if (firstChip || nextX + cw + clrReserve <= rowMaxX)
+                        {
+                            if (!firstChip) ImGui::SameLine(0.0f, 5.0f * g_scale);
+                            firstChip = false;
+                            if (ml::ui::Widgets::FilterChip(defQuickLbl, false, IM_COL32(196, 152, 92, 240), g_scale, 9.0f, 3.0f))
+                            {
+                                s_onlyDeferred = 1;
+                                s_onlyMissing = 0;
+                            }
+                        }
                     }
                     if (!inSetsMode && !inMountsMode && !inPetsMode)
                     {
@@ -8572,6 +8715,7 @@ namespace ml::gui
                                         ImGui::PushID(static_cast<int>(90000 + si));
                                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
                                         const ImVec2 p1(p0.x + tileW, p0.y + tileH);
+                                        const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeCardFrameMetrics(p0, p1, g_scale);
                                         if (ImGui::InvisibleButton("##setcard", ImVec2(tileW, tileH)))
                                         {
                                             s_ccSelSetKey = sr.set->setKey;
@@ -8589,20 +8733,33 @@ namespace ml::gui
                                         const ImU32 setFrameTc = sDone ? IM_COL32(74, 198, 125, 225) : setTc;
                                         ml::ui::Widgets::DrawTexturedRarityCardBg(sdl, p0, p1, setTc, ml::ui::Sigil::Armor, g_scale, sDone, false);
                                         if (hov && !sSel)
-                                            sdl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                            sdl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
+
+                                        // Clipped dark bottom title band + progress bar strictly inside innerRect (before filigree frame)
+                                        const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
+                                        const ImVec2 f1(fm.innerMax.x, fm.innerMax.y);
+                                        sdl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
+                                                                     IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
+                                        const float barW = std::max(0.0f, (f1.x - f0.x) * std::clamp(sr.pct, 0.0f, 1.0f));
+                                        sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale), IM_COL32(55, 45, 34, 150));
+                                        if (barW > 0.0f)
+                                            sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f0.x + barW, f0.y + 2.0f * g_scale),
+                                                               sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
+
                                         ml::ui::Widgets::DrawTexturedRarityCardFrame(sdl, p0, p1, setFrameTc, g_scale, false);
                                         if (sSel)
                                             sdl->AddRect(p0, p1, ImGui::ColorConvertFloat4ToU32(kGold), 3.5f * g_scale, 0, 2.0f * g_scale);
                                         else if (hov)
                                             sdl->AddRect(p0, p1, setFrameTc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
-                                        float tbRight = p0.x + 8.0f * g_scale;
+                                        const float topBadgeY = fm.innerMin.y + 6.0f * g_scale;
+                                        float tbRight = fm.innerMin.x + 6.0f * g_scale;
                                         if (sr.maxTier > 0)
                                         {
                                             char topBadge[16];
                                             snprintf(topBadge, sizeof topBadge, "T%d", sr.maxTier);
                                             const ImVec2 tbs = ImGui::CalcTextSize(topBadge);
-                                            const ImVec2 tb0(p0.x + 8.0f * g_scale, p0.y + 7.0f * g_scale);
+                                            const ImVec2 tb0(fm.innerMin.x + 6.0f * g_scale, topBadgeY);
                                             const ImVec2 tb1(tb0.x + tbs.x + 10.0f * g_scale, tb0.y + tbs.y + 4.0f * g_scale);
                                             sdl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                             sdl->AddRect(tb0, tb1, TierTintAlpha(sr.maxTier, 175), 5.0f, 0, 1.0f);
@@ -8614,9 +8771,10 @@ namespace ml::gui
                                             snprintf(progTxt, sizeof progTxt, "%d/%d \xC2\xB7 %.0f%%", sr.ownedCnt, sr.totalCnt, sr.pct * 100.0f);
                                             const ImVec2 pts = ImGui::CalcTextSize(progTxt);
                                             const float pbW = pts.x + 10.0f * g_scale;
-                                            const float pbX = std::max(tbRight + 6.0f * g_scale, p0.x + (tileW - pbW) * 0.5f);
-                                            const ImVec2 pb0(pbX, p0.y + 7.0f * g_scale);
-                                            const ImVec2 pb1(pb0.x + pbW, p0.y + 7.0f * g_scale + pts.y + 4.0f * g_scale);
+                                            const float maxPbX = fm.innerMax.x - 6.0f * g_scale - pbW;
+                                            const float pbX = std::clamp(p0.x + (tileW - pbW) * 0.5f, tbRight + 6.0f * g_scale, std::max(tbRight + 6.0f * g_scale, maxPbX));
+                                            const ImVec2 pb0(pbX, topBadgeY);
+                                            const ImVec2 pb1(pb0.x + pbW, topBadgeY + pts.y + 4.0f * g_scale);
                                             sdl->AddRectFilled(pb0, pb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                             sdl->AddRect(pb0, pb1, sDone ? IM_COL32(74, 198, 125, 200) : IM_COL32(134, 118, 91, 145), 5.0f, 0, 1.0f);
                                             sdl->AddText(ImVec2(pb0.x + 5.0f * g_scale, pb0.y + 2.0f * g_scale),
@@ -8659,34 +8817,30 @@ namespace ml::gui
                                             }
                                         }
 
-                                        const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
-                                        sdl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
-                                                                     IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
-                                        const float barW = std::max(0.0f, (f1.x - f0.x) * std::clamp(sr.pct, 0.0f, 1.0f));
-                                        sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale), IM_COL32(55, 45, 34, 150));
-                                        if (barW > 0.0f)
-                                            sdl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f0.x + barW, f0.y + 2.0f * g_scale),
-                                                               sDone ? IM_COL32(84, 215, 128, 255) : ImGui::ColorConvertFloat4ToU32(kGold));
-
+                                        // Consistently center BOTH 1-line and 2-line set titles within cornerClearX with ellipsis & bottom padding
                                         const std::string& sDispName = SetDisplayName(*sr.set);
                                         const std::string& sDispEff  = SetDisplayEffect(*sr.set);
                                         ImFont* sf = ImGui::GetFont();
                                         const float sfSz = ImGui::GetFontSize() * 0.90f;
                                         const float barH = 2.0f * g_scale;
-                                        const float padX = 8.0f * g_scale;
-                                        const float padY = 5.0f * g_scale;
-                                        const float wrapW = std::max(24.0f * g_scale, (f1.x - f0.x) - padX * 2.0f);
-                                        const ImVec2 wrappedSz = sf->CalcTextSizeA(sfSz, wrapW, wrapW, sDispName.c_str());
-                                        const float innerTop = f0.y + barH + padY;
-                                        const float innerH = std::max(sfSz, (f1.y - padY) - innerTop);
-                                        const float txtY = innerTop + std::max(0.0f, (innerH - wrappedSz.y) * 0.5f);
-                                        const float txtX = (wrappedSz.y <= sfSz * 1.35f)
-                                            ? (f0.x + std::max(padX, ((f1.x - f0.x) - wrappedSz.x) * 0.5f))
-                                            : (f0.x + padX);
-                                        sdl->PushClipRect(ImVec2(f0.x + 4.0f * g_scale, f0.y + barH + 1.0f * g_scale), ImVec2(f1.x - 4.0f * g_scale, f1.y - 2.0f * g_scale), true);
-                                        sdl->AddText(sf, sfSz, ImVec2(txtX, txtY),
-                                                     ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText),
-                                                     sDispName.c_str(), nullptr, wrapW);
+                                        const float setTextMaxW = fm.cornerClearX;
+                                        char setL1[160], setL2[160];
+                                        SplitCardLabelTwoLinesBuf(sf, sfSz, sDispName.c_str(), setTextMaxW, setL1, sizeof setL1, setL2, sizeof setL2);
+                                        const ImVec2 ssz1 = setL1[0] ? sf->CalcTextSizeA(sfSz, FLT_MAX, 0.0f, setL1) : ImVec2(0, 0);
+                                        const ImVec2 ssz2 = setL2[0] ? sf->CalcTextSizeA(sfSz, FLT_MAX, 0.0f, setL2) : ImVec2(0, 0);
+                                        const float sLineStep = sfSz * 1.14f;
+                                        const float sTotalH = setL2[0] ? (sLineStep + ssz2.y) : ssz1.y;
+                                        const float innerTop = f0.y + barH + 4.0f * g_scale;
+                                        const float innerBot = f1.y - 6.0f * g_scale;
+                                        const float txtY1 = innerTop + std::max(0.0f, ((innerBot - innerTop) - sTotalH) * 0.5f);
+                                        const float setCenterX = p0.x + tileW * 0.5f;
+                                        const float setClipHalfW = setTextMaxW * 0.5f + 2.0f * g_scale;
+                                        const ImU32 setTxtCol = ImGui::ColorConvertFloat4ToU32(sDone ? kGood : kText);
+                                        sdl->PushClipRect(ImVec2(setCenterX - setClipHalfW, f0.y + barH), ImVec2(setCenterX + setClipHalfW, innerBot + 2.0f * g_scale), true);
+                                        if (setL1[0])
+                                            sdl->AddText(sf, sfSz, ImVec2(setCenterX - ssz1.x * 0.5f, txtY1), setTxtCol, setL1);
+                                        if (setL2[0])
+                                            sdl->AddText(sf, sfSz, ImVec2(setCenterX - ssz2.x * 0.5f, txtY1 + sLineStep), setTxtCol, setL2);
                                         sdl->PopClipRect();
 
                                         if (hov && !anyPieceHov)
@@ -8967,7 +9121,8 @@ namespace ml::gui
                                         ImGui::PushID(static_cast<int>(er.key));
                                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
                                         const ImVec2 p1(p0.x + tileW, p0.y + tileH);
-                                        const ImVec2 bc(p1.x - 15 * g_scale, p0.y + 15 * g_scale);
+                                        const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeCardFrameMetrics(p0, p1, g_scale);
+                                        const ImVec2 bc(fm.innerMax.x - 14.0f * g_scale, fm.innerMin.y + 14.0f * g_scale);
                                         const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14 * g_scale, bc.y - 14 * g_scale), ImVec2(bc.x + 14 * g_scale, bc.y + 14 * g_scale));
                                         if (ImGui::InvisibleButton("##mptile", ImVec2(tileW, tileH)))
                                         {
@@ -8992,18 +9147,19 @@ namespace ml::gui
                                             : (legendaryMount ? TierColor(5) : TierColor(1));
                                         ml::ui::Widgets::DrawTexturedRarityCardBg(edl, p0, p1, mpTc, spoilHide ? ml::ui::Sigil::None : ml::ui::Sigil::MountsPets, g_scale, owned, false);
                                         if (hov && !sel)
-                                            edl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                            edl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
 
-                                        const float footerH = 36.0f * g_scale;
-                                        const ImVec2 f0(p0.x + 2, p1.y - footerH), f1(p1.x - 2, p1.y - 2);
+                                        const float footerH = 40.0f * g_scale;
+                                        const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
+                                        const ImVec2 f1(fm.innerMax.x, fm.innerMax.y);
                                         edl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
                                                                      IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
                                         edl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale),
                                                            owned ? IM_COL32(84, 215, 128, 255) : mpTc);
 
-                                        const float artSz = std::min(tileW - 28 * g_scale, tileH - footerH - 18 * g_scale);
+                                        const float artSz = std::min(tileW - 32.0f * g_scale, tileH - footerH - 22.0f * g_scale);
                                         const float acx = (p0.x + p1.x) * 0.5f;
-                                        const float acy = p0.y + (tileH - footerH) * 0.5f + 4 * g_scale;
+                                        const float acy = p0.y + (tileH - footerH) * 0.5f + 2.0f * g_scale;
                                         DrawKeyVisual(edl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f), ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
                                                       er.key, ChecklistCat::MountsPets, mpTc, nullptr, true, owned, 7.0f, 1.0f, spoilHide);
 
@@ -9018,11 +9174,14 @@ namespace ml::gui
                                         ImFont* labelFont = ImGui::GetFont();
                                         const float labelSize = ImGui::GetFontSize() * 0.92f;
                                         char fittedName[160];
-                                        FitCardLabelBuf(labelFont, labelSize, nm, tileW - 16.0f * g_scale, fittedName, sizeof fittedName);
+                                        FitCardLabelBuf(labelFont, labelSize, nm, fm.cornerClearX, fittedName, sizeof fittedName);
                                         const ImVec2 nsz = labelFont->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, fittedName);
-                                        const float txtX = f0.x + std::max(6.0f * g_scale, ((f1.x - f0.x) - nsz.x) * 0.5f);
-                                        const float txtY = f0.y + 2.0f * g_scale + ((f1.y - f0.y - 2.0f * g_scale) - nsz.y) * 0.5f;
-                                        edl->PushClipRect(ImVec2(f0.x + 3 * g_scale, f0.y + 2 * g_scale), ImVec2(f1.x - 3 * g_scale, f1.y - 2 * g_scale), true);
+                                        const float cardCenterX = p0.x + tileW * 0.5f;
+                                        const float txtX = cardCenterX - nsz.x * 0.5f;
+                                        const float safeBot = f1.y - 4.0f * g_scale;
+                                        const float txtY = f0.y + 2.0f * g_scale + std::max(0.0f, ((safeBot - (f0.y + 2.0f * g_scale)) - nsz.y) * 0.5f);
+                                        const float clipHalfW = fm.cornerClearX * 0.5f + 2.0f * g_scale;
+                                        edl->PushClipRect(ImVec2(cardCenterX - clipHalfW, f0.y + 2 * g_scale), ImVec2(cardCenterX + clipHalfW, safeBot + 1.0f * g_scale), true);
                                         edl->AddText(labelFont, labelSize, ImVec2(txtX, txtY),
                                                      ImGui::ColorConvertFloat4ToU32(owned ? kGood : kText), fittedName);
                                         edl->PopClipRect();
@@ -9204,6 +9363,7 @@ namespace ml::gui
                 static bool        s_cCraftRdy      = false;
                 static bool        s_cCraftProf     = false;
                 static int         s_cOrigin        = -1;
+                static int         s_cDef           = 0;
                 static int         s_cTier          = 99;
                 static bool        s_cNoSpoil       = false;
                 static bool        s_cHideNoSrc     = false;
@@ -9216,6 +9376,7 @@ namespace ml::gui
                 const bool baseDirty = (forceNearRefresh ||
                                         s_cNav != s_ccNav || s_cCat != s_ccCat || s_cSub != s_ccSub ||
                                         s_cMiss != s_onlyMissing || s_cNear != s_onlyNearby ||
+                                        s_cDef != s_onlyDeferred ||
                                         s_cSort != s_sortMode || s_cCraftSt != s_craftStation ||
                                         s_cCraftRdy != s_craftReadyOnly || s_cCraftProf != s_craftProfitOnly ||
                                         s_cOrigin != s_originFilter || s_cTier != s_tierFilter ||
@@ -9243,6 +9404,7 @@ namespace ml::gui
                     s_cSub          = s_ccSub;
                     s_cMiss         = s_onlyMissing;
                     s_cNear         = s_onlyNearby;
+                    s_cDef          = s_onlyDeferred;
                     s_cSort         = s_sortMode;
                     s_cCraftSt      = s_craftStation;
                     s_cCraftRdy     = s_craftReadyOnly;
@@ -9292,10 +9454,14 @@ namespace ml::gui
                             {
                                 continue;
                             }
-                            if (s_onlyMissing || opt.noSpoilers)
+                            if (s_onlyMissing || s_onlyDeferred || opt.noSpoilers || (s_onlyNearby && q.empty()))
                             {
                                 const bool isOwned = Checklist::IsOwned(it->key);
-                                if (s_onlyMissing && isOwned) continue;
+                                const bool isDef   = Checklist::IsDeferred(it->key);
+                                if (s_onlyDeferred && !isDef) continue;
+                                if (!s_onlyDeferred && q.empty() && s_onlyMissing && (isOwned || isDef)) continue;
+                                if (!s_onlyDeferred && !q.empty() && s_onlyMissing && isOwned) continue;
+                                if (!s_onlyDeferred && q.empty() && s_onlyNearby && isDef) continue;
                                 if (!q.empty() && opt.noSpoilers && !isOwned) continue;
                             }
                             if (hasEcon) s_cachedCraftEcon[it->key] = { ev.profitPerUnit, ev.craftable };
@@ -9358,12 +9524,17 @@ namespace ml::gui
                             {
                                 continue;
                             }
-                            const bool checkOwned = (s_ccNav == CcNavMode::MyCollection || s_onlyMissing || (!q.empty() && opt.noSpoilers));
+                            const bool checkOwned = (s_ccNav == CcNavMode::MyCollection || s_onlyMissing || s_onlyDeferred ||
+                                                     (s_onlyNearby && q.empty()) || (!q.empty() && opt.noSpoilers));
                             if (checkOwned)
                             {
                                 const bool isOwned = Checklist::IsOwned(it->key);
+                                const bool isDef   = Checklist::IsDeferred(it->key);
                                 if (s_ccNav == CcNavMode::MyCollection && !isOwned) continue;
-                                if (s_onlyMissing && isOwned) continue;
+                                if (s_onlyDeferred && !isDef) continue;
+                                if (!s_onlyDeferred && q.empty() && s_onlyMissing && (isOwned || isDef)) continue;
+                                if (!s_onlyDeferred && !q.empty() && s_onlyMissing && isOwned) continue;
+                                if (!s_onlyDeferred && q.empty() && s_onlyNearby && isDef) continue;
                                 if (!q.empty() && opt.noSpoilers && !isOwned) continue;
                             }
                             s_cachedRows.push_back(it);
@@ -9596,7 +9767,8 @@ namespace ml::gui
                                     ImGui::PushID(static_cast<int>(it->key));
                                     const ImVec2 p0 = ImGui::GetCursorScreenPos();
                                     const ImVec2 p1(p0.x + tileW, p0.y + tileH);
-                                    const ImVec2 bc(p1.x - 15 * g_scale, p0.y + 15 * g_scale);
+                                    const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeCardFrameMetrics(p0, p1, g_scale);
+                                    const ImVec2 bc(fm.innerMax.x - 14.0f * g_scale, fm.innerMin.y + 14.0f * g_scale);
                                     const float bHitR = 14.0f * g_scale;
                                     const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - bHitR, bc.y - bHitR),
                                                                                     ImVec2(bc.x + bHitR, bc.y + bHitR));
@@ -9624,19 +9796,33 @@ namespace ml::gui
                                     const bool hov = ImGui::IsItemHovered();
                                     const ImU32 tc = spoilHide ? IM_COL32(87, 77, 64, 175) : TierColor(it->tier);
                                     const int sigilType = spoilHide ? -1 : ItemSigilType(*it);
-                                    // Layer 1: Obsidian stone background + category sigil (filigree frame drawn after footer backdrop)
+                                    // Layer 1: Obsidian stone background + category sigil (filigree frame drawn after artwork & shattered glass)
                                     ml::ui::Widgets::DrawTexturedRarityCardBg(idl, p0, p1, tc, sigilType, g_scale, owned, false);
                                     if (hov && !sel)
-                                        idl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 3.5f * g_scale);
+                                        idl->AddRectFilled(fm.innerMin, fm.innerMax, IM_COL32(230, 209, 171, 10), 2.5f * g_scale);
 
-                                    const float footerH = 56.0f * g_scale;
-                                    const float topPad  = 26.0f * g_scale;
+                                    const float footerH = 58.0f * g_scale;
+                                    const float topPad  = std::max(28.0f * g_scale, (bc.y - p0.y) + 12.0f * g_scale);
 
-                                    // Layer 2: Subtle dark footer backdrop (rgba(10, 11, 15, 0.84)) drawn BEFORE the filigree frame
-                                    const ImVec2 f0(p0.x + 1.5f * g_scale, p1.y - footerH), f1(p1.x - 1.5f * g_scale, p1.y - 1.5f * g_scale);
-                                    const int fTopA = owned ? 168 : 186;
-                                    const int fBotA = owned ? 204 : 214;
-                                    const float fadeH = std::min(12.0f * g_scale, footerH * 0.28f);
+                                    // Layer 2: Item artwork (slightly lifted for comfortable bottom title clearance)
+                                    const float artSz = std::min(tileW - 40.0f * g_scale, tileH - footerH - topPad - 10.0f * g_scale);
+                                    const float acx = (p0.x + p1.x) * 0.5f;
+                                    const float acy = p0.y + topPad + (tileH - footerH - topPad - 6.0f * g_scale) * 0.5f;
+                                    DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
+                                                   ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
+                                                   Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
+                                                   it, true, owned, 7.0f, 1.0f, spoilHide, true);
+
+                                    // Layer 2b: Frosted veil + shattered-glass overlay strictly inside innerRect & behind frame/badges/title
+                                    if (owned)
+                                        ml::ui::Widgets::DrawTexturedRarityCardShatteredGlass(idl, p0, p1, g_scale);
+
+                                    // Layer 2c: Dark footer backdrop clipped strictly inside innerRect (softens cracks behind title)
+                                    const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
+                                    const ImVec2 f1(fm.innerMax.x, fm.innerMax.y);
+                                    const int fTopA = owned ? 190 : 186;
+                                    const int fBotA = owned ? 228 : 214;
+                                    const float fadeH = std::min(12.0f * g_scale, footerH * 0.26f);
                                     idl->AddRectFilledMultiColor(ImVec2(f0.x, f0.y - fadeH * 0.4f), ImVec2(f1.x, f0.y + fadeH),
                                                                  IM_COL32(10, 11, 15, 0), IM_COL32(10, 11, 15, 0),
                                                                  IM_COL32(10, 11, 15, fTopA), IM_COL32(10, 11, 15, fTopA));
@@ -9644,22 +9830,14 @@ namespace ml::gui
                                                                  IM_COL32(10, 11, 15, fTopA), IM_COL32(10, 11, 15, fTopA),
                                                                  IM_COL32(10, 11, 15, fBotA), IM_COL32(10, 11, 15, fBotA));
 
-                                    // Layer 3: Item artwork & 9-slice filigree frame on top of obsidian/sigil/footer backdrop
-                                    const float artSz = std::min(tileW - 38 * g_scale, tileH - footerH - topPad - 12 * g_scale);
-                                    const float acx = (p0.x + p1.x) * 0.5f;
-                                    const float acy = p0.y + topPad + (tileH - footerH - topPad - 4.0f * g_scale) * 0.5f;
-                                    DrawItemVisual(idl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f),
-                                                   ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
-                                                   Checklist::CategoryOf(*it), owned ? tc : IM_COL32(160, 148, 132, 205),
-                                                   it, true, owned, 7.0f, 1.0f, spoilHide, true);
-
+                                    // Layer 3: 9-slice filigree frame on top of inner background, artwork, shattered glass, and footer band
                                     ml::ui::Widgets::DrawTexturedRarityCardFrame(idl, p0, p1, tc, g_scale, owned);
                                     if (sel)
                                         idl->AddRect(p0, p1, spoilHide ? IM_COL32(134, 118, 91, 210) : tc, 3.5f * g_scale, 0, 2.0f * g_scale);
                                     else if (hov)
                                         idl->AddRect(p0, p1, tc, 3.5f * g_scale, 0, 1.5f * g_scale);
 
-                                    // Layer 4a: Top-left/center badges (T1..T6, distance pill) rendered under the shattered glass when owned
+                                    // Layer 4: Top-left/center badges, checkmark & centered footer title ON TOP of frame & shattered glass
                                     bool hasStaticGrid = false;
                                     const Checklist::ItemCoord* icGridPtr = nullptr;
                                     if (!nearHit && ls.hasPos && !spoilHide)
@@ -9669,14 +9847,14 @@ namespace ml::gui
                                     }
                                     const bool hasDistPill = (nearHit != nullptr || hasStaticGrid);
                                     const float topRowCenterY = bc.y;
-                                    float tierBadgeRight = p0.x + 7.0f * g_scale;
+                                    float tierBadgeRight = fm.innerMin.x + 6.0f * g_scale;
                                     if (!spoilHide)
                                     {
                                         char topBadge[24];
                                         snprintf(topBadge, sizeof topBadge, "T%d", it->tier);
                                         const ImVec2 tbs = ImGui::CalcTextSize(topBadge);
                                         const float tbH = tbs.y + 4.0f * g_scale;
-                                        const ImVec2 tb0(p0.x + 7.0f * g_scale, topRowCenterY - tbH * 0.5f);
+                                        const ImVec2 tb0(fm.innerMin.x + 6.0f * g_scale, topRowCenterY - tbH * 0.5f);
                                         const ImVec2 tb1(tb0.x + tbs.x + 10.0f * g_scale, tb0.y + tbH);
                                         idl->AddRectFilled(tb0, tb1, IM_COL32(12, 10, 9, 215), 5.0f);
                                         idl->AddRect(tb0, tb1, TierTintAlpha(it->tier, 175), 5.0f, 0, 1.0f);
@@ -9694,8 +9872,8 @@ namespace ml::gui
                                         const float icoSz = 9.0f * g_scale;
                                         const float distPillW = icoSz + ds.x + 13.0f * g_scale;
                                         const float distPillH = ds.y + 4.0f * g_scale;
-                                        const float minDistX = tierBadgeRight + 6.0f * g_scale;
-                                        const float maxDistX = checkCircleLeft - 6.0f * g_scale - distPillW;
+                                        const float minDistX = tierBadgeRight + 5.0f * g_scale;
+                                        const float maxDistX = checkCircleLeft - 5.0f * g_scale - distPillW;
                                         if (minDistX <= maxDistX)
                                         {
                                             const float rawDistX = p0.x + (tileW - distPillW) * 0.5f;
@@ -9711,28 +9889,27 @@ namespace ml::gui
                                         }
                                     }
 
-                                    // Layer 4b: Frosted veil + tempered shattered-glass overlay when owned
-                                    if (owned)
-                                        ml::ui::Widgets::DrawTexturedRarityCardShatteredGlass(idl, p0, p1, g_scale);
-
-                                    // Layer 4c: Checkmark badge & centered footer item name ON TOP of the shattered glass for crisp readability
                                     if (hov && inBadge)
                                         idl->AddCircle(bc, 13.0f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 20, 1.6f);
                                     DrawCheckBadge(idl, bc, 10.5f * g_scale, owned, isTrk);
 
-                                    const float textMaxW = std::max(24.0f * g_scale, tileW - 2.0f * (26.0f * g_scale));
+                                    // Compute wrap/ellipsis width strictly from measured cornerClearX (between bottom corner scrolls)
+                                    const float textMaxW = fm.cornerClearX;
                                     ImFont* gf = ImGui::GetFont();
                                     const float gfSz = ImGui::GetFontSize() * 0.90f;
                                     char line1[160], line2[160];
                                     SplitCardLabelTwoLinesBuf(gf, gfSz, cardName, textMaxW, line1, sizeof line1, line2, sizeof line2);
                                     const ImVec2 sz1 = line1[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line1) : ImVec2(0, 0);
                                     const ImVec2 sz2 = line2[0] ? gf->CalcTextSizeA(gfSz, FLT_MAX, 0.0f, line2) : ImVec2(0, 0);
-                                    const float lineStep = gfSz * 1.15f;
+                                    const float lineStep = gfSz * 1.14f;
                                     const float totalTxtH = line2[0] ? (lineStep + sz2.y) : sz1.y;
-                                    const float txtY1 = f0.y + ((f1.y - f0.y) - totalTxtH) * 0.5f - 1.0f * g_scale;
+                                    const float safeTitleTop = f0.y + 4.0f * g_scale;
+                                    const float safeTitleBot = f1.y - 6.0f * g_scale;
+                                    const float txtY1 = safeTitleTop + std::max(0.0f, ((safeTitleBot - safeTitleTop) - totalTxtH) * 0.5f);
                                     const float cardCenterX = p0.x + tileW * 0.5f;
                                     const ImU32 nameCol = owned ? IM_COL32(203, 210, 220, 255) : IM_COL32(238, 228, 208, 248);
-                                    idl->PushClipRect(ImVec2(p0.x + 22.0f * g_scale, f0.y - 2.0f * g_scale), ImVec2(p1.x - 22.0f * g_scale, f1.y - 3.0f * g_scale), true);
+                                    const float clipHalfW = textMaxW * 0.5f + 2.0f * g_scale;
+                                    idl->PushClipRect(ImVec2(cardCenterX - clipHalfW, f0.y), ImVec2(cardCenterX + clipHalfW, safeTitleBot + 2.0f * g_scale), true);
                                     if (line1[0])
                                         idl->AddText(gf, gfSz, ImVec2(cardCenterX - sz1.x * 0.5f, txtY1), nameCol, line1);
                                     if (line2[0])
@@ -9795,7 +9972,8 @@ namespace ml::gui
                                 const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - bHitR, bc.y - bHitR),
                                                                                 ImVec2(bc.x + bHitR, bc.y + bHitR));
 
-                                const char* actLbl = (hasNav || isTrk) ? TR("Guide") : TR("Goals");
+                                const bool showUnhideBtn = (s_onlyDeferred != 0 && !owned && !spoilHide && Checklist::IsDeferred(it->key));
+                                const char* actLbl = showUnhideBtn ? TR("Unhide") : ((hasNav || isTrk) ? TR("Guide") : TR("Goals"));
                                 const ImVec2 actTs = ImGui::CalcTextSize(actLbl);
                                 const float actPillW = !spoilHide ? (actTs.x + 22.0f * g_scale) : 0.0f;
                                 const float actPillH = 24.0f * g_scale;
@@ -9835,6 +10013,10 @@ namespace ml::gui
                                         if (inBadge)
                                         {
                                             Checklist::CycleManual(it->key);
+                                        }
+                                        else if (showUnhideBtn)
+                                        {
+                                            Checklist::SetDeferred(it->key, false);
                                         }
                                         else if (isTrk)
                                         {
@@ -10033,7 +10215,8 @@ namespace ml::gui
                                 else if (actHov && !spoilHide)
                                 {
                                     ImGui::BeginTooltip();
-                                    if (isTrk) ImGui::TextUnformatted(TR("Untrack"));
+                                    if (showUnhideBtn) ImGui::TextUnformatted(TR("Show in Nearest"));
+                                    else if (isTrk) ImGui::TextUnformatted(TR("Untrack"));
                                     else if (hasNav) ImGui::TextUnformatted(TR("Guide on map"));
                                     else ImGui::TextUnformatted(IsWishlisted(it->key) ? TR("Remove from goals") : TR("Pin in goals"));
                                     ImGui::EndTooltip();
@@ -10073,12 +10256,14 @@ namespace ml::gui
                 auto drawHighContrastCard = [&](const char* title, ImVec4 barCol, const char* body, ImVec4 textCol = kText) {
                     if (!body || !body[0]) return;
                     const ImVec2 c0 = ImGui::GetCursorScreenPos();
-                    const float innerPad = 14.0f * g_scale;
-                    const float innerWrapW = std::max(80.0f * g_scale, cardW - innerPad * 2.0f);
+                    const float innerPadL = 22.0f * g_scale;
+                    const float innerPadR = 20.0f * g_scale;
+                    const float innerPadY = 16.0f * g_scale;
+                    const float innerWrapW = std::max(80.0f * g_scale, cardW - innerPadL - innerPadR);
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
-                    ImGui::Dummy(ImVec2(0, innerPad));
-                    ImGui::SetCursorScreenPos(ImVec2(c0.x + innerPad, ImGui::GetCursorScreenPos().y));
+                    ImGui::Dummy(ImVec2(0, innerPadY));
+                    ImGui::SetCursorScreenPos(ImVec2(c0.x + innerPadL, ImGui::GetCursorScreenPos().y));
                     ImGui::BeginGroup();
                     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerWrapW);
                     if (title && title[0])
@@ -10091,13 +10276,17 @@ namespace ml::gui
                     ImGui::TextColored(textCol, "%s", body);
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
-                    ImGui::Dummy(ImVec2(0, innerPad));
+                    ImGui::Dummy(ImVec2(0, innerPadY));
                     const ImVec2 c1(c0.x + cardW, ImGui::GetCursorScreenPos().y);
+                    const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeSectionCardMetrics(c0, c1, g_scale);
                     dl->ChannelsSetCurrent(0);
                     const ImU32 accentU32 = ImGui::ColorConvertFloat4ToU32(barCol);
                     ml::ui::Widgets::DrawTexturedSectionCard(dl, c0, c1, accentU32, g_scale);
-                    dl->AddRectFilled(ImVec2(c0.x + 2.0f * g_scale, c0.y + 12.0f * g_scale),
-                                      ImVec2(c0.x + 4.2f * g_scale, c1.y - 12.0f * g_scale), accentU32, 1.0f);
+                    const float barY0 = fm.innerMin.y + std::max(8.0f * g_scale, fm.cornerScrollH * 0.65f);
+                    const float barY1 = fm.innerMax.y - std::max(8.0f * g_scale, fm.cornerScrollH * 0.65f);
+                    if (barY1 > barY0 + 4.0f * g_scale)
+                        dl->AddRectFilled(ImVec2(fm.innerMin.x + 2.0f * g_scale, barY0),
+                                          ImVec2(fm.innerMin.x + 4.2f * g_scale, barY1), accentU32, 1.0f);
                     dl->ChannelsMerge();
                     ImGui::SetCursorScreenPos(ImVec2(c0.x, c1.y + 5 * g_scale));
                 };
@@ -10182,8 +10371,8 @@ namespace ml::gui
                         const float goIcoGap = 15.0f * g_scale;
                         const ImVec2 goTs = ImGui::CalcTextSize(goBtnLbl);
                         const float goBtnW = std::max(106.0f * g_scale, goTs.x + goIcoGap + 22.0f * g_scale);
-                        const float textXOff = 54.0f * g_scale;
-                        const float rightPad = goBtnW + 24.0f * g_scale;
+                        const float textXOff = 60.0f * g_scale;
+                        const float rightPad = goBtnW + 28.0f * g_scale;
 
                         const ImVec2 lc0 = ImGui::GetCursorScreenPos();
                         const float lcW = cardW;
@@ -10192,7 +10381,7 @@ namespace ml::gui
                         dl->ChannelsSplit(2);
                         dl->ChannelsSetCurrent(1);
 
-                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff, lc0.y + 14.0f * g_scale));
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff, lc0.y + 16.0f * g_scale));
                         ImGui::BeginGroup();
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerTextW);
                         ImGui::TextColored(kText, "%s", locTitle);
@@ -10226,14 +10415,15 @@ namespace ml::gui
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x + textXOff + 15.0f * g_scale, distY));
                         ImGui::TextColored(isTrk ? kGood : kGold, "%s", distLine);
                         dl->PopClipRect();
-                        const float textBottom = distY + ImGui::GetTextLineHeight() + 14.0f * g_scale;
+                        const float textBottom = distY + ImGui::GetTextLineHeight() + 16.0f * g_scale;
                         if (g_fontSmall) ImGui::PopFont();
 
-                        const float minCardBottom = lc0.y + 72.0f * g_scale;
+                        const float minCardBottom = lc0.y + 76.0f * g_scale;
                         const ImVec2 lc1(lc0.x + lcW, std::max(minCardBottom, textBottom));
+                        const ml::ui::Widgets::FrameMetrics locFm = ml::ui::Widgets::ComputeSectionCardMetrics(lc0, lc1, g_scale);
 
                         // Interactive right-side Go there / Heading there pill
-                        const ImVec2 gb0(lc1.x - goBtnW - 14.0f * g_scale, (lc0.y + lc1.y - goBtnH) * 0.5f);
+                        const ImVec2 gb0(lc1.x - goBtnW - 18.0f * g_scale, (lc0.y + lc1.y - goBtnH) * 0.5f);
                         const ImVec2 gb1(gb0.x + goBtnW, gb0.y + goBtnH);
                         ImGui::SetCursorScreenPos(gb0);
                         ImGui::PushID(static_cast<int>(entityKey) + 53000);
@@ -10262,7 +10452,7 @@ namespace ml::gui
                                     isTrk ? IM_COL32(224, 252, 236, 255) : IM_COL32(248, 250, 252, 252), goBtnLbl);
 
                         // Left circular emblem
-                        const ImVec2 emC(lc0.x + 30.0f * g_scale, (lc0.y + lc1.y) * 0.5f);
+                        const ImVec2 emC(lc0.x + 34.0f * g_scale, (lc0.y + lc1.y) * 0.5f);
                         dl->AddCircleFilled(emC, 15.0f * g_scale, isTrk ? IM_COL32(38, 72, 48, 230) : cardRecessedBg, 24);
                         if (isNearWorld) DrawMiniPin(dl, emC, 7.6f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
                         else             DrawMiniChest(dl, emC, 11.2f * g_scale, ImGui::ColorConvertFloat4ToU32(isTrk ? kGood : kGold));
@@ -10271,7 +10461,7 @@ namespace ml::gui
                         const ImU32 locAccent = isTrk ? IM_COL32(74, 198, 125, 255) : ImGui::ColorConvertFloat4ToU32(kGold);
                         ml::ui::Widgets::DrawTexturedSectionCard(dl, lc0, lc1, locAccent, g_scale);
                         if (isTrk)
-                            dl->AddRectFilled(lc0, lc1, IM_COL32(26, 72, 44, 68), 3.0f * g_scale);
+                            dl->AddRectFilled(locFm.innerMin, locFm.innerMax, IM_COL32(26, 72, 44, 68), 2.0f * g_scale);
                         dl->ChannelsMerge();
                         ImGui::SetCursorScreenPos(ImVec2(lc0.x, lc1.y + 6.0f * g_scale));
                     }
@@ -10384,6 +10574,7 @@ namespace ml::gui
                         memcpy(s_query, s_ccSetBack.query, sizeof s_query);
                         s_onlyMissing = s_ccSetBack.onlyMissing;
                         s_onlyNearby = s_ccSetBack.onlyNearby;
+                        s_onlyDeferred = s_ccSetBack.onlyDeferred;
                         s_sortMode = s_ccSetBack.sortMode;
                         s_originFilter = s_ccSetBack.originFilter;
                         s_tierFilter = s_ccSetBack.tierFilter;
@@ -10815,8 +11006,8 @@ namespace ml::gui
                     const float closeW = ImGui::CalcTextSize(closeLbl).x + 18.0f * g_scale;
                     if (g_fontSmall) ImGui::PopFont();
 
-                    const float heroPadX = 24.0f * g_scale;
-                    const float heroPadY = 20.0f * g_scale;
+                    const float heroPadX = 26.0f * g_scale;
+                    const float heroPadY = 22.0f * g_scale;
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
                     const ImVec2 hp(sc0.x + heroPadX, sc0.y + heroPadY);
@@ -10902,18 +11093,19 @@ namespace ml::gui
                     if (!lore.empty() && !spoilHide)
                     {
                         const ImVec2 lc0 = ImGui::GetCursorScreenPos();
-                        const float lPad = 14.0f * g_scale;
-                        const float lWrapW = std::max(80.0f * g_scale, cardW - lPad * 2.0f);
+                        const float lPadX = 20.0f * g_scale;
+                        const float lPadY = 16.0f * g_scale;
+                        const float lWrapW = std::max(80.0f * g_scale, cardW - lPadX * 2.0f);
                         dl->ChannelsSplit(2);
                         dl->ChannelsSetCurrent(1);
-                        ImGui::Dummy(ImVec2(0, lPad));
-                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + lPad, ImGui::GetCursorScreenPos().y));
+                        ImGui::Dummy(ImVec2(0, lPadY));
+                        ImGui::SetCursorScreenPos(ImVec2(lc0.x + lPadX, ImGui::GetCursorScreenPos().y));
                         ImGui::BeginGroup();
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + lWrapW);
                         ImGui::TextColored(kTextDim, "%s", lore.c_str());
                         ImGui::PopTextWrapPos();
                         ImGui::EndGroup();
-                        ImGui::Dummy(ImVec2(0, lPad));
+                        ImGui::Dummy(ImVec2(0, lPadY));
                         const ImVec2 lc1(lc0.x + cardW, ImGui::GetCursorScreenPos().y);
                         dl->ChannelsSetCurrent(0);
                         ml::ui::Widgets::DrawTexturedSectionCard(dl, lc0, lc1, cardHairlineHi, g_scale);
@@ -10944,6 +11136,7 @@ namespace ml::gui
                                 memcpy(s_ccSetBack.query, s_query, sizeof s_query);
                                 s_ccSetBack.onlyMissing = s_onlyMissing;
                                 s_ccSetBack.onlyNearby = s_onlyNearby;
+                                s_ccSetBack.onlyDeferred = s_onlyDeferred;
                                 s_ccSetBack.sortMode = s_sortMode;
                                 s_ccSetBack.originFilter = s_originFilter;
                                 s_ccSetBack.tierFilter = s_tierFilter;
@@ -11187,6 +11380,18 @@ namespace ml::gui
                             sameLineIfFits(cLbl, 9.0f);
                             if (PrettyButton(cLbl, isCmpSelf, nullptr, 9.0f, 3.5f, 4.0f))
                                 s_compareKey = isCmpSelf ? 0 : selItem->key;
+
+                            if (!owned)
+                            {
+                                const bool isDef = Checklist::IsDeferred(selItem->key);
+                                const char* dLbl = isDef ? TR("Show in Nearest") : TR("Hide from Nearest");
+                                sameLineIfFits(dLbl, 9.0f);
+                                const ImVec4 defCol(0.46f, 0.34f, 0.16f, 0.96f);
+                                if (PrettyButton(dLbl, isDef, isDef ? &defCol : nullptr, 9.0f, 3.5f, 4.0f))
+                                {
+                                    Checklist::SetDeferred(selItem->key, !isDef);
+                                }
+                            }
                         }
                         const char* btnLbl = owned ? TR("Remove / Toggle") : TR("Add to my collection");
                         if (anyBefore) sameLineIfFits(btnLbl, 10.0f);
@@ -11209,13 +11414,14 @@ namespace ml::gui
                             for (const std::string& sk : skills)
                             {
                                 const ImVec2 sk0 = ImGui::GetCursorScreenPos();
-                                const float skPadX = 14.0f * g_scale;
-                                const float skPadY = 12.0f * g_scale;
-                                const float skWrapW = std::max(80.0f * g_scale, cardW - skPadX * 2.0f);
+                                const float skPadL = 22.0f * g_scale;
+                                const float skPadR = 20.0f * g_scale;
+                                const float skPadY = 16.0f * g_scale;
+                                const float skWrapW = std::max(80.0f * g_scale, cardW - skPadL - skPadR);
                                 dl->ChannelsSplit(2);
                                 dl->ChannelsSetCurrent(1);
                                 ImGui::Dummy(ImVec2(0, skPadY));
-                                ImGui::SetCursorScreenPos(ImVec2(sk0.x + skPadX, ImGui::GetCursorScreenPos().y));
+                                ImGui::SetCursorScreenPos(ImVec2(sk0.x + skPadL, ImGui::GetCursorScreenPos().y));
                                 ImGui::BeginGroup();
                                 const size_t colon = sk.find(": ");
                                 if (colon != std::string::npos && colon > 0 && colon <= 26)
@@ -11235,7 +11441,7 @@ namespace ml::gui
                                     ImGui::TextColored(kGold, "\xE2\x97\x86");
                                     ImGui::SameLine(0.0f, 7.0f * g_scale);
                                     ImGui::BeginGroup();
-                                    const float remW = std::max(60.0f * g_scale, (sk0.x + skPadX + skWrapW) - ImGui::GetCursorScreenPos().x);
+                                    const float remW = std::max(60.0f * g_scale, (sk0.x + skPadL + skWrapW) - ImGui::GetCursorScreenPos().x);
                                     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + remW);
                                     ImGui::TextColored(kText, "%s", sk.c_str());
                                     ImGui::PopTextWrapPos();
@@ -11244,11 +11450,15 @@ namespace ml::gui
                                 ImGui::EndGroup();
                                 ImGui::Dummy(ImVec2(0, skPadY));
                                 const ImVec2 sk1(sk0.x + cardW, ImGui::GetCursorScreenPos().y);
+                                const ml::ui::Widgets::FrameMetrics skFm = ml::ui::Widgets::ComputeSectionCardMetrics(sk0, sk1, g_scale);
                                 dl->ChannelsSetCurrent(0);
                                 const ImU32 skAccent = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldDim);
                                 ml::ui::Widgets::DrawTexturedSectionCard(dl, sk0, sk1, skAccent, g_scale);
-                                dl->AddRectFilled(ImVec2(sk0.x + 2.0f * g_scale, sk0.y + 12.0f * g_scale),
-                                                  ImVec2(sk0.x + 4.2f * g_scale, sk1.y - 12.0f * g_scale), skAccent, 1.0f);
+                                const float skBarY0 = skFm.innerMin.y + std::max(8.0f * g_scale, skFm.cornerScrollH * 0.65f);
+                                const float skBarY1 = skFm.innerMax.y - std::max(8.0f * g_scale, skFm.cornerScrollH * 0.65f);
+                                if (skBarY1 > skBarY0 + 4.0f * g_scale)
+                                    dl->AddRectFilled(ImVec2(skFm.innerMin.x + 2.0f * g_scale, skBarY0),
+                                                      ImVec2(skFm.innerMin.x + 4.2f * g_scale, skBarY1), skAccent, 1.0f);
                                 dl->ChannelsMerge();
                                 ImGui::SetCursorScreenPos(ImVec2(sk0.x, sk1.y + 10.0f * g_scale));
                             }
@@ -11519,6 +11729,21 @@ namespace ml::gui
                                         bodyStr = LocPack::TranslateEnemyList(body);
                                         body = bodyStr.c_str();
                                     }
+                                    else if (isPtBr && strcmp(sp.pfx, "Local no mapa: ") == 0)
+                                    {
+                                        bodyStr = body;
+                                        for (size_t pos = 0; (pos = bodyStr.find("Bau (", pos)) != std::string::npos; )
+                                        {
+                                            bodyStr.replace(pos, 5, "Ba\xC3\xBA (");
+                                            pos += 6;
+                                        }
+                                        for (size_t pos = 0; (pos = bodyStr.find("Bau/", pos)) != std::string::npos; )
+                                        {
+                                            bodyStr.replace(pos, 4, "Ba\xC3\xBA/");
+                                            pos += 5;
+                                        }
+                                        body = bodyStr.c_str();
+                                    }
                                     if (sp.lbl) label = TR(sp.lbl);
                                     else if (strcmp(sp.pfx, "Craft: ") == 0) label = TR("Crafting");
                                     else if (strcmp(sp.pfx, "Equip/Drop: ") == 0) label = TR("Worn / Drop");
@@ -11596,6 +11821,7 @@ namespace ml::gui
                             if (selItem)
                             {
                                 ml::ui::Widgets::SectionCardBegin("craft_tree_card", nullptr, nullptr, g_fontSub, g_scale);
+                                ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
                                 ImGuiWindow* treeWin = ImGui::GetCurrentWindow();
                                 const float savedWinPadX = treeWin->WindowPadding.x;
                                 treeWin->WindowPadding.x = 0.0f;
@@ -11605,13 +11831,17 @@ namespace ml::gui
                                 {
                                     static uint32_t s_treeKey = 0;
                                     static uint64_t s_treeVer = ~0ull;
+                                    static std::string s_treeLang;
                                     static CraftGraph::Result s_tree;
                                     const uint64_t treeVer = Checklist::Version();
-                                    if (s_treeKey != selItem->key || s_treeVer != treeVer)
+                                    const char* curLang = Text::Language();
+                                    const std::string treeLang = curLang ? curLang : "";
+                                    if (s_treeKey != selItem->key || s_treeVer != treeVer || s_treeLang != treeLang)
                                     {
                                         s_tree = CraftGraph::BuildLive(selItem->key, 1);
                                         s_treeKey = selItem->key;
                                         s_treeVer = treeVer;
+                                        s_treeLang = treeLang;
                                     }
                                     std::function<void(const CraftGraph::Node&, int)> drawNode;
                                     drawNode = [&](const CraftGraph::Node& nd, int depth) {
@@ -11681,7 +11911,11 @@ namespace ml::gui
                                         if (ImGui::Button(TR("Track Route (Auto-GPS)"), ImVec2(0, 28.0f * g_scale)))
                                             CraftRoute::Start(selItem->key, 1);
                                     }
-                                    ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                                    ImGui::Dummy(ImVec2(0, 6.0f * g_scale));
+                                }
+                                else
+                                {
+                                    ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
                                 }
                                 ml::ui::Widgets::SectionCardEnd(g_scale, IM_COL32(107, 217, 122, 255));
                             }
@@ -11702,7 +11936,7 @@ namespace ml::gui
                                 snprintf(cardId, sizeof cardId, "craft_grp_%zu", gi);
                                 ml::ui::Widgets::SectionCardBegin(cardId, nullptr, nullptr, g_fontSub, g_scale);
                                 const float cfInnerW = std::max(80.0f * g_scale, ImGui::GetContentRegionAvail().x);
-                                const float cfMaxX = contentX0 + cardW - 14.0f * g_scale;
+                                const float cfMaxX = ImGui::GetCursorScreenPos().x + cfInnerW;
 
                                 // Compact subheader + readiness status without repeating dense recipe text
                                 if (g_fontSub) ImGui::PushFont(g_fontSub);
@@ -12175,6 +12409,12 @@ namespace ml::gui
         optChanged |= CfgToggle(TR("Auto-Pin Chests & Missing"), &opt.autoPinChests);
         optChanged |= CfgToggle(TR("Show Auto-Pins on World Map"), &opt.mapShowAutoPins);
         Help("Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible. Use 'Clear Auto Pins' to permanently delete saved auto-pins.");
+        {
+            Config& cfg = Settings::Get();
+            if (CfgToggle(TR("Show Map Filter Overlay"), &cfg.mapFilterOverlayVisible))
+                Settings::MarkDirty();
+            Help("Shows or hides the floating item-type filter panel over the native World Map. You can also collapse or hide it directly from the panel header and drag it anywhere on screen.");
+        }
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
         ImGui::Spacing();
         if (PrettyButton(TR("Reset storage window"), false, nullptr, 10.0f, 4.5f, 3.0f))
@@ -12187,6 +12427,18 @@ namespace ml::gui
             g_storageResetPending = true;
         }
         Help("Restores the Personal Storage transfer overlay to its default position and size.");
+        ImGui::SameLine();
+        if (PrettyButton(TR("Reset map filter overlay"), false, nullptr, 10.0f, 4.5f, 3.0f))
+        {
+            Config& cfg = Settings::Get();
+            cfg.mapFilterOverlayVisible = true;
+            cfg.mapFilterOverlayCollapsed = false;
+            cfg.mapFilterOverlayX = -1.0f;
+            cfg.mapFilterOverlayY = -1.0f;
+            g_mapFilterResetPending = true;
+            Settings::MarkDirty();
+        }
+        Help("Restores the World Map filter overlay to visible, expanded, and its default top-right position.");
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("map_cfg_radar", TR("Tactical Radar & Compass"), nullptr, g_fontSub, g_scale);
@@ -15445,9 +15697,37 @@ namespace ml::gui
 
         // Keep the collectible filters beside the native map so they can be
         // changed without closing it or opening the mod menu.
+        const Config mapOvCfg = Settings::Snapshot();
+        if (!mapOvCfg.mapFilterOverlayVisible)
         {
+            g_mapTypePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+        else
+        {
+            static ImVec2 s_mfLastDisplay(0.0f, 0.0f);
+            static ImVec2 s_mfLivePos(0.0f, 0.0f);
+            static bool   s_mfHasLivePos = false;
+            static bool   s_mfPosDirty = false;
+            static float  s_mfLastPanelH = 0.0f;
+
             const float panelW = 218.0f * g_scale;
-            ImGui::SetNextWindowPos(ImVec2(display.x - (panelW + 16.0f * g_scale), 142.0f * g_scale), ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+            const float estH = (s_mfLastPanelH > 1.0f) ? s_mfLastPanelH : (mapOvCfg.mapFilterOverlayCollapsed ? 32.0f * g_scale : 280.0f * g_scale);
+            const OverlayPos targetPos = Settings::ClampMapFilterOverlayPos(
+                mapOvCfg.mapFilterOverlayX, mapOvCfg.mapFilterOverlayY,
+                display.x, display.y, panelW, estH, g_scale);
+
+            const bool displayChanged = (fabsf(display.x - s_mfLastDisplay.x) > 1.0f || fabsf(display.y - s_mfLastDisplay.y) > 1.0f);
+            const bool forceApply = g_mapFilterResetPending || displayChanged;
+            const ImGuiCond posCond = forceApply ? ImGuiCond_Always : ImGuiCond_Appearing;
+            s_mfLastDisplay = display;
+            if (g_mapFilterResetPending)
+            {
+                g_mapFilterResetPending = false;
+                s_mfHasLivePos = false;
+                s_mfPosDirty = false;
+            }
+
+            ImGui::SetNextWindowPos(ImVec2(targetPos.x, targetPos.y), posCond, ImVec2(0.0f, 0.0f));
             ImGui::SetNextWindowSize(ImVec2(panelW, 0.0f));
             ImGui::SetNextWindowBgAlpha(0.90f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f * g_scale);
@@ -15463,75 +15743,145 @@ namespace ml::gui
                 ImDrawList* pnlDl = ImGui::GetWindowDrawList();
                 ImFont* pnlFont = ImGui::GetFont();
                 const float pnlSize = ImGui::GetFontSize();
+                bool collapsed = mapOvCfg.mapFilterOverlayCollapsed;
+                bool hideNow = false;
                 {
                     const char* lbl = TR("Map item types");
                     const ImVec2 lp = ImGui::GetCursorScreenPos();
                     const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
                     AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
                     ImGui::Dummy(ls);
-                }
-                for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
-                {
-                    const uint32_t bit = 1u << ci;
-                    const char* name = TR(Checklist::CategoryName(static_cast<ChecklistCat>(ci)));
-                    bool enabled = (mapOptions.mapItemCategoryMask & bit) != 0;
-                    if (ImGui::Checkbox(name, &enabled))
+
+                    const float btnW = 18.0f * g_scale;
+                    const float btnGap = 4.0f * g_scale;
+                    const float rightEdge = ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+                    ImGui::SameLine();
+                    ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), rightEdge - (btnW * 2.0f + btnGap)));
+                    if (ImGui::SmallButton(collapsed ? "+##mf_collapse" : "-##mf_collapse"))
                     {
-                        if (enabled) mapOptions.mapItemCategoryMask |= bit;
-                        else mapOptions.mapItemCategoryMask &= ~bit;
-                        MapPins::SetOptions(mapOptions);
+                        collapsed = !collapsed;
+                        std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+                        Settings::Get().mapFilterOverlayCollapsed = collapsed;
+                        Settings::MarkDirty();
+                    }
+                    if (ImGui::BeginItemTooltip())
+                    {
+                        ImGui::TextUnformatted(collapsed ? TR("Expand map filter") : TR("Collapse map filter"));
+                        ImGui::EndTooltip();
+                    }
+                    ImGui::SameLine(0.0f, btnGap);
+                    if (ImGui::SmallButton("x##mf_hide"))
+                    {
+                        hideNow = true;
+                        std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+                        Settings::Get().mapFilterOverlayVisible = false;
+                        Settings::MarkDirty();
+                    }
+                    if (ImGui::BeginItemTooltip())
+                    {
+                        ImGui::TextUnformatted(TR("Hide overlay (re-enable in Settings -> Map)"));
+                        ImGui::EndTooltip();
                     }
                 }
-                ImGui::Spacing();
+                if (!collapsed && !hideNow)
                 {
-                    const char* lbl = TR("Map item rarity");
-                    const ImVec2 lp = ImGui::GetCursorScreenPos();
-                    const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
-                    AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
-                    ImGui::Dummy(ls);
-                }
-                for (int tier = 0; tier <= 5; ++tier)
-                {
-                    char tLbl[16];
-                    snprintf(tLbl, sizeof tLbl, "T%d##wmr_%d", tier, tier);
-                    const uint32_t bit = 1u << tier;
-                    bool on = (mapOptions.mapRarityMask & bit) != 0;
-                    if (tier > 0 && tier != 3) ImGui::SameLine();
-                    if (ImGui::Checkbox(tLbl, &on))
+                    for (int ci = 0; ci < static_cast<int>(ChecklistCat::Count); ++ci)
                     {
-                        if (on) mapOptions.mapRarityMask |= bit;
-                        else mapOptions.mapRarityMask &= ~bit;
+                        const uint32_t bit = 1u << ci;
+                        const char* name = TR(Checklist::CategoryName(static_cast<ChecklistCat>(ci)));
+                        bool enabled = (mapOptions.mapItemCategoryMask & bit) != 0;
+                        if (ImGui::Checkbox(name, &enabled))
+                        {
+                            if (enabled) mapOptions.mapItemCategoryMask |= bit;
+                            else mapOptions.mapItemCategoryMask &= ~bit;
+                            MapPins::SetOptions(mapOptions);
+                        }
+                    }
+                    ImGui::Spacing();
+                    {
+                        const char* lbl = TR("Map item rarity");
+                        const ImVec2 lp = ImGui::GetCursorScreenPos();
+                        const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
+                        AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+                        ImGui::Dummy(ls);
+                    }
+                    for (int tier = 0; tier <= 5; ++tier)
+                    {
+                        char tLbl[16];
+                        snprintf(tLbl, sizeof tLbl, "T%d##wmr_%d", tier, tier);
+                        const uint32_t bit = 1u << tier;
+                        bool on = (mapOptions.mapRarityMask & bit) != 0;
+                        if (tier > 0 && tier != 3) ImGui::SameLine();
+                        if (ImGui::Checkbox(tLbl, &on))
+                        {
+                            if (on) mapOptions.mapRarityMask |= bit;
+                            else mapOptions.mapRarityMask &= ~bit;
+                            MapPins::SetOptions(mapOptions);
+                        }
+                    }
+                    ImGui::Spacing();
+                    bool showAutoPins = mapOptions.mapShowAutoPins;
+                    if (ImGui::Checkbox(TR("Show Auto-Pins"), &showAutoPins))
+                    {
+                        mapOptions.mapShowAutoPins = showAutoPins;
                         MapPins::SetOptions(mapOptions);
                     }
+                    if (ImGui::BeginItemTooltip())
+                    {
+                        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                        ImGui::TextUnformatted(TR("Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible."));
+                        ImGui::PopTextWrapPos();
+                        ImGui::EndTooltip();
+                    }
+                    if (ImGui::SmallButton(TR("Clear Auto Pins")))
+                    {
+                        MapPins::ClearAutoPins();
+                    }
+                    if (ImGui::BeginItemTooltip())
+                    {
+                        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                        ImGui::TextUnformatted(TR("Permanently deletes all saved automatic pins from disk (keeps manual custom pins)."));
+                        ImGui::PopTextWrapPos();
+                        ImGui::EndTooltip();
+                    }
                 }
-                ImGui::Spacing();
-                bool showAutoPins = mapOptions.mapShowAutoPins;
-                if (ImGui::Checkbox(TR("Show Auto-Pins"), &showAutoPins))
-                {
-                    mapOptions.mapShowAutoPins = showAutoPins;
-                    MapPins::SetOptions(mapOptions);
-                }
-                if (ImGui::BeginItemTooltip())
-                {
-                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-                    ImGui::TextUnformatted(TR("Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible."));
-                    ImGui::PopTextWrapPos();
-                    ImGui::EndTooltip();
-                }
-                if (ImGui::SmallButton(TR("Clear Auto Pins")))
-                {
-                    MapPins::ClearAutoPins();
-                }
-                if (ImGui::BeginItemTooltip())
-                {
-                    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-                    ImGui::TextUnformatted(TR("Permanently deletes all saved automatic pins from disk (keeps manual custom pins)."));
-                    ImGui::PopTextWrapPos();
-                    ImGui::EndTooltip();
-                }
-                const ImVec2 panelPos = ImGui::GetWindowPos();
+                ImVec2 panelPos = ImGui::GetWindowPos();
                 const ImVec2 panelSize = ImGui::GetWindowSize();
-                g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
+                s_mfLastPanelH = panelSize.y;
+                const OverlayPos clamped = Settings::ClampMapFilterOverlayPos(
+                    panelPos.x, panelPos.y, display.x, display.y, panelSize.x, panelSize.y, g_scale);
+                if (fabsf(clamped.x - panelPos.x) > 0.5f || fabsf(clamped.y - panelPos.y) > 0.5f)
+                {
+                    panelPos = ImVec2(clamped.x, clamped.y);
+                    ImGui::SetWindowPos(panelPos);
+                }
+                if (hideNow)
+                    g_mapTypePanelRect = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
+                else
+                    g_mapTypePanelRect = ImVec4(panelPos.x, panelPos.y, panelPos.x + panelSize.x, panelPos.y + panelSize.y);
+
+                if (!s_mfHasLivePos || forceApply)
+                {
+                    s_mfLivePos = panelPos;
+                    s_mfHasLivePos = true;
+                }
+                else if (fabsf(panelPos.x - s_mfLivePos.x) > 1.0f || fabsf(panelPos.y - s_mfLivePos.y) > 1.0f)
+                {
+                    s_mfLivePos = panelPos;
+                    s_mfPosDirty = true;
+                }
+                if (s_mfPosDirty && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+                {
+                    std::lock_guard<std::recursive_mutex> lk(Settings::Mutex());
+                    Config& wc = Settings::Get();
+                    if (fabsf(panelPos.x - wc.mapFilterOverlayX) > 0.5f || fabsf(panelPos.y - wc.mapFilterOverlayY) > 0.5f)
+                    {
+                        wc.mapFilterOverlayX = panelPos.x;
+                        wc.mapFilterOverlayY = panelPos.y;
+                        Settings::MarkDirty();
+                    }
+                    s_mfPosDirty = false;
+                }
             }
             ImGui::End();
             if (g_fontSmall) ImGui::PopFont();
@@ -16370,9 +16720,17 @@ namespace ml::gui
         float ovCursorX = 0.0f, ovCursorY = 0.0f;
         const bool ovCursorValid = !capt && ml::input::CursorOverlayPosition(&ovCursorX, &ovCursorY);
         const ml::game::WorldMapSnapshot map = ovCursorValid ? ml::game::ReadWorldMapSnapshot() : ml::game::WorldMapSnapshot{};
-        st.mapFilterCaptureMouse = map.known && map.open && ovCursorValid &&
+        static bool s_mapFilterMouseLatch = false;
+        const bool mapFilterRectValid = (g_mapTypePanelRect.z > g_mapTypePanelRect.x && g_mapTypePanelRect.w > g_mapTypePanelRect.y);
+        const bool mapFilterLmbDown = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        const bool insideMapFilter = map.known && map.open && ovCursorValid && mapFilterRectValid &&
             ovCursorX >= g_mapTypePanelRect.x && ovCursorX <= g_mapTypePanelRect.z &&
             ovCursorY >= g_mapTypePanelRect.y && ovCursorY <= g_mapTypePanelRect.w;
+        if (!map.known || !map.open || !ovCursorValid || !mapFilterLmbDown)
+            s_mapFilterMouseLatch = false;
+        else if (insideMapFilter)
+            s_mapFilterMouseLatch = true;
+        st.mapFilterCaptureMouse = map.known && map.open && ovCursorValid && (insideMapFilter || s_mapFilterMouseLatch);
         const ml::game::StorageSnapshot stor = ovCursorValid ? ml::game::ReadStorageSnapshot() : ml::game::StorageSnapshot{};
         static bool s_storageMouseLatch = false;
         const bool storageRectValid = (g_storagePanelRect.z > g_storagePanelRect.x && g_storagePanelRect.w > g_storagePanelRect.y);
@@ -16650,7 +17008,7 @@ namespace ml::gui
                     (topMode == AppMode::TrackerAndLoot) ? TR("Mode · Loot") :
                     (topMode == AppMode::Full)           ? TR("Mode · Full") :
                                                            TR("Mode · Custom");
-                const bool modeHasOrb = (topMode == AppMode::TrackerAndLoot || topMode == AppMode::Full);
+                const bool modeHasOrb = true;
 
                 const bool trkPaused = loot::IsTrackingPaused();
                 const std::string activeProfRaw  = Paths::ActiveProfile();
@@ -16666,20 +17024,24 @@ namespace ml::gui
                     snprintf(profBtnBuf, sizeof profBtnBuf, TR("Profile: %s"), activeProfDisp.c_str());
                 }
 
+                static constexpr bool kShowTopBarWatchButton = false;
                 float profW = std::clamp(ImGui::CalcTextSize(profBtnBuf).x + 34.0f * g_scale,
                                          116.0f * g_scale, 224.0f * g_scale);
                 float revW  = std::max(114.0f * g_scale, ImGui::CalcTextSize(TR("Spoilers")).x + 36.0f * g_scale);
                 float modeW = std::max(modeHasOrb ? 184.0f * g_scale : 168.0f * g_scale,
                                        ImGui::CalcTextSize(modeBtnText).x +
                                        (modeHasOrb ? (btnH * 1.12f + 14.0f * g_scale) : (36.0f * g_scale)));
-                float obsW  = std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale);
+                float obsW  = kShowTopBarWatchButton
+                                  ? std::max(102.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 36.0f * g_scale)
+                                  : 0.0f;
                 const float tipW = btnH;
                 const float clsW = btnH;
+                const float rightGapCount = kShowTopBarWatchButton ? 4.0f : 3.0f;
 
                 // Protect header width for long locales and narrow viewports so buttons and centered wordmark never overlap
                 const float totalHeaderAvail = std::max(tipW + clsW + 240.0f * g_scale,
                                                         (winMax.x - rightMargin) - (cntEndX + 12.0f * g_scale));
-                float fixedRightW = revW + modeW + obsW + tipW + clsW + 4.0f * gapX;
+                float fixedRightW = revW + modeW + obsW + tipW + clsW + rightGapCount * gapX;
                 if (profW + 24.0f * g_scale + fixedRightW > totalHeaderAvail)
                 {
                     gapX  = 5.0f * g_scale;
@@ -16689,9 +17051,10 @@ namespace ml::gui
                     modeW = std::max(122.0f * g_scale,
                                      ImGui::CalcTextSize(modeBtnText).x +
                                      (modeHasOrb ? (btnH * 1.12f + 10.0f * g_scale) : (22.0f * g_scale)));
-                    obsW  = std::max(78.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 20.0f * g_scale);
+                    if constexpr (kShowTopBarWatchButton)
+                        obsW = std::max(78.0f * g_scale, ImGui::CalcTextSize(TR("Watch")).x + 20.0f * g_scale);
                     const float flexAvail = std::max(280.0f * g_scale,
-                                                     totalHeaderAvail - (tipW + clsW + 4.0f * gapX + 16.0f * g_scale));
+                                                     totalHeaderAvail - (tipW + clsW + rightGapCount * gapX + 16.0f * g_scale));
                     const float flexSum = profW + revW + modeW + obsW;
                     if (flexSum > flexAvail && flexSum > 1.0f)
                     {
@@ -16699,9 +17062,10 @@ namespace ml::gui
                         profW = std::max(78.0f * g_scale, profW * k);
                         revW  = std::max(64.0f * g_scale, revW * k);
                         modeW = std::max(96.0f * g_scale, modeW * k);
-                        obsW  = std::max(60.0f * g_scale, obsW * k);
+                        if constexpr (kShowTopBarWatchButton)
+                            obsW = std::max(60.0f * g_scale, obsW * k);
                     }
-                    fixedRightW = revW + modeW + obsW + tipW + clsW + 4.0f * gapX;
+                    fixedRightW = revW + modeW + obsW + tipW + clsW + rightGapCount * gapX;
                 }
                 const float fixedStartX = std::max(titleX + 80.0f * g_scale, winMax.x - rightMargin - fixedRightW);
                 const float profBtnX    = cntEndX + 12.0f * g_scale;
@@ -16765,29 +17129,42 @@ namespace ml::gui
                 {
                     opt.noSpoilers = !opt.noSpoilers;
                     optDirty = true;
+                    Bonds::SetSpoilerMode(opt.noSpoilers);
+                    Bonds::SaveIfDirty(true);
                 }
-                if (ImGui::IsItemHovered() && opt.noSpoilers)
-                    ImGui::SetTooltip("%s", TR("Spoilers hidden"));
+                if (opt.noSpoilers)
+                {
+                    const ImVec2 sp0 = ImGui::GetItemRectMin();
+                    const ImVec2 sp1 = ImGui::GetItemRectMax();
+                    dl->AddRect(ImVec2(sp0.x - 1.0f, sp0.y - 1.0f), ImVec2(sp1.x + 1.0f, sp1.y + 1.0f),
+                                IM_COL32(64, 214, 128, 62), 2.0f * g_scale, 0, 2.5f * g_scale);
+                    dl->AddRect(sp0, sp1, IM_COL32(72, 216, 134, 232), 1.5f * g_scale, 0, std::max(1.2f, 1.35f * g_scale));
+                }
+                if (ImGui::IsItemHovered())
+                {
+                    ImGui::SetTooltip("%s", opt.noSpoilers
+                        ? TR("Spoilers hidden. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).")
+                        : TR("Hide spoilers across tabs. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently)."));
+                }
 
                 ImGui::SameLine(0.0f, gapX);
                 ImVec2 modeBtnMin(fixedStartX, barBtnY);
                 ImVec2 modeBtnMax(fixedStartX + modeW, barBtnY + btnH);
                 {
-                    if (ml::ui::Widgets::DrawTopRectButton("##top_mode", modeBtnText, ImVec2(modeW, btnH), g_scale,
-                                                           modeHasOrb, false, topMode == AppMode::Full))
+                    // Same ornate emerald-style button for every mode; only the
+                    // gem/interior hue differs (runtime hue-shifted texture variants).
+                    const int modeHue = (topMode == AppMode::TrackerOnly)    ? 1 :
+                                        (topMode == AppMode::TrackerAndLoot) ? 2 :
+                                        (topMode == AppMode::Full)           ? 0 : 3;
+                    const bool modePressed = ml::ui::Widgets::DrawTopRectButton("##top_mode", modeBtnText, ImVec2(modeW, btnH), g_scale,
+                                                                                modeHasOrb, false, true, modeHue);
+                    if (modePressed)
                     {
                         ImGui::OpenPopup("##ml_mode_popup");
                     }
                     modeBtnMin = ImGui::GetItemRectMin();
                     modeBtnMax = ImGui::GetItemRectMax();
-                    if (topMode == AppMode::Full)
-                    {
-                        dl->AddRect(modeBtnMin, modeBtnMax, IM_COL32(223, 194, 130, 215), 2.0f * g_scale, 0, 1.3f * g_scale);
-                    }
-                    else if (topMode == AppMode::Custom)
-                    {
-                        dl->AddRect(modeBtnMin, modeBtnMax, IM_COL32(212, 154, 74, 210), 2.0f * g_scale, 0, 1.3f * g_scale);
-                    }
+                    dl->AddRect(modeBtnMin, modeBtnMax, IM_COL32(223, 194, 130, 215), 2.0f * g_scale, 0, 1.3f * g_scale);
                     if (s_openTopModePopupNext)
                     {
                         s_openTopModePopupNext = false;
@@ -16797,9 +17174,12 @@ namespace ml::gui
                         ImGui::SetTooltip("%s\n%s", modeBtnText, TR("Operating Mode"));
                 }
 
-                ImGui::SameLine(0.0f, gapX);
-                if (ml::ui::Widgets::DrawTopRectButton("##top_watch", TR("Watch"), ImVec2(obsW, btnH), g_scale, false))
-                    st.menuWatch = true;
+                if constexpr (kShowTopBarWatchButton)
+                {
+                    ImGui::SameLine(0.0f, gapX);
+                    if (ml::ui::Widgets::DrawTopRectButton("##top_watch", TR("Watch"), ImVec2(obsW, btnH), g_scale, false))
+                        st.menuWatch = true;
+                }
 
                 ImGui::SameLine(0.0f, gapX);
                 if (ml::ui::Widgets::DrawTopSquareButton("##ml_tips", "?", ImVec2(tipW, btnH), g_scale, false))
@@ -16846,13 +17226,13 @@ namespace ml::gui
                     const float h2 = CalcModeChoiceCardHeight(d2, popW);
                     bool m0 = false, m1 = false, m2 = false;
                     DrawModeChoiceCard("##pop_mode_0", TR("Tracker-Only"), d0,
-                                       popMode == AppMode::TrackerOnly, IM_COL32(196, 178, 142, 235), popW, h0, m0);
+                                       popMode == AppMode::TrackerOnly, ModeAccentColor(AppMode::TrackerOnly), popW, h0, m0);
                     ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
                     DrawModeChoiceCard("##pop_mode_1", TR("Tracker + Auto-Loot"), d1,
-                                       popMode == AppMode::TrackerAndLoot, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kSageText), popW, h1, m1);
+                                       popMode == AppMode::TrackerAndLoot, ModeAccentColor(AppMode::TrackerAndLoot), popW, h1, m1);
                     ImGui::Dummy(ImVec2(0.0f, 4.0f * g_scale));
                     DrawModeChoiceCard("##pop_mode_2", TR("Full (Loot + 1460 Slots)"), d2,
-                                       popMode == AppMode::Full, ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp), popW, h2, m2);
+                                       popMode == AppMode::Full, ModeAccentColor(AppMode::Full), popW, h2, m2);
 
                     if (m0) ApplyOperatingModeUI(c, AppMode::TrackerOnly);
                     if (m1) ApplyOperatingModeUI(c, AppMode::TrackerAndLoot);

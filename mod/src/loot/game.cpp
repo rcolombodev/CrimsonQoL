@@ -34,6 +34,7 @@ namespace ml::game
     static int       g_sigN = 0;
     static bool      g_requiredOk = false;
     static compat::Wh2Offsets g_wh2Offsets{};
+    static compat::BondsLiveLayout g_bondsLayout{};
     static unsigned  g_bucketMoveRuleStride = 0;
     static bool      g_wh2WarnedShiftThisOpen = false;
     static SRWLOCK g_worldMapLock = SRWLOCK_INIT;
@@ -749,6 +750,104 @@ namespace ml::game
         return 0;
     }
 
+    // Dynamic RTTI-free Bonds Phase 2 layout resolver (FriendlyManager + FieldManager
+    // marital vector). Caches anchor RVAs in offsets_cache and re-validates exact
+    // byte patterns before extracting every offset dynamically.
+    static void ResolveBondsLiveLayout(uintptr_t charTableGlobal)
+    {
+        g_bondsLayout = {};
+        auto findCachedOrUnique = [](const char* cacheKey, const char* pat) -> uintptr_t {
+            uintptr_t cachedRva = 0;
+            if (offsets_cache::Get(cacheKey, &cachedRva))
+            {
+                const uintptr_t addr = mem::Game().base + cachedRva;
+                if (mem::InImage(addr) && mem::MatchAt(addr, pat))
+                    return addr;
+            }
+            const uintptr_t found = mem::FindUnique(pat);
+            if (found) offsets_cache::Set(cacheKey, mem::Rva(found));
+            return found;
+        };
+
+        const uint64_t expectedChrRva = charTableGlobal ? static_cast<uint64_t>(mem::Rva(charTableGlobal)) : 0ull;
+
+        // 1) FriendlyManager (+0x140: Friendly + Romance Affinity)
+        const uintptr_t gfAddr = findCachedOrUnique("bonds_get_friendly", kSig_BondsGetFriendly);
+        const uintptr_t gaAddr = findCachedOrUnique("bonds_get_affinity", kSig_BondsGetAffinity);
+        const uintptr_t svAddr = findCachedOrUnique("bonds_friendly_save_loop", kSig_BondsFriendlySaveLoop);
+        if (gfAddr && gaAddr && svAddr)
+        {
+            uint8_t gfBuf[0x80] = {}, gaBuf[0x90] = {}, faBuf[0x120] = {}, svPre[0x80] = {}, svBuf[0x48] = {};
+            if (mem::ReadBytes(gfAddr, gfBuf, sizeof gfBuf) &&
+                mem::ReadBytes(gaAddr, gaBuf, sizeof gaBuf) &&
+                svAddr >= mem::Game().base + sizeof svPre &&
+                mem::ReadBytes(svAddr - sizeof svPre, svPre, sizeof svPre) &&
+                mem::ReadBytes(svAddr, svBuf, sizeof svBuf))
+            {
+                uintptr_t findAffAddr = 0;
+                for (size_t i = 0x48; i + 8 <= sizeof gaBuf; ++i)
+                {
+                    if (gaBuf[i] == 0x48 && gaBuf[i + 1] == 0x8B && gaBuf[i + 2] == 0xCE && gaBuf[i + 3] == 0xE8)
+                    {
+                        const uintptr_t tgt = mem::RipAt(gaAddr + i + 3, 5);
+                        if (tgt && mem::InImage(tgt)) findAffAddr = tgt;
+                        break;
+                    }
+                }
+                if (findAffAddr && mem::ReadBytes(findAffAddr, faBuf, sizeof faBuf))
+                {
+                    compat::ExtractFriendlyOffsetsFromCode(
+                        gfBuf, sizeof gfBuf, static_cast<uint64_t>(mem::Rva(gfAddr)),
+                        gaBuf, sizeof gaBuf, static_cast<uint64_t>(mem::Rva(gaAddr)),
+                        faBuf, sizeof faBuf,
+                        svPre, sizeof svPre,
+                        svBuf, sizeof svBuf,
+                        expectedChrRva, &g_bondsLayout);
+                }
+            }
+        }
+
+        // 2) FieldManager marital vector (+0x168 -> +0x2B0/+0x2B8, stride 0x38)
+        const uintptr_t imAddr = findCachedOrUnique("bonds_is_married_loop", kSig_BondsIsNpcMarriedLoop);
+        const uintptr_t fmAddr = findCachedOrUnique("bonds_find_marital_loop", kSig_BondsFindMaritalByRowLoop);
+        if (imAddr && fmAddr)
+        {
+            uint8_t imPre[0x78] = {}, imLoop[0x50] = {}, fmPre[0x78] = {}, fmLoop[0x40] = {};
+            if (imAddr >= mem::Game().base + sizeof imPre &&
+                fmAddr >= mem::Game().base + sizeof fmPre &&
+                mem::ReadBytes(imAddr - sizeof imPre, imPre, sizeof imPre) &&
+                mem::ReadBytes(imAddr, imLoop, sizeof imLoop) &&
+                mem::ReadBytes(fmAddr - sizeof fmPre, fmPre, sizeof fmPre) &&
+                mem::ReadBytes(fmAddr, fmLoop, sizeof fmLoop))
+            {
+                compat::ExtractMaritalOffsetsFromCode(
+                    imPre, sizeof imPre, imLoop, sizeof imLoop,
+                    fmPre, sizeof fmPre, fmLoop, sizeof fmLoop,
+                    &g_bondsLayout);
+            }
+        }
+
+        char d[160] = {};
+        if (g_bondsLayout.friendlyValid && g_bondsLayout.maritalValid)
+        {
+            snprintf(d, sizeof d, "FM=+0x%X(map+0x%X/aff+0x%X/s0x%X) Mar=+0x%X(vec+0x%X/s0x%X)",
+                     g_bondsLayout.friendlyMgrOff, g_bondsLayout.friendlyMapOff, g_bondsLayout.affinityVecOff, g_bondsLayout.friendlyEntryStride,
+                     g_bondsLayout.fieldMgrOff, g_bondsLayout.maritalVecPtrOff, g_bondsLayout.maritalEntryStride);
+            compat::SetCompatStatus("bonds-live", compat::CompatState::Ok, d);
+        }
+        else if (g_bondsLayout.friendlyValid || g_bondsLayout.maritalValid)
+        {
+            snprintf(d, sizeof d, "FM=%s Mar=%s",
+                     g_bondsLayout.friendlyValid ? "ok" : "miss",
+                     g_bondsLayout.maritalValid  ? "ok" : "miss");
+            compat::SetCompatStatus("bonds-live", compat::CompatState::Fallback, d);
+        }
+        else
+        {
+            compat::SetCompatStatus("bonds-live", compat::CompatState::Fail, "unresolved");
+        }
+    }
+
     static void HexOf(const uint8_t* b, size_t n, char* out, size_t outN)
     {
         out[0] = 0;
@@ -1019,9 +1118,57 @@ namespace ml::game
                           : mem::FindUnique(kSig_InvHolder3663, &h) ? Scan("inv_holder", kSig_InvHolder3663, false)
                                                                      : Scan("inv_holder", kSig_InvHolder, false);
         }
-        g_f.initBuckets    = Scan("init_buckets", kSig_InitBuckets, false);
-        g_f.applyInvExpand = Scan("apply_inv_expand", kSig_ApplyInventoryExpand, false);
-        g_f.setInvExpand   = Scan("set_inv_expand", kSig_SetInventoryExpand, false);
+        g_f.initBuckets          = Scan("init_buckets", kSig_InitBuckets, false);
+        g_f.applyInvExpand       = Scan("apply_inv_expand", kSig_ApplyInventoryExpand, false);
+        g_f.setInvExpand         = Scan("set_inv_expand", kSig_SetInventoryExpand, false);
+        g_f.serverExpandInvItem    = Scan("server_expand_inv_item", kSig_ServerExpandInvItem, false);
+        g_f.serverApplyExpandMem   = Scan("server_apply_expand_mem", kSig_ServerApplyExpandMem, false);
+        g_f.holderExpandInv        = Scan("holder_expand_inv", kSig_HolderExpandInv, false);
+        g_f.holderExpandSlotNoLock = Scan("holder_expand_slot_nolock", kSig_HolderExpandSlotNoLock, false);
+        g_f.checkInvMaxSlotCount   = Scan("check_inv_max_slot_count", kSig_CheckInventoryMaxSlotCount, false);
+        g_f.getActorBucketCap      = Scan("get_actor_bucket_cap", kSig_GetActorBucketCap, false);
+        if (const uintptr_t vendorSite = Scan("vendor_expand_precheck", kSig_VendorExpandPrecheck, false))
+        {
+            if (g_f.getActorBucketCap && mem::MatchAt(vendorSite + 8, "E8"))
+            {
+                uintptr_t target = mem::RipAt(vendorSite + 8, 5);
+                if (mem::InImage(target) && mem::MatchAt(target, "E9"))
+                    target = mem::RipAt(target, 5);
+                if (target == g_f.getActorBucketCap)
+                {
+                    g_f.vendorExpandPrecheckRet = vendorSite + 0x0D;
+                    LOG("[sig] vendor_precheck ret=+0x%llX -> capFn=+0x%llX",
+                        static_cast<unsigned long long>(mem::Rva(g_f.vendorExpandPrecheckRet)),
+                        static_cast<unsigned long long>(mem::Rva(g_f.getActorBucketCap)));
+                }
+                else
+                {
+                    LOG("[sig] vendor_precheck target mismatch (+0x%llX != +0x%llX) — hook disabled",
+                        static_cast<unsigned long long>(mem::InImage(target) ? mem::Rva(target) : 0),
+                        static_cast<unsigned long long>(mem::Rva(g_f.getActorBucketCap)));
+                }
+            }
+        }
+        if (g_f.checkInvMaxSlotCount &&
+            mem::MatchAt(g_f.checkInvMaxSlotCount + 0x71, "0F B7 57 18 48 8B 0D ?? ?? ?? ?? E8"))
+        {
+            const uintptr_t fn = mem::RipAt(g_f.checkInvMaxSlotCount + 0x7C, 5);
+            if (mem::InImage(fn)) g_f.getInvInfo = fn;
+        }
+        if (!g_f.getInvInfo && g_f.setInvExpand &&
+            mem::MatchAt(g_f.setInvExpand + 0x6C, "48 8B 0D ?? ?? ?? ?? 66 89 73 1A E8"))
+        {
+            const uintptr_t fn = mem::RipAt(g_f.setInvExpand + 0x77, 5);
+            if (mem::InImage(fn)) g_f.getInvInfo = fn;
+        }
+        if (!g_f.getInvInfo && g_f.holderExpandSlotNoLock &&
+            mem::MatchAt(g_f.holderExpandSlotNoLock + 0x5E, "48 8B 0D ?? ?? ?? ?? 41 0F B7 D0 E8"))
+        {
+            const uintptr_t fn = mem::RipAt(g_f.holderExpandSlotNoLock + 0x69, 5);
+            if (mem::InImage(fn)) g_f.getInvInfo = fn;
+        }
+        if (g_f.getInvInfo)
+            LOG("[sig] get_inv_info   +0x%llX", static_cast<unsigned long long>(mem::Rva(g_f.getInvInfo)));
         GimmickLayout();
         GatherLayout();
         if (mem::Count(kSig_TableGetter3840, 1) && !mem::Count(kSig_TableGetterPtr, 1))
@@ -1064,6 +1211,7 @@ namespace ml::game
             {
                 compat::SetCompatStatus("UserManager", compat::CompatState::Fail, "unresolved");
             }
+            ResolveBondsLiveLayout(g_f.characterTableGlobal);
             const uintptr_t invRttiGlobal = GlobalFromManager(kRtti_InventoryInfoManager);
             if (invRttiGlobal)
                 compat::SetCompatStatus("inventory-type", compat::CompatState::Ok, "RTTI");
@@ -2730,6 +2878,59 @@ namespace ml::game
         return 1;
     }
 
+    static bool CallGetInvInfo(uintptr_t fn, uintptr_t table, uint16_t bucketType, uintptr_t* outInfo)
+    {
+        __try
+        {
+            *outInfo = reinterpret_cast<uintptr_t (*)(uintptr_t, uint32_t)>(fn)(table, static_cast<uint32_t>(bucketType));
+            return true;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            *outInfo = 0;
+            return false;
+        }
+    }
+
+    bool LookupInvInfoCaps(uint16_t bucketType, uint16_t* outBaseSlots, uint16_t* outMaxCap)
+    {
+        if (outBaseSlots) *outBaseSlots = 0;
+        if (outMaxCap)    *outMaxCap = 0;
+        if (bucketType == 0xFFFF) return false;
+        const uintptr_t table = InvTypeTable();
+        uint32_t count = 0;
+        if (!table || !TblCount(table, &count) || !count || count > 0x4000 || bucketType >= count)
+            return false;
+
+        uintptr_t info = 0;
+        if (g_table3840)
+        {
+            uintptr_t entries = 0;
+            if (mem::ReadPtr(table + kOff_Table3840_Entries, &entries) && entries)
+            {
+                const uintptr_t entry = entries + static_cast<uintptr_t>(bucketType) * kTable3840_EntryStride;
+                mem::ReadPtr(entry + kOff_Entry3840_Def, &info);
+            }
+            if (!info && g_f.getInvInfo)
+                CallGetInvInfo(g_f.getInvInfo, table, bucketType, &info);
+        }
+        else
+        {
+            TblDef(table, bucketType, kOff_Table_DefsA, &info);
+        }
+        if (!info) return false;
+
+        uint16_t baseSlots = 0, maxCap = 0;
+        if (!mem::Read16(info + kOff_InvInfo_BaseSlots, &baseSlots)) return false;
+        if (!mem::Read16(info + kOff_InvInfo_MaxCap, &maxCap)) return false;
+        if (baseSlots == 0 || baseSlots > 0x7FFFu || maxCap > 0x7FFFu) return false;
+        if (maxCap > 0 && maxCap < baseSlots) return false;
+
+        if (outBaseSlots) *outBaseSlots = baseSlots;
+        if (outMaxCap)    *outMaxCap = maxCap;
+        return true;
+    }
+
     bool InventoryHas(uint32_t iid)
     {
         if (!iid) return false;
@@ -3435,6 +3636,11 @@ namespace ml::game
     uintptr_t KnowledgeTableGlobal()
     {
         return g_f.knowledgeTableGlobal;
+    }
+
+    const compat::BondsLiveLayout& BondsLayout()
+    {
+        return g_bondsLayout;
     }
 
     bool KeyInTable(uintptr_t global, uint32_t row, char* out, size_t n)

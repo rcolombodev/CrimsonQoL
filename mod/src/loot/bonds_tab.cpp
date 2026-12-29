@@ -1,6 +1,7 @@
 #include "loot/bonds_tab.h"
 
 #include "core/checklist.h"
+#include "core/mappins.h"
 #include "core/text.h"
 #include "gui/crimson_theme.h"
 #include "gui/icons.h"
@@ -12,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace ml::gui
@@ -65,6 +67,74 @@ namespace ml::gui
         static bool              s_reconcileSel   = true;
         static std::vector<const Bonds::BondNpc*>     s_cachedNpcs;
         static std::vector<const Bonds::BondSynergy*> s_cachedSynergies;
+        static std::vector<Bonds::BondRegionOption>   s_cachedRegions;
+        static uint32_t                               s_cachedRewardsKey = 0;
+        static uint64_t                               s_cachedRewardsVer = 0;
+        static std::vector<Bonds::BondReward>         s_cachedRewards;
+        static std::unordered_set<uint32_t>           s_revealedGifts;
+
+        // Isolated Ceremony Pool (Trust 50+) threshold & eligibility helper.
+        // Kept in one parameterized block for easy adjustment or removal if patched.
+        struct CeremonyPoolConfig
+        {
+            int trustThreshold   = 50;
+            int trustRequestJump = 50;
+        };
+        inline constexpr CeremonyPoolConfig kCeremonyPoolCfg{};
+
+        enum class CeremonyPoolStatus : uint8_t
+        {
+            None             = 0,
+            EligibleInPool   = 1,
+            IneligibleInPool = 2,
+            IneligibleAtRisk = 3,
+        };
+
+        static int s_ceremonyFilter      = 0; // 0 = Off, 1 = All 50+, 2 = Eligible 50+, 3 = Ineligible 50+
+        static int s_poolEligibleCount   = 0;
+        static int s_poolIneligibleCount = 0;
+
+        static CeremonyPoolStatus EvaluateCeremonyPool(const Bonds::BondNpc& npc,
+                                                         const Bonds::BondLiveState& live,
+                                                         const CeremonyPoolConfig& cfg = kCeremonyPoolCfg)
+        {
+            if (!live.synced || !live.hasLiveFriendly || live.IsUsingRomanceAffinity())
+                return CeremonyPoolStatus::None;
+            // Stage 1 verified 180 eligible (176 Human + 4 Witches), 0 child/minor leaks, 17 Orcs excluded.
+            const bool isEligible = (npc.marriageable > 0) && !npc.IsCheatOnly();
+            if (live.liveFriendly >= cfg.trustThreshold)
+                return isEligible ? CeremonyPoolStatus::EligibleInPool : CeremonyPoolStatus::IneligibleInPool;
+            if (!isEligible && live.liveFriendly >= 0 && (live.liveFriendly + cfg.trustRequestJump) >= cfg.trustThreshold)
+                return CeremonyPoolStatus::IneligibleAtRisk;
+            return CeremonyPoolStatus::None;
+        }
+
+        static bool CeremonyPoolMatchesFilter(CeremonyPoolStatus status, int filterMode)
+        {
+            if (filterMode == 0) return true;
+            if (filterMode == 1) return status == CeremonyPoolStatus::EligibleInPool ||
+                                        status == CeremonyPoolStatus::IneligibleInPool;
+            if (filterMode == 2) return status == CeremonyPoolStatus::EligibleInPool;
+            if (filterMode == 3) return status == CeremonyPoolStatus::IneligibleInPool;
+            return true;
+        }
+
+        static void DrawHeartGlyph(ImDrawList* dl, ImVec2 center, float r, ImU32 col)
+        {
+            dl->AddCircleFilled(ImVec2(center.x - r * 0.45f, center.y - r * 0.12f), r * 0.56f, col, 12);
+            dl->AddCircleFilled(ImVec2(center.x + r * 0.45f, center.y - r * 0.12f), r * 0.56f, col, 12);
+            dl->AddTriangleFilled(
+                ImVec2(center.x - r * 0.96f, center.y + r * 0.04f),
+                ImVec2(center.x + r * 0.96f, center.y + r * 0.04f),
+                ImVec2(center.x, center.y + r * 1.12f),
+                col);
+        }
+
+        static void WrapSameLine(float nextW, float gapX, float rowRight)
+        {
+            if (ImGui::GetItemRectMax().x + gapX + nextW <= rowRight)
+                ImGui::SameLine(0.0f, gapX);
+        }
 
         static bool IsPtBr()
         {
@@ -89,15 +159,35 @@ namespace ml::gui
 
         static const char* SecondaryName(const Bonds::BondNpc& npc, bool ptBr)
         {
-            const std::string& p = ptBr ? npc.namePtBr : npc.nameEn;
-            const std::string& s = ptBr ? npc.nameEn : npc.namePtBr;
-            return (!s.empty() && s != p) ? s.c_str() : "";
+            return Bonds::SecondaryNameForDisplay(npc, ptBr);
         }
 
         static const char* FactionLabel(const Bonds::BondNpc& npc, bool ptBr)
         {
             if (ptBr && !npc.factionPtBr.empty()) return npc.factionPtBr.c_str();
             return npc.factionEn.c_str();
+        }
+
+        static const char* RegionLabel(const Bonds::BondNpc& npc,
+                                       const Bonds::BondUserState& st,
+                                       const Bonds::BondLiveState& live,
+                                       bool ptBr, bool spoilerMode)
+        {
+            if (npc.regionEn.empty()) return "";
+            if (Bonds::ShouldMaskLocation(npc, st, live, spoilerMode))
+                return TR("Unknown Location");
+            if (ptBr && !npc.regionPtBr.empty()) return npc.regionPtBr.c_str();
+            return npc.regionEn.c_str();
+        }
+
+        static const char* RegionOptionDisplay(const std::string& regEn, bool ptBr)
+        {
+            for (const auto& r : s_cachedRegions)
+            {
+                if (r.regionEn == regEn)
+                    return (ptBr && !r.regionPtBr.empty()) ? r.regionPtBr.c_str() : r.regionEn.c_str();
+            }
+            return regEn.c_str();
         }
 
         static const char* RomanTier(int tier)
@@ -162,15 +252,7 @@ namespace ml::gui
             {
                 // Subtle crimson heart accent centered above the interlock
                 const float hr = std::max(2.0f, r * 0.42f);
-                const ImVec2 hc(center.x, center.y - r * 0.85f);
-                const ImU32 heartCol = IM_COL32(226, 78, 96, 250);
-                dl->AddCircleFilled(ImVec2(hc.x - hr * 0.45f, hc.y), hr * 0.55f, heartCol);
-                dl->AddCircleFilled(ImVec2(hc.x + hr * 0.45f, hc.y), hr * 0.55f, heartCol);
-                dl->AddTriangleFilled(
-                    ImVec2(hc.x - hr * 0.95f, hc.y + hr * 0.15f),
-                    ImVec2(hc.x + hr * 0.95f, hc.y + hr * 0.15f),
-                    ImVec2(hc.x, hc.y + hr * 1.20f),
-                    heartCol);
+                DrawHeartGlyph(dl, ImVec2(center.x, center.y - r * 0.85f), hr, IM_COL32(226, 78, 96, 250));
             }
         }
 
@@ -320,23 +402,63 @@ namespace ml::gui
             SyncNoteBuffer(charKey);
         }
 
-        static void RefreshCacheIfNeeded(bool ptBr)
+        static void RefreshCacheIfNeeded(bool ptBr, bool spoilerMode)
         {
             const uint64_t ver = Bonds::Version();
-            if (!s_cacheDirty && s_cachedVer == ver && s_cachedPtBr == ptBr) return;
+            if (!s_cacheDirty && s_cachedVer == ver && s_cachedPtBr == ptBr && s_filter.spoilerMode == spoilerMode) return;
+            const bool spoilerChanged = (s_filter.spoilerMode != spoilerMode);
             s_cachedVer  = ver;
             s_cachedPtBr = ptBr;
             s_cacheDirty = false;
             s_filter.ptBr = ptBr;
+            s_filter.spoilerMode = spoilerMode;
+            if (spoilerChanged)
+            {
+                s_reconcileSel = true;
+                if (spoilerMode) s_revealedGifts.clear();
+            }
+            s_cachedRegions = Bonds::RegionOptions(spoilerMode, s_filter.showCheatOnly, s_filter.onlyCheatOnly);
+            if (!s_filter.regionEn.empty())
+            {
+                bool foundReg = false;
+                for (const auto& r : s_cachedRegions)
+                {
+                    if (r.regionEn == s_filter.regionEn) { foundReg = true; break; }
+                }
+                if (!foundReg) s_filter.regionEn.clear();
+            }
             if (s_filter.subTab == Bonds::BondSubTab::Synergies)
             {
                 s_cachedSynergies = Bonds::QuerySynergies(s_filter);
                 s_cachedNpcs.clear();
+                s_poolEligibleCount   = 0;
+                s_poolIneligibleCount = 0;
             }
             else
             {
                 s_cachedNpcs = Bonds::QueryNpcs(s_filter);
                 s_cachedSynergies.clear();
+                s_poolEligibleCount   = 0;
+                s_poolIneligibleCount = 0;
+                for (const auto* npc : s_cachedNpcs)
+                {
+                    if (!npc) continue;
+                    const CeremonyPoolStatus ps = EvaluateCeremonyPool(*npc, Bonds::LiveStateOf(npc->charKey));
+                    if (ps == CeremonyPoolStatus::EligibleInPool)        ++s_poolEligibleCount;
+                    else if (ps == CeremonyPoolStatus::IneligibleInPool) ++s_poolIneligibleCount;
+                }
+                if (s_ceremonyFilter != 0)
+                {
+                    s_cachedNpcs.erase(
+                        std::remove_if(s_cachedNpcs.begin(), s_cachedNpcs.end(),
+                                       [](const Bonds::BondNpc* npc) {
+                                           if (!npc) return true;
+                                           const CeremonyPoolStatus ps =
+                                               EvaluateCeremonyPool(*npc, Bonds::LiveStateOf(npc->charKey));
+                                           return !CeremonyPoolMatchesFilter(ps, s_ceremonyFilter);
+                                       }),
+                        s_cachedNpcs.end());
+                }
             }
         }
 
@@ -360,53 +482,327 @@ namespace ml::gui
             return false;
         }
 
+        // Catalog-aligned search bar reusing the exact Armas/Armaduras helper:
+        // DrawObsidianSearchBar + ChannelsSplit(2) + zero rounding + crisp vector X clear button.
+        static bool DrawCatalogSearchBar(const char* id, const char* clearId, const char* hint,
+                                         char* buf, size_t bufSize, float width, float scale)
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            const float ctrlFontSz = ImGui::GetFontSize();
+            const float ctrlH = 28.0f * scale;
+            const bool hasText = (buf && buf[0] != '\0');
+            const float clearBtnW = hasText ? 24.0f * scale : 0.0f;
+            const float inputW = std::max(80.0f * scale, width - clearBtnW);
+            const float padY = std::max(2.0f * scale, (ctrlH - ctrlFontSz) * 0.5f);
+
+            dl->ChannelsSplit(2);
+            dl->ChannelsSetCurrent(1);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(28.0f * scale, padY));
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(234, 227, 210, 255));         // #EAE3D2
+            ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(136, 140, 150, 255)); // #888C96
+            ImGui::SetNextItemWidth(inputW);
+            bool edited = ImGui::InputTextWithHint(id, hint, buf, bufSize);
+            const bool searchFocused = ImGui::IsItemActive() || ImGui::IsItemFocused();
+            const ImVec2 sbMin = ImGui::GetItemRectMin();
+            const ImVec2 sbMax(sbMin.x + width, sbMin.y + ctrlH);
+            ImGui::PopStyleColor(6);
+            ImGui::PopStyleVar(3);
+
+            if (hasText)
+            {
+                ImGui::SameLine(0.0f, 0.0f);
+                if (ImGui::InvisibleButton(clearId, ImVec2(clearBtnW, ctrlH)))
+                {
+                    buf[0] = '\0';
+                    edited = true;
+                }
+                const bool clrHov = ImGui::IsItemHovered();
+                const ImVec2 cMin = ImGui::GetItemRectMin();
+                const ImVec2 cMax = ImGui::GetItemRectMax();
+                const float cx = std::floor((cMin.x + cMax.x) * 0.5f) + 0.5f;
+                const float cy = std::floor((cMin.y + cMax.y) * 0.5f) + 0.5f;
+                const float halfX = 3.5f * scale;
+                const ImU32 clrCol = clrHov ? IM_COL32(223, 196, 140, 255) : IM_COL32(142, 138, 130, 225);
+                const float xThick = std::max(1.2f, 1.4f * scale);
+                dl->AddLine(ImVec2(cx - halfX, cy - halfX), ImVec2(cx + halfX, cy + halfX), clrCol, xThick);
+                dl->AddLine(ImVec2(cx - halfX, cy + halfX), ImVec2(cx + halfX, cy - halfX), clrCol, xThick);
+            }
+
+            dl->ChannelsSetCurrent(0);
+            ml::ui::Widgets::DrawObsidianSearchBar(dl, sbMin, sbMax, searchFocused, scale);
+            dl->ChannelsMerge();
+            return edited;
+        }
+
+        static const char* FindLabelEnd(const char* s)
+        {
+            const char* hash = s ? std::strstr(s, "##") : nullptr;
+            return hash ? hash : (s ? s + std::strlen(s) : s);
+        }
+
+        // Catalog-aligned gold action button / sub-tab reusing DrawObsidianGoldActionButton.
+        // Active = metallic antique-gold gradient + dark #14110C text.
+        // Inactive = DrawObsidianDoubleFrame + warm ivory/grey text.
+        static bool DrawCatalogActionButton(const char* labelWithId, bool isActiveGold,
+                                            float scale, float padX = 11.0f, float heightPx = 26.0f,
+                                            float minWidthPx = 0.0f)
+        {
+            const char* labelEnd = FindLabelEnd(labelWithId);
+            ImFont* font = ImGui::GetFont();
+            const float fontSz = ImGui::GetFontSize();
+            const ImVec2 ts = font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, labelWithId, labelEnd);
+            const float btnW = std::max(minWidthPx * scale, ts.x + padX * 2.0f * scale);
+            const float btnH = std::max(ts.y + 6.0f * scale, heightPx * scale);
+
+            const bool clicked = ImGui::InvisibleButton(labelWithId, ImVec2(btnW, btnH));
+            const bool hovered = ImGui::IsItemHovered();
+            const ImVec2 p0 = ImGui::GetItemRectMin();
+            const ImVec2 p1 = ImGui::GetItemRectMax();
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            ml::ui::Widgets::DrawObsidianGoldActionButton(dl, p0, p1, isActiveGold, hovered, scale);
+
+            const ImU32 txtCol = isActiveGold ? IM_COL32(20, 17, 12, 255)
+                                              : (hovered ? IM_COL32(234, 227, 210, 255) : IM_COL32(198, 190, 174, 255));
+            dl->AddText(font, fontSz,
+                        ImVec2(p0.x + (btnW - ts.x) * 0.5f, p0.y + (btnH - ts.y) * 0.5f),
+                        txtCol, labelWithId, labelEnd);
+            return clicked;
+        }
+
+        // Catalog-aligned obsidian double-frame toggle chip reusing DrawObsidianDoubleFrame.
+        // Preserves semantic accent indication via a subtle inner wash + 2px left accent bar + rim tint.
+        static bool DrawCatalogToggleChip(const char* labelWithId, bool active, ImU32 accentCol,
+                                          float scale, float padX = 9.0f, float heightPx = 24.0f,
+                                          bool dangerHover = false)
+        {
+            const char* labelEnd = FindLabelEnd(labelWithId);
+            ImFont* font = ImGui::GetFont();
+            const float fontSz = ImGui::GetFontSize();
+            const ImVec2 ts = font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, labelWithId, labelEnd);
+            const float btnW = ts.x + padX * 2.0f * scale + (active ? 3.0f * scale : 0.0f);
+            const float btnH = std::max(ts.y + 6.0f * scale, heightPx * scale);
+
+            const bool clicked = ImGui::InvisibleButton(labelWithId, ImVec2(btnW, btnH));
+            const bool hovered = ImGui::IsItemHovered();
+            const ImVec2 p0 = ImGui::GetItemRectMin();
+            const ImVec2 p1 = ImGui::GetItemRectMax();
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+
+            ml::ui::Widgets::DrawObsidianDoubleFrame(dl, p0, p1, active || hovered, scale);
+
+            if (accentCol != 0 && (active || (dangerHover && hovered)))
+            {
+                const ImVec4 ac = ImGui::ColorConvertU32ToFloat4(accentCol);
+                const ImU32 wash = ImGui::ColorConvertFloat4ToU32(ImVec4(ac.x, ac.y, ac.z, active ? 0.16f : 0.14f));
+                const ImU32 rim  = ImGui::ColorConvertFloat4ToU32(ImVec4(ac.x, ac.y, ac.z, active ? 0.90f : 0.80f));
+                const float inset = std::max(1.0f, 1.0f * scale);
+                dl->AddRectFilled(ImVec2(p0.x + inset, p0.y + inset), ImVec2(p1.x - inset, p1.y - inset), wash, 0.0f);
+                dl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
+                            ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
+                            rim, 0.0f, 0, std::max(1.0f, 1.0f * scale));
+                if (active)
+                {
+                    const ImU32 barCol = ImGui::ColorConvertFloat4ToU32(ImVec4(ac.x, ac.y, ac.z, 0.95f));
+                    dl->AddRectFilled(ImVec2(p0.x + inset, p0.y + inset),
+                                      ImVec2(p0.x + inset + 2.2f * scale, p1.y - inset), barCol);
+                }
+            }
+
+            const float textX = p0.x + padX * scale + (active ? 2.5f * scale : 0.0f);
+            const ImU32 txtCol = active
+                ? IM_COL32(246, 232, 194, 255)
+                : (hovered ? (dangerHover ? IM_COL32(244, 152, 152, 255) : IM_COL32(223, 196, 140, 255))
+                           : (dangerHover ? IM_COL32(224, 142, 142, 240) : IM_COL32(216, 200, 168, 240)));
+            dl->AddText(font, fontSz, ImVec2(textX, p0.y + (btnH - ts.y) * 0.5f), txtCol, labelWithId, labelEnd);
+            return clicked;
+        }
+
+        // Measure the exact button width used by DrawCatalogActionButton / DrawCatalogToggleChip
+        static float MeasureCatalogButtonW(const char* labelWithId, float scale, float padX = 11.0f)
+        {
+            const char* labelEnd = FindLabelEnd(labelWithId);
+            ImFont* font = ImGui::GetFont();
+            const float fontSz = ImGui::GetFontSize();
+            return font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, labelWithId, labelEnd).x + padX * 2.0f * scale;
+        }
+
         static void DrawMarriageFilterChip(bool& active, float scale)
         {
             const char* label = TR("Marriageable");
-            const ImVec2 ts = ImGui::CalcTextSize(label);
+            ImFont* font = ImGui::GetFont();
+            const float fontSz = ImGui::GetFontSize();
+            const ImVec2 ts = font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, label);
             const float padX = 9.0f * scale;
-            const float padY = 4.5f * scale;
             const float ringSlotW = 18.0f * scale;
-            const ImVec2 sz(padX * 2.0f + ringSlotW + ts.x, ts.y + padY * 2.0f);
+            const float btnW = padX * 2.0f + ringSlotW + ts.x + (active ? 2.0f * scale : 0.0f);
+            const float btnH = std::max(ts.y + 6.0f * scale, 24.0f * scale);
 
             ImGui::PushID("##bond_mar_chip");
-            const ImVec2 p0 = ImGui::GetCursorScreenPos();
-            const ImVec2 p1(p0.x + sz.x, p0.y + sz.y);
-            const bool clicked = ImGui::InvisibleButton("##btn", sz);
+            const bool clicked = ImGui::InvisibleButton("##btn", ImVec2(btnW, btnH));
             const bool hovered = ImGui::IsItemHovered();
+            const ImVec2 p0 = ImGui::GetItemRectMin();
+            const ImVec2 p1 = ImGui::GetItemRectMax();
             if (clicked) active = !active;
 
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            const ImU32 bg = active  ? IM_COL32(58, 46, 24, 230)
-                           : hovered ? IM_COL32(34, 36, 44, 225)
-                                     : IM_COL32(20, 22, 28, 215);
-            const ImU32 bd = active  ? IM_COL32(226, 192, 114, 235)
-                           : hovered ? IM_COL32(180, 158, 112, 175)
-                                     : IM_COL32(118, 106, 82, 115);
-            dl->AddRectFilled(p0, p1, bg, 3.0f * scale);
-            dl->AddRect(p0, p1, bd, 3.0f * scale, 0, active ? 1.3f : 1.0f);
+            ml::ui::Widgets::DrawObsidianDoubleFrame(dl, p0, p1, active || hovered, scale);
+            if (active)
+            {
+                const float inset = std::max(1.0f, 1.0f * scale);
+                dl->AddRectFilled(ImVec2(p0.x + inset, p0.y + inset), ImVec2(p1.x - inset, p1.y - inset),
+                                  IM_COL32(226, 192, 114, 38), 0.0f);
+                dl->AddRectFilled(ImVec2(p0.x + inset, p0.y + inset),
+                                  ImVec2(p0.x + inset + 2.2f * scale, p1.y - inset),
+                                  IM_COL32(226, 192, 114, 240));
+            }
 
             const float cy = (p0.y + p1.y) * 0.5f;
-            DrawMarriageRings(dl, ImVec2(p0.x + padX + 6.5f * scale, cy), 4.0f * scale, false, scale);
-            dl->AddText(ImVec2(p0.x + padX + ringSlotW, p0.y + padY),
-                        active ? IM_COL32(246, 224, 166, 255) : IM_COL32(220, 214, 202, 235),
+            const float xOff = active ? 2.0f * scale : 0.0f;
+            DrawMarriageRings(dl, ImVec2(p0.x + padX + xOff + 6.5f * scale, cy), 4.0f * scale, false, scale);
+            dl->AddText(font, fontSz, ImVec2(p0.x + padX + xOff + ringSlotW, p0.y + (btnH - ts.y) * 0.5f),
+                        active ? IM_COL32(246, 224, 166, 255)
+                               : (hovered ? IM_COL32(223, 196, 140, 255) : IM_COL32(216, 200, 168, 240)),
                         label);
+            if (hovered)
+                ImGui::SetTooltip("%s", TR("Shows marriageable NPCs (Affinity 100 or unique romance arc). Note: employing a marriageable worker blocks marriage until you release them."));
             ImGui::PopID();
         }
 
-        static void DrawDetailDrawer(const Bonds::BondNpc& npc, bool ptBr, float scale,
+        static void DrawLiveMicroTag(ImDrawList* dl, ImVec2 pos, const char* label,
+                                     ImU32 dotCol, float scale, float& outWidth, float pulse = -1.0f,
+                                     bool useHeart = false)
+        {
+            const ImVec2 ts = ImGui::CalcTextSize(label);
+            const float padX = 5.5f * scale;
+            const float padY = 2.0f * scale;
+            const float dotR = std::max(2.2f, 2.5f * scale);
+            const float iconSpan = useHeart ? std::max(7.2f, 8.2f * scale) : (dotR * 2.0f);
+            const float dotGap = 4.0f * scale;
+            const float w = padX * 2.0f + iconSpan + dotGap + ts.x;
+            const float h = ts.y + padY * 2.0f;
+            const ImVec2 p1(pos.x + w, pos.y + h);
+            const bool pulsing = pulse >= 0.0f; // emerald "live" breathing state
+            const ImU32 bgCol = pulsing ? IM_COL32(18, 34, 26, 238)
+                              : useHeart ? IM_COL32(36, 20, 26, 236)
+                                         : IM_COL32(28, 25, 19, 232);
+            const ImU32 bdCol = pulsing ? IM_COL32(86, 200, 134, static_cast<int>(105.0f + 95.0f * pulse))
+                              : useHeart ? IM_COL32(212, 108, 128, 195)
+                                         : IM_COL32(184, 152, 92, 185);
+            dl->AddRectFilled(pos, p1, bgCol, 3.0f * scale);
+            dl->AddRect(pos, p1, bdCol, 3.0f * scale, 0, 1.0f);
+            if (useHeart)
+            {
+                const ImVec2 hc(pos.x + padX + iconSpan * 0.5f, pos.y + h * 0.5f - 0.3f * scale);
+                DrawHeartGlyph(dl, hc, iconSpan * 0.44f, dotCol);
+            }
+            else
+            {
+                if (pulsing)
+                {
+                    const ImVec2 dc(pos.x + padX + dotR, pos.y + h * 0.5f);
+                    dl->AddCircleFilled(dc, dotR * (1.7f + 1.1f * pulse), IM_COL32(70, 214, 132, static_cast<int>(26.0f + 64.0f * pulse)), 20);
+                    dotCol = (dotCol & 0x00FFFFFFu) | (static_cast<ImU32>(175.0f + 80.0f * pulse) << 24);
+                }
+                dl->AddCircleFilled(ImVec2(pos.x + padX + dotR, pos.y + h * 0.5f), dotR, dotCol);
+            }
+            dl->AddText(ImVec2(pos.x + padX + iconSpan + dotGap, pos.y + padY),
+                        useHeart ? IM_COL32(248, 214, 222, 250) : IM_COL32(236, 214, 158, 248), label);
+            outWidth = w;
+        }
+
+        static void DrawLiveProgressBar(ImDrawList* dl, float availW, float scale,
+                                        ImTextureID affTex, ImFont* smallFont,
+                                        const char* title, const char* liveBadge,
+                                        int16_t score, int16_t maxScore, bool isAffinity = false)
+        {
+            const int16_t safeMax = maxScore > 0 ? maxScore : 100;
+            const bool isNeg = (score < 0);
+            const float frac = std::clamp(std::fabs(static_cast<float>(score)) / static_cast<float>(safeMax), 0.0f, 1.0f);
+
+            if (smallFont) ImGui::PushFont(smallFont);
+            const ImVec2 lp0 = ImGui::GetCursorScreenPos();
+            float titleStartX = lp0.x;
+            if (isAffinity)
+            {
+                const float hr = std::max(3.6f, 4.2f * scale);
+                DrawHeartGlyph(dl, ImVec2(lp0.x + hr + 1.0f * scale, lp0.y + ImGui::GetTextLineHeight() * 0.48f),
+                               hr, IM_COL32(226, 92, 114, 255));
+                titleStartX += hr * 2.0f + 6.0f * scale;
+            }
+            const ImVec2 titleSz = ImGui::CalcTextSize(title);
+            dl->AddText(ImVec2(titleStartX, lp0.y), IM_COL32(226, 218, 200, 245), title);
+
+            float badgeW = 0.0f;
+            if (liveBadge && liveBadge[0])
+            {
+                DrawLiveMicroTag(dl, ImVec2(titleStartX + titleSz.x + 6.0f * scale, lp0.y - 1.5f * scale),
+                                 liveBadge,
+                                 isNeg ? IM_COL32(214, 96, 98, 255)
+                                       : (isAffinity ? IM_COL32(226, 92, 114, 255) : IM_COL32(138, 198, 146, 255)),
+                                 scale, badgeW, -1.0f, isAffinity);
+            }
+
+            char valBuf[32];
+            std::snprintf(valBuf, sizeof valBuf, "%d/%d", static_cast<int>(score), static_cast<int>(safeMax));
+            const ImVec2 valSz = ImGui::CalcTextSize(valBuf);
+            const ImU32 valCol = isNeg ? IM_COL32(232, 132, 134, 250) : IM_COL32(240, 214, 148, 252);
+            dl->AddText(ImVec2(lp0.x + availW - valSz.x - 2.0f * scale, lp0.y), valCol, valBuf);
+            ImGui::Dummy(ImVec2(availW, std::max(titleSz.y, titleSz.y + 3.0f * scale) + 2.0f * scale));
+            if (smallFont) ImGui::PopFont();
+
+            const float barW = std::max(80.0f * scale, availW - 2.0f * scale);
+            const float barH = 9.0f * scale;
+            const ImVec2 bp0 = ImGui::GetCursorScreenPos();
+            const ImVec2 bp1(bp0.x + barW, bp0.y + barH);
+
+            if (affTex && !isNeg)
+            {
+                DrawAtlasSprite(dl, affTex, kUvAffinityBarBg, bp0, bp1);
+                if (frac > 0.0f)
+                {
+                    const float uEnd = kUvAffinityBarActive.uv0.x +
+                                       (kUvAffinityBarActive.uv1.x - kUvAffinityBarActive.uv0.x) * frac;
+                    dl->AddImage(affTex, bp0, ImVec2(bp0.x + barW * frac, bp1.y),
+                                 kUvAffinityBarActive.uv0, ImVec2(uEnd, kUvAffinityBarActive.uv1.y));
+                }
+            }
+            else
+            {
+                dl->AddRectFilled(bp0, bp1, IM_COL32(22, 20, 18, 240), 2.5f * scale);
+                if (frac > 0.0f)
+                {
+                    const ImU32 fillCol = isNeg ? IM_COL32(178, 72, 76, 238) : IM_COL32(214, 178, 102, 242);
+                    dl->AddRectFilled(bp0, ImVec2(bp0.x + barW * frac, bp1.y), fillCol, 2.5f * scale);
+                }
+            }
+            dl->AddRect(bp0, bp1, IM_COL32(156, 134, 90, 165), 2.5f * scale, 0, 1.0f);
+            ImGui::Dummy(ImVec2(availW, barH + 3.0f * scale));
+        }
+
+        static void DrawDetailDrawer(const Bonds::BondNpc& npc, bool ptBr, bool spoilerMode, float scale,
                                      ImFont* headFont, ImFont* smallFont,
                                      ImTextureID affTex, ImTextureID mgmtTex)
         {
             SyncNoteBuffer(npc.charKey);
-            const Bonds::BondUserState st = Bonds::StateOf(npc.charKey);
+            const Bonds::BondUserState st   = Bonds::StateOf(npc.charKey);
+            const Bonds::BondLiveState live = Bonds::LiveStateOf(npc.charKey);
+            const uint8_t effStatus = Bonds::EffectiveStatus(st, live);
+            const uint8_t effRel    = Bonds::EffectiveRelState(st, live);
+            Bonds::BondUserState medSt = st;
+            medSt.status = effStatus;
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const float availW = ImGui::GetContentRegionAvail().x;
 
             // --- Header block ---
             const float medSize = 56.0f * scale;
             const ImVec2 headerStart = ImGui::GetCursorScreenPos();
-            DrawNpcMedallion(dl, npc, st, headerStart, medSize, affTex, mgmtTex, scale);
+            DrawNpcMedallion(dl, npc, medSt, headerStart, medSize, affTex, mgmtTex, scale);
 
             float pillsBottomY = headerStart.y;
             ImGui::SetCursorScreenPos(ImVec2(headerStart.x + medSize + 10.0f * scale, headerStart.y));
@@ -455,7 +851,11 @@ namespace ml::gui
                     anyPill = true;
                 };
 
-                const char* fac = FactionLabel(npc, ptBr);
+                const bool maskLoc = Bonds::ShouldMaskLocation(npc, st, live, spoilerMode);
+                const char* regLbl = RegionLabel(npc, st, live, ptBr, spoilerMode);
+                if (regLbl[0])
+                    emitPill(regLbl, IM_COL32(28, 36, 44, 225), IM_COL32(114, 146, 168, 175), IM_COL32(204, 224, 238, 245));
+                const char* fac = maskLoc ? "" : FactionLabel(npc, ptBr);
                 if (fac[0])
                     emitPill(fac, IM_COL32(34, 38, 48, 225), IM_COL32(142, 134, 114, 165), IM_COL32(228, 220, 204, 245));
                 if ((npc.roles & Bonds::kRoleEmploy) != 0)
@@ -473,6 +873,15 @@ namespace ml::gui
                 if (npc.IsSynergyOnly())
                     emitPill(TR("Synergy Only"),
                              IM_COL32(36, 32, 38, 225), IM_COL32(148, 134, 148, 175), IM_COL32(218, 208, 222, 240));
+                if (npc.IsNamedNpc())
+                    emitPill(TR("Named NPC"),
+                             IM_COL32(30, 34, 40, 225), IM_COL32(138, 144, 154, 170), IM_COL32(214, 220, 228, 240));
+                if (npc.IsShopkeeper())
+                    emitPill(TR("Shopkeeper"),
+                             IM_COL32(28, 38, 34, 225), IM_COL32(118, 168, 144, 185), IM_COL32(198, 232, 214, 245));
+                if (npc.IsCheatOnly())
+                    emitPill(TR("Cheat-only"),
+                             IM_COL32(62, 24, 28, 235), IM_COL32(196, 86, 88, 210), IM_COL32(246, 166, 168, 255));
 
                 if (anyPill)
                 {
@@ -508,7 +917,7 @@ namespace ml::gui
                         if (ImGui::GetItemRectMax().x + 4.0f * scale + nextW <= rowRight)
                             ImGui::SameLine(0.0f, 4.0f * scale);
                     }
-                    const bool active = (st.status == static_cast<uint8_t>(sIdx));
+                    const bool active = (effStatus == static_cast<uint8_t>(sIdx));
                     const ImU32 accent = (sIdx >= 2) ? IM_COL32(94, 156, 118, 240) : IM_COL32(216, 185, 121, 235);
                     if (ml::ui::Widgets::FilterChip(statusLabels[sIdx], active, accent, scale, 7.0f, 3.5f))
                     {
@@ -528,20 +937,43 @@ namespace ml::gui
                     Bonds::SaveIfDirty(true);
                     s_cacheDirty = true;
                 }
+                // Compact live-status provenance indicator (non-destructive: never hides manual chips)
+                if (live.synced && (live.liveRecruited || live.liveKnown))
+                {
+                    const bool autoPopulated = (st.status == Bonds::kStatusUnmet && effStatus != Bonds::kStatusUnmet);
+                    const bool manualDiffers = (st.status != Bonds::kStatusUnmet && live.liveRecruited && st.status < Bonds::kStatusRecruited);
+                    if (autoPopulated || manualDiffers || live.liveRecruited)
+                    {
+                        char lvStatusBuf[64];
+                        const char* lvStateLbl = live.liveRecruited
+                            ? TrCtx("Recruited#singular", TR("Recruited"))
+                            : TR("Met");
+                        std::snprintf(lvStatusBuf, sizeof lvStatusBuf, "%s: %s", TR("Live"), lvStateLbl);
+                        ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+                        const ImVec2 lp = ImGui::GetCursorScreenPos();
+                        float tagW = 0.0f;
+                        DrawLiveMicroTag(dl, lp, lvStatusBuf,
+                                         live.liveRecruited ? IM_COL32(126, 206, 144, 255) : IM_COL32(222, 188, 112, 255),
+                                         scale, tagW);
+                        ImGui::Dummy(ImVec2(tagW, ImGui::GetTextLineHeight() + 5.0f * scale));
+                    }
+                }
                 if (smallFont) ImGui::PopFont();
             }
 
             ml::ui::Widgets::GradientDivider(scale, 5.0f);
 
-            // --- Relationship Strip (marriageable > 0 or hasAffinity) ---
-            if (npc.marriageable > 0 || npc.hasAffinity)
+            // --- Relationship & Live Affinity Strip ---
+            const bool hasLiveMar = live.synced && live.hasLiveMarriage && live.liveMarriageState != Bonds::kRelNone;
+            const bool hasLiveScore = live.synced && live.HasDisplayScore();
+            if (npc.marriageable > 0 || npc.hasAffinity || hasLiveScore || hasLiveMar)
             {
                 const ImVec2 rp0 = ImGui::GetCursorScreenPos();
                 const float iconSz = 22.0f * scale;
                 if (affTex)
                 {
                     const AtlasRect& badge = (npc.marriageable > 0) ? kUvRelAbleBadge
-                                           : (npc.hasAffinity ? kUvPersonHeartSmall : kUvRelDisableBadge);
+                                           : (npc.hasAffinity || hasLiveScore ? kUvPersonHeartSmall : kUvRelDisableBadge);
                     DrawAtlasSprite(dl, affTex, badge, rp0, ImVec2(rp0.x + iconSz, rp0.y + iconSz));
                     ImGui::SetCursorScreenPos(ImVec2(rp0.x + iconSz + 6.0f * scale, rp0.y + 2.0f * scale));
                 }
@@ -560,55 +992,89 @@ namespace ml::gui
                 if (affTex)
                     ImGui::SetCursorScreenPos(ImVec2(rp0.x, std::max(ImGui::GetCursorScreenPos().y, rp0.y + iconSz + 3.0f * scale)));
 
-                // Manual relationship status selector
-                if (smallFont) ImGui::PushFont(smallFont);
-                const char* relLabels[4] = { TR("None"), TR("Courting"), TR("Spouse"), TR("Divorced") };
-                for (int rIdx = 0; rIdx < 4; ++rIdx)
+                // Subtle muted-gold reminder for employed marriageable NPCs (e.g., Dalia)
+                if (Bonds::ShouldShowEmployedMarriageNote(npc, st, live))
                 {
-                    if (rIdx > 0) ImGui::SameLine(0.0f, 4.0f * scale);
-                    const bool active = (st.relState == static_cast<uint8_t>(rIdx));
-                    const ImU32 accent = (rIdx == 2) ? IM_COL32(230, 174, 92, 245)
-                                       : (rIdx == 1) ? IM_COL32(218, 110, 134, 240)
-                                       : (rIdx == 3) ? IM_COL32(186, 86, 86, 230)
-                                                     : IM_COL32(150, 146, 138, 210);
-                    if (ml::ui::Widgets::FilterChip(relLabels[rIdx], active, accent, scale, 7.0f, 3.0f))
-                    {
-                        Bonds::SetRelState(npc.charKey, static_cast<uint8_t>(rIdx));
-                        Bonds::SaveIfDirty(true);
-                    }
+                    if (smallFont) ImGui::PushFont(smallFont);
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
+                    ImGui::TextColored(ImVec4(0.84f, 0.72f, 0.44f, 0.90f), "%s",
+                                       TR("Release from employment to unlock marriage."));
+                    ImGui::PopTextWrapPos();
+                    ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+                    if (smallFont) ImGui::PopFont();
                 }
-                if (smallFont) ImGui::PopFont();
 
-                // Conditional live Trust bar: ONLY rendered when trustLive >= 0 (no TODO/V2 placeholder)
-                if (st.trustLive >= 0)
+                // Manual relationship status selector (highlights EffectiveRelState; clicking sets manual override)
+                if (npc.marriageable > 0 || npc.hasAffinity || hasLiveMar)
                 {
-                    ImGui::Dummy(ImVec2(0.0f, 4.0f * scale));
-                    const float frac = std::clamp(static_cast<float>(st.trustLive) / 100.0f, 0.0f, 1.0f);
-                    const float barW = std::max(80.0f * scale, availW - 58.0f * scale);
-                    const float barH = 10.0f * scale;
-                    const ImVec2 bp0 = ImGui::GetCursorScreenPos();
-                    const ImVec2 bp1(bp0.x + barW, bp0.y + barH);
-                    if (affTex)
+                    if (smallFont) ImGui::PushFont(smallFont);
+                    const char* relLabels[4] = { TR("None"), TR("Courting"), TR("Spouse"), TR("Divorced") };
+                    for (int rIdx = 0; rIdx < 4; ++rIdx)
                     {
-                        DrawAtlasSprite(dl, affTex, kUvAffinityBarBg, bp0, bp1);
-                        if (frac > 0.0f)
+                        if (rIdx > 0) ImGui::SameLine(0.0f, 4.0f * scale);
+                        const bool active = (effRel == static_cast<uint8_t>(rIdx));
+                        const ImU32 accent = (rIdx == 2) ? IM_COL32(230, 174, 92, 245)
+                                           : (rIdx == 1) ? IM_COL32(218, 110, 134, 240)
+                                           : (rIdx == 3) ? IM_COL32(186, 86, 86, 230)
+                                                         : IM_COL32(150, 146, 138, 210);
+                        if (ml::ui::Widgets::FilterChip(relLabels[rIdx], active, accent, scale, 7.0f, 3.0f))
                         {
-                            const float uEnd = kUvAffinityBarActive.uv0.x +
-                                               (kUvAffinityBarActive.uv1.x - kUvAffinityBarActive.uv0.x) * frac;
-                            dl->AddImage(affTex, bp0, ImVec2(bp0.x + barW * frac, bp1.y),
-                                         kUvAffinityBarActive.uv0, ImVec2(uEnd, kUvAffinityBarActive.uv1.y));
+                            Bonds::SetRelState(npc.charKey, static_cast<uint8_t>(rIdx));
+                            Bonds::SaveIfDirty(true);
                         }
                     }
-                    else
+                    if (hasLiveMar)
                     {
-                        dl->AddRectFilled(bp0, bp1, IM_COL32(22, 24, 30, 235), 2.0f * scale);
-                        if (frac > 0.0f)
-                            dl->AddRectFilled(bp0, ImVec2(bp0.x + barW * frac, bp1.y), IM_COL32(94, 178, 128, 240), 2.0f * scale);
+                        char marBuf[64];
+                        const uint8_t mIdx = std::min<uint8_t>(live.liveMarriageState, Bonds::kRelDivorced);
+                        std::snprintf(marBuf, sizeof marBuf, "%s: %s", TR("Live"), relLabels[mIdx]);
+                        ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+                        const ImVec2 mp = ImGui::GetCursorScreenPos();
+                        float mTagW = 0.0f;
+                        const ImU32 mDot = (mIdx == Bonds::kRelSpouse)   ? IM_COL32(238, 194, 104, 255)
+                                         : (mIdx == Bonds::kRelCourting) ? IM_COL32(224, 124, 144, 255)
+                                                                         : IM_COL32(198, 96, 98, 255);
+                        DrawLiveMicroTag(dl, mp, marBuf, mDot, scale, mTagW);
+                        ImGui::Dummy(ImVec2(mTagW, ImGui::GetTextLineHeight() + 5.0f * scale));
                     }
-                    char tBuf[24];
-                    std::snprintf(tBuf, sizeof tBuf, "%d/100", static_cast<int>(st.trustLive));
-                    dl->AddText(ImVec2(bp1.x + 6.0f * scale, bp0.y - 2.0f * scale), IM_COL32(228, 222, 206, 245), tBuf);
-                    ImGui::Dummy(ImVec2(availW, barH + 2.0f * scale));
+                    if (smallFont) ImGui::PopFont();
+                }
+
+                // Exclusive live meter: Trust vanishes once Romance Affinity is gained.
+                if (hasLiveScore)
+                {
+                    ImGui::Dummy(ImVec2(0.0f, 4.0f * scale));
+                    if (live.IsUsingRomanceAffinity())
+                    {
+                        DrawLiveProgressBar(dl, availW, scale, affTex, smallFont,
+                                            TR("Romance Affinity"), TR("Live"),
+                                            live.liveAffinity, live.liveAffinityMax, true);
+                    }
+                    else if (live.hasLiveFriendly)
+                    {
+                        DrawLiveProgressBar(dl, availW, scale, affTex, smallFont,
+                                            TR("Trust"), TR("Live"),
+                                            live.liveFriendly, live.liveAffinityMax, false);
+                    }
+                }
+
+                // Isolated Ceremony Pool (Trust 50+) status & ineligible warning
+                {
+                    const CeremonyPoolStatus poolSt = EvaluateCeremonyPool(npc, live);
+                    if (poolSt == CeremonyPoolStatus::IneligibleInPool || poolSt == CeremonyPoolStatus::IneligibleAtRisk)
+                    {
+                        if (smallFont) ImGui::PushFont(smallFont);
+                        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
+                        if (poolSt == CeremonyPoolStatus::IneligibleInPool)
+                            ImGui::TextColored(ImVec4(0.92f, 0.56f, 0.44f, 0.96f), "%s",
+                                               TR("Ceremony Pool (50+): ineligible NPC."));
+                        else
+                            ImGui::TextColored(ImVec4(0.88f, 0.72f, 0.40f, 0.92f), "%s",
+                                               TR("Warning: a single +50 Trust request can push this ineligible NPC into the Ceremony Pool (50+)."));
+                        ImGui::PopTextWrapPos();
+                        ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+                        if (smallFont) ImGui::PopFont();
+                    }
                 }
 
                 ml::ui::Widgets::GradientDivider(scale, 5.0f);
@@ -624,8 +1090,11 @@ namespace ml::gui
                     DrawAtlasSprite(dl, affTex, kUvGiftBox, gp0, ImVec2(gp0.x + gIcon * 0.78f, gp0.y + gIcon));
                     ImGui::SetCursorScreenPos(ImVec2(gp0.x + gIcon + 4.0f * scale, gp0.y + 1.0f * scale));
                 }
-                ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s (%d)",
-                                   TR("Favorite Gifts"), static_cast<int>(npc.gifts.size()));
+                if (Bonds::ShouldShowCounts(spoilerMode))
+                    ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s (%d)",
+                                       TR("Favorite Gifts"), static_cast<int>(npc.gifts.size()));
+                else
+                    ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s", TR("Favorite Gifts"));
                 if (affTex)
                     ImGui::SetCursorScreenPos(ImVec2(gp0.x, std::max(ImGui::GetCursorScreenPos().y, gp0.y + gIcon + 3.0f * scale)));
 
@@ -696,6 +1165,124 @@ namespace ml::gui
                 if (smallFont) ImGui::PopFont();
                 ImGui::SetCursorScreenPos(ImVec2(gp0.x, curY + chipH + 4.0f * scale));
                 ml::ui::Widgets::GradientDivider(scale, 5.0f);
+            }
+
+            // --- Trust Rewards Block (from companion MasterLooter.bondrewards.tsv) ---
+            if (npc.HasAnyReward())
+            {
+                const uint64_t curVer = Bonds::Version();
+                if (s_cachedRewardsKey != npc.charKey || s_cachedRewardsVer != curVer)
+                {
+                    s_cachedRewards    = Bonds::RewardsOf(npc.charKey);
+                    s_cachedRewardsKey = npc.charKey;
+                    s_cachedRewardsVer = curVer;
+                }
+
+                if (!s_cachedRewards.empty())
+                {
+                    if (Bonds::ShouldShowCounts(spoilerMode))
+                        ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s (%d)",
+                                           TR("Trust Rewards"), static_cast<int>(s_cachedRewards.size()));
+                    else
+                        ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s", TR("Trust Rewards"));
+
+                    const bool masked = Bonds::ShouldMaskTrustGift(npc, st, live, spoilerMode) &&
+                                        (s_revealedGifts.find(npc.charKey) == s_revealedGifts.end());
+                    if (masked)
+                    {
+                        if (smallFont) ImGui::PushFont(smallFont);
+                        ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s",
+                                           TR("Hidden in Spoiler Mode until you meet this NPC."));
+                        char revBuf[64];
+                        std::snprintf(revBuf, sizeof revBuf, "%s##bond_reveal_gift_%u", TR("Reveal gift"), npc.charKey);
+                        if (DrawCatalogActionButton(revBuf, true, scale, 10.0f, 22.0f))
+                            s_revealedGifts.insert(npc.charKey);
+                        if (smallFont) ImGui::PopFont();
+                    }
+                    else
+                    {
+                        if (smallFont) ImGui::PushFont(smallFont);
+                        uint8_t prevKind = 0;
+                        uint32_t prevDs  = 0;
+                        for (size_t ri = 0; ri < s_cachedRewards.size(); ++ri)
+                        {
+                            const Bonds::BondReward& rw = s_cachedRewards[ri];
+                            if (rw.rewardKind != prevKind || rw.dropsetKey != prevDs)
+                            {
+                                prevKind = rw.rewardKind;
+                                prevDs   = rw.dropsetKey;
+                                const char* kindTag =
+                                    (rw.rewardKind == Bonds::kRewardUniqueGuaranteed)
+                                        ? TR("Guaranteed at Max Trust")
+                                    : (rw.rewardKind == Bonds::kRewardWitchPool)
+                                        ? TR("Witch Tier III pool")
+                                        : TR("Shared class pool — favorite-item gifting");
+                                const ImVec4 tagCol =
+                                    (rw.rewardKind == Bonds::kRewardUniqueGuaranteed) ? ml::ui::Tokens::kGoldChamp
+                                  : (rw.rewardKind == Bonds::kRewardWitchPool)        ? ImVec4(0.95f, 0.68f, 0.56f, 1.0f)
+                                                                                      : ml::ui::Tokens::kMutedText;
+                                const std::string& pLbl = (ptBr && !rw.poolLabelPtBr.empty()) ? rw.poolLabelPtBr : rw.poolLabelEn;
+                                if (rw.rewardKind == Bonds::kRewardUniqueGuaranteed)
+                                    ImGui::TextColored(tagCol, "%s", kindTag);
+                                else if (!pLbl.empty())
+                                    ImGui::TextColored(tagCol, "%s · %s", kindTag, pLbl.c_str());
+                                else
+                                    ImGui::TextColored(tagCol, "%s", kindTag);
+                            }
+
+                            const ImVec2 rp = ImGui::GetCursorScreenPos();
+                            const float rowH = ImGui::GetTextLineHeight() + 6.0f * scale;
+                            const ImVec2 r1(rp.x + availW - 2.0f * scale, rp.y + rowH);
+                            const bool isUnique = (rw.rewardKind == Bonds::kRewardUniqueGuaranteed);
+                            const bool isWitch  = (rw.rewardKind == Bonds::kRewardWitchPool);
+                            const ImU32 bg = isUnique ? IM_COL32(44, 36, 20, 225)
+                                           : isWitch  ? IM_COL32(42, 26, 30, 220)
+                                                      : IM_COL32(20, 23, 30, 215);
+                            const ImU32 bd = isUnique ? IM_COL32(224, 188, 108, 210)
+                                           : isWitch  ? IM_COL32(208, 124, 114, 185)
+                                                      : IM_COL32(104, 100, 88, 120);
+                            dl->AddRectFilled(rp, r1, bg, 3.0f * scale);
+                            dl->AddRect(rp, r1, bd, 3.0f * scale, 0, 1.0f);
+
+                            float tx = rp.x + 6.0f * scale;
+                            if (ImTextureID ico = IconsGet(rw.itemKey))
+                            {
+                                const float isz = rowH - 4.0f * scale;
+                                dl->AddImage(ico, ImVec2(rp.x + 4.0f * scale, rp.y + 2.0f * scale),
+                                             ImVec2(rp.x + 4.0f * scale + isz, rp.y + 2.0f * scale + isz));
+                                tx = rp.x + 4.0f * scale + isz + 5.0f * scale;
+                            }
+
+                            char pctBuf[24];
+                            if (rw.ratePct >= 99.95f)
+                                std::snprintf(pctBuf, sizeof pctBuf, "100%%");
+                            else
+                                std::snprintf(pctBuf, sizeof pctBuf, "%.1f%%", rw.ratePct);
+                            const ImVec2 pts = ImGui::CalcTextSize(pctBuf);
+                            const float pctX = r1.x - pts.x - 6.0f * scale;
+
+                            const std::string& itNm = (ptBr && !rw.itemPtBr.empty()) ? rw.itemPtBr : rw.itemEn;
+                            char itemBuf[180];
+                            if (rw.qty > 1)
+                                std::snprintf(itemBuf, sizeof itemBuf, "%s x%d", itNm.c_str(), rw.qty);
+                            else
+                                std::snprintf(itemBuf, sizeof itemBuf, "%s", itNm.c_str());
+
+                            dl->PushClipRect(ImVec2(tx - 1.0f, rp.y), ImVec2(std::max(tx + 8.0f, pctX - 4.0f * scale), r1.y), true);
+                            dl->AddText(ImVec2(tx, rp.y + 3.0f * scale),
+                                        isUnique ? IM_COL32(248, 228, 172, 255) : IM_COL32(230, 224, 212, 245),
+                                        itemBuf);
+                            dl->PopClipRect();
+
+                            dl->AddText(ImVec2(pctX, rp.y + 3.0f * scale),
+                                        isUnique ? IM_COL32(168, 232, 184, 255) : IM_COL32(198, 188, 162, 235),
+                                        pctBuf);
+                            ImGui::Dummy(ImVec2(availW - 2.0f * scale, rowH + 2.0f * scale));
+                        }
+                        if (smallFont) ImGui::PopFont();
+                    }
+                    ml::ui::Widgets::GradientDivider(scale, 5.0f);
+                }
             }
 
             // --- Worker Block ---
@@ -795,7 +1382,14 @@ namespace ml::gui
             }
 
             // --- Synergies & Conflicts Block ---
-            const auto partners = Bonds::PartnersOf(npc.charKey);
+            const auto allPartners = Bonds::PartnersOf(npc.charKey);
+            std::vector<std::pair<uint32_t, uint8_t>> partners;
+            partners.reserve(allPartners.size());
+            for (const auto& pr : allPartners)
+            {
+                if (spoilerMode && !Bonds::IsNpcVisible(pr.first, true)) continue;
+                partners.push_back(pr);
+            }
             if (!partners.empty())
             {
                 const ImVec2 sp = ImGui::GetCursorScreenPos();
@@ -806,8 +1400,15 @@ namespace ml::gui
                                     sp, ImVec2(sp.x + icoSz, sp.y + icoSz));
                     ImGui::SetCursorScreenPos(ImVec2(sp.x + icoSz + 6.0f * scale, sp.y + 1.0f * scale));
                 }
-                ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s (%d)",
-                                   TR("Synergies & Conflicts"), static_cast<int>(partners.size()));
+                if (Bonds::ShouldShowCounts(spoilerMode))
+                {
+                    ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s (%d)",
+                                       TR("Synergies & Conflicts"), static_cast<int>(partners.size()));
+                }
+                else
+                {
+                    ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s", TR("Synergies & Conflicts"));
+                }
                 if (affTex)
                     ImGui::SetCursorScreenPos(ImVec2(sp.x, std::max(ImGui::GetCursorScreenPos().y, sp.y + icoSz + 4.0f * scale)));
 
@@ -839,56 +1440,192 @@ namespace ml::gui
 
             // --- Personal Notes ---
             ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s", TR("Personal Notes"));
-            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.055f, 0.063f, 0.080f, 0.95f));
-            if (ImGui::InputTextMultiline("##bond_note", s_noteBuf, sizeof s_noteBuf,
-                                          ImVec2(availW - 2.0f * scale, 74.0f * scale)))
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(9.0f * scale, 7.0f * scale));
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f * scale);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f * scale);
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.092f, 0.100f, 0.124f, 0.98f));
+            ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.85f, 0.72f, 0.47f, 0.34f));
+            const bool noteEdited = ImGui::InputTextMultiline("##bond_note", s_noteBuf, sizeof s_noteBuf,
+                                                              ImVec2(availW - 2.0f * scale, 74.0f * scale));
+            const ImVec2 nb0 = ImGui::GetItemRectMin();
+            const ImVec2 nb1 = ImGui::GetItemRectMax();
+            const bool noteActive = ImGui::IsItemActive();
+            ImGui::PopStyleColor(2);
+            ImGui::PopStyleVar(3);
+            if (noteEdited)
             {
                 Bonds::SetNote(npc.charKey, s_noteBuf);
             }
-            ImGui::PopStyleColor();
+            if (noteActive)
+            {
+                ImGui::GetWindowDrawList()->AddRect(nb0, nb1, IM_COL32(223, 194, 130, 235), 4.0f * scale, 0, 1.4f * scale);
+            }
+            else if (s_noteBuf[0] == '\0')
+            {
+                // Visual-only placeholder (never written to the buffer / saved note)
+                ImGui::GetWindowDrawList()->AddText(ImVec2(nb0.x + 9.0f * scale, nb0.y + 7.0f * scale),
+                                                    IM_COL32(150, 146, 136, 200), TR("Write here..."));
+            }
         }
     } // anonymous namespace
 
     void ResetBondsTabState()
     {
-        s_selCharKey    = 0;
-        s_noteLoadedKey = 0;
-        s_noteBuf[0]    = '\0';
-        s_cacheDirty    = true;
-        s_reconcileSel  = true;
+        s_selCharKey          = 0;
+        s_noteLoadedKey       = 0;
+        s_noteBuf[0]          = '\0';
+        s_cachedRewardsKey    = 0;
+        s_cachedRewards.clear();
+        s_revealedGifts.clear();
+        s_ceremonyFilter      = 0;
+        s_poolEligibleCount   = 0;
+        s_poolIneligibleCount = 0;
+        s_cacheDirty          = true;
+        s_reconcileSel        = true;
     }
 
-    void DrawBondsTab(float scale, ImFont* headFont, ImFont* smallFont)
+    static void DrawBondsTabInner(float scale, ImFont* headFont, ImFont* smallFont)
     {
         Bonds::LoadCatalog();
         Bonds::SaveIfDirty(false); // flush debounced note edits
 
         const bool ptBr = IsPtBr();
+        const bool spoilerMode = Bonds::SpoilerMode(); // decoupled from top-bar OR lock; top-bar pushes on toggle
+        const bool showCounts  = Bonds::ShouldShowCounts(spoilerMode);
         const ImTextureID affTex  = IconsGetHudAffinityAtlas();
         const ImTextureID mgmtTex = IconsGetManagementAtlas();
         const float availW = ImGui::GetContentRegionAvail().x;
         const ImU32 goldAccent = ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kGoldChamp);
 
-        // --- Header Row ---
+        // --- Header Row (title, exact counters, separated emerald live pill, decoupled emerald Spoiler Mode) ---
         {
+            const ImVec2 hdrStart = ImGui::GetCursorScreenPos();
             if (headFont) ImGui::PushFont(headFont);
+            const float headH = ImGui::GetTextLineHeight();
             ImGui::TextColored(ml::ui::Tokens::kGoldChamp, "%s", TR("Bonds"));
             if (headFont) ImGui::PopFont();
-            ImGui::SameLine(0.0f, 12.0f * scale);
-            const int rec = Bonds::RecruitedActionableCount();
-            const int tot = Bonds::ActionableTotalCount();
+            const float afterTitleX = ImGui::GetItemRectMax().x;
+
+            const Bonds::BondLiveSnapshot liveSum = Bonds::LiveSummary();
             if (smallFont) ImGui::PushFont(smallFont);
-            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s: %d / %d", TR("Recruited"), rec, tot);
+            const float smH = ImGui::GetTextLineHeight();
+            const float smMidY = hdrStart.y + std::max(0.0f, (headH - smH) * 0.5f);
+            float curX = afterTitleX + 12.0f * scale;
+
+            // Exact order: Recruited: X · In camp: Y · Met: Z  (Spoiler: Recruited: X · In camp: Y/??? · Met: Z/???)
+            {
+                const int recNonComrade = Bonds::RecruitedNonComradeCount();
+                const int inCamp        = Bonds::RecruitedWorkerCount();
+                const int metTotal      = Bonds::DiscoveredCount();
+                char hdrCntBuf[160];
+                if (showCounts)
+                    std::snprintf(hdrCntBuf, sizeof hdrCntBuf, "%s: %d · %s: %d · %s: %d",
+                                  TR("Recruited"), recNonComrade,
+                                  TR("In camp"), inCamp,
+                                  TR("Met"), metTotal);
+                else
+                    std::snprintf(hdrCntBuf, sizeof hdrCntBuf, "%s: %d · %s: %d/??? · %s: %d/???",
+                                  TR("Recruited"), recNonComrade,
+                                  TR("In camp"), inCamp,
+                                  TR("Met"), metTotal);
+                ImGui::SetCursorScreenPos(ImVec2(curX, smMidY));
+                ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", hdrCntBuf);
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Recruited: hired workers (excludes Greymane Comrades).\nIn camp: combined workers + comrades roster (no double-counting).\nMet: unique NPCs met in your catalog."));
+                curX = ImGui::GetItemRectMax().x + 14.0f * scale;
+            }
+
+            // Separated emerald live-sync status pill (zero counts when Spoiler Mode is active)
+            char liveLbl[96];
+            ImU32 liveDotCol = IM_COL32(148, 140, 124, 220);
+            float livePulse = -1.0f;
+            if (liveSum.status == Bonds::LiveSyncStatus::Active)
+            {
+                liveDotCol = IM_COL32(64, 214, 128, 255); // emerald
+                livePulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 2.6f);
+                if (showCounts && liveSum.matchedCount > 0)
+                    std::snprintf(liveLbl, sizeof liveLbl, "%s · %d", TR("Live: active"), liveSum.matchedCount);
+                else
+                    std::snprintf(liveLbl, sizeof liveLbl, "%s", TR("Live: active"));
+            }
+            else if (liveSum.status == Bonds::LiveSyncStatus::WaitingSave)
+            {
+                liveDotCol = IM_COL32(216, 178, 98, 245);
+                std::snprintf(liveLbl, sizeof liveLbl, "%s", TR("Live: waiting for save"));
+            }
+            else
+            {
+                liveDotCol = IM_COL32(148, 138, 124, 210);
+                std::snprintf(liveLbl, sizeof liveLbl, "%s", TR("Live: unavailable"));
+            }
+            const float pillH = smH + 4.0f * scale;
+            const float pillY = hdrStart.y + std::max(0.0f, (headH - pillH) * 0.5f);
+            float pillW = 0.0f;
+            DrawLiveMicroTag(ImGui::GetWindowDrawList(), ImVec2(curX, pillY), liveLbl, liveDotCol, scale, pillW, livePulse);
+            ImGui::SetCursorScreenPos(ImVec2(curX, pillY));
+            ImGui::Dummy(ImVec2(pillW, pillH));
+            curX = curX + pillW + 8.0f * scale;
+
+            // Right-aligned decoupled Spoiler Mode toggle (crisp emerald outline + subtle glow when active)
+            char spChip[96];
+            std::snprintf(spChip, sizeof spChip, "%s##bonds_spoiler_mode", TR("Spoiler Mode"));
+            const float spW = MeasureCatalogButtonW(spChip, scale, 10.0f) + (spoilerMode ? 3.0f * scale : 0.0f);
+            const float spH = std::max(smH + 6.0f * scale, 24.0f * scale);
+            const float spY = hdrStart.y + std::max(0.0f, (headH - spH) * 0.5f);
+            const float spX = hdrStart.x + availW - spW - 2.0f * scale;
+            if (spX > curX)
+                ImGui::SetCursorScreenPos(ImVec2(spX, spY));
+            else
+                ImGui::SetCursorScreenPos(ImVec2(curX, spY));
+            if (DrawCatalogToggleChip(spChip, spoilerMode, IM_COL32(72, 216, 134, 235), scale, 10.0f, 24.0f))
+            {
+                Bonds::SetSpoilerMode(!spoilerMode);
+                Bonds::SaveIfDirty(true);
+                s_cacheDirty = true;
+                s_reconcileSel = true;
+            }
+            if (spoilerMode)
+            {
+                ImDrawList* hdl = ImGui::GetWindowDrawList();
+                const ImVec2 sb0 = ImGui::GetItemRectMin();
+                const ImVec2 sb1 = ImGui::GetItemRectMax();
+                hdl->AddRect(ImVec2(sb0.x - 1.0f, sb0.y - 1.0f), ImVec2(sb1.x + 1.0f, sb1.y + 1.0f),
+                             IM_COL32(64, 214, 128, 62), 1.5f * scale, 0, 2.5f * scale);
+                hdl->AddRect(sb0, sb1, IM_COL32(72, 216, 134, 232), 0.0f, 0, std::max(1.2f, 1.35f * scale));
+            }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("%s", TR("Hides unmet NPCs (except Favorites) and all catalog/Greymane counts. Top-bar Spoilers pushes its state here on toggle, but this button toggles independently."));
             if (smallFont) ImGui::PopFont();
+
+            const float hdrBottom = std::max(hdrStart.y + headH, ImGui::GetItemRectMax().y) + 5.0f * scale;
+            ImGui::SetCursorScreenPos(ImVec2(hdrStart.x, hdrBottom));
         }
 
-        // --- 4 Sub-tabs ---
+        // --- 4 Sub-tabs (+ right-aligned Reset filters chip when any filter is active) ---
         {
+            ImGui::PushID("bonds_subtabs");
+            const ImVec2 tabRowStart = ImGui::GetCursorScreenPos();
             char tabAll[64], tabWork[64], tabNot[64], tabSyn[64];
-            std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All"),       Bonds::ActionableTotalCount());
-            std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),   Bonds::WorkerTotalCount());
-            std::snprintf(tabNot,  sizeof tabNot,  "%s (%d)", TR("Notables"),  Bonds::NotableTotalCount());
-            std::snprintf(tabSyn,  sizeof tabSyn,  "%s (%d)", TR("Synergies"), static_cast<int>(Bonds::Synergies().size()));
+            if (showCounts)
+            {
+                std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All Named"), Bonds::VisibleAllNamedCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),   Bonds::VisibleWorkerCount(false, s_filter.showCheatOnly));
+                if (s_filter.onlyCheatOnly)
+                {
+                    std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All Named"), Bonds::CheatOnlyTotalCount());
+                    std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),   Bonds::CheatOnlyTotalCount());
+                }
+                std::snprintf(tabNot,  sizeof tabNot,  "%s (%d)", TR("Notables"),  Bonds::NotableTotalCount());
+                std::snprintf(tabSyn,  sizeof tabSyn,  "%s (%d)", TR("Synergies"), static_cast<int>(Bonds::Synergies().size()));
+            }
+            else
+            {
+                // Spoiler Mode: never display ANY total or category counts (including Greymane/worker counts)
+                std::snprintf(tabAll,  sizeof tabAll,  "%s", TR("All Named"));
+                std::snprintf(tabWork, sizeof tabWork, "%s", TR("Workers"));
+                std::snprintf(tabNot,  sizeof tabNot,  "%s", TR("Notables"));
+                std::snprintf(tabSyn,  sizeof tabSyn,  "%s", TR("Synergies"));
+            }
 
             const struct { Bonds::BondSubTab tab; const char* label; } kTabs[4] = {
                 { Bonds::BondSubTab::All,       tabAll  },
@@ -899,8 +1636,8 @@ namespace ml::gui
             for (int i = 0; i < 4; ++i)
             {
                 if (i > 0) ImGui::SameLine(0.0f, 6.0f * scale);
-                if (ml::ui::Widgets::FilterChip(kTabs[i].label, s_filter.subTab == kTabs[i].tab,
-                                                goldAccent, scale, 11.0f, 5.0f))
+                if (DrawCatalogActionButton(kTabs[i].label, s_filter.subTab == kTabs[i].tab,
+                                            scale, 11.0f, 26.0f))
                 {
                     if (s_filter.subTab != kTabs[i].tab)
                     {
@@ -909,14 +1646,79 @@ namespace ml::gui
                         s_reconcileSel = true;
                     }
                 }
+                if (ImGui::IsItemHovered() && i > 0)
+                {
+                    const char* tip = (i == 1)
+                        ? TR("Workers: NPCs you can hire or recruit as camp workers, plus Greymane Comrades (camp skills and worker roles). Marriageable workers cannot be married while employed.")
+                        : (i == 2)
+                        ? TR("Notables: key named NPCs with special Notable buffs/effects or unique Trust gifts, including the 7 Hybrid Worker + Notable NPCs.")
+                        : TR("Synergies: NPC pairs and relationships that grant bonuses or cause conflicts when placed or recruited together.");
+                    ImGui::SetTooltip("%s", tip);
+                }
             }
+
+            const bool hasActiveFilters = (!s_filter.query.empty() || s_filter.onlyMarriageable ||
+                                           s_filter.onlyHybrids || s_filter.metFilter != 0 ||
+                                           s_filter.recruitFilter != 0 || s_filter.onlyFavorites ||
+                                           s_filter.hideMaxTrust || s_filter.onlyShopkeepers ||
+                                           s_ceremonyFilter != 0 ||
+                                           s_filter.trustGiftFilter != 0 || !s_filter.regionEn.empty() ||
+                                           s_filter.showCheatOnly || s_filter.onlyCheatOnly || s_filter.workerSubFilter != 0 ||
+                                           !s_filter.disciplineEn.empty() || s_filter.notableSubFilter != 0 ||
+                                           s_filter.synergyRelFilter != 0);
+            if (hasActiveFilters)
+            {
+                if (smallFont) ImGui::PushFont(smallFont);
+                char rstLbl[64];
+                std::snprintf(rstLbl, sizeof rstLbl, "%s##bonds_reset_filters", TR("Reset filters"));
+                const float rstW = MeasureCatalogButtonW(rstLbl, scale, 9.0f);
+                const float rstX = tabRowStart.x + availW - rstW - 2.0f * scale;
+                if (rstX > ImGui::GetItemRectMax().x + 8.0f * scale)
+                {
+                    ImGui::SameLine(0.0f, 0.0f);
+                    ImGui::SetCursorScreenPos(ImVec2(rstX, tabRowStart.y + 1.0f * scale));
+                }
+                else
+                {
+                    ImGui::SameLine(0.0f, 8.0f * scale);
+                }
+                if (DrawCatalogToggleChip(rstLbl, false, IM_COL32(196, 86, 86, 235), scale, 9.0f, 24.0f, true))
+                {
+                    s_searchBuf[0]            = '\0';
+                    s_filter.query.clear();
+                    s_filter.onlyMarriageable = false;
+                    s_filter.onlyHybrids      = false;
+                    s_filter.metFilter        = 0;
+                    s_filter.recruitFilter    = 0;
+                    s_filter.onlyFavorites    = false;
+                    s_filter.hideMaxTrust     = false;
+                    s_filter.onlyShopkeepers  = false;
+                    s_ceremonyFilter          = 0;
+                    s_filter.trustGiftFilter  = 0;
+                    s_filter.regionEn.clear();
+                    s_filter.showCheatOnly    = false;
+                    s_filter.onlyCheatOnly    = false;
+                    s_filter.workerSubFilter  = 0;
+                    s_filter.disciplineEn.clear();
+                    s_filter.notableSubFilter = 0;
+                    s_filter.synergyRelFilter = 0;
+                    s_cacheDirty              = true;
+                    s_reconcileSel            = true;
+                }
+                if (smallFont) ImGui::PopFont();
+            }
+            ImGui::PopID();
         }
 
-        // --- Search + Shared Chips ---
+        // --- Search (dynamically aligned to Filter Row 1 right edge, e.g. Pool 50+ / Grupo 50+) ---
+        static float s_bondsFilterRow1Span = 0.0f;
         ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
-        if (ml::ui::Widgets::SearchInput("##bonds_search",
-                                         TR("Search NPC, faction, skill, notable buff or gift..."),
-                                         s_searchBuf, sizeof s_searchBuf, availW, scale, false))
+        const float fallbackSearchW = std::max(220.0f * scale, std::floor(availW * 0.50f));
+        const float rawSearchW = (s_bondsFilterRow1Span > 120.0f * scale) ? s_bondsFilterRow1Span : fallbackSearchW;
+        const float searchW = std::clamp(std::floor(rawSearchW), std::min(availW, 220.0f * scale), availW);
+        if (DrawCatalogSearchBar("##bonds_search", "##bonds_search_clr",
+                                 TR("Search NPC, region, faction, skill, buff or gift..."),
+                                 s_searchBuf, sizeof s_searchBuf, searchW, scale))
         {
             s_filter.query = s_searchBuf;
             s_cacheDirty = true;
@@ -925,9 +1727,24 @@ namespace ml::gui
 
         ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
         {
+            ImGui::PushID("bonds_top_filters");
             if (smallFont) ImGui::PushFont(smallFont);
+            const float rowStartX = ImGui::GetCursorScreenPos().x;
+            const float rowRight  = rowStartX + availW - 2.0f * scale;
+            const float chipGap   = 5.0f * scale;
+            float row1BaseY = -1.0f;
+            float row1MaxX  = rowStartX;
+            auto trackRow1Right = [&]() {
+                const ImVec2 rmin = ImGui::GetItemRectMin();
+                const ImVec2 rmax = ImGui::GetItemRectMax();
+                if (row1BaseY < 0.0f) row1BaseY = rmin.y;
+                if (rmin.y <= row1BaseY + 4.0f * scale)
+                    row1MaxX = std::max(row1MaxX, rmax.x);
+            };
+
             bool prevMar = s_filter.onlyMarriageable;
             DrawMarriageFilterChip(s_filter.onlyMarriageable, scale);
+            trackRow1Right();
             if (s_filter.onlyMarriageable != prevMar)
             {
                 s_cacheDirty = true;
@@ -936,55 +1753,301 @@ namespace ml::gui
 
             if (s_filter.subTab != Bonds::BondSubTab::Synergies)
             {
-                ImGui::SameLine(0.0f, 5.0f * scale);
-                if (ml::ui::Widgets::FilterChip(TR("Hybrids"), s_filter.onlyHybrids, goldAccent, scale, 9.0f, 4.5f))
+                char topHybLbl[64];
+                std::snprintf(topHybLbl, sizeof topHybLbl, "%s##bonds_top_hybrids", TR("Hybrids"));
+                WrapSameLine(MeasureCatalogButtonW(topHybLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(topHybLbl, s_filter.onlyHybrids, goldAccent, scale, 9.0f, 24.0f))
                 {
                     s_filter.onlyHybrids = !s_filter.onlyHybrids;
                     s_cacheDirty = true;
                     s_reconcileSel = true;
                 }
+                trackRow1Right();
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Shows NPCs who are both Workers and Notables (camp skills + Notable buff/gift). Note: employing a marriageable worker blocks marriage until you release them."));
 
-                ImGui::SameLine(0.0f, 5.0f * scale);
-                if (ml::ui::Widgets::FilterChip(TR("Recruited"), s_filter.recruitFilter == 1,
-                                                IM_COL32(94, 156, 118, 240), scale, 9.0f, 4.5f))
+                char metLbl[48];
+                std::snprintf(metLbl, sizeof metLbl, "%s##bonds_met", TR("Met"));
+                WrapSameLine(MeasureCatalogButtonW(metLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(metLbl, s_filter.metFilter == 1,
+                                          IM_COL32(138, 184, 152, 235), scale, 9.0f, 24.0f))
+                {
+                    s_filter.metFilter = (s_filter.metFilter == 1) ? 0 : 1;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                trackRow1Right();
+
+                if (!spoilerMode)
+                {
+                    char unmetLbl[48];
+                    std::snprintf(unmetLbl, sizeof unmetLbl, "%s##bonds_unmet", TR("Unmet"));
+                    WrapSameLine(MeasureCatalogButtonW(unmetLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                    if (DrawCatalogToggleChip(unmetLbl, s_filter.metFilter == 2,
+                                              IM_COL32(174, 156, 122, 230), scale, 9.0f, 24.0f))
+                    {
+                        s_filter.metFilter = (s_filter.metFilter == 2) ? 0 : 2;
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+                    trackRow1Right();
+                }
+
+                WrapSameLine(MeasureCatalogButtonW(TR("Recruited"), scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(TR("Recruited"), s_filter.recruitFilter == 1,
+                                          IM_COL32(94, 156, 118, 240), scale, 9.0f, 24.0f))
                 {
                     s_filter.recruitFilter = (s_filter.recruitFilter == 1) ? 0 : 1;
                     s_cacheDirty = true;
                     s_reconcileSel = true;
                 }
-
-                ImGui::SameLine(0.0f, 5.0f * scale);
-                if (ml::ui::Widgets::FilterChip(TR("Pending"), s_filter.recruitFilter == 2,
-                                                IM_COL32(198, 154, 86, 235), scale, 9.0f, 4.5f))
-                {
-                    s_filter.recruitFilter = (s_filter.recruitFilter == 2) ? 0 : 2;
-                    s_cacheDirty = true;
-                    s_reconcileSel = true;
-                }
+                trackRow1Right();
             }
 
-            ImGui::SameLine(0.0f, 5.0f * scale);
-            if (ml::ui::Widgets::FilterChip(TR("Favorites"), s_filter.onlyFavorites,
-                                            IM_COL32(236, 196, 102, 245), scale, 9.0f, 4.5f))
+            WrapSameLine(MeasureCatalogButtonW(TR("Favorites"), scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+            if (DrawCatalogToggleChip(TR("Favorites"), s_filter.onlyFavorites,
+                                      IM_COL32(236, 196, 102, 245), scale, 9.0f, 24.0f))
             {
                 s_filter.onlyFavorites = !s_filter.onlyFavorites;
                 s_cacheDirty = true;
                 s_reconcileSel = true;
             }
+            trackRow1Right();
+
+            if (s_filter.subTab != Bonds::BondSubTab::Synergies)
+            {
+                char hmtLbl[64];
+                std::snprintf(hmtLbl, sizeof hmtLbl, "%s##bonds_hide_max_trust", TR("Hide Max Trust"));
+                WrapSameLine(MeasureCatalogButtonW(hmtLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(hmtLbl, s_filter.hideMaxTrust,
+                                          IM_COL32(128, 196, 154, 240), scale, 9.0f, 24.0f))
+                {
+                    s_filter.hideMaxTrust = !s_filter.hideMaxTrust;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                trackRow1Right();
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible."));
+
+                char shopLbl[64];
+                std::snprintf(shopLbl, sizeof shopLbl, "%s##bonds_shopkeepers", TR("Shopkeepers"));
+                WrapSameLine(MeasureCatalogButtonW(shopLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(shopLbl, s_filter.onlyShopkeepers,
+                                          IM_COL32(118, 184, 156, 240), scale, 9.0f, 24.0f))
+                {
+                    s_filter.onlyShopkeepers = !s_filter.onlyShopkeepers;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                trackRow1Right();
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Active store vendors. Opening a shop does not count as greeting or raise Trust."));
+
+                // Ceremony Pool (Trust 50+) filter / counter (counts hidden in Spoiler Mode)
+                char poolLbl[80];
+                if (showCounts)
+                    std::snprintf(poolLbl, sizeof poolLbl, "%s (%d/%d)##bonds_pool50",
+                                  TR("Pool 50+"), s_poolEligibleCount, s_poolIneligibleCount);
+                else
+                    std::snprintf(poolLbl, sizeof poolLbl, "%s##bonds_pool50", TR("Pool 50+"));
+                WrapSameLine(MeasureCatalogButtonW(poolLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (DrawCatalogToggleChip(poolLbl, s_ceremonyFilter != 0,
+                                          IM_COL32(224, 168, 98, 240), scale, 9.0f, 24.0f))
+                {
+                    s_ceremonyFilter = (s_ceremonyFilter == 0) ? 1 : 0;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                trackRow1Right();
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Ceremony Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode."));
+            }
+
+            if (row1MaxX > rowStartX + 40.0f * scale)
+                s_bondsFilterRow1Span = row1MaxX - rowStartX;
+
+            if (s_filter.subTab != Bonds::BondSubTab::Synergies && s_ceremonyFilter != 0)
+            {
+                    char elLbl[64], inLbl[64];
+                    if (showCounts)
+                    {
+                        std::snprintf(elLbl, sizeof elLbl, "%s (%d)##bonds_pool_el", TR("Eligible"), s_poolEligibleCount);
+                        std::snprintf(inLbl, sizeof inLbl, "%s (%d)##bonds_pool_in", TR("Ineligible"), s_poolIneligibleCount);
+                    }
+                    else
+                    {
+                        std::snprintf(elLbl, sizeof elLbl, "%s##bonds_pool_el", TR("Eligible"));
+                        std::snprintf(inLbl, sizeof inLbl, "%s##bonds_pool_in", TR("Ineligible"));
+                    }
+                    WrapSameLine(MeasureCatalogButtonW(elLbl, scale, 8.0f) + 3.0f * scale, 4.0f * scale, rowRight);
+                    if (DrawCatalogToggleChip(elLbl, s_ceremonyFilter == 2,
+                                              IM_COL32(118, 198, 142, 240), scale, 8.0f, 24.0f))
+                    {
+                        s_ceremonyFilter = (s_ceremonyFilter == 2) ? 1 : 2;
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+                    WrapSameLine(MeasureCatalogButtonW(inLbl, scale, 8.0f) + 3.0f * scale, 4.0f * scale, rowRight);
+                    if (DrawCatalogToggleChip(inLbl, s_ceremonyFilter == 3,
+                                              IM_COL32(214, 122, 98, 240), scale, 8.0f, 24.0f))
+                    {
+                        s_ceremonyFilter = (s_ceremonyFilter == 3) ? 1 : 3;
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+            }
             if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
+        }
+
+        // --- Option 3 Filter Row: All Regions dropdown -> Has Trust Gift (+ kind sub-pills) -> Show Cheat-Only ---
+        if (s_filter.subTab != Bonds::BondSubTab::Synergies)
+        {
+            ImGui::PushID("bonds_opt3_filters");
+            ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+            if (smallFont) ImGui::PushFont(smallFont);
+
+            // 1) Region dropdown (exact Armas/Armaduras DrawObsidianDoubleFrame + popup styling)
+            const float regW = std::min(176.0f * scale, std::max(122.0f * scale, ImGui::GetContentRegionAvail().x * 0.40f));
+            const float regH = 24.0f * scale;
+            const bool regActive = !s_filter.regionEn.empty();
+            const char* regPreview = regActive ? RegionOptionDisplay(s_filter.regionEn, ptBr) : TR("All Regions");
+            {
+                const bool regOpen = ImGui::IsPopupOpen("##bond_region_popup");
+                if (ImGui::InvisibleButton("##bond_region", ImVec2(regW, regH)))
+                    ImGui::OpenPopup("##bond_region_popup");
+                const bool regHov = ImGui::IsItemHovered();
+                const ImVec2 regP0 = ImGui::GetItemRectMin();
+                const ImVec2 regP1 = ImGui::GetItemRectMax();
+                ImDrawList* cdl = ImGui::GetWindowDrawList();
+                ml::ui::Widgets::DrawObsidianDoubleFrame(cdl, regP0, regP1, regHov || regOpen || regActive, scale);
+                ImFont* cbFont = ImGui::GetFont();
+                const float cbFontSz = ImGui::GetFontSize();
+                cdl->PushClipRect(ImVec2(regP0.x + 2.0f * scale, regP0.y),
+                                  ImVec2(regP1.x - 20.0f * scale, regP1.y), true);
+                cdl->AddText(cbFont, cbFontSz,
+                             ImVec2(regP0.x + 10.0f * scale, regP0.y + (regH - cbFontSz) * 0.5f),
+                             (regHov || regOpen || regActive) ? IM_COL32(223, 196, 140, 255) : IM_COL32(216, 200, 168, 255),
+                             regPreview);
+                cdl->PopClipRect();
+                {
+                    const float cx = regP1.x - 11.0f * scale;
+                    const float cy = (regP0.y + regP1.y) * 0.5f;
+                    const float sz = 3.2f * scale;
+                    cdl->AddTriangleFilled(ImVec2(cx - sz, cy - sz * 0.45f),
+                                           ImVec2(cx + sz, cy - sz * 0.45f),
+                                           ImVec2(cx, cy + sz * 0.65f),
+                                           IM_COL32(200, 185, 155, 255));
+                }
+
+                ImGui::SetNextWindowPos(ImVec2(regP0.x, regP1.y + 3.0f * scale), ImGuiCond_Appearing);
+                ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(regW, 176.0f * scale), 0.0f), ImVec2(280.0f * scale, 260.0f * scale));
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f * scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 2.0f * scale);
+                ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(19, 22, 29, 252)); // #13161D
+                ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(138, 109, 59, 255)); // #8A6D3B
+                if (ImGui::BeginPopup("##bond_region_popup"))
+                {
+                    ImGui::PushStyleColor(ImGuiCol_Text, s_filter.regionEn.empty() ? IM_COL32(223, 196, 140, 255) : IM_COL32(234, 227, 210, 255));
+                    if (ImGui::Selectable(TR("All Regions"), s_filter.regionEn.empty()))
+                    {
+                        s_filter.regionEn.clear();
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+                    ImGui::PopStyleColor();
+                    for (const auto& ro : s_cachedRegions)
+                    {
+                        const char* disp = (ptBr && !ro.regionPtBr.empty()) ? ro.regionPtBr.c_str() : ro.regionEn.c_str();
+                        char itemBuf[128];
+                        if (showCounts)
+                            std::snprintf(itemBuf, sizeof itemBuf, "%s (%d)##reg_%s", disp, ro.count, ro.regionEn.c_str());
+                        else
+                            std::snprintf(itemBuf, sizeof itemBuf, "%s##reg_%s", disp, ro.regionEn.c_str());
+                        const bool sel = (s_filter.regionEn == ro.regionEn);
+                        ImGui::PushStyleColor(ImGuiCol_Text, sel ? IM_COL32(223, 196, 140, 255) : IM_COL32(234, 227, 210, 255));
+                        if (ImGui::Selectable(itemBuf, sel))
+                        {
+                            s_filter.regionEn = ro.regionEn;
+                            s_cacheDirty = true;
+                            s_reconcileSel = true;
+                        }
+                        ImGui::PopStyleColor();
+                    }
+                    ImGui::EndPopup();
+                }
+                ImGui::PopStyleColor(2);
+                ImGui::PopStyleVar(2);
+            }
+
+            const float row2Right = ImGui::GetCursorScreenPos().x + availW - 2.0f * scale;
+            // 2) Has Trust Gift (+ kind sub-pills)
+            char giftLbl[64];
+            std::snprintf(giftLbl, sizeof giftLbl, "%s##bonds_has_trust_gift", TR("Has Trust Gift"));
+            WrapSameLine(MeasureCatalogButtonW(giftLbl, scale, 9.0f) + 3.0f * scale, 6.0f * scale, row2Right);
+            if (DrawCatalogToggleChip(giftLbl, s_filter.trustGiftFilter != 0,
+                                      IM_COL32(216, 185, 121, 245), scale, 9.0f, 24.0f))
+            {
+                s_filter.trustGiftFilter = (s_filter.trustGiftFilter == 0) ? 1 : 0;
+                s_cacheDirty = true;
+                s_reconcileSel = true;
+            }
+
+            if (s_filter.trustGiftFilter != 0)
+            {
+                const struct { int id; const char* lbl; ImU32 col; } kGiftSub[3] = {
+                    { 2, TR("Unique 100%"), IM_COL32(234, 196, 108, 245) },
+                    { 3, TR("Witch Pool"),  IM_COL32(214, 126, 118, 240) },
+                    { 4, TR("Class Pool"),  IM_COL32(142, 168, 178, 235) },
+                };
+                for (int gi = 0; gi < 3; ++gi)
+                {
+                    char subLbl[64];
+                    std::snprintf(subLbl, sizeof subLbl, "%s##bonds_tg_%d", kGiftSub[gi].lbl, kGiftSub[gi].id);
+                    WrapSameLine(MeasureCatalogButtonW(subLbl, scale, 8.0f) + 3.0f * scale, 4.0f * scale, row2Right);
+                    if (DrawCatalogToggleChip(subLbl, s_filter.trustGiftFilter == kGiftSub[gi].id,
+                                              kGiftSub[gi].col, scale, 8.0f, 24.0f))
+                    {
+                        s_filter.trustGiftFilter = (s_filter.trustGiftFilter == kGiftSub[gi].id) ? 1 : kGiftSub[gi].id;
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+                }
+            }
+
+            // 3) Show Cheat-Only: EXCLUSIVE toggle (shows only cheat-only NPCs; met/favorited ones included)
+            char cheatLbl[64];
+            std::snprintf(cheatLbl, sizeof cheatLbl, "%s##bonds_show_cheat_only", TR("Show Cheat-Only"));
+            WrapSameLine(MeasureCatalogButtonW(cheatLbl, scale, 9.0f) + 3.0f * scale, 6.0f * scale, row2Right);
+            if (DrawCatalogToggleChip(cheatLbl, s_filter.onlyCheatOnly,
+                                      IM_COL32(214, 92, 94, 245), scale, 9.0f, 24.0f))
+            {
+                const bool on = !s_filter.onlyCheatOnly;
+                s_filter.onlyCheatOnly = on;
+                s_filter.showCheatOnly = on;
+                s_cacheDirty = true;
+                s_reconcileSel = true;
+            }
+            if (ImGui::IsItemHovered())
+                ImGui::SetTooltip("%s", TR("Shows ONLY quest/story NPCs that carry worker data but cannot be hired without cheats (including ones you already met, recruited, or favorited). Click again to return to the full list."));
+
+            if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
         }
 
         // --- Context-specific Sub-filters ---
         if (s_filter.subTab == Bonds::BondSubTab::Workers)
         {
+            ImGui::PushID("bonds_worker_filters");
             ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
             if (smallFont) ImGui::PushFont(smallFont);
             const char* wLabels[4] = { TR("All Workers"), TR("Employable"), TR("Skill Workers"), TR("Comrades") };
             for (int i = 0; i < 4; ++i)
             {
                 if (i > 0) ImGui::SameLine(0.0f, 4.0f * scale);
-                if (ml::ui::Widgets::FilterChip(wLabels[i], s_filter.workerSubFilter == i,
-                                                goldAccent, scale, 8.0f, 3.5f))
+                if (DrawCatalogToggleChip(wLabels[i], s_filter.workerSubFilter == i,
+                                          goldAccent, scale, 8.0f, 22.0f))
                 {
                     s_filter.workerSubFilter = i;
                     s_cacheDirty = true;
@@ -992,62 +2055,120 @@ namespace ml::gui
                 }
             }
             ImGui::SameLine(0.0f, 8.0f * scale);
-            ImGui::SetNextItemWidth(std::min(190.0f * scale, std::max(120.0f * scale, ImGui::GetContentRegionAvail().x)));
-            const char* discPreview = s_filter.disciplineEn.empty()
-                ? TR("All Disciplines")
-                : DisciplineDisplay(s_filter.disciplineEn, ptBr);
-            if (ImGui::BeginCombo("##bond_disc", discPreview))
             {
-                if (ImGui::Selectable(TR("All Disciplines"), s_filter.disciplineEn.empty()))
+                const float discW = std::min(190.0f * scale, std::max(120.0f * scale, ImGui::GetContentRegionAvail().x));
+                const float discH = 22.0f * scale;
+                const bool discActive = !s_filter.disciplineEn.empty();
+                const char* discPreview = discActive ? DisciplineDisplay(s_filter.disciplineEn, ptBr) : TR("All Disciplines");
+                const bool discOpen = ImGui::IsPopupOpen("##bond_disc_popup");
+                if (ImGui::InvisibleButton("##bond_disc", ImVec2(discW, discH)))
+                    ImGui::OpenPopup("##bond_disc_popup");
+                const bool discHov = ImGui::IsItemHovered();
+                const ImVec2 dP0 = ImGui::GetItemRectMin();
+                const ImVec2 dP1 = ImGui::GetItemRectMax();
+                ImDrawList* ddl = ImGui::GetWindowDrawList();
+                ml::ui::Widgets::DrawObsidianDoubleFrame(ddl, dP0, dP1, discHov || discOpen || discActive, scale);
+                ImFont* dFont = ImGui::GetFont();
+                const float dFontSz = ImGui::GetFontSize();
+                ddl->PushClipRect(ImVec2(dP0.x + 2.0f * scale, dP0.y),
+                                  ImVec2(dP1.x - 20.0f * scale, dP1.y), true);
+                ddl->AddText(dFont, dFontSz,
+                             ImVec2(dP0.x + 10.0f * scale, dP0.y + (discH - dFontSz) * 0.5f),
+                             (discHov || discOpen || discActive) ? IM_COL32(223, 196, 140, 255) : IM_COL32(216, 200, 168, 255),
+                             discPreview);
+                ddl->PopClipRect();
                 {
-                    s_filter.disciplineEn.clear();
-                    s_cacheDirty = true;
-                    s_reconcileSel = true;
+                    const float cx = dP1.x - 11.0f * scale;
+                    const float cy = (dP0.y + dP1.y) * 0.5f;
+                    const float sz = 3.2f * scale;
+                    ddl->AddTriangleFilled(ImVec2(cx - sz, cy - sz * 0.45f),
+                                           ImVec2(cx + sz, cy - sz * 0.45f),
+                                           ImVec2(cx, cy + sz * 0.65f),
+                                           IM_COL32(200, 185, 155, 255));
                 }
-                for (const std::string& d : Bonds::WorkerDisciplines())
+
+                ImGui::SetNextWindowPos(ImVec2(dP0.x, dP1.y + 3.0f * scale), ImGuiCond_Appearing);
+                ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(discW, 176.0f * scale), 0.0f), ImVec2(280.0f * scale, 260.0f * scale));
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f * scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 2.0f * scale);
+                ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(19, 22, 29, 252)); // #13161D
+                ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(138, 109, 59, 255)); // #8A6D3B
+                if (ImGui::BeginPopup("##bond_disc_popup"))
                 {
-                    const bool sel = (s_filter.disciplineEn == d);
-                    if (ImGui::Selectable(DisciplineDisplay(d, ptBr), sel))
+                    ImGui::PushStyleColor(ImGuiCol_Text, s_filter.disciplineEn.empty() ? IM_COL32(223, 196, 140, 255) : IM_COL32(234, 227, 210, 255));
+                    if (ImGui::Selectable(TR("All Disciplines"), s_filter.disciplineEn.empty()))
                     {
-                        s_filter.disciplineEn = d;
+                        s_filter.disciplineEn.clear();
                         s_cacheDirty = true;
                         s_reconcileSel = true;
                     }
+                    ImGui::PopStyleColor();
+                    for (const std::string& d : Bonds::WorkerDisciplines())
+                    {
+                        const bool sel = (s_filter.disciplineEn == d);
+                        ImGui::PushStyleColor(ImGuiCol_Text, sel ? IM_COL32(223, 196, 140, 255) : IM_COL32(234, 227, 210, 255));
+                        if (ImGui::Selectable(DisciplineDisplay(d, ptBr), sel))
+                        {
+                            s_filter.disciplineEn = d;
+                            s_cacheDirty = true;
+                            s_reconcileSel = true;
+                        }
+                        ImGui::PopStyleColor();
+                    }
+                    ImGui::EndPopup();
                 }
-                ImGui::EndCombo();
+                ImGui::PopStyleColor(2);
+                ImGui::PopStyleVar(2);
             }
             if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
         }
         else if (s_filter.subTab == Bonds::BondSubTab::Notables)
         {
+            ImGui::PushID("bonds_notable_filters");
             ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
             if (smallFont) ImGui::PushFont(smallFont);
-            const char* nLabels[4] = { TR("All Notables"), TR("Timed Buffs"), TR("Instant Gifts"), TR("Hybrids") };
+            char notHybLbl[64];
+            std::snprintf(notHybLbl, sizeof notHybLbl, "%s##bonds_notable_hybrids", TR("Hybrids"));
+            const char* nLabels[4] = { TR("All Notables"), TR("Timed Buffs"), TR("Instant Gifts"), notHybLbl };
             for (int i = 0; i < 4; ++i)
             {
                 if (i > 0) ImGui::SameLine(0.0f, 4.0f * scale);
-                if (ml::ui::Widgets::FilterChip(nLabels[i], s_filter.notableSubFilter == i, goldAccent, scale, 8.0f, 3.5f))
+                if (DrawCatalogToggleChip(nLabels[i], s_filter.notableSubFilter == i, goldAccent, scale, 8.0f, 22.0f))
                 {
                     s_filter.notableSubFilter = i;
                     s_cacheDirty = true;
                     s_reconcileSel = true;
                 }
+                if (i == 3 && ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Shows NPCs who are both Workers and Notables (camp skills + Notable buff/gift). Note: employing a marriageable worker blocks marriage until you release them."));
             }
             if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
         }
         else if (s_filter.subTab == Bonds::BondSubTab::Synergies)
         {
+            ImGui::PushID("bonds_synergy_filters");
             ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
             if (smallFont) ImGui::PushFont(smallFont);
             char sAll[48], sFr[48], sHo[48];
-            int cntFr = 0, cntHo = 0;
-            for (const auto& s : Bonds::Synergies())
+            if (spoilerMode)
             {
-                if (s.relation == 0) ++cntFr; else ++cntHo;
+                std::snprintf(sAll, sizeof sAll, "%s", TR("All"));
+                std::snprintf(sFr,  sizeof sFr,  "%s", TR("Friendly"));
+                std::snprintf(sHo,  sizeof sHo,  "%s", TR("Hostile"));
             }
-            std::snprintf(sAll, sizeof sAll, "%s [%d]", TR("All"),      cntFr + cntHo);
-            std::snprintf(sFr,  sizeof sFr,  "%s [%d]", TR("Friendly"), cntFr);
-            std::snprintf(sHo,  sizeof sHo,  "%s [%d]", TR("Hostile"),  cntHo);
+            else
+            {
+                int cntFr = 0, cntHo = 0;
+                for (const auto& s : Bonds::Synergies())
+                {
+                    if (s.relation == 0) ++cntFr; else ++cntHo;
+                }
+                std::snprintf(sAll, sizeof sAll, "%s [%d]", TR("All"),      cntFr + cntHo);
+                std::snprintf(sFr,  sizeof sFr,  "%s [%d]", TR("Friendly"), cntFr);
+                std::snprintf(sHo,  sizeof sHo,  "%s [%d]", TR("Hostile"),  cntHo);
+            }
             const struct { int id; const char* lbl; ImU32 col; } kSynF[3] = {
                 { 0, sAll, goldAccent },
                 { 1, sFr,  IM_COL32(102, 178, 128, 240) },
@@ -1056,8 +2177,8 @@ namespace ml::gui
             for (int i = 0; i < 3; ++i)
             {
                 if (i > 0) ImGui::SameLine(0.0f, 5.0f * scale);
-                if (ml::ui::Widgets::FilterChip(kSynF[i].lbl, s_filter.synergyRelFilter == kSynF[i].id,
-                                                kSynF[i].col, scale, 9.0f, 3.5f))
+                if (DrawCatalogToggleChip(kSynF[i].lbl, s_filter.synergyRelFilter == kSynF[i].id,
+                                          kSynF[i].col, scale, 9.0f, 22.0f))
                 {
                     s_filter.synergyRelFilter = kSynF[i].id;
                     s_cacheDirty = true;
@@ -1065,10 +2186,11 @@ namespace ml::gui
                 }
             }
             if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
         }
 
         ml::ui::Widgets::GradientDivider(scale, 4.0f);
-        RefreshCacheIfNeeded(ptBr);
+        RefreshCacheIfNeeded(ptBr, spoilerMode);
 
         // Auto-select first visible NPC when nothing is selected or when a tab/filter
         // change removed the previously selected NPC from the visible list.
@@ -1085,17 +2207,22 @@ namespace ml::gui
         }
 
         // --- Master-Detail Split (~60% left list | ~40% right detail drawer) ---
-        const float gap = 8.0f * scale;
+        const float gap = 10.0f * scale;
         const float fullW = ImGui::GetContentRegionAvail().x;
         const float fullH = std::max(180.0f * scale, ImGui::GetContentRegionAvail().y);
         const float leftW = std::floor((fullW - gap) * 0.59f);
         const float rightW = std::max(240.0f * scale, fullW - leftW - gap);
 
         // LEFT PANE: List of NPC cards or Synergy rows
-        if (ImGui::BeginChild("##bonds_list", ImVec2(leftW, fullH), ImGuiChildFlags_Borders))
+        ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairline);
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.045f, 0.052f, 0.066f, 0.58f));
+        const bool listOpen = ImGui::BeginChild("##bonds_list", ImVec2(leftW, fullH), ImGuiChildFlags_Borders,
+                                                ImGuiWindowFlags_AlwaysVerticalScrollbar);
+        ImGui::PopStyleColor(2);
+        if (listOpen)
         {
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            const float listW = ImGui::GetContentRegionAvail().x;
+            const float listW = std::max(180.0f * scale, ImGui::GetContentRegionAvail().x - 4.0f * scale);
 
             if (s_filter.subTab == Bonds::BondSubTab::Synergies)
             {
@@ -1105,8 +2232,11 @@ namespace ml::gui
                 }
                 else
                 {
+                    const float rowH = 44.0f * scale;
+                    const float rowGap = 4.0f * scale;
                     ImGuiListClipper clip;
-                    clip.Begin(static_cast<int>(s_cachedSynergies.size()), 46.0f * scale);
+                    // Real row stride: rowH + rowGap + Dummy(1) + ItemSpacing.y (deterministic)
+                    clip.Begin(static_cast<int>(s_cachedSynergies.size()), rowH + rowGap + 1.0f + ImGui::GetStyle().ItemSpacing.y);
                     while (clip.Step())
                     {
                         for (int idx = clip.DisplayStart; idx < clip.DisplayEnd; ++idx)
@@ -1120,8 +2250,8 @@ namespace ml::gui
 
                             ImGui::PushID(idx);
                             const ImVec2 r0 = ImGui::GetCursorScreenPos();
-                            const float rowH = 40.0f * scale;
                             const ImVec2 r1(r0.x + listW, r0.y + rowH);
+                            const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeBannerFrameMetrics(r0, r1, scale);
                             const bool eitherSel = (s_selCharKey == syn.npcA || s_selCharKey == syn.npcB);
 
                             ml::ui::Widgets::DrawTexturedObsidianPanorama(
@@ -1131,10 +2261,12 @@ namespace ml::gui
                                                               : IM_COL32(188, 82, 86, eitherSel ? 225 : 130);
                             ml::ui::Widgets::DrawWideBannerFrame(dl, r0, r1, frameCol, scale);
 
+                            const float slotInsetX = std::max(fm.straightL + 5.0f * scale, 10.0f * scale);
+                            const float slotInsetY = std::max(fm.straightT + 3.0f * scale, 7.0f * scale);
                             const float midW = 84.0f * scale;
-                            const float sideBtnW = std::max(70.0f * scale, (listW - midW - 20.0f * scale) * 0.5f);
-                            const float btnY = r0.y + 6.0f * scale;
-                            const float btnH = rowH - 12.0f * scale;
+                            const float sideBtnW = std::max(70.0f * scale, (listW - midW - slotInsetX * 2.0f - 8.0f * scale) * 0.5f);
+                            const float btnY = r0.y + slotInsetY;
+                            const float btnH = std::max(22.0f * scale, rowH - slotInsetY * 2.0f);
 
                             auto drawNpcSlot = [&](const char* idStr, uint32_t key, const char* nm, const Bonds::BondNpc* ptr, float x) {
                                 ImGui::SetCursorScreenPos(ImVec2(x, btnY));
@@ -1220,10 +2352,10 @@ namespace ml::gui
                                 }
                             };
 
-                            drawNpcSlot("##a", syn.npcA, nameA, npcA, r0.x + 6.0f * scale);
+                            drawNpcSlot("##a", syn.npcA, nameA, npcA, r0.x + slotInsetX);
 
                             // Center relation label (singular, clean without angle brackets)
-                            const float midX = r0.x + 6.0f * scale + sideBtnW + 4.0f * scale;
+                            const float midX = r0.x + slotInsetX + sideBtnW + 4.0f * scale;
                             const float midY = r0.y + rowH * 0.5f;
                             const ImU32 relCol = isFriendly ? IM_COL32(154, 222, 172, 245) : IM_COL32(232, 118, 122, 245);
                             const char* relTxt = isFriendly
@@ -1232,9 +2364,9 @@ namespace ml::gui
                             const ImVec2 rts = ImGui::CalcTextSize(relTxt);
                             dl->AddText(ImVec2(midX + (midW - rts.x) * 0.5f, midY - rts.y * 0.5f), relCol, relTxt);
 
-                            drawNpcSlot("##b", syn.npcB, nameB, npcB, r1.x - 6.0f * scale - sideBtnW);
+                            drawNpcSlot("##b", syn.npcB, nameB, npcB, r1.x - slotInsetX - sideBtnW);
 
-                            ImGui::SetCursorScreenPos(ImVec2(r0.x, r1.y + 4.0f * scale));
+                            ImGui::SetCursorScreenPos(ImVec2(r0.x, r1.y + rowGap));
                             ImGui::Dummy(ImVec2(listW, 1.0f));
                             ImGui::PopID();
                         }
@@ -1245,12 +2377,19 @@ namespace ml::gui
             {
                 if (s_cachedNpcs.empty())
                 {
-                    ml::ui::Widgets::DrawEmptyState(TR("No bonds match"), TR("Clear or adjust filters above."), headFont, scale);
+                    ml::ui::Widgets::DrawEmptyState(
+                        TR("No bonds match"),
+                        spoilerMode ? TR("Meet NPCs in-game, favorite them, or disable Spoiler Mode.")
+                                    : TR("Clear or adjust filters above."),
+                        headFont, scale);
                 }
                 else
                 {
-                    const float cardH = 66.0f * scale;
-                    const float stride = cardH + 5.0f * scale;
+                    // Deterministic layout: exactly ONE item per card (InvisibleButton) and a fixed
+                    // ItemSpacing.y, so clipper stride == real stride and GetScrollMaxY() never oscillates.
+                    const float cardH = 82.0f * scale;
+                    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, 6.0f * scale));
+                    const float stride = cardH + ImGui::GetStyle().ItemSpacing.y;
                     ImGuiListClipper clip;
                     clip.Begin(static_cast<int>(s_cachedNpcs.size()), stride);
                     while (clip.Step())
@@ -1258,12 +2397,17 @@ namespace ml::gui
                         for (int idx = clip.DisplayStart; idx < clip.DisplayEnd; ++idx)
                         {
                             const Bonds::BondNpc& npc = *s_cachedNpcs[idx];
-                            const Bonds::BondUserState st = Bonds::StateOf(npc.charKey);
+                            const Bonds::BondUserState st   = Bonds::StateOf(npc.charKey);
+                            const Bonds::BondLiveState live = Bonds::LiveStateOf(npc.charKey);
+                            const uint8_t effStatus = Bonds::EffectiveStatus(st, live);
+                            Bonds::BondUserState medSt = st;
+                            medSt.status = effStatus;
                             const bool isSel = (s_selCharKey == npc.charKey);
 
                             ImGui::PushID(static_cast<int>(npc.charKey));
                             const ImVec2 c0 = ImGui::GetCursorScreenPos();
                             const ImVec2 c1(c0.x + listW, c0.y + cardH);
+                            const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeBannerFrameMetrics(c0, c1, scale);
                             const bool clicked = ImGui::InvisibleButton("##card", ImVec2(listW, cardH));
                             const bool hovered = ImGui::IsItemHovered();
                             if (clicked) SelectNpc(npc.charKey);
@@ -1273,40 +2417,42 @@ namespace ml::gui
                                 dl, c0, c1, static_cast<int>(npc.charKey),
                                 isSel ? IM_COL32(246, 232, 198, 245) : (hovered ? IM_COL32(232, 226, 214, 235) : IM_COL32(204, 206, 214, 220)),
                                 scale);
-                            const ImU32 frameTint = isSel ? IM_COL32(238, 204, 128, 245)
-                                                  : hovered ? IM_COL32(204, 180, 130, 195)
-                                                  : npc.IsNotable() ? IM_COL32(198, 166, 98, 165)
-                                                                    : IM_COL32(132, 120, 98, 125);
+                            const ImU32 frameTint = isSel ? IM_COL32(246, 214, 136, 255)
+                                                  : hovered ? IM_COL32(218, 192, 138, 220)
+                                                  : npc.IsNotable() ? IM_COL32(212, 178, 108, 195)
+                                                                    : IM_COL32(150, 138, 114, 155);
                             ml::ui::Widgets::DrawWideBannerFrame(dl, c0, c1, frameTint, scale);
 
-                            // Left 44x44 medallion / portrait
-                            const float medSz = 44.0f * scale;
-                            const ImVec2 m0(c0.x + 10.0f * scale, c0.y + (cardH - medSz) * 0.5f);
-                            DrawNpcMedallion(dl, npc, st, m0, medSz, affTex, mgmtTex, scale);
-
-                            const float tx0 = m0.x + medSz + 10.0f * scale;
-                            const float maxTx = c1.x - 10.0f * scale;
-
-                            // Line 1: Name + marriage rings + right-aligned synergy counts
-                            const char* pName = PrimaryName(npc, ptBr);
-                            const ImVec2 nts = ImGui::CalcTextSize(pName);
-                            const float y1 = c0.y + 8.0f * scale;
-                            dl->AddText(ImVec2(tx0, y1),
-                                        st.status >= Bonds::kStatusRecruited ? IM_COL32(182, 234, 196, 255)
-                                                                             : IM_COL32(238, 232, 220, 255),
-                                        pName);
-                            float curX = tx0 + nts.x + 8.0f * scale;
-                            if (npc.marriageable > 0)
+                            // Subtle left status/role accent bar clipped strictly inside innerRect & clear of corners
+                            if (effStatus >= Bonds::kStatusRecruited || npc.IsNotable())
                             {
-                                DrawMarriageRings(dl, ImVec2(curX + 6.0f * scale, y1 + nts.y * 0.52f),
-                                                  4.0f * scale, npc.marriageable == 2, scale);
-                                curX += 18.0f * scale;
+                                const ImU32 barCol = (effStatus >= Bonds::kStatusRecruited)
+                                    ? IM_COL32(110, 190, 138, isSel ? 245 : 195)
+                                    : IM_COL32(216, 185, 121, isSel ? 245 : 185);
+                                const float barY0 = fm.innerMin.y + std::max(7.0f * scale, fm.cornerScrollH * 0.55f);
+                                const float barY1 = fm.innerMax.y - std::max(7.0f * scale, fm.cornerScrollH * 0.55f);
+                                if (barY1 > barY0 + 4.0f * scale)
+                                    dl->AddRectFilled(ImVec2(fm.innerMin.x + 1.5f * scale, barY0),
+                                                      ImVec2(fm.innerMin.x + 3.8f * scale, barY1),
+                                                      barCol, 1.5f * scale);
                             }
 
-                            // Compact Friendly / Hostile counts on far right of Line 1
+                            // Left 44x44 medallion vertically centered inside safe inner box
+                            const float medSz = 44.0f * scale;
+                            const float safeTop = std::max(fm.innerMin.y + 4.0f * scale, c0.y + 11.0f * scale);
+                            const float safeBot = std::min(fm.innerMax.y - 4.0f * scale, c1.y - 11.0f * scale);
+                            const float safeMidY = (safeTop + safeBot) * 0.5f;
+                            const ImVec2 m0(std::max(fm.contentMin.x, c0.x + 15.0f * scale), safeMidY - medSz * 0.5f);
+                            DrawNpcMedallion(dl, npc, medSt, m0, medSz, affTex, mgmtTex, scale);
+
+                            const float tx0 = m0.x + medSz + 10.0f * scale;
+                            const float maxTx = std::min(fm.contentMax.x, c1.x - 16.0f * scale);
+                            const float y1 = safeTop;
+
+                            // Compact right-aligned pills on Line 1: Friendly/Hostile counts + live affinity badge (inset from top-right scroll)
                             if (smallFont) ImGui::PushFont(smallFont);
                             float rightX = maxTx;
-                            if (npc.hostileCount > 0)
+                            if (!spoilerMode && npc.hostileCount > 0)
                             {
                                 char hb[16];
                                 std::snprintf(hb, sizeof hb, "-%d", npc.hostileCount);
@@ -1317,7 +2463,7 @@ namespace ml::gui
                                                IM_COL32(240, 146, 150, 250), scale, ow);
                                 rightX -= ow + 4.0f * scale;
                             }
-                            if (npc.friendlyCount > 0)
+                            if (!spoilerMode && npc.friendlyCount > 0)
                             {
                                 char fb[16];
                                 std::snprintf(fb, sizeof fb, "+%d", npc.friendlyCount);
@@ -1328,10 +2474,53 @@ namespace ml::gui
                                                IM_COL32(170, 234, 188, 250), scale, ow);
                                 rightX -= ow + 4.0f * scale;
                             }
+                            if (live.synced && live.HasDisplayScore())
+                            {
+                                char ab[24];
+                                const bool useAff = live.IsUsingRomanceAffinity();
+                                const int16_t sc  = live.DisplayScore();
+                                std::snprintf(ab, sizeof ab, "%d/%d", static_cast<int>(sc), static_cast<int>(live.liveAffinityMax));
+                                const ImVec2 ats = ImGui::CalcTextSize(ab);
+                                const float iconSpan = useAff ? std::max(7.2f, 8.2f * scale) : (std::max(2.1f, 2.4f * scale) * 2.0f);
+                                const float pw = ats.x + iconSpan + 15.0f * scale;
+                                float ow = 0.0f;
+                                const ImU32 icCol = useAff ? IM_COL32(226, 92, 114, 255)
+                                                  : (sc < 0 ? IM_COL32(214, 96, 98, 255) : IM_COL32(138, 198, 146, 255));
+                                DrawLiveMicroTag(dl, ImVec2(rightX - pw, y1), ab, icCol, scale, ow, -1.0f, useAff);
+                                rightX -= ow + 4.0f * scale;
+                            }
+                            else if (live.synced && (live.liveRecruited || live.liveKnown))
+                            {
+                                const float dotR = std::max(2.6f, 3.0f * scale);
+                                dl->AddCircleFilled(ImVec2(rightX - dotR - 2.0f * scale, y1 + 7.5f * scale), dotR,
+                                                    live.liveRecruited ? IM_COL32(126, 206, 144, 245) : IM_COL32(216, 182, 108, 235));
+                                rightX -= dotR * 2.0f + 6.0f * scale;
+                            }
+                            if (smallFont) ImGui::PopFont();
 
-                            // Line 2: Faction + Role badges
+                            // Line 1: Name + marriage rings (clipped cleanly before right-aligned pills)
+                            const char* pName = PrimaryName(npc, ptBr);
+                            const ImVec2 nts = ImGui::CalcTextSize(pName);
+                            const float ringW = (npc.marriageable > 0) ? (18.0f * scale) : 0.0f;
+                            const float nameClipRight = std::max(tx0 + 24.0f * scale, rightX - 4.0f * scale - ringW);
+                            dl->PushClipRect(ImVec2(tx0 - 1.0f, c0.y), ImVec2(nameClipRight, y1 + nts.y + 4.0f * scale), true);
+                            dl->AddText(ImVec2(tx0, y1),
+                                        effStatus >= Bonds::kStatusRecruited ? IM_COL32(182, 234, 196, 255)
+                                                                             : IM_COL32(238, 232, 220, 255),
+                                        pName);
+                            dl->PopClipRect();
+                            if (npc.marriageable > 0)
+                            {
+                                const float ringCenterX = std::min(tx0 + nts.x + 14.0f * scale, rightX - 10.0f * scale);
+                                DrawMarriageRings(dl, ImVec2(ringCenterX, y1 + nts.y * 0.52f),
+                                                  4.0f * scale, npc.marriageable == 2, scale);
+                            }
+
+                            if (smallFont) ImGui::PushFont(smallFont);
+
+                            // Line 2: Faction + Role badges (generous vertical separation from Name & Line 3)
                             float p2x = tx0;
-                            const float y2 = c0.y + 27.0f * scale;
+                            const float y2 = y1 + std::max(nts.y + 5.0f * scale, 21.0f * scale);
                             auto cardPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg) {
                                 const float estW = ImGui::CalcTextSize(txt).x + 12.0f * scale;
                                 if (p2x + estW > maxTx) return;
@@ -1339,7 +2528,9 @@ namespace ml::gui
                                 DrawInlinePill(dl, ImVec2(p2x, y2), txt, bg, bd, fg, scale, ow);
                                 p2x += ow + 4.0f * scale;
                             };
-                            const char* fac = FactionLabel(npc, ptBr);
+                            const bool maskLoc  = Bonds::ShouldMaskLocation(npc, st, live, spoilerMode);
+                            const bool maskGift = Bonds::ShouldMaskTrustGift(npc, st, live, spoilerMode);
+                            const char* fac = maskLoc ? "" : FactionLabel(npc, ptBr);
                             if (fac[0])
                                 cardPill(fac, IM_COL32(30, 34, 42, 220), IM_COL32(124, 118, 102, 150), IM_COL32(214, 208, 194, 235));
                             if (npc.IsHybrid())
@@ -1364,40 +2555,79 @@ namespace ml::gui
                             {
                                 cardPill(TR("Worker"),  IM_COL32(34, 31, 24, 225), IM_COL32(184, 154, 98, 190),  IM_COL32(238, 220, 176, 245));
                             }
+                            else if (npc.IsSynergyOnly())
+                            {
+                                cardPill(TR("Synergy Only"), IM_COL32(36, 32, 38, 225), IM_COL32(148, 134, 148, 170), IM_COL32(216, 206, 220, 240));
+                            }
+                            else if (npc.IsNamedNpc())
+                            {
+                                cardPill(TR("Named NPC"), IM_COL32(30, 34, 40, 225), IM_COL32(132, 138, 148, 160), IM_COL32(210, 216, 224, 235));
+                            }
 
-                            // Line 3: Top 2-3 skill pills OR notable buff title
-                            const float y3 = c0.y + 46.0f * scale;
-                            dl->PushClipRect(ImVec2(tx0, y3 - 1.0f), ImVec2(maxTx, c1.y - 2.0f * scale), true);
+                            if (npc.IsShopkeeper())
+                                cardPill(TR("Shop"), IM_COL32(28, 38, 34, 220), IM_COL32(118, 168, 144, 175), IM_COL32(198, 232, 214, 240));
+
+                            if (npc.IsCheatOnly())
+                                cardPill(TR("Cheat-only"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255));
+
+                            if (!maskGift)
+                            {
+                                if (npc.HasUniqueReward())
+                                    cardPill(TR("Unique 100%"), IM_COL32(54, 42, 18, 230), IM_COL32(226, 190, 108, 210), IM_COL32(248, 228, 168, 255));
+                                else if (npc.HasWitchReward())
+                                    cardPill(TR("Witch Pool"), IM_COL32(48, 26, 30, 225), IM_COL32(208, 124, 114, 190), IM_COL32(246, 188, 180, 250));
+                                else if (npc.HasArchetypeReward())
+                                    cardPill(TR("Class Pool"), IM_COL32(26, 34, 40, 220), IM_COL32(126, 152, 164, 160), IM_COL32(198, 218, 228, 235));
+                            }
+
+                            // Line 3: Compact region subtitle + top skills OR notable buff title (clear of bottom frame)
+                            const float line3H = ImGui::GetTextLineHeight();
+                            const float y3 = std::min(y2 + 22.0f * scale, safeBot - line3H);
+                            dl->PushClipRect(ImVec2(tx0, y3 - 1.0f), ImVec2(maxTx, safeBot + 1.0f), true);
+                            const char* regSub = RegionLabel(npc, st, live, ptBr, spoilerMode);
+                            std::string subLine;
+                            if (regSub[0]) subLine = regSub;
+
                             if (!npc.skillKeys.empty())
                             {
-                                std::string skLine;
                                 const size_t showN = std::min<size_t>(npc.skillKeys.size(), 3);
                                 for (size_t si = 0; si < showN; ++si)
                                 {
                                     if (const auto* sk = Bonds::FindSkill(npc.skillKeys[si]))
                                     {
-                                        if (!skLine.empty()) skLine += " · ";
-                                        skLine += (ptBr && !sk->namePtBr.empty()) ? sk->namePtBr : sk->nameEn;
+                                        if (!subLine.empty()) subLine += " · ";
+                                        subLine += (ptBr && !sk->namePtBr.empty()) ? sk->namePtBr : sk->nameEn;
                                     }
                                 }
                                 if (npc.skillKeys.size() > 3)
-                                    skLine += " +" + std::to_string(npc.skillKeys.size() - 3);
-                                dl->AddText(ImVec2(tx0, y3), IM_COL32(178, 174, 164, 235), skLine.c_str());
+                                    subLine += " +" + std::to_string(npc.skillKeys.size() - 3);
+                                dl->AddText(ImVec2(tx0, y3), IM_COL32(178, 174, 164, 235), subLine.c_str());
                             }
                             else if (npc.IsNotable())
                             {
                                 const std::string& bTxt = (ptBr && !npc.buffPtBr.empty()) ? npc.buffPtBr : npc.buffEn;
                                 const size_t colon = bTxt.find(':');
                                 const std::string title = (colon != std::string::npos) ? bTxt.substr(0, colon) : bTxt;
-                                dl->AddText(ImVec2(tx0, y3), IM_COL32(228, 202, 140, 235), title.c_str());
+                                if (!title.empty())
+                                {
+                                    if (!subLine.empty()) subLine += " · ";
+                                    subLine += title;
+                                }
+                                dl->AddText(ImVec2(tx0, y3), IM_COL32(228, 202, 140, 235), subLine.c_str());
+                            }
+                            else if (!subLine.empty())
+                            {
+                                dl->AddText(ImVec2(tx0, y3),
+                                            maskLoc ? IM_COL32(152, 144, 132, 220) : IM_COL32(168, 184, 198, 235),
+                                            subLine.c_str());
                             }
                             dl->PopClipRect();
                             if (smallFont) ImGui::PopFont();
 
-                            ImGui::Dummy(ImVec2(listW, 3.0f * scale));
                             ImGui::PopID();
                         }
                     }
+                    ImGui::PopStyleVar();
                 }
             }
         }
@@ -1405,18 +2635,38 @@ namespace ml::gui
 
         // RIGHT PANE: Contextual Detail Drawer (~40%)
         ImGui::SameLine(0.0f, gap);
-        if (ImGui::BeginChild("##bonds_detail", ImVec2(rightW, fullH), ImGuiChildFlags_Borders))
+        ImGui::PushStyleColor(ImGuiCol_Border, ml::ui::Tokens::kHairline);
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.045f, 0.052f, 0.066f, 0.58f));
+        const bool detailOpen = ImGui::BeginChild("##bonds_detail", ImVec2(rightW, fullH), ImGuiChildFlags_Borders);
+        ImGui::PopStyleColor(2);
+        if (detailOpen)
         {
             const Bonds::BondNpc* sel = s_selCharKey ? Bonds::Find(s_selCharKey) : nullptr;
+            if (sel && spoilerMode && !Bonds::IsNpcVisible(sel->charKey, true))
+                sel = nullptr;
             if (!sel)
             {
                 ml::ui::Widgets::DrawEmptyState(TR("Select a Bond"), TR("Click any NPC or synergy partner to inspect details."), headFont, scale);
             }
             else
             {
-                DrawDetailDrawer(*sel, ptBr, scale, headFont, smallFont, affTex, mgmtTex);
+                DrawDetailDrawer(*sel, ptBr, spoilerMode, scale, headFont, smallFont, affTex, mgmtTex);
             }
         }
+        ImGui::EndChild();
+    }
+
+    void DrawBondsTab(float scale, ImFont* headFont, ImFont* smallFont)
+    {
+        // Outer breathing room: uniform padding from sidebar divider, top edge and right window border.
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.0f * scale, 10.0f * scale));
+        const bool open = ImGui::BeginChild("##bonds_root", ImVec2(0.0f, 0.0f),
+                                            ImGuiChildFlags_AlwaysUseWindowPadding,
+                                            ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
+                                            ImGuiWindowFlags_NoBackground);
+        ImGui::PopStyleVar();
+        if (open)
+            DrawBondsTabInner(scale, headFont, smallFont);
         ImGui::EndChild();
     }
 }

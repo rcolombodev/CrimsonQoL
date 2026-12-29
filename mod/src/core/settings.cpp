@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -125,6 +126,13 @@ namespace ml::Settings
         return def;
     }
     static float Range(const std::string& v, float lo, float hi, float def) { const float f = static_cast<float>(atof(v.c_str())); return (f >= lo && f <= hi) ? f : def; }
+    static float OverlayCoord(const std::string& v)
+    {
+        char* end = nullptr;
+        const float f = std::strtof(v.c_str(), &end);
+        if (end == v.c_str() || !std::isfinite(f) || f < 0.0f) return -1.0f;
+        return std::min(f, 32768.0f);
+    }
     static int  Clamp(const std::string& v, int lo, int hi) { return std::clamp(atoi(v.c_str()), lo, hi); }
     static bool Flag(const std::string& v) { return atoi(v.c_str()) != 0; }
 
@@ -262,6 +270,10 @@ namespace ml::Settings
         else if (k == "PauseTracking")               c.pauseTracking = Flag(v);
         else if (k == "PauseOnSaveChange")           c.pauseOnSaveChange = Flag(v);
         else if (k == "FirstRunModeBannerDismissed") { c.firstRunModeBannerDismissed = Flag(v); g_sawFirstRunBannerDismissed = true; }
+        else if (k == "MapFilterOverlayVisible")     c.mapFilterOverlayVisible = Flag(v);
+        else if (k == "MapFilterOverlayCollapsed")   c.mapFilterOverlayCollapsed = Flag(v);
+        else if (k == "MapFilterOverlayX")           c.mapFilterOverlayX = OverlayCoord(v);
+        else if (k == "MapFilterOverlayY")           c.mapFilterOverlayY = OverlayCoord(v);
         else if (k == "ConfigVersion")    c.configVersion = atoi(v.c_str());
     }
 
@@ -825,6 +837,102 @@ namespace ml::Settings
         }
         Save();
     }
+
+    static bool NearFloat(float a, float b)
+    {
+        return std::fabs(a - b) <= 0.05f;
+    }
+
+    void ApplyLootPresetToConfig(Config& c, LootPreset preset)
+    {
+        if (preset == LootPreset::Safe)
+        {
+            c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+            c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+            c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+            c.gatherUnknown = false; c.catchInsects = false; c.catchFish = false; c.catchAnimals = false;
+            c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
+            c.gatherVeins = false; c.drawWells = false;
+            c.scanRange = 40.0f; c.lootRange = 20.0f; c.gatherRange = 20.0f; c.catchRange = 15.0f; c.corpseRange = 25.0f;
+        }
+        else if (preset == LootPreset::Balanced)
+        {
+            c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+            c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+            c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+            c.gatherUnknown = false; c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
+            c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
+            c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+            c.scanRange = 80.0f; c.lootRange = 40.0f; c.gatherRange = 35.0f; c.catchRange = 25.0f; c.corpseRange = 40.0f;
+        }
+        else if (preset == LootPreset::FastFarm)
+        {
+            c.lootOwned = false; c.skipQuestItems = true; c.skipQuestGear = true;
+            c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
+            c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
+            c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
+            c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+            c.scanRange = 150.0f; c.lootRange = 75.0f; c.gatherRange = 65.0f; c.catchRange = 45.0f; c.corpseRange = 75.0f;
+        }
+    }
+
+    LootPreset DetectLootPreset(const Config& c)
+    {
+        if (c.lootOwned || !c.skipQuestItems || !c.skipQuestGear ||
+            !c.pickUpItems || !c.lootCorpses || !c.searchBodies ||
+            !c.gatherPlants || !c.gatherCrops || !c.gatherOre || !c.gatherWood)
+            return LootPreset::None;
+
+        if (!c.gatherUnknown && !c.catchInsects && !c.catchFish && !c.catchAnimals &&
+            !c.lootContainers && !c.lootDyes && !c.lootFurniture &&
+            !c.gatherVeins && !c.drawWells &&
+            NearFloat(c.scanRange, 40.0f) && NearFloat(c.lootRange, 20.0f) &&
+            NearFloat(c.gatherRange, 20.0f) && NearFloat(c.catchRange, 15.0f) &&
+            NearFloat(c.corpseRange, 25.0f))
+            return LootPreset::Safe;
+
+        if (!c.gatherUnknown && c.catchInsects && c.catchFish && c.catchAnimals &&
+            !c.lootContainers && !c.lootDyes && !c.lootFurniture &&
+            c.autoArm && c.gatherVeins && c.breakOre &&
+            NearFloat(c.scanRange, 80.0f) && NearFloat(c.lootRange, 40.0f) &&
+            NearFloat(c.gatherRange, 35.0f) && NearFloat(c.catchRange, 25.0f) &&
+            NearFloat(c.corpseRange, 40.0f))
+            return LootPreset::Balanced;
+
+        if (c.catchInsects && c.catchFish && c.catchAnimals &&
+            c.autoArm && c.gatherVeins && c.breakOre &&
+            NearFloat(c.scanRange, 150.0f) && NearFloat(c.lootRange, 75.0f) &&
+            NearFloat(c.gatherRange, 65.0f) && NearFloat(c.catchRange, 45.0f) &&
+            NearFloat(c.corpseRange, 75.0f))
+            return LootPreset::FastFarm;
+
+        return LootPreset::None;
+    }
+
+    OverlayPos ClampMapFilterOverlayPos(float savedX, float savedY,
+                                        float displayW, float displayH,
+                                        float panelW, float panelH,
+                                        float scale)
+    {
+        const float safeScale = (std::isfinite(scale) && scale > 0.1f) ? scale : 1.0f;
+        const float safeW = (std::isfinite(displayW) && displayW > 1.0f) ? displayW : 1920.0f;
+        const float safeH = (std::isfinite(displayH) && displayH > 1.0f) ? displayH : 1080.0f;
+        const float safePanelW = (std::isfinite(panelW) && panelW > 1.0f) ? panelW : (218.0f * safeScale);
+        const float safePanelH = (std::isfinite(panelH) && panelH > 1.0f) ? panelH : (32.0f * safeScale);
+        const float margin = 8.0f;
+        const float maxX = std::max(margin, safeW - safePanelW - margin);
+        const float maxY = std::max(margin, safeH - safePanelH - margin);
+
+        const bool hasSaved = std::isfinite(savedX) && std::isfinite(savedY) &&
+                              savedX >= 0.0f && savedY >= 0.0f;
+        const float rawX = hasSaved ? savedX : (safeW - (safePanelW + 16.0f * safeScale));
+        const float rawY = hasSaved ? savedY : (142.0f * safeScale);
+
+        OverlayPos out;
+        out.x = std::clamp(rawX, margin, maxX);
+        out.y = std::clamp(rawY, margin, maxY);
+        return out;
+    }
     // `fromFile` is false only for a fresh config with nothing to correct.
     static bool Migrate(Config& c, const std::string& text, bool fromFile)
     {
@@ -1200,6 +1308,10 @@ namespace ml::Settings
         snprintf(b, sizeof b, "LogFolder=%d\n", c.logFolder); s += b;
         snprintf(b, sizeof b, "ActiveProfile=%s\nPauseTracking=%d\nPauseOnSaveChange=%d\nFirstRunModeBannerDismissed=%d\n",
                  c.activeProfile.c_str(), c.pauseTracking, c.pauseOnSaveChange, c.firstRunModeBannerDismissed); s += b;
+        snprintf(b, sizeof b, "MapFilterOverlayVisible=%d\nMapFilterOverlayCollapsed=%d\nMapFilterOverlayX=%.1f\nMapFilterOverlayY=%.1f\n",
+                 c.mapFilterOverlayVisible, c.mapFilterOverlayCollapsed,
+                 (std::isfinite(c.mapFilterOverlayX) && c.mapFilterOverlayX >= 0.0f) ? c.mapFilterOverlayX : -1.0f,
+                 (std::isfinite(c.mapFilterOverlayY) && c.mapFilterOverlayY >= 0.0f) ? c.mapFilterOverlayY : -1.0f); s += b;
         s += "\n; class -> 1 loot, 0 skip (classes not listed are looted)\n[Classes]\n";
         for (const auto& kv : c.classRule) { s += kv.first; s += kv.second ? "=1\n" : "=0\n"; }
         s += "\n; class -> copper: items of that class worth less are skipped. Takes the place\n"

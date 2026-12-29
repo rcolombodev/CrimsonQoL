@@ -277,6 +277,9 @@ namespace ml::loot::guards
             "gimmick_in_dff_bed_", "gimmick_bed_",
             "gimmick_breakable_in_dff_sidettable_", "gimmick_breakable_in_dff_sidetable_",
             "gimmick_in_dff_sidettable_", "gimmick_in_dff_sidetable_",
+            "chimney_fireplace", "gimmick_seotda_", "gimmick_minigame_",
+            "gimmick_beastjail_", "gimmick_pot_cookpot_", "gimmick_pivotactor",
+            "npctable", "gimmick_window_open_", "gimmick_chain_",
         };
         for (const char* tok : kTokens)
             if (ContainsCI(node, tok)) return true;
@@ -406,6 +409,15 @@ namespace ml::loot::guards
         if (!node || !node[0] || !breaks || !hasYields) return false;
         if (IsExcludedNonLootPropPrefab(node)) return false;
         return ContainsCI(node, "wickerbasket");
+    }
+
+    // Catalogued breakable containers with empty yields (e.g.
+    // gimmick_in_dpfo_clothesbasket_01/02, gimmick_in_dpfo_wickerbasket_01)
+    // never fill when armed. Preserves yielding breakable wickerbaskets and
+    // non-breakable containers.
+    inline bool IsEmptyYieldBreakableContainer(bool hasNodeType, bool breaks, bool hasYields)
+    {
+        return hasNodeType && breaks && !hasYields;
     }
 
     // Strict allow-list for genuine unopened treasure/reward chests.

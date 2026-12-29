@@ -89,6 +89,27 @@ namespace ml::ui
         // Subtle 2px rarity accent bar on card edges (zero rainbow clutter).
         void DrawRarityAccentBar(ImDrawList* dl, ImVec2 p0, ImVec2 p1, int tier, float scale);
 
+        // Real measured 9-slice frame geometry (derived from PNG opaque border & corner-scroll footprints).
+        struct FrameMetrics
+        {
+            ImVec2 innerMin;      // Strictly inside straight frame bars (for overlays, accent stripes, footers, progress bars)
+            ImVec2 innerMax;
+            ImVec2 contentMin;    // Generous safe inset clear of frame bars & corner ornaments (for text, buttons, pills, dividers)
+            ImVec2 contentMax;
+            float  straightL;
+            float  straightT;
+            float  straightR;
+            float  straightB;
+            float  cornerScrollW; // Full corner scroll bounding width on screen
+            float  cornerScrollH; // Full corner scroll bounding height on screen
+            float  cornerClearX;  // Safe horizontal text width between left/right corner scrolls near top/bottom edges
+        };
+
+        // Shared safe-inset calculators matching DrawTexturedRarityCardFrame, DrawTexturedSectionCard, and DrawWideBannerFrame.
+        FrameMetrics ComputeCardFrameMetrics(ImVec2 p0, ImVec2 p1, float scale);
+        FrameMetrics ComputeSectionCardMetrics(ImVec2 p0, ImVec2 p1, float scale);
+        FrameMetrics ComputeBannerFrameMetrics(ImVec2 p0, ImVec2 p1, float scale);
+
         // 9-slice textured quad renderer: preserves fixed corners and stretches only straight edges & center.
         void DrawImage9Slice(ImDrawList* dl, ImTextureID tex, ImVec2 p0, ImVec2 p1,
                              ImVec2 texSize, float cornerPx, ImU32 tintCol, float dstCornerPx = -1.0f);
@@ -97,7 +118,7 @@ namespace ml::ui
         void DrawTexturedRarityCardFrame(ImDrawList* dl, ImVec2 p0, ImVec2 p1,
                                          ImU32 tierCol, float scale, bool owned = false);
 
-        // Translucent frosted veil + tempered-glass shatter web overlay for owned cards.
+        // Translucent frosted veil + tempered-glass shatter web overlay (clipped strictly inside innerRect).
         void DrawTexturedRarityCardShatteredGlass(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float scale);
 
         // Resolves a Sigil::* constant to its D3D12 texture (0 if none or not ready).
@@ -154,9 +175,11 @@ namespace ml::ui
         // Top header bar obsidian-gold rectangular button (btn_emerald_rect 3-slice when active,
         // btn_ruby_rect 3-slice when inactive orb, btn_obsidian_rect 9-slice otherwise).
         // When isSelected is true (and no orb), draws a highlighted accent-bordered active state.
+        // Procedural accent-colored orb + tinted obsidian button (Mode selector for non-Full modes).
+        bool DrawTopAccentOrbButton(const char* id, const char* label, ImVec2 size, float scale, ImU32 accent);
         bool DrawTopRectButton(const char* id, const char* label, ImVec2 size, float scale,
                                bool isEmeraldActive = false, bool isRubyInactive = false,
-                               bool isSelected = false);
+                               bool isSelected = false, int hueVariant = 0);
 
         // Part 2 reference top-bar 1:1 square icon button (btn_square_obsidian).
         bool DrawTopSquareButton(const char* id, const char* symbol, ImVec2 size, float scale,

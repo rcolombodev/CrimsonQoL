@@ -12,8 +12,20 @@ namespace ml::Bonds
     inline constexpr uint8_t kRoleComrade         = 4u;  // Greymane Comrade (1-skill per slot)
     inline constexpr uint8_t kRoleNotable         = 8u;  // Notable NPC (sub 0x35/0x36 buff)
     inline constexpr uint8_t kRoleSynergyOnly     = 16u; // Only referenced in npcfriendlyinfo.dlc_01
+    inline constexpr uint8_t kRoleNamedNpc        = 32u; // Expanded Trust/Affinity-capable unique named NPC
+    inline constexpr uint8_t kRoleCheatOnly       = 64u; // Unrecruitable in normal play (cheat/debug only)
+    inline constexpr uint8_t kRoleShopkeeper      = 128u; // Active store vendor (store_key > 0, not Dev, item_cnt > 0)
     inline constexpr uint8_t kRoleWorkerMask      = kRoleEmploy | kRoleSkillWorker | kRoleComrade;
     inline constexpr uint8_t kRoleActionableMask  = kRoleEmploy | kRoleSkillWorker | kRoleComrade | kRoleNotable;
+
+    inline constexpr uint8_t kRewardNone             = 0u;
+    inline constexpr uint8_t kRewardUniqueGuaranteed = 1u; // Single-NPC 100% Max Trust gift
+    inline constexpr uint8_t kRewardWitchPool        = 2u; // Elemental Witch Tier III pool
+    inline constexpr uint8_t kRewardArchetypePool    = 3u; // Shared class/profession favorite-item pool
+
+    inline constexpr uint8_t kRewardMaskUnique    = 1u;
+    inline constexpr uint8_t kRewardMaskWitch     = 2u;
+    inline constexpr uint8_t kRewardMaskArchetype = 4u;
 
     inline constexpr uint8_t kStatusUnmet         = 0u;
     inline constexpr uint8_t kStatusMet           = 1u;
@@ -61,6 +73,28 @@ namespace ml::Bonds
         uint8_t  relation = 0; // 0 = Friendly, 1 = Hostile
     };
 
+    struct BondReward
+    {
+        uint32_t    charKey    = 0;
+        uint8_t     rewardKind = 0; // 1 = unique_guaranteed, 2 = witch_pool, 3 = archetype_pool
+        uint32_t    dropsetKey = 0;
+        uint32_t    itemKey    = 0;
+        int         qty        = 1;
+        float       ratePct    = 0.0f;
+        std::string itemEn;
+        std::string itemPtBr;
+        std::string poolLabelEn;
+        std::string poolLabelPtBr;
+    };
+
+    struct BondRegionOption
+    {
+        std::string regionEn;
+        std::string regionPtBr;
+        bool        isSpoiler = false;
+        int         count     = 0;
+    };
+
     struct BondNpc
     {
         uint32_t              charKey      = 0;
@@ -79,17 +113,29 @@ namespace ml::Bonds
         std::vector<uint32_t> buffKeys;
         uint32_t              durationS    = 0;
         std::string           portrait;
+        std::string           regionEn;
+        std::string           regionPtBr;
+        bool                  locationSpoiler = false;
+        bool                  isDlcOnly       = false;
+        uint8_t               rewardMask      = 0;   // kRewardMask* bitmask
         int                   friendlyCount = 0;
         int                   hostileCount  = 0;
         std::string           loSearch;            // accent-folded lowercase searchable text
         std::string           sortKeyEn;           // accent-folded lowercase EN display name
         std::string           sortKeyPtBr;         // accent-folded lowercase PT-BR display name
 
-        bool IsActionable()  const { return (roles & kRoleActionableMask) != 0; }
-        bool IsWorker()      const { return (roles & kRoleWorkerMask) != 0; }
-        bool IsNotable()     const { return (roles & kRoleNotable) != 0; }
-        bool IsHybrid()      const { return IsNotable() && IsWorker(); }
-        bool IsSynergyOnly() const { return roles == kRoleSynergyOnly; }
+        bool IsActionable()       const { return (roles & kRoleActionableMask) != 0; }
+        bool IsWorker()           const { return (roles & kRoleWorkerMask) != 0; }
+        bool IsNotable()          const { return (roles & kRoleNotable) != 0; }
+        bool IsHybrid()           const { return IsNotable() && IsWorker(); }
+        bool IsSynergyOnly()      const { return (roles & ~(kRoleCheatOnly | kRoleShopkeeper)) == kRoleSynergyOnly; }
+        bool IsNamedNpc()         const { return (roles & kRoleNamedNpc) != 0; }
+        bool IsCheatOnly()        const { return (roles & kRoleCheatOnly) != 0; }
+        bool IsShopkeeper()       const { return (roles & kRoleShopkeeper) != 0; }
+        bool HasAnyReward()       const { return rewardMask != 0; }
+        bool HasUniqueReward()    const { return (rewardMask & kRewardMaskUnique) != 0; }
+        bool HasWitchReward()     const { return (rewardMask & kRewardMaskWitch) != 0; }
+        bool HasArchetypeReward() const { return (rewardMask & kRewardMaskArchetype) != 0; }
         uint32_t PortraitIconKey() const { return portrait.empty() ? 0u : (kPortraitKeyMask | charKey); }
     };
 
@@ -97,7 +143,7 @@ namespace ml::Bonds
     {
         uint8_t     status    = 0;
         uint8_t     relState  = 0;
-        int16_t     trustLive = -1; // -1 in Phase 1; 0..100 reserved for Phase 2 live hooks
+        int16_t     trustLive = -1; // legacy TSV column; Phase 2 live reads stay strictly in BondLiveState
         uint8_t     flags     = 0;
         uint8_t     source    = 0;
         int64_t     updatedAt = 0;
@@ -108,6 +154,56 @@ namespace ml::Bonds
             return status == 0 && relState == 0 && trustLive == -1 &&
                    flags == 0 && source == 0 && note.empty();
         }
+    };
+
+    enum class LiveSyncStatus : uint8_t
+    {
+        Unavailable = 0, // Resolver/offsets unavailable on this build
+        WaitingSave = 1, // Resolver ready, waiting for an active in-world save
+        Active      = 2, // Live read succeeded for the current loaded save
+    };
+
+    // Read-only Phase 2 live snapshot per NPC, kept strictly separate from
+    // Phase 1 manual BondUserState so manual notes, favorites, and explicit
+    // overrides are never overwritten or cleared.
+    struct BondLiveState
+    {
+        bool    synced            = false;
+        bool    liveKnown         = false;
+        bool    hasLiveFriendly   = false;
+        int16_t liveFriendly      = 0;        // clamped [-100, 100] (FriendlyManager + 0x18)
+        bool    hasLiveAffinity   = false;
+        int16_t liveAffinity      = 0;        // clamped [-100, 100] (FriendlyManager + 0x38, Romance Affinity)
+        int16_t liveAffinityMax   = 100;
+        bool    liveRecruited     = false;    // OwnedMercenaryManager (+0x110) hired worker/comrade
+        bool    hasLiveMarriage   = false;
+        uint8_t liveMarriageState = kRelNone; // FieldManager (+0x168 -> +0x2B0): 0=Single,1=Dating,2=Married,3=Divorced
+        int64_t updatedAt         = 0;
+
+        bool HasDisplayScore() const { return hasLiveFriendly || hasLiveAffinity; }
+        bool IsUsingRomanceAffinity() const
+        {
+            if (!hasLiveAffinity) return false;
+            if (liveAffinity > 0) return true;
+            if (liveMarriageState == kRelCourting || liveMarriageState == kRelSpouse) return true;
+            return !hasLiveFriendly;
+        }
+        int16_t DisplayScore() const
+        {
+            return IsUsingRomanceAffinity() ? liveAffinity : liveFriendly;
+        }
+    };
+
+    struct BondLiveSnapshot
+    {
+        LiveSyncStatus status = LiveSyncStatus::Unavailable;
+        int     matchedCount   = 0;
+        int     friendlyCount  = 0;
+        int     nonZeroCount   = 0;
+        int     affinityCount  = 0;
+        int     recruitedCount = 0;
+        int     marriageCount  = 0;
+        int64_t lastSyncAt     = 0;
     };
 
     enum class BondSubTab : int
@@ -124,13 +220,21 @@ namespace ml::Bonds
         std::string query;
         bool        onlyMarriageable = false;
         bool        onlyHybrids      = false;
+        int         metFilter        = 0; // 0 = All, 1 = Met (status >= 1), 2 = Unmet (status == 0)
         int         recruitFilter    = 0; // 0 = All, 1 = Recruited (status >= 2), 2 = Pending (status < 2)
         bool        onlyFavorites    = false;
+        int         trustGiftFilter  = 0; // 0 = All, 1 = Any Trust Gift, 2 = Unique 100%, 3 = Witch Pool, 4 = Class Pool
+        std::string regionEn;             // empty = All regions
+        bool        showCheatOnly    = false; // default OFF; never hides met/recruited/favorited NPCs
+        bool        onlyCheatOnly    = false; // exclusive: list ONLY cheat-only NPCs (UI toggle sets both flags)
+        bool        hideMaxTrust     = false; // Hide NPCs at Trust >= 100 (keeps < 100, unmet, and romanced Affinity NPCs)
+        bool        onlyShopkeepers  = false; // Filter to active store vendors (kRoleShopkeeper)
         int         workerSubFilter  = 0; // 0 = All, 1 = Employable, 2 = Skill Workers, 3 = Comrades
         std::string disciplineEn;         // empty = All
         int         notableSubFilter = 0; // 0 = All, 1 = Timed Buffs, 2 = Gifts (durationS == 0), 3 = Hybrids
         int         synergyRelFilter = 0; // 0 = All, 1 = Friendly, 2 = Hostile
         bool        ptBr             = false; // Active UI language for alphabetical sorting
+        bool        spoilerMode      = false; // Hide unmet NPCs (except favorites) and unmet synergy partners
     };
 
     // Catalog & profile persistence lifecycle
@@ -146,10 +250,13 @@ namespace ml::Bonds
     const std::vector<BondNpc>&     All();
     const std::vector<BondSynergy>& Synergies();
     const std::vector<BondSkill>&   Skills();
+    const std::vector<BondReward>&  AllRewards();
     const BondNpc*                  Find(uint32_t charKey);
     const BondSkill*                FindSkill(uint32_t skillKey);
+    std::vector<BondReward>         RewardsOf(uint32_t charKey);
     std::vector<std::pair<uint32_t, uint8_t>> PartnersOf(uint32_t charKey);
     std::vector<std::string>        WorkerDisciplines();
+    std::vector<BondRegionOption>   RegionOptions(bool spoilerMode, bool showCheatOnly = false, bool onlyCheatOnly = false);
 
     // Gift group readable labels (53 itemgroupinfo keys -> EN / PT-BR)
     const char* GiftGroupLabel(uint32_t groupKey, bool ptBr);
@@ -167,7 +274,7 @@ namespace ml::Bonds
     std::vector<const BondNpc*>     QueryNpcs(const BondFilter& filter);
     std::vector<const BondSynergy*> QuerySynergies(const BondFilter& filter);
 
-    // Per-profile user state accessors / mutators
+    // Per-profile user state accessors / mutators (manual Phase 1 data)
     BondUserState StateOf(uint32_t charKey);
     void SetStatus(uint32_t charKey, uint8_t status);
     void SetRelState(uint32_t charKey, uint8_t relState);
@@ -175,12 +282,77 @@ namespace ml::Bonds
     void SetNote(uint32_t charKey, const std::string& note);
     void SetUserState(uint32_t charKey, const BondUserState& st);
 
-    // Sidebar progress counts (strictly actionable (roles & 15) != 0)
+    // Phase 2 read-only live state (kept strictly separate from manual state)
+    int16_t ClampLiveScore(int64_t rawScore);
+    uint8_t MergeMaritalState(uint8_t existing, uint8_t incoming);
+    // Non-destructive display merge: preserves any explicit manual override
+    // (manual.status != kStatusUnmet / manual.relState != kRelNone) and only
+    // enriches unset manual fields with live data.
+    uint8_t EffectiveStatus(const BondUserState& manual, const BondLiveState& live);
+    uint8_t EffectiveRelState(const BondUserState& manual, const BondLiveState& live);
+
+    BondLiveState    LiveStateOf(uint32_t charKey);
+    BondLiveSnapshot LiveSummary();
+    void ApplyLiveSnapshot(LiveSyncStatus status,
+                           const std::vector<std::pair<uint32_t, BondLiveState>>& entries,
+                           const BondLiveSnapshot& summary);
+    void ClearLiveState(LiveSyncStatus nextStatus = LiveSyncStatus::WaitingSave);
+
+    // Sidebar / header progress counts (strictly actionable (roles & 15) != 0)
     int ActionableTotalCount();
     int RecruitedActionableCount();
+    int RecruitedWorkerCount();
+    int RecruitedNonComradeCount();
+    int DiscoveredActionableCount();
+    int DiscoveredCount();
     int WorkerTotalCount();
     int NotableTotalCount();
     int HybridTotalCount();
+    int AllNamedTotalCount(bool showCheatOnly = false);
+    int CheatOnlyTotalCount();
+
+    // Spoiler mode & display helpers (persisted in CrimsonQoL.bonds.tsv, default OFF)
+    bool SpoilerMode();
+    void SetSpoilerMode(bool enabled);
+    inline bool EffectiveSpoilerMode(bool bondsSpoilerMode, bool globalNoSpoilers)
+    {
+        return bondsSpoilerMode || globalNoSpoilers;
+    }
+    inline bool ShouldShowCounts(bool spoilerMode)
+    {
+        return !spoilerMode;
+    }
+    bool IsNpcVisibleInSpoilerMode(const BondUserState& st, const BondLiveState& live);
+    bool IsNpcVisible(uint32_t charKey, bool spoilerMode);
+    bool IsCheatOnlyVisible(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool showCheatOnly);
+    bool ShouldMaskLocation(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode);
+    bool ShouldMaskTrustGift(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode);
+    int  VisibleActionableCount(bool spoilerMode);
+    int  VisibleAllNamedCount(bool spoilerMode, bool showCheatOnly = false);
+    int  VisibleWorkerCount(bool spoilerMode, bool showCheatOnly = false);
+    int  VisibleNotableCount(bool spoilerMode);
+    int  VisibleSynergyCount(bool spoilerMode);
+
+    // Parser helpers for unit tests (backward-compatible legacy 15-col and Option 3 19-col TSV lines)
+    bool ParseBondLineForTest(const std::string& line, BondNpc& out);
+    bool ParseRewardLineForTest(const std::string& line, BondReward& out);
+
+    // Language-gated secondary name subtitle: shown ONLY in PT-BR mode when distinct from nameEn.
+    inline const char* SecondaryNameForDisplay(const BondNpc& npc, bool ptBr)
+    {
+        if (!ptBr) return "";
+        if (npc.nameEn.empty() || npc.namePtBr.empty() || npc.nameEn == npc.namePtBr) return "";
+        return npc.nameEn.c_str();
+    }
+
+    // Subtle reminder note when a Marriageable NPC is currently employed/recruited.
+    inline bool ShouldShowEmployedMarriageNote(const BondNpc& npc,
+                                               const BondUserState& manual,
+                                               const BondLiveState& live)
+    {
+        if (npc.marriageable == 0) return false;
+        return (live.synced && live.liveRecruited) || manual.status == kStatusRecruited;
+    }
 
     // TSV note escaping helpers
     std::string EscapeNote(const std::string& raw);

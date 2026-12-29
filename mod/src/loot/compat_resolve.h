@@ -81,6 +81,39 @@ namespace ml::compat
                                      const uint8_t* slot3Buf, size_t slot3Len, uint64_t slot3Rva,
                                      uint64_t* outGlobalRva);
 
+    struct BondsLiveLayout
+    {
+        unsigned friendlyMgrOff      = 0; // pPlayerData + 0x140 (FriendlyManager)
+        unsigned friendlyMapOff      = 0; // pFriendlyMgr + 0x18 (_friendlyDataList HashMap)
+        unsigned affinityVecOff      = 0; // pFriendlyMgr + 0x38 (_playAbleAffinityDataList Vector<HashMap>)
+        unsigned friendlyEntryStride = 0; // 0x78
+        unsigned friendlyEntryExpOff = 0; // 0x08 (int64_t displayed Friendly/Affinity score)
+        unsigned friendlyEntryRowOff = 0; // 0x64 (uint16_t characterinfo row)
+        bool     friendlyValid       = false;
+
+        unsigned fieldMgrOff         = 0; // pPlayerData + 0x168 (FieldManager)
+        unsigned maritalVecPtrOff    = 0; // pFieldMgr + 0x2B0 (Vector<Vector<MaritalEntry>> data)
+        unsigned maritalVecCountOff  = 0; // pFieldMgr + 0x2B8 (Vector<Vector<MaritalEntry>> size)
+        unsigned maritalEntryStride  = 0; // 0x38
+        unsigned maritalCharRowOff   = 0; // 0x0C (uint16_t characterinfo row)
+        unsigned maritalStateOff     = 0; // 0x0E (uint8_t 0=Single,1=Dating,2=Married,3=Divorced)
+        bool     maritalValid        = false;
+    };
+
+    bool ExtractFriendlyOffsetsFromCode(const uint8_t* getFriendlyBuf, size_t getFriendlyLen, uint64_t getFriendlyRva,
+                                        const uint8_t* getAffinityBuf, size_t getAffinityLen, uint64_t getAffinityRva,
+                                        const uint8_t* findAffBuf, size_t findAffLen,
+                                        const uint8_t* savePreBuf, size_t savePreLen,
+                                        const uint8_t* saveLoopBuf, size_t saveLoopLen,
+                                        uint64_t expectedCharTableRva,
+                                        BondsLiveLayout* out);
+
+    bool ExtractMaritalOffsetsFromCode(const uint8_t* isMarriedPreBuf, size_t isMarriedPreLen,
+                                       const uint8_t* isMarriedLoopBuf, size_t isMarriedLoopLen,
+                                       const uint8_t* findByRowPreBuf, size_t findByRowPreLen,
+                                       const uint8_t* findByRowLoopBuf, size_t findByRowLoopLen,
+                                       BondsLiveLayout* out);
+
     // Read-only PE image backed by a byte buffer (no LoadLibrary, no code execution).
     class ReadOnlyPeImage
     {
@@ -118,6 +151,7 @@ namespace ml::compat
         bool FindUserManagerGlobalInImage(uint64_t* outGlobalRva,
                                           uint64_t* outSlotFnRva = nullptr,
                                           uint64_t* outHelperRva = nullptr) const;
+        bool FindBondsLiveLayoutInImage(uint64_t expectedCharTableRva, BondsLiveLayout* out) const;
 
     private:
         std::vector<uint8_t> m_bytes;

@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include "compat_resolve.h"
 #include <cstring>
 
 #include "bucketcap.h"
@@ -33,6 +34,14 @@ namespace ml::game
         uintptr_t initBuckets = 0;   // InitBuckets(holder, ...), in .sxdata
         uintptr_t applyInvExpand = 0;// ApplyInventoryExpand(bucket, outErr, delta)
         uintptr_t setInvExpand = 0;  // SetInventoryExpand(holder, outErr, type, expand)
+        uintptr_t serverExpandInvItem = 0;  // ServerExpandInvItem(holder, outErr, ...)
+        uintptr_t serverApplyExpandMem = 0; // ServerApplyExpandMem(holder, outErr, ...)
+        uintptr_t holderExpandInv = 0;      // HolderExpandInv(holder, outErr, ...)
+        uintptr_t holderExpandSlotNoLock = 0; // HolderExpandSlotNoLock(holder, outErr, invType, delta), in .text
+        uintptr_t checkInvMaxSlotCount = 0; // CheckInventoryMaxSlotCount [420](condNode, execCtx)
+        uintptr_t getActorBucketCap = 0;    // GetActorBucketCap(actor, invType) -> uint16_t cap, in .text
+        uintptr_t vendorExpandPrecheckRet = 0; // Return address (+0x0D) of vendor BuyFromShop pre-check call
+        uintptr_t getInvInfo = 0;           // GetInvInfo(invTypeTable, bucketType) -> InventoryInfo*
         uintptr_t sendPin = 0;       // SendCreatePinReq(owner, 0, &key, &pos3, &shape, &icon, &isTrace)
         uintptr_t sendDest = 0;      // SendCreateOrChangeSelfDestinationReq(owner, 0, &pos3, &enable)
         uintptr_t setNavDest = 0;    // SetWorldMapNavigationTarget(nullptr, &destDesc, &pos3)
@@ -361,6 +370,9 @@ namespace ml::game
     int      InvTypeRows(InvTypeRow* out, int max, uint32_t* countOut);
     uint16_t InvTypeLookup(uint16_t key);
     int      InvTypeKeysFor(uint16_t value, uint16_t* out, int max);   // the key of the type at row `value`
+    // Looks up InventoryInfo+0x0E (baseSlots) and +0x12 (vanilla maxCap) for
+    // `bucketType` via InvTypeTable (and GetInvInfo fallback if lazy-unloaded).
+    bool     LookupInvInfoCaps(uint16_t bucketType, uint16_t* outBaseSlots, uint16_t* outMaxCap);
     int  InventoryCount();
     // Slots across every bucket the reader can see, 0 when it cannot tell.
     int  InventoryCapacity();
@@ -429,4 +441,7 @@ namespace ml::game
     // "knowledgeInfo" lea r8 -> vtable slot 4 -> slot 2/3 chain, cached in
     // offsets_cache). Returns 0 (fail-closed) when unresolved.
     uintptr_t KnowledgeTableGlobal();
+    // Dynamically resolved PlayerData/FriendlyManager/FieldManager layout for
+    // read-only Bonds Phase 2 live sync. Both flags default to false (fail-closed).
+    const compat::BondsLiveLayout& BondsLayout();
 }

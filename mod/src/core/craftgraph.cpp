@@ -1,10 +1,14 @@
 #include "core/craftgraph.h"
 
 #include <algorithm>
+#include <cstring>
 #include <map>
 #include <set>
 
 #include "core/checklist.h"
+#include "core/itemdb.h"
+#include "core/locpack.h"
+#include "core/text.h"
 
 namespace ml
 {
@@ -195,6 +199,24 @@ namespace CraftGraph
         return res;
     }
 
+    namespace
+    {
+        std::string ResolveLiveItemName(uint32_t key)
+        {
+            if (!key) return std::string();
+            std::string loc = LocPack::CopyItemName(key);
+            if (!loc.empty()) return loc;
+            const char* lang = Text::Language();
+            if (lang && _strnicmp(lang, "pt", 2) == 0)
+            {
+                const std::string& pt = Checklist::PtBrName(key);
+                if (!pt.empty()) return pt;
+            }
+            if (const Item* it = ItemDb::Find(key)) return it->name;
+            return std::string();
+        }
+    }
+
     Result BuildLive(uint32_t productKey, int quantity, const Limits& limits)
     {
         Recipes::BuildIndex();
@@ -206,7 +228,10 @@ namespace CraftGraph
             if (!i.tagSpec.empty()) return Checklist::TagCount(i.tagSpec);
             return i.key ? Checklist::BagCount(i.key) : 0;
         };
-        return Build(productKey, quantity, recipes, have, nullptr, limits);
+        const NameFn nameOf = [](uint32_t key) -> std::string {
+            return ResolveLiveItemName(key);
+        };
+        return Build(productKey, quantity, recipes, have, nameOf, limits);
     }
 
     std::vector<RawNeed> BuildBatchLive(const std::vector<std::pair<uint32_t, int>>& targets,
@@ -222,8 +247,12 @@ namespace CraftGraph
             return i.key ? Checklist::BagCount(i.key) : 0;
         };
 
+        const NameFn nameOf = [](uint32_t key) -> std::string {
+            return ResolveLiveItemName(key);
+        };
+
         Ctx c;
-        c.recipes = &recipes; c.have = &have; c.limits = limits;
+        c.recipes = &recipes; c.have = &have; c.nameOf = &nameOf; c.limits = limits;
         Stock stock;
         std::map<std::pair<uint32_t, std::string>, RawNeed> acc;
         std::vector<std::string> stations;

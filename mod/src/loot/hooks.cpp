@@ -1,6 +1,7 @@
 #include "hooks.h"
 
 #include <Windows.h>
+#include <intrin.h>
 #include <cstring>
 
 #include "bucketcap.h"
@@ -32,6 +33,8 @@ namespace ml::loot::hooks
 
     static Fn8       oMove = nullptr,  oArea = nullptr, oArm = nullptr;
     static Fn8       oInitBuckets = nullptr, oApplyInvExpand = nullptr, oSetInvExpand = nullptr;
+    static Fn8       oServerExpandInvItem = nullptr, oServerApplyExpandMem = nullptr, oHolderExpandInv = nullptr;
+    static Fn8       oHolderExpandSlotNoLock = nullptr;
     static std::atomic<uint16_t> g_bagBucketType{ 0xFFFF };
     static ml::loot::PlayerHolderSet g_playerHolders;
     static SRWLOCK g_capSkipLock = SRWLOCK_INIT;
@@ -70,16 +73,25 @@ namespace ml::loot::hooks
         {
             uintptr_t bk = 0;
             if (!ml::loot::detail::SafeReadPtr(barr + 8ull * i, &bk)) continue;
-            uint16_t btype = 0xFFFF, cap = 0, reqExp = 0, exp = 0;
+            uint16_t btype = 0xFFFF, cap = 0, reqExp = 0, exp = 0, setExp = 0;
             ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Type, &btype);
             if (!ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &cap)) continue;
             ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_ReqExpands, &reqExp);
             ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &exp);
+            ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &setExp);
             WarnIfBucketExpandsCorrupt(bk, btype, cap, reqExp, exp);
-            AcquireSRWLockExclusive(&g_capStateLock);
-            if (overwriteExisting) g_vanillaCaps.Set(bk, cap);
-            else                   g_vanillaCaps.RecordIfMissing(bk, cap);
-            ReleaseSRWLockExclusive(&g_capStateLock);
+
+            uint16_t baseSlots = 0, maxCap = 0;
+            const bool hasInvInfo = (btype != 0xFFFF) && game::LookupInvInfoCaps(btype, &baseSlots, &maxCap);
+            const uint16_t effExp = ml::loot::EffectiveBucketExpands(exp, setExp);
+            uint16_t safeVanilla = 0;
+            if (ml::loot::ComputeSafeVanillaBaseline(cap, effExp, hasInvInfo, baseSlots, maxCap, &safeVanilla))
+            {
+                AcquireSRWLockExclusive(&g_capStateLock);
+                if (overwriteExisting) g_vanillaCaps.Set(bk, safeVanilla);
+                else                   g_vanillaCaps.RecordIfMissing(bk, safeVanilla);
+                ReleaseSRWLockExclusive(&g_capStateLock);
+            }
         }
     }
 
@@ -2246,8 +2258,11 @@ namespace ml::loot::hooks
             AcquireSRWLockExclusive(&g_capSkipLock);
             g_capSkippedN = 0;
             ReleaseSRWLockExclusive(&g_capSkipLock);
+            // Keep g_vanillaCaps intact across transient >20 m ForgetHolder()
+            // scan pauses so inflated buckets are never re-recorded as vanilla
+            // baselines; InitBuckets overwrites entries on fresh buckets and
+            // Remove() clears the cache on full teardown.
             AcquireSRWLockExclusive(&g_capStateLock);
-            g_vanillaCaps.Clear();
             g_pendingHolders.Clear();
             ReleaseSRWLockExclusive(&g_capStateLock);
             ResetCapAuditState();
@@ -2447,20 +2462,25 @@ namespace ml::loot::hooks
         // vanilla cap guarantees ClampExpandDelta never sees an inflated +0x14.
         const uint16_t targetType = static_cast<uint16_t>(a3 & 0xFFFFu);
         const uintptr_t targetBk = FindBucketByTypeInHolder(reinterpret_cast<void*>(a1), targetType);
+        uint16_t baseSlots = 0, maxCap = 0;
+        const bool hasInvInfo = (targetType != 0xFFFF) && game::LookupInvInfoCaps(targetType, &baseSlots, &maxCap);
         if (targetBk)
         {
-            uint16_t curCap = 0, curReq = 0, curExp = 0;
+            uint16_t curCap = 0, curReq = 0, curExp = 0, curSetExp = 0;
             if (ml::loot::detail::SafeRead16(targetBk + ml::sig::kOff_Bucket_Cap, &curCap))
             {
                 ml::loot::detail::SafeRead16(targetBk + ml::loot::kOff_Bucket_ReqExpands, &curReq);
                 ml::loot::detail::SafeRead16(targetBk + ml::sig::kOff_Bucket_Expands, &curExp);
+                ml::loot::detail::SafeRead16(targetBk + ml::loot::kOff_Bucket_SetExpands, &curSetExp);
                 WarnIfBucketExpandsCorrupt(targetBk, targetType, curCap, curReq, curExp);
                 uint16_t savedVanilla = 0;
                 AcquireSRWLockShared(&g_capStateLock);
                 const bool hasSaved = g_vanillaCaps.Find(targetBk, &savedVanilla);
                 ReleaseSRWLockShared(&g_capStateLock);
+                const uint16_t effExp = ml::loot::EffectiveBucketExpands(curExp, curSetExp);
                 const ml::loot::ExpandRestorePlan plan =
-                    ml::loot::PlanVanillaCapRestoreForExpand(curCap, curExp, hasSaved, savedVanilla);
+                    ml::loot::PlanVanillaCapRestoreForExpand(curCap, effExp, hasSaved, savedVanilla,
+                                                             hasInvInfo, baseSlots, maxCap);
                 if (plan.shouldRestore)
                     ml::loot::detail::SafeWrite16(targetBk + ml::sig::kOff_Bucket_Cap, plan.restoreCap);
             }
@@ -2468,15 +2488,21 @@ namespace ml::loot::hooks
         const uint64_t r = oSetInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
         if (targetBk)
         {
-            uint16_t postCap = 0, postReq = 0, postExp = 0;
+            uint16_t postCap = 0, postReq = 0, postExp = 0, postSetExp = 0;
             if (ml::loot::detail::SafeRead16(targetBk + ml::sig::kOff_Bucket_Cap, &postCap))
             {
                 ml::loot::detail::SafeRead16(targetBk + ml::loot::kOff_Bucket_ReqExpands, &postReq);
                 ml::loot::detail::SafeRead16(targetBk + ml::sig::kOff_Bucket_Expands, &postExp);
+                ml::loot::detail::SafeRead16(targetBk + ml::loot::kOff_Bucket_SetExpands, &postSetExp);
                 WarnIfBucketExpandsCorrupt(targetBk, targetType, postCap, postReq, postExp);
-                AcquireSRWLockExclusive(&g_capStateLock);
-                g_vanillaCaps.Set(targetBk, postCap);
-                ReleaseSRWLockExclusive(&g_capStateLock);
+                uint16_t safePost = 0;
+                if (ml::loot::ComputeSafeVanillaBaseline(postCap, ml::loot::EffectiveBucketExpands(postExp, postSetExp),
+                                                         hasInvInfo, baseSlots, maxCap, &safePost))
+                {
+                    AcquireSRWLockExclusive(&g_capStateLock);
+                    g_vanillaCaps.Set(targetBk, safePost);
+                    ReleaseSRWLockExclusive(&g_capStateLock);
+                }
             }
         }
         ApplyConfiguredBucketCapsIfPlayer("SetInventoryExpand", a1, false);
@@ -2487,7 +2513,9 @@ namespace ml::loot::hooks
                                            uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
     {
         const uintptr_t bk = static_cast<uintptr_t>(a1);
-        uint16_t preType = 0xFFFF, preCap = 0, preReq = 0, preExp = 0;
+        uint16_t preType = 0xFFFF, preCap = 0, preReq = 0, preExp = 0, preSetExp = 0;
+        uint16_t baseSlots = 0, maxCap = 0;
+        bool hasInvInfo = false;
         bool hasSavedVanilla = false;
         ml::loot::ExpandRestorePlan plan{};
         if (ml::loot::detail::PlausiblePtr(bk) &&
@@ -2496,30 +2524,40 @@ namespace ml::loot::hooks
             ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Type, &preType);
             ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_ReqExpands, &preReq);
             ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &preExp);
+            ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &preSetExp);
             WarnIfBucketExpandsCorrupt(bk, preType, preCap, preReq, preExp);
+            hasInvInfo = (preType != 0xFFFF) && game::LookupInvInfoCaps(preType, &baseSlots, &maxCap);
             uint16_t savedVanilla = 0;
             AcquireSRWLockShared(&g_capStateLock);
             hasSavedVanilla = g_vanillaCaps.Find(bk, &savedVanilla);
             ReleaseSRWLockShared(&g_capStateLock);
-            plan = ml::loot::PlanVanillaCapRestoreForExpand(preCap, preExp, hasSavedVanilla, savedVanilla);
+            const uint16_t effExp = ml::loot::EffectiveBucketExpands(preExp, preSetExp);
+            plan = ml::loot::PlanVanillaCapRestoreForExpand(preCap, effExp, hasSavedVanilla, savedVanilla,
+                                                            hasInvInfo, baseSlots, maxCap);
             if (plan.shouldRestore)
                 ml::loot::detail::SafeWrite16(bk + ml::sig::kOff_Bucket_Cap, plan.restoreCap);
         }
 
         const uint64_t r = oApplyInvExpand(a1, a2, a3, a4, a5, a6, a7, a8);
 
-        uint16_t postCap = 0, postReq = 0, postExp = 0;
+        uint16_t postCap = 0, postReq = 0, postExp = 0, postSetExp = 0;
+        uint16_t safePost = 0;
+        bool hasSafePost = false;
         const bool readPost = ml::loot::detail::PlausiblePtr(bk) &&
                               ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &postCap);
         if (readPost)
         {
             ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_ReqExpands, &postReq);
             ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &postExp);
+            ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &postSetExp);
             WarnIfBucketExpandsCorrupt(bk, preType, postCap, postReq, postExp);
-            if (plan.shouldRestore || hasSavedVanilla)
+            hasSafePost = ml::loot::ComputeSafeVanillaBaseline(
+                postCap, ml::loot::EffectiveBucketExpands(postExp, postSetExp),
+                hasInvInfo, baseSlots, maxCap, &safePost);
+            if (hasSafePost && (plan.shouldRestore || hasSavedVanilla))
             {
                 AcquireSRWLockExclusive(&g_capStateLock);
-                g_vanillaCaps.Set(bk, postCap);
+                g_vanillaCaps.Set(bk, safePost);
                 ReleaseSRWLockExclusive(&g_capStateLock);
             }
         }
@@ -2554,10 +2592,10 @@ namespace ml::loot::hooks
             LogCapSkippedOnce("ApplyInventoryExpand", static_cast<uintptr_t>(a1));
             return r;
         }
-        if (readPost)
+        if (hasSafePost)
         {
             AcquireSRWLockExclusive(&g_capStateLock);
-            g_vanillaCaps.Set(bk, postCap);
+            g_vanillaCaps.Set(bk, safePost);
             ReleaseSRWLockExclusive(&g_capStateLock);
         }
         // ApplyInventoryExpand takes a single Bucket* in rcx (a1). Apply the
@@ -2587,6 +2625,368 @@ namespace ml::loot::hooks
         return r;
     }
 
+    // Shared pre/post vanilla-cap restore wrapper for holder-level inventory
+    // expansion routines that inline/call ClampExpandDelta (ServerExpandInvItem
+    // 0x142FB6000, ServerApplyExpandMem 0x142FC2FD0, HolderExpandInv 0x140B697D0,
+    // HolderExpandSlotNoLock 0x14C92A1D0).
+    // Restores any inflated player buckets on `holder` to their saved vanilla cap
+    // before invoking the original so ClampExpandDelta computes the true vanilla
+    // delta and `maxCap == bucket.cap` checks never trip eErrNoInvalidCount
+    // (298648703), then records updated vanilla caps and re-applies configured
+    // bag/storage caps.
+    struct ExpandDiagEntry
+    {
+        uintptr_t holder   = 0;
+        uint16_t  btype    = 0xFFFF;
+        uint16_t  fromCap  = 0;
+        uint16_t  toCap    = 0;
+        bool      restored = false;
+        DWORD     lastMs   = 0;
+    };
+    static ExpandDiagEntry g_expandDiag[8] = {};
+    static int             g_expandDiagN = 0;
+
+    static bool ShouldLogExpandDiag(uintptr_t holder, uint16_t btype,
+                                    uint16_t fromCap, uint16_t toCap, bool restored)
+    {
+        const DWORD now = GetTickCount();
+        bool allow = false;
+        AcquireSRWLockExclusive(&g_capStateLock);
+        int idx = -1;
+        for (int i = 0; i < g_expandDiagN; ++i)
+        {
+            if (g_expandDiag[i].holder == holder && g_expandDiag[i].btype == btype)
+            {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0)
+        {
+            idx = (g_expandDiagN < 8) ? g_expandDiagN++ : 0;
+            g_expandDiag[idx] = { holder, btype, fromCap, toCap, restored, now };
+            allow = true;
+        }
+        else
+        {
+            ExpandDiagEntry& e = g_expandDiag[idx];
+            const bool changed = (e.fromCap != fromCap || e.toCap != toCap || e.restored != restored);
+            if (changed || (now - e.lastMs) >= 10000)
+            {
+                e.fromCap = fromCap;
+                e.toCap = toCap;
+                e.restored = restored;
+                e.lastMs = now;
+                allow = true;
+            }
+        }
+        ReleaseSRWLockExclusive(&g_capStateLock);
+        return allow;
+    }
+
+    static uint64_t WrapHolderExpandCall(const char* what, Fn8 origFn,
+                                         uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                         uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        uintptr_t trackedBk[64] = {};
+        uint16_t  trackedType[64] = {};
+        bool      trackedHasInvInfo[64] = {};
+        uint16_t  trackedBase[64] = {};
+        uint16_t  trackedMax[64] = {};
+        int       trackedN = 0;
+
+        const uintptr_t holder = static_cast<uintptr_t>(a1);
+        uintptr_t barr = 0;
+        uint32_t bn = 0;
+        if (ml::loot::detail::PlausiblePtr(holder) &&
+            ml::loot::detail::SafeReadPtr(holder + ml::sig::kOff_Inv_Buckets, &barr) &&
+            ml::loot::detail::SafeRead32(holder + ml::sig::kOff_Inv_BucketN, &bn) &&
+            bn > 0 && bn <= 64)
+        {
+            for (uint32_t i = 0; i < bn; ++i)
+            {
+                uintptr_t bk = 0;
+                if (!ml::loot::detail::SafeReadPtr(barr + 8ull * i, &bk)) continue;
+                uint16_t btype = 0xFFFF, curCap = 0, curReq = 0, curExp = 0, curSetExp = 0;
+                if (!ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &curCap)) continue;
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Type, &btype);
+                ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_ReqExpands, &curReq);
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &curExp);
+                ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &curSetExp);
+                WarnIfBucketExpandsCorrupt(bk, btype, curCap, curReq, curExp);
+
+                uint16_t baseSlots = 0, maxCap = 0;
+                const bool hasInvInfo = (btype != 0xFFFF) && game::LookupInvInfoCaps(btype, &baseSlots, &maxCap);
+                const uint16_t effExp = ml::loot::EffectiveBucketExpands(curExp, curSetExp);
+
+                uint16_t savedVanilla = 0;
+                AcquireSRWLockShared(&g_capStateLock);
+                const bool hasSaved = g_vanillaCaps.Find(bk, &savedVanilla);
+                ReleaseSRWLockShared(&g_capStateLock);
+
+                const ml::loot::ExpandRestorePlan plan =
+                    ml::loot::PlanVanillaCapRestoreForExpand(curCap, effExp, hasSaved, savedVanilla,
+                                                             hasInvInfo, baseSlots, maxCap);
+                if (plan.shouldRestore)
+                {
+                    ml::loot::detail::SafeWrite16(bk + ml::sig::kOff_Bucket_Cap, plan.restoreCap);
+                    if (ShouldLogExpandDiag(holder, btype, curCap, plan.restoreCap, true))
+                        LOG("[cap] %s pre-restore holder=%p t%u cap=%u->%u (exp=%u base=%u max=%u reason=%s)",
+                            what, reinterpret_cast<void*>(holder), static_cast<unsigned>(btype),
+                            static_cast<unsigned>(curCap), static_cast<unsigned>(plan.restoreCap),
+                            static_cast<unsigned>(effExp), static_cast<unsigned>(baseSlots),
+                            static_cast<unsigned>(maxCap), plan.usedDerived ? "derived" : "saved");
+                }
+                else if (hasInvInfo && maxCap > 0 && curCap > maxCap)
+                {
+                    if (ShouldLogExpandDiag(holder, btype, curCap, curCap, false))
+                        LOG("[cap] %s inflated bucket not restored holder=%p t%u cap=%u > max=%u (exp=%u base=%u corrupt=%d hasSaved=%d saved=%u)",
+                            what, reinterpret_cast<void*>(holder), static_cast<unsigned>(btype),
+                            static_cast<unsigned>(curCap), static_cast<unsigned>(maxCap),
+                            static_cast<unsigned>(effExp), static_cast<unsigned>(baseSlots),
+                            plan.corruptExpands ? 1 : 0, hasSaved ? 1 : 0, static_cast<unsigned>(savedVanilla));
+                }
+
+                if ((plan.shouldRestore || hasSaved || hasInvInfo) && trackedN < 64)
+                {
+                    trackedBk[trackedN] = bk;
+                    trackedType[trackedN] = btype;
+                    trackedHasInvInfo[trackedN] = hasInvInfo;
+                    trackedBase[trackedN] = baseSlots;
+                    trackedMax[trackedN] = maxCap;
+                    ++trackedN;
+                }
+            }
+        }
+
+        const uint64_t r = origFn(a1, a2, a3, a4, a5, a6, a7, a8);
+
+        for (int i = 0; i < trackedN; ++i)
+        {
+            const uintptr_t bk = trackedBk[i];
+            uint16_t postCap = 0, postReq = 0, postExp = 0, postSetExp = 0;
+            if (ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &postCap))
+            {
+                ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_ReqExpands, &postReq);
+                ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &postExp);
+                ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &postSetExp);
+                WarnIfBucketExpandsCorrupt(bk, trackedType[i], postCap, postReq, postExp);
+                uint16_t safePost = 0;
+                if (ml::loot::ComputeSafeVanillaBaseline(
+                        postCap, ml::loot::EffectiveBucketExpands(postExp, postSetExp),
+                        trackedHasInvInfo[i], trackedBase[i], trackedMax[i], &safePost))
+                {
+                    AcquireSRWLockExclusive(&g_capStateLock);
+                    g_vanillaCaps.Set(bk, safePost);
+                    ReleaseSRWLockExclusive(&g_capStateLock);
+                }
+            }
+        }
+
+        ApplyConfiguredBucketCapsIfPlayer(what, a1, false);
+        return r;
+    }
+
+    static FnCondition oCheckInvMaxSlotCount = nullptr;
+    static uint64_t    g_checkMaxSlotLastLogKey = 0;
+
+    using FnGetActorBucketCap = uint16_t (*)(void*, uint16_t);
+    static FnGetActorBucketCap oGetActorBucketCap = nullptr;
+    static uintptr_t           g_vendorExpandPrecheckRet = 0;
+    static uint64_t            g_vendorPrecheckLastLogKey = 0;
+
+    static void* ResolvePlayerHolderForConditionCtx(void* ctx)
+    {
+        const uintptr_t c = reinterpret_cast<uintptr_t>(ctx);
+        if (!ml::loot::detail::PlausiblePtr(c)) return nullptr;
+
+        for (int i = 0; i < 2; ++i)
+        {
+            uintptr_t actor = 0;
+            if (!ml::loot::detail::SafeReadPtr(c + kOff_Ctx_Entity[i], &actor) || !actor)
+                continue;
+
+            uint32_t eid = 0;
+            if (!game::Eid(actor, &eid) || eid == 0)
+                continue;
+
+            if (static_cast<uint8_t>(eid >> 24) != game::kTagPlayer)
+                continue;
+
+            if (MatchesKnownPlayerOwnerEid(eid))
+            {
+                if (void* const srv = g_playerHolders.Server()) return srv;
+                const uintptr_t directHolder = game::HolderNow(actor);
+                if (directHolder &&
+                    g_playerHolders.MatchesOrAdoptServer(reinterpret_cast<void*>(directHolder)))
+                    return g_playerHolders.Server() ? g_playerHolders.Server() : reinterpret_cast<void*>(directHolder);
+                if (void* const cli = g_playerHolders.Client()) return cli;
+            }
+            else
+            {
+                const uintptr_t directHolder = game::HolderNow(actor);
+                if (directHolder &&
+                    g_playerHolders.MatchesOrAdoptServer(reinterpret_cast<void*>(directHolder)))
+                    return g_playerHolders.Server() ? g_playerHolders.Server() : reinterpret_cast<void*>(directHolder);
+            }
+            // Slot 0 was a player entity that did not match our known player holder; do not guess via slot 1.
+            if (i == 0) return nullptr;
+        }
+        return nullptr;
+    }
+
+    // Pure read-only hook on CheckInventoryMaxSlotCount [420] (0x1425F0A20):
+    // never mutates Bucket::cap (+0x14). Calls the original first, then when a
+    // known player's bucket cap is inflated above InventoryInfo->maxCap (+0x12)
+    // and expands are uncorrupted, evaluates (derivedVanilla != maxCap) ? 1 : 0
+    // so vanilla-maxed players (e.g. 240/240) receive the sellable Medium Bag
+    // (1003852) instead of wasting the +3 auto-expand branch.
+    static uint64_t hkCheckInventoryMaxSlotCount(void* self, void* ctx, void* a3, void* a4)
+    {
+        const uint64_t orig = oCheckInvMaxSlotCount ? oCheckInvMaxSlotCount(self, ctx, a3, a4) : kCondUnknown;
+        if (orig > 1u) return orig;
+
+        uint16_t invType = 0xFFFF;
+        if (!ml::loot::detail::PlausiblePtr(reinterpret_cast<uintptr_t>(self)) ||
+            !ml::loot::detail::SafeRead16(reinterpret_cast<uintptr_t>(self) + kOff_CondArg, &invType) ||
+            invType == 0xFFFF)
+            return orig;
+
+        uint16_t baseSlots = 0, maxCap = 0;
+        if (!game::LookupInvInfoCaps(invType, &baseSlots, &maxCap) || maxCap == 0)
+            return orig;
+
+        void* const holder = ResolvePlayerHolderForConditionCtx(ctx);
+        if (!holder) return orig;
+
+        const uintptr_t bk = FindBucketByTypeInHolder(holder, invType);
+        if (!bk) return orig;
+
+        uint16_t curCap = 0, curExp = 0, curSetExp = 0;
+        if (!ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &curCap))
+            return orig;
+        ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &curExp);
+        ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &curSetExp);
+
+        const uint16_t effExp = ml::loot::EffectiveBucketExpands(curExp, curSetExp);
+        const uint8_t adj = ml::loot::EvaluateCheckInventoryMaxSlotCount(
+            static_cast<uint8_t>(orig), curCap, effExp, baseSlots, maxCap);
+        if (adj != static_cast<uint8_t>(orig))
+        {
+            const uint64_t key = (static_cast<uint64_t>(invType) << 40)
+                               | (static_cast<uint64_t>(curCap) << 24)
+                               | (static_cast<uint64_t>(effExp) << 8)
+                               | static_cast<uint64_t>(adj);
+            bool doLog = false;
+            AcquireSRWLockExclusive(&g_capStateLock);
+            if (g_checkMaxSlotLastLogKey != key) { g_checkMaxSlotLastLogKey = key; doLog = true; }
+            ReleaseSRWLockExclusive(&g_capStateLock);
+            if (doLog)
+                LOG("[cap] CheckInventoryMaxSlotCount t%u override: %u -> %u (cap=%u exp=%u base=%u max=%u)",
+                    static_cast<unsigned>(invType), static_cast<unsigned>(orig), static_cast<unsigned>(adj),
+                    static_cast<unsigned>(curCap), static_cast<unsigned>(effExp),
+                    static_cast<unsigned>(baseSlots), static_cast<unsigned>(maxCap));
+        }
+        return adj;
+    }
+
+    // Pure read-only hook on GetActorBucketCap (0x14B40D3F0), strictly gated to
+    // the single vendor BuyFromShop pre-check call site (`g_vendorExpandPrecheckRet`,
+    // RVA +0x307641A). All other callers pass straight through untouched.
+    // Never mutates Bucket::cap (+0x14): returns derivedVanilla = min(base+exp, maxCap)
+    // only for a verified known player whose bucket cap is inflated above maxCap,
+    // allowing players below 240 real slots to buy vendor bag expansions while
+    // keeping vanilla-maxed players (240/240) blocked just like vanilla.
+    static uint16_t hkGetActorBucketCap(void* actor, uint16_t invType)
+    {
+        const uint16_t origCap = oGetActorBucketCap ? oGetActorBucketCap(actor, invType) : 0;
+        const uintptr_t retSite = g_vendorExpandPrecheckRet;
+        if (!retSite || reinterpret_cast<uintptr_t>(_ReturnAddress()) != retSite)
+            return origCap;
+
+        uint16_t baseSlots = 0, maxCap = 0;
+        if (!game::LookupInvInfoCaps(invType, &baseSlots, &maxCap) || maxCap == 0 || origCap <= maxCap)
+            return origCap;
+
+        const uintptr_t actorAddr = reinterpret_cast<uintptr_t>(actor);
+        if (!ml::loot::detail::PlausiblePtr(actorAddr))
+            return origCap;
+
+        void* holder = nullptr;
+        uint32_t eid = 0;
+        if (game::Eid(actorAddr, &eid) && eid != 0 &&
+            static_cast<uint8_t>(eid >> 24) == game::kTagPlayer)
+        {
+            const uintptr_t directHolder = game::HolderNow(actorAddr);
+            if (directHolder &&
+                g_playerHolders.MatchesOrAdoptServer(reinterpret_cast<void*>(directHolder)))
+            {
+                holder = reinterpret_cast<void*>(directHolder);
+            }
+            else if (MatchesKnownPlayerOwnerEid(eid))
+            {
+                holder = g_playerHolders.Server() ? g_playerHolders.Server() : g_playerHolders.Client();
+            }
+        }
+        if (!holder)
+            return origCap;
+
+        const uintptr_t bk = FindBucketByTypeInHolder(holder, invType);
+        if (!bk)
+            return origCap;
+
+        uint16_t curCap = 0, curExp = 0, curSetExp = 0;
+        if (!ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Cap, &curCap))
+            return origCap;
+        ml::loot::detail::SafeRead16(bk + ml::sig::kOff_Bucket_Expands, &curExp);
+        ml::loot::detail::SafeRead16(bk + ml::loot::kOff_Bucket_SetExpands, &curSetExp);
+
+        const uint16_t effExp = ml::loot::EffectiveBucketExpands(curExp, curSetExp);
+        const uint16_t adjCap = ml::loot::EvaluateVendorExpandCapPrecheck(
+            origCap, curCap, effExp, baseSlots, maxCap);
+        if (adjCap != origCap)
+        {
+            const uint64_t key = (static_cast<uint64_t>(invType) << 48)
+                               | (static_cast<uint64_t>(origCap) << 32)
+                               | (static_cast<uint64_t>(effExp) << 16)
+                               | static_cast<uint64_t>(adjCap);
+            bool doLog = false;
+            AcquireSRWLockExclusive(&g_capStateLock);
+            if (g_vendorPrecheckLastLogKey != key) { g_vendorPrecheckLastLogKey = key; doLog = true; }
+            ReleaseSRWLockExclusive(&g_capStateLock);
+            if (doLog)
+                LOG("[cap] VendorExpandPrecheck t%u cap override: %u -> %u (exp=%u base=%u max=%u)",
+                    static_cast<unsigned>(invType), static_cast<unsigned>(origCap),
+                    static_cast<unsigned>(adjCap), static_cast<unsigned>(effExp),
+                    static_cast<unsigned>(baseSlots), static_cast<unsigned>(maxCap));
+        }
+        return adjCap;
+    }
+
+    static uint64_t hkServerExpandInvItem(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                          uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        return WrapHolderExpandCall("ServerExpandInvItem", oServerExpandInvItem, a1, a2, a3, a4, a5, a6, a7, a8);
+    }
+
+    static uint64_t hkServerApplyExpandMem(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                           uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        return WrapHolderExpandCall("ServerApplyExpandMem", oServerApplyExpandMem, a1, a2, a3, a4, a5, a6, a7, a8);
+    }
+
+    static uint64_t hkHolderExpandInv(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                      uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        return WrapHolderExpandCall("HolderExpandInv", oHolderExpandInv, a1, a2, a3, a4, a5, a6, a7, a8);
+    }
+
+    static uint64_t hkHolderExpandSlotNoLock(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4,
+                                             uint64_t a5, uint64_t a6, uint64_t a7, uint64_t a8)
+    {
+        return WrapHolderExpandCall("HolderExpandSlotNoLock", oHolderExpandSlotNoLock, a1, a2, a3, a4, a5, a6, a7, a8);
+    }
+
     static void InstallCapacityHooks(const game::Fns& f)
     {
         const bool a = Hook("init buckets", f.initBuckets,
@@ -2595,8 +2995,25 @@ namespace ml::loot::hooks
                             reinterpret_cast<void*>(&hkApplyInventoryExpand), reinterpret_cast<void**>(&oApplyInvExpand));
         const bool c = Hook("set inventory expand", f.setInvExpand,
                             reinterpret_cast<void*>(&hkSetInventoryExpand), reinterpret_cast<void**>(&oSetInvExpand));
-        LOG("[cap] capacity hooks: InitBuckets=%s, ApplyInventoryExpand=%s, SetInventoryExpand=%s (bagMax=%d, storageMax=%d)",
+        const bool d = Hook("server expand inv item", f.serverExpandInvItem,
+                            reinterpret_cast<void*>(&hkServerExpandInvItem), reinterpret_cast<void**>(&oServerExpandInvItem));
+        const bool e = Hook("server apply expand mem", f.serverApplyExpandMem,
+                            reinterpret_cast<void*>(&hkServerApplyExpandMem), reinterpret_cast<void**>(&oServerApplyExpandMem));
+        const bool g = Hook("holder expand inv", f.holderExpandInv,
+                            reinterpret_cast<void*>(&hkHolderExpandInv), reinterpret_cast<void**>(&oHolderExpandInv));
+        const bool h = Hook("holder expand slot nolock", f.holderExpandSlotNoLock,
+                            reinterpret_cast<void*>(&hkHolderExpandSlotNoLock), reinterpret_cast<void**>(&oHolderExpandSlotNoLock));
+        const bool m = Hook("check inv max slot count", f.checkInvMaxSlotCount,
+                            reinterpret_cast<void*>(&hkCheckInventoryMaxSlotCount), reinterpret_cast<void**>(&oCheckInvMaxSlotCount));
+        g_vendorExpandPrecheckRet = f.vendorExpandPrecheckRet;
+        const bool v = (f.vendorExpandPrecheckRet != 0 && f.getActorBucketCap != 0) &&
+                       Hook("vendor expand precheck", f.getActorBucketCap,
+                            reinterpret_cast<void*>(&hkGetActorBucketCap), reinterpret_cast<void**>(&oGetActorBucketCap));
+        if (!v) g_vendorExpandPrecheckRet = 0;
+        LOG("[cap] capacity hooks: InitBuckets=%s, ApplyInventoryExpand=%s, SetInventoryExpand=%s, ServerExpandInvItem=%s, ServerApplyExpandMem=%s, HolderExpandInv=%s, HolderExpandSlotNoLock=%s, CheckInvMaxSlot=%s, VendorPrecheck=%s (bagMax=%d, storageMax=%d)",
             a ? "ok" : "off", b ? "ok" : "off", c ? "ok" : "off",
+            d ? "ok" : "off", e ? "ok" : "off", g ? "ok" : "off", h ? "ok" : "off",
+            m ? "ok" : "off", v ? "ok" : "off",
             Settings::Get().bagMaxSlots, Settings::Get().storageMaxSlots);
     }
 
@@ -2654,6 +3071,17 @@ namespace ml::loot::hooks
         g_warehouse2Vt = 0;
         oMove = oArea = oArm = nullptr; oEnq = nullptr; oOwn = nullptr; oStateDriver = nullptr;
         oInitBuckets = oApplyInvExpand = oSetInvExpand = nullptr;
+        oServerExpandInvItem = oServerApplyExpandMem = oHolderExpandInv = oHolderExpandSlotNoLock = nullptr;
+        oCheckInvMaxSlotCount = nullptr;
+        oGetActorBucketCap = nullptr;
+        g_vendorExpandPrecheckRet = 0;
+        AcquireSRWLockExclusive(&g_capStateLock);
+        g_vanillaCaps.Clear();
+        g_pendingHolders.Clear();
+        g_expandDiagN = 0;
+        g_checkMaxSlotLastLogKey = 0;
+        g_vendorPrecheckLastLogKey = 0;
+        ReleaseSRWLockExclusive(&g_capStateLock);
         g_bagBucketType.store(0xFFFF, std::memory_order_relaxed);
         oPetLooting = oHasInteraction = nullptr; g_petLootingHooked = false;
         g_pump = "none";
@@ -3120,6 +3548,8 @@ namespace ml::loot::hooks
             OnceErr(s_noArgs, "[owner] asked about ownership before there was a player to ask on behalf of, or about nothing at all.");
             return -1;
         }
+        if (!ml::loot::HasValidOwnCheckTargetComps(target))
+            return -1;
         if (!OwnerCaptured() && !ArmFromPlayer(me)) return -1;
         // Work the context out here, on the thread about to make the call, and
         // prefer that to the pointer the game last published. The context hangs

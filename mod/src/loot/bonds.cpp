@@ -27,14 +27,18 @@ namespace ml::Bonds
             const char* ptBr;
         };
 
-        // All 53 distinct itemgroupinfo keys referenced in MasterLooter.bonds.tsv,
+        // All 64 distinct itemgroupinfo keys referenced in MasterLooter.bonds.tsv,
         // grounded in itemgroup.paloc (sub 0x80) with tier/variant disambiguation.
         static constexpr GiftGroupLabelEntry kGiftGroupLabels[] = {
             { 16971u, "Books",                      "Livros" },
             { 16975u, "Decorative Stones",          "Pedras Ornamentais" },
             { 16987u, "Weapon Boxes",               "Caixas de Armas" },
+            { 16993u, "Kinetic Art",                "Arte Cinética" },
+            { 17011u, "Honey",                      "Mel" },
             { 17019u, "Jewels",                     "Joias" },
+            { 17039u, "Book",                       "Livro" },
             { 17045u, "Equipment Recipe Books",     "Livros de Receitas de Equipamento" },
+            { 17051u, "Medicinal Herbs",            "Ervas Medicinais" },
             { 17054u, "Drinks",                     "Bebidas" },
             { 17055u, "Drinks (Basic)",             "Bebidas (Básicas)" },
             { 17069u, "Currency Pouches",           "Bolsas de Moedas" },
@@ -43,10 +47,13 @@ namespace ml::Bonds
             { 17102u, "Medicinal Insects",          "Insetos Medicinais" },
             { 17103u, "Alchemy Materials",          "Ingredientes de Alquimia" },
             { 17104u, "Bottles",                    "Garrafas" },
+            { 17109u, "Ores (Tier 5)",              "Minérios (Nível 5)" },
+            { 17110u, "Cloth",                      "Tecido" },
             { 17112u, "Leather",                    "Couro" },
             { 17151u, "Ammunition",                 "Munição" },
             { 17162u, "Dolls",                      "Bonecos" },
             { 17168u, "Backpacks",                  "Mochilas" },
+            { 17232u, "Glowing Fruit",              "Fruto Luminoso" },
             { 17249u, "Maces (Tier 4)",             "Maças (Nível 4)" },
             { 17250u, "Maces (Tier 3)",             "Maças (Nível 3)" },
             { 17268u, "Leather (Tier 1)",           "Couro (Nível 1)" },
@@ -60,17 +67,20 @@ namespace ml::Bonds
             { 17370u, "Two-Handed Swords (Tier 1)", "Espadas de Duas Mãos (Nível 1)" },
             { 17383u, "Elixirs",                    "Elixires" },
             { 17385u, "Leather (Tier 2)",           "Couro (Nível 2)" },
+            { 17390u, "Fish",                       "Peixes" },
             { 17392u, "Fruits",                     "Frutas" },
             { 17393u, "Vegetables",                 "Vegetais" },
             { 17406u, "Ores",                       "Minérios" },
             { 17410u, "Paintings",                  "Pinturas" },
             { 17411u, "Griddle-Cooked Dishes",      "Culinária de Chapa" },
             { 17432u, "Curios & Tools",             "Curiosidades e Ferramentas" },
+            { 17439u, "Damaged Cloth Equipment",    "Equipamentos de Tecido Danificados" },
             { 17447u, "Cups",                       "Cálices" },
             { 17448u, "Ceramic Jars",               "Jarros de Cerâmica" },
             { 17449u, "Bowls",                      "Tigelas" },
             { 17451u, "Candles",                    "Velas" },
             { 17473u, "Pot-Cooked Dishes",          "Culinária de Caldeirão" },
+            { 17476u, "One-Handed Swords",          "Espadas de Uma Mão" },
             { 17511u, "Flower Pots (Fine)",         "Vasos de Flor (Finos)" },
             { 17518u, "Lamps",                      "Lanternas" },
             { 17559u, "Leather (Tier 3)",           "Couro (Nível 3)" },
@@ -83,6 +93,7 @@ namespace ml::Bonds
             { 17770u, "Military Trade Goods",       "Bens de Comércio Militar" },
             { 17827u, "Premium Trade Goods",        "Bens de Comércio Premium" },
             { 17850u, "Foodstuff Trade Goods",      "Bens de Comércio de Mantimentos" },
+            { 17852u, "Spears (Tier 3)",            "Lanças (Nível 3)" },
         };
 
         struct FacilityHintLabelEntry
@@ -134,9 +145,14 @@ namespace ml::Bonds
         static std::vector<BondSynergy>                     g_synergies;
         static std::vector<BondSkill>                       g_skills;
         static std::unordered_map<uint32_t, size_t>         g_skillByKey;
+        static std::vector<BondReward>                      g_rewards;
+        static std::unordered_map<uint32_t, std::vector<size_t>> g_rewardsByChar;
         static std::unordered_map<uint32_t, std::vector<std::pair<uint32_t, uint8_t>>> g_partners;
 
         static std::unordered_map<uint32_t, BondUserState>  g_userStates;
+        static std::unordered_map<uint32_t, BondLiveState>  g_liveStates;
+        static BondLiveSnapshot                             g_liveSummary;
+        static bool       g_spoilerMode  = false;
         static bool       g_dirty        = false;
         static ULONGLONG  g_dirtySince   = 0;
         static uint64_t   g_version      = 1;
@@ -145,6 +161,7 @@ namespace ml::Bonds
         static int g_workerTotal     = 0;
         static int g_notableTotal    = 0;
         static int g_hybridTotal     = 0;
+        static int g_cheatOnlyTotal  = 0;
 
         static std::vector<std::string> SplitTab(const std::string& line)
         {
@@ -221,6 +238,8 @@ namespace ml::Bonds
             add(npc.namePtBr);
             add(npc.factionEn);
             add(npc.factionPtBr);
+            add(npc.regionEn);
+            add(npc.regionPtBr);
             add(npc.buffEn);
             add(npc.buffPtBr);
             for (uint32_t sk : npc.skillKeys)
@@ -256,9 +275,107 @@ namespace ml::Bonds
                     if (!pt.empty()) add(pt);
                 }
             }
+            if (auto it = g_rewardsByChar.find(npc.charKey); it != g_rewardsByChar.end())
+            {
+                for (size_t idx : it->second)
+                {
+                    const BondReward& rw = g_rewards[idx];
+                    add(rw.itemEn);
+                    add(rw.itemPtBr);
+                    add(rw.poolLabelEn);
+                    add(rw.poolLabelPtBr);
+                }
+            }
             npc.loSearch    = FoldSearch(raw.c_str());
             npc.sortKeyEn   = FoldSearch(npc.nameEn.c_str());
             npc.sortKeyPtBr = FoldSearch((!npc.namePtBr.empty() ? npc.namePtBr : npc.nameEn).c_str());
+        }
+
+        static bool ParseBondLineInternal(const std::string& line, BondNpc& npc)
+        {
+            if (line.empty()) return false;
+            const auto cols = SplitTab(line);
+            if (cols.size() < 15) return false;
+            npc = BondNpc{};
+            npc.charKey      = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+            npc.nameEn       = cols[1];
+            npc.namePtBr     = cols[2];
+            npc.roles        = static_cast<uint8_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
+            npc.marriageable = static_cast<uint8_t>(std::strtoul(cols[4].c_str(), nullptr, 10));
+            npc.hasAffinity  = (std::atoi(cols[5].c_str()) != 0);
+
+            for (const std::string& tok : SplitSemi(cols[6]))
+            {
+                if (tok.size() > 2 && tok[0] == '0' && (tok[1] == 'x' || tok[1] == 'X'))
+                {
+                    npc.affinityGroupHashes.push_back(
+                        static_cast<uint32_t>(std::strtoul(tok.c_str() + 2, nullptr, 16)));
+                }
+                else if (tok.compare(0, 5, "item:") == 0 || tok.compare(0, 4, "grp:") == 0)
+                {
+                    const bool isGrp = (tok[0] == 'g');
+                    const size_t p1 = isGrp ? 4u : 5u;
+                    const size_t p2 = tok.find(':', p1);
+                    if (p2 != std::string::npos)
+                    {
+                        BondGift g;
+                        g.isGroup = isGrp;
+                        g.key     = static_cast<uint32_t>(std::strtoul(tok.c_str() + p1, nullptr, 10));
+                        g.points  = std::atoi(tok.c_str() + p2 + 1);
+                        if (g.key != 0) npc.gifts.push_back(g);
+                    }
+                }
+            }
+            std::sort(npc.gifts.begin(), npc.gifts.end(), [](const BondGift& a, const BondGift& b) {
+                if (a.points != b.points) return a.points > b.points;
+                if (a.isGroup != b.isGroup) return !a.isGroup; // specific items before groups on tie
+                return a.key < b.key;
+            });
+
+            npc.factionEn   = cols[7];
+            npc.factionPtBr = cols[8];
+            for (const std::string& sk : SplitSemi(cols[9]))
+            {
+                const uint32_t k = static_cast<uint32_t>(std::strtoul(sk.c_str(), nullptr, 10));
+                if (k) npc.skillKeys.push_back(k);
+            }
+            npc.buffEn   = cols[10];
+            npc.buffPtBr = cols[11];
+            for (const std::string& bk : SplitSemi(cols[12]))
+            {
+                const uint32_t k = static_cast<uint32_t>(std::strtoul(bk.c_str(), nullptr, 10));
+                if (k) npc.buffKeys.push_back(k);
+            }
+            npc.durationS = static_cast<uint32_t>(std::strtoul(cols[13].c_str(), nullptr, 10));
+            npc.portrait  = cols[14];
+
+            // Optional Option 3 trailing columns (safe defaults if absent in legacy 15-col TSVs)
+            if (cols.size() > 15) npc.regionEn        = cols[15];
+            if (cols.size() > 16) npc.regionPtBr      = cols[16];
+            if (cols.size() > 17) npc.locationSpoiler = (std::atoi(cols[17].c_str()) != 0);
+            if (cols.size() > 18) npc.isDlcOnly       = (std::atoi(cols[18].c_str()) != 0);
+
+            return npc.charKey != 0;
+        }
+
+        static bool ParseRewardLineInternal(const std::string& line, BondReward& rw)
+        {
+            if (line.empty()) return false;
+            const auto cols = SplitTab(line);
+            if (cols.size() < 10) return false;
+            rw = BondReward{};
+            rw.charKey       = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+            rw.rewardKind    = static_cast<uint8_t>(std::strtoul(cols[1].c_str(), nullptr, 10));
+            rw.dropsetKey    = static_cast<uint32_t>(std::strtoul(cols[2].c_str(), nullptr, 10));
+            rw.itemKey       = static_cast<uint32_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
+            rw.qty           = std::max(1, std::atoi(cols[4].c_str()));
+            rw.ratePct       = static_cast<float>(std::atof(cols[5].c_str()));
+            rw.itemEn        = cols[6];
+            rw.itemPtBr      = cols[7];
+            rw.poolLabelEn   = cols[8];
+            rw.poolLabelPtBr = cols[9];
+            return rw.charKey != 0 && rw.itemKey != 0 &&
+                   rw.rewardKind >= kRewardUniqueGuaranteed && rw.rewardKind <= kRewardArchetypePool;
         }
 
         static bool LoadCatalogLocked()
@@ -268,7 +385,8 @@ namespace ml::Bonds
             std::string skillsText;
             std::string bondsText;
             std::string synText;
-            bool f1 = false, f2 = false, f3 = false;
+            std::string rewText;
+            bool f1 = false, f2 = false, f3 = false, f4 = false;
             if (!Paths::ReadDataText(L"MasterLooter.bondskills.tsv", L"ML_BONDSKILLS_TSV", skillsText, &f1) ||
                 !Paths::ReadDataText(L"MasterLooter.bonds.tsv", L"ML_BONDS_TSV", bondsText, &f2) ||
                 !Paths::ReadDataText(L"MasterLooter.bondsynergies.tsv", L"ML_BONDSYNERGIES_TSV", synText, &f3))
@@ -276,6 +394,8 @@ namespace ml::Bonds
                 LOG_ERR("[bonds] Failed to load embedded or external MasterLooter.bond*.tsv tables.");
                 return false;
             }
+            const bool hasRewardsFile =
+                Paths::ReadDataText(L"MasterLooter.bondrewards.tsv", L"ML_BONDREWARDS_TSV", rewText, &f4);
 
             g_skills.clear();
             g_skillByKey.clear();
@@ -283,10 +403,13 @@ namespace ml::Bonds
             g_npcByKey.clear();
             g_synergies.clear();
             g_partners.clear();
+            g_rewards.clear();
+            g_rewardsByChar.clear();
             g_actionableTotal = 0;
             g_workerTotal     = 0;
             g_notableTotal    = 0;
             g_hybridTotal     = 0;
+            g_cheatOnlyTotal  = 0;
 
             // 1. Skills
             {
@@ -319,73 +442,42 @@ namespace ml::Bonds
                 g_npcs.reserve(lines.size());
                 for (size_t i = 1; i < lines.size(); ++i)
                 {
-                    if (lines[i].empty()) continue;
-                    const auto cols = SplitTab(lines[i]);
-                    if (cols.size() < 15) continue;
                     BondNpc npc;
-                    npc.charKey      = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
-                    npc.nameEn       = cols[1];
-                    npc.namePtBr     = cols[2];
-                    npc.roles        = static_cast<uint8_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
-                    npc.marriageable = static_cast<uint8_t>(std::strtoul(cols[4].c_str(), nullptr, 10));
-                    npc.hasAffinity  = (std::atoi(cols[5].c_str()) != 0);
-
-                    for (const std::string& tok : SplitSemi(cols[6]))
-                    {
-                        if (tok.size() > 2 && tok[0] == '0' && (tok[1] == 'x' || tok[1] == 'X'))
-                        {
-                            npc.affinityGroupHashes.push_back(
-                                static_cast<uint32_t>(std::strtoul(tok.c_str() + 2, nullptr, 16)));
-                        }
-                        else if (tok.compare(0, 5, "item:") == 0 || tok.compare(0, 4, "grp:") == 0)
-                        {
-                            const bool isGrp = (tok[0] == 'g');
-                            const size_t p1 = isGrp ? 4u : 5u;
-                            const size_t p2 = tok.find(':', p1);
-                            if (p2 != std::string::npos)
-                            {
-                                BondGift g;
-                                g.isGroup = isGrp;
-                                g.key     = static_cast<uint32_t>(std::strtoul(tok.c_str() + p1, nullptr, 10));
-                                g.points  = std::atoi(tok.c_str() + p2 + 1);
-                                if (g.key != 0) npc.gifts.push_back(g);
-                            }
-                        }
-                    }
-                    std::sort(npc.gifts.begin(), npc.gifts.end(), [](const BondGift& a, const BondGift& b) {
-                        if (a.points != b.points) return a.points > b.points;
-                        if (a.isGroup != b.isGroup) return !a.isGroup; // specific items before groups on tie
-                        return a.key < b.key;
-                    });
-
-                    npc.factionEn   = cols[7];
-                    npc.factionPtBr = cols[8];
-                    for (const std::string& sk : SplitSemi(cols[9]))
-                    {
-                        const uint32_t k = static_cast<uint32_t>(std::strtoul(sk.c_str(), nullptr, 10));
-                        if (k) npc.skillKeys.push_back(k);
-                    }
-                    npc.buffEn   = cols[10];
-                    npc.buffPtBr = cols[11];
-                    for (const std::string& bk : SplitSemi(cols[12]))
-                    {
-                        const uint32_t k = static_cast<uint32_t>(std::strtoul(bk.c_str(), nullptr, 10));
-                        if (k) npc.buffKeys.push_back(k);
-                    }
-                    npc.durationS = static_cast<uint32_t>(std::strtoul(cols[13].c_str(), nullptr, 10));
-                    npc.portrait  = cols[14];
-
-                    if (npc.charKey == 0) continue;
+                    if (!ParseBondLineInternal(lines[i], npc)) continue;
                     if (npc.IsActionable()) ++g_actionableTotal;
                     if (npc.IsWorker())     ++g_workerTotal;
                     if (npc.IsNotable())    ++g_notableTotal;
                     if (npc.IsHybrid())     ++g_hybridTotal;
+                    if (npc.IsCheatOnly())  ++g_cheatOnlyTotal;
 
-                    RebuildSearchBlob(npc);
                     g_npcByKey[npc.charKey] = g_npcs.size();
                     g_npcs.push_back(std::move(npc));
                 }
             }
+
+            // 3. Trust gift rewards (companion MasterLooter.bondrewards.tsv)
+            if (hasRewardsFile)
+            {
+                std::vector<std::string> lines;
+                ParseLines(rewText, lines);
+                g_rewards.reserve(lines.size());
+                for (size_t i = 1; i < lines.size(); ++i)
+                {
+                    BondReward rw;
+                    if (!ParseRewardLineInternal(lines[i], rw)) continue;
+                    auto itNpc = g_npcByKey.find(rw.charKey);
+                    if (itNpc == g_npcByKey.end()) continue;
+                    const size_t idx = g_rewards.size();
+                    const uint8_t bit = static_cast<uint8_t>(1u << (rw.rewardKind - 1u));
+                    g_npcs[itNpc->second].rewardMask |= bit;
+                    g_rewardsByChar[rw.charKey].push_back(idx);
+                    g_rewards.push_back(std::move(rw));
+                }
+            }
+
+            // Build search blobs after skills + rewards are indexed
+            for (BondNpc& npc : g_npcs)
+                RebuildSearchBlob(npc);
 
             // 3. Synergies
             {
@@ -432,10 +524,11 @@ namespace ml::Bonds
             g_catalogLoaded = !g_npcs.empty();
             if (g_catalogLoaded)
             {
-                LOG_OK("[bonds] Loaded %d bonds (%d actionable, %d workers, %d notables, %d hybrids), %d synergies, %d skills.",
+                LOG_OK("[bonds] Loaded %d bonds (%d actionable, %d workers, %d notables, %d hybrids, %d cheat-only), %d synergies, %d skills, %d reward rows.",
                        static_cast<int>(g_npcs.size()), g_actionableTotal, g_workerTotal,
-                       g_notableTotal, g_hybridTotal, static_cast<int>(g_synergies.size()),
-                       static_cast<int>(g_skills.size()));
+                       g_notableTotal, g_hybridTotal, g_cheatOnlyTotal,
+                       static_cast<int>(g_synergies.size()), static_cast<int>(g_skills.size()),
+                       static_cast<int>(g_rewards.size()));
             }
             return g_catalogLoaded;
         }
@@ -459,6 +552,8 @@ namespace ml::Bonds
             std::string buf;
             buf.reserve(4096);
             buf += "# bonds_v1\n";
+            if (g_spoilerMode)
+                buf += "# spoiler_mode\t1\n";
             buf += "char_key\tstatus\trel_state\ttrust_live\tflags\tsource\tupdated_at\tnote\n";
 
             std::vector<uint32_t> keys;
@@ -508,6 +603,12 @@ namespace ml::Bonds
         {
             auto it = g_userStates.find(charKey);
             return (it != g_userStates.end()) ? it->second : BondUserState{};
+        }
+
+        static BondLiveState LiveStateOfLocked(uint32_t charKey)
+        {
+            auto it = g_liveStates.find(charKey);
+            return (it != g_liveStates.end()) ? it->second : BondLiveState{};
         }
 
         static void MarkDirtyLocked()
@@ -622,6 +723,7 @@ namespace ml::Bonds
         std::lock_guard<std::mutex> lk(g_mu);
         LoadCatalogLocked();
         g_userStates.clear();
+        g_spoilerMode = false;
         g_dirty = false;
         g_dirtySince = 0;
 
@@ -642,7 +744,13 @@ namespace ml::Bonds
                 ParseLines(text, lines);
                 for (const std::string& line : lines)
                 {
-                    if (line.empty() || line[0] == '#') continue;
+                    if (line.empty()) continue;
+                    if (line.compare(0, 15, "# spoiler_mode\t") == 0)
+                    {
+                        g_spoilerMode = (std::atoi(line.c_str() + 15) != 0);
+                        continue;
+                    }
+                    if (line[0] == '#') continue;
                     if (line.compare(0, 9, "char_key\t") == 0) continue;
                     const auto cols = SplitTab(line);
                     if (cols.size() < 7) continue;
@@ -684,6 +792,7 @@ namespace ml::Bonds
     {
         std::lock_guard<std::mutex> lk(g_mu);
         g_userStates.clear();
+        g_spoilerMode = false;
         MarkDirtyLocked();
         SaveLocked(true);
     }
@@ -715,6 +824,13 @@ namespace ml::Bonds
         return g_skills;
     }
 
+    const std::vector<BondReward>& AllRewards()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_rewards;
+    }
+
     const BondNpc* Find(uint32_t charKey)
     {
         std::lock_guard<std::mutex> lk(g_mu);
@@ -729,6 +845,19 @@ namespace ml::Bonds
         LoadCatalogLocked();
         auto it = g_skillByKey.find(skillKey);
         return (it != g_skillByKey.end()) ? &g_skills[it->second] : nullptr;
+    }
+
+    std::vector<BondReward> RewardsOf(uint32_t charKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        std::vector<BondReward> out;
+        auto it = g_rewardsByChar.find(charKey);
+        if (it == g_rewardsByChar.end()) return out;
+        out.reserve(it->second.size());
+        for (size_t idx : it->second)
+            out.push_back(g_rewards[idx]);
+        return out;
     }
 
     std::vector<std::pair<uint32_t, uint8_t>> PartnersOf(uint32_t charKey)
@@ -755,6 +884,41 @@ namespace ml::Bonds
         }
         std::vector<std::string> out(used.begin(), used.end());
         std::sort(out.begin(), out.end());
+        return out;
+    }
+
+    std::vector<BondRegionOption> RegionOptions(bool spoilerMode, bool showCheatOnly, bool onlyCheatOnly)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        std::unordered_map<std::string, BondRegionOption> byReg;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (npc.regionEn.empty()) continue;
+            if (onlyCheatOnly && !npc.IsCheatOnly()) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (!IsCheatOnlyVisible(npc, st, lv, showCheatOnly)) continue;
+            if (spoilerMode)
+            {
+                if (!IsNpcVisibleInSpoilerMode(st, lv)) continue;
+                if (ShouldMaskLocation(npc, st, lv, true)) continue;
+            }
+            auto& opt = byReg[npc.regionEn];
+            if (opt.regionEn.empty())
+            {
+                opt.regionEn   = npc.regionEn;
+                opt.regionPtBr = npc.regionPtBr.empty() ? npc.regionEn : npc.regionPtBr;
+            }
+            if (npc.locationSpoiler) opt.isSpoiler = true;
+            ++opt.count;
+        }
+        std::vector<BondRegionOption> out;
+        out.reserve(byReg.size());
+        for (auto& kv : byReg) out.push_back(std::move(kv.second));
+        std::sort(out.begin(), out.end(), [](const BondRegionOption& a, const BondRegionOption& b) {
+            return a.regionEn < b.regionEn;
+        });
         return out;
     }
 
@@ -820,10 +984,10 @@ namespace ml::Bonds
 
         for (const BondNpc& npc : g_npcs)
         {
-            // Sub-tab membership (All deduplicates hybrids cleanly since g_npcs is unique by charKey)
+            // Sub-tab membership (All = All Named unique NPCs; deduplicated by charKey)
             if (filter.subTab == BondSubTab::All)
             {
-                if (!npc.IsActionable()) continue;
+                // All named NPCs in catalog (workers, notables, synergy-only, expanded named NPCs)
             }
             else if (filter.subTab == BondSubTab::Workers)
             {
@@ -858,13 +1022,39 @@ namespace ml::Bonds
                 continue;
             }
 
-            // Shared filter chips
+            // Shared filter chips (uses EffectiveStatus so live recruited workers
+            // are reflected when manual status is unset, while preserving overrides)
             const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (filter.onlyCheatOnly && !npc.IsCheatOnly()) continue;
+            if (!IsCheatOnlyVisible(npc, st, lv, filter.showCheatOnly)) continue;
+            if (filter.spoilerMode && !IsNpcVisibleInSpoilerMode(st, lv)) continue;
+            const uint8_t effStatus = EffectiveStatus(st, lv);
             if (filter.onlyMarriageable && npc.marriageable == 0) continue;
             if (filter.onlyHybrids && !npc.IsHybrid()) continue;
             if (filter.onlyFavorites && (st.flags & kFlagFavorite) == 0) continue;
-            if (filter.recruitFilter == 1 && st.status < kStatusRecruited) continue;
-            if (filter.recruitFilter == 2 && st.status >= kStatusRecruited) continue;
+            if (filter.metFilter == 1 && effStatus == kStatusUnmet) continue;
+            if (filter.metFilter == 2 && effStatus != kStatusUnmet) continue;
+            if (filter.recruitFilter == 1 && effStatus < kStatusRecruited) continue;
+            if (filter.recruitFilter == 2 && effStatus >= kStatusRecruited) continue;
+            if (filter.onlyShopkeepers && !npc.IsShopkeeper()) continue;
+            if (filter.hideMaxTrust && lv.synced && !lv.IsUsingRomanceAffinity() &&
+                lv.hasLiveFriendly && lv.liveFriendly >= 100) continue;
+
+            if (filter.trustGiftFilter != 0)
+            {
+                if (ShouldMaskTrustGift(npc, st, lv, filter.spoilerMode)) continue;
+                if (filter.trustGiftFilter == 1 && !npc.HasAnyReward()) continue;
+                if (filter.trustGiftFilter == 2 && !npc.HasUniqueReward()) continue;
+                if (filter.trustGiftFilter == 3 && !npc.HasWitchReward()) continue;
+                if (filter.trustGiftFilter == 4 && !npc.HasArchetypeReward()) continue;
+            }
+
+            if (!filter.regionEn.empty())
+            {
+                if (ShouldMaskLocation(npc, st, lv, filter.spoilerMode)) continue;
+                if (npc.regionEn != filter.regionEn) continue;
+            }
 
             if (!q.empty())
             {
@@ -908,6 +1098,13 @@ namespace ml::Bonds
             auto itB = g_npcByKey.find(syn.npcB);
             const BondNpc* a = (itA != g_npcByKey.end()) ? &g_npcs[itA->second] : nullptr;
             const BondNpc* b = (itB != g_npcByKey.end()) ? &g_npcs[itB->second] : nullptr;
+
+            if (filter.spoilerMode)
+            {
+                const bool visA = a && IsNpcVisibleInSpoilerMode(StateOfLocked(syn.npcA), LiveStateOfLocked(syn.npcA));
+                const bool visB = b && IsNpcVisibleInSpoilerMode(StateOfLocked(syn.npcB), LiveStateOfLocked(syn.npcB));
+                if (!visA || !visB) continue;
+            }
 
             if (filter.onlyMarriageable)
             {
@@ -1019,6 +1216,97 @@ namespace ml::Bonds
         MarkDirtyLocked();
     }
 
+    int16_t ClampLiveScore(int64_t rawScore)
+    {
+        if (rawScore < -100) return -100;
+        if (rawScore > 100)  return 100;
+        return static_cast<int16_t>(rawScore);
+    }
+
+    uint8_t MergeMaritalState(uint8_t existing, uint8_t incoming)
+    {
+        if (incoming > kRelDivorced) return existing <= kRelDivorced ? existing : kRelNone;
+        if (existing > kRelDivorced) existing = kRelNone;
+        auto rank = [](uint8_t s) -> int {
+            switch (s)
+            {
+                case kRelSpouse:   return 3;
+                case kRelCourting: return 2;
+                case kRelDivorced: return 1;
+                default:           return 0;
+            }
+        };
+        return rank(incoming) > rank(existing) ? incoming : existing;
+    }
+
+    uint8_t EffectiveStatus(const BondUserState& manual, const BondLiveState& live)
+    {
+        // Preserve any explicit manual status override (Met / Recruited / Completed).
+        if (manual.status != kStatusUnmet)
+            return manual.status;
+        if (!live.synced)
+            return kStatusUnmet;
+        if (live.liveRecruited)
+            return kStatusRecruited;
+        if (live.liveKnown)
+            return kStatusMet;
+        return kStatusUnmet;
+    }
+
+    uint8_t EffectiveRelState(const BondUserState& manual, const BondLiveState& live)
+    {
+        // Preserve any explicit manual relationship override (Courting / Spouse / Divorced).
+        if (manual.relState != kRelNone)
+            return manual.relState;
+        if (live.synced && live.hasLiveMarriage && live.liveMarriageState != kRelNone && live.liveMarriageState <= kRelDivorced)
+            return live.liveMarriageState;
+        return kRelNone;
+    }
+
+    BondLiveState LiveStateOf(uint32_t charKey)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return LiveStateOfLocked(charKey);
+    }
+
+    BondLiveSnapshot LiveSummary()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_liveSummary;
+    }
+
+    void ApplyLiveSnapshot(LiveSyncStatus status,
+                           const std::vector<std::pair<uint32_t, BondLiveState>>& entries,
+                           const BondLiveSnapshot& summary)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_liveStates.clear();
+        g_liveStates.reserve(entries.size());
+        for (const auto& kv : entries)
+        {
+            if (!kv.first) continue;
+            BondLiveState st = kv.second;
+            st.liveFriendly = ClampLiveScore(st.liveFriendly);
+            st.liveAffinity = ClampLiveScore(st.liveAffinity);
+            if (st.liveMarriageState > kRelDivorced)
+                st.liveMarriageState = kRelNone;
+            g_liveStates[kv.first] = st;
+        }
+        g_liveSummary = summary;
+        g_liveSummary.status = status;
+        ++g_version;
+    }
+
+    void ClearLiveState(LiveSyncStatus nextStatus)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        const bool hadAny = !g_liveStates.empty() || g_liveSummary.status != nextStatus || g_liveSummary.matchedCount != 0;
+        g_liveStates.clear();
+        g_liveSummary = {};
+        g_liveSummary.status = nextStatus;
+        if (hadAny) ++g_version;
+    }
+
     int ActionableTotalCount()
     {
         std::lock_guard<std::mutex> lk(g_mu);
@@ -1031,11 +1319,75 @@ namespace ml::Bonds
         std::lock_guard<std::mutex> lk(g_mu);
         LoadCatalogLocked();
         int count = 0;
-        for (const auto& kv : g_userStates)
+        for (const BondNpc& npc : g_npcs)
         {
-            if (kv.second.status < kStatusRecruited) continue;
-            auto it = g_npcByKey.find(kv.first);
-            if (it != g_npcByKey.end() && g_npcs[it->second].IsActionable())
+            if (!npc.IsActionable()) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (EffectiveStatus(st, lv) >= kStatusRecruited)
+                ++count;
+        }
+        return count;
+    }
+
+    int RecruitedWorkerCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsWorker()) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (EffectiveStatus(st, lv) >= kStatusRecruited)
+                ++count;
+        }
+        return count;
+    }
+
+    int RecruitedNonComradeCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsWorker() || (npc.roles & kRoleComrade) != 0) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (EffectiveStatus(st, lv) >= kStatusRecruited)
+                ++count;
+        }
+        return count;
+    }
+
+    int DiscoveredActionableCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsActionable()) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (EffectiveStatus(st, lv) != kStatusUnmet)
+                ++count;
+        }
+        return count;
+    }
+
+    int DiscoveredCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (EffectiveStatus(st, lv) != kStatusUnmet)
                 ++count;
         }
         return count;
@@ -1060,5 +1412,163 @@ namespace ml::Bonds
         std::lock_guard<std::mutex> lk(g_mu);
         LoadCatalogLocked();
         return g_hybridTotal;
+    }
+
+    int AllNamedTotalCount(bool showCheatOnly)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        if (showCheatOnly) return static_cast<int>(g_npcs.size());
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (IsCheatOnlyVisible(npc, StateOfLocked(npc.charKey), LiveStateOfLocked(npc.charKey), false))
+                ++count;
+        }
+        return count;
+    }
+
+    int CheatOnlyTotalCount()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        return g_cheatOnlyTotal;
+    }
+
+    bool SpoilerMode()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_spoilerMode;
+    }
+
+    void SetSpoilerMode(bool enabled)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (g_spoilerMode == enabled) return;
+        g_spoilerMode = enabled;
+        MarkDirtyLocked();
+    }
+
+    bool IsNpcVisibleInSpoilerMode(const BondUserState& st, const BondLiveState& live)
+    {
+        if ((st.flags & kFlagFavorite) != 0) return true;
+        return EffectiveStatus(st, live) != kStatusUnmet;
+    }
+
+    bool IsNpcVisible(uint32_t charKey, bool spoilerMode)
+    {
+        if (!spoilerMode) return true;
+        std::lock_guard<std::mutex> lk(g_mu);
+        return IsNpcVisibleInSpoilerMode(StateOfLocked(charKey), LiveStateOfLocked(charKey));
+    }
+
+    bool IsCheatOnlyVisible(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool showCheatOnly)
+    {
+        if (!npc.IsCheatOnly()) return true;
+        if (showCheatOnly) return true;
+        if ((st.flags & kFlagFavorite) != 0) return true;
+        return EffectiveStatus(st, live) != kStatusUnmet;
+    }
+
+    bool ShouldMaskLocation(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode)
+    {
+        if (!spoilerMode || !npc.locationSpoiler) return false;
+        return EffectiveStatus(st, live) == kStatusUnmet;
+    }
+
+    bool ShouldMaskTrustGift(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode)
+    {
+        if (!spoilerMode || !npc.HasAnyReward()) return false;
+        return EffectiveStatus(st, live) == kStatusUnmet;
+    }
+
+    int VisibleActionableCount(bool spoilerMode)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        if (!spoilerMode) return g_actionableTotal;
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsActionable()) continue;
+            if (IsNpcVisibleInSpoilerMode(StateOfLocked(npc.charKey), LiveStateOfLocked(npc.charKey)))
+                ++count;
+        }
+        return count;
+    }
+
+    int VisibleAllNamedCount(bool spoilerMode, bool showCheatOnly)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (!IsCheatOnlyVisible(npc, st, lv, showCheatOnly)) continue;
+            if (spoilerMode && !IsNpcVisibleInSpoilerMode(st, lv)) continue;
+            ++count;
+        }
+        return count;
+    }
+
+    int VisibleWorkerCount(bool spoilerMode, bool showCheatOnly)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsWorker()) continue;
+            const BondUserState st = StateOfLocked(npc.charKey);
+            const BondLiveState lv = LiveStateOfLocked(npc.charKey);
+            if (!IsCheatOnlyVisible(npc, st, lv, showCheatOnly)) continue;
+            if (spoilerMode && !IsNpcVisibleInSpoilerMode(st, lv)) continue;
+            ++count;
+        }
+        return count;
+    }
+
+    int VisibleNotableCount(bool spoilerMode)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        if (!spoilerMode) return g_notableTotal;
+        int count = 0;
+        for (const BondNpc& npc : g_npcs)
+        {
+            if (!npc.IsNotable()) continue;
+            if (IsNpcVisibleInSpoilerMode(StateOfLocked(npc.charKey), LiveStateOfLocked(npc.charKey)))
+                ++count;
+        }
+        return count;
+    }
+
+    int VisibleSynergyCount(bool spoilerMode)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        LoadCatalogLocked();
+        if (!spoilerMode) return static_cast<int>(g_synergies.size());
+        int count = 0;
+        for (const BondSynergy& syn : g_synergies)
+        {
+            if (IsNpcVisibleInSpoilerMode(StateOfLocked(syn.npcA), LiveStateOfLocked(syn.npcA)) &&
+                IsNpcVisibleInSpoilerMode(StateOfLocked(syn.npcB), LiveStateOfLocked(syn.npcB)))
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    bool ParseBondLineForTest(const std::string& line, BondNpc& out)
+    {
+        return ParseBondLineInternal(line, out);
+    }
+
+    bool ParseRewardLineForTest(const std::string& line, BondReward& out)
+    {
+        return ParseRewardLineInternal(line, out);
     }
 }

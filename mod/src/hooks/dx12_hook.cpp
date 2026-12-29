@@ -11,6 +11,8 @@
 #include <wrl/client.h>
 #include <atomic>
 #include <cstring>
+#include <cmath>
+#include <algorithm>
 #include <vector>
 
 #include <MinHook.h>
@@ -263,7 +265,10 @@ namespace ml::hooks
     static constexpr UINT kCardObsidianBgWideSrvSlot       = 24;
     static constexpr UINT kHudAffinityAtlasSrvSlot         = 25;
     static constexpr UINT kMgmtAtlasSrvSlot                = 26;
-    static constexpr UINT kFirstIconSrvSlot                = 27;
+    static constexpr UINT kBtnHueCyanSrvSlot               = 27;
+    static constexpr UINT kBtnHueOrangeSrvSlot             = 28;
+    static constexpr UINT kBtnHuePurpleSrvSlot             = 29;
+    static constexpr UINT kFirstIconSrvSlot                = 30;
 
     enum CardTexIdx : int
     {
@@ -290,6 +295,9 @@ namespace ml::hooks
         kTexSigilCooking,
         kTexSigilMaterials,
         kTexCardBgWide,
+        kTexBtnHueCyan,
+        kTexBtnHueOrange,
+        kTexBtnHuePurple,
         kCardTexCount
     };
 
@@ -320,6 +328,58 @@ namespace ml::hooks
         }
         g_cardTexUploadFence = 0;
         g_cardTexDone        = false;
+    }
+
+    // Runtime hue shift of the emerald button's green pixels (gem + interior).
+    // Gold frame/bezel (hue outside the green band) is untouched; S and V are
+    // kept and RGB is re-scaled to the original Rec.709 luma so facets and
+    // specular highlights survive (no multiply-tint mud).
+    static void HueShiftGreenRgba(std::vector<uint8_t>& px, float targetHueDeg)
+    {
+        const float srcHue = 145.0f;
+        for (size_t i = 0; i + 3 < px.size(); i += 4)
+        {
+            if (px[i + 3] == 0) continue;
+            const float r = px[i] / 255.0f, g = px[i + 1] / 255.0f, b = px[i + 2] / 255.0f;
+            const float mx = std::max(r, std::max(g, b)), mn = std::min(r, std::min(g, b));
+            const float d = mx - mn;
+            if (d < 0.02f || mx <= 0.0f) continue;
+            float h;
+            if (mx == r)      h = 60.0f * std::fmod((g - b) / d, 6.0f);
+            else if (mx == g) h = 60.0f * ((b - r) / d + 2.0f);
+            else              h = 60.0f * ((r - g) / d + 4.0f);
+            if (h < 0.0f) h += 360.0f;
+            const float s = d / mx;
+            // Soft mask: full weight 95..190 deg, ramps over 25 deg on each side.
+            float wgt = 1.0f;
+            if (h < 95.0f)  wgt = std::clamp((h - 70.0f) / 25.0f, 0.0f, 1.0f);
+            if (h > 190.0f) wgt = std::clamp((215.0f - h) / 25.0f, 0.0f, 1.0f);
+            wgt *= std::clamp((s - 0.05f) / 0.15f, 0.0f, 1.0f);
+            if (wgt <= 0.0f) continue;
+            float nh = h + (targetHueDeg - srcHue);
+            nh = std::fmod(nh + 720.0f, 360.0f);
+            const float c = mx * s;
+            const float hp = nh / 60.0f;
+            const float x = c * (1.0f - std::fabs(std::fmod(hp, 2.0f) - 1.0f));
+            float nr = 0, ng = 0, nb = 0;
+            if      (hp < 1) { nr = c; ng = x; }
+            else if (hp < 2) { nr = x; ng = c; }
+            else if (hp < 3) { ng = c; nb = x; }
+            else if (hp < 4) { ng = x; nb = c; }
+            else if (hp < 5) { nr = x; nb = c; }
+            else             { nr = c; nb = x; }
+            const float m = mx - c;
+            nr += m; ng += m; nb += m;
+            const float lo = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+            const float ln = 0.2126f * nr + 0.7152f * ng + 0.0722f * nb;
+            const float k = (ln > 0.001f) ? std::clamp(lo / ln, 0.55f, 1.8f) : 1.0f;
+            nr = std::clamp(nr * k, 0.0f, 1.0f);
+            ng = std::clamp(ng * k, 0.0f, 1.0f);
+            nb = std::clamp(nb * k, 0.0f, 1.0f);
+            px[i]     = static_cast<uint8_t>((r + (nr - r) * wgt) * 255.0f + 0.5f);
+            px[i + 1] = static_cast<uint8_t>((g + (ng - g) * wgt) * 255.0f + 0.5f);
+            px[i + 2] = static_cast<uint8_t>((b + (nb - b) * wgt) * 255.0f + 0.5f);
+        }
     }
 
     static bool DecodePngResourceWic(int resId, UINT* outW, UINT* outH, std::vector<uint8_t>* outRgba)
@@ -377,7 +437,7 @@ namespace ml::hooks
         ReleaseCardTextures();
         if (!g_device || !g_srvHeap) return;
 
-        struct Spec { int resId; UINT slot; const char* name; };
+        struct Spec { int resId; UINT slot; const char* name; float hueDeg; };
         static constexpr Spec kSpecs[kCardTexCount] = {
             { IDR_TEX_CARD_OBSIDIAN_BG,      kCardBgSrvSlot,             "card_obsidian_bg" },
             { IDR_TEX_CARD_FILIGREE_FRAME,   kCardFrameSrvSlot,          "card_filigree_frame" },
@@ -402,6 +462,9 @@ namespace ml::hooks
             { IDR_TEX_SIGIL_COOKING,            kSigilCookingSrvSlot,           "sigil_cooking" },
             { IDR_TEX_SIGIL_MATERIALS,          kSigilMaterialsSrvSlot,         "sigil_materials" },
             { IDR_TEX_CARD_OBSIDIAN_BG_WIDE,    kCardObsidianBgWideSrvSlot,     "card_obsidian_bg_wide" },
+            { IDR_TEX_BTN_EMERALD_RECT,         kBtnHueCyanSrvSlot,             "btn_hue_cyan",   190.0f },
+            { IDR_TEX_BTN_EMERALD_RECT,         kBtnHueOrangeSrvSlot,           "btn_hue_orange",  26.0f },
+            { IDR_TEX_BTN_EMERALD_RECT,         kBtnHuePurpleSrvSlot,           "btn_hue_purple", 280.0f },
         };
 
         const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -416,6 +479,8 @@ namespace ml::hooks
                 LOG_ERR("InitCardTextures: failed to decode %s (resId=%d).", kSpecs[i].name, kSpecs[i].resId);
                 continue;
             }
+            if (kSpecs[i].hueDeg > 0.0f)
+                HueShiftGreenRgba(rgba, kSpecs[i].hueDeg);
 
             const UINT rowBytes = w * 4u;
             const UINT alignedPitch = (rowBytes + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u)
@@ -2944,6 +3009,11 @@ namespace ml::hooks
     ImTextureID GetBtnEmeraldRectTex()       { return g_imguiReady ? g_cardTextures[kTexBtnEmeraldRect].texId : 0; }
     ImTextureID GetBtnSquareObsidianTex()    { return g_imguiReady ? g_cardTextures[kTexBtnSquareObsidian].texId : 0; }
     ImTextureID GetBtnRubyRectTex()          { return g_imguiReady ? g_cardTextures[kTexBtnRubyRect].texId : 0; }
+    ImTextureID GetBtnModeHueRectTex(int variant)
+    {
+        if (!g_imguiReady || variant < 1 || variant > 3) return 0;
+        return g_cardTextures[kTexBtnHueCyan + (variant - 1)].texId;
+    }
 
     ImTextureID GetHeaderStoneTileTexture(int& outW, int& outH)
     {

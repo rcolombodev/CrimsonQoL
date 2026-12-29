@@ -724,6 +724,283 @@ namespace ml::compat
         return true;
     }
 
+    bool ExtractFriendlyOffsetsFromCode(const uint8_t* getFriendlyBuf, size_t getFriendlyLen, uint64_t getFriendlyRva,
+                                        const uint8_t* getAffinityBuf, size_t getAffinityLen, uint64_t getAffinityRva,
+                                        const uint8_t* findAffBuf, size_t findAffLen,
+                                        const uint8_t* savePreBuf, size_t savePreLen,
+                                        const uint8_t* saveLoopBuf, size_t saveLoopLen,
+                                        uint64_t expectedCharTableRva,
+                                        BondsLiveLayout* out)
+    {
+        if (!out || !getFriendlyBuf || getFriendlyLen < 0x70 ||
+            !getAffinityBuf || getAffinityLen < 0x84 ||
+            !findAffBuf || findAffLen < 0x20 ||
+            !savePreBuf || savePreLen < 4 ||
+            !saveLoopBuf || saveLoopLen < 0x35)
+            return false;
+
+        // 1) GetFriendly:
+        //    +0x00: 48 8B 41 68             mov rax, [rcx+0x68]
+        //    +0x04: 48 8B B8 <disp32>       mov rdi, [rax+friendlyMgrOff]
+        //    +0x18: 48 8B 0D <disp32>       mov rcx, [rip+characterTableGlobal]
+        if (getFriendlyBuf[0] != 0x48 || getFriendlyBuf[1] != 0x8B || getFriendlyBuf[2] != 0x41 || getFriendlyBuf[3] != 0x68 ||
+            getFriendlyBuf[4] != 0x48 || getFriendlyBuf[5] != 0x8B || getFriendlyBuf[6] != 0xB8 ||
+            getFriendlyBuf[0x18] != 0x48 || getFriendlyBuf[0x19] != 0x8B || getFriendlyBuf[0x1A] != 0x0D)
+            return false;
+
+        const uint32_t fmOff1 = ReadU32Le(getFriendlyBuf + 7);
+        if (fmOff1 < 0x80 || fmOff1 > 0x400 || (fmOff1 & 7u) != 0)
+            return false;
+
+        if (expectedCharTableRva != 0)
+        {
+            const int64_t chr1 = static_cast<int64_t>(getFriendlyRva + 0x18 + 7) + ReadI32Le(getFriendlyBuf + 0x1B);
+            if (chr1 <= 0 || static_cast<uint64_t>(chr1) != expectedCharTableRva)
+                return false;
+        }
+
+        // Extract entryExpOff from `48 8B 58 <imm8>` (`mov rbx, [rax+expOff]`) inside GetFriendly.
+        unsigned expOff = 0;
+        bool foundExp = false;
+        for (size_t i = 0x40; i + 4 <= getFriendlyLen; ++i)
+        {
+            if (getFriendlyBuf[i] == 0x48 && getFriendlyBuf[i + 1] == 0x8B && getFriendlyBuf[i + 2] == 0x58)
+            {
+                expOff = getFriendlyBuf[i + 3];
+                foundExp = true;
+                break;
+            }
+        }
+        if (!foundExp || expOff > 0x40) return false;
+
+        // 2) GetAffinity cross-check:
+        //    +0x00: 48 8B 41 68             mov rax, [rcx+0x68]
+        //    +0x04: 48 8B B0 <disp32>       mov rsi, [rax+friendlyMgrOff]
+        //    +0x17: 48 8B 0D <disp32>       mov rcx, [rip+characterTableGlobal]
+        if (getAffinityBuf[0] != 0x48 || getAffinityBuf[1] != 0x8B || getAffinityBuf[2] != 0x41 || getAffinityBuf[3] != 0x68 ||
+            getAffinityBuf[4] != 0x48 || getAffinityBuf[5] != 0x8B || getAffinityBuf[6] != 0xB0 ||
+            getAffinityBuf[0x17] != 0x48 || getAffinityBuf[0x18] != 0x8B || getAffinityBuf[0x19] != 0x0D)
+            return false;
+
+        const uint32_t fmOff2 = ReadU32Le(getAffinityBuf + 7);
+        if (fmOff2 != fmOff1) return false;
+
+        if (expectedCharTableRva != 0)
+        {
+            const int64_t chr2 = static_cast<int64_t>(getAffinityRva + 0x17 + 7) + ReadI32Le(getAffinityBuf + 0x1A);
+            if (chr2 <= 0 || static_cast<uint64_t>(chr2) != expectedCharTableRva)
+                return false;
+        }
+
+        // Cross-check entryExpOff in GetAffinity (`48 8B 58 <imm8>`).
+        bool matchedExp2 = false;
+        for (size_t i = 0x50; i + 4 <= getAffinityLen; ++i)
+        {
+            if (getAffinityBuf[i] == 0x48 && getAffinityBuf[i + 1] == 0x8B && getAffinityBuf[i + 2] == 0x58 &&
+                getAffinityBuf[i + 3] == expOff)
+            {
+                matchedExp2 = true;
+                break;
+            }
+        }
+        if (!matchedExp2) return false;
+
+        // 3) FindAffinityEntry: `48 C1 E7 05 49 03 7B <imm8>` (`shl rdi, 5; add rdi, [r11+affinityVecOff]`).
+        unsigned affVecOff = 0;
+        bool foundAffVec = false;
+        for (size_t i = 0; i + 8 <= findAffLen; ++i)
+        {
+            if (findAffBuf[i] == 0x48 && findAffBuf[i + 1] == 0xC1 && findAffBuf[i + 2] == 0xE7 && findAffBuf[i + 3] == 0x05 &&
+                findAffBuf[i + 4] == 0x49 && findAffBuf[i + 5] == 0x03 && findAffBuf[i + 6] == 0x7B)
+            {
+                affVecOff = findAffBuf[i + 7];
+                foundAffVec = true;
+                break;
+            }
+        }
+        if (!foundAffVec || affVecOff < 0x18 || affVecOff > 0x100 || (affVecOff & 7u) != 0)
+            return false;
+
+        // 4) FriendlySave loop:
+        //    saveLoopBuf+0x00: 48 8B 78 08 8B 40 10 48 6B F0 <stride> 48 03 F7 48 3B FE
+        if (saveLoopBuf[0] != 0x48 || saveLoopBuf[1] != 0x8B || saveLoopBuf[2] != 0x78 || saveLoopBuf[3] != 0x08 ||
+            saveLoopBuf[4] != 0x8B || saveLoopBuf[5] != 0x40 || saveLoopBuf[6] != 0x10 ||
+            saveLoopBuf[7] != 0x48 || saveLoopBuf[8] != 0x6B || saveLoopBuf[9] != 0xF0 ||
+            saveLoopBuf[11] != 0x48 || saveLoopBuf[12] != 0x03 || saveLoopBuf[13] != 0xF7 ||
+            saveLoopBuf[14] != 0x48 || saveLoopBuf[15] != 0x3B || saveLoopBuf[16] != 0xFE)
+            return false;
+
+        const unsigned stride = saveLoopBuf[10];
+        if (stride < 0x20 || stride > 0x200 || (stride & 7u) != 0 || expOff + 8 > stride)
+            return false;
+
+        // Extract friendlyMapOff from `4C 8D 7E <imm8>` (`lea r15, [rsi+friendlyMapOff]`) before save loop.
+        unsigned mapOff = 0;
+        bool foundMapOff = false;
+        for (size_t i = 0; i + 4 <= savePreLen; ++i)
+        {
+            if (savePreBuf[i] == 0x4C && savePreBuf[i + 1] == 0x8D && savePreBuf[i + 2] == 0x7E)
+            {
+                mapOff = savePreBuf[i + 3];
+                foundMapOff = true;
+                break;
+            }
+        }
+        if (!foundMapOff || mapOff < 0x10 || mapOff >= affVecOff || (mapOff & 7u) != 0)
+            return false;
+
+        // Extract entryRowOff from `0F B7 57 <imm8>` (`movzx edx, word ptr [rdi+rowOff]`) after save loop.
+        unsigned rowOff = 0;
+        bool foundRowOff = false;
+        for (size_t i = 17; i + 4 <= saveLoopLen; ++i)
+        {
+            if (saveLoopBuf[i] == 0x0F && saveLoopBuf[i + 1] == 0xB7 && saveLoopBuf[i + 2] == 0x57)
+            {
+                rowOff = saveLoopBuf[i + 3];
+                foundRowOff = true;
+                break;
+            }
+        }
+        if (!foundRowOff || rowOff + 2 > stride)
+            return false;
+
+        out->friendlyMgrOff      = fmOff1;
+        out->friendlyMapOff      = mapOff;
+        out->affinityVecOff      = affVecOff;
+        out->friendlyEntryStride = stride;
+        out->friendlyEntryExpOff = expOff;
+        out->friendlyEntryRowOff = rowOff;
+        out->friendlyValid       = true;
+        return true;
+    }
+
+    bool ExtractMaritalOffsetsFromCode(const uint8_t* isMarriedPreBuf, size_t isMarriedPreLen,
+                                       const uint8_t* isMarriedLoopBuf, size_t isMarriedLoopLen,
+                                       const uint8_t* findByRowPreBuf, size_t findByRowPreLen,
+                                       const uint8_t* findByRowLoopBuf, size_t findByRowLoopLen,
+                                       BondsLiveLayout* out)
+    {
+        if (!out || !isMarriedPreBuf || isMarriedPreLen < 11 ||
+            !isMarriedLoopBuf || isMarriedLoopLen < 0x44 ||
+            !findByRowPreBuf || findByRowPreLen < 0x12 ||
+            !findByRowLoopBuf || findByRowLoopLen < 0x30)
+            return false;
+
+        // 1) IsNpcMarried prologue: `48 8B 41 68 48 8B B8 <disp32>` (mov rdi, [rax+fieldMgrOff]).
+        uint32_t fieldOff1 = 0;
+        bool foundField1 = false;
+        for (size_t i = 0; i + 11 <= isMarriedPreLen; ++i)
+        {
+            if (isMarriedPreBuf[i] == 0x48 && isMarriedPreBuf[i + 1] == 0x8B &&
+                isMarriedPreBuf[i + 2] == 0x41 && isMarriedPreBuf[i + 3] == 0x68 &&
+                isMarriedPreBuf[i + 4] == 0x48 && isMarriedPreBuf[i + 5] == 0x8B &&
+                isMarriedPreBuf[i + 6] == 0xB8)
+            {
+                fieldOff1 = ReadU32Le(isMarriedPreBuf + i + 7);
+                foundField1 = true;
+                break;
+            }
+        }
+        if (!foundField1 || fieldOff1 < 0x80 || fieldOff1 > 0x400 || (fieldOff1 & 7u) != 0)
+            return false;
+
+        // 2) IsNpcMarried loop:
+        //    +0x00: 4C 8B 87 <ptrOff32>     mov r8, [rdi+ptrOff]
+        //    +0x07: 44 8B 8F <cntOff32>     mov r9d, [rdi+cntOff]
+        //    +0x0E: 49 C1 E1 04 4D 03 C8 4D 3B C1 74 ?? 49 8B 00 41 8B 48 08 48 6B D1 <stride>
+        if (isMarriedLoopBuf[0] != 0x4C || isMarriedLoopBuf[1] != 0x8B || isMarriedLoopBuf[2] != 0x87 ||
+            isMarriedLoopBuf[7] != 0x44 || isMarriedLoopBuf[8] != 0x8B || isMarriedLoopBuf[9] != 0x8F ||
+            isMarriedLoopBuf[0x0E] != 0x49 || isMarriedLoopBuf[0x0F] != 0xC1 || isMarriedLoopBuf[0x10] != 0xE1 || isMarriedLoopBuf[0x11] != 0x04 ||
+            isMarriedLoopBuf[0x21] != 0x48 || isMarriedLoopBuf[0x22] != 0x6B || isMarriedLoopBuf[0x23] != 0xD1)
+            return false;
+
+        const uint32_t vecPtr1 = ReadU32Le(isMarriedLoopBuf + 3);
+        const uint32_t vecCnt1 = ReadU32Le(isMarriedLoopBuf + 10);
+        const unsigned stride1 = isMarriedLoopBuf[0x24];
+        if (vecPtr1 < 0x40 || vecPtr1 > 0x1000 || (vecPtr1 & 7u) != 0 || vecCnt1 != vecPtr1 + 8u)
+            return false;
+        if (stride1 < 0x10 || stride1 > 0x100 || (stride1 & 7u) != 0)
+            return false;
+
+        // Extract maritalStateOff from `80 78 <imm8> 02` (`cmp byte ptr [rax+stateOff], 2`).
+        unsigned stateOff = 0;
+        bool foundState = false;
+        for (size_t i = 0x25; i + 4 <= isMarriedLoopLen; ++i)
+        {
+            if (isMarriedLoopBuf[i] == 0x80 && isMarriedLoopBuf[i + 1] == 0x78 && isMarriedLoopBuf[i + 3] == 0x02)
+            {
+                stateOff = isMarriedLoopBuf[i + 2];
+                foundState = true;
+                break;
+            }
+        }
+        if (!foundState || stateOff + 1 > stride1)
+            return false;
+
+        // 3) FindMaritalByCharRow prologue cross-check: `4C 8B 98 <fieldOff32>` after `48 8B 41 68`.
+        uint32_t fieldOff2 = 0;
+        bool foundField2 = false;
+        for (size_t i = 0; i + 17 <= findByRowPreLen; ++i)
+        {
+            if (findByRowPreBuf[i] == 0x48 && findByRowPreBuf[i + 1] == 0x8B &&
+                findByRowPreBuf[i + 2] == 0x41 && findByRowPreBuf[i + 3] == 0x68)
+            {
+                for (size_t j = i + 4; j + 7 <= std::min(findByRowPreLen, i + 24); ++j)
+                {
+                    if (findByRowPreBuf[j] == 0x4C && findByRowPreBuf[j + 1] == 0x8B && findByRowPreBuf[j + 2] == 0x98)
+                    {
+                        fieldOff2 = ReadU32Le(findByRowPreBuf + j + 3);
+                        foundField2 = true;
+                        break;
+                    }
+                }
+                if (foundField2) break;
+            }
+        }
+        if (!foundField2 || fieldOff2 != fieldOff1)
+            return false;
+
+        // 4) FindMaritalByCharRow loop cross-check:
+        //    +0x00: 41 39 83 <cntOff32>
+        //    +0x0D: 49 03 8B <ptrOff32>
+        //    +0x1A: 48 6B D1 <stride>
+        if (findByRowLoopBuf[0] != 0x41 || findByRowLoopBuf[1] != 0x39 || findByRowLoopBuf[2] != 0x83 ||
+            findByRowLoopBuf[0x0D] != 0x49 || findByRowLoopBuf[0x0E] != 0x03 || findByRowLoopBuf[0x0F] != 0x8B ||
+            findByRowLoopBuf[0x1A] != 0x48 || findByRowLoopBuf[0x1B] != 0x6B || findByRowLoopBuf[0x1C] != 0xD1)
+            return false;
+
+        const uint32_t vecCnt2 = ReadU32Le(findByRowLoopBuf + 3);
+        const uint32_t vecPtr2 = ReadU32Le(findByRowLoopBuf + 0x10);
+        const unsigned stride2 = findByRowLoopBuf[0x1D];
+        if (vecCnt2 != vecCnt1 || vecPtr2 != vecPtr1 || stride2 != stride1)
+            return false;
+
+        // Extract maritalCharRowOff from `66 44 3B 40 <imm8>` (`cmp r8w, word ptr [rax+charRowOff]`).
+        unsigned rowOff = 0;
+        bool foundRow = false;
+        for (size_t i = 0x1E; i + 5 <= findByRowLoopLen; ++i)
+        {
+            if (findByRowLoopBuf[i] == 0x66 && findByRowLoopBuf[i + 1] == 0x44 &&
+                findByRowLoopBuf[i + 2] == 0x3B && findByRowLoopBuf[i + 3] == 0x40)
+            {
+                rowOff = findByRowLoopBuf[i + 4];
+                foundRow = true;
+                break;
+            }
+        }
+        if (!foundRow || rowOff + 2 > stride1)
+            return false;
+
+        out->fieldMgrOff        = fieldOff1;
+        out->maritalVecPtrOff   = vecPtr1;
+        out->maritalVecCountOff = vecCnt1;
+        out->maritalEntryStride = stride1;
+        out->maritalCharRowOff  = rowOff;
+        out->maritalStateOff    = stateOff;
+        out->maritalValid       = true;
+        return true;
+    }
+
     // --------------------------------------------------------- ReadOnlyPeImage --
     bool ReadOnlyPeImage::LoadFromMemory(std::vector<uint8_t> bytes, std::string* outErr)
     {
@@ -1368,6 +1645,68 @@ namespace ml::compat
         return false;
     }
 
+    bool ReadOnlyPeImage::FindBondsLiveLayoutInImage(uint64_t expectedCharTableRva, BondsLiveLayout* out) const
+    {
+        if (!out) return false;
+        *out = {};
+
+        // 1) FriendlyManager layout
+        const auto gfHits = FindPatternInExec(sig::kSig_BondsGetFriendly, 4);
+        const auto gaHits = FindPatternInExec(sig::kSig_BondsGetAffinity, 4);
+        const auto svHits = FindPatternInExec(sig::kSig_BondsFriendlySaveLoop, 4);
+        if (gfHits.size() == 1 && gaHits.size() == 1 && svHits.size() == 1)
+        {
+            uint8_t gfBuf[0x80] = {}, gaBuf[0x90] = {}, faBuf[0x120] = {}, svPre[0x80] = {}, svBuf[0x48] = {};
+            if (ReadBytes(gfHits[0], gfBuf, sizeof gfBuf) &&
+                ReadBytes(gaHits[0], gaBuf, sizeof gaBuf) &&
+                svHits[0] >= sizeof svPre &&
+                ReadBytes(svHits[0] - sizeof svPre, svPre, sizeof svPre) &&
+                ReadBytes(svHits[0], svBuf, sizeof svBuf))
+            {
+                // Resolve FindAffinityEntry callee from `48 8B CE E8 <rel32>` inside GetAffinity.
+                uint64_t findAffRva = 0;
+                for (size_t i = 0x48; i + 8 <= sizeof gaBuf; ++i)
+                {
+                    if (gaBuf[i] == 0x48 && gaBuf[i + 1] == 0x8B && gaBuf[i + 2] == 0xCE && gaBuf[i + 3] == 0xE8)
+                    {
+                        const int64_t tgt = static_cast<int64_t>(gaHits[0] + i + 8) + ReadI32Le(gaBuf + i + 4);
+                        if (tgt > 0 && IsExecRva(static_cast<uint64_t>(tgt)))
+                            findAffRva = static_cast<uint64_t>(tgt);
+                        break;
+                    }
+                }
+                if (findAffRva && ReadBytes(findAffRva, faBuf, sizeof faBuf))
+                {
+                    ExtractFriendlyOffsetsFromCode(gfBuf, sizeof gfBuf, gfHits[0],
+                                                   gaBuf, sizeof gaBuf, gaHits[0],
+                                                   faBuf, sizeof faBuf,
+                                                   svPre, sizeof svPre,
+                                                   svBuf, sizeof svBuf,
+                                                   expectedCharTableRva, out);
+                }
+            }
+        }
+
+        // 2) FieldManager marital layout
+        const auto imHits = FindPatternInExec(sig::kSig_BondsIsNpcMarriedLoop, 4);
+        const auto fmHits = FindPatternInExec(sig::kSig_BondsFindMaritalByRowLoop, 4);
+        if (imHits.size() == 1 && fmHits.size() == 1)
+        {
+            uint8_t imPre[0x78] = {}, imLoop[0x50] = {}, fmPre[0x78] = {}, fmLoop[0x40] = {};
+            if (imHits[0] >= sizeof imPre && fmHits[0] >= sizeof fmPre &&
+                ReadBytes(imHits[0] - sizeof imPre, imPre, sizeof imPre) &&
+                ReadBytes(imHits[0], imLoop, sizeof imLoop) &&
+                ReadBytes(fmHits[0] - sizeof fmPre, fmPre, sizeof fmPre) &&
+                ReadBytes(fmHits[0], fmLoop, sizeof fmLoop))
+            {
+                ExtractMaritalOffsetsFromCode(imPre, sizeof imPre, imLoop, sizeof imLoop,
+                                              fmPre, sizeof fmPre, fmLoop, sizeof fmLoop, out);
+            }
+        }
+
+        return out->friendlyValid || out->maritalValid;
+    }
+
     // ------------------------------------------------------ Offline exe probe --
     int RunOfflineExeProbe(const wchar_t* exePath)
     {
@@ -1649,6 +1988,107 @@ namespace ml::compat
             else
             {
                 printRow("knowledgeInfo global", "FAIL", "vtable slot4->slot2 chain unresolved");
+            }
+
+            BondsLiveLayout bl{};
+            img.FindBondsLiveLayoutInImage(chrG, &bl);
+            if (bl.friendlyValid && bl.maritalValid)
+            {
+                snprintf(d, sizeof d, "FriendlyMgr=+0x%X (map=+0x%X aff=+0x%X stride=0x%X exp=+0x%X row=+0x%X) FieldMgr=+0x%X (vec=+0x%X stride=0x%X row=+0x%X st=+0x%X)",
+                         bl.friendlyMgrOff, bl.friendlyMapOff, bl.affinityVecOff, bl.friendlyEntryStride, bl.friendlyEntryExpOff, bl.friendlyEntryRowOff,
+                         bl.fieldMgrOff, bl.maritalVecPtrOff, bl.maritalEntryStride, bl.maritalCharRowOff, bl.maritalStateOff);
+                printRow("bonds-live layout", "OK", d);
+            }
+            else if (bl.friendlyValid || bl.maritalValid)
+            {
+                snprintf(d, sizeof d, "friendly=%s marital=%s",
+                         bl.friendlyValid ? "ok" : "miss", bl.maritalValid ? "ok" : "miss");
+                printRow("bonds-live layout", "FALLBACK", d);
+            }
+            else
+            {
+                printRow("bonds-live layout", "FAIL", "FriendlyManager/FieldManager anchors unresolved");
+            }
+
+            // Verify all 6 inventory-expansion hook signatures (2 base + 4 holder-level paths)
+            {
+                const auto s1 = img.FindPatternInExec(sig::kSig_ApplyInventoryExpand, 4);
+                const auto s2 = img.FindPatternInExec(sig::kSig_SetInventoryExpand, 4);
+                const auto s3 = img.FindPatternInExec(sig::kSig_ServerExpandInvItem, 4);
+                const auto s4 = img.FindPatternInExec(sig::kSig_ServerApplyExpandMem, 4);
+                const auto s5 = img.FindPatternInExec(sig::kSig_HolderExpandInv, 4);
+                const auto s6 = img.FindPatternInExec(sig::kSig_HolderExpandSlotNoLock, 4);
+                if (s1.size() == 1 && s2.size() == 1 && s3.size() == 1 &&
+                    s4.size() == 1 && s5.size() == 1 && s6.size() == 1)
+                {
+                    snprintf(d, sizeof d,
+                             "apply=+0x%llX set=+0x%llX expandItem=+0x%llX applyMem=+0x%llX holderExpand=+0x%llX slotNoLock=+0x%llX",
+                             (unsigned long long)s1[0], (unsigned long long)s2[0], (unsigned long long)s3[0],
+                             (unsigned long long)s4[0], (unsigned long long)s5[0], (unsigned long long)s6[0]);
+                    printRow("expand hooks (6)", "OK", d);
+                }
+                else
+                {
+                    snprintf(d, sizeof d,
+                             "hits: apply=%zu set=%zu expandItem=%zu applyMem=%zu holderExpand=%zu slotNoLock=%zu",
+                             s1.size(), s2.size(), s3.size(), s4.size(), s5.size(), s6.size());
+                    printRow("expand hooks (6)", "FAIL", d);
+                }
+            }
+
+            // CheckInventoryMaxSlotCount [420] condition node signature (RTTI-free)
+            {
+                const auto hits = img.FindPatternInExec(sig::kSig_CheckInventoryMaxSlotCount, 4);
+                if (hits.size() == 1)
+                {
+                    snprintf(d, sizeof d, "fn=+0x%llX", (unsigned long long)hits[0]);
+                    printRow("CheckInvMaxSlotCount", "OK", d);
+                }
+                else
+                {
+                    snprintf(d, sizeof d, "hits=%zu", hits.size());
+                    printRow("CheckInvMaxSlotCount", "FAIL", d);
+                }
+            }
+
+            // VendorExpandPrecheck call site + GetActorBucketCap target chain (RTTI-free)
+            {
+                const auto capHits    = img.FindPatternInExec(sig::kSig_GetActorBucketCap, 4);
+                const auto vendorHits = img.FindPatternInExec(sig::kSig_VendorExpandPrecheck, 4);
+                bool chainOk = false;
+                uint64_t resolvedTarget = 0;
+                if (capHits.size() == 1 && vendorHits.size() == 1)
+                {
+                    uint8_t callBytes[5] = {};
+                    if (img.ReadBytes(vendorHits[0] + 8, callBytes, sizeof callBytes) && callBytes[0] == 0xE8)
+                    {
+                        const int64_t t1 = static_cast<int64_t>(vendorHits[0] + 8 + 5) + ReadI32Le(callBytes + 1);
+                        if (t1 > 0)
+                        {
+                            resolvedTarget = static_cast<uint64_t>(t1);
+                            uint8_t jmpBytes[5] = {};
+                            if (img.ReadBytes(resolvedTarget, jmpBytes, sizeof jmpBytes) && jmpBytes[0] == 0xE9)
+                            {
+                                const int64_t t2 = static_cast<int64_t>(resolvedTarget + 5) + ReadI32Le(jmpBytes + 1);
+                                if (t2 > 0) resolvedTarget = static_cast<uint64_t>(t2);
+                            }
+                            chainOk = (resolvedTarget == capHits[0]);
+                        }
+                    }
+                }
+                if (chainOk)
+                {
+                    snprintf(d, sizeof d, "ret=+0x%llX capFn=+0x%llX",
+                             (unsigned long long)(vendorHits[0] + 0x0D),
+                             (unsigned long long)capHits[0]);
+                    printRow("VendorExpandPrecheck", "OK", d);
+                }
+                else
+                {
+                    snprintf(d, sizeof d, "hits: cap=%zu vendor=%zu target=+0x%llX",
+                             capHits.size(), vendorHits.size(), (unsigned long long)resolvedTarget);
+                    printRow("VendorExpandPrecheck", "FAIL", d);
+                }
             }
         }
 
