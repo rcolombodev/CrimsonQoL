@@ -84,6 +84,17 @@ namespace ml::events
     bool DeleteItem(uint64_t instance, uint16_t typeKey, uint16_t slot, uint64_t amount, uint16_t count, uint32_t player, uint32_t route);
     unsigned long LastDeleteSentAt();   // GetTickCount of the last delete that left, 0 if none
 
+    // Merchant sell request (SellItemReq, resolved dynamically under mask 4).
+    // Queued for the game thread so the server context (TLS+0x260) is valid.
+    bool SellItem(uint32_t itemKey, uint16_t slot, uint64_t amount, uint32_t playerEid, uint32_t npcEid);
+    bool SellDescriptorReady();
+    uint32_t LastMerchantEid();
+    uint32_t ActiveStoreEid();
+    unsigned long ActiveStoreAt();
+    unsigned long LastManualSellAt();
+    unsigned long LastSellSentAt();
+    uint32_t LastSellErr();
+
     // A pick up or a body search raised by something that is not the player:
     // a pet, a companion. A dog looting a corpse raises the search, the same
     // 0x07E8 this mod sends for a carcass, and never a pick up. The engine

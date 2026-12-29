@@ -97,6 +97,11 @@ namespace ml::events
     static PendAct g_pendAct[64]; static int g_pendActN = 0;
     struct PendDelete { uint64_t aval; uint16_t tid, c; uint64_t dval; uint16_t count; uint32_t player, route; bool set; };
     static PendDelete g_pendDel[16]; static int g_pendDelN = 0;
+    struct PendSell { uint32_t itemKey; uint16_t slot; uint64_t amount; uint32_t playerEid, npcEid; };
+    static PendSell g_pendSell[16]; static int g_pendSellN = 0;
+    static volatile LONG g_lastSellAt = 0;
+    static volatile LONG g_lastSellErr = 0;
+    static uint16_t g_openStoreId = 0;
     struct PendPin { float x, y, z; uint8_t isTrace; bool clearDestination = false; };
     static PendPin g_pendPin[8]; static int g_pendPinN = 0;
     static PetPickup g_pet[32]; static volatile LONG g_petN = 0;
@@ -419,6 +424,114 @@ namespace ml::events
         ml::loot::hooks::InstallDrop(discard, g_desc[0].ptr, g_desc[1].ptr);
     }
 
+    static bool MatchesSellParser(uintptr_t desc)
+    {
+        if (!HasPacketParser(desc)) return false;
+        const uintptr_t fn = ResolveParserFn(desc);
+        if (!fn || !mem::InImage(fn)) return false;
+        uint8_t buf[0x240] = {};
+        size_t n = 0;
+        for (; n < sizeof buf; ++n)
+            if (!mem::Read8(fn + n, &buf[n])) break;
+        bool hasBodyLen = false, hasDiv14 = false;
+        for (size_t i = 0; i + 5 <= n; ++i)
+        {
+            if (buf[i] == 0x45 && buf[i + 1] == 0x0F && buf[i + 2] == 0xB7 && buf[i + 3] == 0x4E && buf[i + 4] == 0x03)
+                hasBodyLen = true;
+            if (buf[i] == 0xB8 && buf[i + 1] == 0x25 && buf[i + 2] == 0x49 && buf[i + 3] == 0x92 && buf[i + 4] == 0x24)
+                hasDiv14 = true;
+        }
+        return hasBodyLen && hasDiv14;
+    }
+
+    static void FindSell(uint32_t knownMask)
+    {
+        const game::Fns& f = game::F();
+        const uint32_t masks[] = { knownMask, 4u, 0xFFFFFFFFu };
+        for (const uint32_t mask : masks)
+        {
+            uintptr_t unique = 0;
+            uint16_t uniqueId = 0;
+            int hits = 0;
+            for (uint32_t id = 1; id <= 0x1FFF; ++id)
+            {
+                void* d = LookupDesc(f.descLookup, id, mask);
+                if (!d) continue;
+                const uintptr_t ptr = reinterpret_cast<uintptr_t>(d);
+                uint16_t sz = 0;
+                if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || sz != 5) continue;
+                if (!MatchesSellParser(ptr)) continue;
+                unique = ptr;
+                uniqueId = static_cast<uint16_t>(id);
+                ++hits;
+                if (hits > 1) break;
+            }
+            if (hits == 1 && unique && uniqueId)
+            {
+                ml::loot::hooks::InstallSell(unique, uniqueId);
+                return;
+            }
+            if (hits > 1)
+            {
+                LOG_ERR("[sell] ambiguous SellItemReq match (%d hits under mask 0x%08X); auto-sell disabled", hits, mask);
+                return;
+            }
+        }
+        LOG_ERR("[sell] SellItemReq not found; auto-sell disabled on this build");
+    }
+
+    static bool MatchesOpenStoreParser(uintptr_t desc)
+    {
+        if (!HasPacketParser(desc)) return false;
+        const uintptr_t fn = ResolveParserFn(desc);
+        if (!fn || !mem::InImage(fn)) return false;
+        uint8_t buf[0x60] = {};
+        size_t n = 0;
+        for (; n < sizeof buf; ++n)
+            if (!mem::Read8(fn + n, &buf[n])) break;
+        bool hasKey = false, hasTab = false;
+        for (size_t i = 0; i + 7 <= n; ++i)
+        {
+            if (buf[i] == 0x8B && buf[i + 1] == 0x4F && buf[i + 2] == 0x03 && buf[i + 3] == 0x85 && buf[i + 4] == 0xC9)
+                hasKey = true;
+            if (buf[i] == 0x49 && buf[i + 1] == 0x8B && buf[i + 2] == 0x80 && buf[i + 3] == 0x98 &&
+                buf[i + 4] == 0x00 && buf[i + 5] == 0x00 && buf[i + 6] == 0x00)
+                hasTab = true;
+        }
+        return hasKey && hasTab;
+    }
+
+    static void FindOpenStore(uint32_t knownMask)
+    {
+        const game::Fns& f = game::F();
+        const uint32_t masks[] = { 2u, knownMask, 0xFFFFFFFFu };
+        for (const uint32_t mask : masks)
+        {
+            uint16_t uniqueId = 0;
+            int hits = 0;
+            for (uint32_t id = 1; id <= 0x1FFF; ++id)
+            {
+                void* d = LookupDesc(f.descLookup, id, mask);
+                if (!d) continue;
+                const uintptr_t ptr = reinterpret_cast<uintptr_t>(d);
+                uint16_t sz = 0;
+                if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || sz != 15) continue;
+                if (!MatchesOpenStoreParser(ptr)) continue;
+                uniqueId = static_cast<uint16_t>(id);
+                ++hits;
+                if (hits > 1) break;
+            }
+            if (hits == 1 && uniqueId)
+            {
+                g_openStoreId = uniqueId;
+                LOG("[sell] OpenStore event resolved to 0x%04X", g_openStoreId);
+                return;
+            }
+            if (hits > 1) break;
+        }
+        LOG("[sell] OpenStore event not resolved; AutoSellMode=1 falls back to manual sale trigger");
+    }
+
     // Asks the game for each descriptor id and matches the class name.
     // The one call into the game, on its own so the resolver can hold a
     // std::string: MSVC will not mix __try with anything that unwinds.
@@ -606,6 +719,8 @@ namespace ml::events
             ResolveDescriptors(mask);
             ProbeDescriptorMasks(mask);
             FindDiscard(mask);
+            FindSell(mask);
+            FindOpenStore(mask);
             if (!q || g_descFound < 3) { LOG_ERR("[test] sending stays disabled (queue %s, descriptors %d/3)", q ? "ok" : "missing", g_descFound); return; }
             g_sendAllowed = true;
             LOG_OK("[test] event path verified; sending enabled");
@@ -762,6 +877,38 @@ namespace ml::events
         Unlock();
         return ok;
     }
+
+    static void SellNow(const PendSell& p)
+    {
+        uint32_t err = 0xFFFFFFFFu;
+        const bool ok = ml::loot::hooks::CallSell(p.playerEid, p.npcEid, p.itemKey, p.slot, p.amount, &err);
+        InterlockedExchange(&g_lastSellErr, static_cast<LONG>(err));
+        InterlockedExchange(&g_lastSellAt, static_cast<LONG>(GetTickCount() | 1ul));
+        if (!ok || err != 0)
+            LOG_ERR("[sell] key %u slot %u qty %llu npc %08X failed (ok=%d err=0x%08X)",
+                    p.itemKey, p.slot, static_cast<unsigned long long>(p.amount), p.npcEid, ok ? 1 : 0, err);
+        else
+            LOG("[sell] sold key %u slot %u qty %llu via merchant %08X (err=0)",
+                p.itemKey, p.slot, static_cast<unsigned long long>(p.amount), p.npcEid);
+    }
+
+    bool SellItem(uint32_t itemKey, uint16_t slot, uint64_t amount, uint32_t playerEid, uint32_t npcEid)
+    {
+        if (!ml::loot::hooks::SellReady() || !itemKey || !amount || !playerEid || !npcEid) return false;
+        // Call native SendPacket immediately on the caller thread (scan thread):
+        // events::Drain() runs in hkMove which is paused while the merchant shop UI
+        // is open, so queueing for Drain() sent the packet only AFTER closing the shop
+        // (causing eErrNoInvalidStoreNpc / 0xB917AEF6).
+        SellNow({ itemKey, slot, amount, playerEid, npcEid });
+        return static_cast<uint32_t>(InterlockedCompareExchange(&g_lastSellErr, 0, 0)) == 0;
+    }
+    bool SellDescriptorReady() { return ml::loot::hooks::SellReady(); }
+    uint32_t LastMerchantEid() { return ml::loot::hooks::LastMerchantEid(); }
+    uint32_t ActiveStoreEid() { return ml::loot::hooks::ActiveStoreEid(); }
+    unsigned long ActiveStoreAt() { return ml::loot::hooks::ActiveStoreAt(); }
+    unsigned long LastManualSellAt() { return ml::loot::hooks::LastManualSellAt(); }
+    unsigned long LastSellSentAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastSellAt, 0, 0)); }
+    uint32_t LastSellErr() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_lastSellErr, 0, 0)); }
     uint32_t CompanionActiveAt() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_companionAt, 0, 0)); }
     uint32_t MercenaryActiveAt() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_mercenaryAt, 0, 0)); }
     uint32_t PetSearchAt() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_petSearchAt, 0, 0)); }
@@ -1470,8 +1617,10 @@ namespace ml::events
         dn = g_pendDrvN; memcpy(drvs, g_pendDrv, sizeof(PendDrive) * dn); g_pendDrvN = 0;
         pn = g_pendPinN; memcpy(pins, g_pendPin, sizeof(PendPin) * pn); g_pendPinN = 0;
         PendDelete dels[16]; const int xn = g_pendDelN; memcpy(dels, g_pendDel, sizeof(PendDelete) * xn); g_pendDelN = 0;
+        PendSell sells[16]; const int sn = g_pendSellN; memcpy(sells, g_pendSell, sizeof(PendSell) * sn); g_pendSellN = 0;
         Unlock();
         for (int i = 0; i < xn; ++i) DeleteNow(dels[i]);
+        for (int i = 0; i < sn; ++i) SellNow(sells[i]);
         for (int i = 0; i < rn; ++i) ArmNow(arms[i].node, arms[i].mode, arms[i].arg3, arms[i].ctx, arms[i].ent, arms[i].target);
         for (int i = 0; i < an; ++i) SendNow(acts[i].act, acts[i].eid, acts[i].player, acts[i].route, acts[i].mode,
                                              acts[i].skinInter, acts[i].skinChr);
@@ -1922,6 +2071,21 @@ namespace ml::events
         if (static_cast<DWORD>(InterlockedCompareExchange(&g_sendTid, 0, 0)) == GetCurrentThreadId()) return; // ours
         uint32_t who = 0, rt = 0;
         if (!mem::Read32(ev + kOff_Ev_Player, &who) || !mem::Read32(ev + kOff_Ev_Route, &rt)) return;
+
+        // Detect opening a merchant/NPC store dialog (0x07FC on 1.0.0.4090, resolved dynamically).
+        if (g_openStoreId && (who >> 24) == game::kTagPlayer)
+        {
+            uintptr_t payload = 0; uint16_t size = 0, id = 0; uint32_t npcEid = 0;
+            if (mem::ReadPtr(ev + kOff_Ev_Buffer, &payload) &&
+                mem::Read16(ev + kOff_Ev_Size, &size) && size == 15 &&
+                mem::Read16(payload, &id) && id == g_openStoreId &&
+                mem::Read32(payload + 0x0B, &npcEid) && (npcEid >> 24) == 0xB0)
+            {
+                ml::loot::hooks::NoteActiveStoreEid(npcEid);
+                if (Settings::Get().debugLog)
+                    LOG("[sell] store opened: npc %08X (event 0x%04X)", npcEid, g_openStoreId);
+            }
+        }
 
         // A vein that takes the break pair raises the drop event within a frame
         // or two, naming the entity that broke. A node that ignores the pair

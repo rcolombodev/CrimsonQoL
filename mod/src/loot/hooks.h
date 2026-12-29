@@ -123,6 +123,20 @@ namespace ml::loot::hooks
     bool CallDrop(uintptr_t holder, uint32_t* err, uintptr_t actor, uint16_t key,
                   uint16_t slot, int64_t amount, const float* transform);
 
+    // Merchant sell request (variable-length Req under mask 4, 0x0B11 on 4090).
+    // Resolved dynamically by size 5 + parser signature (division by 14).
+    void InstallSell(uintptr_t sellDesc, uint16_t sellId);
+    bool SellReady();
+    uint32_t LastMerchantEid();
+    uintptr_t LastMerchantSender();
+    void NoteActiveStoreEid(uint32_t npcEid);
+    void ClearActiveStoreEid();
+    uint32_t ActiveStoreEid();
+    unsigned long ActiveStoreAt();
+    unsigned long LastManualSellAt();
+    bool CallSell(uint32_t playerEid, uint32_t npcEid, uint32_t itemKey,
+                  uint16_t slot, uint64_t amount, uint32_t* errOut);
+
     // Records the resolved client player inventory holder (and optional owner
     // actor EID fallback) so capacity hooks allow both client and local server
     // player holders while skipping non-player (NPC vendor / companion) holders.

@@ -660,6 +660,7 @@ namespace ml::loot
     // node, so it answers to the gather range and not the longer loot one.
     // sack: a burlap sack, broken and its drop event sent, issue #223.
     struct Verdict { bool loot = false; bool own = false; bool nodeReach = false; bool pick = false; bool sack = false; Action act = Action::Take; const char* why = ""; char detail[64] = ""; };
+    static bool NeverDestroy(const Item& it, const Rules::Verdict& r);
 
     // The event the game itself sends at a plant that is picked by hand, read
     // out of LuxDragon's log of 17 September 2026: three Palmar Leaves picked
@@ -6225,6 +6226,127 @@ namespace ml::loot
         return sent;
     }
 
+    // --- Option A: Merchant auto-sell (runs natively while store is open) ---
+    static bool MatchesAutoSellType(const Item& it, const std::string& typesCsv)
+    {
+        if (typesCsv.empty()) return false;
+        const std::string& cls = it.klass;
+        size_t pos = 0;
+        while (pos < typesCsv.size())
+        {
+            while (pos < typesCsv.size() && (typesCsv[pos] == ' ' || typesCsv[pos] == ',' || typesCsv[pos] == '\t')) ++pos;
+            size_t end = pos;
+            while (end < typesCsv.size() && typesCsv[end] != ',') ++end;
+            size_t tend = end;
+            while (tend > pos && (typesCsv[tend - 1] == ' ' || typesCsv[tend - 1] == '\t')) --tend;
+            if (tend > pos)
+            {
+                const std::string tok = typesCsv.substr(pos, tend - pos);
+                auto eq = [&](const char* s) { return _stricmp(tok.c_str(), s) == 0; };
+                if (eq("*") || eq("all")) return true;
+                if (_stricmp(tok.c_str(), cls.c_str()) == 0) return true;
+                const bool isArmor = (cls == "helm" || cls == "body-armor" || cls == "gloves" ||
+                                      cls == "boots" || cls == "cloak" || cls == "shield");
+                const bool isGear = isArmor || cls == "weapon" || cls == "accessory" || cls == "damaged-gear";
+                if (eq("armor") && isArmor) return true;
+                if (eq("gear") && isGear) return true;
+                if (eq("equipment") && isGear) return true;
+                if (eq("food") && (cls == "food" || cls == "field-cooked")) return true;
+            }
+            pos = end + 1;
+        }
+        return false;
+    }
+
+    static void AutoSellTick(const Config& cfg, DWORD now)
+    {
+        if (cfg.autoSellMode <= 0 || !events::SellDescriptorReady() || !g_meEid) return;
+        const unsigned long triggerAt = (cfg.autoSellMode == 2) ? events::LastManualSellAt() : events::ActiveStoreAt();
+        const uint32_t npcEid = events::ActiveStoreEid();
+        if (!triggerAt || !npcEid) return;
+        // Require a short settle delay so the store dialog state is registered server-side.
+        static unsigned long s_lastTrigger = 0;
+        static DWORD s_queueCool = 0;
+        static int s_soldInOpen = 0;
+        static uint32_t s_soldNpc = 0;
+        static std::unordered_set<uint16_t> s_triedSlots;
+        if (triggerAt != s_lastTrigger)
+        {
+            if (now - static_cast<DWORD>(triggerAt) < 400) return;
+            if (now - static_cast<DWORD>(triggerAt) > 25000) { s_lastTrigger = triggerAt; return; }
+            s_lastTrigger = triggerAt;
+            s_soldInOpen = 0;
+            s_soldNpc = npcEid;
+            s_triedSlots.clear();
+        }
+        const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
+        if (s_soldInOpen >= maxBatch || s_soldNpc != npcEid) return;
+        if (s_queueCool && now - s_queueCool < 250) return;
+        if (events::LastSellErr() == 0xB917AEF6u && events::LastSellSentAt() >= triggerAt)
+        {
+            s_soldInOpen = maxBatch; // store closed / invalid NPC
+            return;
+        }
+
+        static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
+        const int n = game::InventoryEntries(BagActor(), ents, 4096);
+        const int bn = game::InventoryBuckets(BagActor(), bks, 64);
+        std::unordered_map<uint16_t, int> seenGear;
+        int queued = 0;
+        char names[240] = ""; int nw = 0;
+        for (int i = 0; i < n && s_soldInOpen + queued < maxBatch && queued < 16; ++i)
+        {
+            if (ents[i].count <= 0 || !ents[i].tid) continue;
+            if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
+            if (s_triedSlots.count(static_cast<uint16_t>(ents[i].slot))) continue;
+            const Item* it = ItemDb::ByRow(ents[i].tid);
+            if (!it || !it->key) continue;
+            const Rules::Verdict r = Rules::Decide(*it, cfg);
+            if (NeverDestroy(*it, r)) continue;
+            if (strcmp(r.rule, "tag always") == 0) continue;
+            if (strcmp(r.rule, "item override") == 0 && r.loot) continue;
+            if (ShouldOverrideForGoal(it, "auto-sell", &cfg)) continue;
+
+            const bool isGear = Rules::IsUnstackableGear(*it);
+            const bool dupHit = cfg.autoSellDuplicates && isGear && (++seenGear[ents[i].tid] > 1);
+            const bool typeTierHit = (cfg.autoSellMaxTier < 0 || it->tier <= cfg.autoSellMaxTier) &&
+                                     MatchesAutoSellType(*it, cfg.autoSellTypes);
+            const bool refusedHit = cfg.autoSellRefused && !r.loot;
+            if (!dupHit && !typeTierHit && !refusedHit) continue;
+
+            const uint64_t qty = static_cast<uint64_t>(ents[i].count);
+            if (!events::SellItem(it->key, static_cast<uint16_t>(ents[i].slot), qty, g_meEid, npcEid))
+                break;
+            s_triedSlots.insert(static_cast<uint16_t>(ents[i].slot));
+            const char* why = dupHit ? "duplicate" : (refusedHit ? r.rule : "type/tier");
+            LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
+                static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, why);
+            if (nw < static_cast<int>(sizeof names) - 48)
+                nw += snprintf(names + nw, sizeof names - nw, "%s%llu %s", nw ? ", " : "",
+                               static_cast<unsigned long long>(qty), it->name.c_str());
+            DeletedRow& d = g_deletedRowAt[ents[i].tid];
+            const DWORD t = GetTickCount() | 1ul;
+            if (!d.at || t - d.at >= 4000) d.left = 0;
+            d.at = t; d.left += ents[i].count;
+            ++queued;
+        }
+        if (queued > 0)
+        {
+            s_soldInOpen += queued;
+            s_queueCool = now;
+            if (cfg.showHud)
+            {
+                char msg[320];
+                snprintf(msg, sizeof msg, TR("CrimsonQoL: sent %d item(s) to sell: %s"), queued, names);
+                State::Get().Notify(msg, 5500, true);
+            }
+        }
+        else
+        {
+            s_soldInOpen = maxBatch; // nothing left to sell this open
+        }
+    }
+
     // Judge a thing before a pet touches it, rather than after.
     //
     // The filter has always worked by deletion: the pet takes whatever it
@@ -8451,6 +8573,59 @@ namespace ml::loot
         if (g_me) SyncLiveBonds(cfg, now);
         // Issue #32. Pets and companions follow the filters, off by default.
         if (cfg.petFilter && g_me) PetFilterTick(cfg, now);
+        if (cfg.autoSellMode > 0 && g_me) AutoSellTick(cfg, now);
+        // One-shot sell probe (DebugLog=1 + SellTestName=<item> + merchant seen once this session).
+        {
+            static int s_sp = 0; static DWORD s_sAt = 0; static uint16_t s_sTid = 0;
+            static long long s_sWas = 0; static long long s_sCop = 0;
+            if (cfg.debugLog && !cfg.sellTestName.empty() && g_me && events::LastMerchantEid() != 0 && s_sp == 0)
+            {
+                static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
+                const int n = game::InventoryEntries(BagActor(), ents, 4096);
+                const int bn = game::InventoryBuckets(BagActor(), bks, 64);
+                int pick = -1;
+                for (int i = 0; i < n; ++i)
+                {
+                    if (ents[i].bucket < bn && bks[ents[i].bucket].type != 1) continue;
+                    const Item* it = ItemDb::ByRow(ents[i].tid);
+                    if (it && !it->name.empty() && _stricmp(it->name.c_str(), cfg.sellTestName.c_str()) == 0)
+                        if (pick < 0 || ents[i].count < ents[pick].count) pick = i;
+                }
+                if (pick < 0) { LOG_ERR("[selltest] nothing in bag (type=1) called %s", cfg.sellTestName.c_str()); s_sp = 9; }
+                else
+                {
+                    const Item* it = ItemDb::ByRow(ents[pick].tid);
+                    const uint16_t btype = ents[pick].bucket < bn ? bks[ents[pick].bucket].type : 0xFFFF;
+                    s_sTid = ents[pick].tid;
+                    s_sWas = 0;
+                    for (int i = 0; i < n; ++i) if (ents[i].tid == s_sTid && (ents[i].bucket < bn && bks[ents[i].bucket].type == 1)) s_sWas += ents[i].count;
+                    s_sCop = game::BagCount(0);
+                    if (it && events::SellItem(it->key, static_cast<uint16_t>(ents[pick].slot), 1, g_meEid, events::LastMerchantEid()))
+                    {
+                        LOG("[selltest] queued 1 %s (key %u bucket %d type %u slot %d) via merchant %08X (was %lld)",
+                            cfg.sellTestName.c_str(), it->key, ents[pick].bucket, btype, ents[pick].slot, events::LastMerchantEid(), s_sWas);
+                        s_sAt = now; s_sp = 1;
+                    }
+                    else
+                    {
+                        LOG_ERR("[selltest] failed to queue %s (descriptor ready=%d)", cfg.sellTestName.c_str(), events::SellDescriptorReady() ? 1 : 0);
+                        s_sp = 9;
+                    }
+                }
+            }
+            else if (s_sp == 1 && events::LastSellSentAt() >= s_sAt && now - static_cast<DWORD>(events::LastSellSentAt()) > 3000)
+            {
+                static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
+                const int n = game::InventoryEntries(BagActor(), ents, 4096);
+                const int bn = game::InventoryBuckets(BagActor(), bks, 64);
+                long long have = 0;
+                for (int i = 0; i < n; ++i)
+                    if (ents[i].tid == s_sTid && ents[i].bucket < bn && bks[ents[i].bucket].type == 1)
+                        have += ents[i].count;
+                LOG("[selltest] %s: %lld now, was %lld, err=0x%08X", cfg.sellTestName.c_str(), have, s_sWas, events::LastSellErr());
+                s_sp = 9;
+            }
+        }
         // Issue #32 probe, kept behind DeleteTestName in the ini and the
         // verbose log: delete two of a named item once through the same path
         // the pet filter uses, and say what the inventory did. The dumps

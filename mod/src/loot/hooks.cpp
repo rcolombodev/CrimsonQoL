@@ -3309,6 +3309,232 @@ namespace ml::loot::hooks
     // length field disagrees with the packet's own, and so does this. Where
     // the position sits depends on the build, discardlayout.h; a length
     // nobody has read still gets its drop recorded, with no spot.
+    // --- Merchant SellItemReq (resolved dynamically by parser signature) ---
+    using FnSendPacket = uint64_t (*)(void*, uint32_t*, uint32_t, const void*, uint16_t, uint8_t, uint16_t);
+    static FnParse      oSellParse = nullptr;
+    static uintptr_t    g_sellDesc = 0;
+    static uint16_t     g_sellId = 0;
+    static uintptr_t    g_netClientSlot = 0;
+    static FnSendPacket g_sendPacketFn = nullptr;
+    static volatile LONG   g_lastMerchantEid = 0;
+    static volatile LONG64 g_lastMerchantSender = 0;
+    static volatile LONG   g_activeStoreEid = 0;
+    static volatile LONG   g_activeStoreAt = 0;
+    static volatile LONG   g_lastManualSellAt = 0;
+    static volatile LONG   g_lastServerSellErr = 0;
+    static volatile LONG   g_lastServerSellAt = 0;
+    static volatile LONG   g_lastSelfSellAt = 0;
+    static thread_local int t_selfSell = 0;
+
+    void NoteActiveStoreEid(uint32_t npcEid)
+    {
+        if (!npcEid) return;
+        const DWORD now = GetTickCount() | 1ul;
+        InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(npcEid));
+        InterlockedExchange(&g_activeStoreAt, static_cast<LONG>(now));
+        InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(npcEid));
+    }
+    void ClearActiveStoreEid()
+    {
+        InterlockedExchange(&g_activeStoreEid, 0);
+    }
+    uint32_t ActiveStoreEid() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_activeStoreEid, 0, 0)); }
+    unsigned long ActiveStoreAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_activeStoreAt, 0, 0)); }
+    unsigned long LastManualSellAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastManualSellAt, 0, 0)); }
+
+    static bool ResolveSendPacket()
+    {
+        if (g_netClientSlot && g_sendPacketFn) return true;
+        // Pattern at client SendSellItemReq site (mov rcx,[g_netClient]; cmp [rcx+112],0; ... call SendPacket).
+        static constexpr const char* kSig_NetSend =
+            "48 8B 0D ?? ?? ?? ?? 80 B9 12 01 00 00 00 75 07 33 C9 89 4D ?? EB 26 "
+            "66 C7 44 24 30 10 00 C6 44 24 28 00 66 89 44 24 20 4C 8D 4D ?? 41 B8 04 00 00 00 48 8D 55 ?? E8";
+        struct State { uintptr_t slot = 0, fn = 0; } st;
+        mem::FindIf(kSig_NetSend, [](uintptr_t hit, void* ctx) -> bool {
+            auto* s = static_cast<State*>(ctx);
+            const uintptr_t slot = mem::RipAt(hit, 7);
+            const uintptr_t fn = mem::RipAt(hit + 54, 5);
+            if (mem::InImage(slot) && mem::InImage(fn))
+            {
+                s->slot = slot;
+                s->fn = fn;
+                return true;
+            }
+            return false;
+        }, &st);
+        if (!st.slot || !st.fn)
+        {
+            LOG_ERR("[sell] SendPacket/g_netClient not found; auto-sell disabled");
+            return false;
+        }
+        g_netClientSlot = st.slot;
+        g_sendPacketFn = reinterpret_cast<FnSendPacket>(st.fn);
+        LOG("[sell] SendPacket at +0x%llX, g_netClient at +0x%llX",
+            static_cast<unsigned long long>(mem::Rva(st.fn)),
+            static_cast<unsigned long long>(mem::Rva(st.slot)));
+        return true;
+    }
+
+    static uint64_t hkSellParse(void* a, void* b, void* c, void* d)
+    {
+        const bool isSelf = (t_selfSell != 0);
+        const uintptr_t p = reinterpret_cast<uintptr_t>(c);
+        uintptr_t sender = 0, buf = 0; uint16_t total = 0; uint32_t npcEid = 0, key0 = 0; uint16_t slot0 = 0; uint64_t qty0 = 0;
+        bool hasMeta = false, hasEntry = false;
+        if (!isSelf && p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
+            mem::Read16(p + 0x10, &total) && buf && total >= 16)
+        {
+            hasMeta = mem::Read32(buf + 10, &npcEid) && npcEid != 0 && sender != 0;
+            if (total >= 30)
+                hasEntry = mem::Read32(buf + 16, &key0) && mem::Read16(buf + 20, &slot0) && mem::Read64(buf + 22, &qty0);
+        }
+        const uint64_t r = oSellParse(a, b, c, d);
+        if (hasMeta)
+        {
+            uint32_t err = 0;
+            if (b) mem::Read32(reinterpret_cast<uintptr_t>(b), &err);
+            if (err == 0 && sender)
+                InterlockedExchange64(&g_lastMerchantSender, static_cast<LONG64>(sender));
+            if (Settings::Get().debugLog && hasEntry)
+                LOG("[sell] srv 0x%04X npc=%08X key=%u slot=%u qty=%llu err=0x%08X",
+                    g_sellId, npcEid, key0, slot0, static_cast<unsigned long long>(qty0), err);
+        }
+        return r;
+    }
+
+    // Resolve inner sell handler (called by 0x30BBF40) so we can log its real error code.
+    // Verified stack layout at 0x30BBF40+0x70:
+    //   [rsp+0x20] (a5) = vector<SellEntry>*  ([r11-0x58] with frame 0x78 -> +0x20)
+    //   [rsp+0x28] (a6) = uint16_t flag
+    using FnSellInner = uint32_t* (*)(uintptr_t, uint32_t*, void*, void*, void*, uint16_t);
+    static FnSellInner oSellInner = nullptr;
+    static uint32_t* hkSellInner(uintptr_t a1, uint32_t* errOut, void* a3, void* a4, void* a5Vec, uint16_t a6Flag)
+    {
+        uint32_t* r = oSellInner(a1, errOut, a3, a4, a5Vec, a6Flag);
+        uint32_t err = 0;
+        if (errOut) mem::Read32(reinterpret_cast<uintptr_t>(errOut), &err);
+        InterlockedExchange(&g_lastServerSellErr, static_cast<LONG>(err));
+        const DWORD now = GetTickCount() | 1ul;
+        InterlockedExchange(&g_lastServerSellAt, static_cast<LONG>(now));
+        uint32_t pEid = 0, nEid = 0;
+        if (a3) mem::Read32(reinterpret_cast<uintptr_t>(a3), &pEid);
+        if (a4) mem::Read32(reinterpret_cast<uintptr_t>(a4), &nEid);
+        if (err == 0 && nEid)
+        {
+            InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(nEid));
+            InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(nEid));
+            const DWORD selfAt = static_cast<DWORD>(InterlockedCompareExchange(&g_lastSelfSellAt, 0, 0));
+            if (!selfAt || now - selfAt > 1500)
+                InterlockedExchange(&g_lastManualSellAt, static_cast<LONG>(now));
+        }
+        else if (err == 0xB917AEF6u) // eErrNoInvalidStoreNpc: store closed or out of range
+        {
+            ClearActiveStoreEid();
+        }
+        if (Settings::Get().debugLog)
+            LOG("[sell] inner p=%08X npc=%08X err=0x%08X", pEid, nEid, err);
+        return r;
+    }
+
+    static void InstallSellInnerHook(uintptr_t parser)
+    {
+        // In SellItemReq parser: 49 8B D5 49 8B CF E8 <rel32> -> wrapper (0x30BBF40)
+        // In wrapper: 49 8D 53 18 49 89 43 A8 E8 <rel32> -> inner (0x307A430)
+        uint8_t pbuf[0x500] = {};
+        size_t pn = 0;
+        for (; pn < sizeof pbuf; ++pn) if (!mem::Read8(parser + pn, &pbuf[pn])) break;
+        uintptr_t wrap = 0;
+        for (size_t i = 0; i + 11 <= pn; ++i)
+        {
+            if (pbuf[i] == 0x49 && pbuf[i + 1] == 0x8B && pbuf[i + 2] == 0xD5 &&
+                pbuf[i + 3] == 0x49 && pbuf[i + 4] == 0x8B && pbuf[i + 5] == 0xCF && pbuf[i + 6] == 0xE8)
+            {
+                wrap = mem::RipAt(parser + i + 6, 5);
+                break;
+            }
+        }
+        if (!wrap || !mem::InImage(wrap)) return;
+        uint8_t wbuf[0xC0] = {};
+        size_t wn = 0;
+        for (; wn < sizeof wbuf; ++wn) if (!mem::Read8(wrap + wn, &wbuf[wn])) break;
+        uintptr_t inner = 0;
+        for (size_t i = 0; i + 13 <= wn; ++i)
+        {
+            if (wbuf[i] == 0x49 && wbuf[i + 1] == 0x8D && wbuf[i + 2] == 0x53 && wbuf[i + 3] == 0x18 &&
+                wbuf[i + 4] == 0x49 && wbuf[i + 5] == 0x89 && wbuf[i + 6] == 0x43 && wbuf[i + 7] == 0xA8 &&
+                wbuf[i + 8] == 0xE8)
+            {
+                inner = mem::RipAt(wrap + i + 8, 5);
+                break;
+            }
+        }
+        if (inner && mem::InImage(inner) &&
+            Hook("sell inner handler", inner, reinterpret_cast<void*>(&hkSellInner), reinterpret_cast<void**>(&oSellInner)))
+            LOG("[sell] inner handler hooked at +0x%llX", static_cast<unsigned long long>(mem::Rva(inner)));
+    }
+
+    void InstallSell(uintptr_t sellDesc, uint16_t sellId)
+    {
+        const uintptr_t parser = ParserOf(sellDesc);
+        if (!parser || !sellId)
+        {
+            LOG_ERR("[sell] SellItemReq descriptor has no parser; auto-sell disabled");
+            return;
+        }
+        if (!ResolveSendPacket()) return;
+        InstallSellInnerHook(parser);
+        g_sellDesc = sellDesc;
+        g_sellId = sellId;
+        if (Hook("sell request parser", parser, reinterpret_cast<void*>(&hkSellParse), reinterpret_cast<void**>(&oSellParse)))
+            LOG("[sell] SellItemReq 0x%04X hooked at +0x%llX", sellId, static_cast<unsigned long long>(mem::Rva(parser)));
+        else
+            LOG_ERR("[sell] failed to hook SellItemReq 0x%04X parser at +0x%llX", sellId, static_cast<unsigned long long>(mem::Rva(parser)));
+    }
+
+    bool SellReady() { return g_sellDesc != 0 && g_sellId != 0 && oSellParse != nullptr && g_netClientSlot != 0 && g_sendPacketFn != nullptr; }
+    uint32_t LastMerchantEid() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_lastMerchantEid, 0, 0)); }
+    uintptr_t LastMerchantSender() { return static_cast<uintptr_t>(InterlockedCompareExchange64(&g_lastMerchantSender, 0, 0)); }
+
+    bool CallSell(uint32_t playerEid, uint32_t npcEid, uint32_t itemKey,
+                  uint16_t slot, uint64_t amount, uint32_t* errOut)
+    {
+        if (errOut) *errOut = 0xFFFFFFFFu;
+        if (!SellReady() || !playerEid || !npcEid || !itemKey || !amount) return false;
+        uintptr_t net = 0;
+        if (!mem::ReadPtr(g_netClientSlot, &net) || !net) return false;
+        uint8_t connected = 0;
+        if (!mem::Read8(net + 0x112, &connected) || !connected) return false;
+        uint8_t buf[30] = {};
+        const uint16_t id = g_sellId;
+        const uint16_t bodyLen = 25;
+        const uint16_t arg3 = 0;
+        memcpy(buf + 0, &id, 2);
+        buf[2] = 0x00;
+        memcpy(buf + 3, &bodyLen, 2);
+        buf[5] = 0x04;
+        memcpy(buf + 6, &playerEid, 4);
+        memcpy(buf + 10, &npcEid, 4);
+        memcpy(buf + 14, &arg3, 2);
+        memcpy(buf + 16, &itemKey, 4);
+        memcpy(buf + 20, &slot, 2);
+        memcpy(buf + 22, &amount, 8);
+        uint32_t err = 0;
+        bool ok = false;
+        __try
+        {
+            InterlockedExchange(&g_lastSelfSellAt, static_cast<LONG>(GetTickCount() | 1ul));
+            g_sendPacketFn(reinterpret_cast<void*>(net), &err, 4u, buf, static_cast<uint16_t>(sizeof buf), 0, 0x10);
+            ok = true;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            LOG_ERR("[sell] exception 0x%08X inside SendPacket", GetExceptionCode());
+            err = 0xFFFFFFFFu;
+        }
+        if (errOut) *errOut = err;
+        return ok;
+    }
+
     static FnParse oDiscardParse = nullptr;
     static uint64_t hkDiscardParse(void* a, void* b, void* c, void* d)
     {

@@ -1467,3 +1467,132 @@ Wild Stalls	Comerciantes de rua
 Wild Stall	Comerciante de rua
 %d location(s) · %d trade goods	%d local(is) · %d mercadorias
 Click to see where this item is sold	Clique para ver onde este item é vendido
+Merchant Auto-Sell	Venda automática no mercador
+Off	Desligado
+On shop open	Ao abrir a loja
+After 1 manual sale	Após 1 venda manual
+Disabled by default. When enabled, automatically sells matching items from your main bag while a merchant shop is open.	Desativado por padrão. Quando ativado, vende automaticamente os itens que atendem às regras na bolsa principal enquanto a loja estiver aberta.
+Maximum tier to sell	Tier máximo para vender
+Any	Qualquer
+Item types to sell	Tipos de item para vender
+Damaged gear	Equipamento danificado
+Weapons	Armas
+Armor & shields	Armaduras e escudos
+Accessories	Acessórios
+Food	Comida
+Keepsakes	Lembranças
+Other	Outros
+All types (*)	Todos os tipos (*)
+Also sell items refused by loot rules	Vender também itens recusados pelas regras de loot
+Sell duplicate gear (keep 1 copy)	Vender equipamento duplicado (manter 1 cópia)
+Max items per shop open	Máximo de itens por abertura de loja
+Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold.	Lê apenas a bolsa principal (tipo 1). Itens de missão, protegidos, no-discard, moedas, invendáveis, abaixo do valor mínimo, tag-always, exceções mantidas e objetivos de coleção nunca são vendidos.
+Weapons & Armor	Armas e armaduras
+Accessories & Gear	Acessórios e equipamentos
+Ammo & Combat	Munição e combate
+Food & Consumables	Comida e consumíveis
+Materials & Gathering	Materiais e coleta
+Trade & Loot	Comércio e espólios
+Housing, Books & Recipes	Casa, livros e receitas
+Clear all	Limpar tudo
+Filter types...	Filtrar tipos...
+Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items.	Sempre protegidos: currency, kuku-currency, dev, key-item, itens de missão e no-discard.
+Shields	Escudos
+Helms	Elmos
+Body armor	Armadura de corpo
+Gloves	Luvas
+Boots	Botas
+Cloaks	Capas
+Eyewear	Óculos e vendas
+Masks	Máscaras
+Special armor	Armadura especial
+Abyss gear	Equipamento do Abismo
+Abyss gear boxes	Caixas de equip. do Abismo
+Rings	Anéis
+Necklaces	Colares
+Earrings	Brincos
+Tools	Ferramentas
+Mount gear	Equipamento de montaria
+Mount utilities	Utilitários de montaria
+Pet gear	Equipamento de mascote
+Vehicle parts	Peças de veículo
+Bags	Bolsas
+Dyes	Tinturas
+Arrows	Flechas
+Ammo	Munição
+Ammo bundles	Pacotes de munição
+Bullets	Balas
+Magic bullets	Balas mágicas
+Cannonballs	Bolas de canhão
+Explosives	Explosivos
+Bait	Iscas
+Field-cooked meals	Comida de campo
+Store food	Comida de loja
+Drinks	Bebidas
+Potions	Poções
+Elixirs	Elixires
+Stat boosts	Aumentos de atributo
+Mount feed	Ração de montaria
+Fruits	Frutas
+Vegetables	Vegetais
+Grains	Grãos
+Meat	Carne
+Seafood	Frutos do mar
+Fish	Peixes
+Honey	Mel
+Basic cooking	Tempero básico
+Ingredients	Ingredientes
+Ore	Minério
+Stone	Pedra
+Wood	Madeira
+Hide	Couro bruto
+Fabric	Tecido
+Bone	Osso
+Jewels	Joias
+Herbs	Ervas
+Seeds	Sementes
+Insects	Insetos
+Amphibians	Anfíbios
+Animals	Animais
+Crafting materials	Materiais de fabricação
+Alchemy materials	Materiais de alquimia
+Trade goods	Mercadorias
+Treasures	Tesouros
+Chests	Baús
+Containers	Recipientes
+Artifacts	Artefatos
+Sealed artifacts	Artefatos selados
+Abyss items	Itens do Abismo
+Kuku cores	Núcleos Kuku
+Kuku power cores	Núcleos de energia Kuku
+Kuku pots	Potes Kuku
+Kuku pot items	Itens de pote Kuku
+Keys	Chaves
+Furniture	Móveis
+Decorations	Decorações
+Storage	Armazenamento
+Lamps	Luminárias
+Lights	Luzes
+Paintings	Pinturas
+Ornaments	Ornamentos
+Flower pots	Vasos de flores
+Household items	Itens domésticos
+Cooking facilities	Utensílios de cozinha
+Books	Livros
+Skill books	Livros de habilidade
+Documents	Documentos
+Notes	Notas
+Posters	Cartazes
+Skill posters	Cartazes de habilidade
+Bounty notices	Avisos de recompensa
+Legendary animal reports	Relatos de animais lendários
+Treasure maps	Mapas do tesouro
+Food recipes	Receitas de comida
+Potion recipes	Receitas de poção
+Armor recipes	Receitas de armadura
+Abyss gear recipes	Receitas de equip. do Abismo
+Furniture blueprints	Plantas de móveis
+Recipe books	Livros de receita
+Vehicle blueprints	Plantas de veículo
+Gimmicks	Mecanismos
+Other (misc plants)	Outros (plantas diversas)

@@ -284,6 +284,16 @@ namespace ml
         // layout on the way. This is how the delete was proved on 2760 and
         // how it is checked again after a game patch. Not in the menu.
         std::string deleteTestName;
+        // Merchant auto-sell (Option A — native SellItemReq while merchant store is open).
+        // Mode: 0 = off, 1 = auto on merchant open, 2 = after 1 manual sale.
+        int         autoSellMode = 0;
+        int         autoSellMaxTier = 1;       // -1 = any tier; 0..5 = sell tier <= max
+        std::string autoSellTypes = "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory";
+        bool        autoSellRefused = false;   // also sell items refused by loot rules
+        bool        autoSellDuplicates = false;// keep 1 copy of unstackable gear, sell extras
+        int         autoSellMaxBatch = 20;     // safety cap per merchant open (1..1000)
+        // With DebugLog=1 and merchant open, sell 1 unit of this item once per session.
+        std::string sellTestName;
         // Research, 11 October 2026. Sacks and spider webs never fill, and the
         // pair the mod drives at a vein is absent from every one of their
         // charts, so whether either can be broken from here is a question for

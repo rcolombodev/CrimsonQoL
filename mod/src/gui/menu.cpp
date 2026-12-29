@@ -2522,6 +2522,302 @@ namespace ml::gui
                            (std::string(TR("A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.")) + "\n\n" + TR("Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.")).c_str());
         dirty |= CfgToggle(TR("Verbose log"), &c.debugLog);
         ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("gen_autosell", TR("Merchant Auto-Sell"), nullptr, g_fontSub, g_scale);
+        {
+            const ImU32 goldU32 = ImGui::ColorConvertFloat4ToU32(kGold);
+            const char* modeLabels[3] = {
+                TR("Off"),
+                TR("On shop open"),
+                TR("After 1 manual sale")
+            };
+            for (int m = 0; m < 3; ++m)
+            {
+                if (m > 0) ImGui::SameLine();
+                char lbl[64];
+                snprintf(lbl, sizeof lbl, "%s##autosell_mode_%d", modeLabels[m], m);
+                if (ml::ui::Widgets::FilterChip(lbl, c.autoSellMode == m, goldU32, g_scale, 10.0f, 4.5f))
+                {
+                    if (c.autoSellMode != m) { c.autoSellMode = m; dirty = true; }
+                }
+            }
+            if (c.autoSellMode == 0)
+            {
+                Help(TR("Disabled by default. When enabled, automatically sells matching items from your main bag while a merchant shop is open."));
+            }
+            else
+            {
+                ImGui::Spacing();
+                ImGui::TextDisabled("%s", TR("Maximum tier to sell"));
+                const char* tierLabels[7] = { "Any", "T0", "T1", "T2", "T3", "T4", "T5" };
+                for (int ti = 0; ti < 7; ++ti)
+                {
+                    if (ti > 0) ImGui::SameLine();
+                    const int val = ti - 1;
+                    char lbl[32];
+                    snprintf(lbl, sizeof lbl, "%s##autosell_tier_%d", val < 0 ? TR("Any") : tierLabels[ti], val);
+                    if (ml::ui::Widgets::FilterChip(lbl, c.autoSellMaxTier == val, goldU32, g_scale, 8.0f, 4.0f))
+                    {
+                        if (c.autoSellMaxTier != val) { c.autoSellMaxTier = val; dirty = true; }
+                    }
+                }
+
+                auto splitTokens = [](const std::string& csv) {
+                    std::vector<std::string> out;
+                    size_t pos = 0;
+                    while (pos < csv.size())
+                    {
+                        while (pos < csv.size() && (csv[pos] == ' ' || csv[pos] == ',' || csv[pos] == '\t')) ++pos;
+                        size_t end = pos;
+                        while (end < csv.size() && csv[end] != ',') ++end;
+                        size_t tend = end;
+                        while (tend > pos && (csv[tend - 1] == ' ' || csv[tend - 1] == '\t')) --tend;
+                        if (tend > pos) out.push_back(csv.substr(pos, tend - pos));
+                        pos = end + 1;
+                    }
+                    return out;
+                };
+                auto expandAliases = [&](std::vector<std::string>& toks) {
+                    std::vector<std::string> out;
+                    auto addUniq = [&](const char* v) {
+                        for (const std::string& e : out) if (_stricmp(e.c_str(), v) == 0) return;
+                        out.emplace_back(v);
+                    };
+                    for (const std::string& s : toks)
+                    {
+                        if (_stricmp(s.c_str(), "armor") == 0)
+                        {
+                            const char* kArm[] = { "helm", "body-armor", "gloves", "boots", "cloak", "shield" };
+                            for (const char* a : kArm) addUniq(a);
+                        }
+                        else if (_stricmp(s.c_str(), "gear") == 0 || _stricmp(s.c_str(), "equipment") == 0)
+                        {
+                            const char* kGear[] = { "damaged-gear", "weapon", "helm", "body-armor", "gloves", "boots", "cloak", "shield", "accessory" };
+                            for (const char* g : kGear) addUniq(g);
+                        }
+                        else if (_stricmp(s.c_str(), "food") == 0)
+                        {
+                            addUniq("food"); addUniq("field-cooked");
+                        }
+                        else addUniq(s.c_str());
+                    }
+                    toks.swap(out);
+                };
+                auto hasTok = [&](const char* tok) {
+                    std::vector<std::string> toks = splitTokens(c.autoSellTypes);
+                    for (const std::string& s : toks)
+                        if (s == "*" || _stricmp(s.c_str(), "all") == 0) return true;
+                    expandAliases(toks);
+                    for (const std::string& s : toks)
+                        if (_stricmp(s.c_str(), tok) == 0) return true;
+                    return false;
+                };
+                auto setTok = [&](const char* tok, bool on) {
+                    std::vector<std::string> toks = splitTokens(c.autoSellTypes);
+                    if (_stricmp(tok, "*") == 0)
+                    {
+                        c.autoSellTypes = on ? "*" : "";
+                        dirty = true;
+                        return;
+                    }
+                    expandAliases(toks);
+                    toks.erase(std::remove_if(toks.begin(), toks.end(), [&](const std::string& s) {
+                        return s == "*" || _stricmp(s.c_str(), "all") == 0 || _stricmp(s.c_str(), tok) == 0;
+                    }), toks.end());
+                    if (on) toks.emplace_back(tok);
+                    std::string joined;
+                    for (size_t i = 0; i < toks.size(); ++i) { if (i) joined += ','; joined += toks[i]; }
+                    c.autoSellTypes = joined;
+                    dirty = true;
+                };
+
+                struct TypeOpt { const char* group; const char* tok; const char* label; };
+                static const TypeOpt kTypes[] = {
+                    // Weapons & Armor
+                    { "Weapons & Armor", "damaged-gear",    "Damaged gear" },
+                    { "Weapons & Armor", "weapon",          "Weapons" },
+                    { "Weapons & Armor", "shield",          "Shields" },
+                    { "Weapons & Armor", "helm",            "Helms" },
+                    { "Weapons & Armor", "body-armor",      "Body armor" },
+                    { "Weapons & Armor", "gloves",          "Gloves" },
+                    { "Weapons & Armor", "boots",           "Boots" },
+                    { "Weapons & Armor", "cloak",           "Cloaks" },
+                    { "Weapons & Armor", "eyewear",         "Eyewear" },
+                    { "Weapons & Armor", "mask",            "Masks" },
+                    { "Weapons & Armor", "armor",           "Special armor" },
+                    { "Weapons & Armor", "abyss-gear",      "Abyss gear" },
+                    { "Weapons & Armor", "abyss-gear-box",  "Abyss gear boxes" },
+                    // Accessories & Gear
+                    { "Accessories & Gear", "accessory",     "Accessories" },
+                    { "Accessories & Gear", "ring",          "Rings" },
+                    { "Accessories & Gear", "necklace",      "Necklaces" },
+                    { "Accessories & Gear", "earring",       "Earrings" },
+                    { "Accessories & Gear", "tool",          "Tools" },
+                    { "Accessories & Gear", "mount-gear",    "Mount gear" },
+                    { "Accessories & Gear", "mount-utility", "Mount utilities" },
+                    { "Accessories & Gear", "pet-gear",      "Pet gear" },
+                    { "Accessories & Gear", "vehicle-part",  "Vehicle parts" },
+                    { "Accessories & Gear", "bag",           "Bags" },
+                    { "Accessories & Gear", "dye",           "Dyes" },
+                    // Ammo & Combat
+                    { "Ammo & Combat", "arrow",        "Arrows" },
+                    { "Ammo & Combat", "ammo",         "Ammo" },
+                    { "Ammo & Combat", "ammo-bundle",  "Ammo bundles" },
+                    { "Ammo & Combat", "bullet",       "Bullets" },
+                    { "Ammo & Combat", "magic-bullet", "Magic bullets" },
+                    { "Ammo & Combat", "cannonball",   "Cannonballs" },
+                    { "Ammo & Combat", "explosive",    "Explosives" },
+                    { "Ammo & Combat", "bait",         "Bait" },
+                    // Food & Consumables
+                    { "Food & Consumables", "food",          "Food" },
+                    { "Food & Consumables", "field-cooked",  "Field-cooked meals" },
+                    { "Food & Consumables", "store-food",    "Store food" },
+                    { "Food & Consumables", "drink",         "Drinks" },
+                    { "Food & Consumables", "potion",        "Potions" },
+                    { "Food & Consumables", "elixir",        "Elixirs" },
+                    { "Food & Consumables", "stat-boost",    "Stat boosts" },
+                    { "Food & Consumables", "mount-feed",    "Mount feed" },
+                    { "Food & Consumables", "fruit",         "Fruits" },
+                    { "Food & Consumables", "vegetable",     "Vegetables" },
+                    { "Food & Consumables", "grain",         "Grains" },
+                    { "Food & Consumables", "meat",          "Meat" },
+                    { "Food & Consumables", "seafood",       "Seafood" },
+                    { "Food & Consumables", "fish",          "Fish" },
+                    { "Food & Consumables", "honey",         "Honey" },
+                    { "Food & Consumables", "cooking-basic", "Basic cooking" },
+                    { "Food & Consumables", "ingredient",    "Ingredients" },
+                    // Materials & Gathering
+                    { "Materials & Gathering", "ore",               "Ore" },
+                    { "Materials & Gathering", "stone",             "Stone" },
+                    { "Materials & Gathering", "wood",              "Wood" },
+                    { "Materials & Gathering", "hide",              "Hide" },
+                    { "Materials & Gathering", "fabric",            "Fabric" },
+                    { "Materials & Gathering", "bone",              "Bone" },
+                    { "Materials & Gathering", "jewel",             "Jewels" },
+                    { "Materials & Gathering", "herb",              "Herbs" },
+                    { "Materials & Gathering", "seed",              "Seeds" },
+                    { "Materials & Gathering", "insect",            "Insects" },
+                    { "Materials & Gathering", "amphibian",         "Amphibians" },
+                    { "Materials & Gathering", "animal",            "Animals" },
+                    { "Materials & Gathering", "crafting-material", "Crafting materials" },
+                    { "Materials & Gathering", "alchemy-material",  "Alchemy materials" },
+                    // Trade & Loot
+                    { "Trade & Loot", "trade-good",      "Trade goods" },
+                    { "Trade & Loot", "treasure",        "Treasures" },
+                    { "Trade & Loot", "keepsake",        "Keepsakes" },
+                    { "Trade & Loot", "chest",           "Chests" },
+                    { "Trade & Loot", "container",       "Containers" },
+                    { "Trade & Loot", "artifact",        "Artifacts" },
+                    { "Trade & Loot", "sealed-artifact", "Sealed artifacts" },
+                    { "Trade & Loot", "abyss-item",      "Abyss items" },
+                    { "Trade & Loot", "kuku-core",       "Kuku cores" },
+                    { "Trade & Loot", "kuku-power-core", "Kuku power cores" },
+                    { "Trade & Loot", "kuku-pot",        "Kuku pots" },
+                    { "Trade & Loot", "kuku-pot-item",   "Kuku pot items" },
+                    { "Trade & Loot", "key",             "Keys" },
+                    // Housing, Books & Recipes
+                    { "Housing, Books & Recipes", "furniture",               "Furniture" },
+                    { "Housing, Books & Recipes", "decoration",              "Decorations" },
+                    { "Housing, Books & Recipes", "storage",                 "Storage" },
+                    { "Housing, Books & Recipes", "lamp",                    "Lamps" },
+                    { "Housing, Books & Recipes", "light",                   "Lights" },
+                    { "Housing, Books & Recipes", "painting",                "Paintings" },
+                    { "Housing, Books & Recipes", "ornament",                "Ornaments" },
+                    { "Housing, Books & Recipes", "flower-pot",              "Flower pots" },
+                    { "Housing, Books & Recipes", "household",               "Household items" },
+                    { "Housing, Books & Recipes", "cooking-facility",        "Cooking facilities" },
+                    { "Housing, Books & Recipes", "book",                    "Books" },
+                    { "Housing, Books & Recipes", "skill-book",              "Skill books" },
+                    { "Housing, Books & Recipes", "document",                "Documents" },
+                    { "Housing, Books & Recipes", "note",                    "Notes" },
+                    { "Housing, Books & Recipes", "poster",                  "Posters" },
+                    { "Housing, Books & Recipes", "skill-poster",            "Skill posters" },
+                    { "Housing, Books & Recipes", "bounty-notice",           "Bounty notices" },
+                    { "Housing, Books & Recipes", "legendary-animal-report", "Legendary animal reports" },
+                    { "Housing, Books & Recipes", "treasure-map",            "Treasure maps" },
+                    { "Housing, Books & Recipes", "recipe-food",             "Food recipes" },
+                    { "Housing, Books & Recipes", "recipe-potion",           "Potion recipes" },
+                    { "Housing, Books & Recipes", "recipe-armor",            "Armor recipes" },
+                    { "Housing, Books & Recipes", "recipe-abyss-gear",       "Abyss gear recipes" },
+                    { "Housing, Books & Recipes", "recipe-furniture",        "Furniture blueprints" },
+                    { "Housing, Books & Recipes", "recipe-book",             "Recipe books" },
+                    { "Housing, Books & Recipes", "recipe-vehicle",          "Vehicle blueprints" },
+                    { "Housing, Books & Recipes", "gimmick",                 "Gimmicks" },
+                    { "Housing, Books & Recipes", "other",                   "Other (misc plants)" },
+                };
+                static constexpr int kTypeCount = static_cast<int>(sizeof(kTypes) / sizeof(kTypes[0]));
+                static char s_typeSearch[64] = "";
+
+                auto ciContains = [](const char* hay, const char* needle) -> bool {
+                    if (!needle || !needle[0]) return true;
+                    if (!hay) return false;
+                    const size_t nlen = strlen(needle);
+                    for (const char* p = hay; *p; ++p)
+                    {
+                        if (_strnicmp(p, needle, nlen) == 0) return true;
+                    }
+                    return false;
+                };
+
+                ImGui::Spacing();
+                ImGui::TextDisabled("%s", TR("Item types to sell"));
+                if (ml::ui::Widgets::FilterChip(TR("All types (*)"), c.autoSellTypes == "*", goldU32, g_scale, 8.0f, 3.5f))
+                    setTok("*", true);
+                ImGui::SameLine();
+                if (ml::ui::Widgets::FilterChip(TR("Clear all"), c.autoSellTypes.empty(), goldU32, g_scale, 8.0f, 3.5f))
+                    setTok("*", false);
+                ImGui::SetNextItemWidth(220.0f * g_scale);
+                ImGui::InputTextWithHint("##autosell_type_search", TR("Filter types..."), s_typeSearch, sizeof s_typeSearch);
+
+                if (ImGui::BeginChild("autosell_types_scroll", ImVec2(0, 260.0f * g_scale), true))
+                {
+                    int i = 0;
+                    while (i < kTypeCount)
+                    {
+                        const char* grp = kTypes[i].group;
+                        int j = i;
+                        std::vector<int> visible;
+                        while (j < kTypeCount && strcmp(kTypes[j].group, grp) == 0)
+                        {
+                            const char* disp = TR(kTypes[j].label);
+                            if (ciContains(kTypes[j].tok, s_typeSearch) || ciContains(disp, s_typeSearch))
+                                visible.push_back(j);
+                            ++j;
+                        }
+                        if (!visible.empty())
+                        {
+                            if (i > 0) ImGui::Spacing();
+                            ImGui::TextColored(kGold, "%s", TR(grp));
+                            char tblId[64];
+                            snprintf(tblId, sizeof tblId, "autosell_grp_%d", i);
+                            if (ImGui::BeginTable(tblId, 3, ImGuiTableFlags_SizingStretchSame))
+                            {
+                                for (int idx : visible)
+                                {
+                                    bool on = hasTok(kTypes[idx].tok);
+                                    ImGui::TableNextColumn();
+                                    ImGui::PushID(4200 + idx);
+                                    if (CfgToggle(TR(kTypes[idx].label), &on))
+                                        setTok(kTypes[idx].tok, on);
+                                    ImGui::PopID();
+                                }
+                                ImGui::EndTable();
+                            }
+                        }
+                        i = j;
+                    }
+                }
+                ImGui::EndChild();
+                ImGui::TextDisabled("%s", TR("Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items."));
+
+                ImGui::Spacing();
+                dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
+                dirty |= CfgToggle(TR("Sell duplicate gear (keep 1 copy)"), &c.autoSellDuplicates);
+                dirty |= ml::ui::Widgets::SliderIntUnit(TR("Max items per shop open"), &c.autoSellMaxBatch, 1, 1000, "%d", nullptr, g_scale);
+                Help(TR("Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold."));
+            }
+        }
+        ml::ui::Widgets::SectionCardEnd(g_scale);
         if (dirty) Settings::MarkDirty();
     }
 
@@ -3650,7 +3946,7 @@ namespace ml::gui
         const float deg = std::atan2(dx, dz) * 57.2957795f;
         const float a = deg < 0.0f ? deg + 360.0f : deg;
         static const char* kDirs[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-        return kDirs[static_cast<int>((a + 22.5f) / 45.0f) & 7];
+        return TR(kDirs[static_cast<int>((a + 22.5f) / 45.0f) & 7]);
     }
 
     // Unified CrimsonQoL UI state
@@ -3935,7 +4231,11 @@ namespace ml::gui
                 out.hasCoords = true;
                 out.x = crs.tx; out.y = crs.ty; out.z = crs.tz;
                 out.isStation = (crs.phase == CraftRoute::Phase::Crafting);
-                out.label = crs.targetLabel.empty() ? TR("Auto-GPS") : crs.targetLabel;
+                if (!out.isStation && out.itemKey)
+                    if (const Item* ti = ItemDb::Find(out.itemKey))
+                        out.label = ItemDisplayName(ti);
+                if (out.label.empty())
+                    out.label = crs.targetLabel.empty() ? TR("Auto-GPS") : crs.targetLabel;
                 return out;
             }
         }
@@ -3952,7 +4252,11 @@ namespace ml::gui
                 out.x = rs.x; out.y = rs.y; out.z = rs.z;
                 out.routeIndex = s_routeIdx + 1;
                 out.routeTotal = s_routeStops.size();
-                out.label = rs.name;
+                if (out.itemKey)
+                    if (const Item* ti = ItemDb::Find(out.itemKey))
+                        out.label = ItemDisplayName(ti);
+                if (out.label.empty())
+                    out.label = rs.name;
                 return out;
             }
         }
@@ -3977,7 +4281,11 @@ namespace ml::gui
                     out.itemKey = fp.itemKey;
                     out.hasCoords = true;
                     out.x = fp.x; out.y = fp.y; out.z = fp.z;
-                    out.label = fp.name[0] ? fp.name : TR(MapPins::KindName(fp.kind));
+                    if (out.itemKey)
+                        if (const Item* ti = ItemDb::Find(out.itemKey))
+                            out.label = ItemDisplayName(ti);
+                    if (out.label.empty())
+                        out.label = fp.name[0] ? fp.name : TR(MapPins::KindName(fp.kind));
                     return out;
                 }
             }
