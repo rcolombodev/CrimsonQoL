@@ -1,6 +1,7 @@
 #pragma once
 #include <cctype>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -114,6 +115,80 @@ namespace ml
                 return buf;
             }
             std::snprintf(buf, cap, "%s node", nt.name.c_str());
+            return buf;
+        }
+
+        // Display-only sanitizer for raw internal prefab paths/identifiers
+        // (e.g. "/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_02.prefab" -> "Chest 02").
+        // Leaves normal localized/display names untouched.
+        inline const char* CleanPrefabDisplayName(const char* raw, char* buf, size_t cap)
+        {
+            if (!buf || cap == 0) return "";
+            if (!raw || !raw[0]) { buf[0] = 0; return buf; }
+
+            auto startsWithCI = [](const char* s, const char* pfx) -> bool {
+                for (; *pfx; ++s, ++pfx)
+                    if (!*s || std::tolower(static_cast<unsigned char>(*s)) != std::tolower(static_cast<unsigned char>(*pfx)))
+                        return false;
+                return true;
+            };
+
+            const bool looksRaw =
+                std::strchr(raw, '/') != nullptr ||
+                std::strchr(raw, '\\') != nullptr ||
+                startsWithCI(raw, "gimmick_");
+            if (!looksRaw)
+            {
+                std::snprintf(buf, cap, "%s", raw);
+                return buf;
+            }
+
+            const char* base = raw;
+            for (const char* p = raw; *p; ++p)
+                if (*p == '/' || *p == '\\') base = p + 1;
+
+            std::string s(base);
+            if (s.size() > 7)
+            {
+                std::string tail = s.substr(s.size() - 7);
+                for (char& ch : tail) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+                if (tail == ".prefab") s.resize(s.size() - 7);
+            }
+            if (startsWithCI(s.c_str(), "gimmick_") || startsWithCI(s.c_str(), "gimmick-"))
+                s.erase(0, 8);
+
+            // Collapse box_chest variants cleanly to "Chest" or "Chest <num>".
+            if (startsWithCI(s.c_str(), "box_chest") || startsWithCI(s.c_str(), "box-chest"))
+            {
+                size_t pos = 9;
+                while (pos < s.size() && (s[pos] == '_' || s[pos] == '-')) ++pos;
+                size_t numEnd = pos;
+                while (numEnd < s.size() && std::isdigit(static_cast<unsigned char>(s[numEnd]))) ++numEnd;
+                if (numEnd > pos && (numEnd == s.size() || s[numEnd] == '_' || s[numEnd] == '-'))
+                    std::snprintf(buf, cap, "Chest %.*s", static_cast<int>(numEnd - pos), s.c_str() + pos);
+                else
+                    std::snprintf(buf, cap, "Chest");
+                return buf;
+            }
+
+            std::string out;
+            out.reserve(s.size());
+            bool newWord = true;
+            for (unsigned char ch : s)
+            {
+                if (ch == '_' || ch == '-' || ch == ' ')
+                {
+                    if (!out.empty() && out.back() != ' ') out.push_back(' ');
+                    newWord = true;
+                }
+                else
+                {
+                    out.push_back(static_cast<char>(newWord ? std::toupper(ch) : std::tolower(ch)));
+                    newWord = false;
+                }
+            }
+            while (!out.empty() && out.back() == ' ') out.pop_back();
+            std::snprintf(buf, cap, "%s", out.empty() ? "Object" : out.c_str());
             return buf;
         }
     }

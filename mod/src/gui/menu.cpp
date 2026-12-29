@@ -30,6 +30,7 @@
 #include "../core/log.h"
 #include "../resource.h"
 #include "../core/mappins.h"
+#include "../core/nodedb.h"
 #include "../core/openedchests.h"
 #include "../core/farmstats.h"
 #include "../core/paths.h"
@@ -917,7 +918,8 @@ namespace ml::gui
             {
                 bestD2 = d2; bx = rows[i].x; by = rows[i].y; bz = rows[i].z;
                 bKey = rows[i].itemKey;
-                snprintf(labelBuf, sizeof labelBuf, "%s", rows[i].name[0] ? rows[i].name : TR("Chest"));
+                if (rows[i].name[0]) NodeDb::CleanPrefabDisplayName(rows[i].name, labelBuf, sizeof labelBuf);
+                else snprintf(labelBuf, sizeof labelBuf, "%s", TR("Chest"));
                 bLabel = labelBuf;
                 foundChest = true;
             }
@@ -1590,6 +1592,43 @@ namespace ml::gui
         const bool changed = ml::ui::Widgets::Toggle(label, value, nullptr, g_scale, toggleW);
         if (help && help[0]) Help(help);
         return changed;
+    }
+    static float DrawBetaBadge(ImDrawList* dl, float x, float centerY)
+    {
+        ImFont* bf = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+        const float bsz = g_fontSmall ? g_fontSmall->FontSize : (ImGui::GetFontSize() * 0.85f);
+        const ImVec2 ts = bf->CalcTextSizeA(bsz, FLT_MAX, 0.0f, "Beta");
+        const float padX = 5.0f * g_scale;
+        const float padY = 1.5f * g_scale;
+        const float bw = ts.x + padX * 2.0f;
+        const float bh = ts.y + padY * 2.0f;
+        const ImVec2 p0(x, std::floor(centerY - bh * 0.5f));
+        const ImVec2 p1(p0.x + bw, p0.y + bh);
+        dl->AddRectFilled(p0, p1, IM_COL32(138, 109, 59, 46), 3.0f * g_scale);
+        dl->AddRect(p0, p1, IM_COL32(204, 174, 114, 165), 3.0f * g_scale, 0, std::max(0.8f, 1.0f * g_scale));
+        dl->AddText(bf, bsz, ImVec2(p0.x + padX, p0.y + padY), IM_COL32(232, 210, 162, 235), "Beta");
+        return bw;
+    }
+    static void BetaBadgeInline()
+    {
+        ImFont* bf = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+        const float bsz = g_fontSmall ? g_fontSmall->FontSize : (ImGui::GetFontSize() * 0.85f);
+        const ImVec2 ts = bf->CalcTextSizeA(bsz, FLT_MAX, 0.0f, "Beta");
+        const float bw = ts.x + 10.0f * g_scale;
+        const float lineH = ImGui::GetTextLineHeight();
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        DrawBetaBadge(ImGui::GetWindowDrawList(), p.x, p.y + lineH * 0.5f);
+        ImGui::Dummy(ImVec2(bw, lineH));
+    }
+    static void DrawToggleBetaBadge(const char* label)
+    {
+        const ImVec2 r0 = ImGui::GetItemRectMin();
+        const ImVec2 r1 = ImGui::GetItemRectMax();
+        const float lblW = ImGui::CalcTextSize(label).x;
+        const float swLeft = r1.x - 46.0f * g_scale;
+        const float bx = r0.x + 4.0f * g_scale + lblW + 8.0f * g_scale;
+        if (bx + 32.0f * g_scale < swLeft)
+            DrawBetaBadge(ImGui::GetWindowDrawList(), bx, (r0.y + r1.y) * 0.5f);
     }
     static bool TriState(const char* id, int& value)
     {
@@ -4279,7 +4318,11 @@ namespace ml::gui
                         if (const Item* ti = ItemDb::Find(out.itemKey))
                             out.label = ItemDisplayName(ti);
                     if (out.label.empty())
-                        out.label = fp.name[0] ? fp.name : TR(MapPins::KindName(fp.kind));
+                    {
+                        char cleanName[128] = {};
+                        if (fp.name[0]) NodeDb::CleanPrefabDisplayName(fp.name, cleanName, sizeof cleanName);
+                        out.label = cleanName[0] ? cleanName : TR(MapPins::KindName(fp.kind));
+                    }
                     return out;
                 }
             }
@@ -6425,20 +6468,30 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     ImGui::SetTooltip("%s", label);
                 if (rightTxt && rightTxt[0])
                 {
-                    const float rx = p1.x - rs.x - 8.0f * g_scale;
-                    const float ry = p0.y + (h - rs.y) * 0.5f;
-                    if (active && showBar)
+                    if (std::strcmp(rightTxt, "Beta") == 0)
                     {
-                        const ImVec2 bMin(rx - 5.0f * g_scale, ry - 2.0f * g_scale);
-                        const ImVec2 bMax(p1.x - 4.0f * g_scale, ry + rs.y + 2.0f * g_scale);
-                        dl->AddRectFilled(bMin, bMax, IM_COL32(14, 16, 22, 235), 2.0f * g_scale);
-                        dl->AddRect(bMin, bMax, IM_COL32(138, 109, 59, 220), 2.0f * g_scale, 0, std::max(0.8f, 1.0f * g_scale));
+                        ImFont* bf = g_fontSmall ? g_fontSmall : ImGui::GetFont();
+                        const float bsz = g_fontSmall ? g_fontSmall->FontSize : (ImGui::GetFontSize() * 0.85f);
+                        const float bw = bf->CalcTextSizeA(bsz, FLT_MAX, 0.0f, "Beta").x + 10.0f * g_scale;
+                        DrawBetaBadge(dl, p1.x - bw - 7.0f * g_scale, p0.y + h * 0.5f);
                     }
-                    const ImU32 rightCol = active
-                        ? IM_COL32(238, 220, 178, 255)
-                        : (hov ? IM_COL32(230, 210, 168, 255)
-                               : (showBar ? IM_COL32(198, 186, 164, 235) : IM_COL32(154, 161, 172, 230)));
-                    dl->AddText(ImVec2(rx, ry), rightCol, rightTxt);
+                    else
+                    {
+                        const float rx = p1.x - rs.x - 8.0f * g_scale;
+                        const float ry = p0.y + (h - rs.y) * 0.5f;
+                        if (active && showBar)
+                        {
+                            const ImVec2 bMin(rx - 5.0f * g_scale, ry - 2.0f * g_scale);
+                            const ImVec2 bMax(p1.x - 4.0f * g_scale, ry + rs.y + 2.0f * g_scale);
+                            dl->AddRectFilled(bMin, bMax, IM_COL32(14, 16, 22, 235), 2.0f * g_scale);
+                            dl->AddRect(bMin, bMax, IM_COL32(138, 109, 59, 220), 2.0f * g_scale, 0, std::max(0.8f, 1.0f * g_scale));
+                        }
+                        const ImU32 rightCol = active
+                            ? IM_COL32(238, 220, 178, 255)
+                            : (hov ? IM_COL32(230, 210, 168, 255)
+                                   : (showBar ? IM_COL32(198, 186, 164, 235) : IM_COL32(154, 161, 172, 230)));
+                        dl->AddText(ImVec2(rx, ry), rightCol, rightTxt);
+                    }
                 }
                 ImGui::PopID();
                 return clicked;
@@ -6677,7 +6730,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 s_ccSelKey = 0;
                 s_ccSelSetKey.clear();
             }
-            if (sideNavRow("mapv", TR("Map"), "", s_ccNav == CcNavMode::MapView, 1.0f, ChecklistCat::Lore, false))
+            if (sideNavRow("mapv", TR("Map"), "Beta", s_ccNav == CcNavMode::MapView, 1.0f, ChecklistCat::Lore, false))
                 s_ccNav = CcNavMode::MapView;
             if (sideNavRow("cprof", TR("Profitable Craft"), "", s_ccNav == CcNavMode::CraftProfit, 1.0f, ChecklistCat::Gear, false))
                 s_ccNav = CcNavMode::CraftProfit;
@@ -12838,8 +12891,18 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("map_cfg_radar", TR("Tactical Radar & Compass"), nullptr, g_fontSub, g_scale);
+        {
+            ImFont* hf = g_fontSub ? g_fontSub : ImGui::GetFont();
+            const float hsz = hf->FontSize;
+            const float tw = hf->CalcTextSizeA(hsz, FLT_MAX, 0.0f, TR("Tactical Radar & Compass")).x;
+            const ImVec2 cur = ImGui::GetCursorScreenPos();
+            const float titleCenterY = cur.y - 6.0f * g_scale - ImGui::GetStyle().ItemSpacing.y * 2.0f - hsz * 0.5f;
+            DrawBetaBadge(ImGui::GetWindowDrawList(), cur.x + tw + 8.0f * g_scale, titleCenterY);
+        }
         optChanged |= CfgToggle(TR("Radar HUD"), &opt.radarHud);
+        DrawToggleBetaBadge(TR("Radar HUD"));
         optChanged |= CfgToggle(TR("Tactical Compass"), &opt.topCompass);
+        DrawToggleBetaBadge(TR("Tactical Compass"));
         {
             ImGui::Spacing();
             ImGui::TextColored(kGold, "%s", TR("Compass position"));
@@ -13021,7 +13084,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         const float colFrac = colStats.total > 0 ? static_cast<float>(colStats.owned) / static_cast<float>(colStats.total) : 0.0f;
         {
             ImGui::TextColored(kGold, "%s", TR("World & Collectibles"));
-            ImGui::SameLine(0.0f, 12.0f * g_scale);
+            ImGui::SameLine(0.0f, 7.0f * g_scale);
+            BetaBadgeInline();
+            ImGui::SameLine(0.0f, 10.0f * g_scale);
             ImGui::TextDisabled(TR("%d / %d collected (%.0f%%)"), colStats.owned, colStats.total, colFrac * 100.0f);
             ImGui::SameLine(0.0f, 14.0f * g_scale);
             ImGui::TextDisabled(TR("Nearby: %d  |  Missing nearby: %d"), nearN, s.missingNearby);
@@ -13080,12 +13145,23 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
         if (ImGui::BeginChild("##map_canvas_pane", ImVec2(mapW, mapAreaH), ImGuiChildFlags_Borders))
         {
+            static bool s_showMapTerrain = true;
+            // Verified 2D worldmap calibration (Southern Bay + Pailune Lake + 42.8% road lock)
+            static constexpr float kMapWorldSpan = 19440.0f;
+            static constexpr float kMapOffsetX   = -6668.0f;
+            static constexpr float kMapOffsetZ   = -1532.0f;
+            static constexpr float kMapOpacity   = 0.90f;
+
             if (ImGui::SmallButton(TR("Recenter"))) { s_panX = 0.0f; s_panZ = 0.0f; }
             ImGui::SameLine();
             const bool fitPinsRequested = ImGui::SmallButton(TR("Frame pins"));
             ImGui::SameLine();
-            ImGui::SetNextItemWidth(130 * g_scale);
-            ImGui::SliderFloat(TR("Zoom"), &s_pxPerM, 0.25f, 6.0f, "%.2fx");
+            const bool fitWorldRequested = ImGui::SmallButton(TR("World"));
+            ImGui::SameLine();
+            ImGui::Checkbox(TR("Map"), &s_showMapTerrain);
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(115 * g_scale);
+            ImGui::SliderFloat(TR("Zoom"), &s_pxPerM, 0.02f, 6.0f, "%.2fx", ImGuiSliderFlags_Logarithmic);
             ImGui::SameLine();
             if (s_gameMapWasOpen && gameSpanAvailable && s_gameSpanBaselineSet)
                 ImGui::TextDisabled(TR("Game map zoom: %.2fx"), 2.4f / gameMap.mapSpan);
@@ -13098,6 +13174,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             const ImVec2 p0 = ImGui::GetCursorScreenPos();
             const ImVec2 canvasSize(std::max(180.0f, avail.x), std::max(220.0f, avail.y));
             const ImVec2 p1(p0.x + canvasSize.x, p0.y + canvasSize.y);
+            if (fitWorldRequested)
+            {
+                s_pxPerM = std::clamp(std::min(canvasSize.x, canvasSize.y) / kMapWorldSpan, 0.01f, 8.0f);
+                const float baseX = s_gameMapWasOpen ? gameMap.mapOriginX : (s.hasPos ? s.playerX : 0.0f);
+                const float baseZ = s_gameMapWasOpen ? gameMap.mapOriginZ : (s.hasPos ? s.playerZ : 0.0f);
+                s_panX = kMapOffsetX - baseX;
+                s_panZ = kMapOffsetZ - baseZ;
+            }
             if (fitPinsRequested)
             {
                 float minX = s.hasPos ? s.playerX : 0.0f, maxX = minX;
@@ -13115,7 +13199,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const float spanX = std::max(80.0f, maxX - minX);
                     const float spanZ = std::max(80.0f, maxZ - minZ);
                     s_pxPerM = std::clamp(std::min((canvasSize.x - 56.0f * g_scale) / spanX,
-                                                   (canvasSize.y - 56.0f * g_scale) / spanZ), 0.25f, 8.0f);
+                                                   (canvasSize.y - 56.0f * g_scale) / spanZ), 0.02f, 8.0f);
                     const float centerX = (minX + maxX) * 0.5f;
                     const float centerZ = (minZ + maxZ) * 0.5f;
                     s_panX = centerX - (s.hasPos ? s.playerX : 0.0f);
@@ -13126,7 +13210,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             ImGui::InvisibleButton("##worldmap_canvas", canvasSize);
             const bool hovered = ImGui::IsItemHovered();
             if (hovered && ImGui::GetIO().MouseWheel != 0.0f)
-                s_pxPerM = std::clamp(s_pxPerM * (ImGui::GetIO().MouseWheel > 0 ? 1.15f : 0.87f), 0.2f, 8.0f);
+                s_pxPerM = std::clamp(s_pxPerM * (ImGui::GetIO().MouseWheel > 0 ? 1.15f : 0.87f), 0.01f, 8.0f);
             if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
             {
                 const ImVec2 delta = ImGui::GetIO().MouseDelta;
@@ -13147,9 +13231,31 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             const float czWorld = nativeCenterZ + s_panZ;
             const ImVec2 mid((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);
 
+            auto toScreen = [&](float wx, float wz) -> ImVec2 {
+                return ImVec2(mid.x + (wx - cxWorld) * mapPxPerM, mid.y - (wz - czWorld) * mapPxPerM);
+            };
+            auto inViewport = [&](ImVec2 sp) -> bool {
+                return sp.x >= p0.x - 32.0f && sp.x <= p1.x + 32.0f && sp.y >= p0.y - 40.0f && sp.y <= p1.y + 40.0f;
+            };
+
             ImDrawList* dl = ImGui::GetWindowDrawList();
             dl->PushClipRect(p0, p1, true);
             dl->AddRectFilled(p0, p1, IM_COL32(10, 12, 15, 240));
+
+            // 2D Pywel worldmap background texture (natively North-Up, clipped to [p0, p1])
+            if (s_showMapTerrain)
+            {
+                int mapTexW = 0, mapTexH = 0;
+                const ImTextureID mapTex = ml::hooks::GetWorldMapTex(mapTexW, mapTexH);
+                if (mapTex && mapTexW > 0 && mapTexH > 0)
+                {
+                    const float halfSpan = kMapWorldSpan * 0.5f;
+                    const ImVec2 tl = toScreen(-halfSpan + kMapOffsetX, +halfSpan + kMapOffsetZ);
+                    const ImVec2 br = toScreen(+halfSpan + kMapOffsetX, -halfSpan + kMapOffsetZ);
+                    const int alpha = static_cast<int>(kMapOpacity * 255.0f + 0.5f);
+                    dl->AddImage(mapTex, tl, br, ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f), IM_COL32(255, 255, 255, alpha));
+                }
+            }
 
             // 50 m coordinate grid
             const float stepPx = 50.0f * mapPxPerM;
@@ -13158,17 +13264,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 const float offX = std::fmod(-cxWorld * mapPxPerM, stepPx);
                 const float offY = std::fmod(czWorld * mapPxPerM, stepPx);
                 for (float gx = mid.x + offX - stepPx * std::ceil((mid.x - p0.x) / stepPx); gx <= p1.x; gx += stepPx)
-                    dl->AddLine(ImVec2(gx, p0.y), ImVec2(gx, p1.y), IM_COL32(65, 55, 40, 72));
+                    dl->AddLine(ImVec2(gx, p0.y), ImVec2(gx, p1.y), IM_COL32(65, 55, 40, 56));
                 for (float gy = mid.y + offY - stepPx * std::ceil((mid.y - p0.y) / stepPx); gy <= p1.y; gy += stepPx)
-                    dl->AddLine(ImVec2(p0.x, gy), ImVec2(p1.x, gy), IM_COL32(65, 55, 40, 72));
+                    dl->AddLine(ImVec2(p0.x, gy), ImVec2(p1.x, gy), IM_COL32(65, 55, 40, 56));
             }
-
-            auto toScreen = [&](float wx, float wz) -> ImVec2 {
-                return ImVec2(mid.x + (wx - cxWorld) * mapPxPerM, mid.y - (wz - czWorld) * mapPxPerM);
-            };
-            auto inViewport = [&](ImVec2 sp) -> bool {
-                return sp.x >= p0.x - 32.0f && sp.x <= p1.x + 32.0f && sp.y >= p0.y - 40.0f && sp.y <= p1.y + 40.0f;
-            };
 
             const ImVec2 mouse = ImGui::GetIO().MousePos;
             const char* hoverTip = nullptr;
@@ -13195,15 +13294,18 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 dl->AddCircleFilled(sp, nearRows[i].checklistMissing ? 5.0f : 3.2f, col);
                 if (hovered && std::fabs(mouse.x - sp.x) <= 6.0f && std::fabs(mouse.y - sp.y) <= 6.0f)
                 {
+                    char cleanNear[128] = {};
+                    if (nearRows[i].name[0]) NodeDb::CleanPrefabDisplayName(nearRows[i].name, cleanNear, sizeof cleanNear);
+                    const char* nearLabel = cleanNear[0] ? cleanNear : TR(MapPins::KindName(pk));
                     snprintf(hoverBuf, sizeof hoverBuf, "%s (%.1fm)%s\n%s",
-                             nearRows[i].name, nearRows[i].dist,
+                             nearLabel, nearRows[i].dist,
                              nearRows[i].checklistMissing ? " [Checklist]" : "",
                              TR("Right-click to pin / unpin"));
                     hoverTip = hoverBuf;
                     if (!rightClickHandled && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
                     {
                         rightClickHandled = true;
-                        const char* displayName = nearRows[i].name[0] ? nearRows[i].name : TR(MapPins::KindName(pk));
+                        const char* displayName = nearLabel;
                         uint32_t matchPinId = 0;
                         for (const MapPin& pin : pins)
                         {
@@ -13261,7 +13363,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (hovered && std::fabs(mouse.x - sp.x) <= 12.0f && std::fabs(mouse.y - (sp.y - 10.0f)) <= 16.0f)
                 {
                     const float d = s.hasPos ? std::sqrt((pin.x - s.playerX) * (pin.x - s.playerX) + (pin.z - s.playerZ) * (pin.z - s.playerZ)) : 0.0f;
-                    snprintf(hoverBuf, sizeof hoverBuf, "%s [%s] (%.1fm)%s%s", pin.name, TR(MapPins::KindName(pin.kind)), d, pin.note[0] ? "\n" : "", pin.note);
+                    char cleanPin[128] = {};
+                    if (pin.name[0]) NodeDb::CleanPrefabDisplayName(pin.name, cleanPin, sizeof cleanPin);
+                    snprintf(hoverBuf, sizeof hoverBuf, "%s [%s] (%.1fm)%s%s", cleanPin[0] ? cleanPin : TR(MapPins::KindName(pin.kind)), TR(MapPins::KindName(pin.kind)), d, pin.note[0] ? "\n" : "", pin.note);
                     hoverTip = hoverBuf;
                 }
             }
@@ -13418,7 +13522,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const float d = s.hasPos
                                 ? std::sqrt((pin.x - s.playerX) * (pin.x - s.playerX) + (pin.z - s.playerZ) * (pin.z - s.playerZ))
                                 : 0.0f;
-                            ImGui::TextColored(followed ? kGold : kText, "%s", pin.name);
+                            char cleanPinRow[128] = {};
+                            if (pin.name[0]) NodeDb::CleanPrefabDisplayName(pin.name, cleanPinRow, sizeof cleanPinRow);
+                            ImGui::TextColored(followed ? kGold : kText, "%s", cleanPinRow[0] ? cleanPinRow : TR(MapPins::KindName(pin.kind)));
                             ImGui::SameLine();
                             if (s.hasPos) ImGui::TextDisabled("(%.0fm)", d);
                             if (pin.note[0]) ImGui::TextDisabled("  %s", pin.note);
@@ -14356,7 +14462,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             dl->PopClipRect();
 
             if (hoverM)
-                ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+            {
+                char cleanHover[128] = {};
+                if (hoverM->name[0]) NodeDb::CleanPrefabDisplayName(hoverM->name, cleanHover, sizeof cleanHover);
+                ImGui::SetTooltip("%s (%.0fm)", cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+            }
 
             // Subtle active destination sub-pill directly below the compass tape
             if (nav.active)
@@ -14599,7 +14709,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             dl->AddTriangle(pTri[0], pTri[1], pTri[2], IM_COL32(14, 16, 20, 240), 1.0f * g_scale);
 
             if (hoverM)
-                ImGui::SetTooltip("%s (%.0fm)", hoverM->name[0] ? hoverM->name : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+            {
+                char cleanHover[128] = {};
+                if (hoverM->name[0]) NodeDb::CleanPrefabDisplayName(hoverM->name, cleanHover, sizeof cleanHover);
+                ImGui::SetTooltip("%s (%.0fm)", cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+            }
 
             // Footer: interactive quick buttons or marker count summary using g_fontSmall + FitCardLabel
             if (g_fontSmall) ImGui::PushFont(g_fontSmall);
@@ -15006,16 +15120,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 ImGui::TableSetColumnIndex(0); ImGui::Text("%.1f", rows[i].dist);
                 char friendlyName[128] = {};
                 const char* rawName = rows[i].name;
-                const bool rawPath = rawName[0] == '/' || std::strchr(rawName, '\\') != nullptr;
+                const bool rawPath = rawName[0] == '/' || std::strchr(rawName, '\\') != nullptr || _strnicmp(rawName, "gimmick_", 8) == 0;
                 if (rawPath)
-                {
-                    const char* base = rawName + std::strlen(rawName);
-                    while (base > rawName && base[-1] != '/' && base[-1] != '\\') --base;
-                    snprintf(friendlyName, sizeof friendlyName, "%s", base);
-                    for (char* ch = friendlyName; *ch; ++ch) if (*ch == '_' || *ch == '-') *ch = ' ';
-                    if (_strnicmp(friendlyName, "gimmick ", 8) == 0)
-                        memmove(friendlyName, friendlyName + 8, std::strlen(friendlyName + 8) + 1);
-                }
+                    NodeDb::CleanPrefabDisplayName(rawName, friendlyName, sizeof friendlyName);
                 else if (_stricmp(rawName, "entity") == 0)
                     snprintf(friendlyName, sizeof friendlyName, "%s", TR("Unidentified object"));
                 else
@@ -16427,8 +16534,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 const MapPin& pin = pins[pi];
                 const Item* item = pin.itemKey ? ItemDb::Find(pin.itemKey) : nullptr;
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
+                char cleanMapPin[128] = {};
+                if (!item && pin.name[0]) NodeDb::CleanPrefabDisplayName(pin.name, cleanMapPin, sizeof cleanMapPin);
                 drawMarker(item, pin.x, pin.y, pin.z, pin.kind, pin.id, options.followedPin == pin.id,
-                           item ? ItemDisplayName(item) : pin.name, distance);
+                           item ? ItemDisplayName(item) : (cleanMapPin[0] ? cleanMapPin : pin.name), distance);
                 if (pin.itemKey) drawnPinKeys.insert(pin.itemKey);
                 if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
             }

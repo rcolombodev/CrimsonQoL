@@ -3391,6 +3391,28 @@ static void V1673Tests(const std::wstring& /*appdata*/)
               "v1.6.73: IsRealTreasureChestPrefab rejects gimmick_in_dff_chest_06_index0002");
         Check(IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/treasurebox/gimmick_treasurebox_01.prefab", false),
               "v1.6.73: IsRealTreasureChestPrefab still allows genuine treasure boxes");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_02.prefab", false),
+              "IsRealTreasureChestPrefab rejects respawning interior camp gimmick_box_chest_02");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_02_cover.prefab", false),
+              "IsRealTreasureChestPrefab rejects gimmick_box_chest_02_cover");
+        Check(!IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_shelter_01.prefab", false),
+              "IsRealTreasureChestPrefab rejects gimmick_box_chest_shelter_01");
+        Check(IsRealTreasureChestPrefab("/object/cd_gimmick/00_common/item/gimmick_item_dropset_treasurebox_01.prefab", false),
+              "IsRealTreasureChestPrefab still allows one-time dropset treasurebox_01");
+
+        char cleanBuf[128] = {};
+        NodeDb::CleanPrefabDisplayName("/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_02.prefab", cleanBuf, sizeof cleanBuf);
+        Check(std::strcmp(cleanBuf, "Chest 02") == 0,
+              "CleanPrefabDisplayName collapses gimmick_box_chest_02 raw path to 'Chest 02'");
+        NodeDb::CleanPrefabDisplayName("/object/cd_gimmick/00_common/interior/dff/gimmick_box_chest_shelter_01.prefab", cleanBuf, sizeof cleanBuf);
+        Check(std::strcmp(cleanBuf, "Chest") == 0,
+              "CleanPrefabDisplayName collapses gimmick_box_chest_shelter_01 raw path to 'Chest'");
+        NodeDb::CleanPrefabDisplayName("Solas Plate Gloves", cleanBuf, sizeof cleanBuf);
+        Check(std::strcmp(cleanBuf, "Solas Plate Gloves") == 0,
+              "CleanPrefabDisplayName leaves normal item display names unchanged");
+        NodeDb::CleanPrefabDisplayName("Treasure Chest", cleanBuf, sizeof cleanBuf);
+        Check(std::strcmp(cleanBuf, "Treasure Chest") == 0,
+              "CleanPrefabDisplayName leaves normal 'Treasure Chest' label unchanged");
     }
 
     // 6. Strict UTF-8 Roman-numeral table key validation (5 Goblin_Merchant_Fabric_*_Ⅲ/Ⅳ/Ⅵ iteminfo rows)

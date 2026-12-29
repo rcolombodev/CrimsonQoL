@@ -4908,11 +4908,15 @@ namespace ml::loot
         {
             static char buf[96];
             if (const Item* y = LearnedYield(c.gtid, c.node)) { snprintf(buf, sizeof buf, "%s node", y->Label()); return buf; }
-            if (c.node[0]) return c.node;
+            if (c.node[0]) return NodeDb::CleanPrefabDisplayName(c.node, buf, sizeof buf);
             if (c.tid) { snprintf(buf, sizeof buf, "node type %u", c.tid); return buf; }
         }
         if (c.key[0]) return c.key;
-        if (c.node[0]) return c.node;
+        if (c.node[0])
+        {
+            static char clean[96];
+            return NodeDb::CleanPrefabDisplayName(c.node, clean, sizeof clean);
+        }
         if (c.dead == 1) return "corpse";
         if (c.species && c.speciesExact) return c.species->name.c_str();
         if (c.speciesClass) return c.speciesClass;

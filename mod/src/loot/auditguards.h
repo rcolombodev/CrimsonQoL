@@ -464,6 +464,10 @@ namespace ml::loot::guards
     inline bool IsRealTreasureChestPrefab(const char* prefab, bool isBreakable)
     {
         if (!prefab || !prefab[0] || isBreakable) return false;
+        // Respawning interior camp boxes under /interior/dff/ are not one-time world treasure chests.
+        if (ContainsCI(prefab, "/interior/dff/") || ContainsCI(prefab, "\\interior\\dff\\"))
+            return false;
+
         const char* slash = std::strrchr(prefab, '/');
         const char* bslash = std::strrchr(prefab, '\\');
         const char* baseStart = prefab;
@@ -490,7 +494,7 @@ namespace ml::loot::guards
         static constexpr const char* kDeny[] = {
             "_cover", "breakable_", "collection_prop_", "in_dff_", "in_dpw_",
             "in_dpfo_", "ex_dpf_", "tableset_", "treasuremap", "treasure_map", "treasureburied",
-            "gimmick_ocean_chest_0001"
+            "gimmick_ocean_chest_0001", "gimmick_box_chest_"
         };
         for (const char* d : kDeny)
             if (std::strstr(base, d) != nullptr) return false;

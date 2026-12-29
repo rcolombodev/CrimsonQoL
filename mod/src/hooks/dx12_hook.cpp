@@ -268,7 +268,8 @@ namespace ml::hooks
     static constexpr UINT kBtnHueCyanSrvSlot               = 27;
     static constexpr UINT kBtnHueOrangeSrvSlot             = 28;
     static constexpr UINT kBtnHuePurpleSrvSlot             = 29;
-    static constexpr UINT kFirstIconSrvSlot                = 30;
+    static constexpr UINT kWorldMapSrvSlot                 = 30;
+    static constexpr UINT kFirstIconSrvSlot                = 31;
 
     enum CardTexIdx : int
     {
@@ -316,6 +317,21 @@ namespace ml::hooks
     static UINT64              g_cardTexUploadFence = 0;
     static bool                g_cardTexDone        = false;
 
+    static EmbeddedCardTexture g_worldMapTex{};
+    static UINT64              g_worldMapUploadFence = 0;
+    static bool                g_worldMapAttempted   = false;
+
+    static void ReleaseWorldMapTexture()
+    {
+        if (g_worldMapTex.upload) { g_worldMapTex.upload->Release(); g_worldMapTex.upload = nullptr; }
+        if (g_worldMapTex.tex)    { g_worldMapTex.tex->Release();    g_worldMapTex.tex = nullptr; }
+        g_worldMapTex.width = g_worldMapTex.height = g_worldMapTex.rowPitch = 0;
+        g_worldMapTex.texId = 0;
+        g_worldMapTex.uploaded = false;
+        g_worldMapUploadFence = 0;
+        g_worldMapAttempted   = false;
+    }
+
     static void ReleaseCardTextures()
     {
         for (EmbeddedCardTexture& ct : g_cardTextures)
@@ -328,6 +344,7 @@ namespace ml::hooks
         }
         g_cardTexUploadFence = 0;
         g_cardTexDone        = false;
+        ReleaseWorldMapTexture();
     }
 
     // Runtime hue shift of the emerald button's green pixels (gem + interior).
@@ -430,6 +447,195 @@ namespace ml::hooks
         }
         if (needUninit) CoUninitialize();
         return ok;
+    }
+
+    static bool DecodePngFileWic(const wchar_t* path, UINT* outW, UINT* outH, std::vector<uint8_t>* outRgba)
+    {
+        if (!path || !*path) return false;
+        const DWORD attrs = GetFileAttributesW(path);
+        if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_DIRECTORY)) return false;
+
+        const HRESULT hrCom = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        const bool needUninit = (hrCom == S_OK || hrCom == S_FALSE);
+        bool ok = false;
+        {
+            Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+            if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER,
+                                           IID_PPV_ARGS(&factory))) && factory)
+            {
+                Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
+                Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
+                Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+                if (SUCCEEDED(factory->CreateDecoderFromFilename(
+                        path, nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder)) &&
+                    SUCCEEDED(decoder->GetFrame(0, &frame)) &&
+                    SUCCEEDED(frame->GetSize(outW, outH)) &&
+                    *outW > 0 && *outH > 0 &&
+                    SUCCEEDED(factory->CreateFormatConverter(&converter)) &&
+                    SUCCEEDED(converter->Initialize(
+                        frame.Get(), GUID_WICPixelFormat32bppRGBA,
+                        WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom)))
+                {
+                    const UINT stride = (*outW) * 4u;
+                    outRgba->resize(static_cast<size_t>(stride) * (*outH));
+                    if (SUCCEEDED(converter->CopyPixels(nullptr, stride,
+                                                        static_cast<UINT>(outRgba->size()), outRgba->data())))
+                    {
+                        ok = true;
+                    }
+                }
+            }
+        }
+        if (needUninit) CoUninitialize();
+        return ok;
+    }
+
+    static void EnsureWorldMapTextureLoaded()
+    {
+        if (g_worldMapAttempted || !g_device || !g_srvHeap) return;
+        g_worldMapAttempted = true;
+
+        UINT w = 0, h = 0;
+        std::vector<uint8_t> rgba;
+        const std::wstring primaryPath = ml::Paths::File(L"CrimsonQoL.worldmap.png");
+        const std::wstring fallbackPath = ml::Paths::File(L"data\\CrimsonQoL.worldmap.png");
+        if (!DecodePngFileWic(primaryPath.c_str(), &w, &h, &rgba) &&
+            !DecodePngFileWic(fallbackPath.c_str(), &w, &h, &rgba))
+        {
+            LOG_OK("WorldMap: CrimsonQoL.worldmap.png not found next to plugin (optional 2D map background).");
+            return;
+        }
+
+        const UINT rowBytes = w * 4u;
+        const UINT alignedPitch = (rowBytes + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u)
+                                  & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u);
+        const UINT64 uploadBytes = static_cast<UINT64>(alignedPitch) * h;
+
+        D3D12_HEAP_PROPERTIES defaultHeap = {};
+        defaultHeap.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC texDesc = {};
+        texDesc.Dimension        = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        texDesc.Width            = w;
+        texDesc.Height           = h;
+        texDesc.DepthOrArraySize = 1;
+        texDesc.MipLevels        = 1;
+        texDesc.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
+        texDesc.SampleDesc.Count = 1;
+        texDesc.Layout           = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+
+        ID3D12Resource* tex = nullptr;
+        if (FAILED(g_device->CreateCommittedResource(
+                &defaultHeap, D3D12_HEAP_FLAG_NONE, &texDesc,
+                D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&tex))))
+        {
+            LOG_ERR("WorldMap: failed to create D3D12 texture (%ux%u).", w, h);
+            return;
+        }
+
+        D3D12_HEAP_PROPERTIES uploadHeap = {};
+        uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+        D3D12_RESOURCE_DESC bufDesc = {};
+        bufDesc.Dimension        = D3D12_RESOURCE_DIMENSION_BUFFER;
+        bufDesc.Width            = uploadBytes;
+        bufDesc.Height           = 1;
+        bufDesc.DepthOrArraySize = 1;
+        bufDesc.MipLevels        = 1;
+        bufDesc.Format           = DXGI_FORMAT_UNKNOWN;
+        bufDesc.SampleDesc.Count = 1;
+        bufDesc.Layout           = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+        ID3D12Resource* uploadBuf = nullptr;
+        if (FAILED(g_device->CreateCommittedResource(
+                &uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
+                D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuf))))
+        {
+            tex->Release();
+            LOG_ERR("WorldMap: failed to create upload buffer.");
+            return;
+        }
+
+        void* mapped = nullptr;
+        D3D12_RANGE noRead{ 0, 0 };
+        if (FAILED(uploadBuf->Map(0, &noRead, &mapped)) || !mapped)
+        {
+            uploadBuf->Release();
+            tex->Release();
+            return;
+        }
+        uint8_t* dst = static_cast<uint8_t*>(mapped);
+        for (UINT r = 0; r < h; ++r)
+        {
+            std::memcpy(dst + static_cast<size_t>(r) * alignedPitch,
+                        rgba.data() + static_cast<size_t>(r) * rowBytes,
+                        rowBytes);
+        }
+        uploadBuf->Unmap(0, nullptr);
+
+        const D3D12_CPU_DESCRIPTOR_HANDLE cpuBase = g_srvHeap->GetCPUDescriptorHandleForHeapStart();
+        const D3D12_GPU_DESCRIPTOR_HANDLE gpuBase = g_srvHeap->GetGPUDescriptorHandleForHeapStart();
+        const SIZE_T offset = static_cast<SIZE_T>(kWorldMapSrvSlot) * g_srvDescSize;
+        D3D12_CPU_DESCRIPTOR_HANDLE cpu = { cpuBase.ptr + offset };
+        D3D12_GPU_DESCRIPTOR_HANDLE gpu = { gpuBase.ptr + offset };
+
+        D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+        srvDesc.Format                  = DXGI_FORMAT_R8G8B8A8_UNORM;
+        srvDesc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
+        srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+        srvDesc.Texture2D.MipLevels     = 1;
+        g_device->CreateShaderResourceView(tex, &srvDesc, cpu);
+
+        g_worldMapTex.tex      = tex;
+        g_worldMapTex.upload   = uploadBuf;
+        g_worldMapTex.width    = w;
+        g_worldMapTex.height   = h;
+        g_worldMapTex.rowPitch = alignedPitch;
+        g_worldMapTex.texId    = static_cast<ImTextureID>(gpu.ptr);
+        g_worldMapTex.uploaded = false;
+        g_worldMapUploadFence  = 0;
+        LOG_OK("WorldMap: loaded CrimsonQoL.worldmap.png (%ux%u) into SRV slot %u.", w, h, kWorldMapSrvSlot);
+    }
+
+    static void UploadWorldMapTextureIfNeeded(ID3D12GraphicsCommandList* cmdList, UINT64 nextSubmitFence, UINT64 completedFence)
+    {
+        if (!cmdList || !g_worldMapTex.tex) return;
+        if (g_worldMapTex.uploaded)
+        {
+            if (g_worldMapTex.upload && g_worldMapUploadFence != 0 && completedFence >= g_worldMapUploadFence)
+            {
+                g_worldMapTex.upload->Release();
+                g_worldMapTex.upload = nullptr;
+            }
+            return;
+        }
+        if (!g_worldMapTex.upload) return;
+
+        D3D12_TEXTURE_COPY_LOCATION srcLoc = {};
+        srcLoc.pResource                          = g_worldMapTex.upload;
+        srcLoc.Type                               = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+        srcLoc.PlacedFootprint.Offset             = 0;
+        srcLoc.PlacedFootprint.Footprint.Format   = DXGI_FORMAT_R8G8B8A8_UNORM;
+        srcLoc.PlacedFootprint.Footprint.Width    = g_worldMapTex.width;
+        srcLoc.PlacedFootprint.Footprint.Height   = g_worldMapTex.height;
+        srcLoc.PlacedFootprint.Footprint.Depth    = 1;
+        srcLoc.PlacedFootprint.Footprint.RowPitch = g_worldMapTex.rowPitch;
+
+        D3D12_TEXTURE_COPY_LOCATION dstLoc = {};
+        dstLoc.pResource        = g_worldMapTex.tex;
+        dstLoc.Type             = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        dstLoc.SubresourceIndex = 0;
+
+        cmdList->CopyTextureRegion(&dstLoc, 0, 0, 0, &srcLoc, nullptr);
+
+        D3D12_RESOURCE_BARRIER b = {};
+        b.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        b.Transition.pResource   = g_worldMapTex.tex;
+        b.Transition.Subresource = 0;
+        b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+        b.Transition.StateAfter  = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+        cmdList->ResourceBarrier(1, &b);
+
+        g_worldMapTex.uploaded = true;
+        g_worldMapUploadFence  = nextSubmitFence;
     }
 
     static void InitCardTextures()
@@ -1393,6 +1599,7 @@ namespace ml::hooks
 
         const UINT64 completedFence = g_fence ? g_fence->GetCompletedValue() : 0;
         UploadCardTexturesIfNeeded(g_commandList, g_fenceValue + 1, completedFence);
+        UploadWorldMapTextureIfNeeded(g_commandList, g_fenceValue + 1, completedFence);
         gui::IconsUpload(g_commandList, g_fenceValue + 1, completedFence);
 
         ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), g_commandList);
@@ -3061,5 +3268,23 @@ namespace ml::hooks
         return (g_imguiReady && g_cardTextures[kTexBtnRubyRect].width > 0 && g_cardTextures[kTexBtnRubyRect].height > 0)
             ? ImVec2(static_cast<float>(g_cardTextures[kTexBtnRubyRect].width), static_cast<float>(g_cardTextures[kTexBtnRubyRect].height))
             : ImVec2(768.0f, 137.0f);
+    }
+
+    ImTextureID GetWorldMapTex(int& outW, int& outH)
+    {
+        if (g_imguiReady)
+        {
+            if (!g_worldMapAttempted)
+                EnsureWorldMapTextureLoaded();
+            if (g_worldMapTex.texId && g_worldMapTex.width > 0 && g_worldMapTex.height > 0)
+            {
+                outW = static_cast<int>(g_worldMapTex.width);
+                outH = static_cast<int>(g_worldMapTex.height);
+                return g_worldMapTex.texId;
+            }
+        }
+        outW = 0;
+        outH = 0;
+        return 0;
     }
 }

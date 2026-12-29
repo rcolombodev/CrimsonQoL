@@ -50,4 +50,6 @@ namespace ml::hooks
     ImVec2      GetBtnObsidianRectSize();
     ImVec2      GetBtnEmeraldRectSize();
     ImVec2      GetBtnRubyRectSize();
+    // Lazily loaded 2D Pywel worldmap texture (CrimsonQoL.worldmap.png next to .asi).
+    ImTextureID GetWorldMapTex(int& outW, int& outH);
 }
