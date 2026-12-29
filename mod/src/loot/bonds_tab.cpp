@@ -1041,10 +1041,10 @@ namespace ml::gui
                         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
                         if (poolSt == Bonds::CeremonyPoolStatus::IneligibleInPool)
                             ImGui::TextColored(ImVec4(0.92f, 0.56f, 0.44f, 0.96f), "%s",
-                                               TR("Ceremony Pool (50+): ineligible NPC."));
+                                               TR("Festival Pool (50+): ineligible NPC."));
                         else
                             ImGui::TextColored(ImVec4(0.88f, 0.72f, 0.40f, 0.92f), "%s",
-                                               TR("Warning: a single +50 Trust request can push this ineligible NPC into the Ceremony Pool (50+)."));
+                                               TR("Warning: a single +50 Trust request can push this ineligible NPC into the Festival Pool (50+)."));
                         ImGui::PopTextWrapPos();
                         ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
                         if (smallFont) ImGui::PopFont();
@@ -1838,7 +1838,7 @@ namespace ml::gui
                     s_reconcileSel = true;
                 }
                 if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", TR("Ceremony Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode."));
+                    ImGui::SetTooltip("%s", TR("Festival Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode."));
 
                 if (s_ceremonyFilter != 0)
                 {

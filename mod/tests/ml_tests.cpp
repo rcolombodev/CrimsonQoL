@@ -1683,15 +1683,17 @@ static void BucketCapacityTests()
               !fbSummary.entries[3].changed,
               "BucketCap: policyTypes==0 expands only bk[0](t1) and skips bk[3](t3 PearlCharacter) + unresolved storage");
 
-        // Once policyTypes==5 resolves on the same holder, bk[6](t8 WareHouse) expands
-        // while bk[3](t3 PearlCharacter) remains untouched at 100.
+        // Once policyTypes==6 resolves on the same holder, bk[2](t7 CampWareHouse) and
+        // bk[6](t8 WareHouse) expand while bk[3](t3 PearlCharacter) remains untouched at 100.
         loot::BucketCapSummary resolvedSummary{};
         const int resChanged = loot::ApplyConfiguredBucketCapsWithConfig(fbHolder, 1460, 1460, nullptr, &resolvedSummary, &pol);
-        Check(resChanged == 1 && fb[6].Cap() == 1460 && fb[6].Expands() == 1 &&
+        Check(resChanged == 2 &&
+              fb[2].Cap() == 1460 && fb[2].Expands() == 0 &&
+              fb[6].Cap() == 1460 && fb[6].Expands() == 1 &&
               fb[3].Cap() == 100 && fb[3].Expands() == 0 &&
               resolvedSummary.storage.present && resolvedSummary.storage.oldCap == 100 &&
               resolvedSummary.storage.newCap == 1460 && !resolvedSummary.entries[3].changed,
-              "BucketCap: policyTypes==5 expands bk[6](t8 WareHouse) while keeping bk[3](t3 PearlCharacter) at 100");
+              "BucketCap: policyTypes==6 expands bk[2](t7 CampWareHouse) and bk[6](t8 WareHouse) while keeping bk[3](t3 PearlCharacter) at 100");
 
         // Unresolved policyTypes==0 with wrong bucket 0 type (non-Character t3): must NOT bump bk[0].
         MockBucket wrongBag0;
@@ -1740,9 +1742,9 @@ static void BucketCapacityTests()
     Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleQuest60.raw, 1, pol, 1460, 1460) &&
           singleQuest60.Cap() == 60 && singleQuest60.Expands() == 0,
           "BucketCap: single ApplyInventoryExpand leaves Quest bucket untouched");
-    Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleCamp100.raw, 2, pol, 1460, 1460) &&
-          singleCamp100.Cap() == 100 && singleCamp100.Expands() == 1,
-          "BucketCap: single ApplyInventoryExpand leaves CampWareHouse bucket untouched");
+    Check(loot::ApplyConfiguredSingleBucketCapWithPolicy(singleCamp100.raw, 2, pol, 1460, 1460) &&
+          singleCamp100.Cap() == 1460 && singleCamp100.Expands() == 1,
+          "BucketCap: single ApplyInventoryExpand expands CampWareHouse bucket and preserves +0x18");
     Check(!loot::ApplyConfiguredSingleBucketCapWithPolicy(singleBag300.raw, 0, pol, 0, 0),
           "BucketCap: bagMaxSlots=0 / storageMaxSlots=0 performs no write");
 
@@ -4650,7 +4652,7 @@ static void BondsV170Tests(const std::wstring& appdata)
     }
     Check(marHuman == 176 && marWitch == 4 && (marHuman + marWitch) == 180,
           "Bonds: 180 marriageable (176 Human + 4 Elemental Witches)");
-    Check(giftMapped == 595, "Bonds: 595 gift-mapped NPCs");
+    Check(giftMapped == 594, "Bonds: 594 gift-mapped NPCs (Boris affinity removed)");
     Check(Bonds::GiftGroupTableCount() == 64 && unresolvedGroups == 0 && !rawGrpOrHexLeak,
           "Bonds: all 64 gift groups resolved with zero raw grp:/0x leaks");
 

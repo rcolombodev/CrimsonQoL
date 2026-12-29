@@ -1427,9 +1427,9 @@ Eligible	Elegíveis
 Ineligible	Inelegíveis
 Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible.	Oculta NPCs com Confiança 100+. Mantém visíveis NPCs abaixo de 100, não encontrados e em romance (Afinidade).
 Active store vendors. Opening a shop does not count as greeting or raise Trust.	Vendedores de lojas ativas. Abrir uma loja não conta como cumprimentar nem aumenta a Confiança.
-Ceremony Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode.	Grupo de Cerimônia (Confiança 50+): mostra contagens de Elegíveis / Inelegíveis e filtra NPCs com 50+ de Confiança. Contagens ficam ocultas no Modo spoiler.
-Ceremony Pool (50+): ineligible NPC.	Grupo de Cerimônia (50+): NPC inelegível.
-Warning: a single +50 Trust request can push this ineligible NPC into the Ceremony Pool (50+).	Aviso: um único pedido de +50 de Confiança pode colocar este NPC inelegível no Grupo de Cerimônia (50+).
+Festival Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode.	Grupo do Festival (Confiança 50+): mostra contagens de Elegíveis / Inelegíveis e filtra NPCs com 50+ de Confiança. Contagens ficam ocultas no Modo spoiler.
+Festival Pool (50+): ineligible NPC.	Grupo do Festival (50+): NPC inelegível.
+Warning: a single +50 Trust request can push this ineligible NPC into the Festival Pool (50+).	Aviso: um único pedido de +50 de Confiança pode colocar este NPC inelegível no Grupo do Festival (50+).
 Recruited: hired workers (excludes Greymane Comrades).\nIn camp: combined workers + comrades roster (no double-counting).\nMet: unique NPCs met in your catalog.	Recrutados: trabalhadores contratados (exclui Companheiros Greymane).\nNo acampamento: total combinado de trabalhadores + companheiros (sem contagem dupla).\nConhecidos: NPCs únicos encontrados no catálogo.
 Spoilers hidden. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	Spoilers ocultos. Alternar este botão também envia seu estado ao Modo spoiler de Vínculos (que pode ser alternado de forma independente).
 Hide spoilers across tabs. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	Oculta spoilers entre as abas. Alternar este botão também envia seu estado ao Modo spoiler de Vínculos (que pode ser alternado de forma independente).
