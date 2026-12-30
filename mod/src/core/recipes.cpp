@@ -205,6 +205,236 @@ namespace Recipes
         return text;
     }
 
+    namespace
+    {
+        std::string TrimCopy(const std::string& s)
+        {
+            size_t b = 0;
+            size_t e = s.size();
+            while (b < e && (s[b] == ' ' || s[b] == '\t' || s[b] == '\r' || s[b] == '\n')) ++b;
+            while (e > b && (s[e - 1] == ' ' || s[e - 1] == '\t' || s[e - 1] == '\r' || s[e - 1] == '\n')) --e;
+            return s.substr(b, e - b);
+        }
+
+        std::string AsciiLower(const std::string& s)
+        {
+            std::string out;
+            out.reserve(s.size());
+            for (unsigned char c : s)
+                out.push_back(static_cast<char>((c >= 'A' && c <= 'Z') ? (c - 'A' + 'a') : c));
+            return out;
+        }
+
+        std::mutex                                  g_enToPtMu;
+        std::unordered_map<std::string, std::string> g_enToPtMap; // empty value = ambiguous collision
+        int                                         g_enToPtItemCount = -1;
+        uint64_t                                    g_enToPtLocVer = UINT64_MAX;
+        bool                                        g_enToPtHasFallback = false;
+
+        void EnsureEnToPtMapLocked()
+        {
+            const int curCount = ItemDb::Count();
+            const uint64_t curVer = LocPack::Version();
+            const bool curHasPt = (LocPack::ActivePackCode() &&
+                                   std::strcmp(LocPack::ActivePackCode(), "por-br") == 0);
+            if (g_enToPtItemCount == curCount && g_enToPtLocVer == curVer &&
+                g_enToPtHasFallback == curHasPt && !g_enToPtMap.empty())
+                return;
+
+            g_enToPtItemCount = curCount;
+            g_enToPtLocVer = curVer;
+            g_enToPtHasFallback = curHasPt;
+            g_enToPtMap.clear();
+            const auto& all = ItemDb::All();
+            g_enToPtMap.reserve(all.size());
+            for (const Item& it : all)
+            {
+                if (it.name.empty()) continue;
+                std::string pt;
+                if (curHasPt) pt = LocPack::CopyItemName(it.key);
+                if (pt.empty()) pt = Checklist::PtBrName(it.key);
+                if (pt.empty()) continue;
+
+                const std::string k = AsciiLower(it.name);
+                auto [pos, inserted] = g_enToPtMap.emplace(k, pt);
+                if (!inserted && !pos->second.empty() && pos->second != pt)
+                    pos->second.clear(); // ambiguous collision: keep EN verbatim
+            }
+        }
+    }
+
+    std::string TranslateItemNameEn(const std::string& enName)
+    {
+        if (!IsPtLang() || enName.empty()) return enName;
+        std::lock_guard<std::mutex> lk(g_enToPtMu);
+        EnsureEnToPtMapLocked();
+        const auto it = g_enToPtMap.find(AsciiLower(enName));
+        if (it != g_enToPtMap.end() && !it->second.empty())
+            return it->second;
+        return enName;
+    }
+
+    std::string TranslateCraftBody(const std::string& rawBody)
+    {
+        if (!IsPtLang() || rawBody.empty()) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 64);
+        size_t pos = 0;
+        bool firstVar = true;
+        while (pos <= rawBody.size())
+        {
+            const size_t sep = rawBody.find(" ; ", pos);
+            const size_t end = (sep == std::string::npos) ? rawBody.size() : sep;
+            std::string var = TrimCopy(rawBody.substr(pos, end - pos));
+            if (!firstVar) out += " ; ";
+            firstVar = false;
+
+            const size_t lp = var.find('(');
+            const size_t rp = (lp != std::string::npos) ? var.find(')', lp + 1) : std::string::npos;
+            if (lp == std::string::npos || rp == std::string::npos)
+            {
+                if (var.compare(0, 11, "Blueprint: ") == 0)
+                    out += "Projeto: " + TranslateItemNameEn(var.substr(11));
+                else
+                    out += TranslateDisplay(var);
+            }
+            else
+            {
+                const std::string station = TranslateDisplay(var.substr(0, lp));
+                const std::string ingPart = var.substr(lp + 1, rp - lp - 1);
+                const std::string tail = (rp + 1 < var.size()) ? TranslateDisplay(var.substr(rp + 1)) : std::string();
+
+                out += station;
+                out.push_back('(');
+                if (!ingPart.empty())
+                {
+                    size_t ip = 0;
+                    bool firstIng = true;
+                    while (ip <= ingPart.size())
+                    {
+                        const size_t comma = ingPart.find(',', ip);
+                        const size_t iend = (comma == std::string::npos) ? ingPart.size() : comma;
+                        std::string tok = TrimCopy(ingPart.substr(ip, iend - ip));
+                        if (!firstIng) out += ", ";
+                        firstIng = false;
+
+                        if (!tok.empty())
+                        {
+                            // Split optional trailing " x<digits>"
+                            std::string base = tok;
+                            std::string qtySuffix;
+                            const size_t xPos = tok.rfind(" x");
+                            if (xPos != std::string::npos && xPos + 2 < tok.size())
+                            {
+                                bool allDigits = true;
+                                for (size_t di = xPos + 2; di < tok.size(); ++di)
+                                {
+                                    if (tok[di] < '0' || tok[di] > '9') { allDigits = false; break; }
+                                }
+                                if (allDigits)
+                                {
+                                    base = TrimCopy(tok.substr(0, xPos));
+                                    qtySuffix = tok.substr(xPos);
+                                }
+                            }
+                            const std::string tr = TranslateItemNameEn(base);
+                            if (tr != base)
+                                out += tr + qtySuffix;
+                            else
+                                out += TranslateDisplay(tok);
+                        }
+
+                        if (comma == std::string::npos) break;
+                        ip = comma + 1;
+                    }
+                }
+                out.push_back(')');
+                out += tail;
+            }
+
+            if (sep == std::string::npos) break;
+            pos = sep + 3;
+        }
+        return out;
+    }
+
+    std::string TranslateItemListBody(const std::string& rawBody, bool stripTrailingParen)
+    {
+        if (!IsPtLang() || rawBody.empty()) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        size_t pos = 0;
+        bool first = true;
+        bool any = false;
+        while (pos <= rawBody.size())
+        {
+            const size_t comma = rawBody.find(", ", pos);
+            const size_t end = (comma == std::string::npos) ? rawBody.size() : comma;
+            std::string tok = TrimCopy(rawBody.substr(pos, end - pos));
+            if (!first) out += ", ";
+            first = false;
+
+            std::string base = tok;
+            std::string suffix;
+            if (stripTrailingParen && !tok.empty() && tok.back() == ')')
+            {
+                const size_t lp = tok.rfind(" (");
+                if (lp != std::string::npos)
+                {
+                    base = TrimCopy(tok.substr(0, lp));
+                    suffix = tok.substr(lp);
+                }
+            }
+            const std::string tr = TranslateItemNameEn(base);
+            if (tr != base) any = true;
+            out += tr + suffix;
+
+            if (comma == std::string::npos) break;
+            pos = comma + 2;
+        }
+        return any ? out : rawBody;
+    }
+
+    std::string TranslateNodeMissionList(const std::string& rawBody)
+    {
+        if (!IsPtLang() || rawBody.empty()) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        size_t pos = 0;
+        bool first = true;
+        bool any = false;
+        while (pos <= rawBody.size())
+        {
+            const size_t comma = rawBody.find(", ", pos);
+            const size_t end = (comma == std::string::npos) ? rawBody.size() : comma;
+            std::string tok = TrimCopy(rawBody.substr(pos, end - pos));
+            if (!first) out += ", ";
+            first = false;
+
+            std::string node = tok;
+            std::string suffix;
+            if (!tok.empty() && tok.back() == ')')
+            {
+                const size_t lp = tok.rfind(" (");
+                if (lp != std::string::npos)
+                {
+                    node = TrimCopy(tok.substr(0, lp));
+                    suffix = tok.substr(lp);
+                }
+            }
+            const std::string tr = LocPack::TranslateRegion(node);
+            if (tr != node) any = true;
+            out += tr + suffix;
+
+            if (comma == std::string::npos) break;
+            pos = comma + 2;
+        }
+        return any ? out : rawBody;
+    }
+
     uint32_t FindItemKeyByName(const std::string& rawName)
     {
         static std::unordered_map<std::string, uint32_t> s_nameToKey;

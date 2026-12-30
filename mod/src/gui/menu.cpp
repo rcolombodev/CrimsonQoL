@@ -11511,11 +11511,12 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const float ly = selMount ? selMount->y : selPet->y;
                     const float lz = selMount ? selMount->z : selPet->z;
                     const std::string& cname = selMount ? selMount->coordName : selPet->coordName;
+                    const std::string cnameDisp = hasLoc ? LocPack::TranslateRegion(cname) : std::string();
                     renderCoordPinActions(ek, dispName, subLbl.c_str(), hasLoc, hiddenBySpoilers,
                                           hasLoc ? lx : 0.0f,
                                           hasLoc ? ly : 0.0f,
                                           hasLoc ? lz : 0.0f,
-                                          hasLoc ? cname.c_str() : nullptr, nullptr, false);
+                                          hasLoc ? cnameDisp.c_str() : nullptr, nullptr, false);
                     const std::string& steps = selMount ? selMount->howToObtain : selPet->howToObtain;
                     if (!steps.empty() && !spoilHide)
                     {
@@ -12259,8 +12260,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                           cardLocTitle, cardLocSub, (nearHit != nullptr));
                     if (hasStaticCoord && !nearHit && !spoilHide)
                     {
+                        const std::string locRegion = !staticCoord.regionEn.empty()
+                            ? LocPack::TranslateRegion(staticCoord.regionEn)
+                            : std::string();
                         const char* regionDisp = !staticCoord.regionEn.empty()
-                            ? TR(staticCoord.regionEn.c_str())
+                            ? (locRegion != staticCoord.regionEn ? locRegion.c_str() : TR(staticCoord.regionEn.c_str()))
                             : TR("Region not included in catalog");
                         const std::string dyStr = ls.hasPos
                             ? MapOverlayUtil::FormatElevationDelta(staticCoord.y, ls.playerY, staticCoord.yTrusted)
@@ -12414,26 +12418,56 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                         body = bodyStr.c_str();
                                     }
                                     else if (strcmp(sp.pfx, "Drop: ") == 0 || strcmp(sp.pfx, "Steal: ") == 0 ||
-                                             strcmp(sp.pfx, "Dropa de: ") == 0 || strcmp(sp.pfx, "Furtar: ") == 0 || strcmp(sp.pfx, "Esfolar: ") == 0)
+                                             strcmp(sp.pfx, "Gift: ") == 0 || strcmp(sp.pfx, "Trust: ") == 0 ||
+                                             strcmp(sp.pfx, "Threat: ") == 0 || strcmp(sp.pfx, "Capture/Fishing: ") == 0 ||
+                                             strcmp(sp.pfx, "Putpocket: ") == 0 ||
+                                             strcmp(sp.pfx, "Dropa de: ") == 0 || strcmp(sp.pfx, "Furtar: ") == 0 ||
+                                             strcmp(sp.pfx, "Esfolar: ") == 0 || strcmp(sp.pfx, "Confianca: ") == 0)
                                     {
-                                        bodyStr = LocPack::TranslateEnemyList(body);
-                                        if (isPtBr)
-                                        {
-                                            for (size_t p = 0; (p = bodyStr.find(" enemies", p)) != std::string::npos; )
-                                            { bodyStr.replace(p, 8, " inimigos"); p += 9; }
-                                        }
+                                        bodyStr = LocPack::TranslateNpcList(body);
                                         body = bodyStr.c_str();
                                     }
-                                    else if (strcmp(sp.pfx, "Craft: ") == 0 || strcmp(sp.pfx, "Fabricar: ") == 0)
+                                    else if (strcmp(sp.pfx, "Craft: ") == 0)
+                                    {
+                                        bodyStr = Recipes::TranslateCraftBody(body);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (strcmp(sp.pfx, "Fabricar: ") == 0)
                                     {
                                         bodyStr = Recipes::TranslateDisplay(body);
                                         body = bodyStr.c_str();
                                     }
-                                    else if (isPtBr && (strcmp(sp.pfx, "Shop: ") == 0 || strcmp(sp.pfx, "Loja: ") == 0))
+                                    else if (strcmp(sp.pfx, "Expedition: ") == 0 || strcmp(sp.pfx, "Research: ") == 0 ||
+                                             strcmp(sp.pfx, "Expedicao: ") == 0 || strcmp(sp.pfx, "Pesquisa: ") == 0)
+                                    {
+                                        bodyStr = Recipes::TranslateNodeMissionList(body);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (strcmp(sp.pfx, "Chest/Box: ") == 0 || strcmp(sp.pfx, "Bau/Caixa: ") == 0)
+                                    {
+                                        bodyStr = Recipes::TranslateItemListBody(body, true);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (strcmp(sp.pfx, "Recipe teaches: ") == 0 || strcmp(sp.pfx, "Receita ensina: ") == 0 ||
+                                             strcmp(sp.pfx, "World gather: ") == 0 || strcmp(sp.pfx, "Coleta no mundo: ") == 0 ||
+                                             strcmp(sp.pfx, "World object: ") == 0 || strcmp(sp.pfx, "Objeto no mundo: ") == 0)
+                                    {
+                                        bodyStr = Recipes::TranslateItemListBody(body, false);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (strcmp(sp.pfx, "Shop: ") == 0 || strcmp(sp.pfx, "Recover: ") == 0 ||
+                                             strcmp(sp.pfx, "Loja: ") == 0 || strcmp(sp.pfx, "Recuperar apos perder: ") == 0)
+                                    {
+                                        bodyStr = LocPack::TranslateShopList(body);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (isPtBr && (strcmp(sp.pfx, "World drop: ") == 0 || strcmp(sp.pfx, "Chao do mundo: ") == 0))
                                     {
                                         bodyStr = body;
-                                        for (size_t p = 0; (p = bodyStr.find(" shops", p)) != std::string::npos; )
-                                        { bodyStr.replace(p, 6, " lojas"); p += 6; }
+                                        for (size_t p = 0; (p = bodyStr.find(" points on map", p)) != std::string::npos; )
+                                        { bodyStr.replace(p, 14, " pontos no mapa"); p += 15; }
+                                        for (size_t p = 0; (p = bodyStr.find(" point on map", p)) != std::string::npos; )
+                                        { bodyStr.replace(p, 13, " ponto no mapa"); p += 14; }
                                         body = bodyStr.c_str();
                                     }
                                     else if (isPtBr && (strcmp(sp.pfx, "Map location: ") == 0 || strcmp(sp.pfx, "Local no mapa: ") == 0))
@@ -14815,7 +14849,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (hoverM->regionEn[0])
                 {
                     tip += "\n";
-                    tip += TR(hoverM->regionEn);
+                    const std::string regLoc = LocPack::TranslateRegion(hoverM->regionEn);
+                    tip += (regLoc != hoverM->regionEn) ? regLoc.c_str() : TR(hoverM->regionEn);
                 }
                 ImGui::SetTooltip("%s", tip.c_str());
             }
@@ -15088,7 +15123,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (hoverM->regionEn[0])
                 {
                     tip += "\n";
-                    tip += TR(hoverM->regionEn);
+                    const std::string regLoc = LocPack::TranslateRegion(hoverM->regionEn);
+                    tip += (regLoc != hoverM->regionEn) ? regLoc.c_str() : TR(hoverM->regionEn);
                 }
                 ImGui::SetTooltip("%s", tip.c_str());
             }
@@ -17110,7 +17146,12 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             distLine = baseDist;
             if (!mapDy.empty()) { distLine += "  "; distLine += mapDy; }
             if (hoveredIsAbyss) { distLine += "  \xC2\xB7  "; distLine += TR("Abyss"); }
-            if (!hoveredRegionEn.empty()) { distLine += "  \xC2\xB7  "; distLine += TR(hoveredRegionEn.c_str()); }
+            if (!hoveredRegionEn.empty())
+            {
+                const std::string regLoc = LocPack::TranslateRegion(hoveredRegionEn);
+                distLine += "  \xC2\xB7  ";
+                distLine += (regLoc != hoveredRegionEn) ? regLoc.c_str() : TR(hoveredRegionEn.c_str());
+            }
             snprintf(distanceLabel, sizeof distanceLabel, "%s", distLine.c_str());
             FitCardLabelBuf(tipFont, tipSize, distanceLabel, textMaxW, distanceFit, sizeof distanceFit);
             AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceFit);
@@ -17133,7 +17174,23 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 else if (source.compare(0, 6, "Drop: ") == 0 || source.compare(0, 10, "Dropa de: ") == 0)
                 {
                     const size_t pfxLen = (source[4] == ':') ? 6 : 10;
-                    source = (IsPtLang() ? "Dropa de: " : "Drop: ") + LocPack::TranslateEnemyList(source.substr(pfxLen));
+                    source = (IsPtLang() ? "Dropa de: " : "Drop: ") + LocPack::TranslateNpcList(source.substr(pfxLen));
+                }
+                else if (source.compare(0, 6, "Shop: ") == 0 || source.compare(0, 9, "Recover: ") == 0)
+                {
+                    const bool isRec = (source[0] == 'R');
+                    const size_t pfxLen = isRec ? 9 : 6;
+                    const char* pfxLbl = IsPtLang() ? (isRec ? TR("Recover") : TR("Shop / Vendor")) : (isRec ? "Recover" : "Shop");
+                    source = std::string(pfxLbl) + ": " + LocPack::TranslateShopList(source.substr(pfxLen));
+                }
+                else if (source.compare(0, 6, "Gift: ") == 0 || source.compare(0, 7, "Trust: ") == 0 ||
+                         source.compare(0, 7, "Steal: ") == 0 || source.compare(0, 8, "Threat: ") == 0 ||
+                         source.compare(0, 17, "Capture/Fishing: ") == 0)
+                {
+                    const size_t colon = source.find(": ");
+                    const std::string pfx = source.substr(0, colon);
+                    const char* locPfx = IsPtLang() ? TR(pfx.c_str()) : pfx.c_str();
+                    source = std::string(locPfx ? locPfx : pfx.c_str()) + ": " + LocPack::TranslateNpcList(source.substr(colon + 2));
                 }
                 else if (IsPtLang() && source.compare(0, 7, "Craft: ") == 0)
                 {

@@ -8,6 +8,9 @@ Format (UTF-8 without BOM, LF line endings, tab-separated, '#' comments ignored)
   P\t<synth_key>\t<name>\t<region>\t<desc>\t<fav_food>\t<trust_items>\t<tip>
   C\t<ptbr_lower>\t<localized_name>
   Q\t<en_name>\t<localized_name>
+  N\t<en_lower>\t<localized_npc_name>
+  V\t<en_lower>\t<localized_vendor_or_shop_title>
+  R\t<en_lower>\t<localized_region_name>
 
 Reads extracted/<archive_id>/gamedata/*.paloc for the 14 confirmed non-Arabic game languages
 (0033 / ara is intentionally omitted). Never invents translations: missing local archives or
@@ -284,6 +287,88 @@ def extract_unique_enemies():
     return sorted(enemies, key=lambda s: s.lower())
 
 
+def split_top_level_commas(s):
+    out, cur, depth = [], [], 0
+    for i, ch in enumerate(s):
+        if ch == "(":
+            depth += 1
+            cur.append(ch)
+        elif ch == ")":
+            depth = max(0, depth - 1)
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            if re.match(r"^\s+(?:o|a|os|as)\s+", s[i + 1:]):
+                cur.append(ch)
+                continue
+            t = "".join(cur).strip()
+            if t:
+                out.append(t)
+            cur = []
+        else:
+            cur.append(ch)
+    t = "".join(cur).strip()
+    if t:
+        out.append(t)
+    return out
+
+
+def extract_itemsources_en_tokens():
+    npc_toks, shop_vendors, shop_titles = set(), set(), set()
+    src_path = os.path.join(MOD_DATA, "CrimsonQoL.itemsources.tsv")
+    with open(src_path, encoding="utf-8") as f:
+        next(f, None)
+        for line in f:
+            parts = line.rstrip("\r\n").split("\t", 1)
+            if len(parts) < 2:
+                continue
+            for seg in parts[1].split("|"):
+                seg = seg.strip()
+                for pfx in ("Gift: ", "Trust: ", "Steal: ", "Threat: ", "Drop: ", "Capture/Fishing: ", "Putpocket: "):
+                    if seg.startswith(pfx):
+                        for tok in split_top_level_commas(seg[len(pfx):]):
+                            if tok.startswith("+"):
+                                continue
+                            tok = re.sub(r"\s*\([^)]*\)$", "", tok).strip()
+                            if tok:
+                                npc_toks.add(tok)
+                        break
+                for pfx in ("Shop: ", "Recover: "):
+                    if seg.startswith(pfx):
+                        for tok in split_top_level_commas(seg[len(pfx):]):
+                            if tok.startswith("+") or tok.startswith("Store_"):
+                                continue
+                            m = re.match(r"^(.*?)\s*\(([^)]+)\)$", tok)
+                            v, t = (m.group(1).strip(), m.group(2).strip()) if m else (tok, "")
+                            if v.startswith("Trade Manager \u2014 "):
+                                shop_vendors.add("Trade Manager")
+                            elif v:
+                                shop_vendors.add(v)
+                            if t.startswith("Trading Stall \u2014 "):
+                                shop_titles.add("Trading Stall")
+                            elif t:
+                                shop_titles.add(t)
+                        break
+    return sorted(npc_toks), sorted(shop_vendors), sorted(shop_titles)
+
+
+def build_en_1to1_keys(en_tbl, pt_tbl, subkeys=None):
+    by_lo = {}
+    en_canon = {}
+    key_for_lo = {}
+    for k, ev in en_tbl.items():
+        if subkeys is not None and (not k.isdigit() or (int(k) & 0xFFFFFFFF) not in subkeys):
+            continue
+        ev = ev.strip()
+        pv = pt_tbl.get(k, "").strip()
+        if not ev or not pv:
+            continue
+        lo = ev.lower()
+        by_lo.setdefault(lo, set()).add(pv)
+        en_canon.setdefault(lo, ev)
+        key_for_lo.setdefault(lo, k)
+    return {lo: (en_canon[lo], key_for_lo[lo]) for lo, pvs in by_lo.items() if len(pvs) == 1}
+
+
 def load_tsv_dicts(path):
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t"))
@@ -314,6 +399,34 @@ def main():
     pt_ui = load_lang_table("0030", "ui.paloc")
     en_quest = load_lang_table("0020", "quest.paloc")
     en_reg = load_lang_table("0020", "region.paloc")
+    en_char = load_lang_table("0020", "character.paloc")
+    en_npcn = load_lang_table("0020", "npcname.paloc")
+    en_npc = load_lang_table("0020", "npc.paloc")
+    pt_npcn = load_lang_table("0030", "npcname.paloc")
+    pt_npc = load_lang_table("0030", "npc.paloc")
+
+    en_npc_toks, en_shop_vendors, en_shop_titles = extract_itemsources_en_tokens()
+    char48_1to1 = build_en_1to1_keys(en_char, pt_char, subkeys={48})
+    npcn_1to1 = build_en_1to1_keys(en_npcn, pt_npcn)
+    npc228_1to1 = build_en_1to1_keys(en_npc, pt_npc, subkeys={228})
+    npc225_1to1 = build_en_1to1_keys(en_npc, pt_npc, subkeys={225})
+    npc226_1to1 = build_en_1to1_keys(en_npc, pt_npc, subkeys={226})
+    reg_1to1 = build_en_1to1_keys(en_reg, pt_reg)
+    # Resolve case-only typo variants in npc.paloc subkey 226 (e.g. Gerente Comercial vs Gerente comercial).
+    npc226_cnt = {}
+    npc226_key = {}
+    for k, ev in en_npc.items():
+        if k.isdigit() and (int(k) & 0xFFFFFFFF) == 226:
+            ev = ev.strip()
+            pv = pt_npc.get(k, "").strip()
+            if ev and pv:
+                lo = ev.lower()
+                npc226_cnt.setdefault(lo, Counter())[pv] += 1
+                npc226_key.setdefault((lo, pv), (ev, k))
+    for lo, cnt in npc226_cnt.items():
+        if lo not in npc226_1to1 and len({v.lower() for v in cnt}) == 1:
+            best_pv = cnt.most_common(1)[0][0]
+            npc226_1to1[lo] = npc226_key[(lo, best_pv)]
 
     pt_item_rev = rev_lookup(pt_item)
     pt_ig_rev = rev_lookup(pt_ig)
@@ -354,6 +467,8 @@ def main():
         l_lsi = load_lang_table(arch, "localstringinfo.paloc")
         l_ui = load_lang_table(arch, "ui.paloc")
         l_quest = load_lang_table(arch, "quest.paloc")
+        l_npcn = load_lang_table(arch, "npcname.paloc")
+        l_npc = load_lang_table(arch, "npc.paloc")
 
         tables_by_name = {"knowledge": l_know, "ui": l_ui, "lsi": l_lsi}
 
@@ -362,7 +477,7 @@ def main():
 
         with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(f"# CrimsonQoL external game-data localization pack ({lang}, archive {arch})\n")
-            f.write("# Columns: I|key|name|desc  SN|set_key|name  SE|set_key|effect  M|synth|name|family|desc|stats|trust  P|synth|name|region|desc|food|trust|tip  C|pt_lower|name  Q|en|name\n")
+            f.write("# Columns: I|key|name|desc  SN|set_key|name  SE|set_key|effect  M|synth|name|family|desc|stats|trust  P|synth|name|region|desc|food|trust|tip  C|pt_lower|name  Q|en|name  N|en_lower|name  V|en_lower|name  R|en_lower|name\n")
 
             # 1) Items (key, name, desc)
             item_keys = sorted({int(k) >> 32 for k in l_item if k.isdigit() and (int(k) & 0xFFFFFFFF) in (0x70, 0x71)})
@@ -450,7 +565,14 @@ def main():
                     if fam_pt in fam_anchor:
                         tname, key = fam_anchor[fam_pt]
                         mfam = esc(tables_by_name[tname].get(key, ""))
-                    mdesc = esc(l_char.get(str((ck << 32) | 49), "")) if m["desc_ptbr"].strip() else ""
+                    d_norm = norm_match(m["desc_ptbr"]).lower()
+                    mdesc = esc(l_know.get(pt_know_rev[d_norm], "")) if d_norm and d_norm in pt_know_rev else ""
+                    if not mdesc and d_norm:
+                        pref = d_norm[:40]
+                        for kn, kv in pt_know_rev.items():
+                            if kn.startswith(pref):
+                                mdesc = esc(l_know.get(kv, ""))
+                                break
                     mstats = ""  # C++ localizes stats labels dynamically or keeps raw stats via TR()
                     t_out = []
                     for tok in m["trust_items"].split(","):
@@ -546,6 +668,64 @@ def main():
             for en_v in sorted(qmap, key=lambda s: (s.lower(), s)):
                 f.write(f"Q\t{en_v}\t{qmap[en_v]}\n")
                 stats["quests"] += 1
+
+            # 7) EN-keyed NPCs / Enemies (N: en_lower -> lang, strictly 1:1 via character.paloc)
+            n_entries = {}
+            for tok in en_npc_toks:
+                lo = tok.lower()
+                if lo in char48_1to1:
+                    en_v, pk = char48_1to1[lo]
+                    l_v = esc(l_char.get(pk, ""))
+                    if l_v and (lang == "eng" or l_v != esc(en_v)):
+                        n_entries[lo] = l_v
+            for lo in sorted(n_entries):
+                f.write(f"N\t{esc(lo)}\t{n_entries[lo]}\n")
+                stats["npcs"] += 1
+
+            # 8) EN-keyed Shop Vendors & Shop Titles (V: en_lower -> lang, separated from N)
+            v_entries = {}
+            for v in en_shop_vendors:
+                lo = v.lower()
+                for src_map, l_tbl in ((char48_1to1, l_char), (npcn_1to1, l_npcn), (npc226_1to1, l_npc), (npc228_1to1, l_npc)):
+                    if lo in src_map:
+                        en_v, pk = src_map[lo]
+                        l_v = esc(l_tbl.get(pk, ""))
+                        if l_v and (lang == "eng" or l_v != esc(en_v)):
+                            v_entries[lo] = l_v
+                        break
+            for t in en_shop_titles:
+                lo = t.lower()
+                for src_map, l_tbl in ((npc228_1to1, l_npc), (npc225_1to1, l_npc), (npc226_1to1, l_npc), (char48_1to1, l_char), (npcn_1to1, l_npcn)):
+                    if lo in src_map:
+                        en_v, pk = src_map[lo]
+                        l_v = esc(l_tbl.get(pk, ""))
+                        if l_v and (lang == "eng" or l_v != esc(en_v)):
+                            v_entries.setdefault(lo, l_v)
+                        break
+            for src_map in (npc228_1to1, npc225_1to1, npc226_1to1):
+                for lo, (en_v, pk) in src_map.items():
+                    if lo not in v_entries and len(en_v) <= 100:
+                        l_v = esc(l_npc.get(pk, ""))
+                        if l_v and (lang == "eng" or l_v != esc(en_v)):
+                            v_entries[lo] = l_v
+            for lo in sorted(v_entries):
+                f.write(f"V\t{esc(lo)}\t{v_entries[lo]}\n")
+                stats["vendors"] += 1
+
+            # 9) EN-keyed Regions (R: en_lower -> lang, separated from Q quest collisions)
+            r_entries = {}
+            for lo, (en_v, pk) in reg_1to1.items():
+                if len(en_v) <= 120:
+                    l_v = esc(l_reg.get(pk, ""))
+                    if l_v and (lang == "eng" or l_v != esc(en_v)):
+                        r_entries[lo] = l_v
+            if "abyss nexus" not in r_entries and "abyss nexus" in pt_ui_rev:
+                l_v = esc(l_ui.get(pt_ui_rev["abyss nexus"], ""))
+                if l_v and (lang == "eng" or l_v != "Abyss Nexus"):
+                    r_entries["abyss nexus"] = l_v
+            for lo in sorted(r_entries):
+                f.write(f"R\t{esc(lo)}\t{r_entries[lo]}\n")
+                stats["regions"] += 1
 
         size_kb = os.path.getsize(out_path) / 1024.0
         generated.append((arch, lang, size_kb, stats))

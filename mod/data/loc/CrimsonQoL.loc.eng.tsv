@@ -1,5 +1,5 @@
 # CrimsonQoL external game-data localization pack (eng, archive 0020)
-# Columns: I|key|name|desc  SN|set_key|name  SE|set_key|effect  M|synth|name|family|desc|stats|trust  P|synth|name|region|desc|food|trust|tip  C|pt_lower|name  Q|en|name
+# Columns: I|key|name|desc  SN|set_key|name  SE|set_key|effect  M|synth|name|family|desc|stats|trust  P|synth|name|region|desc|food|trust|tip  C|pt_lower|name  Q|en|name  N|en_lower|name  V|en_lower|name  R|en_lower|name
 I	1	Copper	The most common copper currency used throughout Pywel. As the primary means of trade, it is mainly used by commoners for daily necessities and minor sundries. Due to its low individual value, it is often circulated in large bundles for high-value transactions.
 I	2	Pearl	Currency
 I	11	Camp Funds	Shared funds managed for the maintenance and operation of the camp. These are acquired by donating Silver or through comrade mission dispatch. As they are communal assets, they cannot be exchanged for personal currency.
@@ -8308,285 +8308,303 @@ I	2093797664	Brejin Plate Armor	Armor that is completely broken and can no longe
 I	2094675372	Grotevant Plate Gloves	Gloves from a faraway land beyond the reach of any journey on foot. It is said to have once been a black armor trimmed with gold. Battle-worn yet freshly repainted, these gloves await a new master.
 I	2139742131	Dalbich Plate Armor	Armor that is completely broken and can no longer serve its function. Though it cannot be equipped, it can be sold at a shop or donated to the camp.
 SN	m0001-00-bliss-redknight-0001	Cursed Soul
-SE	m0001-00-bliss-redknight-0001	Daze Immunity
 SN	m0001-00-so-phm-23004	Loyal Friendship
-SE	m0001-00-so-phm-23004	Lightning Resistance Lv 1
 SN	phw-00-0166	Wanderer of Faith
-SE	phw-00-0166	Lightning Resistance Lv 1
 SN	phm-00-0039	Beekeeping
-SE	phm-00-0039	Bee Swarm Immunity | Lightning Resistance Lv 1
 SN	phm-00-0138	Arkhan
-SE	phm-00-0138	Lightning Resistance Lv 1
 SN	phm-00-0039-3	Blue Scout Armor
 SN	phm-00-0039-2	Purple Scout Armor
 SN	phm-00-0332	Dragon Flame Armor
-SE	phm-00-0332	Daze Immunity
 SN	phm-00-0145	Ator's Will Cloth Armor
-SE	phm-00-0145	Daze Immunity | Antumbra Disguise | Lightning Resistance Lv 1
 SN	phm-00-0142	Musket Border Guard Standard Armor
-SE	phm-00-0142	Dusksongs Disguise
 SN	phm-00-0369	Ashad
-SE	phm-00-0369	Daze Immunity
 SN	m0001-00-sir-catfish-0002	Catfish
-SE	m0001-00-sir-catfish-0002	Daze Immunity | Pirate Disguise
 SN	phm-00-0008-2	Baltheon
-SE	phm-00-0008-2	Daze Immunity
 SN	m0001-00-no-phm-12002	Bandit
-SE	m0001-00-no-phm-12002	Bandit Disguise | Lightning Resistance Lv 1
 SN	m0001-00-so-phm-24002	Bedure
-SE	m0001-00-so-phm-24002	Daze Immunity
 SN	phm-00-0440	Belkandor
-SE	phm-00-0440	Daze Immunity
 SN	name-bollin-leather	Bollin
-SE	name-bollin-leather	Lightning Resistance Lv 1
 SN	phm-00-0047	Bolton
-SE	phm-00-0047	Daze Immunity | Lightning Resistance Lv 1
 SN	phm-00-0013	Canta
-SE	phm-00-0013	Daze Immunity
 SN	phm-00-0106	Letter
-SE	phm-00-0106	Daze Immunity | Lightning Resistance Lv 1
 SN	phm-00-0204	Rabbit Leather Coat
-SE	phm-00-0204	Daze Immunity | Lightning Resistance Lv 1
 SN	m0001-00-crimsonduke-0001	Knight of Carnage
-SE	m0001-00-crimsonduke-0001	Daze Immunity
 SN	phw-00-0162	Official Knight's
-SE	phw-00-0162	Lightning Resistance Lv 1
 SN	phm-00-0459	Flame Knights
-SE	phm-00-0459	Daze Immunity | Flame Knights Disguise
 SN	phm-00-0404	Jackals'
-SE	phm-00-0404	Jackal Disguise | Lightning Resistance Lv 1
 SN	m0001-00-so-phm-25001	Scorchflame
-SE	m0001-00-so-phm-25001	Fire Resistance Lv 7 | Lightning Resistance Lv 1
 SN	phm-00-0105	Wyvernflame
-SE	phm-00-0105	Wyvernflame Disguise
 SN	name-tech	Tech Hat
-SE	name-tech	All-Purpose Arm ({Key:InteractionA} on locked door)
 SN	phm-00-0010	Chelcia
-SE	phm-00-0010	Demenissian Faction Disguise | Daze Immunity
 SN	m0001-00-tarandus-warrior-0002	Ashen's
-SE	m0001-00-tarandus-warrior-0002	Daze Immunity | Lightning Resistance Lv 1
 SN	m0001-00-no-phm-43005	Northern Fighter's
-SE	m0001-00-no-phm-43005	Lightning Resistance Lv 1
 SN	phm-00-0003	Condemner's
-SE	phm-00-0003	Righteous Inquisitor Disguise | Daze Immunity
 SN	phm-00-0458	Mistcloaked Owl
-SE	phm-00-0458	Mistcloaked Owls Disguise | Lightning Resistance Lv 1
 SN	m0001-00-crowman-0001	Blackwing
-SE	m0001-00-crowman-0001	Lightning Resistance Lv 1
 SN	phm-00-0072	Black Bears'
-SE	phm-00-0072	Black Bear Disguise | Lightning Resistance Lv 1
 SN	m0001-00-so-phm-24001	Duskfang
-SE	m0001-00-so-phm-24001	Lightning Resistance Lv 1
 SN	phw-00-0170	Elegant Carmine
-SE	phw-00-0170	Lightning Resistance Lv 1
 SN	phm-00-0375	Hungering Fang
-SE	phm-00-0375	Lightning Resistance Lv 1
 SN	m0001-00-so-phm-43013	Golden Greed
-SE	m0001-00-so-phm-43013	Daze Immunity
 SN	phm-00-0393	Shadowleaf Outfit
-SE	phm-00-0393	Wildlife Disguise | Daze Immunity | Lightning Resistance Lv 1
 SN	phm-00-0161	Weasel
-SE	phm-00-0161	Lightning Resistance Lv 1
 SN	phw-00-0145	Executioner
-SE	phw-00-0145	Lightning Resistance Lv 1
 SN	phm-00-0498	Architect's Cloth Workwear
-SE	phm-00-0498	Lightning Resistance Lv 1
 SN	m0001-00-so-phm-22039	Ferman
-SE	m0001-00-so-phm-22039	Daze Immunity | Lightning Resistance Lv 1
 SN	m0001-00-so-phm-22031	Blinding Arrow's
-SE	m0001-00-so-phm-22031	Blinding Arrow Disguise | Lightning Resistance Lv 1
 SN	m0001-00-so-phm-35006	Demenissian Grand General
 SN	phm-00-0374	Hernandian Honor Guard
-SE	phm-00-0374	Lightning Resistance Lv 1
 SN	phm-00-0009	Unyielding Warrior's
-SE	phm-00-0009	Daze Immunity
 SN	phm-00-0052	Helfryn
-SE	phm-00-0052	Lightning Resistance Lv 1
 SN	phm-00-0377	Unyielding Hero's
-SE	phm-00-0377	Daze Immunity
 SN	phw-00-0163-2	Earth's Honor
-SE	phw-00-0163-2	Demenissian Faction Disguise | Lightning Resistance Lv 1
 SN	phm-00-0405	Yrkabel
-SE	phm-00-0405	Deer Disguise | Staglord Acolyte Disguise | Lightning Resistance Lv 1
 SN	name-greymane-cloth	Greymane
 SN	m0001-00-bush-devil-0001	Sunset Reed
-SE	m0001-00-bush-devil-0001	Lightning Resistance Lv 1
 SN	phm-00-0506	Forsaken Oath
-SE	phm-00-0506	Daze Immunity
 SN	name-lizard-leather	Lizard
-SE	name-lizard-leather	Lightning Resistance Lv 1
 SN	m0001-00-so-phm-22172	Lauques
-SE	m0001-00-so-phm-22172	Lightning Resistance Lv 1
 SN	name-delesyian-cloth	Delesyian
 SN	m0001-00-de-phm-23002	Masked Liberator's
-SE	m0001-00-de-phm-23002	Lightning Resistance Lv 1
 SN	phm-00-0128	Dark Ringleader's
-SE	phm-00-0128	Lightning Resistance Lv 1
 SN	phm-00-0054-3	Grey Wolf
-SE	phm-00-0054-3	Lightning Resistance Lv 1
 SN	phm-00-0056	Ashen Wolf's
-SE	phm-00-0056	Lightning Resistance Lv 1
 SN	phm-00-0055	Silverwolf
-SE	phm-00-0055	Lightning Resistance Lv 1
 SN	name-grey-wolf-cloth	Grey Wolf Cloth Gloves
 SN	name-demenissian-council	Demenissian Council Gloves
-SE	name-demenissian-council	Demenissian Faction Disguise | Lightning Resistance Lv 1
 SN	m0001-00-skullknight-0003	Frostcursed
-SE	m0001-00-skullknight-0003	Daze Immunity | Ice Resistance Lv 7
 SN	phm-00-0464	Golden Free Company's
-SE	phm-00-0464	Twilight Messengers Disguise
 SN	name-naval-officer-s	Naval Officer's
-SE	name-naval-officer-s	Lightning Resistance Lv 1
 SN	phw-00-0218	Sunken Azuretide
 SN	name-pavis-leather	Pavis
-SE	name-pavis-leather	Lightning Resistance Lv 1
 SN	phm-00-0054-5	Scholastone
-SE	phm-00-0054-5	Lightning Resistance Lv 1
 SN	phm-00-0350	Crimson Chaser
-SE	phm-00-0350	Daze Immunity
 SN	phm-00-0499	Fisherman's
-SE	phm-00-0499	Lightning Resistance Lv 1
 SN	m0001-00-samuel-0001	Dark Marksman's
 SN	phm-00-0008	Icewing
-SE	phm-00-0008	Daze Immunity
 SN	m0001-00-so-phm-43014	Frozen Heart
 SN	phw-00-0146	Goldlight
-SE	phw-00-0146	Daze Immunity
 SN	m0001-00-wellsknight-0001	Grotevant
-SE	m0001-00-wellsknight-0001	Daze Immunity
 SN	phm-00-0435	Kairos
-SE	phm-00-0435	Daze Immunity
 SN	phw-00-0151	Light of the Battlefield
 SN	phm-00-0096	Sungrove Standard
-SE	phm-00-0096	Demenissian Faction Disguise
 SN	phm-00-0357	Demenissian Soldiers' Brimstone Gas
-SE	phm-00-0357	Brimstone Immunity | Demenissian Faction Disguise
 SN	phm-00-0439	Valortread
-SE	phm-00-0439	Daze Immunity
 SN	name-pororin-cloth	Pororin
 SN	m0001-00-orcumer-0002	Odeck's Protector
 SN	m0001-00-titan-0002	Lightning Bolt
-SE	m0001-00-titan-0002	Daze Immunity | Lightning Resistance Lv 7
 SN	m0001-00-so-pgm-42008	Wolf Tracker
-SE	m0001-00-so-pgm-42008	Wolf Tracker Disguise | Track Prey ({Key:Key_Skill_5_Start})
 SN	phm-00-0166	Dewhaven Standard
-SE	phm-00-0166	Daze Immunity | Dewhaven Disguise | Lightning Resistance Lv 1
 SN	m0001-00-saigod-0002	Fallen Kingdom
-SE	m0001-00-saigod-0002	Lightning Resistance Lv 1
 SN	phm-00-0054-6	St. Halssius
-SE	phm-00-0054-6	St. Halssius Disguise | Lightning Resistance Lv 1
 SN	phm-00-0054-4	Sahazhad
 SN	phm-07-0319	Desert Marauder's
-SE	phm-07-0319	Helms Disguise | Daze Immunity
 SN	m0001-00-so-phm-21018	Schtump
-SE	m0001-00-so-phm-21018	Daze Immunity
 SN	phm-00-0037	Faceless's
-SE	phm-00-0037	Faceless Disguise | Daze Immunity
 SN	phm-00-0208	Jester Leather Coat
-SE	phm-00-0208	Daze Immunity | Lightning Resistance Lv 1
 SN	phm-00-0342	Solas
-SE	phm-00-0342	Daze Immunity
 SN	m0001-00-death-knight-0001	Shadows
-SE	m0001-00-death-knight-0001	Glacial Domain ({Key:Key_Skill_5_Start}) | Daze Immunity
 SN	phm-00-0376	Tariv
 SN	phm-00-0493	Cook's
-SE	phm-00-0493	Lightning Resistance Lv 1
 SN	m0001-00-de-phm-23001	Skyblazer
-SE	m0001-00-de-phm-23001	Lightning Resistance Lv 1
 SN	m0001-00-no-phm-22004	Tiorant
 SN	phm-00-0187	Ironwilled Guardian's
-SE	phm-00-0187	Lightning Resistance Lv 1
 SN	phw-00-0161	Autumn Banquet
-SE	phw-00-0161	Lightning Resistance Lv 1
 SN	phm-00-0340	Camouflage Outfit
-SE	phm-00-0340	Civilian Disguise | Lightning Resistance Lv 1
 SN	phw-00-0215	Stormlord Combat Suit
 SN	phm-00-0501	Charter's Diving Suit
-SE	phm-00-0501	Daze Immunity
 SN	phm-00-0503	Marine Charter's Diving Suit
 SN	phm-00-0401	Riding Attire
-SE	phm-00-0401	Lightning Resistance Lv 1 | Reduces Horse Taming Difficulty
 SN	phm-00-0102	Demeniss Ceremonial Plate Armor
-SE	phm-00-0102	Demenissian Faction Disguise | Daze Immunity
 SN	phm-00-0505	Sea Reaver's Combat Suit
-SE	phm-00-0505	Lightning Resistance Lv 1
 SN	phm-00-0054-7	Hernandian Attire
-SE	phm-00-0054-7	Access: Hernand Castle | Lightning Resistance Lv 1
 SN	phw-00-0213	Charter's Light Diving Suit
-SE	phw-00-0213	Daze Immunity
 SN	phw-00-0214	Marine Charter's Light Diving Suit
 SN	phm-00-0054	Pailunese Attire
-SE	phm-00-0054	Lightning Resistance Lv 1
 SN	m0001-00-orcumer-0003	Martial Monk's Cloth Robe
 SN	name-fluttering-radiance-plate	Fluttering Radiance
 SN	phw-00-0163	Demenissian
-SE	phw-00-0163	Demenissian Faction Disguise | Lightning Resistance Lv 1
 SN	phm-00-0494	Empty
-SE	phm-00-0494	Daze Immunity
 SN	phw-00-0160	White Bloodwind
-SE	phw-00-0160	Lightning Resistance Lv 1
 SN	phm-00-20	Red Rider's
-SE	phm-00-20	Daze Immunity
 SN	phm-00-0054-2	Ynitium
-SE	phm-00-0054-2	Lightning Resistance Lv 1
-M	2165262036	Brianto	Horses			Sugar Cubes, Giant Brown Sugar Cube, Feed
+SE	m0001-00-bliss-redknight-0001	Daze Immunity
+SE	m0001-00-so-phm-23004	Lightning Resistance Lv 1 | Fire Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phw-00-0166	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0039	Bee Swarm Immunity | Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	phm-00-0138	Lightning Resistance Lv 1
+SE	phm-00-0039-3	Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0039-2	Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0332	Daze Immunity
+SE	phm-00-0145	Daze Immunity | Antumbra Disguise | Lightning Resistance Lv 1
+SE	phm-00-0142	Dusksongs Disguise
+SE	phm-00-0369	Daze Immunity
+SE	m0001-00-sir-catfish-0002	Daze Immunity | Pirate Disguise
+SE	phm-00-0008-2	Daze Immunity
+SE	m0001-00-no-phm-12002	Bandit Disguise | Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	m0001-00-so-phm-24002	Daze Immunity
+SE	phm-00-0440	Daze Immunity
+SE	name-bollin-leather	Lightning Resistance Lv 1
+SE	phm-00-0047	Daze Immunity | Lightning Resistance Lv 1
+SE	phm-00-0013	Daze Immunity
+SE	phm-00-0106	Daze Immunity | Lightning Resistance Lv 1
+SE	phm-00-0204	Daze Immunity | Lightning Resistance Lv 1 | +2 Trust Gain -> +3 Trust Gain (+10)
+SE	m0001-00-crimsonduke-0001	Daze Immunity
+SE	phw-00-0162	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0459	Daze Immunity | Flame Knights Disguise
+SE	phm-00-0404	Jackal Disguise | Lightning Resistance Lv 1
+SE	m0001-00-so-phm-25001	Fire Resistance Lv 7 | Lightning Resistance Lv 1 | Daze Immunity | Fire Resistance Lv 5
+SE	phm-00-0105	Wyvernflame Disguise
+SE	name-tech	Fanfare ([Skill 5]) | All-Purpose Arm ([Interact] on locked door)
+SE	phm-00-0010	Demenissian Faction Disguise | Daze Immunity
+SE	m0001-00-tarandus-warrior-0002	Daze Immunity | Lightning Resistance Lv 1
+SE	m0001-00-no-phm-43005	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0003	Righteous Inquisitor Disguise | Daze Immunity
+SE	phm-00-0458	Mistcloaked Owls Disguise | Lightning Resistance Lv 1
+SE	m0001-00-crowman-0001	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0072	Black Bear Disguise | Lightning Resistance Lv 1
+SE	m0001-00-so-phm-24001	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phw-00-0170	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0375	Lightning Resistance Lv 1 | Lightning Resistance Lv 7
+SE	m0001-00-so-phm-43013	Daze Immunity
+SE	phm-00-0393	Wildlife Disguise | Daze Immunity | Lightning Resistance Lv 1
+SE	phm-00-0161	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phw-00-0145	Lightning Resistance Lv 1 | Fire Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0498	Lightning Resistance Lv 1
+SE	m0001-00-so-phm-22039	Daze Immunity | Lightning Resistance Lv 1
+SE	m0001-00-so-phm-22031	Blinding Arrow Disguise | Lightning Resistance Lv 1
+SE	m0001-00-so-phm-35006	Lightning Resistance Lv 5
+SE	phm-00-0374	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0009	Daze Immunity
+SE	phm-00-0052	Lightning Resistance Lv 1 | Lightning Resistance Lv 5
+SE	phm-00-0377	Daze Immunity
+SE	phw-00-0163-2	Demenissian Faction Disguise | Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0405	Deer Disguise | Staglord Acolyte Disguise | Lightning Resistance Lv 1
+SE	name-greymane-cloth	Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	m0001-00-bush-devil-0001	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0506	Daze Immunity
+SE	name-lizard-leather	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	m0001-00-so-phm-22172	Lightning Resistance Lv 1 | Daze Immunity | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	name-delesyian-cloth	Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	m0001-00-de-phm-23002	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0128	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0054-3	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0056	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0055	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	name-grey-wolf-cloth	Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	name-demenissian-council	Demenissian Faction Disguise | Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -4% (+10)
+SE	m0001-00-skullknight-0003	Daze Immunity | Ice Resistance Lv 7
+SE	phm-00-0464	Twilight Messengers Disguise
+SE	name-naval-officer-s	Lightning Resistance Lv 1 | 20% chance to not consume arrows
+SE	phw-00-0218	Daze Immunity
+SE	name-pavis-leather	Lightning Resistance Lv 1
+SE	phm-00-0054-5	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	phm-00-0350	Daze Immunity
+SE	phm-00-0499	Lightning Resistance Lv 1 | Fisherman's Focus | Ice Resistance Lv 3
+SE	m0001-00-samuel-0001	Fire Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0008	Daze Immunity
+SE	m0001-00-so-phm-43014	Fire Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phw-00-0146	Daze Immunity
+SE	m0001-00-wellsknight-0001	Daze Immunity
+SE	phm-00-0435	Daze Immunity
+SE	phw-00-0151	Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0096	Demenissian Faction Disguise
+SE	phm-00-0357	Brimstone Immunity | Demenissian Faction Disguise
+SE	phm-00-0439	Daze Immunity
+SE	name-pororin-cloth	Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	m0001-00-orcumer-0002	Daze Immunity
+SE	m0001-00-titan-0002	Daze Immunity | Lightning Resistance Lv 7
+SE	m0001-00-so-pgm-42008	Wolf Tracker Disguise | Track Prey ([Skill 5])
+SE	phm-00-0166	Daze Immunity | Dewhaven Disguise | Lightning Resistance Lv 1
+SE	m0001-00-saigod-0002	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0054-6	St. Halssius Disguise | Lightning Resistance Lv 1
+SE	phm-00-0054-4	Fire Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-07-0319	Helms Disguise | Daze Immunity
+SE	m0001-00-so-phm-21018	Daze Immunity
+SE	phm-00-0037	Faceless Disguise | Daze Immunity
+SE	phm-00-0208	Daze Immunity | Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0342	Daze Immunity
+SE	m0001-00-death-knight-0001	Glacial Domain ([Skill 5]) | Daze Immunity | Fire Resistance Lv 7
+SE	phm-00-0376	Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-0493	Lightning Resistance Lv 1 | Master's Dignity
+SE	m0001-00-de-phm-23001	Lightning Resistance Lv 1 | Fire Resistance Lv 5
+SE	m0001-00-no-phm-22004	Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0187	Lightning Resistance Lv 1 | Ice Resistance Lv 7
+SE	phw-00-0161	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0340	Civilian Disguise | Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	phw-00-0215	Swim Speed 2% | 2% chance to disarm enemies on hit
+SE	phm-00-0501	Daze Immunity
+SE	phm-00-0503	Increases max breath by 60 -> Increases max breath by 300 (+10) | Swim Speed 2% -> Swim Speed 8% (+10)
+SE	phm-00-0401	Lightning Resistance Lv 1 | Reduces Horse Taming Difficulty | +1 Horse EXP Gain -> +2 Horse EXP Gain (+10) | Whip ([Skill 5]) | Ice Resistance Lv 3 | +1 Horse EXP Gain | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	phm-00-0102	Demenissian Faction Disguise | Daze Immunity
+SE	phm-00-0505	Lightning Resistance Lv 1 | Swim Speed 2% | 2% chance to disarm enemies on hit
+SE	phm-00-0054-7	Access: Hernand Castle | Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -10% (+10)
+SE	phw-00-0213	Daze Immunity
+SE	phw-00-0214	Increases max breath by 60 -> Increases max breath by 300 (+10) | Swim Speed 2% -> Swim Speed 8% (+10)
+SE	phm-00-0054	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phw-00-0163	Demenissian Faction Disguise | Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+SE	phm-00-0494	Daze Immunity
+SE	phw-00-0160	Lightning Resistance Lv 1 | Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)
+SE	phm-00-20	Daze Immunity
+SE	phm-00-0054-2	Lightning Resistance Lv 1 | Lightning Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)
+M	2165262036	Brianto	Horses	A horse breed with a sleek, well-built body, prized as a racehorse. Though highly wary, it is said to become loyal to its owner once tamed. Loved for its agile appearance, it is often traded at a relatively high price.		Sugar Cubes, Giant Brown Sugar Cube, Feed
 M	2165263305	Calphadean Scout's Horse	Horses			
-M	2164292243	Camora	Horses			Strawberry, Giant Brown Sugar Cube, Feed
-M	2164262875	Elantrima	Horses			Carrot, Giant Brown Sugar Cube, Feed
+M	2164292243	Camora	Horses	A Pywel steed of legends.\nA legendary horse said to have belonged to an invincible general. It is distinguished by its luxurious red coat. It is said to run faster than lightning. Children of the Crimson Desert grow up hearing stories of Camora.		Strawberry, Giant Brown Sugar Cube, Feed
+M	2164262875	Elantrima	Horses	A horse breed notable for its unique markings and the thick fur covering its lower legs. It is often seen at festivals and parades, likely due to its elegant appearance. Nobles, captivated by its looks, are said to go to great lengths to obtain Elantrimas of rare coats.		Carrot, Giant Brown Sugar Cube, Feed
 M	2165261630	Hernandian Soldier's Horse	Horses			
-M	2165263984	Herspia	Horses			Corn, Giant Brown Sugar Cube, Feed
-M	2164262869	Numont	Horses			Sugar Beet, Giant Brown Sugar Cube, Feed
-M	2164262865	Priden	Horses			Hay, Giant Brown Sugar Cube, Feed
+M	2165263984	Herspia	Horses	A highly sensitive horse breed, adept at observing its surroundings. It is easily startled by small changes in its surroundings, but it is loyal and quickly regains its composure when its master is near, following commands well.		Corn, Giant Brown Sugar Cube, Feed
+M	2164262869	Numont	Horses	A horse breed with a powerful build and a large, sturdy frame. Its exceptional lung capacity and excellent stamina make it especially valued on the battlefield. However, due to its high price, it is not issued to ordinary soldiers and is primarily assigned to commanders or senior officers.		Sugar Beet, Giant Brown Sugar Cube, Feed
+M	2164262865	Priden	Horses	A horse breed known for its distinctive markings. Its gentle temperament means it does not run even when approached, and it is often seen grazing peacefully on the plains. Thanks to this mild nature, noble families often choose a Priden as the first horse for their children.		Hay, Giant Brown Sugar Cube, Feed
 M	2165261984	Race Horse	Horses			Hay, Giant Brown Sugar Cube, Feed
-M	2164292242	Rokade	Horses			Blackberry, Giant Brown Sugar Cube, Feed
-M	2164292241	Royler	Horses			Desert Melon, Giant Brown Sugar Cube, Feed
-M	2165264776	Rock Tusk Warthog				Wild Ginseng, Skyroot, Potato, Sweet Potato, Corn, Meat
+M	2164292242	Rokade	Horses	A Pywel steed of legends.\nA legendary horse, said to be a black dragon in another form. It bears a coat black as charcoal, which was once considered an ill omen. When its master died, it apparently leapt into a river from steadfast loyalty. Children of Hernand grow up hearing stories of Rokade.		Blackberry, Giant Brown Sugar Cube, Feed
+M	2164292241	Royler	Horses	A Pywel steed of legends.\nA legendary horse said to have been brought to Pywel by a foreign merchant who arrived on a golden ship. It is known for its golden legs. Rumored to have never lost a single race. Children of Pailune grow up hearing stories of Royler.		Desert Melon, Giant Brown Sugar Cube, Feed
+M	2165264776	Rock Tusk Warthog		A massive warthog with shoulders almost as tall as an adult human. It can carry a rider steadily when equipped with a saddle. Its thick hide and coarse fur are able to repel spears and arrows. Thanks to its powerful legs and sturdy hooves, it can charge through rugged mountain regions, muddy swamps, and even dense underbrush without hesitation.		Wild Ginseng, Skyroot, Potato, Sweet Potato, Corn, Meat
 M	2165264633	Large White Wolf				Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
 M	2165261873	Large Wolf				Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
-M	2165264782	Silver Fang				
-M	2165261128	Swift Wolf				Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
+M	2165264782	Silver Fang		Felling this beast would make you the greatest hunter in Pywel.\nA legendary wolf that steals the lives of forest trespassers. Its body gleams with an ominous pale light. Those it kills are believed to transform into poisonous weeds before its den. Children of Hernand grow up hearing stories of the Silver Fang.		
+M	2165261128	Swift Wolf		A gigantic wolf, large enough to tear off a person's head in a single bite. Though nearly impossible for humans to tame, it may allow someone onto its back if deemed worthy. It retains remarkable speed and agility even with a rider thanks to its nimble body, and can run through darkness without faltering.		Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
 M	2165263180	Circus Lion				Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Meat, Grilled Meat, Bird Meat
-M	2164291238	Lion				Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Meat, Grilled Meat, Bird Meat
-M	2165261941	Tiger				Hearty Chewy Rice Cakes, Satisfying Chewy Rice Cakes, Filling Chewy Rice Cakes, Chewy Rice Cakes, Hearty Grilled Meat, Satisfying Grilled Meat
-M	2165265395	Golden Shark				
-M	2165265439	Hammerhead Shark				
-M	2165265142	Shark				
-M	2165265144	Orca				
-M	2165265143	Sunfish				Jellyfish Bell, Bitter Jellyfish Bell, Blobfish, Squid, Shrimp, Fish Fillet
-M	2165264953	Spotted Seal				
-M	2165265097	Wyvern		Mon_Wyvern		Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Grilled Meat, Meat
-M	2165265088	Green Sea Turtle				Golden Apple, Red Seaweed
-M	2165265090	Hawksbill Sea Turtle				Golden Apple, Red Seaweed
-M	2165265425	Hydrothermal Turtle				Golden Apple, Red Seaweed
-M	2164293164	Loggerhead Sea Turtle				Golden Apple, Red Seaweed
-M	2165265089	Olive Ridley Sea Turtle				Golden Apple, Red Seaweed
-M	2165265438	Eagle Ray				Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin
-M	2165265427	Electric Ray				Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin
-M	2165265490	Giant Manta Ray				Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin
-M	2165265141	Manta Ray				Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin
-M	2165265394	Pink Manta Ray				Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin
-M	2165264885	Sandwalk Camel				Hay, Special Material, Vegetable
-M	2164290912	Bear				Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
+M	2164291238	Lion		A powerful predator with the faded glory of its past. Its jaw strength is so great it can crush and devour entire bones. Once the ruler of Pywel's grasslands, it was driven to near extinction by reckless hunting from those who feared it. Now, only a few remain, and it can be seen at the Demeniss Wildlife Park.		Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Meat, Grilled Meat, Bird Meat
+M	2165261941	Tiger		A ruthless predator that reigns over the jungle. The deep black stripes running across its golden fur provide the perfect disguise within the woods, and it boasts explosive power that can overwhelm prey in an instant. It is said to have crossed the sea to Pywel from a distant land in the East in search of prey. Inhabits Crimson Desert.		Hearty Chewy Rice Cakes, Satisfying Chewy Rice Cakes, Filling Chewy Rice Cakes, Chewy Rice Cakes, Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Meat, Grilled Meat, Bird Meat
+M	2165265395	Golden Shark		A mystery of the sea, passed down as legend among those who sail the great ocean, said to be imbued with the aura of the treasures that lie beneath the waves. It is marked by its brilliant golden hull and razor-sharp teeth. Under the sun, it shines dazzlingly even above the surface, and is said to appear in the deep waters of the great ocean.		
+M	2165265439	Hammerhead Shark		A shark with a distinct appearance. Its wide, hammer-like head houses keen senses, making it easy to detect the movement of other creatures. While it turns vicious when threatening danger looms or when stalking prey, it generally remains relatively docile.		
+M	2165265142	Shark		An oceanic fish that bites through anything standing in its way. Found in the oceans of Pywel, this fish thrashes its massive maw, lined with rows of razor-sharp teeth, to savagely tear its prey apart. It reacts keenly to the scent of blood and is highly aggressive, making it notoriously difficult to reel in.		
+M	2165265144	Orca		An ocean-dwelling creature nicknamed the Prince of the Sea. Found in the oceans of Pywel, this creature boasts a powerful hull marked by a striking contrast of black and white. Ferocious and highly intelligent, it has no rival in the sea, yet remarkably, it is said never to attack a human first.		
+M	2165265143	Sunfish		An oceanic fish that drifts freely, letting the waves carry it wherever they will. Found in the oceans of Pywel, this fish has a broad, massive body. It can sometimes be seen lying on its side at the surface, peacefully basking in the sun, yet it's capable of swimming at surprisingly high speeds.		Jellyfish Bell, Bitter Jellyfish Bell, Blobfish, Squid, Shrimp, Fish Fillet
+M	2165264953	Spotted Seal		A species of seal that inhabits cold seas and shores. Its grey body is scattered with black spots, while a thick layer of blubber and dense fur help maintain its body temperature even in freezing waters. Long whiskers around its face detect minute water movements, allowing it to observe the surroundings even in the dark depths of the ocean.		Giant Abalone, Blue Lobster, Fish, Seafood, Shrimp, Fish Fillet
+M	2165265097	Wyvern		Creatures known as the outlaws of the skies. They dive down from the sky to snatch their prey. Despite their ferocious nature, the first being it when they hatch out their egg as their mother. Once imprinted, this bond cannot be severed, even by death. An adult wyvern would gladly offers its back to its mother and be the most loyal companion to soar through the skies with.		Hearty Grilled Meat, Satisfying Grilled Meat, Filling Grilled Meat, Grilled Meat, Meat
+M	2165265088	Green Sea Turtle		A turtle that migrates along warm currents. It has a streamlined, hard shell and flippers that move smoothly, as if flying underwater. It possesses the ability to read the ocean's currents and makes its way through the waves peacefully.		Golden Apple, Red Seaweed
+M	2165265090	Hawksbill Sea Turtle		A turtle with a hooked beak that resembles a hawk. The edges of its shell are sharp and jagged like a saw. It delicately tends to narrow reefs to create a homestead where coral can grow, cultivating the ocean's precious sanctuaries.		Golden Apple, Red Seaweed
+M	2165265425	Hydrothermal Turtle		A species of turtle that inhabits the areas around scalding hydrothermal vents. Its tough shell evolved to withstand extreme heat and water pressure, feeding on the small creatures that gather near the vents. It is said to swim leisurely even in this harsh environment, where freezing deep-sea waters clash with searing hydrothermal flows.		Golden Apple, Red Seaweed
+M	2164293164	Loggerhead Sea Turtle		A species of turtle that embarks on an adventure for the sake of its offspring. It possesses powerful jaws used to crush prey such as crustaceans and mollusks. During the nesting season, the female is known to return to its native beaches to lay eggs, demonstrating remarkable navigational skills.		Golden Apple, Red Seaweed
+M	2165265089	Olive Ridley Sea Turtle		A turtle with a hard, olive-colored shell. The olive shell helps it blend seamlessly into the underwater vegetation and shadows. Despite its small, flat, round body, it possesses an extraordinary ability to dive deep into the depths of the ocean. It swims through the vast waters, navigating with its keen senses.		Golden Apple, Red Seaweed
+M	2165265438	Eagle Ray		An oceanic fish with white spots scattered across its broad body. When it swims, its flapping fins resemble a hawk soaring through the sky. It wards off predators with the venomous spine on its tail, and uses its hard tooth plates to crush and feed on prey such as shrimp and crabs.		Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin, Small Gudgeon, Small Rasbora, Fish Fillet
+M	2165265427	Electric Ray		An oceanic fish carrying a powerful electrical current within its flat body.\nSilently prowling the seabed, it discharges its saved lightning upon making a discovery of prey or sensing a threatening presence. The surging current radiates like a bolt of lightning, powerful enough to paralyze nearby creatures in an instant.		Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin, Small Gudgeon, Small Rasbora, Fish Fillet
+M	2165265490	Giant Manta Ray		A giant sea creature distinguished by its magnificent, cloak-like fins. It glides effortlessly between the coral cliffs in the ocean depths of the Great Coral Reef. Despite the ominous shadow it casts across the dark waters, it possesses a gentle nature, earning it the title of the ocean giant that preserves the serenity of the deep sea.		Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin, Small Gudgeon, Small Rasbora, Fish Fillet
+M	2165265141	Manta Ray		A fish of the open ocean, gliding gracefully through the waves. Found in the oceans of Pywel, this fish possesses a bizarre body that departs from the typical form of its kind. Those who encounter it for the first time recoil as though they've laid eyes on a sea monster, but watch it swim through the depths for a while and awe soon takes over.		Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin, Small Gudgeon, Small Rasbora, Fish Fillet
+M	2165265394	Pink Manta Ray		A mystery of the sea, passed down as legend among those who sail the great ocean, said to form an equestrian bond with humans through the waves of the heart. With its enormous pink wings, it guides ships that have lost their way. It responds only to the call of a pure soul, and is said to appear in the deep waters of the great ocean.		Golden Coral, Shrimp, Ricefish, Small Blackbrow Bleak, Small Minnow, Small Spirlin, Small Gudgeon, Small Rasbora, Fish Fillet
+M	2165264885	Sandwalk Camel		A creature adapted to the harshest desert climates. The single hump on its back stores fat, allowing it to survive for long periods without water or food. Its broad hooves and toes keep it from sinking into the sand, letting it travel steadily across soft dunes.		Hay, Special Material, Vegetable
+M	2164290912	Bear		A top predator at the very peak of Pywel's food chain. Despite its somewhat cute appearance, it is a ferocious and powerful beast. Compared to other predators, it lacks nothing in either strength or intelligence, and currently dominates Pywel's ecosystem. Inhabits all of Pywel, with the exception of Crimson Desert.		Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
 M	2164290972	Black Bear				Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
 M	2165260886	Captured Bear				Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
-M	2165261134	Clawed Bear				Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
+M	2165261134	Clawed Bear		A gigantic bear with an immense build and formidable strength. Its thick black fur covers its entire body, protecting it from direct weapon strikes. Its muscular frame and sturdy limbs allow it to charge at high speed even while carrying a rider, and a powerful strike from its front paws can push back even shield-bearing enemies.		Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
 M	2164290975	Grizzly Bear				Garlic, Salmon, Sockeye Salmon, Honey, Fish, Meat
-M	2165264781	White Bear				
-M	2165261317	Rosehorn Deer				Golden Apple, Special Material, Medicinal Herb
-M	2165264783	Snowwhite Deer				
-M	2165264910	Leaping Kuku Bird				Fruit, Insect, Grain
-M	2165261663	Blackstar		Mon_Animal_Dragon		
+M	2165264781	White Bear		Felling this beast would make you the greatest hunter in Pywel.\nA legendary bear said to be a transformed betrayed warrior. It possesses a massive frame and thick fur, white as snow. It tears swords and shields apart like paper. Children of Pailune grow up hearing stories of the White Bear.		
+M	2165261317	Rosehorn Deer		A gentle deer that lives in deep forests and has large, sharp antlers. Known for its powerful leaps, it can easily hop over walls of great height. It is a favored means of travel, thanks to its ability to run steadily along narrow mountain paths and its exceptional endurance.		Golden Apple, Special Material, Medicinal Herb
+M	2165264783	Snowwhite Deer		Felling this beast would make you the greatest hunter in Pywel.\nA legendary deer said to be born from the mist. Its enormous body is covered in fur as white as snow. It is foretold to appear at the dawn of a new era of peace. Children of Pailune grow up hearing stories of the Snowwhite Deer.		
+M	2165264910	Leaping Kuku Bird		A curious bird that cannot fly. It can leap a distance higher than that of an adult human. Its small wings help it maintain balance, and when jumping down from high places, it uses them to glide briefly.		Fruit, Insect, Grain
+M	2165261663	Blackstar		A dragon that roams the boundary between the sky and the world beyond. The people of Urdavah have worshipped Blackstar since ancient times, yet they no longer remember why they began to revere it. But the dragon still remembers the noble duty it chose to bear, waiting for the moment it must rise to set the order right.		
 M	2165261118	Giant Green Iguana				Golden Apple, Special Material, Vegetable, Medicinal Herb
 M	2165261227	Giant Red Iguana				Golden Apple, Special Material, Vegetable, Medicinal Herb
-M	2165261129	Red-Feathered Raptor				Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
-M	2165265399	Dolphin				Giant Starfish, Mackerel, Salmon, Sockeye Salmon, Seafood, Fish
-M	2165265400	Pink Dolphin				Giant Starfish, Mackerel, Salmon, Sockeye Salmon, Seafood, Fish
+M	2165261129	Red-Feathered Raptor		A mysterious creature with a face resembling that of an iguana. It has a large fan of feathers framing its head, making it stand out even from afar. Its pale crimson-tinged body helps it blend into the desert sands.		Hearty Grilled Meat, Hearty Grilled Bird Meat, Satisfying Grilled Meat, Satisfying Grilled Bird Meat, Filling Grilled Meat, Filling Grilled Bird Meat
+M	2165265399	Dolphin		An oceanic creature with a sleek, streamlined body and a long snout that lives in pods and is known for its high intelligence and its ability to communicate through vocalizations. It swims at great speed to hunt for feed, and can respond aggressively to anything threatening its pod or its domain.		Giant Starfish, Mackerel, Salmon, Sockeye Salmon, Seafood, Fish
+M	2165265400	Pink Dolphin		A mystery of the sea, passed down as legend among those who sail the great ocean, said to have been born blessed by the sea. It is distinguished by its radiant pink body and its mystical cry, and is said to calm raging waves and bring fortune, appearing in the deep waters of the great ocean.		Giant Starfish, Mackerel, Salmon, Sockeye Salmon, Seafood, Fish
 M	2165265507	Ocean Drifter				
-M	2165263179	Ibex				Golden Apple, Special Material, Medicinal Herb
-M	2165264779	Icicle Edge Alpine Ibex				
-M	2165262905	Cloudcart		Vehicle		
-M	2165262906	Cloudcruiser		Vehicle		
-M	2165262907	Skystreaker		Vehicle		
+M	2165263179	Ibex		A noble species of goat that rules the mountains. Long, curved horns extend proudly to either side of its head, with deep grooves etched by the passage of time. Powerful leg muscles and hooves allow it to easily scale steep cliffs and frozen rocks. Inhabits Pailune.		Golden Apple, Special Material, Medicinal Herb
+M	2165264779	Icicle Edge Alpine Ibex		A mountain goat with fur as white as snow, distinguished by its large, curved horns. Alpine ibexes are typically brown, but rare white individuals are said to be born from time to time. With a thick coat and strong endurance, it is well adapted to cold climates and rugged terrain.		
+M	2165262905	Cloudcart		The very first prototype, crafted and developed in a small village. Since the flight technology is still unstable, it can only be used for short test flights. But, the sight of it soaring the skies has become the talk of nearby townsfolk.		
+M	2165262906	Cloudcruiser		A cloudcart born from a joint development effort between the village craftsmen and the Scholastone Institute. It uses a stronger, lighter tactile fabric, and the basket's structure has been reinforced to allow it to fly to greater heights.		
+M	2165262907	Skystreaker		A large cloudcart that combines the workshop's finest craftsmanship with the Institute's renowned engineering. Made with a highly durable, lightweight fabric, it is capable of high-altitude flights. Its silhouette crossing the sky offers an unforgettable spectacle to those lucky enough to spot it.		
 P	2181068081	Forest Rabbit	Pywel	One of the most common types of rabbit. A small animal characterized by its long ears and fluffy tail. Its cute appearance makes it popular among young children. Inhabits Hernand and Demeniss.	Golden Apple (+100)	Carrot (+50), Hay (+35), Rough Tree Branch (+35), Palmar Leaf (+35)	
 P	2182038376	Long-Haired Cat	Pywel	A cat breed with a hidden charm. It is easy to mistake it for being sluggish at first glance due to its long, thick fur. But it shows incredible dexterity when hunting fish, utilizing its waterproof coats. Can be found throughout Pywel, with the exception of Crimson Desert.	Legendary Fish (+100)	Dried Fish (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
 P	2181068089	White-Winged Redstart	Akapen	A wild bird that coexists with humans. It is distinguished by the striking vermilion feathers on its body. While it resembles other small wild birds, it occasionally exhibits a unique habit of twitching its tail. It typically nests near human dwellings. Inhabits all of Pywel, with the exception of Crimson Desert.	Wheat (+35)	Insect (+25), Grain (+25), Fruit (+25), Fruit (+15), Fruit (+10)	
@@ -8637,7 +8655,7 @@ P	2181070365	Smew	Akapen	A species of duck known for its expert diving skills. D
 P	2181070368	Common Tern	Pywel	A waterbird with unique markings that resemble a helm. It is characterized by its long, outstretched wings and a forked tail similar to a swallow's. It flies low over the ocean to catch small fish. During the breeding season, it builds nests in colonies on coasts or islands and maneuver over long distances depending on the season. Inhabits Pailune and Hernand.	Crucian Carp (+35)	Insect (+25), Fruit (+25), Fish Fillet (+20), Grain (+15), Fruit (+15)	
 P	2181070432	Kentish Plover	Crimson Desert	A species of water bird with a unique hunting style. It stirs up sand or mud to make small insects move, and then it snatches them in an instant with its sharp beak. This method is highly effective in shallow waters. Inhabits Delesyia.	Beans (+35)	Insect (+25), Grain (+25), Fruit (+25), Fruit (+15), Fruit (+10)	
 P	2181070435	Skunky	Abyss	A peculiar animal with a small, sleek build and soft fur. Its large tail is used for balance or to express emotion. Curious and gentle by nature, it has keen senses, using its long ears and the feathers trailing from their tips to stay alert to its surroundings.	Golden Apple (+100)	Poison (+50), Insect (+35)	
-P	2181070437	Choppy	Abyss	A strange animal resembling a small white rabbit. It has large, pointed ears and hops around on its uniquely shaped two legs. It is unknown when or where it first appeared in Pywel. Agile and mischievous, it is considered a symbol of fortune and joy.	Golden Apple (+100)	Hearty Vegetable Rice Cake (+50), Satisfying Vegetable Rice Cake (+50), Filling Vegetable Rice Cake (+50), Vegetable Rice Cake (+50), Hearty Chewy Rice Cakes (+50), Satisfying Chewy Rice Cakes (+50)	
+P	2181070437	Choppy	Abyss	A strange animal resembling a small white rabbit. It has large, pointed ears and hops around on its uniquely shaped two legs. It is unknown when or where it first appeared in Pywel. Agile and mischievous, it is considered a symbol of fortune and joy.	Golden Apple (+100)	Hearty Vegetable Rice Cake (+50), Satisfying Vegetable Rice Cake (+50), Filling Vegetable Rice Cake (+50), Vegetable Rice Cake (+50), Hearty Chewy Rice Cakes (+50), Satisfying Chewy Rice Cakes (+50), Filling Chewy Rice Cakes (+50), Chewy Rice Cakes (+50), Carrot (+35)	
 P	2181070439	Feathered Weasel	Abyss	A peculiar animal whose appearance is distinguishable from that of a common weasel, having developed a unique feather-like coating to scare off others by making them believe it can fly. Its large ears allow it to detect even the slightest movements, and its sharp claws enable it to fend off larger predators effectively.	Golden Apple (+100)	Bird Meat (+50), Egg (+35)	
 P	2181070447	Meadow Bunting	Akapen	A wild bird known for its sweet song. Males primarily sing to defend their domain or attract a mate. Their songs are said to grow more complex as they age and gain experience. Many often mistake them for sparrows due to their similar appearance. Inhabits throughout Pywel.	Wheat (+35)	Insect (+25), Grain (+25), Fruit (+25), Fruit (+15), Fruit (+10)	
 P	2181070450	Red Squirrel	Pywel	A quiet animal that lives in the forest. It is famous for its glossy fur and bushy tail. Primarily active in the trees, it has a habit of eating its food immediately rather than storing it. Surprisingly, it is also said to be a proficient swimmer.	Golden Apple (+100)	Grain (+50), Fruit (+35), Insect (+35), Egg (+35)	
@@ -8672,20 +8690,35 @@ P	2182042102	Red Panda	Pywel	An animal that sleeps peacefully, using its bushy t
 P	2182042125	Baby Wyvern	Pywel	Creatures known as the outlaws of the skies. They dive down from the sky to snatch their prey. Despite their ferocious nature, the first being it when they hatch out their egg as their mother. Once imprinted, this bond cannot be severed, even by death. An adult wyvern would gladly offers its back to its mother and be the most loyal companion to soar through the skies with.	Hearty Grilled Meat (+50)	Satisfying Grilled Meat (+45), Filling Grilled Meat (+40), Grilled Meat (+35), Meat (+35), Meat (+30), Meat (+25)	
 P	2182042167	Kuku Bird Chick	Pywel	A strange bird that cannot fly. There are no predators in its original habitat, so flying is inefficient. As a result, its wings have become smaller. Even so, the kuku bird's shrunken wings help it maintain basic balance.	Fruit (+45)	Insect (+45), Fruit (+30), Grain (+25), Fruit (+20)	
 P	2182042387	Dalmatian	Pywel	An energetic and intelligent dog breed that features a unique coat with black or brown spots on a white background, and is characterized by a sleek, muscular build. It can be found in Hernand.	Fine Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
-P	2182038448	Brown Dog	Hernand				
-P	2182040351	White Dog	Hernand				
-P	2182038449	Spotted Dog	Demeniss				
-P	2182038450	Patchy Puppy	Delesyia				
-P	2182038451	Wolfdog	Pailune				
-P	2182040980	Dark Brown Dog	Pywel				
-P	2182039935	Brown Puppy	Pywel				
-P	2182039936	Tan Puppy	Pywel				
-P	2182038415	Ashen Cat	Hernand				
-P	2182038416	Black Cat	Demeniss				
-P	2182038418	Yellow Cat	Pailune				
-P	2182040979	Tabby Cat	Pywel				
-P	2182039933	Grey Cat	Pywel				
-P	2182039934	Patchy Cat	Pywel				
+P	2182038448	Brown Dog	Hernand		Lean Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182040351	White Dog	Hernand		Tender Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182038449	Spotted Dog	Demeniss		Marbled Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182038450	Patchy Puppy	Delesyia		Tough Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182038451	Wolfdog	Pailune		Tender Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182040980	Dark Brown Dog	Pywel		Fine Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182039935	Brown Puppy	Pywel		Lean Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182039936	Tan Puppy	Pywel		Marbled Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10)	
+P	2182038415	Ashen Cat	Hernand		Legendary Fish (+100)	Mackerel (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182038416	Black Cat	Demeniss		Legendary Fish (+100)	Red Tonguesole (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182038418	Yellow Cat	Pailune		Legendary Fish (+100)	Trout (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182040979	Tabby Cat	Pywel		Legendary Fish (+100)	Red Seabream (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182039933	Grey Cat	Pywel		Legendary Fish (+100)	Sockeye Salmon (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182039934	Patchy Cat	Pywel		Legendary Fish (+100)	Mackerel (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10)	
+P	2182042388	Baby Dalmatian	Pywel	An energetic and intelligent dog breed that features a unique coat with black or brown spots on a white background, and is characterized by a sleek, muscular build. It can be found in Hernand.	Fine Meat (+35)	Small Bone (+25), Large Bone (+25), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Meat (+10), Bird Meat (+10), Fruit (+10), Vegetable (+10), Dairy Product (+10)	
+P	2182042515	Pearl Moss Crocodile	Pywel	A reptile that hunts by concealing its moss-covered body among the boulders. Its entire rough, rock-like frame is studded with pearls. Pressing itself flat against the boulders, it lies in wait, only to bet everything on an ambush the moment prey passes by.	Meat (+35)	Bird Meat (+35), Fish (+35)	
+P	2182042531	Coralback Crab	Pywel	A crab with a vibrant coral colony growing on its shell. It moves slowly across the seafloor, providing a home for small marine creatures. Because it's indistinguishable from the surrounding reefs, fish resting on it are often seen darting away in alarm when it suddenly moves.	Ore (+10)		
+P	2182042532	Coralback Crab	Pywel	A crab with a vibrant coral colony growing on its shell. It moves slowly across the seafloor, providing a home for small marine creatures. Because it's indistinguishable from the surrounding reefs, fish resting on it are often seen darting away in alarm when it suddenly moves.	Ore (+10)		
+P	2182042533	Coralback Crab	Pywel	A crab with a vibrant coral colony growing on its shell. It moves slowly across the seafloor, providing a home for small marine creatures. Because it's indistinguishable from the surrounding reefs, fish resting on it are often seen darting away in alarm when it suddenly moves.	Ore (+10)		
+P	2182042548	Homing Pigeon	Pywel	Some people avoid it, but it's a highly capable wild bird. Its metallic-colored feathers look more brilliant up close. With its intelligence, it can distinguish between different regions. Also, the ability to take off from a standstill is possessed only by a few wild birds, including pigeons. Inhabits all of Pywel, with the exception of Crimson Desert.	Fruit (+5)	Vegetable (+5), Grain (+5)	
+P	2182042575	Homing Pigeon	Pywel	Some people avoid it, but it's a highly capable wild bird. Its metallic-colored feathers look more brilliant up close. With its intelligence, it can distinguish between different regions. Also, the ability to take off from a standstill is possessed only by a few wild birds, including pigeons. Inhabits all of Pywel, with the exception of Crimson Desert.	Fruit (+5)	Vegetable (+5), Grain (+5)	
+P	2182042576	Homing Pigeon	Pywel	Some people avoid it, but it's a highly capable wild bird. Its metallic-colored feathers look more brilliant up close. With its intelligence, it can distinguish between different regions. Also, the ability to take off from a standstill is possessed only by a few wild birds, including pigeons. Inhabits all of Pywel, with the exception of Crimson Desert.	Fruit (+5)	Vegetable (+5), Grain (+5)	
+P	2182042577	Homing Pigeon	Pywel	Some people avoid it, but it's a highly capable wild bird. Its metallic-colored feathers look more brilliant up close. With its intelligence, it can distinguish between different regions. Also, the ability to take off from a standstill is possessed only by a few wild birds, including pigeons. Inhabits all of Pywel, with the exception of Crimson Desert.	Fruit (+5)	Vegetable (+5), Grain (+5)	
+P	2182042924	Homing Pigeon	Pywel	Some people avoid it, but it's a highly capable wild bird. Its metallic-colored feathers look more brilliant up close. With its intelligence, it can distinguish between different regions. Also, the ability to take off from a standstill is possessed only by a few wild birds, including pigeons. Inhabits all of Pywel, with the exception of Crimson Desert.	Fruit (+5)	Vegetable (+5), Grain (+5)	
+P	2182042642	Angel Shark	Pywel	An oceanic fish with wide, angel-like fins. It buries its flat body beneath the seabed sand and quietly lies in wait for prey. While it usually glides leisurely along the ocean floor, it is said to burst from the sand in an instant when hunting, ambushing small fish and crustaceans.	Golden Coral (+100)	Shrimp (+50), Ricefish (+35), Small Blackbrow Bleak (+35), Small Minnow (+35), Small Spirlin (+35), Small Gudgeon (+35), Small Rasbora (+35), Fish Fillet (+35)	
+P	2182042750	Long-Haired Cat	Pywel	A cat breed with a hidden charm. It is easy to mistake it for being sluggish at first glance due to its long, thick fur. But it shows incredible dexterity when hunting fish, utilizing its waterproof coats. Can be found throughout Pywel, with the exception of Crimson Desert.	Legendary Fish (+100)	Dried Fish (+35), Field Griddle-Cooked (+20), Field Pot-Cooked (+20), Dried Fish (+10), Fish (+10), Bird Meat (+10), Fruit (+10), Dairy Product (+10)	
+P	2182042918	White Plains Cow	Pywel	A breed of cattle beloved by farmers. Boasting a variety of colors and patterns, dairy cows are the heart of the farm. The very first milk produced is for the calf, it has a high opacity and a strong, savory taste. While most are raised as livestock, wild dairy cows also exist. Inhabits southern Pywel.	Ginseng (+20)	Medicinal Herb (+5), Fruit (+5), Vegetable (+5), Grain (+5), Hay (+5)	
+P	2182042919	Mangalica	Pywel	Pywel's most beloved livestock. It is more intelligent than it looks and possesses great stamina. Its anatomy prevents it from looking up at the sky, though it doesn't seem to mind one bit. Inhabits all of Pywel, with the exception of Crimson Desert.	Pine Mushroom (+20)	Mushroom (+6), Medicinal Herb (+5), Alchemy Material (+5), Provisions (+5), Ingredient (+5)	
+P	2182042920	Golden Sheep	Pywel	Essential livestock for the residents of Pywel. It is prized as animals where nothing goes to waste, providing meat, fat, wool, and dairy products. Known for its strong social bonds, it often raises its head while grazing to confirm the herd is nearby. Inhabits all of Pywel.	Amaranth (+20)	Special Material (+6), Medicinal Herb (+5), Fruit (+5), Vegetable (+5), Grain (+5)	
 C	abadessa marina	Abbess Marina
 C	acólito do rei cervo	Staglord Acolyte
 C	ada marshell	Ada Marshell
@@ -19922,3 +19955,2386 @@ Q	{StaticInfo:Knowledge:Knowledge_Wildberry_Thicket#Blue Thicket} Ancient Ruins	
 Q	{StaticInfo:Knowledge:Knowledge_Winding_HillyArea#Meandering Hills} Ancient Ruins	{StaticInfo:Knowledge:Knowledge_Winding_HillyArea#Meandering Hills} Ancient Ruins
 Q	{StaticInfo:Knowledge:Knowledge_WolfTrap_Valley#Drakesfall Gorge} Ancient Ruins	{StaticInfo:Knowledge:Knowledge_WolfTrap_Valley#Drakesfall Gorge} Ancient Ruins
 Q	{StaticInfo:Knowledge:Knowledge_Writhing_Hill#Wiggling Hill} Ancient Ruins	{StaticInfo:Knowledge:Knowledge_Writhing_Hill#Wiggling Hill} Ancient Ruins
+N	abbess marina	Abbess Marina
+N	abyss mossback crab	Abyss Mossback Crab
+N	ada marshell	Ada Marshell
+N	adeline	Adeline
+N	adrian alfonso	Adrian Alfonso
+N	adrina	Adrina
+N	aegrin	Aegrin
+N	aemos	Aemos
+N	aeronautical research base guard captain	Aeronautical Research Base Guard Captain
+N	agitator	Agitator
+N	agnar	Agnar
+N	agnes	Agnes
+N	aksel	Aksel
+N	alan serkis	Alan Serkis
+N	alden	Alden
+N	aldric	Aldric
+N	aldrin grace	Aldrin Grace
+N	aldwin	Aldwin
+N	alessio	Alessio
+N	alexius	Alexius
+N	alfred	Alfred
+N	alida	Alida
+N	alina	Alina
+N	alpha kuku bird	Alpha Kuku Bird
+N	alvin	Alvin
+N	amaris	Amaris
+N	anders	Anders
+N	andrew	Andrew
+N	angel shark	Angel Shark
+N	anglerfish	Anglerfish
+N	annabella	Annabella
+N	annabella's assistant	Annabella's Assistant
+N	annabelle	Annabelle
+N	anselm	Anselm
+N	antelope	Antelope
+N	antelope calf	Antelope Calf
+N	antoni	Antoni
+N	antumbra archbishop	Antumbra Archbishop
+N	antumbra bishop	Antumbra Bishop
+N	antumbra follower	Antumbra Follower
+N	antumbra sand warpriest	Antumbra Sand Warpriest
+N	antumbra warpriest	Antumbra Warpriest
+N	antumbra worker	Antumbra Worker
+N	antumbra zealot	Antumbra Zealot
+N	apollonia	Apollonia
+N	apothecary	Apothecary
+N	ara	Ara
+N	areciel	Areciel
+N	aris	Aris
+N	arkin	Arkin
+N	arlan	Arlan
+N	armadillo	Armadillo
+N	arman the shepherd	Arman the Shepherd
+N	armed slave	Armed Slave
+N	armed slave market worker	Armed Slave Market Worker
+N	armin	Armin
+N	arnold	Arnold
+N	art loaded cow	Art Loaded Cow
+N	art-carrying camel	Art-Carrying Camel
+N	arthur elemore	Arthur Elemore
+N	artisan hat maker	Artisan Hat Maker
+N	artist	Artist
+N	arturus the protector	Arturus the Protector
+N	asbjorn	Asbjorn
+N	ascetic	Ascetic
+N	aspirant	Aspirant
+N	astrid	Astrid
+N	axolotl	Axolotl
+N	azerian's soldier	Azerian's Soldier
+N	baby deer	Baby Deer
+N	baby emu	Baby Emu
+N	baby goat	Baby Goat
+N	baby hedgehog	Baby Hedgehog
+N	balan	Balan
+N	balder's family	Balder's Family
+N	balmor	Balmor
+N	banded peacock butterfly	Banded Peacock Butterfly
+N	bandit	Bandit
+N	bandit of the snowy peaks	Bandit of the Snowy Peaks
+N	bandit ringleader	Bandit Ringleader
+N	barden middler	Barden Middler
+N	bargul	Bargul
+N	bargul's assistant	Bargul's Assistant
+N	barnaby	Barnaby
+N	barred knifejaw	Barred Knifejaw
+N	barrel-carrying camel	Barrel-Carrying Camel
+N	barrel-carrying cow	Barrel-Carrying Cow
+N	barrett	Barrett
+N	barrick	Barrick
+N	bartian	Bartian
+N	bashim	Bashim
+N	bass	Bass
+N	bassam	Bassam
+N	bastier's confidant	Bastier's Confidant
+N	bea	Bea
+N	bear	Bear
+N	bear beater habiv	Bear Beater Habiv
+N	bear cub	Bear Cub
+N	beckrock	Beckrock
+N	beekeeper	Beekeeper
+N	beetle	Beetle
+N	beggar	Beggar
+N	beggar boy	Beggar Boy
+N	beggar girl	Beggar Girl
+N	beighen militiaman	Beighen Militiaman
+N	ben	Ben
+N	benjamin	Benjamin
+N	bernardus	Bernardus
+N	bird hunter	Bird Hunter
+N	bismuth oreback crab	Bismuth Oreback Crab
+N	bison	Bison
+N	bison calf	Bison Calf
+N	black bear	Black Bear
+N	black bear cub	Black Bear Cub
+N	black bear siege engine	Black Bear Siege Engine
+N	black bear vice captain	Black Bear Vice Captain
+N	black centipede	Black Centipede
+N	black fang	Black Fang
+N	black lion	Black Lion
+N	black puma	Black Puma
+N	black-naped oriole	Black-Naped Oriole
+N	black-tailed rattlesnake	Black-Tailed Rattlesnake
+N	blackhead seabream	Blackhead Seabream
+N	bleed bandit	Bleed Bandit
+N	bleed bandit attack force	Bleed Bandit Attack Force
+N	bleed commander	Bleed Commander
+N	blinding arrow	Blinding Arrow
+N	blinding arrow vice captain	Blinding Arrow Vice Captain
+N	blix	Blix
+N	blobfish	Blobfish
+N	blue crab	Blue Crab
+N	blue fang	Blue Fang
+N	blue jay	Blue Jay
+N	blue lobster	Blue Lobster
+N	blue lycaenid butterfly	Blue Lycaenid Butterfly
+N	blue tailed butterfly	Blue Tailed Butterfly
+N	blue tang	Blue Tang
+N	blue whale	Blue Whale
+N	bluewing butterfly	Bluewing Butterfly
+N	bo	Bo
+N	boar	Boar
+N	bounty hunter	Bounty Hunter
+N	brandon	Brandon
+N	bremer	Bremer
+N	brice's friend	Brice's Friend
+N	broadnose sevengill shark	Broadnose Sevengill Shark
+N	bronton	Bronton
+N	brown rat	Brown Rat
+N	buckeye butterfly	Buckeye Butterfly
+N	buffalo	Buffalo
+N	bullseye robin	Bullseye Robin
+N	burbot	Burbot
+N	burrowing salamander	Burrowing Salamander
+N	burrowing toad	Burrowing Toad
+N	byron's soldier	Byron's Soldier
+N	calphadean defender	Calphadean Defender
+N	calphadean scout	Calphadean Scout
+N	calphadean soldier	Calphadean Soldier
+N	calphadean supply soldier	Calphadean Supply Soldier
+N	camel cricket	Camel Cricket
+N	captive	Captive
+N	captured bear	Captured Bear
+N	captured wolf	Captured Wolf
+N	carp	Carp
+N	carpenter	Carpenter
+N	cartaine	Cartaine
+N	cassowary	Cassowary
+N	catfish	Catfish
+N	centipede	Centipede
+N	chameleon	Chameleon
+N	charles celeste	Charles Celeste
+N	checkered white butterfly	Checkered White Butterfly
+N	chief	Chief
+N	chief monk	Chief Monk
+N	chief priest	Chief Priest
+N	chipmunk	Chipmunk
+N	chocolate factory wall machine	Chocolate Factory Wall Machine
+N	citron-crested cockatoo	Citron-Crested Cockatoo
+N	clawed bear	Clawed Bear
+N	clockwork fish	Clockwork Fish
+N	cloudcart goblin	Cloudcart Goblin
+N	cloudcart pirate	Cloudcart Pirate
+N	clownfish	Clownfish
+N	cobra	Cobra
+N	cockroach	Cockroach
+N	coelacanth	Coelacanth
+N	collared dove	Collared Dove
+N	collared peccary	Collared Peccary
+N	commander butterfly	Commander Butterfly
+N	condor	Condor
+N	confined slave	Confined Slave
+N	coralback crab	Coralback Crab
+N	corbin	Corbin
+N	crayfish	Crayfish
+N	crimson hooved banner	Crimson Hooved Banner
+N	crimson opaleye	Crimson Opaleye
+N	crimson patch butterfly	Crimson Patch Butterfly
+N	crocodile	Crocodile
+N	croft	Croft
+N	crookrock walker	Crookrock Walker
+N	crookstone walker	Crookstone Walker
+N	crucian carp	Crucian Carp
+N	dancer	Dancer
+N	dawnwave blue tang	Dawnwave Blue Tang
+N	dean grundir	Dean Grundir
+N	deer	Deer
+N	deer hunter	Deer Hunter
+N	deer porter	Deer Porter
+N	deerhelm merchant	Deerhelm Merchant
+N	delesyian guard	Delesyian Guard
+N	delesyian guard captain	Delesyian Guard Captain
+N	delesyian guard commander	Delesyian Guard Commander
+N	delesyian warhorse	Delesyian Warhorse
+N	demeniss bishop	Demeniss Bishop
+N	demenissian guard	Demenissian Guard
+N	demenissian guard captain	Demenissian Guard Captain
+N	demenissian guard captive	Demenissian Guard Captive
+N	demenissian guard commander	Demenissian Guard Commander
+N	demenissian guard trumpeter	Demenissian Guard Trumpeter
+N	demenissian rebel	Demenissian Rebel
+N	desert abyss mossback crab	Desert Abyss Mossback Crab
+N	desert abyss specter	Desert Abyss Specter
+N	desert snake	Desert Snake
+N	desert troll peddler	Desert Troll Peddler
+N	desert wheatear	Desert Wheatear
+N	deshret chemist guard	Deshret Chemist Guard
+N	devin	Devin
+N	dewhaven soldier	Dewhaven Soldier
+N	dewleaf green tang	Dewleaf Green Tang
+N	diamondback rattlesnake	Diamondback Rattlesnake
+N	diana fritillary butterfly	Diana Fritillary Butterfly
+N	discus	Discus
+N	disguised mistwood hunter	Disguised Mistwood Hunter
+N	disguised reed devil minion	Disguised Reed Devil Minion
+N	dolphin	Dolphin
+N	dragon knight archer	Dragon Knight Archer
+N	dragon knight commander	Dragon Knight Commander
+N	dragon knight warrior	Dragon Knight Warrior
+N	dragonfly	Dragonfly
+N	dragonslayer	Dragonslayer
+N	drake wells	Drake Wells
+N	drilling rig wall machine	Drilling Rig Wall Machine
+N	drug factory wall machine	Drug Factory Wall Machine
+N	durnan	Durnan
+N	dusksong	Dusksong
+N	dyer	Dyer
+N	eagle ray	Eagle Ray
+N	eighty-eight butterfly	Eighty-eight Butterfly
+N	eleanor	Eleanor
+N	electric eel	Electric Eel
+N	electric jellyfish	Electric Jellyfish
+N	electric ray	Electric Ray
+N	elemore's soldier	Elemore's Soldier
+N	elephant	Elephant
+N	eli	Eli
+N	elise	Elise
+N	eliza	Eliza
+N	elk	Elk
+N	emmet	Emmet
+N	evander	Evander
+N	exploding bismuth spider	Exploding Bismuth Spider
+N	exploding hexe jar	Exploding Hexe Jar
+N	faceless	Faceless
+N	fadul	Fadul
+N	fadus	Fadus
+N	female antelope	Female Antelope
+N	female pig	Female Pig
+N	female sheep	Female Sheep
+N	female snowfield reindeer	Female Snowfield Reindeer
+N	fierce large mossback crab	Fierce Large Mossback Crab
+N	fierce medium duckweed mossback crab	Fierce Medium Duckweed Mossback Crab
+N	fierce medium foxtail mossback crab	Fierce Medium Foxtail Mossback Crab
+N	firefly	Firefly
+N	firefly colony	Firefly Colony
+N	fisherman	Fisherman
+N	five-horned rhinoceros beetle	Five-Horned Rhinoceros Beetle
+N	flame knight	Flame Knight
+N	flame knights vice captain	Flame Knights Vice Captain
+N	flame-bordered butterfly	Flame-Bordered Butterfly
+N	flying squirrel	Flying Squirrel
+N	franklin	Franklin
+N	freesword punter	Freesword Punter
+N	freshwater crab	Freshwater Crab
+N	freshwater eel	Freshwater Eel
+N	frilled-neck lizard	Frilled-Neck Lizard
+N	fruit fly	Fruit Fly
+N	gambling den guard	Gambling Den Guard
+N	gareth	Gareth
+N	garkhan	Garkhan
+N	garth	Garth
+N	gazrak	Gazrak
+N	gearmelt factory overseer	Gearmelt Factory Overseer
+N	giant bison	Giant Bison
+N	giant cow	Giant Cow
+N	giant crocodile	Giant Crocodile
+N	giant deer	Giant Deer
+N	giant electric jellyfish	Giant Electric Jellyfish
+N	giant green iguana	Giant Green Iguana
+N	giant hydrothermal salamander	Giant Hydrothermal Salamander
+N	giant jellyfish	Giant Jellyfish
+N	giant manta ray	Giant Manta Ray
+N	giant pond loach	Giant Pond Loach
+N	giant red seabream	Giant Red Seabream
+N	giant venomous jellyfish	Giant Venomous Jellyfish
+N	giant white bison	Giant White Bison
+N	gilded goblin	Gilded Goblin
+N	gilded goblin warrior	Gilded Goblin Warrior
+N	gilded guardian	Gilded Guardian
+N	gladiator	Gladiator
+N	goanna	Goanna
+N	goat chef	Goat Chef
+N	goblin golden vault keeper	Goblin Golden Vault Keeper
+N	goblin miner	Goblin Miner
+N	goblin scholar	Goblin Scholar
+N	golden butterfly	Golden Butterfly
+N	golden carp	Golden Carp
+N	golden coelacanth	Golden Coelacanth
+N	golden jewel beetle	Golden Jewel Beetle
+N	golden rhinoceros beetle	Golden Rhinoceros Beetle
+N	golden shark	Golden Shark
+N	golden sheep	Golden Sheep
+N	golden silk spider	Golden Silk Spider
+N	golden striped marlin	Golden Striped Marlin
+N	golden tench	Golden Tench
+N	golden vault keeper	Golden Vault Keeper
+N	goldenscale bandit	Goldenscale Bandit
+N	goldleaf merchant	Goldleaf Merchant
+N	goldleaf private soldier	Goldleaf Private Soldier
+N	gorthak orc	Gorthak Orc
+N	grace's soldier	Grace's Soldier
+N	grano	Grano
+N	grasshopper	Grasshopper
+N	grave robber	Grave Robber
+N	grave walker	Grave Walker
+N	gray rat	Gray Rat
+N	great horned rhinoceros beetle	Great Horned Rhinoceros Beetle
+N	great purple hairstreak butterfly	Great Purple Hairstreak Butterfly
+N	green birdwing butterfly	Green Birdwing Butterfly
+N	green sulphur butterfly	Green Sulphur Butterfly
+N	grey-0	Grey-0
+N	greymane	Greymane
+N	greymane aide	Greymane Aide
+N	greymane contribution worker	Greymane Contribution Worker
+N	greymane's messenger	Greymane's Messenger
+N	grimnir's assistant	Grimnir's Assistant
+N	grizzled skipper butterfly	Grizzled Skipper Butterfly
+N	gruntoka	Gruntoka
+N	guard captain	Guard Captain
+N	guava skipper butterfly	Guava Skipper Butterfly
+N	guide	Guide
+N	h.a.l.l.	H.A.L.L.
+N	haldin	Haldin
+N	hallucinogen addict	Hallucinogen Addict
+N	hammerhead shark	Hammerhead Shark
+N	harlan	Harlan
+N	harpy	Harpy
+N	headgear collector	Headgear Collector
+N	heinkel the worker	Heinkel the Worker
+N	helm	Helm
+N	heloderma lizard	Heloderma Lizard
+N	herbalist	Herbalist
+N	hernandian guard captain	Hernandian Guard Captain
+N	hernandian guard prisoner	Hernandian Guard Prisoner
+N	hexe brimstoneback crab	Hexe Brimstoneback Crab
+N	hexe earthen ambusher	Hexe Earthen Ambusher
+N	hexe earthen archer	Hexe Earthen Archer
+N	hexe earthen archer ambusher	Hexe Earthen Archer Ambusher
+N	hexe earthen archer underground ambusher	Hexe Earthen Archer Underground Ambusher
+N	hexe earthen archer underwater ambusher	Hexe Earthen Archer Underwater Ambusher
+N	hexe earthen soldier	Hexe Earthen Soldier
+N	hexe earthen soldier ambusher	Hexe Earthen Soldier Ambusher
+N	hexe earthen soldier underground ambusher	Hexe Earthen Soldier Underground Ambusher
+N	hexe earthen soldier underwater ambusher	Hexe Earthen Soldier Underwater Ambusher
+N	hexe earthen spearman	Hexe Earthen Spearman
+N	hexe earthen spearman ambusher	Hexe Earthen Spearman Ambusher
+N	hexe earthen swordsman	Hexe Earthen Swordsman
+N	hexe earthen swordsman ambusher	Hexe Earthen Swordsman Ambusher
+N	hexe earthen swordsman underground ambusher	Hexe Earthen Swordsman Underground Ambusher
+N	hexe earthen swordsman underwater ambusher	Hexe Earthen Swordsman Underwater Ambusher
+N	hexe earthen warrior	Hexe Earthen Warrior
+N	high marni devotee	High Marni Devotee
+N	homing pigeon	Homing Pigeon
+N	honeycomb grouper	Honeycomb Grouper
+N	hornsplitter's guard	Hornsplitter's Guard
+N	house azerian servant	House Azerian Servant
+N	house centipede	House Centipede
+N	house of healing guard	House of Healing Guard
+N	house of healing overseer	House of Healing Overseer
+N	hovel outcast	Hovel Outcast
+N	hunter	Hunter
+N	ibano	Ibano
+N	iguana	Iguana
+N	injured soldier	Injured Soldier
+N	ironflame orc	Ironflame Orc
+N	island walker	Island Walker
+N	isolated patient	Isolated Patient
+N	jameson	Jameson
+N	jan zomer	Jan Zomer
+N	jellyfish	Jellyfish
+N	jewel beetle	Jewel Beetle
+N	jijeong monk	Jijeong Monk
+N	kathan	Kathan
+N	kayar	Kayar
+N	kentish plover	Kentish Plover
+N	kharonso guard	Kharonso Guard
+N	kilnden workshop artisan	Kilnden Workshop Artisan
+N	king crab	King Crab
+N	kite pirate	Kite Pirate
+N	knight of the beacon	Knight of the Beacon
+N	lacey	Lacey
+N	large bismuth oreback crab	Large Bismuth Oreback Crab
+N	leather peddler	Leather Peddler
+N	leister	Leister
+N	lenok	Lenok
+N	leopard perch	Leopard Perch
+N	lionfish	Lionfish
+N	little metalmark butterfly	Little Metalmark Butterfly
+N	little wood satyr butterfly	Little Wood Satyr Butterfly
+N	livestock worker	Livestock Worker
+N	living statue	Living Statue
+N	lonely jackals	Lonely Jackals
+N	long-tailed tit	Long-Tailed Tit
+N	longfin batfish	Longfin Batfish
+N	longhorn beetle	Longhorn Beetle
+N	luam	Luam
+N	machine hunter	Machine Hunter
+N	mackerel	Mackerel
+N	mad murderer	Mad Murderer
+N	maid	Maid
+N	malachite butterfly	Malachite Butterfly
+N	malluk	Malluk
+N	man in a mask	Man in a Mask
+N	manta ray	Manta Ray
+N	marionette clown	Marionette Clown
+N	marni	Marni
+N	marni's clockwork ant	Marni's Clockwork Ant
+N	marni's clockwork blue-green beetle	Marni's Clockwork Blue-Green Beetle
+N	marni's clockwork dragonfly	Marni's Clockwork Dragonfly
+N	marni's clockwork golden beetle	Marni's Clockwork Golden Beetle
+N	marshell's soldier	Marshell's Soldier
+N	marzu	Marzu
+N	mask artisan	Mask Artisan
+N	master jijeong	Master Jijeong
+N	matthias	Matthias
+N	meadow bunting	Meadow Bunting
+N	meadow butterfly	Meadow Butterfly
+N	meat porter	Meat Porter
+N	mecha cook mk. i	Mecha Cook Mk. I
+N	mecha cook mk. ix	Mecha Cook Mk. IX
+N	medical supply porter	Medical Supply Porter
+N	medium fly	Medium Fly
+N	medium mossback crab	Medium Mossback Crab
+N	megalodon	Megalodon
+N	military supply porter	Military Supply Porter
+N	miner	Miner
+N	mirage merchant	Mirage Merchant
+N	mistcloaked owl	Mistcloaked Owl
+N	mistwood hunter	Mistwood Hunter
+N	mole	Mole
+N	monarch butterfly	Monarch Butterfly
+N	mountain god boar	Mountain God Boar
+N	mountain god boar piglet	Mountain God Boar Piglet
+N	mountain moth	Mountain Moth
+N	mushroom specialist	Mushroom Specialist
+N	muskrat	Muskrat
+N	nasir	Nasir
+N	nawab butterfly	Nawab Butterfly
+N	noble	Noble
+N	noble punter	Noble Punter
+N	northern pike	Northern Pike
+N	oceanic anglerfish	Oceanic Anglerfish
+N	oceanic barred knifejaw	Oceanic Barred Knifejaw
+N	olaf	Olaf
+N	opaleye	Opaleye
+N	opossum	Opossum
+N	orange oakleaf butterfly	Orange Oakleaf Butterfly
+N	orange-barred sulphur butterfly	Orange-Barred Sulphur Butterfly
+N	orca	Orca
+N	ornythion swallowtail butterfly	Ornythion Swallowtail Butterfly
+N	paddlefish	Paddlefish
+N	padir	Padir
+N	pailune militiaman	Pailune Militiaman
+N	pailune refugee	Pailune Refugee
+N	painted lady butterfly	Painted Lady Butterfly
+N	painter	Painter
+N	palmar beetle	Palmar Beetle
+N	parrotfish	Parrotfish
+N	patrigio	Patrigio
+N	pattern artisan	Pattern Artisan
+N	paulus	Paulus
+N	pearl moss crocodile	Pearl Moss Crocodile
+N	pearl octopus	Pearl Octopus
+N	peddler	Peddler
+N	perch	Perch
+N	phoenix	Phoenix
+N	pig	Pig
+N	pink dolphin	Pink Dolphin
+N	pink manta ray	Pink Manta Ray
+N	pirate	Pirate
+N	poison frog	Poison Frog
+N	polan	Polan
+N	politician	Politician
+N	polydamas swallowtail butterfly	Polydamas Swallowtail Butterfly
+N	pond loach	Pond Loach
+N	pororin patrol	Pororin Patrol
+N	porter	Porter
+N	priest	Priest
+N	pumpkin goblin bandit	Pumpkin Goblin Bandit
+N	punter	Punter
+N	purple emperor butterfly	Purple Emperor Butterfly
+N	purple tang	Purple Tang
+N	qasim	Qasim
+N	rat	Rat
+N	red lycaenid butterfly	Red Lycaenid Butterfly
+N	red river hog	Red River Hog
+N	red sailfish	Red Sailfish
+N	red seabream	Red Seabream
+N	red squirrel	Red Squirrel
+N	red tang	Red Tang
+N	red tonguesole	Red Tonguesole
+N	red-spotted purple butterfly	Red-Spotted Purple Butterfly
+N	reed devil minion	Reed Devil Minion
+N	regal fritillary butterfly	Regal Fritillary Butterfly
+N	reventine nun	Reventine Nun
+N	reventine priest	Reventine Priest
+N	reynard	Reynard
+N	rhett's assistant	Rhett's Assistant
+N	rhinoceros beetle	Rhinoceros Beetle
+N	ricefish	Ricefish
+N	righteous inquisitor	Righteous Inquisitor
+N	righteous inquisitor combat engineer	Righteous Inquisitor Combat Engineer
+N	righteous inquisitor guard	Righteous Inquisitor Guard
+N	robert	Robert
+N	rogue	Rogue
+N	round wall machine	Round Wall Machine
+N	ruddy daggerwing butterfly	Ruddy Daggerwing Butterfly
+N	rulupee	Rulupee
+N	rusty tipped page butterfly	Rusty Tipped Page Butterfly
+N	sabertooth gladiator	Sabertooth Gladiator
+N	sailfish	Sailfish
+N	salamander	Salamander
+N	salmon	Salmon
+N	sandfang marauder	Sandfang Marauder
+N	savage fang	Savage Fang
+N	saw-edged perch	Saw-Edged Perch
+N	scaly-foot snail	Scaly-Foot Snail
+N	scarlet leafwing butterfly	Scarlet Leafwing Butterfly
+N	scholastone dropout	Scholastone Dropout
+N	scorpion	Scorpion
+N	scorpionfly	Scorpionfly
+N	seahorse	Seahorse
+N	senior hernandian guard	Senior Hernandian Guard
+N	servant	Servant
+N	shai looking for a mystical mushroom	Shai Looking for a Mystical Mushroom
+N	shai porter	Shai Porter
+N	shai stranger	Shai Stranger
+N	shakatu	Shakatu
+N	shakatu's soldier	Shakatu's Soldier
+N	shark	Shark
+N	sheep	Sheep
+N	sheep scared by lightning	Sheep Scared by Lightning
+N	shrimp	Shrimp
+N	sienna	Sienna
+N	silkworm moth	Silkworm Moth
+N	siren	Siren
+N	skoghorn guard	Skoghorn Guard
+N	skull knight follower	Skull Knight Follower
+N	skull knight follower ritualist	Skull Knight Follower Ritualist
+N	skull knight specter	Skull Knight Specter
+N	slaughterer	Slaughterer
+N	slave gladiator	Slave Gladiator
+N	sleepy scarlet butterfly	Sleepy Scarlet Butterfly
+N	small a.t.a.g.	Small A.T.A.G.
+N	small blackbrow bleak	Small Blackbrow Bleak
+N	small chocolate factory machine	Small Chocolate Factory Machine
+N	small gudgeon	Small Gudgeon
+N	small minnow	Small Minnow
+N	small mossback crab	Small Mossback Crab
+N	small rasbora	Small Rasbora
+N	small spirlin	Small Spirlin
+N	smelter	Smelter
+N	snaggle	Snaggle
+N	snail	Snail
+N	snow crab	Snow Crab
+N	snowfield chipmunk	Snowfield Chipmunk
+N	snowwhite deer	Snowwhite Deer
+N	sockeye salmon	Sockeye Salmon
+N	southern blue peacock butterfly	Southern Blue Peacock Butterfly
+N	sparrow	Sparrow
+N	sperm whale	Sperm Whale
+N	spicebush swallowtail butterfly	Spicebush Swallowtail Butterfly
+N	spider	Spider
+N	spotted lycaenid butterfly	Spotted Lycaenid Butterfly
+N	squid	Squid
+N	stag beetle	Stag Beetle
+N	staglord acolyte	Staglord Acolyte
+N	starfish	Starfish
+N	stefan lanford	Stefan Lanford
+N	stefan lanford's emissary	Stefan Lanford's Emissary
+N	stelecrest	Stelecrest
+N	stranger	Stranger
+N	striped marlin	Striped Marlin
+N	sturgeon	Sturgeon
+N	sunfish	Sunfish
+N	sunset valley guard	Sunset Valley Guard
+N	swallowtail	Swallowtail
+N	swarm of bumblebees	Swarm of Bumblebees
+N	swarm of honeybees	Swarm of Honeybees
+N	swarm of hornets	Swarm of Hornets
+N	tariv sorcerer	Tariv Sorcerer
+N	tench	Tench
+N	the dusksong vice captain	The Dusksong Vice Captain
+N	the faceless vice captain	The Faceless Vice Captain
+N	the singing catfish vice captain	The Singing Catfish Vice Captain
+N	theona checkerspot butterfly	Theona Checkerspot Butterfly
+N	thomson	Thomson
+N	three-toed woodpecker	Three-Toed Woodpecker
+N	threeline grunt	Threeline Grunt
+N	tiger mimic queen butterfly	Tiger Mimic Queen Butterfly
+N	titan's minion	Titan's Minion
+N	toad	Toad
+N	tommasoan guard	Tommasoan Guard
+N	torian	Torian
+N	treasure trader	Treasure Trader
+N	treasure trader goblin	Treasure Trader Goblin
+N	treasure trader shai	Treasure Trader Shai
+N	tree frog	Tree Frog
+N	tricaro	Tricaro
+N	trok	Trok
+N	troll bell peddler	Troll Bell Peddler
+N	troll gladiator	Troll Gladiator
+N	trout	Trout
+N	twilight messenger vice captain	Twilight Messenger Vice Captain
+N	varke	Varke
+N	varnian guard	Varnian Guard
+N	varnian guard commander	Varnian Guard Commander
+N	varnian guard head commander	Varnian Guard Head Commander
+N	venomous jellyfish	Venomous Jellyfish
+N	vine deer	Vine Deer
+N	violet hairstreak butterfly	Violet Hairstreak Butterfly
+N	wandering freesword	Wandering Freesword
+N	wandering merchant	Wandering Merchant
+N	water strider	Water Strider
+N	webbed spider	Webbed Spider
+N	wells' legion	Wells' Legion
+N	wells' legion captive	Wells' Legion Captive
+N	wells' legion turncoat	Wells' Legion Turncoat
+N	wharf roach	Wharf Roach
+N	white bear	White Bear
+N	white bison	White Bison
+N	white butterfly	White Butterfly
+N	white elk	White Elk
+N	white horn's follower	White Horn's Follower
+N	white lion	White Lion
+N	white moose	White Moose
+N	white peacock butterfly	White Peacock Butterfly
+N	white streaked butterfly	White Streaked butterfly
+N	white tiger	White Tiger
+N	white-scaled crocodile	White-Scaled Crocodile
+N	white-winged redstart	White-Winged Redstart
+N	wild female pig	Wild Female Pig
+N	wild silkworm moth	Wild Silkworm Moth
+N	wildlife park visitor	Wildlife Park Visitor
+N	wolf tracker	Wolf Tracker
+N	wolf tracker assault leader	Wolf Tracker Assault Leader
+N	wounded soldier	Wounded Soldier
+N	wyvernflame	Wyvernflame
+N	wyvernflame vice captain	Wyvernflame Vice Captain
+N	yellow bass	Yellow Bass
+N	yellow comma butterfly	Yellow Comma Butterfly
+N	yellow garden spider	Yellow Garden Spider
+N	yellow tang	Yellow Tang
+N	yellow-billed oxpecker	Yellow-Billed Oxpecker
+N	zebra longwing butterfly	Zebra Longwing Butterfly
+N	zebra swallowtail	Zebra Swallowtail
+V	adrina	Adrina
+V	aegrin	Aegrin
+V	agnes	Agnes
+V	alden	Alden
+V	aldwin	Aldwin
+V	alexius	Alexius
+V	alfred	Alfred
+V	alfric	Alfric
+V	alina	Alina
+V	alric	Alric
+V	alton	Alton
+V	alvaris	Alvaris
+V	annabella	Annabella
+V	anne	Anne
+V	arcosa redwind merchant guild trading center	Arcosa Redwind Merchant Guild Trading Center
+V	areciel	Areciel
+V	aris	Aris
+V	art dealer	Art Dealer
+V	artwork shops	Artwork Shops
+V	ava	Ava
+V	azerian's contact	Azerian's Contact
+V	back alley shop	Back Alley Shop
+V	bank	Bank
+V	barber	Barber
+V	barber shop	Barber Shop
+V	barber shops	Barber Shops
+V	bargul	Bargul
+V	bari	Bari
+V	barnaby	Barnaby
+V	bartian	Bartian
+V	bartolo	Bartolo
+V	barton	Barton
+V	bea	Bea
+V	beighen furniture shop	Beighen Furniture Shop
+V	beighen grocer's shop	Beighen Grocer's Shop
+V	beighen smithy	Beighen Smithy
+V	beighen tavern	Beighen Tavern
+V	belroc	Belroc
+V	bernor	Bernor
+V	berto	Berto
+V	blackwater oil merchant guild provisioner's shop	Blackwater Oil Merchant Guild Provisioner's Shop
+V	bloodsteel smuggler	Bloodsteel Smuggler
+V	bluebell farm owner	Bluebell Farm Owner
+V	bluemont manor contact	Bluemont Manor Contact
+V	bond exchange	Bond Exchange
+V	bond shop	Bond Shop
+V	bradenfern farm owner	Bradenfern Farm Owner
+V	bran	Bran
+V	brek	Brek
+V	brendan	Brendan
+V	brenner	Brenner
+V	brenton	Brenton
+V	brooke	Brooke
+V	brookfield ranch owner	Brookfield Ranch Owner
+V	brookner	Brookner
+V	bruna	Bruna
+V	butchery	Butchery
+V	byron's contact	Byron's Contact
+V	cacao farm owner	Cacao Farm Owner
+V	caden	Caden
+V	cairn house mineral vendor	Cairn House Mineral Vendor
+V	calphade barber shop	Calphade Barber Shop
+V	calphade church	Calphade Church
+V	calphade equipment shop	Calphade Equipment Shop
+V	calphade farmhouse owner	Calphade Farmhouse Owner
+V	calphade farmhouse wholesale grocer's shop	Calphade Farmhouse Wholesale Grocer's Shop
+V	calphade goldleaves' black market	Calphade Goldleaves' Black Market
+V	calphade grocer's shop	Calphade Grocer's Shop
+V	calphade provisioner's shop	Calphade Provisioner's Shop
+V	calphade saddlery	Calphade Saddlery
+V	calphade smuggler	Calphade Smuggler
+V	calphade stable	Calphade Stable
+V	calphade tailor's shop	Calphade Tailor's Shop
+V	calphade tanner	Calphade Tanner
+V	calphadean defender	Calphadean Defender
+V	camp barber	Camp Barber
+V	camp carpenter	Camp Carpenter
+V	camp consumables	Camp Consumables
+V	camp craftsman	Camp Craftsman
+V	camp dyer	Camp Dyer
+V	camp gardener	Camp Gardener
+V	camp outfitter	Camp Outfitter
+V	camp provisions tent	Camp Provisions Tent
+V	camp rancher	Camp Rancher
+V	camp smithy	Camp Smithy
+V	camp stable	Camp Stable
+V	camp tailor	Camp Tailor
+V	camp wagonmaster	Camp Wagonmaster
+V	canalside farm owner	Canalside Farm Owner
+V	carl	Carl
+V	cartaine	Cartaine
+V	castiel	Castiel
+V	cathedral of demeniss	Cathedral of Demeniss
+V	cathedral of demeniss contribution office	Cathedral of Demeniss Contribution Office
+V	cobrin	Cobrin
+V	colby	Colby
+V	colin	Colin
+V	comrade dispatch tent	Comrade Dispatch Tent
+V	confessional	Confessional
+V	connor	Connor
+V	conrad	Conrad
+V	contact	Contact
+V	contribution office	Contribution Office
+V	cook	Cook
+V	cooks	Cooks
+V	cormac	Cormac
+V	cornfield farmhouse owner	Cornfield Farmhouse Owner
+V	cowbell ranch owner	Cowbell Ranch Owner
+V	craft equipment	Craft Equipment
+V	craig	Craig
+V	crimson desert fishing dock vendor	Crimson Desert Fishing Dock Vendor
+V	croft	Croft
+V	dalia	Dalia
+V	decorative stone merchant	Decorative Stone Merchant
+V	decorative stone shop	Decorative Stone Shop
+V	delesyia barber shop	Delesyia Barber Shop
+V	delesyia butchery	Delesyia Butchery
+V	delesyia cannonwright	Delesyia Cannonwright
+V	delesyia church	Delesyia Church
+V	delesyia contribution office	Delesyia Contribution Office
+V	delesyia equipment shop	Delesyia Equipment Shop
+V	delesyia fishing dock vendor	Delesyia Fishing Dock Vendor
+V	delesyia furniture shop	Delesyia Furniture Shop
+V	delesyia grocer's shop	Delesyia Grocer's Shop
+V	delesyia provisioner's shop	Delesyia Provisioner's Shop
+V	delesyia redwind merchant guild trading center	Delesyia Redwind Merchant Guild Trading Center
+V	delesyia saddlery	Delesyia Saddlery
+V	delesyia ship manager	Delesyia Ship Manager
+V	delesyia smithy	Delesyia Smithy
+V	delesyia smuggler	Delesyia Smuggler
+V	delesyia stable	Delesyia Stable
+V	delesyia tailor's shop	Delesyia Tailor's Shop
+V	delesyia tanner	Delesyia Tanner
+V	delesyia trade manager	Delesyia Trade Manager
+V	delesyia wagon workshop	Delesyia Wagon Workshop
+V	delesyia wholesale grocer's shop	Delesyia Wholesale Grocer's Shop
+V	delesyian guard	Delesyian Guard
+V	delesyian institute research director	Delesyian Institute Research Director
+V	delkin	Delkin
+V	demeniss barber shop	Demeniss Barber Shop
+V	demeniss butchery	Demeniss Butchery
+V	demeniss cannonwright	Demeniss Cannonwright
+V	demeniss castle contribution office	Demeniss Castle Contribution Office
+V	demeniss castle provisioner's shop	Demeniss Castle Provisioner's Shop
+V	demeniss contribution office	Demeniss Contribution Office
+V	demeniss equipment shop	Demeniss Equipment Shop
+V	demeniss fishing dock vendor	Demeniss Fishing Dock Vendor
+V	demeniss furniture shop	Demeniss Furniture Shop
+V	demeniss goldleaves' black market	Demeniss Goldleaves' Black Market
+V	demeniss port ship manager	Demeniss Port Ship Manager
+V	demeniss port ship outfitter	Demeniss Port Ship Outfitter
+V	demeniss port trade manager	Demeniss Port Trade Manager
+V	demeniss port wainwright	Demeniss Port Wainwright
+V	demeniss provisioner's shop	Demeniss Provisioner's Shop
+V	demeniss saddlery	Demeniss Saddlery
+V	demeniss smithy	Demeniss Smithy
+V	demeniss smuggler	Demeniss Smuggler
+V	demeniss stable	Demeniss Stable
+V	demeniss tailor's shop	Demeniss Tailor's Shop
+V	demeniss tanner	Demeniss Tanner
+V	demeniss tavern	Demeniss Tavern
+V	demeniss trade manager	Demeniss Trade Manager
+V	demeniss wagon workshop	Demeniss Wagon Workshop
+V	demeniss wholesale grocer's shop	Demeniss Wholesale Grocer's Shop
+V	demeniss wildlife park tailor's shop	Demeniss Wildlife Park Tailor's Shop
+V	demenissian guard	Demenissian Guard
+V	desert street vendor	Desert Street Vendor
+V	devella	Devella
+V	devin	Devin
+V	dewhaven research director	Dewhaven Research Director
+V	diederik	Diederik
+V	dispatch coordinator	Dispatch Coordinator
+V	donny	Donny
+V	drakbar	Drakbar
+V	drasso	Drasso
+V	driana	Driana
+V	duck ranch owner	Duck Ranch Owner
+V	dyehouse	Dyehouse
+V	dyer	Dyer
+V	east demeniss church	East Demeniss Church
+V	eastern hernand goldleaves' black market	Eastern Hernand Goldleaves' Black Market
+V	edmar	Edmar
+V	edmon	Edmon
+V	eldon	Eldon
+V	eldred	Eldred
+V	elemore vendor	Elemore Vendor
+V	elemore's contact	Elemore's Contact
+V	elise	Elise
+V	elowen	Elowen
+V	equinsher saddlery	Equinsher Saddlery
+V	equipment shop	Equipment Shop
+V	erik	Erik
+V	esford	Esford
+V	eustace	Eustace
+V	evander	Evander
+V	fabian	Fabian
+V	farm	Farm
+V	farmers' shop	Farmers' Shop
+V	fatima	Fatima
+V	fence	Fence
+V	fennheim	Fennheim
+V	fenton	Fenton
+V	finard	Finard
+V	finley	Finley
+V	finn	Finn
+V	fiona	Fiona
+V	fishing shop	Fishing Shop
+V	flint	Flint
+V	forrex	Forrex
+V	furniture shop	Furniture Shop
+V	gabriel	Gabriel
+V	gabrok	Gabrok
+V	galdor	Galdor
+V	galen	Galen
+V	gearmelt confectionery association goldleaves' black market	Gearmelt Confectionery Association Goldleaves' Black Market
+V	glenbright farm owner	Glenbright Farm Owner
+V	godwin	Godwin
+V	gorio	Gorio
+V	gorthak ironworks research director	Gorthak Ironworks Research Director
+V	grakon	Grakon
+V	grania	Grania
+V	grannard	Grannard
+V	greenfield farm owner	Greenfield Farm Owner
+V	greta	Greta
+V	greymane castle barber	Greymane Castle Barber
+V	greymane castle consumables	Greymane Castle Consumables
+V	greymane castle cook	Greymane Castle Cook
+V	greymane castle dyer	Greymane Castle Dyer
+V	greymane castle equipment shop	Greymane Castle Equipment Shop
+V	greymane castle furniture shop	Greymane Castle Furniture Shop
+V	greymane castle lapidarist	Greymane Castle Lapidarist
+V	greymane castle smithy	Greymane Castle Smithy
+V	greymane castle stable	Greymane Castle Stable
+V	greymane castle tailor's shop	Greymane Castle Tailor's Shop
+V	greymane castle wagonmaster	Greymane Castle Wagonmaster
+V	greymane cook	Greymane Cook
+V	greymane dyer	Greymane Dyer
+V	greymane equipment shop	Greymane Equipment Shop
+V	greymane jeweler	Greymane Jeweler
+V	greymane provisioner's shop	Greymane Provisioner's Shop
+V	greymane tailor's shop	Greymane Tailor's Shop
+V	grimnir's kuku shop	Grimnir's Kuku Shop
+V	grimrak	Grimrak
+V	grisle	Grisle
+V	grocer's shop	Grocer's Shop
+V	gromin	Gromin
+V	grond	Grond
+V	grovand	Grovand
+V	grover	Grover
+V	gunter	Gunter
+V	gurbit	Gurbit
+V	gwendolyn	Gwendolyn
+V	hadiza	Hadiza
+V	hailard	Hailard
+V	haldwin	Haldwin
+V	harlan	Harlan
+V	harris	Harris
+V	haverford	Haverford
+V	haverson	Haverson
+V	hayroof farm owner	Hayroof Farm Owner
+V	hayscent farm owner	Hayscent Farm Owner
+V	headstone workshop mineral vendor	Headstone Workshop Mineral Vendor
+V	helm shop	Helm Shop
+V	helmett	Helmett
+V	herbert	Herbert
+V	hernand barber shop	Hernand Barber Shop
+V	hernand butchery	Hernand Butchery
+V	hernand church	Hernand Church
+V	hernand contribution office	Hernand Contribution Office
+V	hernand equipment shop	Hernand Equipment Shop
+V	hernand farmhouse provisioner's shop	Hernand Farmhouse Provisioner's Shop
+V	hernand fishing dock vendor	Hernand Fishing Dock Vendor
+V	hernand furniture shop	Hernand Furniture Shop
+V	hernand goldleaves' black market	Hernand Goldleaves' Black Market
+V	hernand grocer's shop	Hernand Grocer's Shop
+V	hernand peddler	Hernand Peddler
+V	hernand saddlery	Hernand Saddlery
+V	hernand smithy	Hernand Smithy
+V	hernand smuggler	Hernand Smuggler
+V	hernand stable	Hernand Stable
+V	hernand tailor's shop	Hernand Tailor's Shop
+V	hernand tanner	Hernand Tanner
+V	hernand trade manager	Hernand Trade Manager
+V	hernand wagon workshop	Hernand Wagon Workshop
+V	hernandian guard	Hernandian Guard
+V	hernandian parish of solumen provisioner's shop	Hernandian Parish of Solumen Provisioner's Shop
+V	honeywood apiary owner	Honeywood Apiary Owner
+V	horse black market	Horse Black Market
+V	house alfonso equipment shop	House Alfonso Equipment Shop
+V	house azerian cannonwright	House Azerian Cannonwright
+V	house elemore grocer's shop	House Elemore Grocer's Shop
+V	house felix decorative stone merchant	House Felix Decorative Stone Merchant
+V	house grace tavern	House Grace Tavern
+V	house lanford equipment shop	House Lanford Equipment Shop
+V	house roberts's mineral vendor	House Roberts's Mineral Vendor
+V	house serkis equipment shop	House Serkis Equipment Shop
+V	house thorel tailor's shop	House Thorel Tailor's Shop
+V	house wells equipment shop	House Wells Equipment Shop
+V	hovels smuggler	Hovels Smuggler
+V	ironwood farm owner	Ironwood Farm Owner
+V	island trading post	Island Trading Post
+V	izvatu fortress butchery	Izvatu Fortress Butchery
+V	jasper	Jasper
+V	joaquin	Joaquin
+V	juan	Juan
+V	kairon	Kairon
+V	kamu	Kamu
+V	kathor	Kathor
+V	khalid	Khalid
+V	kharonso equipment shop	Kharonso Equipment Shop
+V	kharonso provisioner's shop	Kharonso Provisioner's Shop
+V	khron	Khron
+V	kiki	Kiki
+V	killiian	Killiian
+V	kuku item crafting and enhancement	Kuku Item Crafting and Enhancement
+V	lacey	Lacey
+V	lacey's secret shop	Lacey's Secret Shop
+V	lacus farm owner	Lacus Farm Owner
+V	lapidarist	Lapidarist
+V	lauendell	Lauendell
+V	laurick	Laurick
+V	leonard	Leonard
+V	leonne	Leonne
+V	leore	Leore
+V	leroy	Leroy
+V	linda	Linda
+V	linus	Linus
+V	livestock black market	Livestock Black Market
+V	livestock butcher	Livestock Butcher
+V	livestock registrar	Livestock Registrar
+V	livestock vendor	Livestock Vendor
+V	longleaf tribe grocer's shop	Longleaf Tribe Grocer's Shop
+V	lora	Lora
+V	lowell	Lowell
+V	lucianus	Lucianus
+V	ludic	Ludic
+V	lyle	Lyle
+V	lyselia	Lyselia
+V	maidon	Maidon
+V	malchor	Malchor
+V	mariana	Mariana
+V	marielle	Marielle
+V	marin	Marin
+V	markan	Markan
+V	marni token exchange	Marni Token Exchange
+V	marshell's contact	Marshell's Contact
+V	martina	Martina
+V	mathilde	Mathilde
+V	merrigan	Merrigan
+V	military trading post	Military Trading Post
+V	milou	Milou
+V	milton	Milton
+V	mineral shop	Mineral Shop
+V	miners' shop	Miners' Shop
+V	mirage merchant	Mirage Merchant
+V	monty	Monty
+V	muiquun smuggler	Muiquun Smuggler
+V	murray	Murray
+V	mysterious pot	Mysterious Pot
+V	mysterious shop	Mysterious Shop
+V	nasr	Nasr
+V	national delesyian institute equipment shop	National Delesyian Institute Equipment Shop
+V	nectarwood apiary owner	Nectarwood Apiary Owner
+V	ned	Ned
+V	nita	Nita
+V	nix	Nix
+V	norden	Norden
+V	norfix	Norfix
+V	nork	Nork
+V	northern hernand goldleaves' black market	Northern Hernand Goldleaves' Black Market
+V	northern street vendor	Northern Street Vendor
+V	nour	Nour
+V	odeck equipment shop	Odeck Equipment Shop
+V	odeck smuggler	Odeck Smuggler
+V	odeck tribe provisioner's shop	Odeck Tribe Provisioner's Shop
+V	olanelle	Olanelle
+V	olive	Olive
+V	oliver	Oliver
+V	olric	Olric
+V	omar	Omar
+V	pailune barber shop	Pailune Barber Shop
+V	pailune beighen provisioner's shop	Pailune Beighen Provisioner's Shop
+V	pailune butchery	Pailune Butchery
+V	pailune church	Pailune Church
+V	pailune contribution office	Pailune Contribution Office
+V	pailune equipment shop	Pailune Equipment Shop
+V	pailune fishing dock vendor	Pailune Fishing Dock Vendor
+V	pailune grocer's shop	Pailune Grocer's Shop
+V	pailune militia	Pailune Militia
+V	pailune militia consumables	Pailune Militia Consumables
+V	pailune provisioner's shop	Pailune Provisioner's Shop
+V	pailune saddlery	Pailune Saddlery
+V	pailune smithy	Pailune Smithy
+V	pailune smuggler	Pailune Smuggler
+V	pailune stable	Pailune Stable
+V	pailune tailor's shop	Pailune Tailor's Shop
+V	pailune tanner	Pailune Tanner
+V	pailune trading post	Pailune Trading Post
+V	pailune wagon workshop	Pailune Wagon Workshop
+V	palgar	Palgar
+V	patrigio	Patrigio
+V	patrigio's secret shop	Patrigio's Secret Shop
+V	peregrine	Peregrine
+V	perrin	Perrin
+V	pet furniture shop	Pet Furniture Shop
+V	pet shop	Pet Shop
+V	pollengarth apiary owner	Pollengarth Apiary Owner
+V	pororin research director	Pororin Research Director
+V	port delesyia ship outfitter	Port Delesyia Ship Outfitter
+V	produce shop	Produce Shop
+V	provisioner's shop	Provisioner's Shop
+V	provisions keeper	Provisions Keeper
+V	provisions trading post	Provisions Trading Post
+V	quacksalver's assisant	Quacksalver's Assisant
+V	quentin	Quentin
+V	rafi	Rafi
+V	ranch	Ranch
+V	rancher's shop	Rancher's Shop
+V	randelle	Randelle
+V	randolf	Randolf
+V	redrock farm owner	Redrock Farm Owner
+V	redsand farm owner	Redsand Farm Owner
+V	redwind merchant guild furniture shop	Redwind Merchant Guild Furniture Shop
+V	redwind merchant guild trading center	Redwind Merchant Guild Trading Center
+V	relic exchange	Relic Exchange
+V	remy	Remy
+V	renee	Renee
+V	research institute	Research Institute
+V	reventine church	Reventine Church
+V	reyard	Reyard
+V	reynard	Reynard
+V	rhett	Rhett
+V	richart	Richart
+V	rickmore	Rickmore
+V	rocco	Rocco
+V	roger	Roger
+V	ronan	Ronan
+V	ronnard	Ronnard
+V	ronnie	Ronnie
+V	rowan	Rowan
+V	royal trading	Royal Trading
+V	royal trading post	Royal Trading Post
+V	rustleleaf farm owner	Rustleleaf Farm Owner
+V	saddlecap ranch owner	Saddlecap Ranch Owner
+V	saddlery	Saddlery
+V	saddlewind ranch smuggler	Saddlewind Ranch Smuggler
+V	sage of the desert equipment shop	Sage of the Desert Equipment Shop
+V	saltroad camp smuggler	Saltroad Camp Smuggler
+V	scholastone brewer	Scholastone Brewer
+V	scholastone church	Scholastone Church
+V	scholastone contribution office	Scholastone Contribution Office
+V	scholastone research institute	Scholastone Research Institute
+V	secret shops	Secret Shops
+V	seedrow farm owner	Seedrow Farm Owner
+V	seratien	Seratien
+V	ship manager	Ship Manager
+V	ship outfitter	Ship Outfitter
+V	silvermoon fishing dock vendor	Silvermoon Fishing Dock Vendor
+V	skaldar	Skaldar
+V	skeint	Skeint
+V	skoghorn equipment shop	Skoghorn Equipment Shop
+V	skoghorn farm owner	Skoghorn Farm Owner
+V	skoghorn provisioner's shop	Skoghorn Provisioner's Shop
+V	skoghorn tribe butchery	Skoghorn Tribe Butchery
+V	sky galleon vargon merchant	Sky Galleon Vargon Merchant
+V	sky galleon vargon shop	Sky Galleon Vargon Shop
+V	slopeseed farm owner	Slopeseed Farm Owner
+V	slynk	Slynk
+V	slywek	Slywek
+V	smithy	Smithy
+V	smuggler	Smuggler
+V	solan	Solan
+V	solham	Solham
+V	southern hernand goldleaves' black market	Southern Hernand Goldleaves' Black Market
+V	southern street vendor	Southern Street Vendor
+V	springdale farm owner	Springdale Farm Owner
+V	st. halssius's house of healing provisioner's shop	St. Halssius's House of Healing Provisioner's Shop
+V	st. halssius's house of healing smuggler	St. Halssius's House of Healing Smuggler
+V	stable	Stable
+V	stargazers' tavern	Stargazers' Tavern
+V	statue shop	Statue Shop
+V	statue vendor	Statue Vendor
+V	stelecrest	Stelecrest
+V	stephen	Stephen
+V	stjar clan fishing vendor	Stjar Clan Fishing Vendor
+V	stoneward harbor ship manager	Stoneward Harbor Ship Manager
+V	stoneward harbor wainwright	Stoneward Harbor Wainwright
+V	stoneward trade manager	Stoneward Trade Manager
+V	stonewell farm owner	Stonewell Farm Owner
+V	street shop	Street Shop
+V	street vendor	Street Vendor
+V	stronghelm forge equipment shop	Stronghelm Forge Equipment Shop
+V	sulivan	Sulivan
+V	sumore	Sumore
+V	sunset valley farm owner	Sunset Valley Farm Owner
+V	svinholt ranch owner	Svinholt Ranch Owner
+V	tailor's shop	Tailor's Shop
+V	tannery	Tannery
+V	tariv equipment shop	Tariv Equipment Shop
+V	tariv sorcerer provisioner's shop	Tariv Sorcerer Provisioner's Shop
+V	tariv tailor's shop	Tariv Tailor's Shop
+V	taron	Taron
+V	tavern	Tavern
+V	temir	Temir
+V	terianne	Terianne
+V	tess	Tess
+V	theoric	Theoric
+V	thomas	Thomas
+V	thrak	Thrak
+V	timber trading post	Timber Trading Post
+V	timberton ranch owner	Timberton Ranch Owner
+V	tina	Tina
+V	tobit	Tobit
+V	tommaso barber shop	Tommaso Barber Shop
+V	tommaso contribution office	Tommaso Contribution Office
+V	tommaso equipment shop	Tommaso Equipment Shop
+V	tommaso grocer's shop	Tommaso Grocer's Shop
+V	tommaso mineral vendor	Tommaso Mineral Vendor
+V	tommaso provisioner's shop	Tommaso Provisioner's Shop
+V	tommaso saddlery	Tommaso Saddlery
+V	tommaso smithy	Tommaso Smithy
+V	tommaso smuggler	Tommaso Smuggler
+V	tommaso stable	Tommaso Stable
+V	tommaso tailor's shop	Tommaso Tailor's Shop
+V	tommaso trade manager	Tommaso Trade Manager
+V	tommaso wagon workshop	Tommaso Wagon Workshop
+V	tommasoan guard	Tommasoan Guard
+V	torgel	Torgel
+V	torian	Torian
+V	trade goods black market	Trade Goods Black Market
+V	trade manager	Trade Manager
+V	trading center	Trading Center
+V	trading stall	Trading Stall
+V	tranan	Tranan
+V	trolmagg	Trolmagg
+V	ugmon	Ugmon
+V	urdavah research director	Urdavah Research Director
+V	urdavah trade manager	Urdavah Trade Manager
+V	urdavah wagon workshop	Urdavah Wagon Workshop
+V	valentine	Valentine
+V	vancel	Vancel
+V	varin	Varin
+V	varis	Varis
+V	varnia barber shop	Varnia Barber Shop
+V	varnia contribution office	Varnia Contribution Office
+V	varnia equipment shop	Varnia Equipment Shop
+V	varnia grocer's shop	Varnia Grocer's Shop
+V	varnia provisioner's shop	Varnia Provisioner's Shop
+V	varnia saddlery	Varnia Saddlery
+V	varnia smithy	Varnia Smithy
+V	varnia smuggler	Varnia Smuggler
+V	varnia stable	Varnia Stable
+V	varnia tailor's shop	Varnia Tailor's Shop
+V	varnia tavern	Varnia Tavern
+V	varnia wagon workshop	Varnia Wagon Workshop
+V	varnian guard	Varnian Guard
+V	vellua butchery	Vellua Butchery
+V	vellua contact	Vellua Contact
+V	vellua dock wainwright	Vellua Dock Wainwright
+V	vellua farm owner	Vellua Farm Owner
+V	vellua provisioner's shop	Vellua Provisioner's Shop
+V	vellua ranch owner	Vellua Ranch Owner
+V	vellua ship manager	Vellua Ship Manager
+V	vellua tanner	Vellua Tanner
+V	vex	Vex
+V	vincent	Vincent
+V	virel	Virel
+V	vivian	Vivian
+V	wagon black market	Wagon Black Market
+V	wagonmaster	Wagonmaster
+V	wainwright	Wainwright
+V	west demeniss church	West Demeniss Church
+V	whitemill farm owner	Whitemill Farm Owner
+V	wholesale grocer's shop	Wholesale Grocer's Shop
+V	wilmer	Wilmer
+V	windrose farm owner	Windrose Farm Owner
+V	winston	Winston
+V	witch's lair	Witch's Lair
+V	witch's workshop	Witch's Workshop
+V	wolfram	Wolfram
+V	woodcutters' shop	Woodcutters' Shop
+V	zara	Zara
+V	zargon	Zargon
+R	abandoned castaway cave	Abandoned Castaway Cave
+R	abandoned guard's old house	Abandoned Guard's Old House
+R	abandoned tanner's old house	Abandoned Tanner's Old House
+R	abandoned traveler's old house	Abandoned Traveler's Old House
+R	abyss	Abyss
+R	abyss impact site	Abyss Impact Site
+R	abyss nexus	Abyss Nexus
+R	aeronautical research base	Aeronautical Research Base
+R	akapen	Akapen
+R	alabaster bridge	Alabaster Bridge
+R	alfonso estate	Alfonso Estate
+R	altar of solitude	Altar of Solitude
+R	ancient mine site ruins i	Ancient Mine Site Ruins I
+R	ancient mine site ruins ii	Ancient Mine Site Ruins II
+R	ancient mine site ruins iii	Ancient Mine Site Ruins III
+R	ancient mine site ruins iv	Ancient Mine Site Ruins IV
+R	ancient mine site ruins v	Ancient Mine Site Ruins V
+R	ancient mine site ruins vi	Ancient Mine Site Ruins VI
+R	ancient mine site ruins vii	Ancient Mine Site Ruins VII
+R	ancient mine site ruins viii	Ancient Mine Site Ruins VIII
+R	ancient rift	Ancient Rift
+R	ancient rift cave	Ancient Rift Cave
+R	ancient ruins cave of lingering breath	Ancient Ruins Cave of Lingering Breath
+R	ancient sealed gate	Ancient Sealed Gate
+R	ancient's heart cave	Ancient's Heart Cave
+R	antumbra ritual grounds	Antumbra Ritual Grounds
+R	anvil basin	Anvil Basin
+R	anvil hill	Anvil Hill
+R	anvil hill gust cave	Anvil Hill Gust Cave
+R	anvil hill pond	Anvil Hill Pond
+R	anvil hill stoneback crab cave	Anvil Hill Stoneback Crab Cave
+R	anvil riverside	Anvil Riverside
+R	anvil riverside terrace	Anvil Riverside Terrace
+R	arboria	Arboria
+R	arboria castle	Arboria Castle
+R	arboria craftshop	Arboria Craftshop
+R	arboria forest	Arboria Forest
+R	arboria spider cave	Arboria Spider Cave
+R	arcosa	Arcosa
+R	arcosa trade depot	Arcosa Trade Depot
+R	arehaza cave	Arehaza Cave
+R	arima-jahr camp	Arima-jahr Camp
+R	arroweye posthouse	Arroweye Posthouse
+R	arrowhead rock	Arrowhead Rock
+R	asaha-ram camp	Asaha-ram Camp
+R	ascetic's rest	Ascetic's Rest
+R	ashclaw gate	Ashclaw Gate
+R	ashclaw keep	Ashclaw Keep
+R	ashclaw outpost	Ashclaw Outpost
+R	ashclaw slave camp	Ashclaw Slave Camp
+R	ashergold dyehouse	Ashergold Dyehouse
+R	ator's hidden cave	Ator's Hidden Cave
+R	ator's hidden underwater cave	Ator's Hidden Underwater Cave
+R	auronui island	Auronui Island
+R	axiom archive	Axiom Archive
+R	azerian estate	Azerian Estate
+R	azerian manor	Azerian Manor
+R	azure moon labyrinth	Azure Moon Labyrinth
+R	baisun-jahr camp	Baisun-jahr Camp
+R	bamboo forest	Bamboo Forest
+R	bamboo forest seonangdang	Bamboo Forest Seonangdang
+R	batihar	Batihar
+R	bay of abundance	Bay of Abundance
+R	bay of abundance cave	Bay of Abundance Cave
+R	bay of steel	Bay of Steel
+R	beardtree cave	Beardtree Cave
+R	beardtree hills	Beardtree Hills
+R	beast hunters' camp	Beast Hunters' Camp
+R	beaver habitat	Beaver Habitat
+R	beggar's end	Beggar's End
+R	begonia patch	Begonia Patch
+R	beighen	Beighen
+R	beighen candlery	Beighen Candlery
+R	beighen weavery	Beighen Weavery
+R	belcross kelp forest	Belcross Kelp Forest
+R	bellanor beacon	Bellanor Beacon
+R	bellanor hunting grounds	Bellanor Hunting Grounds
+R	benus bandit camp	Benus Bandit Camp
+R	benus river	Benus River
+R	bergel island	Bergel Island
+R	black bears' hideout	Black Bears' Hideout
+R	black claw cave	Black Claw Cave
+R	black forest	Black Forest
+R	black wall	Black Wall
+R	black wall basin	Black Wall Basin
+R	blade cavern	Blade Cavern
+R	bloodsteel camp	Bloodsteel Camp
+R	bloodsteel north gate	Bloodsteel North Gate
+R	bloodsteel south gate	Bloodsteel South Gate
+R	bloodsucker's hollow	Bloodsucker's Hollow
+R	bloomwood ranch	Bloomwood Ranch
+R	blue thicket	Blue Thicket
+R	bluebell farm	Bluebell Farm
+R	bluemont cask house	Bluemont Cask House
+R	bluemont manor	Bluemont Manor
+R	boomveld bombworks	Boomveld Bombworks
+R	border's end	Border's End
+R	bordig camp	Bordig Camp
+R	bordig ruins	Bordig Ruins
+R	bounty's net	Bounty's Net
+R	bowsprit cape	Bowsprit Cape
+R	bowsprit cape hollow	Bowsprit Cape Hollow
+R	bradenfern farm	Bradenfern Farm
+R	bravgork shipyard	Bravgork Shipyard
+R	breesman pasture	Breesman Pasture
+R	breezeblown brook	Breezeblown Brook
+R	breezeblown knoll	Breezeblown Knoll
+R	breezeblown knoll cave	Breezeblown Knoll Cave
+R	brimstone lake watchtower	Brimstone Lake Watchtower
+R	brimstone springs	Brimstone Springs
+R	brinewind haven	Brinewind Haven
+R	brontide gorge	Brontide Gorge
+R	brookfield manor	Brookfield Manor
+R	brookfield marketplace	Brookfield Marketplace
+R	burhum	Burhum
+R	burnhand quarry	Burnhand Quarry
+R	bursada castle ruins	Bursada Castle Ruins
+R	bursada temple ruins	Bursada Temple Ruins
+R	byron estate	Byron Estate
+R	cabin of solitude	Cabin of Solitude
+R	cacao farm	Cacao Farm
+R	cairn house	Cairn House
+R	caledora	Caledora
+R	calphade beacon	Calphade Beacon
+R	calphade castle	Calphade Castle
+R	calphade farmhouse	Calphade Farmhouse
+R	calphade gate	Calphade Gate
+R	calphade gunpowder mill	Calphade Gunpowder Mill
+R	calphade logging camp	Calphade Logging Camp
+R	calphade north gate	Calphade North Gate
+R	calphade northern depot	Calphade Northern Depot
+R	calphade outpost	Calphade Outpost
+R	calphade siege armory	Calphade Siege Armory
+R	calphade south gate	Calphade South Gate
+R	calphade southern depot	Calphade Southern Depot
+R	calphade training field	Calphade Training Field
+R	calphadean territory	Calphadean Territory
+R	camp bjornlund	Camp Bjornlund
+R	canalside farm	Canalside Farm
+R	candle rocks	Candle Rocks
+R	canyon crevice cave	Canyon Crevice Cave
+R	capra pasture	Capra Pasture
+R	carcano island	Carcano Island
+R	cascade grotto	Cascade Grotto
+R	castaway's hideout	Castaway's Hideout
+R	castaway's shelter	Castaway's Shelter
+R	castaway's soggy shelter	Castaway's Soggy Shelter
+R	castle ruins crypt	Castle Ruins Crypt
+R	castlewood ruins	Castlewood Ruins
+R	cathedral of demeniss	Cathedral of Demeniss
+R	cattlefold ranch	Cattlefold Ranch
+R	cave of desire	Cave of Desire
+R	cave of nirvana	Cave of Nirvana
+R	cave of oblivion	Cave of Oblivion
+R	cave of passing sea breezes	Cave of Passing Sea Breezes
+R	cave of silence	Cave of Silence
+R	cave of the ancients	Cave of the Ancients
+R	cave of the sun	Cave of the Sun
+R	cave of truth	Cave of Truth
+R	central calphade guard post	Central Calphade Guard Post
+R	central denn river basin	Central Denn River Basin
+R	central waters	Central Waters
+R	chaos forest	Chaos Forest
+R	chattering rocks	Chattering Rocks
+R	chittering forest	Chittering Forest
+R	church of calphade	Church of Calphade
+R	church of delesyia	Church of Delesyia
+R	church of east demeniss	Church of East Demeniss
+R	church of east demeniss chambers	Church of East Demeniss Chambers
+R	church of hernand	Church of Hernand
+R	church of vellua	Church of Vellua
+R	church of west demeniss	Church of West Demeniss
+R	citadel of the forgotten king	Citadel of the Forgotten King
+R	city of calphade	City of Calphade
+R	city of delesyia	City of Delesyia
+R	city of demeniss	City of Demeniss
+R	city of pailune	City of Pailune
+R	city of tommaso	City of Tommaso
+R	city of varnia	City of Varnia
+R	claggy chasm	Claggy Chasm
+R	clay urn necropolis	Clay Urn Necropolis
+R	cliff cabin	Cliff Cabin
+R	cliff of despair	Cliff of Despair
+R	cliffside gold mine	Cliffside Gold Mine
+R	cliffside ruins	Cliffside Ruins
+R	cliffwalk watchtower	Cliffwalk Watchtower
+R	clockwork heart	Clockwork Heart
+R	cloister of enlightenment	Cloister of Enlightenment
+R	cloister of ruination	Cloister of Ruination
+R	cloudmist cave	Cloudmist Cave
+R	cloven hoof isle	Cloven Hoof Isle
+R	coalvale workshop	Coalvale Workshop
+R	coast windmill watchtower zone	Coast Windmill Watchtower Zone
+R	coastal waterfall cave	Coastal Waterfall Cave
+R	communal training grounds	Communal Training Grounds
+R	continent of pywel	Continent of Pywel
+R	coral pillar shadow cave	Coral Pillar Shadow Cave
+R	coral reef	Coral Reef
+R	coral reef colony	Coral Reef Colony
+R	coral sea	Coral Sea
+R	coralwood grotto	Coralwood Grotto
+R	cornfield farmhouse	Cornfield Farmhouse
+R	corridor of the void	Corridor of the Void
+R	courtyard of precision	Courtyard of Precision
+R	cowbell ranch	Cowbell Ranch
+R	cozy shaded cave	Cozy Shaded Cave
+R	cradle of the lonely peak	Cradle of the Lonely Peak
+R	cradle of truth	Cradle of Truth
+R	crescent camp	Crescent Camp
+R	crescent cave	Crescent Cave
+R	crescent lake	Crescent Lake
+R	crescent skybridge	Crescent Skybridge
+R	crimson cliff cave	Crimson Cliff Cave
+R	crimson desert	Crimson Desert
+R	crimson desert ancestors' ruins	Crimson Desert Ancestors' Ruins
+R	crimson desert witch's hideout	Crimson Desert Witch's Hideout
+R	crimson lake	Crimson Lake
+R	crimson mountains	Crimson Mountains
+R	crimson mountains fortress	Crimson Mountains Fortress
+R	crimson mountains gold mine	Crimson Mountains Gold Mine
+R	crimson soul cave	Crimson Soul Cave
+R	crimson wall	Crimson Wall
+R	crimson wall depot	Crimson Wall Depot
+R	crookstone crag	Crookstone Crag
+R	crossroads of uncertainty	Crossroads of Uncertainty
+R	crow's nest	Crow's Nest
+R	crowtalon isle	Crowtalon Isle
+R	crumbling rock cave	Crumbling Rock Cave
+R	crystal crown cave	Crystal Crown Cave
+R	daggerhead monolith	Daggerhead Monolith
+R	damp cave of the marauders	Damp Cave of the Marauders
+R	dangsan tree	Dangsan Tree
+R	dawn cave	Dawn Cave
+R	dawnreach	Dawnreach
+R	dead coral sea	Dead Coral Sea
+R	deadfire mountain	Deadfire Mountain
+R	death's grip cave	Death's Grip Cave
+R	deepfog basin	Deepfog Basin
+R	deepfog basin mistwind cavern	Deepfog Basin Mistwind Cavern
+R	deeproot cave	Deeproot Cave
+R	deepwoods	Deepwoods
+R	deepwoods bandit camp	Deepwoods Bandit Camp
+R	deepwoods beacon	Deepwoods Beacon
+R	delesyia	Delesyia
+R	delesyia ancient waterway	Delesyia Ancient Waterway
+R	delesyia beacon	Delesyia Beacon
+R	delesyia castle	Delesyia Castle
+R	delesyia dyehouse	Delesyia Dyehouse
+R	delesyia rivermouth	Delesyia Rivermouth
+R	delesyia south gate	Delesyia South Gate
+R	delesyia west gate	Delesyia West Gate
+R	delesyian territory	Delesyian Territory
+R	demeniss	Demeniss
+R	demeniss ancestors' ruins	Demeniss Ancestors' Ruins
+R	demeniss armory	Demeniss Armory
+R	demeniss barracks	Demeniss Barracks
+R	demeniss castle	Demeniss Castle
+R	demeniss horse fair	Demeniss Horse Fair
+R	demeniss orphanage	Demeniss Orphanage
+R	demeniss port	Demeniss Port
+R	demeniss supply camp	Demeniss Supply Camp
+R	demeniss tribunal	Demeniss Tribunal
+R	demeniss underground storage	Demeniss Underground Storage
+R	demeniss wildlife park	Demeniss Wildlife Park
+R	den of the skytorns	Den of the Skytorns
+R	dendrobium orchid patch	Dendrobium Orchid Patch
+R	denn river	Denn River
+R	denn river bandit camp	Denn River Bandit Camp
+R	denn river estuary	Denn River Estuary
+R	desert fragment	Desert Fragment
+R	desert freesword camp	Desert Freesword Camp
+R	desert lake gold mine	Desert Lake Gold Mine
+R	desert ruins	Desert Ruins
+R	desolate monolith altar	Desolate Monolith Altar
+R	desolate wyvern nest	Desolate Wyvern Nest
+R	dewhaven east gate	Dewhaven East Gate
+R	dewhaven keep	Dewhaven Keep
+R	dewhaven logging camp	Dewhaven Logging Camp
+R	dewhaven territory	Dewhaven Territory
+R	dimensional bonds	Dimensional Bonds
+R	dimensional labyrinth	Dimensional Labyrinth
+R	disconnected truth	Disconnected Truth
+R	dragon's breath cave	Dragon's Breath Cave
+R	dragon's stone chamber	Dragon's Stone Chamber
+R	drainage pipes	Drainage Pipes
+R	drakesfall castle	Drakesfall Castle
+R	drakesfall dungeon	Drakesfall Dungeon
+R	drakesfall gorge	Drakesfall Gorge
+R	drakesfall watchtower zone	Drakesfall Watchtower Zone
+R	drangar island	Drangar Island
+R	dried-up canal	Dried-Up Canal
+R	drywind valley	Drywind Valley
+R	drywind valley cave	Drywind Valley Cave
+R	drywind valley watchtower zone	Drywind Valley Watchtower Zone
+R	duchy of hernand	Duchy of Hernand
+R	dunbaria patch	Dunbaria Patch
+R	duskway camp	Duskway Camp
+R	duskwood	Duskwood
+R	duskwood cave	Duskwood Cave
+R	dustwind plateau	Dustwind Plateau
+R	duzhar	Duzhar
+R	easelbury	Easelbury
+R	east sea of pywel	East Sea of Pywel
+R	eastern court	Eastern Court
+R	eastern goblin camp	Eastern Goblin Camp
+R	eastern hills	Eastern Hills
+R	eastern hills cave	Eastern Hills Cave
+R	eastern outpost	Eastern Outpost
+R	echidna cave	Echidna Cave
+R	echoing tunnel	Echoing Tunnel
+R	echoing waves cave	Echoing Waves Cave
+R	edge of the sandstorm	Edge of the Sandstorm
+R	elderglen plantation	Elderglen Plantation
+R	eldertree research camp	Eldertree Research Camp
+R	elemore estate	Elemore Estate
+R	embernest beacon	Embernest Beacon
+R	emberwind workshop	Emberwind Workshop
+R	equinsher saddlery	Equinsher Saddlery
+R	estra island	Estra Island
+R	estuary dock	Estuary Dock
+R	ether fragment	Ether Fragment
+R	ether rest	Ether Rest
+R	ethereal altar plateau	Ethereal Altar Plateau
+R	ethereal pathway	Ethereal Pathway
+R	everfrost	Everfrost
+R	everfrost basin	Everfrost Basin
+R	everfrost cave	Everfrost Cave
+R	everfrost watchtower	Everfrost Watchtower
+R	excavation watchtower	Excavation Watchtower
+R	experiment facility	Experiment Facility
+R	eye of ice	Eye of Ice
+R	fading wavesong cave	Fading Wavesong Cave
+R	fallen abyss	Fallen Abyss
+R	faraj	Faraj
+R	finhold netmakers	Finhold Netmakers
+R	firefly haven cave	Firefly Haven Cave
+R	firesand helmhole	Firesand Helmhole
+R	first-finger lake	First-Finger Lake
+R	fisher's haven	Fisher's Haven
+R	fissured underwater cave	Fissured Underwater Cave
+R	fistboulder lake	Fistboulder Lake
+R	five-finger mountain	Five-Finger Mountain
+R	flame knights' castle	Flame Knights' Castle
+R	fleet of archives	Fleet of Archives
+R	flooded watchtower's depths	Flooded Watchtower's Depths
+R	florindale	Florindale
+R	flying fortress orbian	Flying Fortress Orbian
+R	forebearer's barrens	Forebearer's Barrens
+R	forentin lodge	Forentin Lodge
+R	forest of wolves	Forest of Wolves
+R	forgotten altar	Forgotten Altar
+R	forgotten ocean ruins	Forgotten Ocean Ruins
+R	forgotten pirate cave	Forgotten Pirate Cave
+R	forgotten razanui cave	Forgotten Razanui Cave
+R	forgotten tomb	Forgotten Tomb
+R	forgotten watchtower	Forgotten Watchtower
+R	forgotten wyvern nest	Forgotten Wyvern Nest
+R	forsaken altar cave	Forsaken Altar Cave
+R	forsaken wyvern nest	Forsaken Wyvern Nest
+R	fort anvil	Fort Anvil
+R	fort askelund	Fort Askelund
+R	fort hellwood	Fort Hellwood
+R	fort hellwood cliff watchtower	Fort Hellwood Cliff Watchtower
+R	fort ironclad	Fort Ironclad
+R	fort manub	Fort Manub
+R	fort musket	Fort Musket
+R	fort perwin	Fort Perwin
+R	fort warspike	Fort Warspike
+R	fort windridge	Fort Windridge
+R	fossilhorn totem	Fossilhorn Totem
+R	founder's rest	Founder's Rest
+R	freesword dwelling	Freesword Dwelling
+R	freshwater	Freshwater
+R	frostbitten paradise	Frostbitten Paradise
+R	frostclaw cave	Frostclaw Cave
+R	frosthold	Frosthold
+R	frosthold entrance	Frosthold Entrance
+R	frosthold pass	Frosthold Pass
+R	frostpierce cave	Frostpierce Cave
+R	frostwind cave	Frostwind Cave
+R	frowde camp	Frowde Camp
+R	frozen soul cave	Frozen Soul Cave
+R	fullharvest farm	Fullharvest Farm
+R	furlington farm	Furlington Farm
+R	gale of judgment cave	Gale of Judgment Cave
+R	garden of trials	Garden of Trials
+R	garrison converter	Garrison Converter
+R	gate of peace	Gate of Peace
+R	gate of peace: northern camp	Gate of Peace: Northern Camp
+R	gate of peace: western camp	Gate of Peace: Western Camp
+R	gate to advancement	Gate to Advancement
+R	gearmelt confectionery	Gearmelt Confectionery
+R	gearmelt confectionery storehouse	Gearmelt Confectionery Storehouse
+R	gearmelt trading post	Gearmelt Trading Post
+R	gentle sea breeze cave	Gentle Sea Breeze Cave
+R	gentle wavesong cave	Gentle Wavesong Cave
+R	ghadir-jahr camp	Ghadir-jahr Camp
+R	ghostrock forest	Ghostrock Forest
+R	giant totem	Giant Totem
+R	giant's whispers cave	Giant's Whispers Cave
+R	giant's yard	Giant's Yard
+R	giant's yard outpost camp	Giant's Yard Outpost Camp
+R	giant's yard researchers camp	Giant's Yard Researchers Camp
+R	giant's yard resource camp	Giant's Yard Resource Camp
+R	giant's yard watchtower	Giant's Yard Watchtower
+R	glenbright farm	Glenbright Farm
+R	glenbright manor	Glenbright Manor
+R	gloomy forest	Gloomy Forest
+R	gloomy forest watchtower zone	Gloomy Forest Watchtower Zone
+R	glowing mushroom cave	Glowing Mushroom Cave
+R	glowing mushroom passage	Glowing Mushroom Passage
+R	golden basement	Golden Basement
+R	golden gallop racecourse	Golden Gallop Racecourse
+R	golden plains	Golden Plains
+R	golden trading post	Golden Trading Post
+R	goldenfist arena	Goldenfist Arena
+R	goldleaf guildhouse	Goldleaf Guildhouse
+R	gorgerock watchtower	Gorgerock Watchtower
+R	gorthak copper mine i	Gorthak Copper Mine I
+R	gorthak copper mine ii	Gorthak Copper Mine II
+R	gorthak copper mine iii	Gorthak Copper Mine III
+R	gorthak copper mine iv	Gorthak Copper Mine IV
+R	gorthak copper mine v	Gorthak Copper Mine V
+R	gorthak copper mine vi	Gorthak Copper Mine VI
+R	gorthak gate	Gorthak Gate
+R	gorthak ironworks	Gorthak Ironworks
+R	gorthak logging camp	Gorthak Logging Camp
+R	gorthak territory	Gorthak Territory
+R	gorthak warehouse	Gorthak Warehouse
+R	grace estate	Grace Estate
+R	grace falls expedition camp	Grace Falls Expedition Camp
+R	great coral reef	Great Coral Reef
+R	great hydrothermal vents	Great Hydrothermal Vents
+R	great ocean's scar cave	Great Ocean's Scar Cave
+R	great rocky reef	Great Rocky Reef
+R	great tree root cave	Great Tree Root Cave
+R	great trench	Great Trench
+R	green cliff watchtower	Green Cliff Watchtower
+R	greenfield bandit camp	Greenfield Bandit Camp
+R	greenfield farm	Greenfield Farm
+R	greenfield gorge	Greenfield Gorge
+R	greenfield highlands	Greenfield Highlands
+R	greenfield highlands camp	Greenfield Highlands Camp
+R	greenpond farm	Greenpond Farm
+R	grey forest sea cave	Grey Forest Sea Cave
+R	grey rock dock	Grey Rock Dock
+R	grey rock quarry	Grey Rock Quarry
+R	greymane shrine	Greymane Shrine
+R	grunlore outpost	Grunlore Outpost
+R	guardian's cave	Guardian's Cave
+R	halbert harpoonery	Halbert Harpoonery
+R	hall of the masterless throne	Hall of the Masterless Throne
+R	halssius apothecary	Halssius Apothecary
+R	halssius conflux	Halssius Conflux
+R	halssius ranch	Halssius Ranch
+R	halssius trading post	Halssius Trading Post
+R	hangman's pass	Hangman's Pass
+R	hariyah-ram camp	Hariyah-ram Camp
+R	harpy nest	Harpy Nest
+R	haunted hill	Haunted Hill
+R	haunted hill camp	Haunted Hill Camp
+R	haven of the forgotten castaway	Haven of the Forgotten Castaway
+R	hawkstone ruins	Hawkstone Ruins
+R	hayroof farm	Hayroof Farm
+R	hayscent farm	Hayscent Farm
+R	hazran	Hazran
+R	headstone workshop	Headstone Workshop
+R	heart of arehaza	Heart of Arehaza
+R	heart of the saint	Heart of the Saint
+R	hellwood inner gate	Hellwood Inner Gate
+R	hellwood outer gate	Hellwood Outer Gate
+R	helmara	Helmara
+R	hernand	Hernand
+R	hernand bandits' base	Hernand Bandits' Base
+R	hernand bandits' outpost	Hernand Bandits' Outpost
+R	hernand castle	Hernand Castle
+R	hernand east gate	Hernand East Gate
+R	hernand farmhouse	Hernand Farmhouse
+R	hernand highlands	Hernand Highlands
+R	hernand highlands cave	Hernand Highlands Cave
+R	hernand north gate	Hernand North Gate
+R	hernand pond	Hernand Pond
+R	hernand residence	Hernand Residence
+R	hernand sewers	Hernand Sewers
+R	hernand town	Hernand Town
+R	hernandian territory	Hernandian Territory
+R	hexe sanctuary	Hexe Sanctuary
+R	hidden cave	Hidden Cave
+R	hidden chamber of wisdom	Hidden Chamber of Wisdom
+R	hidden grove ranch	Hidden Grove Ranch
+R	hidden prison of demeniss	Hidden Prison of Demeniss
+R	hidden ruins of the quarry	Hidden Ruins of the Quarry
+R	hilgard outpost	Hilgard Outpost
+R	hills of no return	Hills of No Return
+R	hillside manor	Hillside Manor
+R	hoenmark ruins	Hoenmark Ruins
+R	hollow haven	Hollow Haven
+R	honeywood apiary	Honeywood Apiary
+R	hoof cleft cave	Hoof Cleft Cave
+R	hook rapids	Hook Rapids
+R	horseshoe lake	Horseshoe Lake
+R	horseshoe lake burrow	Horseshoe Lake Burrow
+R	horseshoe lake perch	Horseshoe Lake Perch
+R	howling hill	Howling Hill
+R	howling hollow	Howling Hollow
+R	howling precipice	Howling Precipice
+R	howlsands camp	Howlsands Camp
+R	hunter's cabin	Hunter's Cabin
+R	hushed stone crab cave	Hushed Stone Crab Cave
+R	hushwave haven	Hushwave Haven
+R	hushwind hills	Hushwind Hills
+R	hydrothermal vents	Hydrothermal Vents
+R	hyena den	Hyena Den
+R	ice cradle	Ice Cradle
+R	iceblade cave	Iceblade Cave
+R	icemoor castle ruins	Icemoor Castle Ruins
+R	icewatch altar	Icewatch Altar
+R	iguana hatchery	Iguana Hatchery
+R	iliya island	Iliya Island
+R	inksworth bindery	Inksworth Bindery
+R	iron mask prison	Iron Mask Prison
+R	ironbarrel armory	Ironbarrel Armory
+R	ironhammer posthouse	Ironhammer Posthouse
+R	ironwood basin plain	Ironwood Basin Plain
+R	ironwood cape	Ironwood Cape
+R	ironwood farm	Ironwood Farm
+R	ironwood farmhouse	Ironwood Farmhouse
+R	ironwood forest	Ironwood Forest
+R	ironwood pottery	Ironwood Pottery
+R	ironwood shore	Ironwood Shore
+R	ivory marches hearth	Ivory Marches Hearth
+R	ivynook	Ivynook
+R	izvatu fortress	Izvatu Fortress
+R	jijeong grotto	Jijeong Grotto
+R	jijeong rock	Jijeong Rock
+R	jijeong temple	Jijeong Temple
+R	jijeong temple pagoda	Jijeong Temple Pagoda
+R	jungle research camp	Jungle Research Camp
+R	karin quarry	Karin Quarry
+R	khafi-jahr camp	Khafi-jahr Camp
+R	kharati-ram camp	Kharati-ram Camp
+R	kharonso	Kharonso
+R	kilnden workshop	Kilnden Workshop
+R	king's rest cavern	King's Rest Cavern
+R	kingdom of demeniss	Kingdom of Demeniss
+R	kingshield dig site	Kingshield Dig Site
+R	kingshield falls cave	Kingshield Falls Cave
+R	kingshield mountains	Kingshield Mountains
+R	krall foundry	Krall Foundry
+R	kuhte-ram camp	Kuhte-ram Camp
+R	laboratorium lookout	Laboratorium Lookout
+R	lacus farm	Lacus Farm
+R	lake amata	Lake Amata
+R	lake ironwood	Lake Ironwood
+R	lake kharonso	Lake Kharonso
+R	lake mistwood	Lake Mistwood
+R	lake of the destroyed sanctum	Lake of the Destroyed Sanctum
+R	left eye watchtower	Left Eye Watchtower
+R	light and darkness	Light and Darkness
+R	lion's path of return	Lion's Path of Return
+R	lioncrest manor	Lioncrest Manor
+R	lioncrest watchtower	Lioncrest Watchtower
+R	lone well	Lone Well
+R	longbranch	Longbranch
+R	longleaf	Longleaf
+R	longroots	Longroots
+R	loop of life	Loop of Life
+R	lost song cave	Lost Song Cave
+R	lower nas river	Lower Nas River
+R	lukumiya	Lukumiya
+R	lunar spirit grotto	Lunar Spirit Grotto
+R	maddin	Maddin
+R	makha-ram camp	Makha-ram Camp
+R	marauder's pit	Marauder's Pit
+R	marni mechworks	Marni Mechworks
+R	marni park	Marni Park
+R	marni's drilling rig	Marni's Drilling Rig
+R	marni's hideout	Marni's Hideout
+R	marni's laboratorium	Marni's Laboratorium
+R	marni's laboratorium gate	Marni's Laboratorium Gate
+R	marni's laboratory	Marni's Laboratory
+R	marni's masterium	Marni's Masterium
+R	marni's outpost	Marni's Outpost
+R	marshell estate	Marshell Estate
+R	masterium east gate	Masterium East Gate
+R	masterium northeast gate	Masterium Northeast Gate
+R	meadowlark ranch	Meadowlark Ranch
+R	meandering hills	Meandering Hills
+R	meandering water knoll	Meandering Water Knoll
+R	mechaloop ironcrawler station	Mechaloop Ironcrawler Station
+R	memory-laden ruins	Memory-Laden Ruins
+R	meshley trapsmith	Meshley Trapsmith
+R	milky way starlight cave	Milky Way Starlight Cave
+R	mirror chasm	Mirror Chasm
+R	mist-shrouded pirate grotto	Mist-Shrouded Pirate Grotto
+R	mistshard cave	Mistshard Cave
+R	mistveil forest	Mistveil Forest
+R	mistveil forest cave	Mistveil Forest Cave
+R	mistveil forest painted cave	Mistveil Forest Painted Cave
+R	mistveil reservoir	Mistveil Reservoir
+R	mistwind stepped hillside	Mistwind Stepped Hillside
+R	misty moss cave	Misty Moss Cave
+R	monolith crown	Monolith Crown
+R	moonlit silver mine	Moonlit Silver Mine
+R	morning mist cave	Morning Mist Cave
+R	morning mist peaks	Morning Mist Peaks
+R	morvane bridge	Morvane Bridge
+R	morvane cave	Morvane Cave
+R	mount benus	Mount Benus
+R	mount benus salt mine	Mount Benus Salt Mine
+R	mount benus sea cave	Mount Benus Sea Cave
+R	mount benus watchtower zone	Mount Benus Watchtower Zone
+R	mountain bandit camp	Mountain Bandit Camp
+R	mountain of frozen souls	Mountain of Frozen Souls
+R	muckroot ranch	Muckroot Ranch
+R	muiquun	Muiquun
+R	museum of marni	Museum of Marni
+R	mushroom cave of echoing waves	Mushroom Cave of Echoing Waves
+R	musket	Musket
+R	musket first outpost	Musket First Outpost
+R	musket second outpost	Musket Second Outpost
+R	mustawi-jahr camp	Mustawi-jahr Camp
+R	mystic falls	Mystic Falls
+R	nahab	Nahab
+R	nameless cave	Nameless Cave
+R	nas river	Nas River
+R	nas river cave	Nas River Cave
+R	nas river estuary	Nas River Estuary
+R	nas river fishing dock	Nas River Fishing Dock
+R	nas riverside	Nas Riverside
+R	navrah island	Navrah Island
+R	nectarwood apiary	Nectarwood Apiary
+R	nest of valor	Nest of Valor
+R	nightfell expedition camp	Nightfell Expedition Camp
+R	nightstorm cave	Nightstorm Cave
+R	nirakan island	Nirakan Island
+R	north calphade guard post	North Calphade Guard Post
+R	north demeniss outpost	North Demeniss Outpost
+R	north hernand fishing dock	North Hernand Fishing Dock
+R	north hernand watchtower	North Hernand Watchtower
+R	northern coast of samora	Northern Coast of Samora
+R	northern outpost	Northern Outpost
+R	oak leaf bay	Oak Leaf Bay
+R	oakbarrel winery	Oakbarrel Winery
+R	oakenshield manor	Oakenshield Manor
+R	oakwatch outpost	Oakwatch Outpost
+R	ocula island	Ocula Island
+R	odeck	Odeck
+R	odeck floodgate	Odeck Floodgate
+R	odeck pier	Odeck Pier
+R	old barren land house	Old Barren Land House
+R	old bloomscent house	Old Bloomscent House
+R	old cobweb house	Old Cobweb House
+R	old forest house	Old Forest House
+R	old frogchant house	Old Frogchant House
+R	old grapescent house	Old Grapescent House
+R	old house beyond the sea fog	Old House Beyond the Sea Fog
+R	old maple house	Old Maple House
+R	old mushroom house	Old Mushroom House
+R	old pink grassweave house	Old Pink Grassweave House
+R	old railsound house	Old Railsound House
+R	old sandswept house	Old Sandswept House
+R	old sunstride house	Old Sunstride House
+R	origin of thoughts	Origin of Thoughts
+R	out of bounds	Out of Bounds
+R	outlaw's outpost	Outlaw's Outpost
+R	outlaw's rapids	Outlaw's Rapids
+R	outlaw's rapids dock	Outlaw's Rapids Dock
+R	outlaw's rapids watchtower zone	Outlaw's Rapids Watchtower Zone
+R	outlaw's secret cave	Outlaw's Secret Cave
+R	outlaw's slope	Outlaw's Slope
+R	outlaw's unloading cave	Outlaw's Unloading Cave
+R	overgrown ashen cave	Overgrown Ashen Cave
+R	pailune	Pailune
+R	pailune ancestors' ruins	Pailune Ancestors' Ruins
+R	pailune beacon	Pailune Beacon
+R	pailune camp	Pailune Camp
+R	pailune castle	Pailune Castle
+R	pailune east gate	Pailune East Gate
+R	pailune floodgate	Pailune Floodgate
+R	pailune pond	Pailune Pond
+R	pailune residence	Pailune Residence
+R	pailune secret vault	Pailune Secret Vault
+R	pailune south gate	Pailune South Gate
+R	passage of malice	Passage of Malice
+R	path of serpents	Path of Serpents
+R	path of trials	Path of Trials
+R	pecus ranch	Pecus Ranch
+R	perwin gate	Perwin Gate
+R	perwin prison camp	Perwin Prison Camp
+R	perwin quarry	Perwin Quarry
+R	perwin trading post	Perwin Trading Post
+R	petalton workshop	Petalton Workshop
+R	phoniel ranch	Phoniel Ranch
+R	phragma island	Phragma Island
+R	pilgrim's peak	Pilgrim's Peak
+R	pink rosemary patch	Pink Rosemary Patch
+R	pitfall camp	Pitfall Camp
+R	plain hill	Plain Hill
+R	plunder stash cave	Plunder Stash Cave
+R	pollengarth apiary	Pollengarth Apiary
+R	porin cave	Porin Cave
+R	pororin	Pororin
+R	pororin forest	Pororin Forest
+R	port delesyia	Port Delesyia
+R	precipice of echoes	Precipice of Echoes
+R	precipice of truth	Precipice of Truth
+R	prohibited region	Prohibited Region
+R	qudim-jahr camp	Qudim-jahr Camp
+R	rainforest	Rainforest
+R	rainforest eye watchtower	Rainforest Eye Watchtower
+R	rainsong cliff cave	Rainsong Cliff Cave
+R	rattlesnake steppe	Rattlesnake Steppe
+R	razanui bone nest	Razanui Bone Nest
+R	razanui island	Razanui Island
+R	reachwood ruins	Reachwood Ruins
+R	red hangs island	Red Hangs Island
+R	red river	Red River
+R	red river cliff watchtower	Red River Cliff Watchtower
+R	redfox trading post	Redfox Trading Post
+R	redrock farm	Redrock Farm
+R	redsand farm	Redsand Farm
+R	redsand helmhole	Redsand Helmhole
+R	redtree forest	Redtree Forest
+R	reedfield graves	Reedfield Graves
+R	reef-strewn cave	Reef-Strewn Cave
+R	regent's rise	Regent's Rise
+R	remnants of paradise	Remnants of Paradise
+R	republic of delesyia	Republic of Delesyia
+R	research base pipeline	Research Base Pipeline
+R	resounding waters cave	Resounding Waters Cave
+R	reventine monastery	Reventine Monastery
+R	reventine monastery region	Reventine Monastery Region
+R	reventine winery	Reventine Winery
+R	rhombus rocks	Rhombus Rocks
+R	riddle square	Riddle Square
+R	ridgehunter tannery	Ridgehunter Tannery
+R	ridgepath post	Ridgepath Post
+R	right eye watchtower	Right Eye Watchtower
+R	riverbanks plateau	Riverbanks Plateau
+R	riverbed terrace	Riverbed Terrace
+R	riverstone watchtower	Riverstone Watchtower
+R	riverward outpost	Riverward Outpost
+R	roadside watchtower	Roadside Watchtower
+R	roberts estate	Roberts Estate
+R	rocca's hill	Rocca's Hill
+R	rocca's hill beacon	Rocca's Hill Beacon
+R	rocca's hill slave camp	Rocca's Hill Slave Camp
+R	rock cave hermitage	Rock Cave Hermitage
+R	rockshard mountain	Rockshard Mountain
+R	rocky reef	Rocky Reef
+R	rodbel fishing dock	Rodbel Fishing Dock
+R	root rocks	Root Rocks
+R	root's end	Root's End
+R	roothold	Roothold
+R	roots of truth	Roots of Truth
+R	rosebay patch	Rosebay Patch
+R	royal tomb	Royal Tomb
+R	ruined chapel	Ruined Chapel
+R	ruined fortress	Ruined Fortress
+R	ruins excavation	Ruins Excavation
+R	rustfield scrapyard	Rustfield Scrapyard
+R	rustleleaf farm	Rustleleaf Farm
+R	sacred beast's cave	Sacred Beast's Cave
+R	sacred land	Sacred Land
+R	saddlecap ranch	Saddlecap Ranch
+R	saddlewind ranch	Saddlewind Ranch
+R	saeon island	Saeon Island
+R	sage's peak cave	Sage's Peak Cave
+R	sakha-jahr camp	Sakha-jahr Camp
+R	salt mine	Salt Mine
+R	saltroad	Saltroad
+R	saltroad camp	Saltroad Camp
+R	saltroad trading post	Saltroad Trading Post
+R	samora	Samora
+R	samora east coast	Samora East Coast
+R	samora island	Samora Island
+R	samora ruins	Samora Ruins
+R	samora watchtower zone	Samora Watchtower Zone
+R	sanctorum of darkness	Sanctorum of Darkness
+R	sanctorum of insight	Sanctorum of Insight
+R	sanctum of absolution	Sanctum of Absolution
+R	sanctum of atonement	Sanctum of Atonement
+R	sanctum of benediction	Sanctum of Benediction
+R	sanctum of deliverance	Sanctum of Deliverance
+R	sanctum of devotion	Sanctum of Devotion
+R	sanctum of exaltation	Sanctum of Exaltation
+R	sanctum of expiation	Sanctum of Expiation
+R	sanctum of faith	Sanctum of Faith
+R	sanctum of mortification	Sanctum of Mortification
+R	sanctum of oblation	Sanctum of Oblation
+R	sanctum of penitence	Sanctum of Penitence
+R	sanctum of renunciation	Sanctum of Renunciation
+R	sanctum of revelation	Sanctum of Revelation
+R	sanctum of solace	Sanctum of Solace
+R	sanctum of temperance	Sanctum of Temperance
+R	sanctum of transcendence	Sanctum of Transcendence
+R	sanctum of veneration	Sanctum of Veneration
+R	sand burrowed basement	Sand Burrowed Basement
+R	sand grave oasis	Sand Grave Oasis
+R	sandpeak gold mine	Sandpeak Gold Mine
+R	sandshift basin	Sandshift Basin
+R	sandshift basin cave	Sandshift Basin Cave
+R	sandshift village	Sandshift Village
+R	sandswept ruins	Sandswept Ruins
+R	sandy peaks watchtower zone	Sandy Peaks Watchtower Zone
+R	satyros dock	Satyros Dock
+R	satyros island	Satyros Island
+R	satyros mural cave	Satyros Mural Cave
+R	satyros outpost	Satyros Outpost
+R	satyros village	Satyros Village
+R	satyros waterfall village	Satyros Waterfall Village
+R	scholastone	Scholastone
+R	scholastone archive	Scholastone Archive
+R	scholastone institute	Scholastone Institute
+R	scorched mountain	Scorched Mountain
+R	scorchrock castle	Scorchrock Castle
+R	sea of silence	Sea of Silence
+R	sea serpent kelp forest	Sea Serpent Kelp Forest
+R	seabreeze old house	Seabreeze Old House
+R	seafloor plain	Seafloor Plain
+R	seafloor rift grotto	Seafloor Rift Grotto
+R	secluded private property	Secluded Private Property
+R	second-finger cave	Second-Finger Cave
+R	secret base pipeline	Secret Base Pipeline
+R	secret chamber of the golden plains	Secret Chamber of the Golden Plains
+R	secret garden	Secret Garden
+R	seedrow farm	Seedrow Farm
+R	senia	Senia
+R	seonangdang	Seonangdang
+R	sequoia forest	Sequoia Forest
+R	serkis estate	Serkis Estate
+R	serpent marsh	Serpent Marsh
+R	serpent scale cave	Serpent Scale Cave
+R	serpent shrine	Serpent Shrine
+R	serpenthead valley	Serpenthead Valley
+R	shaded thicket cave	Shaded Thicket Cave
+R	shadow cliff watch camp	Shadow Cliff Watch Camp
+R	shadow's slope	Shadow's Slope
+R	shadow's whisper cave	Shadow's Whisper Cave
+R	shadowheart grotto	Shadowheart Grotto
+R	shadowwolf cave	Shadowwolf Cave
+R	sheltering rocks	Sheltering Rocks
+R	shipwreck shore	Shipwreck Shore
+R	shiqar-jahr camp	Shiqar-jahr Camp
+R	shore of abundance	Shore of Abundance
+R	silent dark cave	Silent Dark Cave
+R	silent falls hideout	Silent Falls Hideout
+R	silent sanctum of the goddess	Silent Sanctum of the Goddess
+R	silent satyros cave	Silent Satyros Cave
+R	silent serpent shrine cave	Silent Serpent Shrine Cave
+R	silentwater grotto	Silentwater Grotto
+R	silver wolf cave	Silver Wolf Cave
+R	silver wolf mountain	Silver Wolf Mountain
+R	silver wolf mountain abandoned mine	Silver Wolf Mountain Abandoned Mine
+R	silver wolf mountain glacier cave	Silver Wolf Mountain Glacier Cave
+R	silver wolf mountain lakeside cavern	Silver Wolf Mountain Lakeside Cavern
+R	silver wolf mountain lava cave	Silver Wolf Mountain Lava Cave
+R	silver wolf mountain mines	Silver Wolf Mountain Mines
+R	silver wolf mountain northern cave	Silver Wolf Mountain Northern Cave
+R	silverbrook ruins	Silverbrook Ruins
+R	silvermoon tradehouse	Silvermoon Tradehouse
+R	skallcove	Skallcove
+R	skin collector's hideout	Skin Collector's Hideout
+R	skoghorn	Skoghorn
+R	skoghorn dock	Skoghorn Dock
+R	skoghorn farm	Skoghorn Farm
+R	skoghorn ranch	Skoghorn Ranch
+R	skullstone totem	Skullstone Totem
+R	skyloop bridge	Skyloop Bridge
+R	skypillar archipelago	Skypillar Archipelago
+R	slopeseed farm	Slopeseed Farm
+R	slumbering tide ruins cave	Slumbering Tide Ruins Cave
+R	smoking lands	Smoking Lands
+R	smugglers' dock	Smugglers' Dock
+R	snaggletooth cape	Snaggletooth Cape
+R	snaketail cave	Snaketail Cave
+R	snaketail wall	Snaketail Wall
+R	snapdragon patch	Snapdragon Patch
+R	snowhaven hearth	Snowhaven Hearth
+R	snowwind cave	Snowwind Cave
+R	soundless cave	Soundless Cave
+R	south calphade guard post	South Calphade Guard Post
+R	south calphade sentry post	South Calphade Sentry Post
+R	south sea of pywel	South Sea of Pywel
+R	southcourt wainwright	Southcourt Wainwright
+R	southern coast of samora	Southern Coast of Samora
+R	southern court	Southern Court
+R	southern pailune bandit camp	Southern Pailune Bandit Camp
+R	southern quarry	Southern Quarry
+R	sovereign wastes	Sovereign Wastes
+R	spagnola island	Spagnola Island
+R	spearhead monolith	Spearhead Monolith
+R	spearhead posthouse	Spearhead Posthouse
+R	specter's hideout	Specter's Hideout
+R	spire of clockwork	Spire of Clockwork
+R	spire of frost	Spire of Frost
+R	spire of insight	Spire of Insight
+R	spire of ringing truth	Spire of Ringing Truth
+R	spire of soaring	Spire of Soaring
+R	spire of the stars	Spire of the Stars
+R	spire of the sun	Spire of the Sun
+R	springdale farm	Springdale Farm
+R	springtide mill	Springtide Mill
+R	st. halssius's house of healing	St. Halssius's House of Healing
+R	starlight cave	Starlight Cave
+R	starlight storm cave	Starlight Storm Cave
+R	steamclouds station	Steamclouds Station
+R	steel mountains	Steel Mountains
+R	steel mountains camp	Steel Mountains Camp
+R	steelhoof posthouse	Steelhoof Posthouse
+R	steelsail archipelago	Steelsail Archipelago
+R	steelspike armory	Steelspike Armory
+R	steinnfell barracks	Steinnfell Barracks
+R	steinnfell fortress	Steinnfell Fortress
+R	stellen manor	Stellen Manor
+R	stoneback crab wetlands	Stoneback Crab Wetlands
+R	stoneback crab wetlands cave	Stoneback Crab Wetlands Cave
+R	stonemire ruins	Stonemire Ruins
+R	stones of time	Stones of Time
+R	stoneward castle ruins	Stoneward Castle Ruins
+R	stoneward harbor	Stoneward Harbor
+R	stonewell farm	Stonewell Farm
+R	stormtalon cave of time	Stormtalon Cave of Time
+R	stormtalon ridge	Stormtalon Ridge
+R	stormtalon ridge cave	Stormtalon Ridge Cave
+R	stormtalon ridge guard post	Stormtalon Ridge Guard Post
+R	stormtalon ridge mine	Stormtalon Ridge Mine
+R	stormtalon ridge twinrock crevice	Stormtalon Ridge Twinrock Crevice
+R	stormtalon ridge watchtower	Stormtalon Ridge Watchtower
+R	stronghelm forge	Stronghelm Forge
+R	stronghoof saddlery	Stronghoof Saddlery
+R	suhramahd bazaar	Suhramahd Bazaar
+R	sunbaked peak	Sunbaked Peak
+R	sundell farm	Sundell Farm
+R	sungrove manor	Sungrove Manor
+R	sunharvest farm	Sunharvest Farm
+R	sunken ancient ruins cave	Sunken Ancient Ruins Cave
+R	sunken ruins cave	Sunken Ruins Cave
+R	sunlit gold mine	Sunlit Gold Mine
+R	sunrise coast	Sunrise Coast
+R	sunrise plains	Sunrise Plains
+R	sunsand helmhole	Sunsand Helmhole
+R	sunset dyehouse	Sunset Dyehouse
+R	sunset valley	Sunset Valley
+R	supply tent	Supply Tent
+R	suspension bridge waterfall cave	Suspension Bridge Waterfall Cave
+R	suspicious pit	Suspicious Pit
+R	svinholt ranch	Svinholt Ranch
+R	swamp of despair	Swamp of Despair
+R	swamp ruins	Swamp Ruins
+R	sweetbloom plantation	Sweetbloom Plantation
+R	tariv	Tariv
+R	taro patch	Taro Patch
+R	tashkalp	Tashkalp
+R	tashkalp territory	Tashkalp Territory
+R	thalwynd	Thalwynd
+R	the argent peaks	The Argent Peaks
+R	the bonepit	The Bonepit
+R	the buried corridor	The Buried Corridor
+R	the delesyian institute	The Delesyian Institute
+R	the depths	The Depths
+R	the eldertree	The Eldertree
+R	the forgotten city	The Forgotten City
+R	the forgotten prayer hall	The Forgotten Prayer Hall
+R	the four pits of wayward woods	The Four Pits of Wayward Woods
+R	the gate of truth	The Gate of Truth
+R	the general's tomb	The General's Tomb
+R	the great ocean of pywel	The Great Ocean of Pywel
+R	the grey forest	The Grey Forest
+R	the kingshield silver mine	The Kingshield Silver Mine
+R	the laughing marionette	The Laughing Marionette
+R	the pilgrim's oasis	The Pilgrim's Oasis
+R	the room of brass shackles	The Room of Brass Shackles
+R	the sage's peak	The Sage's Peak
+R	the scrapfold	The Scrapfold
+R	the screaming vault	The Screaming Vault
+R	the silent burial ground	The Silent Burial Ground
+R	the singing catfish	The Singing Catfish
+R	the source of the benus river	The Source of the Benus River
+R	the witchwoods	The Witchwoods
+R	thinker's meadow	Thinker's Meadow
+R	thornbriar central food storage	Thornbriar Central Food Storage
+R	thornbriar food storage	Thornbriar Food Storage
+R	thornbriar fortress	Thornbriar Fortress
+R	thornbriar guard post	Thornbriar Guard Post
+R	thornbriar mountains	Thornbriar Mountains
+R	thornbriar mountains cavern	Thornbriar Mountains Cavern
+R	thornbriar mountains valley cave	Thornbriar Mountains Valley Cave
+R	thornbriar north gate	Thornbriar North Gate
+R	thornbriar northern food storage	Thornbriar Northern Food Storage
+R	thornbriar outpost	Thornbriar Outpost
+R	thornbriar riverside post	Thornbriar Riverside Post
+R	thornbriar south gate	Thornbriar South Gate
+R	thoron town hall ruins	Thoron Town Hall Ruins
+R	thoron village ruins	Thoron Village Ruins
+R	three brothers' cliff	Three Brothers' Cliff
+R	three brothers' cliff wyvern nest	Three Brothers' Cliff Wyvern Nest
+R	three saints' falls	Three Saints' Falls
+R	three saints' falls cave	Three Saints' Falls Cave
+R	throne of truth	Throne of Truth
+R	timberdale	Timberdale
+R	timberham sawmill	Timberham Sawmill
+R	timberton	Timberton
+R	timberturner wainwright	Timberturner Wainwright
+R	timeworn ruins	Timeworn Ruins
+R	tinkerton	Tinkerton
+R	tinkerton dig site	Tinkerton Dig Site
+R	tomb of perdition	Tomb of Perdition
+R	tomb raider's hidden chamber	Tomb Raider's Hidden Chamber
+R	tommaso beacon	Tommaso Beacon
+R	tommaso fork posthouse	Tommaso Fork Posthouse
+R	tommaso plaza	Tommaso Plaza
+R	torchlight beacon	Torchlight Beacon
+R	totemfelt	Totemfelt
+R	totesmith tannery	Totesmith Tannery
+R	trader's expanse	Trader's Expanse
+R	tranquil wavesong cave	Tranquil Wavesong Cave
+R	tree of slumber	Tree of Slumber
+R	trembling gorge	Trembling Gorge
+R	trembling woods	Trembling Woods
+R	trench	Trench
+R	tribal state of pailune	Tribal State of Pailune
+R	trivana sound	Trivana Sound
+R	trovak camp	Trovak Camp
+R	twilight grotto	Twilight Grotto
+R	twinpath post	Twinpath Post
+R	twisted thicketway	Twisted Thicketway
+R	underground waterways of oblivion	Underground Waterways of Oblivion
+R	unicorn cliff	Unicorn Cliff
+R	upper denn river	Upper Denn River
+R	upper denn river cave	Upper Denn River Cave
+R	upper nas river	Upper Nas River
+R	urdavah	Urdavah
+R	valgrind tomb	Valgrind Tomb
+R	valley of fire	Valley of Fire
+R	valley of grief	Valley of Grief
+R	valley of origin	Valley of Origin
+R	valley of origin reservoir	Valley of Origin Reservoir
+R	valley of the moon	Valley of the Moon
+R	valvegard garrison	Valvegard Garrison
+R	vannstein lake	Vannstein Lake
+R	varnia	Varnia
+R	varnia gorge	Varnia Gorge
+R	varnia saltroad camp	Varnia Saltroad Camp
+R	varnia trading post	Varnia Trading Post
+R	varnian territory	Varnian Territory
+R	vat'nholl fortress	Vat'nholl Fortress
+R	vault of vengeance	Vault of Vengeance
+R	vellua	Vellua
+R	vellua cliff path	Vellua Cliff Path
+R	venomblade grotto	Venomblade Grotto
+R	verheim ruins	Verheim Ruins
+R	vilkom outpost	Vilkom Outpost
+R	vinewood winery	Vinewood Winery
+R	volstein ruins	Volstein Ruins
+R	volvior ruins	Volvior Ruins
+R	volwork armory	Volwork Armory
+R	wailing rock	Wailing Rock
+R	warrior's soul cave	Warrior's Soul Cave
+R	warspike east gate	Warspike East Gate
+R	warspike north gate	Warspike North Gate
+R	warspike south gate	Warspike South Gate
+R	warspike spearmaker	Warspike Spearmaker
+R	wasteland cliff watchtower	Wasteland Cliff Watchtower
+R	waterbright terrace	Waterbright Terrace
+R	wave-lashed crevice cave	Wave-Lashed Crevice Cave
+R	wave-swept dawn cave	Wave-Swept Dawn Cave
+R	wayside shelter cave	Wayside Shelter Cave
+R	wayward woods	Wayward Woods
+R	wayward woods cave	Wayward Woods Cave
+R	wayward woods lizard cave	Wayward Woods Lizard Cave
+R	wayward woods witch's hideout	Wayward Woods Witch's Hideout
+R	weeping rocks	Weeping Rocks
+R	weeping silver cave	Weeping Silver Cave
+R	well of anguish	Well of Anguish
+R	well of enlightenment	Well of Enlightenment
+R	well of patience	Well of Patience
+R	well of reflection	Well of Reflection
+R	well of tragedy grotto	Well of Tragedy Grotto
+R	wells estate	Wells Estate
+R	western court	Western Court
+R	western dig site	Western Dig Site
+R	western outpost	Western Outpost
+R	wheelsmith wainwright	Wheelsmith Wainwright
+R	whispering forest dock	Whispering Forest Dock
+R	whispering grotto	Whispering Grotto
+R	whisperleaf fortress	Whisperleaf Fortress
+R	white rosemary patch	White Rosemary Patch
+R	whitehill mill	Whitehill Mill
+R	whitemill farm	Whitemill Farm
+R	whitesand retreat	Whitesand Retreat
+R	wiggling hill	Wiggling Hill
+R	wild buckwheat patch	Wild Buckwheat Patch
+R	wild corn patch	Wild Corn Patch
+R	wild sweet potato patch	Wild Sweet Potato Patch
+R	wildbloom springs	Wildbloom Springs
+R	willow river	Willow River
+R	windblown cliff cave	Windblown Cliff Cave
+R	windcrest outpost	Windcrest Outpost
+R	windland canyon	Windland Canyon
+R	windland heights	Windland Heights
+R	windmere manor	Windmere Manor
+R	windpass coastal cave	Windpass Coastal Cave
+R	windrift cave	Windrift Cave
+R	windrose farm	Windrose Farm
+R	windsong peaks	Windsong Peaks
+R	windwail cave	Windwail Cave
+R	witch's hideout	Witch's Hideout
+R	witch's house	Witch's House
+R	wolf's molar cave	Wolf's Molar Cave
+R	wolfsnare trapsmith	Wolfsnare Trapsmith
+R	world's navel	World's Navel
+R	wycliffe mappery	Wycliffe Mappery
+R	wyvern's cradle	Wyvern's Cradle
+R	wyvern's sanctum	Wyvern's Sanctum
+R	xamaca island	Xamaca Island
+R	yakhchal	Yakhchal
+R	yalwi-jahr camp	Yalwi-jahr Camp
+R	yasmin	Yasmin
+R	yellow lavender patch	Yellow Lavender Patch
+R	yellow rosemary patch	Yellow Rosemary Patch
+R	yellow seaweed cave	Yellow Seaweed Cave
+R	yulgar beacon	Yulgar Beacon
+R	zargan tankworks	Zargan Tankworks

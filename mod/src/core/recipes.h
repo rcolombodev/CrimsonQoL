@@ -33,6 +33,10 @@ namespace ml
 
         // --- text helpers shared with the UI ---------------------------------
         std::string TranslateDisplay(std::string text);
+        std::string TranslateItemNameEn(const std::string& enName);
+        std::string TranslateCraftBody(const std::string& rawBody);
+        std::string TranslateItemListBody(const std::string& rawBody, bool stripTrailingParen);
+        std::string TranslateNodeMissionList(const std::string& rawBody);
         uint32_t    FindItemKeyByName(const std::string& rawName);
         std::string ExtractCraftRecipe(uint32_t key); // joined "station (ingredients) ; ..." or empty
         std::vector<Parsed> Parse(const std::string& fullRec);

@@ -1845,7 +1845,7 @@ key	source	layer	x	y	z	y_trusted	region_id	region_en	ref_id
 1002363	world	pywel	-6514.1	442.8	-3453.7	0	45033	Freesword Dwelling	1003655
 1002364	world	pywel	-11454.9	773.3	-2870.1	0	10000	Hernandian Territory	1003656
 1002370	world	pywel	-4371.8	641.1	1881.8	0	3	Crimson Desert	1003688
-1002372	world	pywel	-4550.8	641.1	3049.7	0	15000	Varnian Territory	1003689
+1002372	world	pywel	-4550.8	646.0	3049.7	1	15000	Varnian Territory	1003689
 1002374	world	pywel	-7808.0	680.8	13.7	0	48010	Remnants of Paradise	1003691
 1002375	world	pywel	-4812.0	654.4	1557.3	0	15000	Varnian Territory	1003665
 1002376	world	pywel	-4898.9	588.3	-946.5	0	17	Tashkalp	1003667
@@ -2529,7 +2529,7 @@ key	source	layer	x	y	z	y_trusted	region_id	region_en	ref_id
 1004334	world	pywel	-7930.4	522.2	-3234.4	0	1202	City of Demeniss	1005029
 1004335	world	pywel	-9652.8	627.9	199.5	0	43000	Pailune Castle	1005030
 1004336	world	pywel	-10717.9	998.1	110.4	0	43050	Ashclaw Keep	1005031
-1004337	world	pywel	-9555.0	601.5	-808.8	0	43002	Pailune East Gate	1005032
+1004337	world	pywel	-9555.0	618.0	-808.8	1	43002	Pailune East Gate	1005032
 1004338	world	pywel	-12636.5	1143.5	-3350.1	0	13	Duchy of Hernand	1005033
 1004339	world	pywel	-4469.7	390.0	-3933.0	0	1203	City of Delesyia	1005034
 1004340	world	pywel	-8065.3	508.9	-3531.5	0	44000	Demeniss Castle	1005035
@@ -3212,7 +3212,7 @@ key	source	layer	x	y	z	y_trusted	region_id	region_en	ref_id
 1006877	world	pywel	-8220.0	522.2	-2760.7	0	44044	Wheelsmith Wainwright	
 1006878	shop	pywel	-9586.0	667.6	-2217.4	0	41166	Saddlecap Ranch	
 1006879	shop	pywel	-10912.1	588.3	-5127.3	0	41031	Pollengarth Apiary	
-1006880	shop	pywel	-12301.7	786.5	-5528.9	0	41011	Nectarwood Apiary	
+1006880	shop	pywel	-12301.7	789.0	-5528.9	1	41011	Nectarwood Apiary	
 1006881	shop	pywel	-8252.7	535.4	-2450.0	0	44021	Honeywood Apiary	
 1006882	world	pywel	-8149.1	548.0	-2230.7	0	44025	Whitehill Mill	
 1006885	chest	pywel	-9530.0	608.8	-656.5	1	43004	Pailune Floodgate	

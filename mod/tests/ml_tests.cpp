@@ -815,7 +815,7 @@ static void ChecklistAndPins(const std::wstring& appdata)
         Check(pinkDolphin && Checklist::IsLegendaryMount(*pinkDolphin), "Golfinho-rosa is a legendary mount");
         Check(brianto && !Checklist::IsLegendaryMount(*brianto), "Brianto is a normal mount");
     }
-    Check(Checklist::Pets().size() == 99, "Checklist::Pets loads all 99 ownable pets");
+    Check(Checklist::Pets().size() == 114, "Checklist::Pets loads all 114 ownable pets");
     if (const Item* wildRat = ItemDb::ByStringKey("Animal_Rat"))
         Check(Checklist::CategoryOf(*wildRat) != ChecklistCat::MountsPets, "Wild animals excluded from MountsPets");
     if (const auto* pet0 = Checklist::Pets().empty() ? nullptr : &Checklist::Pets().front())
@@ -1578,6 +1578,48 @@ static void ItemStatsTests()
     const ItemCombatStats* dur = ItemStats::Find(1002862);
     Check(dur && dur->atk == 10 && dur->endurance == 100,
           "ItemStats: item 1002862 preserves endurance=100");
+
+    // Wave A: u32-wrap fixes and dlc_01 coverage
+    Check(ItemStats::Count() == 4563, "ItemStats: 4563 rows loaded (4183 base + 380 dlc_01)");
+    const ItemCombatStats* clam = ItemStats::Find(1000518);
+    Check(clam && clam->skillsEn.size() == 2 && clam->skillsEn[1] == "Lightning Resistance Lv 3",
+          "ItemStats: signed-level buffinfo resistance fixed on 1000518 (Lv 3)");
+    const ItemCombatStats* scholCloak = ItemStats::Find(1000337);
+    Check(scholCloak && scholCloak->skillsEn.size() == 2 &&
+          scholCloak->skillsEn[1] == "Stamina Cost -2% -> Stamina Cost -10% (+10)",
+          "ItemStats: buffinfo[1000015] signed-level cloak fixed on 1000337");
+    const ItemCombatStats* vigor1 = ItemStats::Find(1002747);
+    Check(vigor1 && vigor1->skillsEn.size() == 1 && vigor1->skillsEn[0] == "Stamina Regen +2%",
+          "ItemStats: buffinfo[1000141] signed-level crystal fixed on 1002747");
+    const ItemCombatStats* res1 = ItemStats::Find(1002497);
+    Check(res1 && res1->skillsEn.size() == 1 && res1->skillsEn[0] == "Lightning Resistance Lv 1",
+          "ItemStats: skill level fixed on 1002497 (no 4294967.3 wrap)");
+    const ItemCombatStats* trust2 = ItemStats::Find(1002521);
+    Check(trust2 && trust2->skillsEn.size() == 1 && trust2->skillsEn[0] == "+2 Trust Gain",
+          "ItemStats: Trust Gain fixed on 1002521 (no 1288490.19 wrap)");
+    const ItemCombatStats* dlcGear = ItemStats::Find(1004392);
+    Check(dlcGear && dlcGear->atk == 9 && dlcGear->def == 1 && dlcGear->skillsEn.size() == 2 &&
+          dlcGear->skillsEn[0] == "Lightning Resistance Lv 1" && dlcGear->skillsEn[1] == "Master's Dignity",
+          "ItemStats: dlc_01 gear row 1004392 loaded with clean skills");
+    {
+        FILE* f = std::fopen("mod/data/CrimsonQoL.itemstats.tsv", "rb");
+        if (!f) f = std::fopen("data/CrimsonQoL.itemstats.tsv", "rb");
+        std::string content;
+        if (f)
+        {
+            std::fseek(f, 0, SEEK_END);
+            long sz = std::ftell(f);
+            std::fseek(f, 0, SEEK_SET);
+            if (sz > 0)
+            {
+                content.resize(static_cast<size_t>(sz));
+                std::fread(content.data(), 1, content.size(), f);
+            }
+            std::fclose(f);
+        }
+        Check(!content.empty() && content.find("4294967") == std::string::npos && content.find("1288490") == std::string::npos,
+              "ItemStats: zero 4294967/1288490 u32-wrap overflow artifacts in shipped TSV");
+    }
 }
 
 static void BucketCapacityTests()
@@ -1893,8 +1935,22 @@ static void LocPackTests()
           "LocPack: TranslateEnemyList translates enemy keeping rate");
     Check(LocPack::SetName("m0001-00-bliss-redknight-0001") == "Cursed Soul",
           "LocPack: SetName eng Cursed Soul");
-    Check(LocPack::SetEffect("m0001-00-so-phm-23004") == "Lightning Resistance Lv 1",
-          "LocPack: SetEffect eng Lightning Resistance Lv 1");
+    Check(LocPack::SetEffect("m0001-00-so-phm-23004") ==
+          "Lightning Resistance Lv 1 | Fire Resistance Lv 3 | Stamina Cost -2% -> Stamina Cost -6% (+10)",
+          "LocPack: SetEffect eng m0001-00-so-phm-23004 includes cloak passives");
+    Check(LocPack::SetEffect("phm-00-0039-3") ==
+          "Ice Resistance Lv 3 | Stamina Cost -4% -> Stamina Cost -8% (+10)",
+          "LocPack: SetEffect eng cloak-passive set phm-00-0039-3");
+    Check(LocPack::SetEffect("m0001-00-so-pgm-42008") ==
+          "Wolf Tracker Disguise | Track Prey ([Skill 5])" &&
+          LocPack::SetEffect("m0001-00-so-pgm-42008").find("{Key:") == std::string::npos,
+          "LocPack: SetEffect eng m0001-00-so-pgm-42008 has no {Key: leak");
+    Check(LocPack::SetEffect("phw-00-0215") ==
+          "Swim Speed 2% | 2% chance to disarm enemies on hit",
+          "LocPack: SetEffect eng DLC set phw-00-0215");
+    Check(LocPack::SetEffect("m0001-00-orcumer-0003").empty() &&
+          LocPack::SetEffect("name-fluttering-radiance-plate").empty(),
+          "LocPack: truly empty sets remain blank");
     const auto* m = LocPack::FindMount(2165263305u);
     Check(m && m->name == "Calphadean Scout's Horse", "LocPack: Mount 2165263305 eng name");
     const auto* p = LocPack::FindPet(2181068081u);
@@ -1911,7 +1967,218 @@ static void LocPackTests()
     Check(LocPack::Load("pt-br"), "LocPack: load por-br pack");
     Check(LocPack::SetName("m0001-00-bliss-redknight-0001") == "Alma Amaldi\xC3\xA7oada",
           "LocPack: pt-br SetName Alma Amaldiçoada");
-    LocPack::Load("en");
+    Check(LocPack::SetEffect("m0001-00-so-pgm-42008") ==
+          "Disfarce de Rastreador de Lobos | Rastreamento de Presa ([Hab. 5])" &&
+          LocPack::SetEffect("m0001-00-so-pgm-42008").find("{Key:") == std::string::npos,
+          "LocPack: SetEffect pt-br m0001-00-so-pgm-42008 has no {Key: leak");
+
+    // N: Gift / Trust / Steal / Drop multi-word NPCs in PT-BR, region suffix, comma epithets, unknown & C fallback
+    Check(LocPack::TranslateNpcList("Arman the Shepherd, Arturus the Protector, Bear Beater Habiv, Brandon") ==
+          "Arman, o Pastor, Arturus, o Protetor, Khabib, o Arremessador de Urso, Brandon",
+          "LocPack: pt-br TranslateNpcList multi-word NPCs & Brandon passthrough");
+    Check(LocPack::TranslateNpcList("Balder's Family (Duchy of Hernand, 20%)") ==
+          "Fam\xC3\xADlia de Balder (Hernand, 20%)",
+          "LocPack: pt-br TranslateNpcList Trust NPC + parenthetical region");
+    Check(LocPack::TranslateNpcList("Boris, o Bebum (4%), Unknown Stranger XYZ, +12 enemies") ==
+          "Boris, o Bebum (4%), Unknown Stranger XYZ, +12 inimigos",
+          "LocPack: pt-br TranslateNpcList preserves PT comma epithet, unknown fallback, and plural count");
+    Check(LocPack::TranslateNpcList("Defensor Calphadeano (4%)") == "Defensor Calphadeano (4%)",
+          "LocPack: pt-br TranslateNpcList C fallback preserves PT-BR creature");
+
+    // V: Shop / Recover vendor + parenthetical shop title, Brandon vs Brendan disambiguation, em-dash, Store_* fallback
+    Check(LocPack::TranslateShopList("Elise (Tariv Tailor's Shop), Brendan (Woodcutters' Shop), +14 shops") ==
+          "Elaijah (Alfaiataria de Tariv), Brandon (Loja de Lenhador), +14 lojas",
+          "LocPack: pt-br TranslateShopList translates vendor, shop title, Brendan->Brandon, and +N shops");
+    Check(LocPack::TranslateShopList("Hernand Barber Shop, Store_StonewardPort_BlackMarket") ==
+          "Barbearia de Hernand, Store_StonewardPort_BlackMarket",
+          "LocPack: pt-br TranslateShopList translates standalone shop title and leaves Store_* verbatim");
+    Check(LocPack::TranslateShopList("Trade Manager \xE2\x80\x94 City of Pailune (Trading Stall \xE2\x80\x94 City of Pailune)") ==
+          "Gerente Comercial \xE2\x80\x94 Cidade de Pailune (Posto Comercial de Rua \xE2\x80\x94 Cidade de Pailune)",
+          "LocPack: pt-br TranslateShopList translates Trade Manager / Trading Stall + region");
+
+    // R: Regions separated from Q quest-title collisions
+    Check(LocPack::TranslateRegion("The Eldertree") == "A \xC3\x81rvore Ancestral",
+          "LocPack: pt-br TranslateRegion The Eldertree avoids Q quest collision");
+    Check(LocPack::TranslateRegion("Lioncrest Manor") == "Mans\xC3\xA3o Leobrasa",
+          "LocPack: pt-br TranslateRegion Lioncrest Manor avoids Q quest collision");
+    Check(LocPack::TranslateRegion("City of Pailune") == "Cidade de Pailune" &&
+          LocPack::TranslateRegion("Abyss Nexus") == "Nexo do Abismo",
+          "LocPack: pt-br TranslateRegion City of Pailune and Abyss Nexus");
+
+    // Batch 3 M: / P: parity in PT-BR
+    {
+        const auto* mWyv = LocPack::FindMount(2165265097u); // 1004233 Wyvern
+        const auto* mBlk = LocPack::FindMount(2165261663u); // 1000799 Blackstar
+        const auto* mBal = LocPack::FindMount(2165262905u); // 1002041 Balão
+        const auto* mSel = LocPack::FindMount(2165264953u); // 1004089 Foca-Malhada
+        const auto* mTig = LocPack::FindMount(2165261941u); // 1001077 Tigre
+        Check(mWyv && !mWyv->desc.empty() && mWyv->desc != "Mon_Wyvern",
+              "LocPack: pt-br Mount 1004233 Wyvern bio synced (not Mon_Wyvern)");
+        Check(mBlk && !mBlk->desc.empty() && mBlk->desc != "Mon_Animal_Dragon",
+              "LocPack: pt-br Mount 1000799 Blackstar bio synced (not Mon_Animal_Dragon)");
+        Check(mBal && !mBal->desc.empty() && mBal->desc != "Vehicle",
+              "LocPack: pt-br Mount 1002041 Balao bio synced (not Vehicle)");
+        Check(mSel && !mSel->trust.empty() && mSel->trust.find("_Tier") == std::string::npos &&
+              mSel->trust.find("Abalone Gigante") != std::string::npos,
+              "LocPack: pt-br Mount 1004089 Foca-Malhada trust synced without _Tier tokens");
+        Check(mTig && mTig->trust.find("Carne de ave") != std::string::npos,
+              "LocPack: pt-br Mount 1001077 Tigre full trust synced");
+        const auto* pDal = LocPack::FindPet(2182042388u); // 1004308 DLC pet
+        const auto* pShp = LocPack::FindPet(2182042920u); // 1004840 DLC pet
+        const auto* pPom = LocPack::FindPet(2181070437u); // 32357 Pompom
+        const auto* pAra = LocPack::FindPet(2182041996u); // 1003916 Arara-Azul-Grande
+        Check(pDal && pDal->name == "D\xC3\xA1lmata filhote", "LocPack: pt-br DLC pet 1004308 present");
+        Check(pShp && pShp->name == "Carneiro Dourado", "LocPack: pt-br DLC pet 1004840 present");
+        Check(pPom && pPom->name == "Pompom", "LocPack: pt-br pet 32357 Pompom synced");
+        Check(pAra && pAra->name == "Arara-Azul-Grande", "LocPack: pt-br pet 1003916 Arara-Azul-Grande synced");
+    }
+
+    // EN mode passthrough, C fallback, and Batch 3 M:/P: parity in EN
+    Check(LocPack::Load("en"), "LocPack: reload eng pack for EN parity checks");
+    Check(LocPack::TranslateNpcList("Arman the Shepherd, Arturus the Protector, Bear Beater Habiv, Brandon") ==
+          "Arman the Shepherd, Arturus the Protector, Bear Beater Habiv, Brandon",
+          "LocPack: eng TranslateNpcList EN passthrough");
+    Check(LocPack::TranslateNpcList("Defensor Calphadeano (4%)") == "Calphadean Defender (4%)",
+          "LocPack: eng TranslateNpcList C fallback translates PT-BR creature to EN");
+    Check(LocPack::TranslateShopList("Elise (Tariv Tailor's Shop), Brendan (Woodcutters' Shop), +14 shops") ==
+          "Elise (Tariv Tailor's Shop), Brendan (Woodcutters' Shop), +14 shops",
+          "LocPack: eng TranslateShopList EN passthrough");
+    Check(LocPack::TranslateRegion("The Eldertree") == "The Eldertree",
+          "LocPack: eng TranslateRegion EN passthrough");
+    {
+        const auto* mWyv = LocPack::FindMount(2165265097u);
+        const auto* mBlk = LocPack::FindMount(2165261663u);
+        const auto* mBal = LocPack::FindMount(2165262905u);
+        const auto* mSel = LocPack::FindMount(2165264953u);
+        Check(mWyv && mWyv->desc.find("outlaws of the skies") != std::string::npos,
+              "LocPack: eng Mount 1004233 Wyvern bio from knowledge.paloc");
+        Check(mBlk && mBlk->desc.find("boundary between the sky") != std::string::npos,
+              "LocPack: eng Mount 1000799 Blackstar bio from knowledge.paloc");
+        Check(mBal && mBal->name == "Cloudcart" && mBal->desc.find("prototype") != std::string::npos,
+              "LocPack: eng Mount 1002041 Cloudcart bio from knowledge.paloc");
+        Check(mSel && mSel->name == "Spotted Seal" && mSel->trust.find("Giant Abalone") != std::string::npos &&
+              mSel->trust.find("_Tier") == std::string::npos,
+              "LocPack: eng Mount 1004089 Spotted Seal trust synced without _Tier tokens");
+        const auto* pDal = LocPack::FindPet(2182042388u);
+        const auto* pShp = LocPack::FindPet(2182042920u);
+        const auto* pPom = LocPack::FindPet(2181070437u);
+        const auto* pAra = LocPack::FindPet(2182041996u);
+        Check(pDal && pDal->name == "Baby Dalmatian" && !pDal->desc.empty(),
+              "LocPack: eng DLC pet 1004308 Baby Dalmatian synced");
+        Check(pShp && pShp->name == "Golden Sheep" && !pShp->desc.empty(),
+              "LocPack: eng DLC pet 1004840 Golden Sheep synced");
+        Check(pPom && pPom->name == "Choppy", "LocPack: eng pet 32357 Choppy synced");
+        Check(pAra && pAra->name == "Hyacinth Macaw", "LocPack: eng pet 1003916 Hyacinth Macaw synced");
+    }
+
+    // CrimsonQoL.pt-br.txt integrity: no duplicate/malformed lines + new CrimsonQoL brand keys present
+    {
+        std::string ptRaw;
+        Check(Paths::ReadDataText(L"CrimsonQoL.pt-br.txt", L"ML_LANG_PT_BR", ptRaw, nullptr) && !ptRaw.empty(),
+              "LocPack: CrimsonQoL.pt-br.txt readable");
+        std::unordered_set<std::string> seen;
+        size_t dups = 0, broken = 0;
+        size_t pos = 0;
+        while (pos < ptRaw.size())
+        {
+            size_t eol = ptRaw.find('\n', pos);
+            if (eol == std::string::npos) eol = ptRaw.size();
+            std::string line = ptRaw.substr(pos, eol - pos);
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            pos = (eol < ptRaw.size()) ? (eol + 1) : eol;
+            if (line.empty() || line[0] == '#') continue;
+            const size_t tab = line.find('\t');
+            if (tab == std::string::npos || tab == 0) { ++broken; continue; }
+            if (!seen.insert(line.substr(0, tab)).second) ++dups;
+        }
+        Check(dups == 0 && broken == 0, "LocPack: CrimsonQoL.pt-br.txt has 0 duplicate and 0 broken keys");
+        Check(seen.count("CrimsonQoL: sent %d item(s) to sell: %s") == 1 &&
+              seen.count("Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to CrimsonQoL.ini. Nothing of the current settings is kept, so back them up first if you want them.") == 1,
+              "LocPack: CrimsonQoL.pt-br.txt includes newly added CrimsonQoL UI chrome keys");
+    }
+
+    // Raw source card PT-BR / EN runtime localization (Craft:, Expedition:, Research:, Chest/Box:, etc.)
+    {
+        const std::string prevLang = Text::Language() ? Text::Language() : "";
+
+        // EN mode: passthrough unchanged
+        Text::Load("");
+        LocPack::Load("en");
+        Check(Recipes::TranslateCraftBody("Alchemy Cauldron (Brimstone x3, Mercury x3, Silver Ore x10) ; Alchemy Cauldron (Golden Apple x1, Gold Ore x3)") ==
+              "Alchemy Cauldron (Brimstone x3, Mercury x3, Silver Ore x10) ; Alchemy Cauldron (Golden Apple x1, Gold Ore x3)",
+              "SourceCard: EN Craft passthrough");
+        Check(Recipes::TranslateNodeMissionList("Bordig Ruins (Bordig Ruins Excavation)") ==
+              "Bordig Ruins (Bordig Ruins Excavation)",
+              "SourceCard: EN Expedition passthrough");
+        Check(Recipes::TranslateItemListBody("Multipurpose Wooden Box (3%)", true) ==
+              "Multipurpose Wooden Box (3%)",
+              "SourceCard: EN Chest/Box passthrough");
+        Check(Recipes::TranslateItemListBody("Gilded Naval Cannon", false) ==
+              "Gilded Naval Cannon",
+              "SourceCard: EN Recipe teaches passthrough");
+
+        // PT-BR mode: labels, Craft ingredients, stations, generic tags, collisions, unknown, Blueprint, Expedition/Research, Chest/Box, Recipe teaches, World gather
+        Check(Text::Load("pt-br") && LocPack::Load("pt-br"),
+              "SourceCard: load pt-br Text + LocPack");
+        Check(std::string(TR("Expedition")) == "Expedi\xC3\xA7\xC3\xA3o" &&
+              std::string(TR("Research")) == "Pesquisa" &&
+              std::string(TR("World drop")) == "Ch\xC3\xA3o do mundo" &&
+              std::string(TR("Chest / Box")) == "Ba\xC3\xBA / Caixa" &&
+              std::string(TR("World object")) == "Objeto no mundo" &&
+              std::string(TR("World gather")) == "Coleta no mundo" &&
+              std::string(TR("Recipe teaches")) == "Receita ensina",
+              "SourceCard: PT-BR TR() source labels");
+
+        // Single & multi-ingredient with xN + multiple variants + station intact
+        const std::string craft53 = Recipes::TranslateCraftBody(
+            "Alchemy Cauldron (Brimstone x3, Mercury x3, Silver Ore x10) ; Alchemy Cauldron (Golden Apple x1, Gold Ore x3)");
+        Check(craft53.find("Caldeir\xC3\xA3o de Alquimia (") == 0 &&
+              craft53.find("Enxofre x3") != std::string::npos &&
+              craft53.find("Merc\xC3\xBArio x3") != std::string::npos &&
+              craft53.find("Min\xC3\xA9rio de prata x10") != std::string::npos &&
+              craft53.find(" ; Caldeir\xC3\xA3o de Alquimia (") != std::string::npos &&
+              craft53.find("Ma\xC3\xA7\xC3\xA3 dourada x1") != std::string::npos &&
+              craft53.find("Min\xC3\xA9rio de Ouro x3") != std::string::npos,
+              "SourceCard: PT-BR Craft multi-variant & xN ingredients with station intact");
+
+        // Single ingredient
+        Check(Recipes::TranslateCraftBody("Enchanting Table (Small Bone x1)") ==
+              "Mesa de Encantamento (Osso Pequeno x1)",
+              "SourceCard: PT-BR Craft single ingredient");
+
+        // Generic category tag fallback + unknown + ambiguous collision kept verbatim
+        Check(Recipes::TranslateCraftBody("Cooking Pot (Meat x2, TotallyUnknownItemXYZ x1, Fluttering Radiance Plate Boots x1)") ==
+              "Panela de Cozinha (Carne x2, TotallyUnknownItemXYZ x1, Fluttering Radiance Plate Boots x1)",
+              "SourceCard: PT-BR Craft generic tag, unknown, and collided name handling");
+
+        // 1006322 / 1006323 Blueprint-only Craft entries (no parens, no crash)
+        const std::string bp1 = Recipes::TranslateCraftBody("Blueprint: Striped Tent Carousel");
+        const std::string bp2 = Recipes::TranslateCraftBody("Blueprint: Tricolor Ferris Wheel");
+        Check(bp1.find("Projeto: ") == 0 && bp2.find("Projeto: ") == 0,
+              "SourceCard: PT-BR Craft 1006322/1006323 Blueprint entries safe");
+
+        // Expedition / Research node region translated, mission kept verbatim
+        Check(Recipes::TranslateNodeMissionList("The Delesyian Institute (Foreboding Shadow)").find("(Foreboding Shadow)") != std::string::npos &&
+              Recipes::TranslateNodeMissionList("Bordig Ruins (Bordig Ruins Excavation)").find("(Bordig Ruins Excavation)") != std::string::npos,
+              "SourceCard: PT-BR Expedition/Research preserves mission suffix");
+        Check(Recipes::TranslateNodeMissionList("City of Pailune (Test Mission)") ==
+              "Cidade de Pailune (Test Mission)",
+              "SourceCard: PT-BR Expedition/Research translates region via LocPack::TranslateRegion");
+
+        // Chest/Box item translated + percentage preserved
+        Check(Recipes::TranslateItemListBody("Multipurpose Wooden Box (3%)", true).find("(3%)") != std::string::npos &&
+              Recipes::TranslateItemListBody("Engraved Wooden Box (1%)", true).find("Engraved Wooden Box") == std::string::npos,
+              "SourceCard: PT-BR Chest/Box translates item and preserves drop %");
+
+        // Recipe teaches & World gather
+        Check(Recipes::TranslateItemListBody("Gilded Naval Cannon", false) != "Gilded Naval Cannon" &&
+              Recipes::TranslateItemListBody("Razor Clam", false) != "Razor Clam",
+              "SourceCard: PT-BR Recipe teaches and World gather translate unambiguous items");
+
+        // Restore previous language / pack
+        Text::Load(prevLang.c_str());
+        LocPack::Load(prevLang.empty() ? "en" : prevLang.c_str());
+    }
 }
 
 static void CompatResolveTests(const std::wstring& appdata)
@@ -2710,9 +2977,9 @@ static void KnowledgeSyncTests()
     constexpr size_t kSingleN   = sizeof(knowledge::kSingleKnowledgeToItem) / sizeof(knowledge::kSingleKnowledgeToItem[0]);
     constexpr size_t kMultiN    = sizeof(knowledge::kMultiKnowledgeItems) / sizeof(knowledge::kMultiKnowledgeItems[0]);
     constexpr size_t kMultiKeyN = sizeof(knowledge::kMultiKnowledgeKeys) / sizeof(knowledge::kMultiKnowledgeKeys[0]);
-    Check(kSingleN == 1089, "Knowledge: exactly 1089 single-key 1-to-1 items (830 + 259 Visione_Chip)");
-    Check(kMultiN == 29, "Knowledge: exactly 29 multi-page ALL-required items");
-    Check(kMultiKeyN == 148, "Knowledge: exactly 148 required keys across 29 multi-page items");
+    Check(kSingleN == 1348, "Knowledge: exactly 1348 single-key 1-to-1 items (base + dlc_01 + Visione_Chip)");
+    Check(kMultiN == 33, "Knowledge: exactly 33 multi-page ALL-required items");
+    Check(kMultiKeyN == 161, "Knowledge: exactly 161 required keys across 33 multi-page items");
 
     bool sSorted = true;
     for (size_t i = 1; i < kSingleN; ++i)
@@ -2730,13 +2997,13 @@ static void KnowledgeSyncTests()
     }
     Check(mSorted && multiSum == kMultiKeyN, "Knowledge: multi-key table strictly sorted and contiguous");
 
-    // 2. All 4 colliding keys are strictly excluded
+    // 2. All 5 colliding keys (including 1006904) are strictly excluded
     {
-        const uint32_t colliding[4] = { 1002741u, 1002333u, 1003098u, 1000532u };
+        const uint32_t colliding[5] = { 1002741u, 1002333u, 1003098u, 1000532u, 1006904u };
         for (uint32_t ck : colliding)
             Check(knowledge::LookupSingleItemKey(ck) == 0u, "Knowledge: colliding key absent from single table");
-        const auto res = knowledge::ResolveLearnedKnowledgeItemKeys(colliding, 4);
-        Check(res.empty(), "Knowledge: all 4 colliding keys resolve to 0 items");
+        const auto res = knowledge::ResolveLearnedKnowledgeItemKeys(colliding, 5);
+        Check(res.empty(), "Knowledge: all 5 colliding keys (incl. 1006904) resolve to 0 items");
     }
 
     // 3. Knowledge_Collection_Prop_* keys are strictly excluded
@@ -2755,6 +3022,7 @@ static void KnowledgeSyncTests()
         Check(knowledge::LookupSingleItemKey(1000129u) == 1001066u, "Knowledge: book 1000129 -> 1001066 (Ziane_Diary)");
         Check(knowledge::LookupSingleItemKey(1003534u) == 1002141u, "Knowledge: poster 1003534 -> 1002141 (NoticePaper_Her_LostCow)");
         Check(knowledge::LookupSingleItemKey(1000346u) == 1002526u, "Knowledge: keepsake 1000346 -> 1002526 (Memo_Serkis_Piece_1)");
+        Check(knowledge::LookupSingleItemKey(1005872u) == 1005709u, "Knowledge: dlc_01 recipe-food 1005872 -> 1005709 (Recipe_Parboiled_Seafood)");
     }
 
     // 5. Multi-reward ALL-required rule (partial vs complete)

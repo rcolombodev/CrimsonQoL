@@ -71,6 +71,18 @@ def parse_reader(cpp):
     src = body(cpp, "static void ApplyGeneral(")
     for m in re.finditer(r'k == "(\w+)"\)\s*(.*)', src):
         key, rest = m.group(1), m.group(2)
+        if not rest or rest.strip() == "{":
+            b_start = src.find("{", m.start())
+            if b_start != -1:
+                depth = 0
+                for j in range(b_start, len(src)):
+                    if src[j] == "{":
+                        depth += 1
+                    elif src[j] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            rest = src[b_start:j + 1]
+                            break
         mm = re.search(r"c\.(\w+)\s*=\s*(.*?);", rest)
         if not mm:
             continue                     # a retired key that sets no member
@@ -90,6 +102,9 @@ def parse_reader(cpp):
             kind = "float"
             a = re.match(r"Range\(v,\s*([\d.]+)f?,\s*([\d.]+)f?", expr)
             lo, hi = float(a.group(1)), float(a.group(2))
+        elif expr.startswith("OverlayCoord("):
+            kind = "float"
+            lo, hi = -1.0, 32768.0
         elif "strtoul" in expr:
             kind = "int"
         elif "std::clamp(" in expr:
@@ -103,7 +118,7 @@ def parse_reader(cpp):
             lo = 0
         elif "atoi" in expr:
             kind = "int"
-        elif expr == "v":
+        elif expr == "v" or "CleanProfileName" in rest:
             kind = "string"
         else:
             raise ValueError("unrecognised reader for %s: %s" % (key, expr))
@@ -134,7 +149,7 @@ def parse_defaults(h):
 
 
 def fresh_version(cpp):
-    m = re.search(r"if \(!fromFile\) c\.configVersion = (\d+);", cpp)
+    m = re.search(r"if \(!fromFile\)\s*(?:\{[^}]*?)?c\.configVersion\s*=\s*(\d+);", cpp, re.S)
     return m.group(1) if m else None
 
 

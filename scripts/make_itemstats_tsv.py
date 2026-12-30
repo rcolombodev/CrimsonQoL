@@ -164,8 +164,8 @@ KEY_LABELS = {
 
 # Fallback labels for the few buffinfo entries that carry no patterndescription id
 BUFF_FALLBACKS = {
-    1000055: ("Stamina Cost -{p}%", "Custo de Vigor -{p}%", 1e7, True),
-    1000177: ("Spirit Cost -{p}%", "Custo de Espírito -{p}%", 1e7, True),
+    1000055: ("Stamina Cost Lv {lv}", "Custo de Vigor Nv. {lv}", 1, False),
+    1000177: ("Spirit Cost Lv {lv}", "Custo de Espírito Nv. {lv}", 1, False),
     1000186: ("Attack Speed Lv+{lv}", "Vel. de Ataque Nv.+{lv}", 1, False),
     1000204: ("Defense Lv+{lv}", "Defesa Nv.+{lv}", 1, False),
     1000205: ("Max Health Lv+{lv}", "Vida Máx. Nv.+{lv}", 1, False),
@@ -296,8 +296,8 @@ def extract_buff_params(brec, pat_off, tmpl, status_names):
     if base + 10 <= len(brec) and brec[base:base + 5] == b"\x03\x00\x00\x00\x00":
         sub = brec[base + 5]
         u32_id = struct.unpack_from("<I", brec, base + 5)[0]
-        if "Lv {Param1}" in tmpl and u32_id > 0x000f0000 and base + 13 <= len(brec):
-            p1 = str(struct.unpack_from("<I", brec, base + 9)[0])
+        if ("Lv {Param1}" in tmpl or "Lv +{Param1}" in tmpl) and u32_id > 0x000f0000 and base + 13 <= len(brec):
+            p1 = str(struct.unpack_from("<i", brec, base + 9)[0])
         elif u32_id in status_names and base + 17 <= len(brec):
             sname = status_names[u32_id]
             raw = struct.unpack_from("<q", brec, base + 9)[0]
@@ -305,11 +305,24 @@ def extract_buff_params(brec, pat_off, tmpl, status_names):
                 p1 = fmt_num(raw / 1e7)
             else:
                 p1 = fmt_num(raw / 1000.0)
+        elif sub == 0x00 and base + 22 <= len(brec):
+            v_a, v_b = struct.unpack_from("<qq", brec, base + 6)
+            if v_a != 0 and v_a == v_b:
+                v = fmt_num(v_a / 1000.0)
+                p1 = v
+                p2 = v
+            elif struct.unpack_from("<I", brec, base + 6)[0] in range(1, 100):
+                p1 = str(struct.unpack_from("<I", brec, base + 6)[0])
+            else:
+                raw = struct.unpack_from("<q", brec, base + 9)[0]
+                v = fmt_num(raw / 10000.0)
+                p1 = v
+                p2 = v
+        elif sub in (0x00, 0x01, 0x02, 0x03, 0x04) and struct.unpack_from("<I", brec, base + 6)[0] in range(1, 100):
+            p1 = str(struct.unpack_from("<I", brec, base + 6)[0])
         elif sub in (0x02, 0x05, 0x06, 0x07, 0x08) and base + 14 <= len(brec) and brec[base + 6:base + 14] != b"\x00" * 8:
             raw = struct.unpack_from("<q", brec, base + 6)[0]
             p1 = fmt_num(raw / 10000.0)
-        elif sub in (0x00, 0x01, 0x02, 0x03, 0x04) and struct.unpack_from("<I", brec, base + 6)[0] in range(1, 100):
-            p1 = str(struct.unpack_from("<I", brec, base + 6)[0])
         elif base + 17 <= len(brec):
             raw = struct.unpack_from("<q", brec, base + 9)[0]
             v = fmt_num(raw / 10000.0)
@@ -325,7 +338,9 @@ def extract_skill_params(srec, pat_off, tmpl, status_names):
     base = srec.find(b"\x03\x00\x00\x00\x00", pat_off, pat_off + 72)
     if base != -1 and base + 17 <= len(srec):
         u32_id = struct.unpack_from("<I", srec, base + 5)[0]
-        if u32_id in status_names:
+        if ("Lv {Param1}" in tmpl or "Lv +{Param1}" in tmpl) and u32_id > 0x000f0000:
+            p1 = str(struct.unpack_from("<i", srec, base + 9)[0])
+        elif u32_id in status_names:
             sname = status_names[u32_id]
             raw = struct.unpack_from("<q", srec, base + 9)[0]
             if is_rate_stat(sname) or "{Param2}%" in tmpl:
@@ -334,8 +349,12 @@ def extract_skill_params(srec, pat_off, tmpl, status_names):
                 v = fmt_num(raw / 1000.0)
             p1 = v
             p2 = v
-        elif u32_id == 0x000f424c or (u32_id > 0x000f0000 and struct.unpack_from("<I", srec, base + 9)[0] in range(1, 30)):
-            p1 = str(struct.unpack_from("<I", srec, base + 9)[0])
+        elif u32_id == 0x000f424c or (u32_id > 0x000f0000 and struct.unpack_from("<i", srec, base + 9)[0] in range(-30, 30) and struct.unpack_from("<i", srec, base + 9)[0] != 0):
+            p1 = str(struct.unpack_from("<i", srec, base + 9)[0])
+        elif srec[base + 5] == 0x00 and base + 22 <= len(srec) and struct.unpack_from("<q", srec, base + 6)[0] != 0 and struct.unpack_from("<q", srec, base + 6)[0] == struct.unpack_from("<q", srec, base + 14)[0]:
+            v = fmt_num(struct.unpack_from("<q", srec, base + 6)[0] / 1000.0)
+            p1 = v
+            p2 = v
         elif srec[base + 5:base + 7] == b"\x00\x00":
             raw = struct.unpack_from("<q", srec, base + 7)[0]
             v = fmt_num(raw / 10000.0)
@@ -349,14 +368,29 @@ def extract_skill_params(srec, pat_off, tmpl, status_names):
     return p1, p2, repeat_tick
 
 
+def buff_level_index(brec, level, entry_count):
+    if entry_count <= 0:
+        return 0
+    slen = struct.unpack_from("<I", brec, 0)[0]
+    base = 4 + slen
+    if base + 33 <= len(brec):
+        min_lv, max_lv, _cnt = struct.unpack_from("<iiI", brec, base + 21)
+        if min_lv < 0 and max_lv > 0 and entry_count == (max_lv - min_lv):
+            if level < 0:
+                return max(0, min(entry_count - 1, level - min_lv))
+            if level >= 1:
+                return max(0, min(entry_count - 1, (-min_lv) + (level - 1)))
+    lv_idx = max(0, level - 1) if level >= 1 else 0
+    return min(lv_idx, entry_count - 1)
+
+
 def resolve_buff(bk, level, buffs, pat_keys, pat_en, pat_pt, status_names):
     brec = buffs.get(bk)
     if not brec:
         return None, None
     pats = find_pat_offsets(brec, pat_keys)
-    lv_idx = max(0, level - 1) if level >= 1 else 0
     if pats:
-        idx = min(lv_idx, len(pats) - 1)
+        idx = buff_level_index(brec, level, len(pats))
         pat_off = pats[idx]
         pk = struct.unpack_from("<I", brec, pat_off)[0]
         tmpl_en = pat_en.get((pk << 32) | 0xF0, "")
@@ -381,10 +415,10 @@ def resolve_buff(bk, level, buffs, pat_keys, pat_en, pat_pt, status_names):
                 if div > 1 and idx + 17 <= len(brec):
                     hits.append(struct.unpack_from("<q", brec, idx + 9)[0])
                 elif div == 1:
-                    hits.append(struct.unpack_from("<I", brec, idx + 9)[0])
+                    hits.append(struct.unpack_from("<i", brec, idx + 9)[0])
             pos = idx + 1
         if hits:
-            raw = hits[min(lv_idx, len(hits) - 1)]
+            raw = hits[buff_level_index(brec, level, len(hits))]
             v = abs(raw) / div if is_abs else raw / div
             val_str = fmt_num(v)
         en = en_t.format(p=val_str, lv=val_str)
@@ -470,6 +504,12 @@ def dedup_join(seq):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    probe_base = os.path.join(ROOT, "extracted-probe", "0008", "gamedata")
+    probe_dlc = os.path.join(ROOT, "extracted-probe", "dlc_01", "0008", "gamedata")
+    if os.path.isdir(probe_base):
+        cdtables.GAMEDATA = probe_base
+    if os.path.isdir(probe_dlc):
+        cdtables.DLC_GAMEDATA = probe_dlc
     items, bad = cdtables.parse_all_items()
     assert not bad, f"iteminfo parse errors: {len(bad)}"
 

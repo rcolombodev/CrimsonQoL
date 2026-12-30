@@ -45,8 +45,14 @@ namespace ml::LocPack
     std::string CopyItemName(uint32_t key);
     std::string CopyEnemyName(const std::string& ptBrName);
     std::string CopyQuestName(const std::string& enName);
+    std::string CopyNpcName(const std::string& enName);
+    std::string CopyVendorName(const std::string& enName);
+    std::string CopyRegionName(const std::string& enName);
     std::string TranslateQuestList(const std::string& rawBody);
     std::string TranslateEnemyList(const std::string& rawBody);
+    std::string TranslateNpcList(const std::string& rawBody);
+    std::string TranslateShopList(const std::string& rawBody);
+    std::string TranslateRegion(const std::string& rawRegion);
 
     // Render-thread / post-load lookup references (valid until the next LocPack::Load call).
     const std::string& ItemName(uint32_t key);

@@ -933,7 +933,7 @@ row	key	string_key	name	class	tags	tier	value_copper	placed_prefab	heal_hp
 931	1003989	Item_gimmick_gemstone_hanger_top_chandelier_0103	Icy White Starcluster Light	lamp	furniture gimmick knowledge lamp light no-discard stackable tier-0	0	1750		0
 932	1003990	Item_gimmick_gemstone_hanger_top_chandelier_0103_index01	Twilight Starcluster Light	lamp	furniture gimmick knowledge lamp light no-discard stackable tier-0	0	1750		0
 933	1003991	Item_gimmick_gemstone_hanger_top_chandelier_0103_index02	Lilac Starcluster Light	lamp	furniture gimmick knowledge lamp light no-discard stackable tier-0	0	1750		0
-934	1003992	Item_cd_lamp_hanger_legendanimal_0002	Twisted Nightmare Lamp	lamp	furniture gimmick housing-only lamp light no-sell stackable tier-0	0	1	cd_lamp_hanger_legendanimal_0002	0
+934	1003992	Item_cd_lamp_hanger_legendanimal_0002	Twisted Nightmare Lamp	lamp	furniture gimmick housing-only lamp light stackable tier-0	0	5000	cd_lamp_hanger_legendanimal_0002	0
 935	1002735	Legendary_Animal_PureWhite_Bion	Lamp of Crossed Dreams	lamp	furniture important lamp legendary legendary-animal light no-discard no-sell stackable tier-0	0	1		0
 936	1002736	Legendary_Animal_White_Moose	Beckoning Forest	lamp	furniture important lamp legendary legendary-animal light no-discard no-sell stackable tier-0	0	1		0
 937	1002738	Legendary_Animal_White_Stag	The Beholder	lamp	furniture important lamp legendary legendary-animal light no-discard no-sell stackable tier-0	0	1		0

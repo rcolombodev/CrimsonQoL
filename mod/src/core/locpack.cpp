@@ -30,8 +30,11 @@ namespace ml::LocPack
             std::unordered_map<std::string, std::string> setEffects;
             std::unordered_map<uint32_t, MountLoc>    mounts;
             std::unordered_map<uint32_t, PetLoc>      pets;
-            std::unordered_map<std::string, std::string> enemies; // lowercase PT-BR -> localized
-            std::unordered_map<std::string, std::string> quests;  // exact EN -> localized
+            std::unordered_map<std::string, std::string> enemies; // lowercase PT-BR -> localized (C)
+            std::unordered_map<std::string, std::string> quests;  // exact EN -> localized (Q)
+            std::unordered_map<std::string, std::string> npcs;    // lowercase EN -> localized (N)
+            std::unordered_map<std::string, std::string> vendors; // lowercase EN -> localized (V)
+            std::unordered_map<std::string, std::string> regions; // lowercase EN -> localized (R)
         };
 
         struct LangMapEntry
@@ -165,7 +168,10 @@ namespace ml::LocPack
             pack->setNames.reserve(160);
             pack->setEffects.reserve(160);
             pack->mounts.reserve(64);
-            pack->pets.reserve(96);
+            pack->pets.reserve(128);
+            pack->npcs.reserve(768);
+            pack->vendors.reserve(640);
+            pack->regions.reserve(1200);
 
             std::vector<std::string> cols;
             cols.reserve(8);
@@ -248,15 +254,143 @@ namespace ml::LocPack
                             if (!cols[1].empty() && !cols[2].empty())
                                 pack->quests[cols[1]] = Unescape(cols[2]);
                         }
+                        else if (tag == "N")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->npcs[LowerUtf8Key(cols[1])] = Unescape(cols[2]);
+                        }
+                        else if (tag == "V")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->vendors[LowerUtf8Key(cols[1])] = Unescape(cols[2]);
+                        }
+                        else if (tag == "R")
+                        {
+                            if (!cols[1].empty() && !cols[2].empty())
+                                pack->regions[LowerUtf8Key(cols[1])] = Unescape(cols[2]);
+                        }
                     }
                 }
                 pos = (eol < text.size()) ? (eol + 1) : eol;
             }
 
-            LOG("[locpack] loaded loc\\CrimsonQoL.loc.%s.tsv (%zu items, %zu sets, %zu mounts, %zu pets, %zu enemies, %zu quests)",
+            LOG("[locpack] loaded loc\\CrimsonQoL.loc.%s.tsv (%zu items, %zu sets, %zu mounts, %zu pets, %zu enemies, %zu quests, %zu npcs, %zu vendors, %zu regions)",
                 packCode, pack->items.size(), pack->setNames.size(), pack->mounts.size(),
-                pack->pets.size(), pack->enemies.size(), pack->quests.size());
+                pack->pets.size(), pack->enemies.size(), pack->quests.size(),
+                pack->npcs.size(), pack->vendors.size(), pack->regions.size());
             return pack;
+        }
+
+        const std::string& LookupNpcLocked(const std::string& enName)
+        {
+            if (enName.empty()) return g_empty;
+            const std::string lo = LowerUtf8Key(enName);
+            if (g_active)
+            {
+                const auto it = g_active->npcs.find(lo);
+                if (it != g_active->npcs.end() && !it->second.empty()) return it->second;
+            }
+            if (g_fallback)
+            {
+                const auto it = g_fallback->npcs.find(lo);
+                if (it != g_fallback->npcs.end() && !it->second.empty()) return it->second;
+            }
+            return g_empty;
+        }
+
+        const std::string& LookupVendorLocked(const std::string& enName)
+        {
+            if (enName.empty()) return g_empty;
+            const std::string lo = LowerUtf8Key(enName);
+            if (g_active)
+            {
+                const auto it = g_active->vendors.find(lo);
+                if (it != g_active->vendors.end() && !it->second.empty()) return it->second;
+            }
+            if (g_fallback)
+            {
+                const auto it = g_fallback->vendors.find(lo);
+                if (it != g_fallback->vendors.end() && !it->second.empty()) return it->second;
+            }
+            return g_empty;
+        }
+
+        const std::string& LookupRegionLocked(const std::string& enName)
+        {
+            if (enName.empty()) return g_empty;
+            const std::string lo = LowerUtf8Key(enName);
+            if (g_active)
+            {
+                const auto it = g_active->regions.find(lo);
+                if (it != g_active->regions.end() && !it->second.empty()) return it->second;
+            }
+            if (g_fallback)
+            {
+                const auto it = g_fallback->regions.find(lo);
+                if (it != g_fallback->regions.end() && !it->second.empty()) return it->second;
+            }
+            return g_empty;
+        }
+
+        void TrimSpaces(std::string& s)
+        {
+            while (!s.empty() && s.front() == ' ') s.erase(s.begin());
+            while (!s.empty() && s.back() == ' ') s.pop_back();
+        }
+
+        // Parenthesis-aware comma splitter that preserves PT-BR comma epithets (e.g. "Boris, o Bebum").
+        void SplitTopLevelList(const std::string& s, std::vector<std::string>& out, bool keepPtEpithets)
+        {
+            out.clear();
+            int depth = 0;
+            size_t start = 0;
+            for (size_t i = 0; i < s.size(); ++i)
+            {
+                const char ch = s[i];
+                if (ch == '(') { ++depth; }
+                else if (ch == ')') { if (depth > 0) --depth; }
+                else if (ch == ',' && depth == 0)
+                {
+                    if (keepPtEpithets)
+                    {
+                        const size_t n = s.size() - (i + 1);
+                        const char* r = s.c_str() + i + 1;
+                        if ((n >= 3 && (std::strncmp(r, " o ", 3) == 0 || std::strncmp(r, " a ", 3) == 0)) ||
+                            (n >= 4 && (std::strncmp(r, " os ", 4) == 0 || std::strncmp(r, " as ", 4) == 0)))
+                        {
+                            continue;
+                        }
+                    }
+                    std::string tok = s.substr(start, i - start);
+                    TrimSpaces(tok);
+                    if (!tok.empty()) out.push_back(std::move(tok));
+                    start = i + 1;
+                }
+            }
+            std::string tail = s.substr(start);
+            TrimSpaces(tail);
+            if (!tail.empty()) out.push_back(std::move(tail));
+        }
+
+        std::string TranslateShopAtomLocked(const std::string& atom)
+        {
+            if (atom.empty() || atom.compare(0, 6, "Store_") == 0) return atom;
+            static constexpr const char* kEmDash = " \xE2\x80\x94 ";
+            const size_t dash = atom.find(kEmDash);
+            if (dash != std::string::npos)
+            {
+                std::string lhs = atom.substr(0, dash);
+                std::string rhs = atom.substr(dash + 5);
+                TrimSpaces(lhs);
+                TrimSpaces(rhs);
+                const std::string& tl = LookupVendorLocked(lhs);
+                const std::string& tr = LookupRegionLocked(rhs);
+                if (!tl.empty() || !tr.empty())
+                    return (!tl.empty() ? tl : lhs) + kEmDash + (!tr.empty() ? tr : rhs);
+                return atom;
+            }
+            const std::string& hit = LookupVendorLocked(atom);
+            return !hit.empty() ? hit : atom;
         }
 
         const std::string& LookupEnemyLocked(const std::string& ptBrName)
@@ -395,6 +529,27 @@ namespace ml::LocPack
         return LookupQuestLocked(enName);
     }
 
+    std::string CopyNpcName(const std::string& enName)
+    {
+        if (enName.empty()) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return LookupNpcLocked(enName);
+    }
+
+    std::string CopyVendorName(const std::string& enName)
+    {
+        if (enName.empty()) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return LookupVendorLocked(enName);
+    }
+
+    std::string CopyRegionName(const std::string& enName)
+    {
+        if (enName.empty()) return {};
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        return LookupRegionLocked(enName);
+    }
+
     std::string TranslateQuestList(const std::string& rawBody)
     {
         if (rawBody.empty()) return rawBody;
@@ -478,6 +633,156 @@ namespace ml::LocPack
             pos = (comma < rawBody.size()) ? (comma + 1) : comma;
         }
         return any ? out : rawBody;
+    }
+
+    std::string TranslateNpcList(const std::string& rawBody)
+    {
+        if (rawBody.empty()) return rawBody;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (!g_active && !g_fallback) return rawBody;
+
+        const bool isPt = g_active && g_active->code == "por-br";
+        std::vector<std::string> tokens;
+        SplitTopLevelList(rawBody, tokens, true);
+        if (tokens.empty()) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 32);
+        bool any = false;
+        for (size_t i = 0; i < tokens.size(); ++i)
+        {
+            if (i > 0) out += ", ";
+            std::string tok = tokens[i];
+            if (tok.empty() || tok.front() == '+')
+            {
+                if (isPt)
+                {
+                    size_t p = tok.find(" enemies");
+                    if (p != std::string::npos) { tok.replace(p, 8, " inimigos"); any = true; }
+                    else if ((p = tok.find(" enemy")) != std::string::npos) { tok.replace(p, 6, " inimigo"); any = true; }
+                }
+                out += tok;
+                continue;
+            }
+            std::string suffix;
+            if (tok.back() == ')')
+            {
+                const size_t lp = tok.rfind(" (");
+                if (lp != std::string::npos)
+                {
+                    std::string inside = tok.substr(lp + 2, tok.size() - lp - 3);
+                    const size_t sep = inside.rfind(", ");
+                    if (sep != std::string::npos)
+                    {
+                        std::string regPart = inside.substr(0, sep);
+                        TrimSpaces(regPart);
+                        const std::string& trReg = LookupRegionLocked(regPart);
+                        if (!trReg.empty() && trReg != regPart)
+                        {
+                            suffix = " (" + trReg + inside.substr(sep) + ")";
+                            any = true;
+                        }
+                        else
+                        {
+                            suffix = tok.substr(lp);
+                        }
+                    }
+                    else
+                    {
+                        suffix = tok.substr(lp);
+                    }
+                    tok.resize(lp);
+                    TrimSpaces(tok);
+                }
+            }
+            const std::string& trNpc = LookupNpcLocked(tok);
+            if (!trNpc.empty())
+            {
+                if (trNpc != tok) any = true;
+                out += trNpc;
+            }
+            else
+            {
+                const std::string& trEnemy = LookupEnemyLocked(tok);
+                if (!trEnemy.empty())
+                {
+                    if (trEnemy != tok) any = true;
+                    out += trEnemy;
+                }
+                else
+                {
+                    out += tok;
+                }
+            }
+            out += suffix;
+        }
+        return any ? out : rawBody;
+    }
+
+    std::string TranslateShopList(const std::string& rawBody)
+    {
+        if (rawBody.empty()) return rawBody;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (!g_active && !g_fallback) return rawBody;
+
+        const bool isPt = g_active && g_active->code == "por-br";
+        std::vector<std::string> tokens;
+        SplitTopLevelList(rawBody, tokens, false);
+        if (tokens.empty()) return rawBody;
+
+        std::string out;
+        out.reserve(rawBody.size() + 48);
+        bool any = false;
+        for (size_t i = 0; i < tokens.size(); ++i)
+        {
+            if (i > 0) out += ", ";
+            std::string tok = tokens[i];
+            if (tok.empty() || tok.compare(0, 6, "Store_") == 0)
+            {
+                out += tok;
+                continue;
+            }
+            if (tok.front() == '+')
+            {
+                if (isPt)
+                {
+                    size_t p = tok.find(" shops");
+                    if (p != std::string::npos) { tok.replace(p, 6, " lojas"); any = true; }
+                    else if ((p = tok.find(" shop")) != std::string::npos) { tok.replace(p, 5, " loja"); any = true; }
+                }
+                out += tok;
+                continue;
+            }
+            if (tok.back() == ')')
+            {
+                const size_t lp = tok.rfind(" (");
+                if (lp != std::string::npos)
+                {
+                    std::string vendorPart = tok.substr(0, lp);
+                    std::string titlePart = tok.substr(lp + 2, tok.size() - lp - 3);
+                    TrimSpaces(vendorPart);
+                    TrimSpaces(titlePart);
+                    const std::string tv = TranslateShopAtomLocked(vendorPart);
+                    const std::string tt = TranslateShopAtomLocked(titlePart);
+                    if (tv != vendorPart || tt != titlePart) any = true;
+                    out += tv + " (" + tt + ")";
+                    continue;
+                }
+            }
+            const std::string tv = TranslateShopAtomLocked(tok);
+            if (tv != tok) any = true;
+            out += tv;
+        }
+        return any ? out : rawBody;
+    }
+
+    std::string TranslateRegion(const std::string& rawRegion)
+    {
+        if (rawRegion.empty()) return rawRegion;
+        std::shared_lock<std::shared_mutex> lk(g_mu);
+        if (!g_active && !g_fallback) return rawRegion;
+        const std::string& hit = LookupRegionLocked(rawRegion);
+        return !hit.empty() ? hit : rawRegion;
     }
 
     const std::string& ItemName(uint32_t key)

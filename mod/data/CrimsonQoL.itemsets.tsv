@@ -1,122 +1,122 @@
 set_key	name_ptbr	item_keys_csv	effect_ptbr
 m0001-00-bliss-redknight-0001	Alma Amaldiçoada	14401,14101,14301,14201,1000315	Imunidade a zumbido
-m0001-00-so-phm-23004	Amizade Leal	103035,111210,1000317	Resistência a Raio Nv. 1
-phw-00-0166	Andarilho da Fé	1000892,1000894,1000895,1000893	Resistência a Raio Nv. 1
-phm-00-0039	Apicultura	1164002,12413,12312,1000321	Imunidade a ataque de abelhas | Resistência a Raio Nv. 1
+m0001-00-so-phm-23004	Amizade Leal	103035,111210,1000317	Resistência a Raio Nv. 1 | Resistência a Fogo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phw-00-0166	Andarilho da Fé	1000892,1000894,1000895,1000893	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0039	Apicultura	1164002,12413,12312,1000321	Imunidade a ataque de abelhas | Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
 phm-00-0138	Arkhan	103094,124074	Resistência a Raio Nv. 1
-phm-00-0039-3	Armadura Batedor Azul	1003202,1003203,1003204	
-phm-00-0039-2	Armadura Batedor Roxo	1003191,1003192,1003193	
+phm-00-0039-3	Armadura Batedor Azul	1003202,1003203,1003204	Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0039-2	Armadura Batedor Roxo	1003191,1003192,1003193	Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0332	Armadura Chama de Dragão	104184,112078,1000286	Imunidade a zumbido
 phm-00-0145	Armadura Consagrada de Athor	101009,114300,124071,133269	Imunidade a zumbido | Disfarce de Antumbra | Resistência a Raio Nv. 1
 phm-00-0142	Armadura Padrão da Guarda de Fronteira de Mosquete	101048,1001177	Disfarce de A Canção Noturna
 phm-00-0369	Ashad	101101,111168,121033,131023,1000681	Imunidade a zumbido
 m0001-00-sir-catfish-0002	Bagre Dançarino	1001258,1000164	Imunidade a zumbido | Disfarce de Pirata
 phm-00-0008-2	Balteon	101001,1004047,1004048	Imunidade a zumbido
-m0001-00-no-phm-12002	Bandidos	1002268,1003675	Disfarce de Bandido | Resistência a Raio Nv. 1
+m0001-00-no-phm-12002	Bandidos	1002268,1003675	Disfarce de Bandido | Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
 m0001-00-so-phm-24002	Bedure	101090,114521,1000268	Imunidade a zumbido
 phm-00-0440	Belkandor	1000993,1000978,1000987,1000874,1000982	Imunidade a zumbido
 name-bollin-leather	Bollin	12414,133009	Resistência a Raio Nv. 1
 phm-00-0047	Bolton	101002,111165,133097,1000308	Imunidade a zumbido | Resistência a Raio Nv. 1
 phm-00-0013	Canta	101122,2111103,121013,131013,1000313	Imunidade a zumbido
 phm-00-0106	Carta	14417,111214,12412,12307	Imunidade a zumbido | Resistência a Raio Nv. 1
-phm-00-0204	Casaco de couro de coelho	104176,114623,134057	Imunidade a zumbido | Resistência a Raio Nv. 1
+phm-00-0204	Casaco de couro de coelho	104176,114623,134057	Imunidade a zumbido | Resistência a Raio Nv. 1 | +2 em ganho de confiança -> +3 em ganho de confiança (+10)
 m0001-00-crimsonduke-0001	Cavaleiro da Carnificina	2101010,2111053,121054,1163503,1000818	Imunidade a zumbido
-phw-00-0162	Cavaleiro Oficial	1000802,1000013,1000010,1000012,1001133	Resistência a Raio Nv. 1
+phw-00-0162	Cavaleiro Oficial	1000802,1000013,1000010,1000012,1001133	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0459	Cavaleiros da Chama	1002143,111187	Imunidade a zumbido | Disfarce de Cavaleiro da Chama
 phm-00-0404	Chacais	1000349,2133173	Disfarce de Chacal | Resistência a Raio Nv. 1
-m0001-00-so-phm-25001	Chama Abrasadora	101056,111249,121026,133178,1000300	Resistência a Fogo Nv. 7 | Resistência a Raio Nv. 1
+m0001-00-so-phm-25001	Chama Abrasadora	101056,111249,121026,133178,1000300	Resistência a Fogo Nv. 7 | Resistência a Raio Nv. 1 | Imunidade a zumbido | Resistência a Fogo Nv. 5
 phm-00-0105	Chamas de Wyvern	104106,114326	Disfarce das Chamas de Wyvern
-name-tech	Chapéu Techdoc	1000221,1001009	Braço Multiuso ({Key:InteractionA} na porta trancada)
+name-tech	Chapéu Techdoc	1000221,1001009	Fanfarra ([Hab. 5]) | Braço Multiuso ([Interagir] na porta trancada)
 phm-00-0010	Chelcia	101054,114629,131022,1000307	Disfarces da Facção de Demeniss | Imunidade a zumbido
 m0001-00-tarandus-warrior-0002	Cinzento	101046,111039,121025,133164,1004632	Imunidade a zumbido | Resistência a Raio Nv. 1
-m0001-00-no-phm-43005	Combatentes do Norte	101117,1164512,2133150,2131008,1000285	Resistência a Raio Nv. 1
+m0001-00-no-phm-43005	Combatentes do Norte	101117,1164512,2133150,2131008,1000285	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0003	Condenador	1002768,2062522806,1003674	Disfarces de Inquisidor Honrado | Imunidade a zumbido
 phm-00-0458	Corujas Nebulosas	1001951,1002358	Disfarce das Corujas Nebulosas | Resistência a Raio Nv. 1
-m0001-00-crowman-0001	Couro Asanegra	14415,113023,12406,133348,1000270	Resistência a Raio Nv. 1
+m0001-00-crowman-0001	Couro Asanegra	14415,113023,12406,133348,1000270	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0072	Couro Ashclaw	101053,2113163,1000846	Disfarce de Urso Negro | Resistência a Raio Nv. 1
-m0001-00-so-phm-24001	Couro com presas sombrias	2113218,123329,1000293	Resistência a Raio Nv. 1
-phw-00-0170	Couro Elegante Carmim	1000891,1000884,1000886,1000887,1000885	Resistência a Raio Nv. 1
-phm-00-0375	Couro Presa Faminta	12217,12408,12306,1000289	Resistência a Raio Nv. 1
+m0001-00-so-phm-24001	Couro com presas sombrias	2113218,123329,1000293	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phw-00-0170	Couro Elegante Carmim	1000891,1000884,1000886,1000887,1000885	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0375	Couro Presa Faminta	12217,12408,12306,1000289	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 7
 m0001-00-so-phm-43013	Desejo dourado	1000906,111253,121071,131002,1000301	Imunidade a zumbido
 phm-00-0393	Disfarce Folha Sombria	2133206,2133205,2133207,2133208,1000331	Camuflagem - Animal selvagem | Imunidade a zumbido | Resistência a Raio Nv. 1
-phm-00-0161	Doninha	12219,12411,12309,1000295	Resistência a Raio Nv. 1
-phw-00-0145	Executor das Trevas	14400,1004802,14300,14200,1000686	Resistência a Raio Nv. 1
+phm-00-0161	Doninha	12219,12411,12309,1000295	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phw-00-0145	Executor das Trevas	14400,1004802,14300,14200,1000686	Resistência a Raio Nv. 1 | Resistência a Fogo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0498	Fato de tecido do arquiteto	1005424,1005421,1005434,1005432	Resistência a Raio Nv. 1
 m0001-00-so-phm-22039	Ferman	101011,2111099,121043,2133023,1000306	Imunidade a zumbido | Resistência a Raio Nv. 1
 m0001-00-so-phm-22031	Flechas Ofuscantes	2133151,2133101,1001061	Ponta de flecha brilhante camuflada | Resistência a Raio Nv. 1
-m0001-00-so-phm-35006	Grande General de Demeniss	1000839,1004631	
-phm-00-0374	Guarda de Honra de Hernand	9102,12409,12308,1000272	Resistência a Raio Nv. 1
+m0001-00-so-phm-35006	Grande General de Demeniss	1000839,1004631	Resistência a Raio Nv. 5
+phm-00-0374	Guarda de Honra de Hernand	9102,12409,12308,1000272	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0009	Guerreiro inabalável	101138,113696,131001,1000312	Imunidade a zumbido
-phm-00-0052	Helfryn	12218,12410,133011,1000291	Resistência a Raio Nv. 1
+phm-00-0052	Helfryn	12218,12410,133011,1000291	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 5
 phm-00-0377	Herói Inabalável	101003,111254,121060,131039,1000302	Imunidade a zumbido
-phw-00-0163-2	Honra da Terra	1000009,1000043,1000031,1000679	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1
+phw-00-0163-2	Honra da Terra	1000009,1000043,1000031,1000679	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0405	Irkabel	1000340,1002282,1002742	Camuflagem - Veado | Disfarce de Acólito do Rei Cervo | Resistência a Raio Nv. 1
-name-greymane-cloth	Juba Cinzenta	1003916,1003928	
-m0001-00-bush-devil-0001	Junco do Poente	113742,124067,134056,1000292	Resistência a Raio Nv. 1
+name-greymane-cloth	Juba Cinzenta	1003916,1003928	Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+m0001-00-bush-devil-0001	Junco do Poente	113742,124067,134056,1000292	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0506	Juramento Esquecido	1005806,1005803,1005805,1005804	Imunidade a zumbido
-name-lizard-leather	Lagarto	1000438,1003284	Resistência a Raio Nv. 1
-m0001-00-so-phm-22172	Lauques	2101033,2114095,2133045,1000330	Resistência a Raio Nv. 1
-name-delesyian-cloth	Lesyiano	114606,1000278	
-m0001-00-de-phm-23002	Libertador Mascarado	114595,123240,133172,1000279	Resistência a Raio Nv. 1
-phm-00-0128	Líder Sombrio	104132,2113206,123279,1000273	Resistência a Raio Nv. 1
-phm-00-0054-3	Lobo Cinzento	111050,121050,131050,1000294	Resistência a Raio Nv. 1
-phm-00-0056	Lobo Cinzento	1163251,1002101,133072,1000678	Resistência a Raio Nv. 1
-phm-00-0055	Lobo Prateado	1163051,123324,133034,1004605	Resistência a Raio Nv. 1
-name-grey-wolf-cloth	Luvas de Tecido Cinza Lobo	123320,1002800	
-name-demenissian-council	Luvas do Conselho de Demeniss	1004521,1004520,1004519	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1
+name-lizard-leather	Lagarto	1000438,1003284	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+m0001-00-so-phm-22172	Lauques	2101033,2114095,2133045,1000330	Resistência a Raio Nv. 1 | Imunidade a zumbido | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+name-delesyian-cloth	Lesyiano	114606,1000278	Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+m0001-00-de-phm-23002	Libertador Mascarado	114595,123240,133172,1000279	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0128	Líder Sombrio	104132,2113206,123279,1000273	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phm-00-0054-3	Lobo Cinzento	111050,121050,131050,1000294	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0056	Lobo Cinzento	1163251,1002101,133072,1000678	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phm-00-0055	Lobo Prateado	1163051,123324,133034,1004605	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+name-grey-wolf-cloth	Luvas de Tecido Cinza Lobo	123320,1002800	Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+name-demenissian-council	Luvas do Conselho de Demeniss	1004521,1004520,1004519	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -4% no consumo de Vigor (+10)
 m0001-00-skullknight-0003	Maldição Gélida	14416,111005,121017,14202,1000305	Imunidade a zumbido | Resistência a Gelo Nv. 7
 phm-00-0464	Mercenários Dourados	1000624,1002761	Disfarce de Arautos do Crepúsculo
-name-naval-officer-s	Oficial da Marinha	1004634,1004635	Resistência a Raio Nv. 1
+name-naval-officer-s	Oficial da Marinha	1004634,1004635	Resistência a Raio Nv. 1 | 20% de chance de não consumir Flecha
 phw-00-0218	Onda Azul Submersa	1006340,1006338,1006339,1006341	Imunidade a zumbido
 name-pavis-leather	Pavis	123041,133192	Resistência a Raio Nv. 1
-phm-00-0054-5	Pedrerudita	103112,1165010,12310,1000337	Resistência a Raio Nv. 1
+phm-00-0054-5	Pedrerudita	103112,1165010,12310,1000337	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
 phm-00-0350	Perseguidor Carmesim	14405,8700,14302,1000287	Imunidade a zumbido
-phm-00-0499	Pescador	1005425,1005422,1005433,1005423	Resistência a Raio Nv. 1
-m0001-00-samuel-0001	Pistoleiro Sombrio	1000057,1000058,1000059,1000310	
+phm-00-0499	Pescador	1005425,1005422,1005433,1005423	Resistência a Raio Nv. 1 | Foco do Pescador | Resistência a Gelo Nv. 3
+m0001-00-samuel-0001	Pistoleiro Sombrio	1000057,1000058,1000059,1000310	Resistência a Fogo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0008	Placas com asas de gelo	101008,111257,121069,131007,1000311	Imunidade a zumbido
-m0001-00-so-phm-43014	Placas Coração Congelado	14109,14304,1000900,1000299	
+m0001-00-so-phm-43014	Placas Coração Congelado	14109,14304,1000900,1000299	Resistência a Fogo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phw-00-0146	Placas dourado radiante	2600045,2600043,1000685	Imunidade a zumbido
 m0001-00-wellsknight-0001	Placas Grottebant	1955057078,1473348912,2094675372,697368607,1000303	Imunidade a zumbido
 phm-00-0435	Placas Kairos	1000521,1000524,1000560,1000567,1000546	Imunidade a zumbido
-phw-00-0151	Placas Luz do Campo de Batalha	1000805,2600012,2600032,1000255,1000127	
+phw-00-0151	Placas Luz do Campo de Batalha	1000805,2600012,2600032,1000255,1000127	Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0096	Placas Padrão de Sungrove	1002484,1001402	Disfarces da Facção de Demeniss
 phm-00-0357	Placas Padrão de Windmere	1918672776,1001413	Imunidade a dano de enxofre | Disfarces da Facção de Demeniss
 phm-00-0439	Placas Passos Valentes	1000992,1000953,1000985,1000872,1000981	Imunidade a zumbido
-name-pororin-cloth	Pororin	1165011,1000032	
+name-pororin-cloth	Pororin	1165011,1000032	Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 m0001-00-orcumer-0002	Protetor de Odeck	1000051,1000052,1000053,1000054,1002283	Imunidade a zumbido
 m0001-00-titan-0002	Raio	1001325,1001326,1001327,1001328	Imunidade a zumbido | Resistência a Raio Nv. 7
-m0001-00-so-pgm-42008	Rastreador de Lobos	1000200,1000179,1000181,1003286	Disfarce de Rastreador de Lobos | Rastreamento de Presa ({Key:Key_Skill_5_Start})
+m0001-00-so-pgm-42008	Rastreador de Lobos	1000200,1000179,1000181,1003286	Disfarce de Rastreador de Lobos | Rastreamento de Presa ([Hab. 5])
 phm-00-0166	Recanto do Orvalho	1003211,113524,1001574	Imunidade a zumbido | Disfarce de Recanto do Orvalho | Resistência a Raio Nv. 1
-m0001-00-saigod-0002	Reino Perdido	103023,113561,121081,131046,1000290	Resistência a Raio Nv. 1
+m0001-00-saigod-0002	Reino Perdido	103023,113561,121081,131046,1000290	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0054-6	Sacerdote de Halsius	9402,1000021,133020,1000325	Camuflagem - Halssius | Resistência a Raio Nv. 1
-phm-00-0054-4	Sahazhad	2101037,111255,131041,1000314	
+phm-00-0054-4	Sahazhad	2101037,111255,131041,1000314	Resistência a Fogo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-07-0319	Saqueador do deserto	1000007,2133055,1000318	Disfarce dos Elmos | Imunidade a zumbido
 m0001-00-so-phm-21018	Schtump	103029,111108,1001940	Imunidade a zumbido
 phm-00-0037	Sem Rosto	101111,111151	Disfarce de Sem Rosto | Imunidade a zumbido
-phm-00-0208	Sobretudo de Couro de Jester	104175,114624,124069,1000297	Imunidade a zumbido | Resistência a Raio Nv. 1
+phm-00-0208	Sobretudo de Couro de Jester	104175,114624,124069,1000297	Imunidade a zumbido | Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-0342	Solas	101102,111169,121034,131024,1000682	Imunidade a zumbido
-m0001-00-death-knight-0001	Sombras Glaciais	1000380,1000225,1000381,1000382,1000383	Zona de gelo ({Key:Key_Skill_5_Start}) | Imunidade a zumbido
-phm-00-0376	Tariv	9103,9302,9201,1000275	
-phm-00-0493	Tecido do Cozinheiro	1004391,1004390,1004392	Resistência a Raio Nv. 1
-m0001-00-de-phm-23001	Tecido Skyblazer	9401,114590,12407,1000276	Resistência a Raio Nv. 1
-m0001-00-no-phm-22004	Tiorant	1002134,1002135	
-phm-00-0187	Traidor Caído	1163551,123137,133076,1000342	Resistência a Raio Nv. 1
-phw-00-0161	Traje da Floresta de Outono	1000769,1000008,1000107,1000011,1001131	Resistência a Raio Nv. 1
-phm-00-0340	Traje de Camuflagem	1163809,1000324	Disfarce de Humano | Resistência a Raio Nv. 1
-phw-00-0215	Traje de Combate do Lorde da Tempestade	1005357,1005358	
+m0001-00-death-knight-0001	Sombras Glaciais	1000380,1000225,1000381,1000382,1000383	Zona de gelo ([Hab. 5]) | Imunidade a zumbido | Resistência a Fogo Nv. 7
+phm-00-0376	Tariv	9103,9302,9201,1000275	Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
+phm-00-0493	Tecido do Cozinheiro	1004391,1004390,1004392	Resistência a Raio Nv. 1 | A Dignidade do Mestre
+m0001-00-de-phm-23001	Tecido Skyblazer	9401,114590,12407,1000276	Resistência a Raio Nv. 1 | Resistência a Fogo Nv. 5
+m0001-00-no-phm-22004	Tiorant	1002134,1002135	Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phm-00-0187	Traidor Caído	1163551,123137,133076,1000342	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 7
+phw-00-0161	Traje da Floresta de Outono	1000769,1000008,1000107,1000011,1001131	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
+phm-00-0340	Traje de Camuflagem	1163809,1000324	Disfarce de Humano | Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
+phw-00-0215	Traje de Combate do Lorde da Tempestade	1005357,1005358	Vel. de Nado 2% | Aumenta a chance de desarmar o inimigo ao atingi-lo em 2%
 phm-00-0501	Traje de Mergulho Charter	1005282,1005283,1005284,1005285	Imunidade a zumbido
-phm-00-0503	Traje de Mergulho do Explorador Marinho	1005471,1005472,1005473,1005474	
-phm-00-0401	Traje de Montaria	1000247,1000246,1000249,1000274	Resistência a Raio Nv. 1 | Reduz a dificuldade de domar cavalos
+phm-00-0503	Traje de Mergulho do Explorador Marinho	1005471,1005472,1005473,1005474	Aumenta a Respiração Máxima em 60 -> Aumenta a Respiração Máxima em 300 (+10) | Vel. de Nado 2% -> Vel. de Nado 8% (+10)
+phm-00-0401	Traje de Montaria	1000247,1000246,1000249,1000274	Resistência a Raio Nv. 1 | Reduz a dificuldade de domar cavalos | +1 Ganho de EXP de cavalo -> +2 Ganho de EXP de cavalo (+10) | Chicotada ([Hab. 5]) | Resistência a Gelo Nv. 3 | +1 Ganho de EXP de cavalo | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
 phm-00-0102	Traje demenissiano	2101035,1163804,1000323	Disfarces da Facção de Demeniss | Imunidade a zumbido
-phm-00-0505	Traje do Saqueador dos Mares	1005355,1005356	Resistência a Raio Nv. 1
-phm-00-0054-7	Traje hernandiano	1163002,12311,1000326	Acesso: Castelo Hernand | Resistência a Raio Nv. 1
+phm-00-0505	Traje do Saqueador dos Mares	1005355,1005356	Resistência a Raio Nv. 1 | Vel. de Nado 2% | Aumenta a chance de desarmar o inimigo ao atingi-lo em 2%
+phm-00-0054-7	Traje hernandiano	1163002,12311,1000326	Acesso: Castelo Hernand | Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -10% no consumo de Vigor (+10)
 phw-00-0213	Traje Leve de Mergulho Charter	1005286,1005287,1005288,1005289	Imunidade a zumbido
-phw-00-0214	Traje Leve de Mergulho do Explorador Marinho	1005475,1005476,1005477,1005478	
-phm-00-0054	Traje pailunense	104169,114600,14306,134011,1000277	Resistência a Raio Nv. 1
+phw-00-0214	Traje Leve de Mergulho do Explorador Marinho	1005475,1005476,1005477,1005478	Aumenta a Respiração Máxima em 60 -> Aumenta a Respiração Máxima em 300 (+10) | Vel. de Nado 2% -> Vel. de Nado 8% (+10)
+phm-00-0054	Traje pailunense	104169,114600,14306,134011,1000277	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 m0001-00-orcumer-0003	Túnica do Monge Guerreiro	1000319,1004882,1000472	
 name-fluttering-radiance-plate	Um branco puro esvoaçantes	2600031,1000111	
-phw-00-0163	Uniforme demenissiano	1001559,1002297,1001579,1001560	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1
+phw-00-0163	Uniforme demenissiano	1001559,1002297,1001579,1001560	Disfarces da Facção de Demeniss | Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)
 phm-00-0494	Vazio	1004783,1004784,1004786,1004787,1004785	Imunidade a zumbido
-phw-00-0160	Vento Sangrento Branca	2600019,113460,2600030,2600036,1001259	Resistência a Raio Nv. 1
+phw-00-0160	Vento Sangrento Branca	2600019,113460,2600030,2600036,1001259	Resistência a Raio Nv. 1 | Resistência a Gelo Nv. 3 | -4% no consumo de Vigor -> -8% no consumo de Vigor (+10)
 phm-00-20	Viajante Rubro	14402,1004883	Imunidade a zumbido
-phm-00-0054-2	Ynitium	1163044,1163045,1163046,1000296	Resistência a Raio Nv. 1
+phm-00-0054-2	Ynitium	1163044,1163045,1163046,1000296	Resistência a Raio Nv. 1 | Resistência a Raio Nv. 3 | -2% no consumo de Vigor -> -6% no consumo de Vigor (+10)

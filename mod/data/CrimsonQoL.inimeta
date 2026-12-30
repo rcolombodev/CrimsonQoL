@@ -1,18 +1,18 @@
-// INI Master metadata for MasterLooter.ini, embedded in MasterLooter.asi as the
-// INIMETA resource (see src/resources.rc). Keep it in step with settings.cpp;
+// INI Master metadata for CrimsonQoL.ini, embedded in CrimsonQoL.asi as the
+// ML_INIMETA resource (see src/resources.rc). Keep it in step with settings.cpp;
 // scripts/check_inimeta.py compares the two and package.py refuses to run when
 // they disagree.
 {
   "inimeta": 1,
-  "name": "Master Looter",
+  "name": "CrimsonQoL",
   "author": "Seth",
   "url": "https://www.nexusmods.com/crimsondesert/mods/3402",
-  "ini": "MasterLooter.ini",
+  "ini": "CrimsonQoL.ini",
   "live": true,
-  "description": "Auto-loot for Crimson Desert. The in-game menu (Insert) edits this same file, and hand edits are picked up within a second while the game runs.",
+  "description": "Auto-loot and QoL suite for Crimson Desert. The in-game menu (Insert) edits this same file, and hand edits are picked up within a second while the game runs.",
   "sections": {
-    "MasterLooter": {
-      "label": "Master Looter",
+    "CrimsonQoL": {
+      "label": "CrimsonQoL",
       "order": 1,
       "keys": {
         "Enabled": {
@@ -939,11 +939,148 @@
           "max": 1460,
           "order": 72
         },
+        "ActiveProfile": {
+          "label": "Active collection profile",
+          "type": "string",
+          "group": "General",
+          "default": "",
+          "help": "Name of the active checklist and map-pin profile. Leave empty for the Default profile.",
+          "order": 73
+        },
+        "PauseTracking": {
+          "label": "Pause collection tracking",
+          "type": "bool",
+          "group": "General",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Stops automatic checklist ownership and map-pin recording without disabling auto-loot.",
+          "order": 74
+        },
+        "PauseOnSaveChange": {
+          "label": "Pause tracking on save change",
+          "type": "bool",
+          "group": "General",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Automatically pauses collection tracking when a different save slot is loaded, so another character's items do not mix into the active profile.",
+          "order": 75
+        },
+        "FirstRunModeBannerDismissed": {
+          "label": "First-run mode banner dismissed",
+          "type": "bool",
+          "group": "General",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Set to 1 once the first-run mode selection banner has been dismissed in the menu.",
+          "hidden": true,
+          "order": 76
+        },
+        "AutoSellMode": {
+          "label": "Auto-sell mode",
+          "type": "int",
+          "group": "Auto-sell",
+          "default": "0",
+          "help": "Controls merchant auto-sell: 0 disables auto-sell, 1 previews/confirms before selling, 2 sells matching items automatically when opening a merchant.",
+          "min": 0,
+          "max": 2,
+          "order": 77
+        },
+        "AutoSellMaxTier": {
+          "label": "Auto-sell maximum item tier",
+          "type": "int",
+          "group": "Auto-sell",
+          "default": "1",
+          "help": "Maximum item rarity tier eligible for auto-sell (0 to 5), or -1 to allow any tier.",
+          "min": -1,
+          "max": 5,
+          "order": 78
+        },
+        "AutoSellTypes": {
+          "label": "Auto-sell item types",
+          "type": "string",
+          "group": "Auto-sell",
+          "default": "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory",
+          "help": "Comma-separated list of item classes eligible for merchant auto-sell.",
+          "order": 79
+        },
+        "AutoSellRefused": {
+          "label": "Auto-sell items refused by loot rules",
+          "type": "bool",
+          "group": "Auto-sell",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "When enabled, items already in your bag that would be refused by your loot rules are also eligible for auto-sell.",
+          "order": 80
+        },
+        "AutoSellDuplicates": {
+          "label": "Auto-sell duplicate gear",
+          "type": "bool",
+          "group": "Auto-sell",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Keeps one copy of unstackable gear and marks extra duplicate copies eligible for auto-sell.",
+          "order": 81
+        },
+        "AutoSellMaxBatch": {
+          "label": "Auto-sell max items per visit",
+          "type": "int",
+          "group": "Auto-sell",
+          "default": "20",
+          "help": "Safety cap on the number of items auto-sold in a single merchant visit (1 to 1000).",
+          "min": 1,
+          "max": 1000,
+          "order": 82
+        },
+        "MapFilterOverlayVisible": {
+          "label": "Show world map filter overlay",
+          "type": "bool",
+          "group": "Overlay and diagnostics",
+          "default": "1",
+          "true": "1",
+          "false": "0",
+          "help": "Shows the floating CrimsonQoL filter overlay when the in-game world map is open.",
+          "order": 83
+        },
+        "MapFilterOverlayCollapsed": {
+          "label": "Collapse world map filter overlay",
+          "type": "bool",
+          "group": "Overlay and diagnostics",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Starts the world map filter overlay collapsed to its compact title bar.",
+          "order": 84
+        },
+        "MapFilterOverlayX": {
+          "label": "World map filter overlay X position",
+          "type": "float",
+          "group": "Overlay and diagnostics",
+          "default": "-1",
+          "help": "Saved horizontal pixel coordinate of the world map filter overlay, or -1 for the default anchor.",
+          "min": -1.0,
+          "max": 32768.0,
+          "order": 85
+        },
+        "MapFilterOverlayY": {
+          "label": "World map filter overlay Y position",
+          "type": "float",
+          "group": "Overlay and diagnostics",
+          "default": "-1",
+          "help": "Saved vertical pixel coordinate of the world map filter overlay, or -1 for the default anchor.",
+          "min": -1.0,
+          "max": 32768.0,
+          "order": 86
+        },
         "ConfigVersion": {
           "label": "Config version",
           "type": "int",
           "group": "Overlay and diagnostics",
-          "default": "9",
+          "default": "10",
           "help": "Written by the mod so old files can be migrated. Do not change it.",
           "hidden": true,
           "readonly": true,

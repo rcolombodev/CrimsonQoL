@@ -8,7 +8,7 @@ key	sources
 53	Craft: Alchemy Cauldron (Brimstone x3, Mercury x3, Silver Ore x10) ; Alchemy Cauldron (Golden Apple x1, Gold Ore x3)|Shop: Grover (Bank), Drakbar (Bank), Gabrok (Bank), Grovand (Bank), +3 shops|Drop: Ada Marshell (1%), Adrian Alfonso (1%), Agnar (1%), Alan Serkis (1%), +63 enemies|Steal: Balmor, Barrett, Bartian|Threat: Ada Marshell, Adrian Alfonso, Agnar|Expedition: Hernand Castle (Conservative Gold Bar Investment Mission), Calphade Castle (Active Gold Bar Investment Mission)
 101	Quest: Seed of Truth - Trust Uncovered, Tales from the Corners of Hernand - Man Crushed by a Wagon, Tales from the Corners of Hernand - Savior on the Road, +4|Chest/Box: Mysterious Old Blueprint Box (100%)|Drop: Adrina (33%), Aegrin (33%), Agnes (33%), Alden (33%), +407 enemies|Steal: Deerhelm Merchant, Emmet, Goldleaf Merchant|Threat: Adrina, Aegrin, Agnes|World object: Button Chest, Metal-decorated Chest|World drop: 8 points on map
 102	Quest: Drifton - A Dwarf's Concern, Boulder from the Sky - Shorthanded, Border with Two Edges - Path of the Black Bears, +2|Drop: Ada Marshell (70%), Adrian Alfonso (70%), Agnar (70%), Alan Serkis (70%), +74 enemies|Steal: Balmor, Barrett, Bartian|Threat: Ada Marshell, Adrian Alfonso, Agnar|World object: Chest|World drop: 2 points on map|Expedition: Reachwood Ruins (Reachwood Ruins Dispatch), Kingshield Dig Site (Kingshield Dig Site Exploration)
-103	Drop: Bandit of the Snowy Peaks (100%), Dragon Knight Commander (100%), Dragon Knight Warrior (100%), Drake Wells (100%), +467 enemies|Steal: Dragon Knight Commander, Dragon Knight Warrior, Arturus, o Protetor|Threat: Marni, Aemos, Aldrin Grace|World object: Chest, Cabinet, Spider Cocoon|World drop: 261 points on map
+103	Drop: Bandit of the Snowy Peaks (100%), Dragon Knight Commander (100%), Dragon Knight Warrior (100%), Drake Wells (100%), +467 enemies|Steal: Dragon Knight Commander, Dragon Knight Warrior, Arturus the Protector|Threat: Marni, Aemos, Aldrin Grace|World object: Chest, Cabinet, Spider Cocoon|World drop: 261 points on map
 104	Expedition: Bordig Ruins (Bordig Ruins Excavation), Iliya Island (Iliya Island Ruins Excavation)
 105	Expedition: Bordig Ruins (Bordig Ruins Excavation), Iliya Island (Iliya Island Ruins Excavation)
 6001	Shop: Alden (Hernand Farmhouse Provisioner's Shop), Peregrine (Calphade Provisioner's Shop), Maidon (Delesyia Provisioner's Shop), Ronnard (Pailune Provisioner's Shop), +48 shops
@@ -24,9 +24,9 @@ key	sources
 8700	Craft: Enchanting Table (Crimson Chaser Mail x1, Iron Ore x2) ; Enchanting Table (Crimson Chaser Mail x1, Iron Ore x3)|Quest: The Crimson Warden - Corrupted Greymane|Recover: Marielle (Demeniss Wildlife Park Tailor's Shop)
 8801	Craft: Forge / Anvil (Copper Ore x14, Garnet x4) ; Enchanting Table (Blizzard Crystal Necklace x1, Small Bone x1)
 9102	Craft: Enchanting Table (Hernandian Honor Guard Armor x1, Cloth Piece x3) ; Enchanting Table (Hernandian Honor Guard Armor x1, Cloth Piece x4)|Shop: Haldwin (Hernand Contribution Office)
-9103	Craft: Forge / Anvil (Cloth Piece x23, Wool x4) ; Enchanting Table (Tariv Cloth Attire x1, Cloth Piece x3)|Shop: Elise (Tariv Tailor's Shop), Dalt (Hernand Barber Shop)
-9201	Craft: Forge / Anvil (Cloth Piece x11, Wool x2) ; Enchanting Table (Tariv Cloth Boots x1, Cloth Piece x1)|Shop: Elise (Tariv Tailor's Shop), Dalt (Hernand Barber Shop)
-9302	Craft: Forge / Anvil (Cloth Piece x11, Wool x2) ; Enchanting Table (Tariv Cloth Gloves x1, Cloth Piece x1)|Shop: Elise (Tariv Tailor's Shop), Dalt (Hernand Barber Shop)
+9103	Craft: Forge / Anvil (Cloth Piece x23, Wool x4) ; Enchanting Table (Tariv Cloth Attire x1, Cloth Piece x3)|Shop: Elise (Tariv Tailor's Shop), Diederik (Camp Tailor)
+9201	Craft: Forge / Anvil (Cloth Piece x11, Wool x2) ; Enchanting Table (Tariv Cloth Boots x1, Cloth Piece x1)|Shop: Elise (Tariv Tailor's Shop), Diederik (Camp Tailor)
+9302	Craft: Forge / Anvil (Cloth Piece x11, Wool x2) ; Enchanting Table (Tariv Cloth Gloves x1, Cloth Piece x1)|Shop: Elise (Tariv Tailor's Shop), Diederik (Camp Tailor)
 9400	Drop: Black Bear (4%)
 9401	Craft: Enchanting Table (Skyblazer Cloth Helm x1, Cloth Piece x1) ; Enchanting Table (Skyblazer Cloth Helm x1, Cloth Piece x2)|Map location: Chest (1 point, e.g.: -6674, -5305)|Recover: Martina (Delesyia Tailor's Shop)
 9402	Craft: Enchanting Table (St. Halssius Priest's Hat x1, Cloth Piece x1) ; Enchanting Table (St. Halssius Priest's Hat x1, Cloth Piece x2)|Quest: Homestead - Foul-Mouthed Reunion|Drop: House of Healing Guard (100%), House of Healing Overseer (10%)|Steal: House of Healing Guard|Threat: House of Healing Overseer
@@ -43,13 +43,13 @@ key	sources
 12205	Craft: Enchanting Table (Vildyne Leather Armor x1, Thin Hide x2) ; Enchanting Table (Vildyne Leather Armor x1, Thin Hide x3)|Quest: Sword - Sword of Trials IV|Recover: Tina (Hernand Tailor's Shop)
 12217	Craft: Enchanting Table (Hungering Fang Leather Armor x1, Thin Hide x2) ; Enchanting Table (Hungering Fang Leather Armor x1, Thin Hide x3)|Map location: Chest (1 point, e.g.: -9665, 336)|Recover: Lora (Pailune Tailor's Shop)
 12218	Craft: Enchanting Table (Helfryn Leather Armor x1, Thin Hide x2) ; Enchanting Table (Helfryn Leather Armor x1, Thin Hide x3)|Map location: Chest (1 point, e.g.: -7872, -3520)|Recover: Olanelle (Demeniss Tailor's Shop)
-12219	Craft: Forge / Anvil (Thin Hide x5, Thick Hide x2) ; Enchanting Table (Weasel Leather Armor x1, Thin Hide x2)|Shop: Adrina (Calphade Tailor's Shop), Dalt (Hernand Barber Shop)|Quest: Tales of the Greymanes - Diederik's Request
+12219	Craft: Forge / Anvil (Thin Hide x5, Thick Hide x2) ; Enchanting Table (Weasel Leather Armor x1, Thin Hide x2)|Shop: Adrina (Calphade Tailor's Shop), Diederik (Camp Tailor)|Quest: Tales of the Greymanes - Diederik's Request
 12303	Drop: Demenissian Guard (3%), Hernandian Guard (3%)
 12304	Drop: Demenissian Guard (2%), Hernandian Guard (2%)
 12306	Craft: Enchanting Table (Hungering Fang Leather Boots x1, Thin Hide x1) ; Enchanting Table (Hungering Fang Leather Boots x1, Thin Hide x2)|Quest: Dawn - Lonely Jackals|Recover: Lora (Pailune Tailor's Shop)
-12307	Craft: Forge / Anvil (Iron Ore x9, Copper Ore x2) ; Enchanting Table (Carta Plate Boots x1, Iron Ore x1)|Shop: Tina (Hernand Tailor's Shop), Dalt (Hernand Barber Shop)
+12307	Craft: Forge / Anvil (Iron Ore x9, Copper Ore x2) ; Enchanting Table (Carta Plate Boots x1, Iron Ore x1)|Shop: Tina (Hernand Tailor's Shop), Diederik (Camp Tailor)
 12308	Craft: Enchanting Table (Hernandian Honor Guard Boots x1, Thin Hide x1) ; Enchanting Table (Hernandian Honor Guard Boots x1, Thin Hide x2)|Shop: Haldwin (Hernand Contribution Office)
-12309	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Weasel Leather Boots x1, Thin Hide x1)|Shop: Adrina (Calphade Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Mistcloaked Owl (3%)
+12309	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Weasel Leather Boots x1, Thin Hide x1)|Shop: Adrina (Calphade Tailor's Shop), Diederik (Camp Tailor)|Drop: Mistcloaked Owl (3%)
 12310	Craft: Enchanting Table (Scholastone Boots x1, Thin Hide x1) ; Enchanting Table (Scholastone Boots x1, Thin Hide x2)|Shop: Brenton (Scholastone Contribution Office)
 12311	Craft: Enchanting Table (Hernandian Leather Boots x1, Thin Hide x1) ; Enchanting Table (Hernandian Leather Boots x1, Thin Hide x2)|Shop: Tina (Hernand Tailor's Shop)
 12312	Craft: Forge / Anvil (Cotton x3, Thick Hide x2) ; Enchanting Table (Beekeeping Boots x1, Thin Hide x1)|Drop: Beekeeper (5%)|Gift: Beekeeper|Trust: Beekeeper (Kharonso, 5%)
@@ -59,7 +59,7 @@ key	sources
 12408	Craft: Enchanting Table (Hungering Fang Leather Gloves x1, Thin Hide x1) ; Enchanting Table (Hungering Fang Leather Gloves x1, Thin Hide x2)|Map location: Chest (1 point, e.g.: -10029, 164)|Recover: Lora (Pailune Tailor's Shop)
 12409	Craft: Enchanting Table (Hernandian Honor Guard Gloves x1, Thin Hide x1) ; Enchanting Table (Hernandian Honor Guard Gloves x1, Thin Hide x2)|Shop: Haldwin (Hernand Contribution Office)|Drop: Greymane (3%)
 12410	Craft: Enchanting Table (Helfryn Leather Gloves x1, Thin Hide x1) ; Enchanting Table (Helfryn Leather Gloves x1, Thin Hide x2)|Map location: Chest (1 point, e.g.: -7886, -3302)|Recover: Olanelle (Demeniss Tailor's Shop)
-12411	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Weasel Leather Gloves x1, Thin Hide x1)|Shop: Adrina (Calphade Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Gift: Alida, Armed Slave, Armed Slave Market Worker|Trust: Armed Slave (Crimson Desert, 10%), Armed Slave Market Worker (City of Tommaso, 10%)
+12411	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Weasel Leather Gloves x1, Thin Hide x1)|Shop: Adrina (Calphade Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Gift: Alida, Armed Slave, Armed Slave Market Worker|Trust: Armed Slave (Crimson Desert, 10%), Armed Slave Market Worker (City of Tommaso, 10%)
 12412	Craft: Enchanting Table (Carta Leather Gloves x1, Thin Hide x1) ; Enchanting Table (Carta Leather Gloves x1, Thin Hide x2)|Map location: Chest (1 point, e.g.: -6375, -4562)
 12413	Craft: Forge / Anvil (Cotton x3, Thick Hide x2) ; Enchanting Table (Beekeeping Gloves x1, Thin Hide x1)|Quest: Tales of the Hernandian Merchants - Grania's Request|Drop: Beekeeper (5%)|Gift: Beekeeper|Trust: Beekeeper (Kharonso, 5%)
 12414	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Bollin Leather Gloves x1, Thin Hide x1)|Shop: Greta (House Thorel Tailor's Shop)|Drop: Staglord Acolyte (4%), Azerian's Soldier (3%), Demenissian Rebel (3%), Grave Robber (3%)
@@ -142,7 +142,7 @@ key	sources
 21018	Shop: Saddlecap Ranch Owner (Saddlecap Ranch Owner), Store_Dem_12_Owner, Delkin (Hernand Grocer's Shop), Solham (Calphade Grocer's Shop), +10 shops|World drop: 141 points on map|Expedition: Bloomwood Ranch (Cow Milking), Pecus Ranch (Cow Milking)
 21019	Shop: Street Vendor (Desert Street Vendor), Anne (Tavern), Ava (Tavern), Gwendolyn (Stargazers' Tavern)|Quest: Black Breath on a Ridge - Footprint of the Black Bears|Drop: Ada Marshell (2%), Antumbra Archbishop (2%), Antumbra Bishop (2%), Antumbra Follower (2%), +26 enemies|Threat: Ada Marshell, Kayar, Marzu|World drop: 31 points on map
 22006	Craft: Medicine Workbench (Sugar x1, Water x2, Fruit x2)|Shop: Street Vendor (Northern Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), +7 shops|Quest: Tales from the Corners of Hernand - Savior on the Road, Embers of Return - A Rumor at Hills of No Return, Tales of the Crimson Desert Residents - A Secret Request, +4|Drop: Ada Marshell (30%), Adrian Alfonso (30%), Agnar (30%), Alan Serkis (30%), +76 enemies|Steal: Aspirant, Balmor, Barrett|Threat: Ada Marshell, Adrian Alfonso, Agnar|World object: Large Oak Barrel, Spider Cocoon|World drop: 22 points on map|Expedition: Bluemont Cask House (Wine Production), Vinewood Winery (Wine Production)
-22007	Shop: Street Vendor (Southern Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), +9 shops|Quest: Embers of Return - A Rumor at Hills of No Return, Tales of the Crimson Desert Residents - Between Drinks and Cheers, Tales of the Demenissian Residents - A Forbidden Drink, +2|Drop: Abbess Marina (67%), Aldric (67%), Alida (67%), Anders (67%), +92 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|World object: Spider Cocoon|World drop: 118 points on map
+22007	Shop: Street Vendor (Southern Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), +9 shops|Quest: Embers of Return - A Rumor at Hills of No Return, Tales of the Crimson Desert Residents - Between Drinks and Cheers, Tales of the Demenissian Residents - A Forbidden Drink, +2|Drop: Abbess Marina (67%), Aldric (67%), Alida (67%), Anders (67%), +92 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|World object: Spider Cocoon|World drop: 118 points on map
 22008	Shop: Street Vendor (Southern Street Vendor), Street Vendor (Northern Street Vendor), +41 shops|Quest: Tales of the Hernandian Merchants - Renee's Request, Plague Over the Wall - A Clue to the Cure|Chest/Box: Adventurer's Cooking Inventory Type D (100%), Adventurer's Cooking Inventory Type E (100%)|World object: Bright Flat Jar, Dark Earthen Jar, Dark Flat Jar|World drop: 225 points on map
 22009	Shop: Alfred (Hernand Church), Eustace (Calphade Church), Lucianus (Scholastone Church), Gabriel (Cathedral of Demeniss), +5 shops|Quest: Tales of the Hernandian Residents - Scent That Soothes the Night, Tales of the Calphadean Residents - Empty Donation Box, A Favor for Hernand - Bells Ringing Again, +2|Drop: Aspirant (15%), Bernardus (15%), Chief Priest (15%), Demeniss Bishop (15%), +9 enemies|Gift: Adeline, Alfred, Anselm|Steal: Aspirant, Chief Priest, Eleanor|Threat: Aspirant, Bernardus, Chief Priest|Trust: Adeline (Duchy of Hernand, 30%), Alfred (Duchy of Hernand, 30%)
 25913	Craft: Cooking Pot (Wild Ginseng x1, Salt x1, Water x3, Bird Meat x2, Vegetable x2)|Shop: Street Vendor (Southern Street Vendor), Street Vendor (Desert Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), +4 shops|Expedition: Saltroad Camp (Bandits Extermination Support), Senia (Lift Repair Support)
@@ -208,7 +208,7 @@ key	sources
 30041	Shop: Aegrin (Smuggler), Slywek (Bloodsteel Smuggler), Randolf (Pailune Smuggler), Grimrak (Hernand Smuggler), +11 shops|Chest/Box: Iron-Adorned Storage (20%)|Drop: Hernandian Guard (100%), Hernandian Guard Prisoner (100%), Aegrin (3.5%), Aris (3.5%), +980 enemies|Steal: Beggar, Goblin Golden Vault Keeper, Goblin Miner|Threat: Aegrin, Aris, Beggar|World object: Button Chest, Cabinet, Metal-decorated Chest|World drop: 70 points on map
 30051	Drop: Knight of the Beacon (100%)
 30059	Drop: Antoni (5%), Asbjorn (5%), Bassam (5%), Beighen Militiaman (5%), +17 enemies|Steal: Goblin Golden Vault Keeper, Golden Vault Keeper
-50001	Craft: Forge / Anvil (Timber x5, Iron Ore x1)|Shop: Street Vendor (Southern Street Vendor), Street Vendor (Northern Street Vendor), +37 shops|Quest: Unexpected Gift - Where the Light Leads, Gathered Will - A Rumor at Hook Rapids, Tales of the Greymanes - Evelyn's Request, +1|Chest/Box: Bundle of Arrows (100%)|Drop: Abbess Marina (25%), Aldric (25%), Alida (25%), Anders (25%), +92 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|World object: Basket, Box, Jar|World drop: 1941 points on map|Expedition: Calphade Siege Armory (Arrow Production)
+50001	Craft: Forge / Anvil (Timber x5, Iron Ore x1)|Shop: Street Vendor (Southern Street Vendor), Street Vendor (Northern Street Vendor), +37 shops|Quest: Unexpected Gift - Where the Light Leads, Gathered Will - A Rumor at Hook Rapids, Tales of the Greymanes - Evelyn's Request, +1|Chest/Box: Bundle of Arrows (100%)|Drop: Abbess Marina (25%), Aldric (25%), Alida (25%), Anders (25%), +92 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|World object: Basket, Box, Jar|World drop: 1941 points on map|Expedition: Calphade Siege Armory (Arrow Production)
 50003	Craft: Forge / Anvil (Arrow x1, Poison x1) ; Forge / Anvil (Arrow x30, Poison x30)|Shop: Ronan (Hovels Smuggler), Winston (Camp Consumables)|Quest: Gathered Will - A Rumor at Hook Rapids|Drop: Bandit (30%), Bandit Ringleader (30%), Bandit of the Snowy Peaks (30%), Beekeeper (30%)|Gift: Alida, Armed Slave, Armed Slave Market Worker|Expedition: Halssius Conflux (Poison Arrow Production)|Trust: Armed Slave (Crimson Desert, 10%), Armed Slave Market Worker (City of Tommaso, 10%)
 50011	Quest: Turning Tides - Fire Support
 50057	Shop: Mirage Merchant (Mysterious Shop)|Gift: Antoni, Asbjorn, Azerian's Soldier|World drop: 21 points on map|Trust: Beighen Militiaman (City of Pailune, 15%), Boris, o Bebum (Duchy of Hernand, 15%)
@@ -217,7 +217,7 @@ key	sources
 53001	Shop: Delkin (Hernand Grocer's Shop), Kamu (Camp Gardener)|Quest: Gathered Will - Kamu's Request|Chest/Box: Apple (100%), Engraved Wooden Box (5%)|Drop: Stranger (5%)|Steal: Stranger|Threat: Stranger
 53016	Craft: Kuku Pot (Iron Ore x5, Timber x5)|Quest: Invention of the Workshop - A Special Blueprint|Expedition: Kilnden Workshop (Kuku Pot Production)
 70010	Quest: Father's Love - The Wooden Doll Returned
-75001	Shop: Areciel (Witch's Workshop), Elowen (Witch's Workshop), Bari (Witch's Workshop), Lyselia (Witch's Workshop), +3 shops|Quest: The End of Greed - The Flames of Greed, Homestead - Foul-Mouthed Reunion, Pioneering - Rumors from the Sawmill, +248|Chest/Box: Small Artifact Chest (100%), Medium Artifact Chest (100%), Unstable Artifact Chest (35%)|Drop: Arturus, o Protetor (1%), Bandit (1%), Khabib, o Arremessador de Urso (1%), Beggar (1%), +83 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Beggar|Threat: Beggar, Chief, Confined Slave|Map location: Chest (1 point, e.g.: -10550, -3793)|Expedition: Sandswept Ruins (Timeworn Ruins Excavation), Kingshield Dig Site (Kingshield Dig Site Exploration)
+75001	Shop: Areciel (Witch's Workshop), Elowen (Witch's Workshop), Bari (Witch's Workshop), Lyselia (Witch's Workshop), +3 shops|Quest: The End of Greed - The Flames of Greed, Homestead - Foul-Mouthed Reunion, Pioneering - Rumors from the Sawmill, +248|Chest/Box: Small Artifact Chest (100%), Medium Artifact Chest (100%), Unstable Artifact Chest (35%)|Drop: Arturus, o Protetor (1%), Bandit (1%), Khabib, o Arremessador de Urso (1%), Beggar (1%), +83 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Beggar|Threat: Beggar, Chief, Confined Slave|Map location: Chest (1 point, e.g.: -10550, -3793)|Expedition: Sandswept Ruins (Timeworn Ruins Excavation), Kingshield Dig Site (Kingshield Dig Site Exploration)
 75002	Craft: Alchemy Cauldron (Abyss Cell x1, Mercury x2)|Shop: Areciel (Witch's Workshop), Elowen (Witch's Workshop), Bari (Witch's Workshop), Lyselia (Witch's Workshop), +1 shops|Quest: Traces - Woman in White, Sword - Sword of Trials VI, Shield - Shield of Unchanging Will II, +45|Gift: Amaris, Dean Grundir, Eli|World object: Treasure Chest|Map location: Chest (25 points, e.g.: -12273, -4907)|Trust: Amaris (Duchy of Hernand, 4%), Dean Grundir (Duchy of Hernand, 4%)
 80001	Shop: Vivian (Beighen Tavern)
 80003	Map location: World (1 point, e.g.: -10028, -327)
@@ -255,7 +255,7 @@ key	sources
 101068	Drop: Blue Fang (4%), Bounty Hunter (4%), Elemore's Soldier (4%), Greymane (4%)
 101077	Drop: Wandering Freesword (4%), Wells' Legion (4%)
 101078	Craft: Enchanting Table (Goldbranch Plate Crown x1, Iron Ore x1) ; Enchanting Table (Goldbranch Plate Crown x1, Iron Ore x2)|Quest: Ruined Chapel - Bloodied Sanctum|Recover: Slywek (Bloodsteel Smuggler)
-101090	Craft: Forge / Anvil (Iron Ore x13, Copper Ore x4) ; Enchanting Table (Bedure Plate Helm x1, Iron Ore x1)|Shop: Bea (Tommaso Tailor's Shop), Dalt (Hernand Barber Shop)
+101090	Craft: Forge / Anvil (Iron Ore x13, Copper Ore x4) ; Enchanting Table (Bedure Plate Helm x1, Iron Ore x1)|Shop: Bea (Tommaso Tailor's Shop), Diederik (Camp Tailor)
 101097	Drop: Hernandian Guard (4%), Senior Hernandian Guard (4%)
 101098	Drop: Wells' Legion (4%)
 101101	Craft: Enchanting Table (Ashad Plate Helm x1, Iron Ore x1) ; Enchanting Table (Ashad Plate Helm x1, Iron Ore x2)|Quest: Dark Shadow Engulfing the Fort - Shadows of Beasts|Recover: Gorio (Skoghorn Equipment Shop)
@@ -343,7 +343,7 @@ key	sources
 111010	Equip/Drop: Judge TwoHand Spear
 111039	Craft: Enchanting Table (The Ashen's Plate Armor x1, Iron Ore x2) ; Enchanting Table (The Ashen's Plate Armor x1, Iron Ore x3)|Quest: Executioner of Justice - Ashen Warrior|Recover: Craig (Odeck Smuggler)
 111040	Drop: Hernandian Guard (4%)
-111050	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Armor x1, Thin Hide x2)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+111050	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Armor x1, Thin Hide x2)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
 111086	Drop: Dewhaven Soldier (4%)
 111087	Drop: Dewhaven Soldier (4%)|Map location: World (1 point, e.g.: -9737, -2393)
 111098	Drop: Hernandian Guard (3%)
@@ -771,7 +771,7 @@ key	sources
 114596	Drop: Freesword Punter (3%), Wandering Freesword (3%)
 114600	Craft: Enchanting Table (Pailunese Attire x1, Cloth Piece x3) ; Enchanting Table (Pailunese Attire x1, Cloth Piece x4)|Shop: Brenner (Pailune Contribution Office)
 114604	Equip/Drop: MiddleBoss Kailok OneHand Sword
-114606	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Delesyian Cloth Attire x1, Cloth Piece x3)|Shop: Martina (Delesyia Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Wandering Freesword (3%)|Map location: World (1 point, e.g.: -4481, -3911)
+114606	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Delesyian Cloth Attire x1, Cloth Piece x3)|Shop: Martina (Delesyia Tailor's Shop), Diederik (Camp Tailor)|Drop: Wandering Freesword (3%)|Map location: World (1 point, e.g.: -4481, -3911)
 114607	Drop: Bandit (4%)
 114608	Drop: Bandit (4%), Pumpkin Goblin Bandit (4%)
 114609	Drop: Bandit (4%)
@@ -780,8 +780,8 @@ key	sources
 114613	Drop: Demenissian Guard Trumpeter (4%)
 114615	Drop: Demenissian Guard Trumpeter (4%)
 114619	Map location: World (1 point, e.g.: -8288, -2731)
-114623	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Rabbit Leather Coat x1, Thin Hide x2)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop)
-114624	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Jester Leather Coat x1, Thin Hide x2)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop)
+114623	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Rabbit Leather Coat x1, Thin Hide x2)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor)
+114624	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Jester Leather Coat x1, Thin Hide x2)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor)
 114629	Craft: Enchanting Table (Chelcia Plate Armor x1, Iron Ore x2) ; Enchanting Table (Chelcia Plate Armor x1, Iron Ore x3)|Shop: Valentine (Demeniss Castle Contribution Office)
 114630	Map location: World (1 point, e.g.: -9383, -2790)
 114633	Map location: World (1 point, e.g.: -9005, -2766)
@@ -805,7 +805,7 @@ key	sources
 121034	Craft: Enchanting Table (Solas Plate Gloves x1, Iron Ore x1) ; Enchanting Table (Solas Plate Gloves x1, Iron Ore x2)|Gift: Matthias|Recover: Grimrak (Hernand Smuggler)
 121042	Craft: Forge / Anvil (Iron Ore x4, Copper Ore x1) ; Enchanting Table (Pernicia Plate Gloves x1, Iron Ore x1)|Drop: Bounty Hunter (3%), Dragonslayer (3%), Dusksong (3%), Machine Hunter (3%)
 121043	Craft: Forge / Anvil (Iron Ore x4, Copper Ore x1) ; Enchanting Table (Ferman Plate Gloves x1, Iron Ore x1)|Shop: Leore (Delesyia Equipment Shop), Tranan (Camp Outfitter), Greymane Equipment Shop (Greymane Castle Equipment Shop)|Drop: Dusksong (3%), Wandering Freesword (3%)|World drop: 2 points on map
-121050	Craft: Forge / Anvil (Thin Hide x9, Thick Hide x2) ; Enchanting Table (Grey Wolf Leather Gloves x1, Thin Hide x1)|Shop: Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+121050	Craft: Forge / Anvil (Thin Hide x9, Thick Hide x2) ; Enchanting Table (Grey Wolf Leather Gloves x1, Thin Hide x1)|Shop: Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
 121054	Craft: Enchanting Table (Knight of Carnage Plate Gloves x1, Iron Ore x1) ; Enchanting Table (Knight of Carnage Plate Gloves x1, Iron Ore x2)|Quest: Sword - Sword of Trials VI|Recover: Brek (Demeniss Smuggler)
 121055	Drop: Antumbra Sand Warpriest (4%), Antumbra Warpriest (4%), Calphadean Defender (4%), Hornsplitter's Guard (4%)
 121056	Drop: Wandering Freesword (2%)
@@ -988,7 +988,7 @@ key	sources
 124063	Drop: Bandit (4%)
 124064	Drop: Bandit (4%)
 124067	Craft: Enchanting Table (Sunset Reed Cloth Gloves x1, Cloth Piece x1) ; Enchanting Table (Sunset Reed Cloth Gloves x1, Cloth Piece x2)|Quest: The Face Behind the Mask - Dance with the Devil|Recover: Ronan (Hovels Smuggler)
-124069	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Jester Leather Gloves x1, Thin Hide x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop)
+124069	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Jester Leather Gloves x1, Thin Hide x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor)
 124071	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Ator's Will Leather Gloves x1, Thin Hide x1)|Quest: Cloister of Ruination - Archon of Antumbra|Drop: Antumbra Sand Warpriest (3%), Antumbra Warpriest (3%)
 124073	Drop: Gladiator (4%)
 124074	Craft: Forge / Anvil (Iron Ore x13, Copper Ore x4) ; Enchanting Table (Dulone Plate Gloves x1, Iron Ore x1)|Drop: Dragon Knight Commander (2%)
@@ -1012,7 +1012,7 @@ key	sources
 131041	Craft: Forge / Anvil (Diamond x1, Iron Ore x5, Copper Ore x4, Thick Hide x1) ; Enchanting Table (Sahazhad Plate Boots x1, Iron Ore x1)|Shop: Omar (Varnia Equipment Shop), Gurbit (Equipment Shop), Tranan (Camp Outfitter)
 131042	Craft: Forge / Anvil (Iron Ore x4, Copper Ore x1) ; Enchanting Table (Demenissian Plate Boots x1, Iron Ore x1)|Drop: Dewhaven Soldier (4%), Demenissian Guard (3%), Demenissian Guard Captive (3%), Demenissian Guard Commander (3%)
 131046	Craft: Enchanting Table (Plate Boots of the Fallen Kingdom x1, Iron Ore x1) ; Enchanting Table (Plate Boots of the Fallen Kingdom x1, Iron Ore x2)|Map location: Chest (1 point, e.g.: -11774, -3228)|Recover: Quentin (House Lanford Equipment Shop)
-131050	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Grey Wolf Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Goldenscale Bandit (3%), Goldleaf Private Soldier (3%), Greymane (3%), Kathan (3%)
+131050	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Grey Wolf Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Goldenscale Bandit (3%), Goldleaf Private Soldier (3%), Greymane (3%), Kathan (3%)
 132006	Equip/Drop: Greyfur OneHand Musket 1, Balder
 132007	Drop: Bounty Hunter (3%), Captive (3%), Dragonslayer (3%), Jewel Hunter (3%)
 132008	Drop: Wandering Freesword (3%)
@@ -1034,14 +1034,14 @@ key	sources
 133038	Drop: Skoghorn Guard (3%), Wandering Freesword (3%)
 133040	Drop: Calphadean Defender (3%), Flame Knight (3%), Greymane Contribution Worker (3%)
 133041	Drop: Flame Knight (4%), Hornsplitter's Guard (4%), Shakatu's Soldier (4%), Wandering Freesword (4%)|World drop: 2 points on map
-133043	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Tesslit Leather Boots x1, Thin Hide x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Black Bear (3%), Bleed Bandit (3%), Blinding Arrow (3%), Demenissian Rebel (3%)
+133043	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Tesslit Leather Boots x1, Thin Hide x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor)|Drop: Black Bear (3%), Bleed Bandit (3%), Blinding Arrow (3%), Demenissian Rebel (3%)
 133044	Craft: Enchanting Table (Rhonda Leather Boots x1, Thin Hide x1) ; Enchanting Table (Rhonda Leather Boots x1, Thin Hide x2)|Quest: The Nemesis' Demise - Name Written in Blood|Drop: Greymane (3%), Greymane Contribution Worker (3%)|Recover: Galdor (House Alfonso Equipment Shop)
 133049	Drop: Deshret Chemist Guard (2%), Varnian Guard Head Commander (2%)
 133054	Drop: Bleed Bandit (3%), Captive (3%)
 133061	Drop: Antumbra Warpriest (3%), Antumbra Worker (3%), Bounty Hunter (3%), Dusksong (3%)
 133067	Drop: Blue Fang (3%), Boris, o Bebum (3%), Greymane (3%), Greymane Contribution Worker (3%)
 133070	Drop: Bandit (3%), Black Bear (3%), Captive (3%), Wells' Legion Turncoat (3%)
-133072	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop)|Starting gear: Oongka
+133072	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor)|Starting gear: Oongka
 133076	Craft: Forge / Anvil (Thin Hide x9, Thick Hide x2) ; Enchanting Table (Ironwilled Guardian's Leather Boots x1, Thin Hide x1)
 133082	Drop: Hernandian Guard Prisoner (100%), Bleed Bandit (2%), Demenissian Guard (2%), Demenissian Guard Captive (2%)
 133088	Drop: Black Bear (3%)
@@ -1166,7 +1166,7 @@ key	sources
 134052	Equip/Drop: MiddleBoss KarzulDeathchime TwoHand GiantAxe
 134054	Drop: Bandit (4%)
 134056	Craft: Enchanting Table (Sunset Reed Cloth Boots x1, Cloth Piece x1) ; Enchanting Table (Sunset Reed Cloth Boots x1, Cloth Piece x2)|Map location: Chest (1 point, e.g.: -11779, -5940)|Recover: Ronan (Hovels Smuggler)
-134057	Craft: Forge / Anvil (Cloth Piece x5, Wool x1) ; Enchanting Table (Rabbit Cloth Boots x1, Cloth Piece x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+134057	Craft: Forge / Anvil (Cloth Piece x5, Wool x1) ; Enchanting Table (Rabbit Cloth Boots x1, Cloth Piece x1)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
 134060	Equip/Drop: Caliburn Clone, Boss Caliburn Awakening Clone 3, Boss Caliburn Awakening Clone 4, Boss Caliburn Awakening Clone 1
 200001	Craft: Forge / Anvil (Iron Ore x14, Copper Ore x4) ; Enchanting Table (Grey Wolf's Sword x1, Iron Ore x2)|Shop: Gunter (Pailune Equipment Shop), Tranan (Camp Outfitter), Greymane Equipment Shop (Greymane Castle Equipment Shop)
 200014	Drop: Abbess Marina (3%), Ada Marshell (3%), Adeline (3%), Adrian Alfonso (3%), +443 enemies|World drop: 13 points on map
@@ -1372,7 +1372,7 @@ key	sources
 330002	Drop: Bleed Bandit (5%), Dusksong (5%), Flame Knight (5%), Wyvernflame (5%)|Expedition: Gorthak Ironworks (Electromagnetic Flamespitter Production)
 330003	Drop: Delesyian Guard (5%), Dusksong (5%), Pirate (5%), Skull Knight Follower (5%)|Expedition: Marni Mechworks (Electromagnetic Frostspitter Production)
 370001	Craft: Forge / Anvil (Iron Ore x10, Copper Ore x2) ; Enchanting Table (Pailunese Shotgun x1, Iron Ore x2)|Shop: Bargul (Odeck Equipment Shop)
-370002	Craft: Enchanting Table (Dewhaven Shotgun x1, Iron Ore x2) ; Enchanting Table (Dewhaven Shotgun x1, Iron Ore x3)
+370002	Craft: Enchanting Table (Dewhaven Shotgun x1, Iron Ore x2) ; Enchanting Table (Dewhaven Shotgun x1, Iron Ore x3)|Shop: Forrex (Delesyia Cannonwright)
 370003	Craft: Forge / Anvil (Iron Ore x5, Copper Ore x2) ; Enchanting Table (Mortimer Shotgun x1, Iron Ore x2)|Shop: Temir (Calphade Equipment Shop)
 370004	Craft: Forge / Anvil (Iron Ore x5, Copper Ore x2) ; Enchanting Table (Metilbahm Shotgun x1, Iron Ore x2)|Shop: Temir (Calphade Equipment Shop)
 370005	Craft: Forge / Anvil (Iron Ore x7, Copper Ore x2) ; Enchanting Table (Delesyian Shotgun x1, Iron Ore x2)|Shop: Leore (Delesyia Equipment Shop)
@@ -1581,7 +1581,7 @@ key	sources
 1000006	Shop: Remy (Pet Shop), Milou (Pet Shop)
 1000007	Craft: Enchanting Table (Desert Marauder's Plate Helm x1, Iron Ore x1) ; Enchanting Table (Desert Marauder's Plate Helm x1, Iron Ore x2)|Shop: Brookner (Tommaso Equipment Shop)|Drop: Helm (5%)
 1000008	Craft: Enchanting Table (Autumn Banquet Leather Armor x1, Thin Hide x2) ; Enchanting Table (Autumn Banquet Leather Armor x1, Thin Hide x3)|Map location: Chest (1 point, e.g.: -7630, -2056)|Recover: Brek (Demeniss Smuggler)
-1000009	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Leather Armor of Earth's Honor x1, Thin Hide x2)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)
+1000009	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Leather Armor of Earth's Honor x1, Thin Hide x2)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)
 1000010	Craft: Enchanting Table (Official Knight's Leather Gloves x1, Thin Hide x1) ; Enchanting Table (Official Knight's Leather Gloves x1, Thin Hide x2)|Quest: Traitor - A Fleeting Dream|Recover: Olanelle (Demeniss Tailor's Shop)
 1000011	Craft: Enchanting Table (Autumn Banquet Leather Boots x1, Thin Hide x1) ; Enchanting Table (Autumn Banquet Leather Boots x1, Thin Hide x2)|Map location: Chest (1 point, e.g.: -8558, -1867)|Recover: Greta (House Thorel Tailor's Shop)
 1000012	Craft: Enchanting Table (Official Knight's Leather Boots x1, Thin Hide x1) ; Enchanting Table (Official Knight's Leather Boots x1, Thin Hide x2)|Quest: Traitor - A Fleeting Dream|Recover: Olanelle (Demeniss Tailor's Shop)
@@ -1598,19 +1598,19 @@ key	sources
 1000028	Craft: Medicine Workbench (Empty Bottle x1, Attack Reagent x2, Catalyst x2)|Map location: World (1 point, e.g.: -10543, -5294)
 1000029	Craft: Campfire Skillet (Grain x10)
 1000030	Craft: Medicine Workbench (Empty Bottle x1, Defense Reagent x2, Catalyst x2)|Quest: Continuing Concern - The Crimson Nightmare|Map location: World (1 point, e.g.: -10542, -5294)
-1000031	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Leather Boots of Earth's Honor x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)
+1000031	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Leather Boots of Earth's Honor x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)
 1000032	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Pororin Cloth Cloak x1, Cloth Piece x3)
 1000033	Drop: Bandit (4%), Captive (4%)
 1000034	Craft: Medicine Workbench (Empty Bottle x1, Health Reagent x2, Catalyst x1)|Quest: Continuing Concern - The Crimson Nightmare|Map location: World (1 point, e.g.: -10543, -5294)
 1000035	Capture/Fishing: Spicebush Swallowtail Butterfly|Map location: World (48 points, e.g.: -11558, -2950)
 1000036	Drop: Bounty Hunter (3%)
 1000037	Craft: Enchanting Table (Helm of Knowledge x1, Iron Ore x1) ; Enchanting Table (Helm of Knowledge x1, Iron Ore x2)|Map location: Map (1 point, e.g.: -12034, -4808)
-1000038	Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +13 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão
+1000038	Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +13 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin
 1000039	Drop: Bounty Hunter (4%), Greymane (3%)
 1000040	Craft: Enchanting Table (Bobfett Plate Helm x1, Iron Ore x1) ; Enchanting Table (Bobfett Plate Helm x1, Iron Ore x2)|Shop: Helmett (Stronghelm Forge Equipment Shop)|Drop: Bounty Hunter (2%), Dragonslayer (2%), Machine Hunter (2%)
 1000041	Equip/Drop: MiddleBoss Crogg OneHand Dagger
 1000042	Capture/Fishing: Swallowtail|Map location: World (48 points, e.g.: -11558, -2950)
-1000043	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Leather Gloves of Earth's Honor x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)
+1000043	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Leather Gloves of Earth's Honor x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)
 1000044	Drop: Bandit (4%)
 1000045	Drop: Bounty Hunter (2%)
 1000046	Drop: Bleed Bandit (4%), Bounty Hunter (3%), Demenissian Rebel (3%), Righteous Inquisitor Combat Engineer (3%)
@@ -1637,8 +1637,8 @@ key	sources
 1000068	Drop: Bounty Hunter (4%), Dragonslayer (4%), Machine Hunter (4%), Slave Gladiator (4%)
 1000069	Drop: Bounty Hunter (4%), Dragonslayer (4%), Machine Hunter (4%)
 1000070	Shop: Winston (Camp Consumables)|Drop: Mistwood Hunter (15%)|Expedition: Longleaf (Sleep Arrow Production)
-1000071	Shop: Mathilde (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +14 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão
-1000072	Shop: Fatima (Varnia Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +14 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|Map location: World (1 point, e.g.: -12165, -5454)
+1000071	Shop: Mathilde (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +14 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin
+1000072	Shop: Fatima (Varnia Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +14 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|Map location: World (1 point, e.g.: -12165, -5454)
 1000073	Map location: Map (1 point, e.g.: -8506, -2400)|Recover: Olanelle (Demeniss Tailor's Shop)
 1000074	Drop: Fundamentalist Goblin (5%), Capitão de ataque dos cães infernais (5%)
 1000075	Capture/Fishing: Checkered White Butterfly|Map location: World (19 points, e.g.: -7046, -104)
@@ -1704,18 +1704,18 @@ key	sources
 1000138	Drop: Bounty Hunter (4%), Dragonslayer (4%), Machine Hunter (4%)
 1000139	Equip/Drop: MiddleBoss Crogg OneHand Dagger
 1000140	Equip/Drop: MiddleBoss Crogg OneHand Dagger
-1000141	Shop: Dalia (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão
+1000141	Shop: Dalia (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin
 1000142	Shop: Leroy (Pailune Militia Consumables)|Quest: Tales from the Corners of Delesyia - The Alluring Herbs|Chest/Box: Multipurpose Wooden Box (3%)|Gift: Apothecary, Herbalist, Mushroom Specialist|Map location: World (2 points, e.g.: -12086, -5053)|Expedition: Spagnola Island (Herb Gathering Mission)|Trust: Apothecary (City of Demeniss, 10%), Herbalist (City of Demeniss, 10%)
 1000143	Craft: Enchanting Table (Miner's Lantern Hat x1, Iron Ore x1) ; Enchanting Table (Miner's Lantern Hat x1, Iron Ore x2)|Quest: Family Concerns - Count Felix's Reward|Recover: Grakon (House Serkis Equipment Shop)
 1000144	Craft: Campfire Skillet (Fish x1)|Drop: Black Bear (2%), Blinding Arrow (2%), Blinding Arrow Vice Captain (2%), Crow Brother (2%), +9 enemies|Threat: Black Bear|World drop: 9 points on map
 1000145	Capture/Fishing: White Streaked butterfly|Map location: World (48 points, e.g.: -11558, -2950)
 1000147	Capture/Fishing: Great Purple Hairstreak Butterfly|Map location: World (48 points, e.g.: -11558, -2950)
 1000149	Craft: Enchanting Table (Wooden Rake x1, Iron Ore x2) ; Enchanting Table (Wooden Rake x1, Iron Ore x3)|Shop: Alden (Hernand Farmhouse Provisioner's Shop), Peregrine (Calphade Provisioner's Shop), Kiki (Demeniss Provisioner's Shop)|World drop: 4 points on map
-1000150	Quest: Tales of the Hernandian Merchants - Renee's Request|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|Map location: World (1 point, e.g.: -10959, 1322)
+1000150	Quest: Tales of the Hernandian Merchants - Renee's Request|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|Map location: World (1 point, e.g.: -10959, 1322)
 1000154	Chest/Box: Document Storage (4%)|World drop: 2 points on map
 1000155	Craft: Forge / Anvil (Fine Timber x10, Iron Ore x20, Thick Hide x5) ; Enchanting Table (Fine Logging Axe x1, Iron Ore x2)|Quest: Tales from the Corners of Delesyia - The Woodcutter's Concern
 1000156	Craft: Enchanting Table (Eastern Witch's Fan x1, Timber x10) ; Enchanting Table (Eastern Witch's Fan x1, Timber x15)|Map location: Chest (1 point, e.g.: -7368, -4779)|Recover: Lyselia (Witch's Workshop)
-1000158	Shop: Dalia (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|Map location: World (1 point, e.g.: -9893, -5132)
+1000158	Shop: Dalia (Stargazers' Tavern)|Chest/Box: Document Storage (4%)|Drop: Arturus, o Protetor (20%), Khabib, o Arremessador de Urso (20%), Robin, o Olho de Falcão (20%), Crimson Hooved Banner (20%), +12 enemies|Steal: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|Map location: World (1 point, e.g.: -9893, -5132)
 1000159	Drop: Fundamentalist Goblin (4%)
 1000160	Drop: Fundamentalist Goblin (4%)
 1000161	Drop: Fundamentalist Goblin (4%)
@@ -1824,10 +1824,10 @@ key	sources
 1000272	Craft: Enchanting Table (Hernandian Honor Guard Cloak x1, Cloth Piece x3) ; Enchanting Table (Hernandian Honor Guard Cloak x1, Cloth Piece x4)|Shop: Haldwin (Hernand Contribution Office)
 1000273	Craft: Enchanting Table (Dark Ringleader's Cloth Cloak x1, Cloth Piece x3) ; Enchanting Table (Dark Ringleader's Cloth Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -11516, -5196)|Recover: Galdor (House Alfonso Equipment Shop)
 1000274	Craft: Enchanting Table (Riding Cloak x1, Cloth Piece x3) ; Enchanting Table (Riding Cloak x1, Cloth Piece x4)|Shop: Sumore (Saddlewind Ranch Smuggler)
-1000275	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Tariv Cloth Cloak x1, Cloth Piece x3)|Shop: Elise (Tariv Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+1000275	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Tariv Cloth Cloak x1, Cloth Piece x3)|Shop: Elise (Tariv Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
 1000276	Craft: Enchanting Table (Skyblazer Cloth Cloak x1, Cloth Piece x3) ; Enchanting Table (Skyblazer Cloth Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -6597, -5605)|Recover: Martina (Delesyia Tailor's Shop)
 1000277	Craft: Enchanting Table (Pailunese Cloak x1, Cloth Piece x3) ; Enchanting Table (Pailunese Cloak x1, Cloth Piece x4)|Shop: Brenner (Pailune Contribution Office)
-1000278	Craft: Forge / Anvil (Cloth Piece x10, Wool x2) ; Enchanting Table (Delesyian Cloth Cloak x1, Cloth Piece x3)|Shop: Martina (Delesyia Tailor's Shop), Dalt (Hernand Barber Shop)
+1000278	Craft: Forge / Anvil (Cloth Piece x10, Wool x2) ; Enchanting Table (Delesyian Cloth Cloak x1, Cloth Piece x3)|Shop: Martina (Delesyia Tailor's Shop), Diederik (Camp Tailor)
 1000279	Craft: Enchanting Table (The Masked Liberator's Cloth Cloak x1, Cloth Piece x3) ; Enchanting Table (The Masked Liberator's Cloth Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -4473, -844)|Recover: Bea (Tommaso Tailor's Shop)
 1000280	Equip/Drop: HalfmoonBlaine Clone, NewmoonRufus Clone, FullmoonCyrus Clone, MiddleBoss HalfmoonBlaine TwoHand Spear
 1000281	World object: Chest
@@ -1843,10 +1843,10 @@ key	sources
 1000291	Craft: Enchanting Table (Helfryn Leather Cloak x1, Cloth Piece x3) ; Enchanting Table (Helfryn Leather Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -7904, -3304)|Recover: Olanelle (Demeniss Tailor's Shop)
 1000292	Craft: Enchanting Table (Sunset Reed Leather Cloak x1, Cloth Piece x3) ; Enchanting Table (Sunset Reed Leather Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -9976, -5530)|Recover: Ronan (Hovels Smuggler)
 1000293	Craft: Enchanting Table (Duskfang Leather Cloak x1, Cloth Piece x3) ; Enchanting Table (Duskfang Leather Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -10322, -4804)|Recover: Tina (Hernand Tailor's Shop)
-1000294	Craft: Forge / Anvil (Thin Hide x4, Cloth Piece x19, Wool x4) ; Enchanting Table (Grey Wolf Leather Cloak x1, Cloth Piece x3)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
-1000295	Craft: Forge / Anvil (Thin Hide x3, Cloth Piece x14, Wool x2) ; Enchanting Table (Weasel Leather Cloak x1, Cloth Piece x3)|Shop: Adrina (Calphade Tailor's Shop), Dalt (Hernand Barber Shop)|World drop: 3 points on map
-1000296	Craft: Forge / Anvil (Thin Hide x1, Cloth Piece x9, Wool x2) ; Enchanting Table (Ynitium Leather Cloak x1, Cloth Piece x3)|Shop: Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
-1000297	Craft: Forge / Anvil (Thin Hide x2, Cloth Piece x11, Wool x2) ; Enchanting Table (Jester Leather Cloak x1, Cloth Piece x3)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Dalt (Hernand Barber Shop)|Gift: Alida, Armed Slave, Armed Slave Market Worker|Trust: Armed Slave (Crimson Desert, 10%), Armed Slave Market Worker (City of Tommaso, 10%)
+1000294	Craft: Forge / Anvil (Thin Hide x4, Cloth Piece x19, Wool x4) ; Enchanting Table (Grey Wolf Leather Cloak x1, Cloth Piece x3)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+1000295	Craft: Forge / Anvil (Thin Hide x3, Cloth Piece x14, Wool x2) ; Enchanting Table (Weasel Leather Cloak x1, Cloth Piece x3)|Shop: Adrina (Calphade Tailor's Shop), Diederik (Camp Tailor)|World drop: 3 points on map
+1000296	Craft: Forge / Anvil (Thin Hide x1, Cloth Piece x9, Wool x2) ; Enchanting Table (Ynitium Leather Cloak x1, Cloth Piece x3)|Shop: Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
+1000297	Craft: Forge / Anvil (Thin Hide x2, Cloth Piece x11, Wool x2) ; Enchanting Table (Jester Leather Cloak x1, Cloth Piece x3)|Shop: Marielle (Demeniss Wildlife Park Tailor's Shop), Diederik (Camp Tailor)|Gift: Alida, Armed Slave, Armed Slave Market Worker|Trust: Armed Slave (Crimson Desert, 10%), Armed Slave Market Worker (City of Tommaso, 10%)
 1000298	Drop: Varke (100%)|Gift: Varke|Threat: Varke|Trust: Varke (Duchy of Hernand, 100%)
 1000299	Craft: Enchanting Table (Frozen Heart Plate Cloak x1, Cloth Piece x3) ; Enchanting Table (Frozen Heart Plate Cloak x1, Cloth Piece x4)|Quest: Forbidden Transplant - Forbidden Gatekeeper|Recover: Leore (Delesyia Equipment Shop)
 1000300	Craft: Enchanting Table (Scorchflame Plate Cloak x1, Cloth Piece x3) ; Enchanting Table (Scorchflame Plate Cloak x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -9592, -2856)|Recover: Lyle (House Azerian Cannonwright)
@@ -1866,7 +1866,7 @@ key	sources
 1000315	Craft: Enchanting Table (Plate Cloak of Cursed Soul x1, Cloth Piece x3) ; Enchanting Table (Plate Cloak of Cursed Soul x1, Cloth Piece x4)|Map location: Chest (1 point, e.g.: -9251, -3880)|Recover: Grisle (St. Halssius's House of Healing Smuggler)
 1000316	Craft: Kuku Pot (Enhanced Kuku Pot x1, Shoddy Rishi's Boots x1, Abyss Cell x5) ; Enchanting Table (Kuku Rishi's Boots x1, Thin Hide x1)
 1000317	Craft: Enchanting Table (Cloak of Loyal Friendship x1, Cloth Piece x3) ; Enchanting Table (Cloak of Loyal Friendship x1, Cloth Piece x4)|Shop: Fennheim (Delesyia Contribution Office)
-1000318	Craft: Enchanting Table (Desert Marauder's Cloak x1, Cloth Piece x3) ; Enchanting Table (Desert Marauder's Cloak x1, Cloth Piece x4)|Shop: Nour (Varnia Tailor's Shop), Dalt (Hernand Barber Shop)|Quest: Helms Stopping the Oven - Stolen Oven|Drop: Helm (2%)
+1000318	Craft: Enchanting Table (Desert Marauder's Cloak x1, Cloth Piece x3) ; Enchanting Table (Desert Marauder's Cloak x1, Cloth Piece x4)|Shop: Nour (Varnia Tailor's Shop), Diederik (Camp Tailor)|Quest: Helms Stopping the Oven - Stolen Oven|Drop: Helm (2%)
 1000319	Craft: Enchanting Table (Martial Monk's Cloth Robe x1, Cloth Piece x3) ; Enchanting Table (Martial Monk's Cloth Robe x1, Cloth Piece x4)|Quest: Six Statues and the Beast - True Strength|Recover: Lyselia (Witch's Workshop)
 1000320	Craft: Medicine Workbench (Empty Bottle x1, Defense Reagent x4, Catalyst x3) ; Medicine Workbench (Platinum x1, Empty Bottle x1, Defense Reagent x1)|Quest: Forsaken Factory - Restarting the Elixir Factory
 1000321	Craft: Forge / Anvil (Cotton x5, Thick Hide x2, Short Hair Hide x1, Hay x5) ; Enchanting Table (Beekeeping Cloak x1, Cloth Piece x3)|Drop: Beekeeper (5%)|Gift: Beekeeper|Trust: Beekeeper (Kharonso, 2%)
@@ -1877,7 +1877,7 @@ key	sources
 1000327	Shop: Donny (Delesyia Grocer's Shop), Kamu (Camp Gardener)|Chest/Box: Corn (100%), Engraved Wooden Box (5%)
 1000328	Craft: Forge / Anvil (Iron Ore x14, Copper Ore x3) ; Enchanting Table (Tommaso Guard's Dagger-Tipped Spear x1, Iron Ore x3)|Drop: Tommasoan Guard (5%)
 1000329	Quest: Twisted Fate - Ludvig's Whereabouts
-1000330	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Lauques Cloth Cloak x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Wandering Freesword (2%)
+1000330	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Lauques Cloth Cloak x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)|Drop: Wandering Freesword (2%)
 1000331	Craft: Forge / Anvil (Flawless Timber x2, Palmar Leaf x1) ; Enchanting Table (Shadowleaf Cloak x1, Cloth Piece x3)
 1000333	Drop: Deshret Chemist Guard (3%)
 1000334	Drop: Skull Knight Follower (2%)
@@ -1887,7 +1887,7 @@ key	sources
 1000338	Shop: Gwendolyn (Stargazers' Tavern)|Chest/Box: Document Storage (2%)|Drop: Aemos (5%), Agitator (5%), Aldrin Grace (5%), Annabelle (5%), +194 enemies|Gift: Cook, Goat Chef, Mecha Cook Mk. I|Steal: Agitator, Artisan Hat Maker, Artist|Threat: Aemos, Aldrin Grace, Annabelle|Map location: World (1 point, e.g.: -8816, -2775)|Trust: Cook (City of Demeniss, 2%), Goat Chef (Hernandian Territory, 2%)
 1000339	Map location: World (1 point, e.g.: -11005, -2897)
 1000340	Craft: Enchanting Table (Deer Hat x1, Thin Hide x1) ; Enchanting Table (Deer Hat x1, Thin Hide x2)|Shop: Grimrak (Hernand Smuggler)|Drop: Staglord Acolyte (2%)|Gift: Mask Artisan|Trust: Mask Artisan (City of Delesyia, 7%)
-1000341	Craft: Forge / Anvil (Cloth Piece x5, Wool x1) ; Enchanting Table (Raccoon Cloth Hat x1, Cloth Piece x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Grave Robber (4%)
+1000341	Craft: Forge / Anvil (Cloth Piece x5, Wool x1) ; Enchanting Table (Raccoon Cloth Hat x1, Cloth Piece x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Grave Robber (4%)
 1000342	Craft: Enchanting Table (Ironwilled Guardian's Leather Cloak x1, Cloth Piece x3) ; Enchanting Table (Ironwilled Guardian's Leather Cloak x1, Cloth Piece x4)|Map location: World (1 point, e.g.: -10261, 798)|Recover: Lora (Pailune Tailor's Shop)
 1000343	Craft: Enchanting Table (Boar Cloak x1, Cloth Piece x3) ; Enchanting Table (Boar Cloak x1, Cloth Piece x4)|Shop: Lora (Pailune Tailor's Shop)
 1000344	Craft: Enchanting Table (White Horn Leather Helm x1, Thin Hide x1) ; Enchanting Table (White Horn Leather Helm x1, Thin Hide x2)|Shop: Gorio (Skoghorn Equipment Shop)|Drop: White Horn's Follower (5%)
@@ -2071,7 +2071,7 @@ key	sources
 1000540	Quest: Flame Knights - Letter of Silence
 1000541	World object: Stalactite|World drop: 15 points on map
 1000543	Shop: Tranan (Camp Outfitter)|Drop: Marni's Clockwork Ant (5%), Marni's Clockwork Blue-Green Beetle (5%), Marni's Clockwork Dragonfly (5%), Marni's Clockwork Golden Beetle (5%), +31 enemies|Gift: Amaris, Dean Grundir, Eli|Trust: Amaris (Duchy of Hernand, 19%), Dean Grundir (Duchy of Hernand, 19%)
-1000544	Shop: Kamu (Camp Gardener)|Gift: Brendan, Bronton, Croft|Trust: Brendan (Kingdom of Demeniss, 100%), Bronton (Tribal State of Pailune, 100%)
+1000544	Shop: Kamu (Camp Gardener)|Gift: Brandon, Bronton, Croft|Trust: Brandon (Kingdom of Demeniss, 100%), Bronton (Tribal State of Pailune, 100%)
 1000545	Craft: Enchanting Table (Bringer of Balance x1, Iron Ore x3) ; Enchanting Table (Bringer of Balance x1, Iron Ore x4)|Map location: World (1 point, e.g.: -7623, -979)|Recover: Areciel (Witch's Workshop)
 1000546	Craft: Enchanting Table (Kairos Cloak x1, Cloth Piece x3) ; Enchanting Table (Kairos Cloak x1, Cloth Piece x4)
 1000547	Shop: Sky Galleon Vargon Merchant (Sky Galleon Vargon Merchant)|Quest: Greater Firepower - Lingering Shadow, Tales of the Demenissian Residents - The Mechatank at Horseshoe Lake, Closed Power - Marni's Drilling Rig, +5|Chest/Box: Cogwheel (100%), Box of Fortune (4%)|Gift: High Marni Devotee, Kilnden Workshop Artisan, Marni|Map location: World (1 point, e.g.: -3907, -5792)|Expedition: Marni's Masterium (Cogwheel Production)|Trust: High Marni Devotee (City of Delesyia, 22%), Kilnden Workshop Artisan (Duchy of Hernand, 22%)
@@ -2081,7 +2081,7 @@ key	sources
 1000551	World gather: Red Flower Pot
 1000552	Map location: World (1 point, e.g.: -9664, -2088)
 1000553	Drop: Dusksong (5%), Twilight Messenger (5%)|Expedition: Steelspike Armory (Electromagnetic Boltspitter Production)
-1000554	Gift: Alvin, Arlan, Arman, o Pastor|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
+1000554	Gift: Alvin, Arlan, Arman the Shepherd|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
 1000555	Shop: Torian (Statue Vendor)|World object: Boulder Mineral, Chest, Quarry Stone|Expedition: Perwin Quarry (Advanced Mining), Southern Quarry (Hasty Mining)
 1000556	Craft: Enchanting Table (Hernandian Contribution Banner Pike x1, Iron Ore x3) ; Enchanting Table (Hernandian Contribution Banner Pike x1, Iron Ore x4)|Shop: Haldwin (Hernand Contribution Office)
 1000557	Shop: Gwendolyn (Stargazers' Tavern)|Drop: Gazrak (1%), Helm (1%), Harkan, o Tirano de Ferro (1%)|Map location: World (1 point, e.g.: -6011, -886)
@@ -2142,7 +2142,7 @@ key	sources
 1000624	Craft: Enchanting Table (Golden Free Company's Plate Helm x1, Iron Ore x1) ; Enchanting Table (Golden Free Company's Plate Helm x1, Iron Ore x2)|Shop: Gurbit (Equipment Shop)|Drop: Twilight Messenger (2%)
 1000625	Map location: World (1 point, e.g.: -4597, -4592)
 1000627	Craft: Medicine Workbench (Water x2, Fruit x1, Medicinal Herb x1)|Shop: Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), Linda (Demeniss Tavern), +6 shops|Gift: Aldrin Grace, Hallucinogen Addict, Isolated Patient|World object: Bright Flat Jar, Dark Earthen Jar, Dark Flat Jar|Map location: World (1 point, e.g.: -6929, -3902)|Trust: Aldrin Grace (Duchy of Hernand, 12%), Hallucinogen Addict (Duchy of Hernand, 12%)
-1000628	Gift: Alvin, Arlan, Arman, o Pastor|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
+1000628	Gift: Alvin, Arlan, Arman the Shepherd|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
 1000629	Quest: Flame Melting the Chains - Remaining Chains, A Favor for Hernand - Path Crossing the River, A Favor for Hernand - Bells Ringing Again, +19|Chest/Box: Pirate's Loot (100%), Rare Ocean Relic (16%)|World object: Chest|Expedition: Reachwood Ruins (Reachwood Ruins Dispatch), Kingshield Dig Site (Kingshield Dig Site Exploration)
 1000630	Map location: World (1 point, e.g.: -9788, -4168)
 1000631	Craft: Forge / Anvil (Iron Ore x5, Copper Ore x2) ; Enchanting Table (Eastern Wanderer's Shield x1, Iron Ore x2)|Drop: Dusksong (7%)
@@ -2190,8 +2190,8 @@ key	sources
 1000674	Quest: Battle - Pedreira Karin|Chest/Box: Sea Treasures - Premium Goods (44%)|Drop: Ada Marshell (10%), Adrian Alfonso (10%), Agnar (10%), Alan Serkis (10%), +63 enemies|Gift: Noble Punter|Steal: Balmor, Barrett, Bartian|Threat: Ada Marshell, Adrian Alfonso, Agnar|World object: Chest|World drop: 2 points on map|Trust: Noble Punter (Duchy of Hernand, 10%)
 1000676	World object: Dragon Head Statue
 1000677	Map location: World (1 point, e.g.: -8326, -3240)
-1000678	Craft: Forge / Anvil (Thin Hide x5, Cloth Piece x27, Wool x8) ; Enchanting Table (Ashen Wolf's Leather Cloak x1, Cloth Piece x3)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop)|Starting gear: Oongka
-1000679	Craft: Forge / Anvil (Thin Hide x4, Cloth Piece x19, Wool x4) ; Enchanting Table (Leather Cloak of Earth's Honor x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)
+1000678	Craft: Forge / Anvil (Thin Hide x5, Cloth Piece x27, Wool x8) ; Enchanting Table (Ashen Wolf's Leather Cloak x1, Cloth Piece x3)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor)|Starting gear: Oongka
+1000679	Craft: Forge / Anvil (Thin Hide x4, Cloth Piece x19, Wool x4) ; Enchanting Table (Leather Cloak of Earth's Honor x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)
 1000680	MiniGame_Success: Garoto, Garota, Jovem Devota de Marni|Capture/Fishing: Grasshopper|Map location: World (41 points, e.g.: -11198, -5457)
 1000681	Craft: Enchanting Table (Ashad Plate Cloak x1, Cloth Piece x3) ; Enchanting Table (Ashad Plate Cloak x1, Cloth Piece x4)|Quest: Soul Shepherd - Deep-Rooted Sorrow|Recover: Gorio (Skoghorn Equipment Shop)
 1000682	Craft: Enchanting Table (Solas Plate Cloak x1, Cloth Piece x3) ; Enchanting Table (Solas Plate Cloak x1, Cloth Piece x4)|Gift: Barden Middler|Trust: Barden Middler (Duchy of Hernand, 100%)|Recover: Rhett (Hernand Equipment Shop)
@@ -2438,7 +2438,7 @@ key	sources
 1000971	Craft: Enchanting Table (Cow Cloak x1, Cloth Piece x3) ; Enchanting Table (Cow Cloak x1, Cloth Piece x4)|Quest: Tales of the Pailunese Residents - Lightning on a Harpoon|Recover: Craig (Odeck Smuggler)
 1000972	Craft: Enchanting Table (Saint's Necklace x1, Small Bone x1) ; Enchanting Table (Saint's Necklace x1, Small Bone x3)|Gift: Adeline, Alfred, Anselm|Trust: Adeline (Duchy of Hernand, 3%), Alfred (Duchy of Hernand, 3%)
 1000973	Quest: Estate in Dismay - Sealed in Stone
-1000974	Shop: Street Vendor (Southern Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), +23 shops|Quest: Land Meets Sky - Town on the Cliff|Drop: Antoni (70%), Asbjorn (70%), Bassam (70%), Beighen Militiaman (70%), +288 enemies|Steal: Goblin Golden Vault Keeper, Golden Vault Keeper, Arturus, o Protetor|Threat: Desert Troll Peddler, Leather Peddler, Meat Porter|World drop: 172 points on map
+1000974	Shop: Street Vendor (Southern Street Vendor), Dalia (Stargazers' Tavern), Mathilde (Stargazers' Tavern), Grania (Scholastone Brewer), +23 shops|Quest: Land Meets Sky - Town on the Cliff|Drop: Antoni (70%), Asbjorn (70%), Bassam (70%), Beighen Militiaman (70%), +288 enemies|Steal: Goblin Golden Vault Keeper, Golden Vault Keeper, Arturus the Protector|Threat: Desert Troll Peddler, Leather Peddler, Meat Porter|World drop: 172 points on map
 1000975	Starting gear: Oongka
 1000976	Map location: World (1 point, e.g.: -10599, -3862)
 1000977	Map location: World (1 point, e.g.: -4623, -4171)
@@ -2815,7 +2815,7 @@ key	sources
 1001435	Craft: Kuku Pot (Kuku Pack x1, Iron Ore x10, Copper Ore x5, Cogwheel x5)
 1001436	Chest/Box: Unidentified Abyss Gear Blueprint (7%)
 1001437	Shop: Remy (Pet Shop), Milou (Pet Shop)
-1001438	Shop: Store_FlowerPot_Artwork|Gift: Alvin, Arlan, Arman, o Pastor|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
+1001438	Shop: Store_FlowerPot_Artwork|Gift: Alvin, Arlan, Arman the Shepherd|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 11%), Arlan (Duchy of Hernand, 11%)
 1001439	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001440	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001441	Expedition: Beighen Weavery (Flower Basket Crafting)
@@ -2823,7 +2823,7 @@ key	sources
 1001443	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001444	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001445	Expedition: Beighen Weavery (Flower Basket Crafting)
-1001446	Gift: Alvin, Arlan, Arman, o Pastor|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 12%), Arlan (Duchy of Hernand, 12%)
+1001446	Gift: Alvin, Arlan, Arman the Shepherd|Expedition: Beighen Weavery (Flower Basket Crafting)|Trust: Alvin (Republic of Delesyia, 12%), Arlan (Duchy of Hernand, 12%)
 1001447	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001448	Expedition: Beighen Weavery (Flower Basket Crafting)
 1001449	World drop: 1036 points on map
@@ -2982,12 +2982,12 @@ key	sources
 1001606	Shop: Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)
 1001607	Shop: Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)
 1001608	Shop: Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)
-1001609	Gift: Alvin, Arlan, Arman, o Pastor|Trust: Alvin (Republic of Delesyia, 6%), Arlan (Duchy of Hernand, 6%)
+1001609	Gift: Alvin, Arlan, Arman the Shepherd|Trust: Alvin (Republic of Delesyia, 6%), Arlan (Duchy of Hernand, 6%)
 1001610	Shop: Berto (Vellua Provisioner's Shop), Rocco (Skoghorn Provisioner's Shop), Winston (Camp Consumables)
 1001611	Shop: Berto (Vellua Provisioner's Shop), Winston (Camp Consumables)
 1001612	Shop: Peregrine (Calphade Provisioner's Shop), Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)
 1001613	Shop: Berto (Vellua Provisioner's Shop), Winston (Camp Consumables)
-1001614	Shop: Ronnard (Pailune Provisioner's Shop), Tobit (Odeck Tribe Provisioner's Shop), Winston (Camp Consumables)|Drop: Aspirant (20%), Bernardus (20%), Chief Priest (20%), Demeniss Bishop (20%), +9 enemies|Gift: Alvin, Arlan, Arman, o Pastor|Steal: Aspirant, Chief Priest, Eleanor|Threat: Aspirant, Bernardus, Chief Priest|Trust: Alvin (Republic of Delesyia, 6%), Arlan (Duchy of Hernand, 6%)
+1001614	Shop: Ronnard (Pailune Provisioner's Shop), Tobit (Odeck Tribe Provisioner's Shop), Winston (Camp Consumables)|Drop: Aspirant (20%), Bernardus (20%), Chief Priest (20%), Demeniss Bishop (20%), +9 enemies|Gift: Alvin, Arlan, Arman the Shepherd|Steal: Aspirant, Chief Priest, Eleanor|Threat: Aspirant, Bernardus, Chief Priest|Trust: Alvin (Republic of Delesyia, 6%), Arlan (Duchy of Hernand, 6%)
 1001615	Craft: Medicine Workbench (Rhinoceros Beetle x3, Longhorn Beetle x3, Medicinal Herb x10)|Quest: Tales of the Crimson Desert Residents - Wings of Many Hues|Gift: Dyer, Expert Dyer|Map location: World (4 points, e.g.: -10339, -4239)|Expedition: Sunset Dyehouse (Dyehouse Labor Support)|Trust: Dyer (Sweetbloom Plantation, 1%), Expert Dyer (Slopeseed Farm, 1%)
 1001616	Craft: Medicine Workbench (Rhinoceros Beetle x3, Longhorn Beetle x2, Stag Beetle x1, Medicinal Herb x10)|Quest: Solid Foundation - A Rumor at the Inksworth Bindery|Gift: Dyer, Expert Dyer|Map location: World (3 points, e.g.: -10072, -4393)|Expedition: Sunset Dyehouse (Dyehouse Labor Support)|Trust: Dyer (Sweetbloom Plantation, 1%), Expert Dyer (Slopeseed Farm, 1%)
 1001617	Craft: Medicine Workbench (Rhinoceros Beetle x3, Longhorn Beetle x1, Stag Beetle x1, Medicinal Herb x10)|Gift: Dyer, Expert Dyer|Map location: World (4 points, e.g.: -9872, -4930)|Expedition: Sunset Dyehouse (Dyehouse Labor Support)|Trust: Dyer (Sweetbloom Plantation, 1%), Expert Dyer (Slopeseed Farm, 1%)
@@ -3069,15 +3069,15 @@ key	sources
 1001693	Shop: Peregrine (Calphade Provisioner's Shop), Hadiza (Varnia Provisioner's Shop), Winston (Camp Consumables)|Quest: Shadows of Knowledge - End of Knowledge|Chest/Box: Sturdy Wooden Box (12%)
 1001694	Shop: Hadiza (Varnia Provisioner's Shop), Winston (Camp Consumables)|Chest/Box: Sturdy Wooden Box (25%)|Drop: Corbin (20%), Dean Grundir (20%), Eli (20%), Franklin (20%), +15 enemies|Steal: Corbin, Eli, Goblin Scholar|Threat: Corbin, Dean Grundir, Eli
 1001695	Shop: Peregrine (Calphade Provisioner's Shop), Kiki (Demeniss Provisioner's Shop), Winston (Camp Consumables)
-1001696	Gift: Heinkel, o Operário, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 20%), Jester (City of Demeniss, 20%)
+1001696	Gift: Heinkel the Worker, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 20%), Jester (City of Demeniss, 20%)
 1001697	World gather: Document Storage
-1001698	Gift: Heinkel, o Operário, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 15%), Jester (City of Demeniss, 15%)
-1001699	Shop: Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)|Gift: Heinkel, o Operário, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 20%), Jester (City of Demeniss, 20%)
-1001700	Shop: Maidon (Delesyia Provisioner's Shop), Kiki (Demeniss Provisioner's Shop), Winston (Camp Consumables)|Gift: Pattern Artisan, Heinkel, o Operário, Jester|Trust: Pattern Artisan (City of Delesyia, 29%), Heinkel, o Operário (Kingdom of Demeniss, 20%)
+1001698	Gift: Heinkel the Worker, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 15%), Jester (City of Demeniss, 15%)
+1001699	Shop: Richart (Pailune Beighen Provisioner's Shop), Winston (Camp Consumables)|Gift: Heinkel the Worker, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 20%), Jester (City of Demeniss, 20%)
+1001700	Shop: Maidon (Delesyia Provisioner's Shop), Kiki (Demeniss Provisioner's Shop), Winston (Camp Consumables)|Gift: Pattern Artisan, Heinkel the Worker, Jester|Trust: Pattern Artisan (City of Delesyia, 29%), Heinkel, o Operário (Kingdom of Demeniss, 20%)
 1001701	Shop: Maidon (Delesyia Provisioner's Shop), Caden (Tommaso Provisioner's Shop), Winston (Camp Consumables)
 1001702	Chest/Obj: cabinet 08 (15%)|World gather: Jewelry Storage
 1001703	Quest: The Owner of Glenbright Manor - The Lord Who Hid in the Manor
-1001704	Shop: Rocco (Skoghorn Provisioner's Shop), Winston (Camp Consumables)|Quest: Tales from the Corners of Hernand - Mysterious Voice|Gift: Heinkel, o Operário, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 17%), Jester (City of Demeniss, 17%)
+1001704	Shop: Rocco (Skoghorn Provisioner's Shop), Winston (Camp Consumables)|Quest: Tales from the Corners of Hernand - Mysterious Voice|Gift: Heinkel the Worker, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 17%), Jester (City of Demeniss, 17%)
 1001705	Chest/Box: Multipurpose Wooden Box (6%)|World drop: 1 point on map|Expedition: Redtree Forest (Rosebay Gathering), Spagnola Island (Herb Gathering Mission)
 1001706	Drop: Stranger (33%)|Gift: Bremer, Eliza, Ibano|Steal: Stranger|Threat: Stranger|World object: Basket, Box, Jar|World drop: 344 points on map|Expedition: Canalside Farm (Pea Harvesting)|Trust: Bremer (Duchy of Hernand, 6%), Eliza (Republic of Delesyia, 6%)
 1001707	Map location: World (1 point, e.g.: -8489, -4725)
@@ -3382,7 +3382,7 @@ key	sources
 1002095	Capture/Fishing: Beetle|Map location: World (4 points, e.g.: -2434, -9320)
 1002099	Expedition: Rustfield Scrapyard (Soldador de A.T.A.G.)
 1002100	World gather: Large Water Bottle
-1002101	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Gloves x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop)|Starting gear: Oongka
+1002101	Craft: Forge / Anvil (Thin Hide x13, Thick Hide x4) ; Enchanting Table (Grey Wolf Leather Gloves x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor)|Starting gear: Oongka
 1002102	Craft: Enchanting Table (Serdin Greatsword x1, Iron Ore x3) ; Enchanting Table (Serdin Greatsword x1, Iron Ore x4)|Map location: World (1 point, e.g.: -6164, -3234)
 1002103	Craft: Forge / Anvil (Iron Ore x14, Copper Ore x3) ; Enchanting Table (Parvel Greatsword x1, Iron Ore x3)|Shop: Leore (Delesyia Equipment Shop)
 1002104	Craft: Enchanting Table (Arben Greatsword x1, Iron Ore x3) ; Enchanting Table (Arben Greatsword x1, Iron Ore x4)|Map location: World (1 point, e.g.: -6322, -3534)
@@ -3488,7 +3488,7 @@ key	sources
 1002263	Shop: Brendan (Woodcutters' Shop)
 1002264	Shop: Croft (Miners' Shop)
 1002265	Shop: Croft (Miners' Shop)
-1002266	Drop: Broadnose Sevengill Shark (100%), Electric Eel (100%), Paddlefish (100%), Sailfish (100%), +40 enemies|Gift: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|Trust: Freesword Punter (Duchy of Hernand, 51%), Armed Slave (Crimson Desert, 18%)
+1002266	Drop: Broadnose Sevengill Shark (100%), Electric Eel (100%), Paddlefish (100%), Sailfish (100%), +40 enemies|Gift: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|Trust: Freesword Punter (Duchy of Hernand, 51%), Armed Slave (Crimson Desert, 18%)
 1002267	Drop: Wolf Tracker (4%)
 1002268	Craft: Enchanting Table (Bandit Cloth Armor x1, Cloth Piece x3) ; Enchanting Table (Bandit Cloth Armor x1, Cloth Piece x4)|Shop: Grakon (House Serkis Equipment Shop)|Drop: Bandit (2%)
 1002269	Quest: Flight - Wings of Iron
@@ -4052,7 +4052,7 @@ key	sources
 1002926	Craft: Alchemy Cauldron (Vitality I x1, Vigor I x1, Composure I x1)|Shop: Sky Galleon Vargon Merchant (Sky Galleon Vargon Merchant)|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Cook, Goat Chef, Mecha Cook Mk. I|World object: Chest|Trust: Cook (City of Demeniss, 3%), Goat Chef (Hernandian Territory, 3%)
 1002927	Craft: Alchemy Cauldron (Gourmet I x2) ; Alchemy Cauldron (Gourmet I x2, Rubber x1)|Quest: atividades - Feast for the Road|Chest/Box: Unidentified Abyss Gear (4%)|Map location: World (1 point, e.g.: -6059, 737)
 1002928	Craft: Alchemy Cauldron (Gourmet II x2) ; Alchemy Cauldron (Gourmet I x2, Rubber x1)|Quest: atividades - Master of Meats|Chest/Box: Unidentified Abyss Gear (4%)|Map location: Chest (1 point, e.g.: -7871, -2408)
-1002929	Craft: Alchemy Cauldron (Vigor I x1, Insight I x1)|Shop: Sky Galleon Vargon Merchant (Sky Galleon Vargon Merchant)|Quest: Challenges and Changes - Return of the Greymane|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Heinkel, o Operário, Jester, Livestock Worker|World object: Chest|Map location: World (1 point, e.g.: -8627, -5893)|Trust: Heinkel, o Operário (Kingdom of Demeniss, 5%), Jester (City of Demeniss, 5%)
+1002929	Craft: Alchemy Cauldron (Vigor I x1, Insight I x1)|Shop: Sky Galleon Vargon Merchant (Sky Galleon Vargon Merchant)|Quest: Challenges and Changes - Return of the Greymane|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Heinkel the Worker, Jester, Livestock Worker|World object: Chest|Map location: World (1 point, e.g.: -8627, -5893)|Trust: Heinkel, o Operário (Kingdom of Demeniss, 5%), Jester (City of Demeniss, 5%)
 1002930	Craft: Alchemy Cauldron (Efficiency I x2) ; Alchemy Cauldron (Efficiency I x2, Rubber x1)|Quest: Trade - Magnate of the Golden Desert|Chest/Box: Unidentified Abyss Gear (4%)|Map location: World (1 point, e.g.: -4630, -4830)
 1002931	Craft: Alchemy Cauldron (Efficiency II x2) ; Alchemy Cauldron (Efficiency I x2, Rubber x1)|Chest/Box: Unidentified Abyss Gear (4%)|Map location: Chest (1 point, e.g.: -7810, -2450)
 1002932	Craft: Alchemy Cauldron (Insight I x1, Fortitude I x1, Vitality I x1)|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Chief|World object: Chest|Map location: Chest (1 point, e.g.: -10628, -1763)|Trust: Chief (Duchy of Hernand, 10%)
@@ -4546,13 +4546,13 @@ key	sources
 1003756	Quest: Tales from the Corners of Delesyia - Bandits Drawn by Coins, Abandoned Drilling Rig - Reactivate the Drilling Rig|Drop: Black Bear Siege Engine (100%), Drilling Rig Wall Machine (70%), Drug Factory Wall Machine (70%), Round Wall Machine (70%), +42 enemies|Threat: Durnan|World object: Basket, Box, Bright Flat Jar
 1003757	Map location: World (1 point, e.g.: -5583, -2570)
 1003758	Chest/Box: Unidentified Abyss Gear Blueprint (7%)
-1003759	Craft: Alchemy Cauldron (Insight I x1, Fortification I x1)|Quest: Cannon - Barraging Cannon V, Voyage - Swift and Decisive|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|World object: Chest|Map location: World (1 point, e.g.: -6171, -939)|Trust: Freesword Punter (Duchy of Hernand, 2%)
+1003759	Craft: Alchemy Cauldron (Insight I x1, Fortification I x1)|Quest: Cannon - Barraging Cannon V, Voyage - Swift and Decisive|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|World object: Chest|Map location: World (1 point, e.g.: -6171, -939)|Trust: Freesword Punter (Duchy of Hernand, 2%)
 1003760	Craft: Alchemy Cauldron (Shatter I x2) ; Alchemy Cauldron (Shatter I x2, Mercury x1)|Quest: Special Equipment - Special Weapon: Knuckledrill, Swimming - Footprints on the Water|Chest/Box: Unidentified Abyss Gear (4%)|Map location: World (1 point, e.g.: -6812, -913)
 1003761	Craft: Alchemy Cauldron (Shatter II x2) ; Alchemy Cauldron (Shatter I x2, Mercury x1)|Chest/Box: Unidentified Abyss Gear (4%)
-1003762	Craft: Alchemy Cauldron (Insight I x1, Swift I x1)|Quest: Sword - Sword of Trials V|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|World object: Chest|Map location: World (1 point, e.g.: -9405, -3236)|Trust: Freesword Punter (Duchy of Hernand, 2%)
+1003762	Craft: Alchemy Cauldron (Insight I x1, Swift I x1)|Quest: Sword - Sword of Trials V|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|World object: Chest|Map location: World (1 point, e.g.: -9405, -3236)|Trust: Freesword Punter (Duchy of Hernand, 2%)
 1003763	Craft: Alchemy Cauldron (Rend I x2) ; Alchemy Cauldron (Rend I x2, Mercury x1)|Quest: Hunting - Song of the Moon-Swallowing Sword, Swimming - Flawless Victory|Chest/Box: Unidentified Abyss Gear (4%)|Map location: World (1 point, e.g.: -5561, -2292)
 1003764	Craft: Alchemy Cauldron (Rend II x2) ; Alchemy Cauldron (Rend I x2, Mercury x1)|Chest/Box: Unidentified Abyss Gear (4%)
-1003765	Craft: Alchemy Cauldron (Insight I x1, Haste I x1)|Quest: Rapier and Shield - Lâmina Dançante, Escudo Brilhante III|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus, o Protetor, Khabib, o Arremessador de Urso, Robin, o Olho de Falcão|World object: Chest|Map location: World (1 point, e.g.: -8448, -5107)|Trust: Freesword Punter (Duchy of Hernand, 2%)
+1003765	Craft: Alchemy Cauldron (Insight I x1, Haste I x1)|Quest: Rapier and Shield - Lâmina Dançante, Escudo Brilhante III|Chest/Box: Unidentified Abyss Gear (4%)|Gift: Arturus the Protector, Bear Beater Habiv, Bullseye Robin|World object: Chest|Map location: World (1 point, e.g.: -8448, -5107)|Trust: Freesword Punter (Duchy of Hernand, 2%)
 1003766	Craft: Alchemy Cauldron (Shred I x2) ; Alchemy Cauldron (Shred I x2, Mercury x1)|Quest: Gun - When Lightning Strikes I, Special Equipment - Special Weapon: Propeller Spear, Voyage - Dots on the Sea|Chest/Box: Unidentified Abyss Gear (4%)|Map location: World (2 points, e.g.: -6354, -1312)
 1003767	Craft: Alchemy Cauldron (Shred II x2) ; Alchemy Cauldron (Shred I x2, Mercury x1)|Chest/Box: Unidentified Abyss Gear (4%)
 1003768	Shop: Donny (Delesyia Grocer's Shop)
@@ -4664,6 +4664,7 @@ key	sources
 1003976	Shop: Edmon (Delesyia Furniture Shop), Conrad (Camp Carpenter)
 1003977	Shop: Edmon (Delesyia Furniture Shop), Conrad (Camp Carpenter)
 1003978	Shop: Edmon (Delesyia Furniture Shop), Conrad (Camp Carpenter)
+1003979	Shop: Vincent (Hernand Furniture Shop)
 1003980	Shop: Jasper (Marni Token Exchange)
 1003981	Quest: Toys - The Beauty of Angles
 1003982	Shop: Jasper (Marni Token Exchange)
@@ -4731,6 +4732,7 @@ key	sources
 1004045	Shop: Vincent (Hernand Furniture Shop)
 1004047	Craft: Enchanting Table (Baltheon Plate Armor x1, Iron Ore x2) ; Enchanting Table (Baltheon Plate Armor x1, Iron Ore x3)|Shop: Rhett (Hernand Equipment Shop)
 1004048	Craft: Enchanting Table (Baltheon Plate Gloves x1, Iron Ore x1) ; Enchanting Table (Baltheon Plate Gloves x1, Iron Ore x2)|Shop: Rhett (Hernand Equipment Shop)
+1004049	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
 1004050	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
 1004052	Map location: World (1 point, e.g.: -11112, -132)
 1004055	World drop: 4 points on map
@@ -5262,34 +5264,34 @@ key	sources
 1005043	Capture/Fishing: Blue Lobster
 1005044	Capture/Fishing: King Crab
 1005045	Capture/Fishing: Snow Crab
-1005046	Chest/Box: Sea Treasures - Processed Food (6%)|Gift: Aldrin Grace, Hallucinogen Addict, Isolated Patient|Trust: Aldrin Grace (Duchy of Hernand, 3%), Hallucinogen Addict (Duchy of Hernand, 3%)
+1005046	Shop: Thrak (Calphade Smuggler)|Chest/Box: Sea Treasures - Processed Food (6%)|Gift: Aldrin Grace, Hallucinogen Addict, Isolated Patient|Trust: Aldrin Grace (Duchy of Hernand, 3%), Hallucinogen Addict (Duchy of Hernand, 3%)
 1005047	Chest/Box: Sea Treasures - Processed Food (6%)|Gift: Beekeeper, Shai Porter|Trust: Beekeeper (Kharonso, 3%), Shai Porter (Pororin, 3%)
-1005048	Chest/Box: Sea Treasures - Spices (6%)|Gift: Apothecary, Herbalist, Mushroom Specialist|Trust: Apothecary (City of Demeniss, 2%), Herbalist (City of Demeniss, 2%)
-1005049	Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Adeline, Alfred, Anselm|Trust: Adeline (Duchy of Hernand, 2%), Alfred (Duchy of Hernand, 2%)
+1005048	Shop: Grisle (St. Halssius's House of Healing Smuggler)|Chest/Box: Sea Treasures - Spices (6%)|Gift: Apothecary, Herbalist, Mushroom Specialist|Trust: Apothecary (City of Demeniss, 2%), Herbalist (City of Demeniss, 2%)
+1005049	Shop: Brek (Demeniss Smuggler), Aris (Muiquun Smuggler)|Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Adeline, Alfred, Anselm|Trust: Adeline (Duchy of Hernand, 2%), Alfred (Duchy of Hernand, 2%)
 1005050	Chest/Box: Sea Treasures - Spices (6%)|Gift: Dyer, Expert Dyer|Trust: Dyer (Sweetbloom Plantation, 3%), Expert Dyer (Slopeseed Farm, 3%)
-1005051	Chest/Box: Sea Treasures - Fiber (12%)|Gift: Leather Peddler, Mask Artisan, Peddler|Trust: Leather Peddler (City of Pailune, 3%), Mask Artisan (City of Delesyia, 3%)
-1005052	Chest/Box: Sea Treasures - Crafts (3%)|Gift: Amaris, Dean Grundir, Eli|Trust: Amaris (Duchy of Hernand, 3%), Dean Grundir (Duchy of Hernand, 3%)
+1005051	Shop: Randolf (Pailune Smuggler), Sumore (Saddlewind Ranch Smuggler)|Chest/Box: Sea Treasures - Fiber (12%)|Gift: Leather Peddler, Mask Artisan, Peddler|Trust: Leather Peddler (City of Pailune, 3%), Mask Artisan (City of Delesyia, 3%)
+1005052	Shop: Store_StonewardPort_BlackMarket, Store_Satyros_BlackMarket|Chest/Box: Sea Treasures - Crafts (3%)|Gift: Amaris, Dean Grundir, Eli|Trust: Amaris (Duchy of Hernand, 3%), Dean Grundir (Duchy of Hernand, 3%)
 1005053	Chest/Box: Sea Treasures - Armor (29%)
 1005054	Chest/Box: Sea Treasures - Meat (44%)
 1005055	Chest/Box: Sea Treasures - Ammunition (22%)
-1005056	Chest/Box: Sea Treasures - Crafts (3%)|Gift: Arturus, o Protetor, Khabib, o Arremessador de Urso, Chief|Trust: Chief (Duchy of Hernand, 3%), Freesword Punter (Duchy of Hernand, 3%)
+1005056	Shop: Store_DemPort_BlackMarket, Store_VelluaPort_BlackMarket|Chest/Box: Sea Treasures - Crafts (3%)|Gift: Arturus the Protector, Bear Beater Habiv, Chief|Trust: Chief (Duchy of Hernand, 3%), Freesword Punter (Duchy of Hernand, 3%)
 1005057	Chest/Box: Sea Treasures - Crafts (29%)
 1005058	Chest/Box: Sea Treasures - Armor (12%)|Gift: Peddler, Troll Bell Peddler|Trust: Peddler (City of Pailune, 3%), Troll Bell Peddler (Desert Freesword Camp, 3%)
-1005059	Chest/Box: Sea Treasures - Luxury Goods (6%)|Gift: Noble Punter|Trust: Noble Punter (Duchy of Hernand, 3%)
-1005060	Chest/Box: Sea Treasures - Ammunition (4%)|Gift: Antoni, Asbjorn, Azerian's Soldier|Trust: Beighen Militiaman (City of Pailune, 3%), Boris, o Bebum (Duchy of Hernand, 3%)
-1005061	Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Desert Troll Peddler, Peddler|Trust: Desert Troll Peddler (Tashkalp, 3%), Peddler (City of Pailune, 3%)
-1005062	Chest/Box: Sea Treasures - Ingredients (12%)|Gift: Carpenter, Stranger|Trust: Carpenter (City of Pailune, 3%), Stranger (City of Demeniss, 3%)
-1005063	Chest/Box: Sea Treasures - Meat (12%)|Gift: Confined Slave, Cook, Goat Chef|Trust: Confined Slave (Perwin Quarry, 3%), Cook (City of Demeniss, 3%)
-1005064	Chest/Box: Sea Treasures - Luxury Goods (6%)|Gift: Ada Marshell, Adrian Alfonso, Agnar|Trust: Ada Marshell (Kingdom of Demeniss, 3%), Adrian Alfonso (Duchy of Hernand, 3%)
-1005065	Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Alden, Barnaby, Barrett|Trust: Alden (Duchy of Hernand, 10%), Barnaby (City of Tommaso, 10%)
-1005066	Chest/Box: Sea Treasures - Ammunition (4%)
-1005067	Chest/Box: Sea Treasures - Crafts (3%)|Gift: Heinkel, o Operário, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 3%), Jester (City of Demeniss, 3%)
-1005068	Chest/Box: Sea Treasures - Ammunition (4%)|Gift: High Marni Devotee, Kilnden Workshop Artisan, Marni|Trust: High Marni Devotee (City of Delesyia, 3%), Kilnden Workshop Artisan (Duchy of Hernand, 3%)
-1005069	Chest/Box: Sea Treasures - Artwork (12%)|Gift: Artist, Fisherman|Trust: Artist (Urdavah, 3%), Fisherman (City of Pailune, 3%)
-1005070	Chest/Box: Sea Treasures - Delicacies (6%)|Gift: Bremer, Dancer, Eliza|Trust: Bremer (Duchy of Hernand, 3%), Dancer (City of Demeniss, 3%)
-1005071	Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Tariv Sorcerer|Trust: Tariv Sorcerer (Tariv, 3%)
-1005072	Chest/Box: Sea Treasures - Delicacies (6%)|Gift: Gambling Den Guard, Punter|Trust: Gambling Den Guard (City of Delesyia, 3%), Punter (Duchy of Hernand, 3%)
-1005073	Chest/Box: Sea Treasures - Crafts (3%)|Gift: House Azerian Servant, Leister, Servant|Trust: House Azerian Servant (Kingdom of Demeniss, 3%), Leister (Kingdom of Demeniss, 3%)
+1005059	Shop: Randolf (Pailune Smuggler), Craig (Odeck Smuggler)|Chest/Box: Sea Treasures - Luxury Goods (6%)|Gift: Noble Punter|Trust: Noble Punter (Duchy of Hernand, 3%)
+1005060	Shop: Slywek (Bloodsteel Smuggler), Vex (Tommaso Smuggler)|Chest/Box: Sea Treasures - Ammunition (4%)|Gift: Antoni, Asbjorn, Azerian's Soldier|Trust: Beighen Militiaman (City of Pailune, 3%), Boris, o Bebum (Duchy of Hernand, 3%)
+1005061	Shop: Sumore (Saddlewind Ranch Smuggler)|Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Desert Troll Peddler, Peddler|Trust: Desert Troll Peddler (Tashkalp, 3%), Peddler (City of Pailune, 3%)
+1005062	Shop: Aegrin (Smuggler), Grimrak (Hernand Smuggler)|Chest/Box: Sea Treasures - Ingredients (12%)|Gift: Carpenter, Stranger|Trust: Carpenter (City of Pailune, 3%), Stranger (City of Demeniss, 3%)
+1005063	Shop: Ronan (Hovels Smuggler), Solan (Saltroad Camp Smuggler)|Chest/Box: Sea Treasures - Meat (12%)|Gift: Confined Slave, Cook, Goat Chef|Trust: Confined Slave (Perwin Quarry, 3%), Cook (City of Demeniss, 3%)
+1005064	Shop: Brek (Demeniss Smuggler)|Chest/Box: Sea Treasures - Luxury Goods (6%)|Gift: Ada Marshell, Adrian Alfonso, Agnar|Trust: Ada Marshell (Kingdom of Demeniss, 3%), Adrian Alfonso (Duchy of Hernand, 3%)
+1005065	Shop: Store_VelluaPort_BlackMarket, Store_Satyros_BlackMarket|Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Alden, Barnaby, Barrett|Trust: Alden (Duchy of Hernand, 10%), Barnaby (City of Tommaso, 10%)
+1005066	Shop: Slynk (Delesyia Smuggler)|Chest/Box: Sea Treasures - Ammunition (4%)
+1005067	Shop: Slywek (Bloodsteel Smuggler), Store_StonewardPort_BlackMarket|Chest/Box: Sea Treasures - Crafts (3%)|Gift: Heinkel the Worker, Jester, Livestock Worker|Trust: Heinkel, o Operário (Kingdom of Demeniss, 3%), Jester (City of Demeniss, 3%)
+1005068	Shop: Slynk (Delesyia Smuggler)|Chest/Box: Sea Treasures - Ammunition (4%)|Gift: High Marni Devotee, Kilnden Workshop Artisan, Marni|Trust: High Marni Devotee (City of Delesyia, 3%), Kilnden Workshop Artisan (Duchy of Hernand, 3%)
+1005069	Shop: Store_DemPort_BlackMarket, Store_Samora_BlackMarket|Chest/Box: Sea Treasures - Artwork (12%)|Gift: Artist, Fisherman|Trust: Artist (Urdavah, 3%), Fisherman (City of Pailune, 3%)
+1005070	Shop: Skeint (Varnia Smuggler), Aris (Muiquun Smuggler)|Chest/Box: Sea Treasures - Delicacies (6%)|Gift: Bremer, Dancer, Eliza|Trust: Bremer (Duchy of Hernand, 3%), Dancer (City of Demeniss, 3%)
+1005071	Shop: Vex (Tommaso Smuggler), Solan (Saltroad Camp Smuggler)|Chest/Box: Sea Treasures - Premium Goods (3%)|Gift: Tariv Sorcerer|Trust: Tariv Sorcerer (Tariv, 3%)
+1005072	Shop: Skeint (Varnia Smuggler)|Chest/Box: Sea Treasures - Delicacies (6%)|Gift: Gambling Den Guard, Punter|Trust: Gambling Den Guard (City of Delesyia, 3%), Punter (Duchy of Hernand, 3%)
+1005073	Shop: Thrak (Calphade Smuggler), Ronan (Hovels Smuggler)|Chest/Box: Sea Treasures - Crafts (3%)|Gift: House Azerian Servant, Leister, Servant|Trust: House Azerian Servant (Kingdom of Demeniss, 3%), Leister (Kingdom of Demeniss, 3%)
 1005074	Shop: Trade Manager — Path to Everfrost (Trading Stall — Path to Everfrost)
 1005075	Shop: Trade Manager (Trade Manager)
 1005076	Shop: Trade Manager — Greenfield Highlands (Trading Stall — Greenfield Highlands)
@@ -5390,8 +5392,8 @@ key	sources
 1005444	Craft: Enchanting Table (Azurewater Shield x1, Iron Ore x2) ; Enchanting Table (Azurewater Shield x1, Iron Ore x3)|Map location: Chest (1 point, e.g.: 3373, -6452)
 1005445	Craft: Enchanting Table (Stormforged Shield x1, Iron Ore x2) ; Enchanting Table (Stormforged Shield x1, Iron Ore x3)|Map location: Chest (1 point, e.g.: -7097, -7885)
 1005446	Craft: Enchanting Table (Greymane Cloth Cloak x1, Cloth Piece x3) ; Enchanting Table (Greymane Cloth Cloak x1, Cloth Piece x4)
-1005447	Craft: Enchanting Table (Harpoon Gun x1, Iron Ore x2) ; Enchanting Table (Harpoon Gun x1, Iron Ore x3)|Quest: A Wider World - Where the Wind Blows
-1005448	Chest/Box: Rare Ocean Relic (50%), Manganese Nodule (10%)|World drop: 1184 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
+1005447	Craft: Enchanting Table (Harpoon Gun x1, Iron Ore x2) ; Enchanting Table (Harpoon Gun x1, Iron Ore x3)|Shop: Wolfram (Hernand Fishing Dock Vendor), Perrin (Delesyia Fishing Dock Vendor), Fabian (Delesyia Fishing Dock Vendor)|Quest: A Wider World - Where the Wind Blows
+1005448	Shop: Store_DemPort_BlackMarket|Chest/Box: Rare Ocean Relic (50%), Manganese Nodule (10%)|World drop: 1184 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
 1005449	Capture/Fishing: Oceanic Barred Knifejaw|Map location: World (5 points, e.g.: -381, -8424)
 1005450	Capture/Fishing: Golden Striped Marlin
 1005451	Capture/Fishing: Red Sailfish
@@ -5424,7 +5426,9 @@ key	sources
 1005499	Drop: Giant Jellyfish (100%), Jellyfish (100%)
 1005500	Drop: Electric Jellyfish (100%), Giant Electric Jellyfish (100%)
 1005501	Drop: Giant Venomous Jellyfish (100%), Venomous Jellyfish (100%)
-1005511	Chest/Box: Rare Ocean Relic (20%), Manganese Nodule (10%)|World drop: 191 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
+1005511	Shop: Store_StonewardPort_BlackMarket|Chest/Box: Rare Ocean Relic (20%), Manganese Nodule (10%)|World drop: 191 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
+1005539	Shop: Erik (Beighen Furniture Shop)
+1005540	Shop: Erik (Beighen Furniture Shop)
 1005566	Expedition: Marni's Masterium (Equipamento de Blindagem para Exploração Marítima A.T.A.G.)
 1005567	Expedition: Aeronautical Research Base (Módulo Dorsal para Exploração Marítima A.T.A.G.)
 1005568	Expedition: Marni Mechworks (Equipamento de Locomoção para Exploração Marítima A.T.A.G.)
@@ -5654,7 +5658,7 @@ key	sources
 1006086	Drop: Greymane (3%)
 1006087	Drop: Greymane (3%)
 1006088	Drop: Greymane (4%)
-1006089	Chest/Box: Manganese Nodule (100%), Rare Ocean Relic (5%)|Expedition: Iliya Island (Iliya Island Ruins Excavation)
+1006089	Shop: Slynk (Delesyia Smuggler)|Chest/Box: Manganese Nodule (100%), Rare Ocean Relic (5%)|Expedition: Iliya Island (Iliya Island Ruins Excavation)
 1006090	Chest/Box: Unidentified Abyss Gear Blueprint (9%)
 1006091	Shop: Evander (Relic Exchange)
 1006092	Chest/Box: Unidentified Abyss Gear Blueprint (9%)
@@ -5708,13 +5712,13 @@ key	sources
 1006161	Shop: Perrin (Delesyia Fishing Dock Vendor)
 1006162	Shop: Ned (Silvermoon Fishing Dock Vendor)
 1006167	Shop: Aldwin (Demeniss Fishing Dock Vendor)
-1006189	Chest/Box: Rare Ocean Relic (1%)|Drop: Blue Whale (30%), Sperm Whale (30%)|World drop: 11 points on map|Expedition: Bergel Island (Whale Carcass Search Mission)
+1006189	Shop: Store_Samora_BlackMarket|Chest/Box: Rare Ocean Relic (1%)|Drop: Blue Whale (30%), Sperm Whale (30%)|World drop: 11 points on map|Expedition: Bergel Island (Whale Carcass Search Mission)
 1006190	Capture/Fishing: Scaly-Foot Snail|Map location: World (12 points, e.g.: -11896, -14328)
 1006191	Capture/Fishing: Blobfish|Map location: World (2 points, e.g.: -426, -8147)
 1006192	Capture/Fishing: Angel Shark, Eagle Ray
 1006193	Capture/Fishing: Electric Ray
 1006194	Capture/Fishing: Pearl Octopus
-1006197	Chest/Box: Rare Ocean Relic (2%)|World drop: 51 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
+1006197	Shop: Store_Satyros_BlackMarket|Chest/Box: Rare Ocean Relic (2%)|World drop: 51 points on map|Expedition: Iliya Island (Iliya Island Ruins Excavation)
 1006202	Map location: Chest (1 point, e.g.: -6366, -7155)
 1006203	Map location: Chest (1 point, e.g.: -6425, -7416)
 1006204	Map location: Chest (1 point, e.g.: -2989, -1821)
@@ -5769,14 +5773,14 @@ key	sources
 1006347	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
 1006348	Shop: Vincent (Hernand Furniture Shop)
 1006349	Shop: Erik (Beighen Furniture Shop)
-1006358	Shop: Ronnard (Pailune Provisioner's Shop)
-1006359	Shop: Ronnard (Pailune Provisioner's Shop)
-1006360	Shop: Tobit (Odeck Tribe Provisioner's Shop)
-1006361	Shop: Tobit (Odeck Tribe Provisioner's Shop)
-1006364	Shop: Richart (Pailune Beighen Provisioner's Shop)
-1006365	Shop: Richart (Pailune Beighen Provisioner's Shop)
-1006368	Shop: Kiki (Demeniss Provisioner's Shop)
-1006369	Shop: Kiki (Demeniss Provisioner's Shop)
+1006358	Shop: Vincent (Hernand Furniture Shop)
+1006359	Shop: Erik (Beighen Furniture Shop)
+1006360	Shop: Edmon (Delesyia Furniture Shop)
+1006361	Shop: Edmon (Delesyia Furniture Shop)
+1006364	Shop: Vincent (Hernand Furniture Shop)
+1006365	Shop: Erik (Beighen Furniture Shop)
+1006368	Shop: Colin (Demeniss Furniture Shop)
+1006369	Shop: Colin (Demeniss Furniture Shop)
 1006375	Shop: Vincent (Hernand Furniture Shop)
 1006376	Shop: Erik (Beighen Furniture Shop)
 1006377	Shop: Vincent (Hernand Furniture Shop)
@@ -5806,22 +5810,22 @@ key	sources
 1006414	Map location: World (1 point, e.g.: -1651, -13702)
 1006415	Map location: World (1 point, e.g.: -5617, -8318)
 1006416	Map location: World (1 point, e.g.: -2623, -15318)
-1006417	Shop: Berto (Vellua Provisioner's Shop)
-1006418	Shop: Berto (Vellua Provisioner's Shop)
+1006417	Shop: Vincent (Hernand Furniture Shop)
+1006418	Shop: Erik (Beighen Furniture Shop)
 1006425	Shop: Torian (Statue Vendor)
 1006426	Shop: Torian (Statue Vendor)
 1006428	Craft: Carpentry Workbench (Fine Stone x10, Flawless Stone x5, Abyss Cell x1)
 1006429	Shop: Edmon (Delesyia Furniture Shop)
 1006430	Shop: Vincent (Hernand Furniture Shop)
-1006431	Shop: Rocco (Skoghorn Provisioner's Shop)
-1006432	Shop: Caden (Tommaso Provisioner's Shop)
-1006433	Shop: Rocco (Skoghorn Provisioner's Shop)
+1006431	Shop: Vincent (Hernand Furniture Shop)
+1006432	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
+1006433	Shop: Erik (Beighen Furniture Shop)
 1006437	Shop: Erik (Beighen Furniture Shop)
 1006438	Shop: Erik (Beighen Furniture Shop)
 1006439	Craft: Carpentry Workbench (Electrical Component x3, Iron Ore x15, Lantern x1)
 1006440	Craft: Carpentry Workbench (Electrical Component x3, Iron Ore x15, Lantern x1)
-1006446	Shop: Olive (Tariv Sorcerer Provisioner's Shop)
-1006447	Shop: Olive (Tariv Sorcerer Provisioner's Shop)
+1006446	Shop: Erik (Beighen Furniture Shop)
+1006447	Shop: Erik (Beighen Furniture Shop)
 1006451	Shop: Stelecrest (Decorative Stone Merchant)
 1006452	Shop: Virel (House Felix Decorative Stone Merchant)
 1006453	Shop: Torian (Statue Vendor)
@@ -5856,6 +5860,7 @@ key	sources
 1006537	World gather: Giant Stalked Sea Squirt
 1006538	Shop: Brooke (Demeniss Fishing Dock Vendor)
 1006539	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
+1006541	Shop: Rafi (Relic Exchange)
 1006543	Craft: Enchanting Table (Fedora of Fate x1, Thin Hide x1) ; Enchanting Table (Fedora of Fate x1, Thin Hide x2)
 1006544	World drop: 2 points on map
 1006545	World drop: 2 points on map
@@ -6119,9 +6124,11 @@ key	sources
 1006967	Craft: Carpentry Workbench (Natural Pearl x1, Sea Fan Coral x8, Obsidian x2, Flawless Timber x120)
 1006968	Craft: Carpentry Workbench (Natural Pearl x1, Sea Fan Coral x8, Malachite x10, Flawless Timber x120)
 1006969	Map location: Chest (1 point, e.g.: -4867, -10220)
+1006970	Shop: Reyard (Relic Exchange)
+1006971	Shop: Reyard (Relic Exchange)
 1006972	Map location: World (1 point, e.g.: -8937, -7805)
 1006973	Shop: Rafi (Relic Exchange), Reyard (Relic Exchange)
-1006974	Chest/Box: Rare Ocean Relic (2%)|World drop: 14 points on map
+1006974	Shop: Store_VelluaPort_BlackMarket|Chest/Box: Rare Ocean Relic (2%)|World drop: 14 points on map
 1006975	Craft: Medicine Workbench (Giant Abalone x2, Empty Bottle x1, Marine Plants x2)|Map location: Chest (1 point, e.g.: -12684, -13607)
 1006976	Craft: Medicine Workbench (Giant Starfish x1, Empty Bottle x1, Alchemy Material x2)|Map location: Chest (1 point, e.g.: -7799, -14495)
 1006977	Craft: Medicine Workbench (Prickly Pear x2, Taro x2, Razor Clam x2, Giant Stalked Sea Squirt x5)|Map location: Chest (1 point, e.g.: -7798, -9376)
@@ -6159,21 +6166,26 @@ key	sources
 1007017	Quest: Restore the Mysterious Ship Blueprints|Chest/Box: Unidentified Box (100%)
 1007018	Craft: Carpentry Workbench (Fine Stone x10, Flawless Stone x5, Abyss Cell x1)
 1007019	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
-1007020	Shop: Berto (Vellua Provisioner's Shop)
-1007021	Shop: Ronnard (Pailune Provisioner's Shop)
+1007020	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
+1007021	Shop: Barnaby (Redwind Merchant Guild Furniture Shop)
 1007025	Shop: Greymane Furniture Shop (Greymane Castle Furniture Shop)
 1007026	Shop: Greymane Furniture Shop (Greymane Castle Furniture Shop)
 1007027	Shop: Greymane Furniture Shop (Greymane Castle Furniture Shop)
 1007029	Shop: Torian (Statue Vendor)
 1007053	Shop: Rafi (Relic Exchange)
+1007082	Shop: Vincent (Hernand Furniture Shop), Colin (Demeniss Furniture Shop), Conrad (Camp Carpenter), Greymane Furniture Shop (Greymane Castle Furniture Shop)
+1007083	Shop: Edmon (Delesyia Furniture Shop), Erik (Beighen Furniture Shop), Conrad (Camp Carpenter), Greymane Furniture Shop (Greymane Castle Furniture Shop)
+1007084	Shop: Vincent (Hernand Furniture Shop), Barnaby (Redwind Merchant Guild Furniture Shop), Conrad (Camp Carpenter), Greymane Furniture Shop (Greymane Castle Furniture Shop)
+1007085	Shop: Colin (Demeniss Furniture Shop), Erik (Beighen Furniture Shop), Conrad (Camp Carpenter), Greymane Furniture Shop (Greymane Castle Furniture Shop)
+1007086	Shop: Edmon (Delesyia Furniture Shop), Barnaby (Redwind Merchant Guild Furniture Shop), Conrad (Camp Carpenter), Greymane Furniture Shop (Greymane Castle Furniture Shop)
 1163002	Craft: Enchanting Table (Hernandian Attire x1, Thin Hide x2) ; Enchanting Table (Hernandian Attire x1, Thin Hide x3)|Shop: Tina (Hernand Tailor's Shop)|Quest: Trials of Kindness - Actions Speak Volumes
 1163042	Craft: Enchanting Table (Sword of the Wolf x1, Iron Ore x2) ; Enchanting Table (Sword of the Wolf x1, Iron Ore x3)|Starting gear: Kliff
 1163043	Craft: Forge / Anvil (Timber x10, Fine Timber x5) ; Enchanting Table (Bekker Shield x1, Timber x10)|Shop: Rhett (Hernand Equipment Shop), Tranan (Camp Outfitter)|Quest: Tales of the Hernandian Merchants - Turnali's Request|Drop: Bandit (7%), Black Bear (7%), Blue Fang (7%), Crow Brother (7%)|World object: Spider Cocoon|World drop: 55 points on map
-1163044	Craft: Forge / Anvil (Thin Hide x5, Thick Hide x2) ; Enchanting Table (Ynitium Leather Armor x1, Thin Hide x2)|Shop: Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
-1163045	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Ynitium Leather Gloves x1, Thin Hide x1)|Shop: Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Bandit (4%)|Starting gear: Kliff
-1163046	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Ynitium Leather Boots x1, Thin Hide x1)|Shop: Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
+1163044	Craft: Forge / Anvil (Thin Hide x5, Thick Hide x2) ; Enchanting Table (Ynitium Leather Armor x1, Thin Hide x2)|Shop: Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
+1163045	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Ynitium Leather Gloves x1, Thin Hide x1)|Shop: Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Bandit (4%)|Starting gear: Kliff
+1163046	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Ynitium Leather Boots x1, Thin Hide x1)|Shop: Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Starting gear: Kliff
 1163051	Craft: Enchanting Table (Silverwolf Leather Armor x1, Thin Hide x2) ; Enchanting Table (Silverwolf Leather Armor x1, Thin Hide x3)
-1163251	Craft: Forge / Anvil (Thin Hide x19, Thick Hide x8) ; Enchanting Table (Grey Wolf Leather Armor x1, Thin Hide x2)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop)|Starting gear: Oongka
+1163251	Craft: Forge / Anvil (Thin Hide x19, Thick Hide x8) ; Enchanting Table (Grey Wolf Leather Armor x1, Thin Hide x2)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor)|Starting gear: Oongka
 1163503	Craft: Enchanting Table (Knight of Carnage Plate Boots x1, Iron Ore x1) ; Enchanting Table (Knight of Carnage Plate Boots x1, Iron Ore x2)|Quest: Rapier and Shield - Lâmina Dançante, Escudo Brilhante III|Recover: Brek (Demeniss Smuggler)
 1163551	Craft: Forge / Anvil (Thin Hide x14, Thick Hide x4) ; Enchanting Table (Ironwilled Guardian's Leather Armor x1, Thin Hide x2)
 1163701	Equip/Drop: Elnoa OneHand Bow
@@ -6418,7 +6430,7 @@ key	sources
 2114092	Drop: Black Bear (4%)
 2114093	Drop: Black Bear (2%)
 2114094	Drop: Black Bear (4%)
-2114095	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Lauques Cloth Armor x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Wandering Freesword (2%)
+2114095	Craft: Forge / Anvil (Cloth Piece x17, Wool x2) ; Enchanting Table (Lauques Cloth Armor x1, Cloth Piece x3)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor)|Drop: Wandering Freesword (2%)
 2114096	Drop: Bleed Bandit (3%)
 2114097	Drop: Bleed Bandit (4%)
 2114098	Drop: Bleed Bandit (3%)
@@ -6443,7 +6455,7 @@ key	sources
 2131005	Drop: Wandering Freesword (3%)
 2131006	Craft: Enchanting Table (Tidebreaker Boots x1, Thin Hide x1) ; Enchanting Table (Tidebreaker Boots x1, Thin Hide x2)|Map location: Chest (1 point, e.g.: -5562, -4580)|Recover: Leore (Delesyia Equipment Shop)
 2131007	Drop: Crow Brother (2%)
-2131008	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Northern Fighter's Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Blue Fang (2%)
+2131008	Craft: Forge / Anvil (Thin Hide x6, Thick Hide x1) ; Enchanting Table (Northern Fighter's Leather Boots x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor)|Drop: Blue Fang (2%)
 2131009	Drop: Demenissian Guard Trumpeter (2%), Wandering Freesword (2%)
 2133012	Drop: Calphadean Defender (3%)
 2133013	Drop: Wandering Freesword (3%)
@@ -6454,7 +6466,7 @@ key	sources
 2133019	Drop: Varnian Guard (4%)
 2133020	Drop: Black Bear (2%)
 2133022	Drop: Black Bear (3%), Wandering Freesword (3%)
-2133023	Craft: Forge / Anvil (Thin Hide x9, Thick Hide x2) ; Enchanting Table (Ferman Leather Boots x1, Thin Hide x1)|Shop: Martina (Delesyia Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Black Bear (2%), Bounty Hunter (2%), Cloudcart Pirate (2%), Dragonslayer (2%), +9 enemies
+2133023	Craft: Forge / Anvil (Thin Hide x9, Thick Hide x2) ; Enchanting Table (Ferman Leather Boots x1, Thin Hide x1)|Shop: Martina (Delesyia Tailor's Shop), Diederik (Camp Tailor)|Drop: Black Bear (2%), Bounty Hunter (2%), Cloudcart Pirate (2%), Dragonslayer (2%), +9 enemies
 2133024	Drop: Grave Robber (4%), Greymane (4%)
 2133025	Drop: Demenissian Rebel (3%), Goldenscale Bandit (3%)
 2133027	Equip/Drop: HalfmoonBlaine Clone, MiddleBoss HalfmoonBlaine TwoHand Spear
@@ -6469,7 +6481,7 @@ key	sources
 2133042	Drop: Wandering Freesword (4%)
 2133043	Drop: Wandering Freesword (3%)
 2133044	Drop: Wandering Freesword (4%)
-2133045	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Lauques Leather Boots x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Bounty Hunter (3%), Staglord Acolyte (3%), Wandering Freesword (3%)|Map location: World (1 point, e.g.: -10896, -6021)
+2133045	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Lauques Leather Boots x1, Thin Hide x1)|Shop: Olanelle (Demeniss Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)|Drop: Bounty Hunter (3%), Staglord Acolyte (3%), Wandering Freesword (3%)|Map location: World (1 point, e.g.: -10896, -6021)
 2133046	Drop: Wandering Freesword (3%)
 2133048	Drop: Blinding Arrow (4%)
 2133050	Drop: Freesword Punter (3%), Skoghorn Guard (3%), Wandering Freesword (3%)
@@ -6481,7 +6493,7 @@ key	sources
 2133056	Drop: Helm (4%)
 2133057	Drop: Helm (3%)
 2133058	Craft: Forge / Anvil (Iron Ore x6, Copper Ore x1) ; Enchanting Table (Helms Plate Gloves x1, Iron Ore x1)|Shop: Omar (Varnia Equipment Shop), Gurbit (Equipment Shop), Tranan (Camp Outfitter)|Drop: Helm (2%), Slave Gladiator (2%)
-2133059	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Helms Leather Boots x1, Thin Hide x1)|Shop: Bea (Tommaso Tailor's Shop), Dalt (Hernand Barber Shop)|Drop: Helm (3%)
+2133059	Craft: Forge / Anvil (Thin Hide x4, Thick Hide x1) ; Enchanting Table (Helms Leather Boots x1, Thin Hide x1)|Shop: Bea (Tommaso Tailor's Shop), Diederik (Camp Tailor)|Drop: Helm (3%)
 2133060	Drop: Helm (3%)
 2133062	Drop: Helm (3%)
 2133063	Drop: Helm (3%)
@@ -6546,7 +6558,7 @@ key	sources
 2133143	Drop: Guard Captain (4%), Varnian Guard Commander (4%), Varnian Guard Head Commander (4%)
 2133144	Drop: Varnian Guard Commander (4%)
 2133145	Drop: Varnian Guard (4%)
-2133150	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Northern Fighter's Leather Gloves x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Dalt (Hernand Barber Shop), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
+2133150	Craft: Forge / Anvil (Thin Hide x3, Thick Hide x1) ; Enchanting Table (Northern Fighter's Leather Gloves x1, Thin Hide x1)|Shop: Lora (Pailune Tailor's Shop), Diederik (Camp Tailor), Greymane Tailor's Shop (Greymane Castle Tailor's Shop)
 2133151	Craft: Enchanting Table (Blinding Arrow's Mask x1, Thin Hide x1) ; Enchanting Table (Blinding Arrow's Mask x1, Thin Hide x2)|Shop: Malchor (House Wells Equipment Shop)|Gift: Mask Artisan|Trust: Mask Artisan (City of Delesyia, 3%)
 2133160	Drop: Bounty Hunter (4%), Dragonslayer (4%), Jewel Hunter (4%), Trade Goods Hunter (4%)
 2133162	Drop: Bandit (4%)

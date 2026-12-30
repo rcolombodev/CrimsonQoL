@@ -73,9 +73,11 @@ UINT_COUNT_TABLES = {
 }
 
 
-def load_table(name, gamedata=GAMEDATA, dlc=True):
+def load_table(name, gamedata=None, dlc=True):
     """Return list of (key, record_bytes) in header order, then the DLC's rows for keys
     the base table lacks when reading the base extraction (see the module docstring)."""
+    if gamedata is None:
+        gamedata = GAMEDATA
     rows = _load_table(name, gamedata)
     if dlc and os.path.abspath(gamedata) == os.path.abspath(GAMEDATA):
         extra = "%s.%s" % (name, DLC)
@@ -344,12 +346,20 @@ def inventory_change(r):
     return dict(game_event_execute_data=game_event_execute(r), to_inventory_info=r.u16())
 
 
-def page_data(r, v3732=False):
+def page_data(r, v3732=False, v4090=False):
     p = dict(left=r.cstr(), right=r.cstr(), left_knowledge=r.u32(), right_knowledge=r.u32())
     if v3732:
         # 1.0.0.3732 added a byte at the end of every page. It reads 0 on all
-        # 1,233 pages of the base table.
-        p["unk_u8_3732"] = r.u8()
+        # 1,233 pages of the 3732/3840 base table; in 1.0.0.4090 it acts as an
+        # optional flag (12-byte payload when non-zero, seen on item 1000604)
+        # followed by two extra u8 fields.
+        flag = r.u8()
+        p["unk_u8_3732"] = flag
+        if v4090:
+            if flag:
+                p["unk_cond_4090"] = (r.u32(), r.u32(), r.u32())
+            p["unk_u8_4090_a"] = r.u8()
+            p["unk_u8_4090_b"] = r.u8()
     return p
 
 
@@ -491,11 +501,13 @@ ITEM_3663 = False
 ITEM_3732 = False
 
 
-def parse_item(rec, trace=False, r=None, v3663=None, v3732=None):
+def parse_item(rec, trace=False, r=None, v3663=None, v3732=None, v4090=None):
     if v3663 is None:
         v3663 = ITEM_3663
     if v3732 is None:
         v3732 = ITEM_3732
+    if v4090 is None:
+        v4090 = ITEM_4090
     if r is None:
         r = Reader(rec, trace)
     it = {}
@@ -573,8 +585,8 @@ def parse_item(rec, trace=False, r=None, v3663=None, v3732=None):
     it["change_character_docking_child_data_list"] = flag_array(
         r, docking_child, "change_character_docking_child_data_list")
     it["inventory_change_data"] = r.optional(inventory_change, "inventory_change_data")
-    it["fixed_page_data_list"] = flag_array(r, lambda r: page_data(r, v3732), "fixed_page_data_list")
-    it["dynamic_page_data_list"] = flag_array(r, lambda r: page_data(r, v3732), "dynamic_page_data_list")
+    it["fixed_page_data_list"] = flag_array(r, lambda r: page_data(r, v3732, v4090), "fixed_page_data_list")
+    it["dynamic_page_data_list"] = flag_array(r, lambda r: page_data(r, v3732, v4090), "dynamic_page_data_list")
     it["inspect_data_list"] = flag_array(r, inspect_data, "inspect_data_list")
     it["inspect_action"] = r.optional(inspect_action, "inspect_action")
     it["cooltime_data"] = (r.i64("cooltime"), r.i64("cooltime_b"), r.i64("cooltime_c")) if r.u8("cooltime.flag") else None
@@ -602,24 +614,27 @@ def parse_item(rec, trace=False, r=None, v3663=None, v3732=None):
     return it, r
 
 
-def _fits(rec, v3663, v3732=False):
+def _fits(rec, v3663, v3732=False, v4090=False):
     try:
-        _, r = parse_item(rec, v3663=v3663, v3732=v3732)
+        _, r = parse_item(rec, v3663=v3663, v3732=v3732, v4090=v4090)
         return r.p == len(rec)
     except Exception:  # noqa
         return False
 
 
-# (v3663, v3732) for each item layout, oldest first.
-ITEM_LAYOUTS = ((False, False), (True, False), (True, True))
+# (v3663, v3732, v4090) for each item layout, oldest first.
+ITEM_4090 = False
+ITEM_LAYOUTS = ((False, False, False), (True, False, False), (True, True, False), (True, True, True))
 
 
-def parse_all_items(gamedata=GAMEDATA):
-    global ITEM_3663, ITEM_3732
+def parse_all_items(gamedata=None):
+    global ITEM_3663, ITEM_3732, ITEM_4090
+    if gamedata is None:
+        gamedata = GAMEDATA
     out, bad = [], []
     rows = load_table("iteminfo", gamedata)
-    sample = [rec for _, rec in rows[:64]]
-    ITEM_3663, ITEM_3732 = max(ITEM_LAYOUTS, key=lambda v: sum(_fits(x, *v) for x in sample))
+    sample = [rec for _, rec in rows[:256]]
+    ITEM_3663, ITEM_3732, ITEM_4090 = max(ITEM_LAYOUTS, key=lambda v: sum(_fits(x, *v) for x in sample))
     for key, rec in rows:
         try:
             it, r = parse_item(rec)
