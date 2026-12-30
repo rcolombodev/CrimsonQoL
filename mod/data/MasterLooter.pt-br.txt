@@ -1564,3 +1564,46 @@ Recipe books	Livros de receita
 Vehicle blueprints	Plantas de veículo
 Gimmicks	Mecanismos
 Other (misc plants)	Outros (plantas diversas)
+
+# Stage 4: English-canonical itemcoords.v2 / itemsources.v2 & layer UI
+World	Mundo
+Pywel	Pywel
+Abyss	Abismo
+Map location:	Local no mapa:
+Chest/Box	Baú/Caixa
+Capture / Fishing	Captura / Pesca
+Capture/Fishing	Captura/Pesca
+Blueprint (site)	Projeto do site
+point	ponto
+points	pontos
+1 point	1 ponto
+%d point	%d ponto
+%d points	%d pontos
+point(s) on map	ponto(s) no mapa
+e.g.	ex.
+enemies	inimigos
+shops	lojas
+Enchanting Table	Mesa de Encantamento
+Forge / Anvil	Forja / Bigorna
+Alchemy Cauldron	Caldeirão de Alquimia
+Campfire Skillet	Frigideira de Acampamento
+Carpentry Workbench	Bancada de Carpintaria
+Medicine Workbench	Bancada de Medicina
+Campfire Pot	Panela de Acampamento
+Cooking Pot	Panela de Cozinha
+Prep Table	Mesa de Preparo
+Tailoring Workbench	Bancada de Costura
+Abyss Forge	Forja do Abismo
+Operations Table	Mesa de Operações
+Boss	Chefe
+Vendor	Vendedor
+Treasure Chest	Baú de Tesouro
+Ancient Box	Caixa Antiga
+Abyss Nexus	Nexo do Abismo
+Witch's Workbench	Bancada da Bruxa
+Map layer	Camada do mapa
+Auto (altitude)	Automático (altitude)
+All layers	Todas as camadas
+World location from catalog	Local no mundo pelo catálogo
+Map location from catalog	Local no mapa pelo catálogo
+Auto	Automático

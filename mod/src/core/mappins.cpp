@@ -204,17 +204,19 @@ namespace ml::MapPins
         }
         if (strncmp(line, "#OPT12\t", 7) == 0)
         {
-            int onlyMiss = 0, hideNoSrc = 0, showAuto = 1;
+            int onlyMiss = 0, hideNoSrc = 0, showAuto = 1, layerFilter = 0, nextAll = 0;
             float sx = -1.0f, sy = -1.0f, sw = -1.0f, sh = -1.0f;
-            const int parsed = sscanf(line + 7, "%d\t%d\t%f\t%f\t%f\t%f\t%d",
-                                      &onlyMiss, &hideNoSrc, &sx, &sy, &sw, &sh, &showAuto);
+            const int parsed = sscanf(line + 7, "%d\t%d\t%f\t%f\t%f\t%f\t%d\t%d\t%d",
+                                      &onlyMiss, &hideNoSrc, &sx, &sy, &sw, &sh, &showAuto, &layerFilter, &nextAll);
             if (parsed >= 1) dst.autoLootOnlyMissing = (onlyMiss != 0);
             if (parsed >= 2) dst.hideNoSourceItems   = (hideNoSrc != 0);
             if (parsed >= 3 && std::isfinite(sx)) dst.storagePosX  = (sx < 0.0f) ? -1.0f : std::clamp(sx, 0.0f, 1.0f);
             if (parsed >= 4 && std::isfinite(sy)) dst.storagePosY  = (sy < 0.0f) ? -1.0f : std::clamp(sy, 0.0f, 1.0f);
             if (parsed >= 5 && std::isfinite(sw)) dst.storageSizeW = (sw < 0.0f) ? -1.0f : std::clamp(sw, 0.05f, 1.0f);
             if (parsed >= 6 && std::isfinite(sh)) dst.storageSizeH = (sh < 0.0f) ? -1.0f : std::clamp(sh, 0.05f, 1.0f);
-            if (parsed >= 7) dst.mapShowAutoPins = (showAuto != 0);
+            if (parsed >= 7) dst.mapShowAutoPins    = (showAuto != 0);
+            if (parsed >= 8) dst.mapLayerFilter     = (layerFilter >= 0 && layerFilter <= 3) ? layerFilter : 0;
+            if (parsed >= 9) dst.nextMissingAllCats = (nextAll != 0);
             return true;
         }
         return false;
@@ -378,14 +380,16 @@ namespace ml::MapPins
                 g_opts.radarOffsetY,
                 g_opts.compassPosX,
                 g_opts.compassPosY);
-        fprintf(f, "#OPT12\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\t%d\n",
+        fprintf(f, "#OPT12\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.4f\t%d\t%d\t%d\n",
                 g_opts.autoLootOnlyMissing ? 1 : 0,
                 g_opts.hideNoSourceItems ? 1 : 0,
                 g_opts.storagePosX,
                 g_opts.storagePosY,
                 g_opts.storageSizeW,
                 g_opts.storageSizeH,
-                g_opts.mapShowAutoPins ? 1 : 0);
+                g_opts.mapShowAutoPins ? 1 : 0,
+                std::clamp(g_opts.mapLayerFilter, 0, 3),
+                g_opts.nextMissingAllCats ? 1 : 0);
         fclose(f);
         if (!MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
         {
@@ -816,5 +820,19 @@ namespace ml::MapOverlayUtil
         outNormY = std::isfinite(y) ? std::clamp(y / displayH, 0.0f, 1.0f) : -1.0f;
         outNormW = std::isfinite(w) ? std::clamp(w / displayW, 0.05f, 1.0f) : -1.0f;
         outNormH = std::isfinite(h) ? std::clamp(h / displayH, 0.05f, 1.0f) : -1.0f;
+    }
+
+    std::string FormatElevationDelta(float targetY, float playerY, bool yTrusted)
+    {
+        if (!std::isfinite(targetY) || !std::isfinite(playerY)) return {};
+        const float dy = targetY - playerY;
+        if (std::fabs(dy) < 20.0f) return {};
+        const long meters = std::lround(std::fabs(dy));
+        char buf[40];
+        if (dy >= 0.0f)
+            std::snprintf(buf, sizeof buf, "%s\xE2\x96\xB2 +%ld m", yTrusted ? "" : "~", meters);
+        else
+            std::snprintf(buf, sizeof buf, "%s\xE2\x96\xBC -%ld m", yTrusted ? "" : "~", meters);
+        return buf;
     }
 }

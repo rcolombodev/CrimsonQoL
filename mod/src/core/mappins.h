@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -75,6 +76,8 @@ namespace ml
         float storageSizeW      = -1.0f;  // 0..1 normalized personal storage overlay W (-1 = resolution-relative default)
         float storageSizeH      = -1.0f;  // 0..1 normalized personal storage overlay H (-1 = resolution-relative default)
         bool  mapShowAutoPins   = true;   // show automatic pins (chests/resources/creatures/collectibles) on World Map without deleting them
+        int   mapLayerFilter    = 0;      // 0=Auto (Pywel <1200m, Abyss >=1200m), 1=Pywel, 2=Abyss, 3=All
+        bool  nextMissingAllCats = false; // false = prioritized (Sets, Tier 3+, Abyss, AbyssGear), true = all checklist categories
     };
 
     // Persistent world map pins and tactical radar configuration.
@@ -178,5 +181,47 @@ namespace ml
             if (pinCountForKey > 0) return CatalogPinMode::CanRemoveOnly;
             return hiddenBySpoilers ? CatalogPinMode::BlockedBySpoilers : CatalogPinMode::BlockedNoCoords;
         }
+
+        // Pywel vs. Abyss vertical layer filtering & ΔY elevation formatting.
+        inline constexpr float   kAbyssAltitudeThreshold = 1200.0f;
+        inline constexpr uint8_t kLayerBitPywel = 0x1u;
+        inline constexpr uint8_t kLayerBitAbyss = 0x2u;
+        inline constexpr uint8_t kLayerBitAll   = 0x3u;
+
+        enum class MapLayerFilter : int
+        {
+            Auto  = 0,
+            Pywel = 1,
+            Abyss = 2,
+            All   = 3,
+        };
+
+        inline bool IsPlayerInAbyss(bool hasPos, float playerY)
+        {
+            return hasPos && std::isfinite(playerY) && playerY >= kAbyssAltitudeThreshold;
+        }
+
+        inline uint8_t ResolveLayerMask(int mapLayerFilter, bool hasPos, float playerY)
+        {
+            switch (mapLayerFilter)
+            {
+                case static_cast<int>(MapLayerFilter::Pywel): return kLayerBitPywel;
+                case static_cast<int>(MapLayerFilter::Abyss): return kLayerBitAbyss;
+                case static_cast<int>(MapLayerFilter::All):   return kLayerBitAll;
+                default:
+                    return IsPlayerInAbyss(hasPos, playerY) ? kLayerBitAbyss : kLayerBitPywel;
+            }
+        }
+
+        inline bool MatchesLayerMask(bool isAbyss, uint8_t layerMask)
+        {
+            const uint8_t bit = isAbyss ? kLayerBitAbyss : kLayerBitPywel;
+            return (layerMask & bit) != 0u;
+        }
+
+        // Formats vertical elevation delta when |targetY - playerY| >= 20m:
+        // "▲ +1173 m" / "▼ -120 m", prefixed with "~" when !yTrusted.
+        // Returns empty string when |ΔY| < 20m or inputs are non-finite.
+        std::string FormatElevationDelta(float targetY, float playerY, bool yTrusted);
     }
 }

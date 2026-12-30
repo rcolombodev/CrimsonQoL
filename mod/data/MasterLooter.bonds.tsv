@@ -1,22 +1,22 @@
 char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	faction_en	faction_ptbr	skills	buff_en	buff_ptbr	buff_keys	duration_s	portrait	region_en	region_ptbr	loc_spoiler	is_dlc
-401	Young Jian	Jovem Jian	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
+401	Young Jian	Jovem Jian	288	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 402	Yann	Yann	32	0	1	item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 405	Duane	Duane	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 408	Pryce	Pryce	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 409	Ryan	Ryan	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66024;66064;66025;66065;66053				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 410	Shane	Shane	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-411	Jian	Jian	32	0	1	item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
+411	Jian	Jian	288	0	1	item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 412	Naira	Naira	32	0	1	item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-413	Elnoa	Elnoa	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-415	Alida	Alida	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-418	Nevra Yailar	Nevra Yailar	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-419	Selvia	Selvia	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-425	Weasel	Doninha	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-426	Lioewyn	Lioewyn	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-427	Devota	Devat	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-428	Hallet	Hallet	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-429	Rucchia	Rucchia	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-430	Raptor	Mengum	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
+413	Elnoa	Elnoa	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+415	Alida	Alida	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+418	Nevra Yailar	Nevra Yailar	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+419	Selvia	Selvia	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+425	Weasel	Doninha	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+426	Lioewyn	Lioewyn	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+427	Devota	Devat	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+428	Hallet	Hallet	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+429	Rucchia	Rucchia	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+430	Raptor	Mengum	32	1	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
 432	Paulus	Paulus	32	0	1	item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17476:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Lonely Jackals	Chacais Solitários					0		Pywel	Pywel	0	0
 435	Beatrice Azerian	Beatrice Azerian	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5	House Azerian	Família Azerian					0		Pywel	Pywel	0	0
 439	Lauren	Lauren	11	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:53:+100;grp:17069:+5			66036;66037;66022	Lauren Buff: Slightly increases the stats of management facility members for its duration.	Efeito da Lauren: Durante a vigência do efeito, os atributos dos funcionários das instalações de gestão aumentam ligeiramente.	17132	21600		Hernand	Hernand	0	0
@@ -39,18 +39,18 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 493	Gunter	Gunter	144	0	1	0x95db8fb7;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 494	Ronnard	Rhonhardt	131	1	1	0x95db8fb7;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Pailune	Pailune	0	0
 496	Lola	Lola	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66060				0		Pailune	Pailune	0	0
-497	Arkin	Arkin	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0				0	0
-499	Ara	Ara	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0				0	0
+497	Arkin	Arkin	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0		Unknown	Desconhecido	0	0
+499	Ara	Ara	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0		Unknown	Desconhecido	0	0
 500	Dean Grundir	Decano Grundir	16	0	1	item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita					0		Delesyia	Delesyia	0	0
-501	Octavius	Octavius	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;grp:17112:+10;item:26034:+10							0		Southern Pywel	Sul de Pywel	0	0
-502	Old Octavius	Velho Octavius	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;grp:17112:+10;item:26034:+10							0		Southern Pywel	Sul de Pywel	0	0
+501	Octavius	Octavius	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;grp:17112:+10;item:26034:+10							0		Pywel	Pywel	0	0
+502	Old Octavius	Velho Octavius	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;grp:17112:+10;item:26034:+10							0		Pywel	Pywel	0	0
 516	Terianne	Terinand	144	0	1	0x95db8fb7;item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 517	Leonard	Leonard	144	0	1	0x95db8fb7;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 519	Mariana	Mariana	144	0	1	0x9f4c762a;item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 524	Ava	Aeiva	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66020;66021;66051				0		Pailune	Pailune	0	0
 528	Esford	Esford	131	1	1	0xc8e22343;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Redwind Merchant Guild	Guilda de Mercadores de Ventorrubro	66002;66003;66026				0		Varnia	Varnia	0	0
 530	Kiki	Keykeh	131	0	1	0x9f4c762a;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Demeniss	Demeniss	0	0
-537	Aegrin	Aegrin	160	0	1	0x5998749b;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+537	Aegrin	Aegrin	160	0	1	0x5998749b;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 574	Ashton	Ashton	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66006;66040;66007;66020;66046				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 620	Barden Middler	Barden Middler	8	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:16987:+20	House Celeste	Família Celeste		Hernandian Guard Time: Only Hernandian guard customers will appear for its duration. | Significantly boosts stats of management facility staff for its duration.	Hora da Guarda Hernandiana: Durante o período de vigência, apenas clientes da Guarda Hernandiana surgirão. | Durante o período de vigência, os atributos da equipe das instalações de gestão aumentam consideravelmente.	16962;17134	21600		Hernand	Hernand	0	0
 628	Alec	Alec	32	0	1	item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
@@ -74,7 +74,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 704	Carl	Carl	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 706	Conrad	Conrad	160	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 707	Kamu	Kamu	160	0	1	item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-1902	Teacher	Professor	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10							0		Southern Pywel	Sul de Pywel	0	0
+1902	Teacher	Professor	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10							0		Pywel	Pywel	0	0
 1910	Boy	Garoto	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5							0		Hernand	Hernand	0	0
 3001	Tanya	Tanya	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Hernand	Hernand	0	0
 3018	Charles Celeste	Charles Celeste	8	0	1	0x5998749b;item:1002155:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17850:+10;grp:17751:+10;grp:17770:+10	House Celeste	Família Celeste		Charles Celeste Buff: Increases speed of staff for its duration.	Efeito de Charles Celeste: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16988	21600		Hernand	Hernand	0	0
@@ -82,7 +82,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 3020	Drake Wells	Drake Wells	8	0	1	0x9f4c762a;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5	House Wells	Família Wells		Wells' Legion Time: Only Wells' Legion customers will appear for its duration. | Significantly boosts stats of management facility staff for its duration.	Hora dos Legionários de Wells: Durante a duração do efeito, apenas clientes da Legião de Wells aparecerão. | Durante a duração do efeito, os atributos dos funcionários das instalações de gestão aumentam consideravelmente.	16969;17134	21600		Hernand	Hernand	0	0
 3042	Alistair Grace	Alistair Grace	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5	House Grace	Família Grace					0		Hernand	Hernand	0	0
 3094	Dave	Dickman	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Delesyia	Delesyia	0	0
-3136	Berman	Berman	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
+3136	Berman	Berman	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
 3309	Arthur Elemore	Arthur Elemore	8	0	1	grp:17729:+10;grp:17581:+10;grp:17585:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5				Arthur Elemore Buff: Increases earnings by 400% for its duration.	Bônus de Arthur Elemore: Aumenta os lucros de venda em 400% durante a duração.	16984	21600		Demeniss	Demeniss	0	0
 3310	Quacksalver	Charlatão	32	1	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 3311	Delegation Ambassador	Embaixador da Delegação	32	1	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
@@ -93,17 +93,17 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 3409	Merton	Merton	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66026				0		Hernand	Hernand	0	0
 3412	Alden	Alden	131	1	1	0x5998749b;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66061;66062				0		Hernand	Hernand	0	0
 3438	Alfred	Alfred	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66061;66062				0		Hernand	Hernand	0	0
-3452	Maegu	Me-Gu, a Bruxa	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100				Maegu Buff: Increases speed of staff for its duration. | You'll receive 5 Haiden's Greater Elixirs.	Efeito de Me-Gu: Aumenta a velocidade dos funcionários das instalações de gestão pela duração do efeito. | Concede 5 Elixires Superiores de Haiden.	16988;16972	21600		Southern Pywel	Sul de Pywel	0	0
-3453	Woosa	Wu-Sa, a Bruxa	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100				Woosa Buff: Increases speed of staff for its duration. | You'll receive 5 Astrid's Greater Elixirs.	Efeitos da Wu-Sa: Aumenta a velocidade dos funcionários das instalações de gestão pela duração do efeito. | Concede 5 Elixires Superiores de Astrid.	16988;16973	21600		Southern Pywel	Sul de Pywel	0	0
+3452	Maegu	Me-Gu, a Bruxa	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100				Maegu Buff: Increases speed of staff for its duration. | You'll receive 5 Haiden's Greater Elixirs.	Efeito de Me-Gu: Aumenta a velocidade dos funcionários das instalações de gestão pela duração do efeito. | Concede 5 Elixires Superiores de Haiden.	16988;16972	21600		Pywel	Pywel	0	0
+3453	Woosa	Wu-Sa, a Bruxa	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100				Woosa Buff: Increases speed of staff for its duration. | You'll receive 5 Astrid's Greater Elixirs.	Efeitos da Wu-Sa: Aumenta a velocidade dos funcionários das instalações de gestão pela duração do efeito. | Concede 5 Elixires Superiores de Astrid.	16988;16973	21600		Pywel	Pywel	0	0
 3474	Alustin	Alustin	32	0	0								0		Hernand	Hernand	0	0
 3558	Werner	Werner	32	1	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 3564	Bremer	Bremer	11	0	1	0xa9dc136b;0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17335:+15;grp:17096:+10;grp:17054:+10			66022;66006;66007	Bremer Buff: Increases earnings by 100% for its duration.	Efeito Bremer: Aumenta os lucros de venda em 100% durante a duração.	16981	21600		Hernand	Hernand	0	0
 3627	Tessie	Tessie	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
-3631	Patrigio	Patrigio	136	0	1	item:53:+100;grp:17069:+5;grp:17518:+10;grp:17168:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5				Wandering Merchant Time: Only wandering merchant customers will appear for its duration. | Increases earnings by 500% for its duration.	Hora do Comerciante Ambulante: Apenas clientes comerciantes errantes aparecerão durante a duração. | Aumenta os lucros de venda em 500% durante a duração.	16961;16985	21600		Southern Pywel	Sul de Pywel	0	0
+3631	Patrigio	Patrigio	136	0	1	item:53:+100;grp:17069:+5;grp:17518:+10;grp:17168:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5				Wandering Merchant Time: Only wandering merchant customers will appear for its duration. | Increases earnings by 500% for its duration.	Hora do Comerciante Ambulante: Apenas clientes comerciantes errantes aparecerão durante a duração. | Aumenta os lucros de venda em 500% durante a duração.	16961;16985	21600		Pywel	Pywel	0	0
 3632	Willian	Willian	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5							0		Hernand	Hernand	0	0
 3839	Anne	Anne	131	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66020;66021;66051				0		Delesyia	Delesyia	0	0
 3842	Martina	Martina	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66060				0		Delesyia	Delesyia	0	0
-3843	Marten	Marten	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+3843	Marten	Marten	32	0	0								0		Pywel	Pywel	0	0
 3914	Pierre	Pierre	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 4009	Dalia	Dalia	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66020;66021;66051				0		Hernand	Hernand	0	0
 4011	Tina	Tina	131	1	1	0x5998749b;0x5f8df033;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66060				0		Hernand	Hernand	0	0
@@ -111,23 +111,23 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 4021	Female Bard	Trovadora	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+5;grp:17518:+5;grp:17447:+5;grp:17104:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 4276	Shakatu	Shakatu	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17680:+10	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro		Goldleaf Time: Only Goldleaf customers will appear for its duration. | Increases earnings by 500% for its duration.	Hora da Guilda de Mercadores Folha D'Ouro: Apenas clientes da Câmara de Comércio Vento Dourado aparecerão durante a duração. | Aumenta os lucros de venda em 500% durante a duração.	16965;16985	21600		Delesyia	Delesyia	0	0
 4279	Shakatu	Shakatu	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17019:+10;item:1000627:+10	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Delesyia	Delesyia	0	0
-4305	Luke	Luke	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17069:+10;grp:17019:+10;item:1000627:+10							0		Southern Pywel	Sul de Pywel	0	0
-4629	Dean Grundir	Decano Grundir	8	0	1	grp:17112:+10;item:26034:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5				Grundir Buff: Greatly boosts stats of management facility staff for its duration.	Efeito de Grundir: Durante o efeito, os atributos dos funcionários das instalações de gestão aumentam consideravelmente.	17135	21600		Southern Pywel	Sul de Pywel	0	0
-4799	Benjamin	Benjamin	32	0	1	item:1000662:+20;item:1006237:+100;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+4305	Luke	Luke	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17069:+10;grp:17019:+10;item:1000627:+10							0		Pywel	Pywel	0	0
+4629	Dean Grundir	Decano Grundir	8	0	1	grp:17112:+10;item:26034:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5				Grundir Buff: Greatly boosts stats of management facility staff for its duration.	Efeito de Grundir: Durante o efeito, os atributos dos funcionários das instalações de gestão aumentam consideravelmente.	17135	21600		Pywel	Pywel	0	0
+4799	Benjamin	Benjamin	32	0	1	item:1000662:+20;item:1006237:+100;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 4914	Nancy	Nancy	144	0	1	0x0d1ea345;item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
 4950	Barun	Barun	32	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 5464	Marin	Marin	144	0	1	0x0d1ea345;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
 5543	Fiona	Fiona	144	0	1	0x9f4c762a;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 5544	Randelle	Randelle	144	0	1	0x0d1ea345							0		Delesyia	Delesyia	0	0
 6024	Linden	Linden	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66061				0		Pailune	Pailune	0	0
-6030	Forrex	Forrex	160	0	1	0x0d1ea345;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
+6030	Forrex	Forrex	160	0	1	0x0d1ea345;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
 6032	Bronton	Bronton	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046				0		Pailune	Pailune	0	0
 6622	White Crow	Corvo Branco, a Bruxa	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100							0		Pailune	Pailune	0	0
 9808	Willer	Willer	32	1	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 12102	Sora	Shiora	131	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046				0		Tashkalp	Tashkalp	0	0
 12901	Japelle Yeshilwaha	Japelle Yeshilwaha	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17069:+10;grp:17019:+10;item:1000627:+10							0		Crimson Desert	Deserto Escarlate	0	0
-50901	Matthias	Matthias	10	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17370:+10;grp:17369:+20;grp:17368:+30;grp:17367:+40			66024;66025;66053;66012;66013	Matthias Buff: Slightly increases stats of management facility members for its duration.	Efeito de Matthias: Aumenta ligeiramente os atributos dos funcionários das Instalações de Gestão durante o período de efeito.	17133	21600		Southern Pywel	Sul de Pywel	0	0
-50913	Berthold	Berthold	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+50901	Matthias	Matthias	10	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17370:+10;grp:17369:+20;grp:17368:+30;grp:17367:+40			66024;66025;66053;66012;66013	Matthias Buff: Slightly increases stats of management facility members for its duration.	Efeito de Matthias: Aumenta ligeiramente os atributos dos funcionários das Instalações de Gestão durante o período de efeito.	17133	21600		Pywel	Pywel	0	0
+50913	Berthold	Berthold	32	0	0								0		Pywel	Pywel	0	0
 53251	Thomson	Thomson	32	0	1	0x53f1f7be;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	House Lanford	Família Lanford					0		Calphade	Calphade	0	0
 100026	Leore	Leore	144	0	1	0x0d1ea345;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
 100027	Donny	Donny	144	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
@@ -149,7 +149,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 102084	Magnus	Magnus	67	0	1	0x5998749b;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66026				0		Hernand	Hernand	0	0
 102087	Nita	Nita	131	1	1	0x5998749b;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66010;66011;66064;66065				0		Hernand	Hernand	0	0
 103001	Demeniss Bishop	Bispo de Demeniss	32	1	1	item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
-164020	Varis	Varis	129	0	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
+164020	Varis	Varis	385	0	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 1000006	Grey-0	Grey-0	4	0	1	item:1000543:+80;grp:17432:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66010;66011;66048				0	cd_portraitimage_nhm_unique_robot_worker_1	Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1000011	Levan the Rock Solid	Levan, o Inabalável	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1000038	Balmor	Balmor	32	0	0								0		Hernand	Hernand	0	0
@@ -159,31 +159,28 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1000172	Osvald	Osvald	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66002;66003				0		Delesyia	Delesyia	0	0
 1000174	Durvan	Durvan	67	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66008;66024;66025				0		Demeniss	Demeniss	0	0
 1000186	Lumiel	Lumiel	32	0	1	item:1001330:+30;item:1001814:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita					0		Delesyia	Delesyia	0	0
-1000194	Pororin Research Assistant	Assistente de Pesquisa de Pororin	32	0	0								0		Pororin Forest	Floresta de Pororin	0	0
-1000195	Grano	Grano	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053				0		Southern Pywel	Sul de Pywel	0	0
+1000195	Grano	Grano	3	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053				0		Pywel	Pywel	0	0
 1000196	Helmett	Helmut	160	0	1	0x9f4c762a;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 1000198	Renata	Reneta	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66030				0		Delesyia	Delesyia	0	0
 1000199	Sairin	Sairin	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66036;66061;66062				0		Hernand	Hernand	0	0
 1000202	Isabella	Isabella	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5							0		Hernand	Hernand	0	0
-1000208	Bilwise	Bilwise	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0				0	0
-1000213	Drakane	Drakaine	32	0	0								0				0	0
+1000208	Bilwise	Bilwise	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17162:+50;grp:17102:+10;grp:17069:+5;item:1003224:+30;grp:17392:+5;item:1001330:+30;item:1001814:+10							0		Unknown	Desconhecido	0	0
+1000213	Drakane	Drakaine	32	0	0								0		Pailune	Pailune	0	0
 1000227	Tazrim	Tazrim	32	0	0								0		Tashkalp	Tashkalp	0	0
 1000238	Eldan	Eldan	32	0	0								0		Pailune	Pailune	0	0
 1000242	Faisal	Faisal	131	1	1	0xc8e22343;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66061				0		Varnia	Varnia	0	0
 1000250	Clemens	Clements	8	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Pailune Militia	Milícia de Pailune		Blue Fang Time: Only Blue Fang customers will appear for its duration. | Increases earnings by 300% for its duration.	Hora das Presas Azuis: Apenas clientes Presa Azul aparecerão durante a duração. | Aumenta os lucros de venda em 300% durante a duração.	16967;16983	21600		Pailune	Pailune	0	0
-1000268	Tariv Sorcerer	Feiticeiro de Tariv	32	0	0								0		Delesyia	Delesyia	0	0
 1000304	Leopold	Leopolt	32	0	0								0		Demeniss	Demeniss	0	0
 1000332	Pailune Militiaman	Milícia de Pailune	32	0	0		Pailune Militia	Milícia de Pailune					0		Pailune	Pailune	0	0
-1000374	Kathan	Katnum	32	1	1	item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Southern Pywel	Sul de Pywel	0	0
+1000374	Kathan	Katnum	32	1	1	item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Pywel	Pywel	0	0
 1000385	Zara	Zara	160	0	1	0xc8e22343;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Varnia	Varnia	0	0
 1000386	George Byron	George Byron	16	0	0		House Byron	Família Byron					0		Demeniss	Demeniss	0	0
-1000388	Sky Galleon Vargon Merchant	Mercador do Galeão Celestial Vargon	160	0	1	0xb21aac77;grp:17069:+10;grp:17406:+10;item:22007:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
+1000388	Sky Galleon Vargon Merchant	Mercador do Galeão Celestial Vargon	160	0	1	0xb21aac77;grp:17069:+10;grp:17406:+10;item:22007:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
 1000409	Tibo	Tibo	3	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66012;66013;66049;66064;66065				0		Tashkalp	Tashkalp	0	0
 1000416	Adrian Alfonso	Adrian Alfonso	8	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5				Adrian Alfonso Buff: Increases earnings by 200% for its duration.	Efeito de Adrian Alfonso: Aumenta os lucros de venda em 200% durante a duração.	16982	21600		Hernand	Hernand	0	0
 1000418	Arman the Shepherd	Arman, o Pastor	67	0	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66006;66007				0		Pailune	Pailune	0	0
-1000434	Institute Steward	Intendente do Instituto	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-1000435	Amaris	Amaris	32	0	1	item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1000478	Durzan	Durzan	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+1000435	Amaris	Amaris	32	0	1	item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1000478	Durzan	Durzan	32	0	0								0		Pywel	Pywel	0	0
 1000497	Belroc	Belroc	160	0	1	0x9f4c762a;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Elemore	Família Elemore					0		Demeniss	Demeniss	0	0
 1000502	Williem Middler	Williem Middler	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	House Celeste	Família Celeste					0		Hernand	Hernand	0	0
 1000505	Kairon	Karon	160	0	1	0x9f4c762a							0		Demeniss	Demeniss	0	0
@@ -203,10 +200,6 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1000571	Valvegard Garrison Guard Captain	Capitão da Guarda da Guarnição Valvegard	32	0	1	item:1000543:+80;grp:17432:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Delesyian Aerial Force	Força Aérea Delesyana					0		Delesyia	Delesyia	0	0
 1000573	Marni Mechworks Operations Director	Dignitário de operações da Oficina Mecânica de Marni	32	0	1	item:1000543:+80;grp:17432:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Society of Progress	Sociedade de Engenharia de Inovação de Marni					0		Delesyia	Delesyia	1	0
 1000578	Marni's Outpost Guard Captain	Capitão da Guarda do Entreposto de Marni	32	0	1	item:1000543:+80;grp:17432:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Cogknights	Cavaleiros de Aço					0		Delesyia	Delesyia	0	0
-1000629	Urdavah Institute Research Assistant	Assistente de Pesquisa do Instituto de Urdavah	32	0	0								0		Urdavah	Urdavah	0	0
-1000634	Gorthak Ironworks Research Assistant	Assistente de Pesquisa da Fábrica de Ferro de Gorthak	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-1000637	Delesyia Institute Research Assistant	Assistente de Pesquisa do Instituto de Delesyia	32	0	0								0		Delesyia	Delesyia	0	0
-1000639	Dewhaven Institute Research Assistant	Assistente de Pesquisa do Instituto do Recanto do Orvalho	32	0	0								0		Dewhaven	Recanto do Orvalho	0	0
 1000641	Valtus	Valtus	3	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita	66036;66037;66034;66035;66057				0		Tashkalp	Tashkalp	0	0
 1000643	Stonefell	Stone	32	0	1	0xb21aac77;item:1000662:+20;item:1006237:+100;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita					0		Delesyia	Delesyia	0	0
 1000667	Grandige	Grandige	3	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita	66036;66037;66064;66065				0		Delesyia	Delesyia	0	0
@@ -221,12 +214,11 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1000735	Torstein	Torstein	8	0	1	0x95db8fb7;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5	Pailune Militia	Milícia de Pailune		Beighen Militia Time: Only Beighen militia customers will appear for its duration. | Increases earnings by 300% for its duration.	Hora dos Milicianos de Beighen: Apenas clientes da Milícia de Beighen aparecerão durante a duração. | Aumenta os lucros de venda em 300% durante a duração.	16966;16983	21600		Pailune	Pailune	0	0
 1000784	Caden	Caden	131	1	1	0xcbfdd6d8;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Tashkalp	Tashkalp	0	0
 1000794	Marni	Marni	32	0	1	item:53:+100;grp:17069:+5;grp:17011:+20;item:30016:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
-1000802	Guard Captain	Capitão da Guarda	32	0	0								0		Crimson Desert	Deserto Escarlate	0	0
 1000808	Brenton	Brenton	160	0	1	0x38e8172c;grp:17112:+10;item:26034:+10;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
-1000833	Raphael Bartro	Raphael Bartro	32	0	1	item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1000833	Raphael Bartro	Raphael Bartro	32	0	1	item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1000837	Jordyn	Jordyn	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66061				0		Delesyia	Delesyia	0	0
 1000847	Wounded Soldier	Soldado Ferido	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	House Lanford	Família Lanford					0		Calphade	Calphade	0	0
-1000890	Durmin	Durmin	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+1000890	Durmin	Durmin	32	0	0								0		Pywel	Pywel	0	0
 1000891	Canion	Canion	67	0	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66008;66009				0		Tashkalp	Tashkalp	0	0
 1000895	Vera	Vera	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Vellua Fishermen's Guild	Guilda dos Pescadores de Vellua	66022;66020;66021				0		Vellua	Vellua	0	0
 1000896	Oswin	Oswin	131	1	1	0x53f1f7be;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66024;66025				0		Calphade	Calphade	0	0
@@ -250,7 +242,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1000948	Eldred	Eldred	144	0	1	0x95db8fb7;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 1000949	Alina	Arina	160	0	1	0xcbfdd6d8;grp:17406:+10;item:22007:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
 1000951	Grannard	Greinhart	160	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
-1000952	Torian	Torian	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17827:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5			66022;66023;66052				0		Southern Pywel	Sul de Pywel	0	0
+1000952	Torian	Torian	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17827:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5			66022;66023;66052				0		Pywel	Pywel	0	0
 1000954	Bentley	Bentley	16	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1000955	Bartholomew	Bartholomew	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66059				0		Demeniss	Demeniss	0	0
 1000956	Anselm	Anselm	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66059				0		Demeniss	Demeniss	0	0
@@ -262,10 +254,9 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1000972	Jason	Jason	16	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 1000973	Kazir	Kazir	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Varnia	Varnia	0	0
 1000974	Taron	Taren	160	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Beighen	Beighen	0	0
-1000984	Freidis	Vardis	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66034;66035;66061;66062				0				0	0
+1000984	Freidis	Vardis	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66034;66035;66061;66062				0		Unknown	Desconhecido	0	0
 1000985	Arno	Arno	32	0	0								0		Demeniss	Demeniss	0	0
 1000993	Sumore	Smaya	160	0	1	0x5998749b;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
-1000999	Escapee Slave	Escravo Fugitivo	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
 1001000	Thomas	Thomas	131	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Redwind Merchant Guild	Guilda de Mercadores de Ventorrubro	66002;66003;66044				0		Arcosa	Arcosa	0	0
 1001011	Edmon	Edmon	131	1	1	0x0d1ea345;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66064;66034;66035;66057				0		Delesyia	Delesyia	0	0
 1001014	Torvan	Torvan	32	0	0								0		Pailune	Pailune	0	0
@@ -285,9 +276,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1001080	Gurbit	Gurbitt	160	0	1	grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
 1001081	Mokosh	Mokash	160	0	1	0xcbfdd6d8;item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
 1001083	Edward Thorel	Edward Thorel	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
-1001087	Carpenter	Carpinteiro	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
 1001089	Cedric Grace	Cedric Grace	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Grace	Família Grace					0		Hernand	Hernand	0	0
-1001090	Town Chief	Chefe do Povoado	32	0	0								0		Delesyia	Delesyia	0	0
 1001093	Jordan	Jordan	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66061				0		Delesyia	Delesyia	0	0
 1001094	Tranan	Tranan	160	0	1	item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1001095	Diederik	Diederik	160	0	1	item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
@@ -297,24 +286,21 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1001105	Alvin	Alvin	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66012;66013;66064				0		Delesyia	Delesyia	0	0
 1001106	Eliza	Eliza	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17335:+15;grp:17096:+10;grp:17054:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66045				0		Delesyia	Delesyia	0	0
 1001107	Lola	Lola	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66030;66031;66056;66040;66041				0		Delesyia	Delesyia	0	0
-1001121	Persecuted Man	Homem Perseguido	32	0	0								0		Hernand	Hernand	0	0
-1001122	Apprentice Rider	Cavaleiro Aprendiz	32	0	0								0		Demeniss	Demeniss	0	0
-1001129	Scholastone Research Assistant	Assistente de Pesquisa de Pedrerudita	32	0	0		Scholastone Institute	Instituto Pedrerudita					0		Delesyia	Delesyia	0	0
 1001165	Grunvar	Grunvar	32	0	1	grp:17112:+10;item:26034:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Scholastone Institute	Instituto Pedrerudita					0		Delesyia	Delesyia	0	0
 1001168	Valgash	Valgash	8	0	1	0xb21aac77;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1000662:+20;item:1006237:+100;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	Ironflame Orcs	Orcs Flamiferro		Valgash Buff: Greatly boosts stats of management facility staff for its duration.	Efeito de Valgash: Durante o efeito, os atributos dos funcionários das instalações de gestão aumentam consideravelmente.	17135	21600		Delesyia	Delesyia	0	0
 1001252	Nordri	Nordri	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Pailune Militia	Milícia de Pailune					0		Pailune	Pailune	0	0
 1001253	Henry	Henry	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Skoghorn Tribe	Tribo Skoghorn					0		Pailune	Pailune	0	0
 1001255	Alderwick	Alderwick	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66026;66002;66003				0		Hernand	Hernand	0	0
-1001275	Wirin	Wirin	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Azerian	Família Azerian					0				0	0
-1001290	Bjorn	Bjorn	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Longleaf Tribe	Tribo Folha-Longuense					0				0	0
+1001275	Wirin	Wirin	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Azerian	Família Azerian					0		The Great Ocean of Pywel	O Grande Oceano de Pywel	0	0
+1001290	Bjorn	Bjorn	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Longleaf Tribe	Tribo Folha-Longuense					0		Unknown	Desconhecido	0	0
 1001291	Theobald	Theobald	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Tariv Sorcerers	Feiticeiros de Tariv					0		Delesyia	Delesyia	0	0
 1001341	Bernardus	Bernardus	32	0	1	item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Church of Solumen	Igreja de Solumen					0		Demeniss	Demeniss	0	0
-1001369	Sylvia	Silvia	8	0	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;grp:17383:+50;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Sylvia's Gift: You'll receive 10 Meliara's Elixirs.	Presente de Silvia: Concede 10 Elixires Intermediários de Meliara.	16976	0		Elemental Sanctuaries	Santuários Elementais	1	0
+1001369	Sylvia	Silvia	264	0	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;grp:17383:+50;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Sylvia's Gift: You'll receive 10 Meliara's Elixirs.	Presente de Silvia: Concede 10 Elixires Intermediários de Meliara.	16976	0		Elemental Sanctuaries	Santuários Elementais	1	0
 1001380	Byron's Contact	Contato de Byron	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Byron	Família Byron					0		Demeniss	Demeniss	0	0
 1001389	Eric	Eric	160	0	1	item:53:+100;grp:17069:+5;grp:17827:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1001456	Randolph	Ladolph	144	0	1	0x95db8fb7;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 1001475	Valentine	Valentis	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Demeniss	Demeniss	0	0
-1001531	Dravin	Dravin	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1001531	Dravin	Dravin	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1001540	Grimrak	Grimrak	144	0	1	0x5998749b;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1001576	Frederick Felix	Frederick Félix	16	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5	House Felix	Família Félix					0		Demeniss	Demeniss	0	0
 1001578	Leon Roberts	Leon Roberts	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5	House Roberts	Família Roberts		Leon Roberts Buff: Increases earnings by 200% for its duration.	Efeito de Leon Roberts: Aumenta os lucros de venda em 200% durante a duração.	16982	21600		Demeniss	Demeniss	0	0
@@ -324,7 +310,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1001583	Brek	Brek	144	0	1	0x9f4c762a;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 1001586	Slynk	Slynk	144	0	1	0x0d1ea345;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	0
 1001588	Vex	Vex	144	0	1	0xcbfdd6d8;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
-1001595	Trok	Trok	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Wells	Família Wells					0		Southern Pywel	Sul de Pywel	0	0
+1001595	Trok	Trok	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Wells	Família Wells					0		Pywel	Pywel	0	0
 1001603	Marcus	Marcus	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Celeste	Família Celeste					0		Hernand	Hernand	0	0
 1001608	Raquelin	Raquelin	32	0	1	grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Vellua Fishermen's Guild	Guilda dos Pescadores de Vellua					0		Vellua	Vellua	0	0
 1001621	Erich	Erich	16	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Roberts	Família Roberts					0		Hernand	Hernand	0	0
@@ -338,7 +324,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1001745	Monty	Monty	131	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17827:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66060;66030				0		Demeniss	Demeniss	0	0
 1001761	Marek	Marek	8	0	0					Marek Buff: Increases speed of staff for its duration.	Efeito de Marek: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16988	21600		Demeniss	Demeniss	0	0
 1001762	Bargul	Bargul	144	0	1	0x95db8fb7;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Odeck	Odeck	0	0
-1001778	Grunil	Grunil	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+1001778	Grunil	Grunil	32	0	0								0		Pywel	Pywel	0	0
 1001779	Rosa	Rosa	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Vellua Fishermen's Guild	Guilda dos Pescadores de Vellua	66006;66007;66046;66022				0		Vellua	Vellua	0	0
 1001781	Togrum	Togrum	32	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17406:+10;item:22007:+10;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Hernand	Hernand	0	0
 1001837	Omar	Omar	160	0	1	0xc8e22343;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Varnia	Varnia	0	0
@@ -383,7 +369,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1001975	Brynn	Brynn	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Marni's Tinkertons	Sucatópolis de Marni					0		Delesyia	Delesyia	1	0
 1001976	Janta	Ianta	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Giant's Yard Research Group	Campo de Pesquisa do Jardim do Gigante					0		Crimson Desert	Deserto Escarlate	0	0
 1001978	Gruntoka	Gruntoka	32	0	1	grp:17019:+10;item:1000627:+10;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Bandits	Facção dos Saqueadores					0		Crimson Desert	Deserto Escarlate	0	0
-1001988	Bashim	Bashim	67	0	1	0xc8e22343;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66026				0				0	0
+1001988	Bashim	Bashim	67	0	1	0xc8e22343;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66026				0		Unknown	Desconhecido	0	0
 1002065	Sandur	Sandur	32	0	0								0		Crimson Desert	Deserto Escarlate	0	0
 1002067	Barendo	Barendo	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66059				0		Hernand	Hernand	0	0
 1002070	Joseph	Joseph	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66012;66013;66064;66026;66049				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
@@ -391,32 +377,31 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1002081	Richard	Richard	32	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1002082	Gunnar	Gunnar	32	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1002083	Sebastian	Sebastian	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:53:+100;grp:17069:+5							0		Hernand	Hernand	0	0
-1002084	Anselmo	Anselmo	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-1002085	Tarho	Tarho	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-1002087	Calphadean Defender	Defensor Calphadeano	32	0	0		House Lanford	Família Lanford					0		Calphade	Calphade	0	0
+1002084	Anselmo	Anselmo	32	0	0								0		Pywel	Pywel	0	0
+1002085	Tarho	Tarho	32	0	0								0		Pywel	Pywel	0	0
 1002088	Robert	Robert	32	0	0								0		Calphade	Calphade	0	0
 1002089	Malluk	Malluk	32	0	0								0		Calphade	Calphade	0	0
 1002090	Caspar	Caspar	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66010;66011;66064				0		Hernand	Hernand	0	0
-1002092	Adeline	Edelyn	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66063				0		Southern Pywel	Sul de Pywel	0	0
+1002092	Adeline	Edelyn	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66063				0		Pywel	Pywel	0	0
 1002093	Ella	Ella	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66045;66034;66035				0		Hernand	Hernand	0	0
 1002094	Devin	Devin	160	0	1	0x5998749b;grp:17110:+10;item:26016:+10;grp:17827:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pororin Forest	Floresta de Pororin	0	0
-1002097	Blique	Blique	32	0	1	item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Southern Pywel	Sul de Pywel	0	0
-1002099	Skrav	Skrav	32	0	0		Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Southern Pywel	Sul de Pywel	0	0
-1002100	Nogle	Nogle	32	0	0		Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Southern Pywel	Sul de Pywel	0	0
+1002097	Blique	Blique	32	0	1	item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Pywel	Pywel	0	0
+1002099	Skrav	Skrav	32	0	0		Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Pywel	Pywel	0	0
+1002100	Nogle	Nogle	32	0	0		Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Pywel	Pywel	0	0
 1002104	Parker	Parker	32	0	0								0		Demeniss	Demeniss	0	0
 1002105	Albert	Albert	32	0	0								0		Demeniss	Demeniss	0	0
 1002106	Aemos	Aemos	32	0	0								0		Demeniss	Demeniss	0	0
 1002108	Gardner	Jardineiro	32	0	0								0		Delesyia	Delesyia	0	0
 1002109	Townsend	Townsend	32	0	0								0		Demeniss	Demeniss	0	0
 1002111	Leonick	Leonick	32	0	0								0		Demeniss	Demeniss	0	0
-1002112	Franklin	Franklin	32	0	1	item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1002122	Grimmick	Grimmick	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+1002112	Franklin	Franklin	32	0	1	item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1002122	Grimmick	Grimmick	32	0	0								0		Pywel	Pywel	0	0
 1002126	Whitman	Whitmon	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66034				0		Delesyia	Delesyia	0	0
 1002127	Percival	Percival	32	0	0								0		Demeniss	Demeniss	0	0
 1002128	Harold	Harold	67	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66034;66035;66057				0		Demeniss	Demeniss	0	0
 1002129	Harris	Harris	32	0	0								0		Delesyia	Delesyia	0	0
 1002130	Emmet	Emmet	67	0	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66036;66037;66058				0		Tashkalp	Tashkalp	0	0
-1002132	Eleanor	Elenor	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66038;66039				0		Southern Pywel	Sul de Pywel	0	0
+1002132	Eleanor	Elenor	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66038;66039				0		Pywel	Pywel	0	0
 1002134	Chloe	Chloe	32	0	0								0		Tashkalp	Tashkalp	0	0
 1002157	Vasyle	Basil	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66020;66021				0		Hernand	Hernand	0	0
 1002158	Oswald	Oswald	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66020;66021				0		Hernand	Hernand	0	0
@@ -461,7 +446,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1002417	Karim	Karim	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Whitesand Retreat	Facção do Retiro de Areialva					0		Crimson Desert	Deserto Escarlate	0	0
 1002424	Herbert	Herbert	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Redwind Merchant Guild	Guilda de Mercadores de Ventorrubro	66002;66003;66044				0		Delesyia	Delesyia	0	0
 1002428	Agnar	Agnarr	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Stjar Clan	Clã dos Stjar					0		Pailune	Pailune	0	0
-1002429	Marzu	Majru	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	The Faceless	Os Sem Rosto					0				1	0
+1002429	Marzu	Majru	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	The Faceless	Os Sem Rosto					0		Unknown	Desconhecido	1	0
 1002431	Fadul	Fadul	32	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	The Dusksongs	Canção Noturna					0		Crimson Desert	Deserto Escarlate	0	0
 1002435	Luther	Luther	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66006;66007;66040;66020;66014;66041				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1002439	Master Jijeong	Mestre Jijeong	32	0	0		Jijeong School	Ordem do Templo Jijeong					0		Hernand	Hernand	0	0
@@ -481,13 +466,13 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1002501	Augustine	Augustine	32	0	0		St. Halssius's House of Healing	Casa de Cura de São Halssius					0		Hernand	Hernand	0	0
 1002570	Varnian King	Rei Varniano	32	0	0		Varnia	Facções de Varnia					0		Varnia	Varnia	0	0
 1002608	Matilda	Matilda	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66024;66025;66061;66062;66014;66063				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-1002637	Balan	Balan	32	0	0								0				0	0
-1002638	Alder	Alder	32	0	0								0				0	0
-1002639	Florian	Florian	32	0	0								0				0	0
-1002938	Areciel	Areciel	136	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:15000:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Areciel's Gift: You'll receive 10 Apollonia's Elixirs.	Presente de Areciel: Concede 10 Elixires Intermediários de Aphronia.	16975	0		Elemental Sanctuaries	Santuários Elementais	1	0
-1002939	Elowen	Elowen	136	2	1	item:1006128:+40;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Elowen's Gift: You'll receive 10 Haiden's Elixirs.	Presente de Elowen: Concede 10 Elixires Intermediários de Haiden.	16977	0		Elemental Sanctuaries	Santuários Elementais	1	0
-1002940	Bari	Bha-Ri	136	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1006129:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Bari's Gift: You'll receive 10 Freya's Elixirs.	Presente de Bha-Ri: Concede 10 Elixires Intermediários de Freya.	16974	0		Elemental Sanctuaries	Santuários Elementais	1	0
-1002941	Lyselia	Lyselia	136	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1006132:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Lyselia's Gift: You'll receive 10 Astrid's Elixirs.	Presente de Lyselia: Concede 10 Elixires Intermediários de Astrid.	16978	0		Elemental Sanctuaries	Santuários Elementais	1	0
+1002637	Balan	Balan	32	0	0								0		Unknown	Desconhecido	0	0
+1002638	Alder	Alder	32	0	0								0		Unknown	Desconhecido	0	0
+1002639	Florian	Florian	32	0	0								0		Unknown	Desconhecido	0	0
+1002938	Areciel	Areciel	392	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:15000:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Areciel's Gift: You'll receive 10 Apollonia's Elixirs.	Presente de Areciel: Concede 10 Elixires Intermediários de Aphronia.	16975	0		Elemental Sanctuaries	Santuários Elementais	1	0
+1002939	Elowen	Elowen	392	2	1	item:1006128:+40;item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Elowen's Gift: You'll receive 10 Haiden's Elixirs.	Presente de Elowen: Concede 10 Elixires Intermediários de Haiden.	16977	0		Elemental Sanctuaries	Santuários Elementais	1	0
+1002940	Bari	Bha-Ri	392	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1006129:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Bari's Gift: You'll receive 10 Freya's Elixirs.	Presente de Bha-Ri: Concede 10 Elixires Intermediários de Freya.	16974	0		Elemental Sanctuaries	Santuários Elementais	1	0
+1002941	Lyselia	Lyselia	392	2	1	item:25921:+20;grp:17103:+10;item:8506:+100;item:53:+100;item:1006132:+40;item:1002155:+100;grp:17511:+20;grp:17307:+5	Witches	Bruxas		Lyselia's Gift: You'll receive 10 Astrid's Elixirs.	Presente de Lyselia: Concede 10 Elixires Intermediários de Astrid.	16978	0		Elemental Sanctuaries	Santuários Elementais	1	0
 1002942	Laurent	Laurent	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66034;66002;66014;66015;66030				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
 1002943	Elise	Elaijah	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66024				0		Demeniss	Demeniss	0	0
 1002968	Morrow	Morrow	4	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas	66006;66007;66064;66065;66036				0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
@@ -520,30 +505,30 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1003077	Brenner	Brenner	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66038;66039				0		Pailune	Pailune	0	0
 1003078	Alvaris	Alpariz	131	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Tashkalp	Tashkalp	0	0
 1003079	Rickmore	Rickmore	131	1	1	0xc8e22343;item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66038;66039				0		Varnia	Varnia	0	0
-1003080	Groks	Groks	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003081	Krog	Crogg	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003082	Burke	Buruk	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003083	Prox	Prox	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003084	Serge	Serge	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1003080	Groks	Groks	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003081	Krog	Crogg	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003082	Burke	Buruk	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003083	Prox	Prox	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003084	Serge	Serge	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1003095	Trolmagg	Trolmagg	144	0	1	0x9f4c762a;grp:17112:+10;item:26034:+10;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Silvermoon Trade Group	Coletivo Comercial Lua Argêntea					0		Demeniss	Demeniss	0	0
 1003096	Skaldar	Skaldar	144	0	1	0x0d1ea345;grp:17112:+10;item:26034:+10;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Silvermoon Trade Group	Coletivo Comercial Lua Argêntea					0		Delesyia	Delesyia	0	0
 1003126	Berna	Berna	32	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 1003127	Ben	Ben	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-1003514	Stone Crusher Greyson	Grayson da Pedra de Uma Mão	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003524	Gareth	Gareth	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:740002:+50;grp:17268:+50;grp:17385:+50;grp:17559:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053;66026				0		Southern Pywel	Sul de Pywel	0	0
-1003525	Varke	Burke	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:22006:+50;item:30016:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053;66026				0		Southern Pywel	Sul de Pywel	0	0
+1003514	Stone Crusher Greyson	Grayson da Pedra de Uma Mão	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003524	Gareth	Gareth	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:740002:+50;grp:17268:+50;grp:17385:+50;grp:17559:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053;66026				0		Pywel	Pywel	0	0
+1003525	Varke	Burke	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:22006:+50;item:30016:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053;66026				0		Pywel	Pywel	0	0
 1003527	Leonne	Leone	144	0	1	0x5998749b;item:1000662:+20;item:1006237:+100;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1003528	Velor	Velor	32	0	0								0		Delesyia	Delesyia	0	0
 1003529	Eli	Elyott	67	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66038;66039;66026				0		Delesyia	Delesyia	0	0
 1003566	Ada Marshell	Ada Marshell	16	0	1	item:53:+100;grp:17069:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	House Marshell	Família Marshell					0		Demeniss	Demeniss	0	0
-1003602	Bullseye Robin	Robin, o Olho de Falcão	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003623	Wick of the High Noon	Wick, o Duelista	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1003602	Bullseye Robin	Robin, o Olho de Falcão	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003623	Wick of the High Noon	Wick, o Duelista	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1003624	Mad Dog MacGriff	MacGriff, o Cachorro Louco	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
-1003625	Tyson the Tyrant	Tyson, o Tirano	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
-1003626	Bear Beater Habiv	Khabib, o Arremessador de Urso	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-1003627	Hector the Impaler	Hector, o Empalador	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1003625	Tyson the Tyrant	Tyson, o Tirano	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
+1003626	Bear Beater Habiv	Khabib, o Arremessador de Urso	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Unknown	Desconhecido	0	0
+1003627	Hector the Impaler	Hector, o Empalador	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1003628	Arturus the Protector	Arturus, o Protetor	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
-1003629	Crimson Hooved Banner	Estandarte de Casco Carmesim	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1003629	Crimson Hooved Banner	Estandarte de Casco Carmesim	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1003631	Iron Wrist Devron	Devron, o Punho de Ferro	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1003632	Iron Pillar John	John, o Pilar de Ferro	32	0	1	item:1000607:+25;item:1000643:+25;grp:17096:+10;grp:17054:+10;grp:17151:+2;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pailune	Pailune	0	0
 1003635	Torgel	Torgel	131	1	1	0x9f4c762a;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66010;66011;66030				0		Demeniss	Demeniss	0	0
@@ -561,13 +546,13 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1003648	Agnes	Agnes	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66020				0		Hernand	Hernand	0	0
 1003649	Vivian	Vivian	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66063;66026				0		Beighen	Beighen	0	0
 1003650	Greta	Greta	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66040;66041;66060				0		Demeniss	Demeniss	0	0
-1003651	Uriel	Uriel	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66008;66009;66047;66038				0		Southern Pywel	Sul de Pywel	0	0
+1003651	Uriel	Uriel	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66008;66009;66047;66038				0		Pywel	Pywel	0	0
 1003652	Olive	Olive	131	1	1	0x9f4c762a;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66030;66031				0		Tariv	Tariv	0	0
 1003653	Wilmer	Wilmer	131	1	1	0x0d1ea345;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66034				0		Delesyia	Delesyia	0	0
 1003654	Tobit	Tobit	131	1	1	0x95db8fb7;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66061				0		Odeck	Odeck	0	0
 1003655	Fenton	Fenton	131	1	1	0x5998749b;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Hernand	Hernand	0	0
 1003656	Colby	Colby	131	1	1	0x5998749b;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044				0		Hernand	Hernand	0	0
-1003657	Kenrick	Kenrick	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1003657	Kenrick	Kenrick	32	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1003658	Ronan	Ronan	160	0	1	0x5998749b;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
 1003659	Solan	Solan	160	0	1	grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Crimson Desert	Deserto Escarlate	0	0
 1003660	Aris	Aris	160	0	1	0xcbfdd6d8;grp:17019:+10;item:1000627:+10;grp:17770:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Tashkalp	Tashkalp	0	0
@@ -579,7 +564,6 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1003762	Harlan	Harlan	144	0	1	0x0d1ea345;grp:17112:+10;item:26034:+10;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Demeniss	Demeniss	0	0
 1003763	Norden	Norden	131	1	1	0x38e8172c;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Hernand	Hernand	0	0
 1003783	Giles	Giles	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+5;item:101053:+30;item:14507:+30;item:1000607:+20;item:1000647:+20;item:1002155:+100;grp:17511:+20;grp:17307:+5	Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-1003784	Tax Collector	Coletor de Impostos	32	0	0								0		Hernand	Hernand	0	0
 1003876	Bradenfern Farm Owner	Dono da Fazenda Vale das Samambaias	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66045				0		Hernand	Hernand	0	0
 1003877	Calphade Farmhouse Owner	Dono da Casa da Fazenda Calphade	131	1	1	0x53f1f7be;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66020;66021				0		Calphade	Calphade	0	0
 1003878	Pollengarth Apiary Owner	Dono do Apiário Pollengarth	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66045				0		Hernand	Hernand	0	0
@@ -601,7 +585,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1003894	Duck Ranch Owner	Dono do Rancho de Patos	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046				0		Demeniss	Demeniss	0	0
 1003895	Brookfield Ranch Owner	Proprietário do Rancho Brookfield	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66034;66035				0		Demeniss	Demeniss	0	0
 1003896	Seedrow Farm Owner	Dono da Fazenda Sementarias	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66020;66021				0		Demeniss	Demeniss	0	0
-1003897	Vellua Ranch Owner	Dono do Rancho de Vellua	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046				0		Demeniss	Demeniss	0	0
+1003897	Vellua Ranch Owner	Dono do Rancho de Vellua	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046				0		Vellua	Vellua	0	0
 1003898	Hayroof Farm Owner	Dono da Fazenda Hayroof	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66022				0		Demeniss	Demeniss	0	0
 1003899	Whitemill Farm Owner	Dono da Fazenda Moinhalvo	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66020;66021				0		Demeniss	Demeniss	0	0
 1003900	Timberton Ranch Owner	Dono do Rancho de Timberton	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66036;66037				0		Delesyia	Delesyia	0	0
@@ -611,17 +595,16 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1003904	Redsand Farm Owner	Dono da Fazenda Areia Rubra	131	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66022;66023				0		Tashkalp	Tashkalp	0	0
 1003905	Redrock Farm Owner	Dono da Fazenda Pedra Vermelha	131	1	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66045				0		Tashkalp	Tashkalp	0	0
 1003906	Sunset Valley Farm Owner	Dono da Fazenda do Vale do Poente	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66008				0		Hernand	Hernand	0	0
-1003907	Vellua Farm Owner	Dono da Fazenda de Vellua	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66020;66021				0		Hernand	Hernand	0	0
+1003907	Vellua Farm Owner	Dono da Fazenda de Vellua	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66004;66005;66020;66021				0		Vellua	Vellua	0	0
 1003908	Saddlecap Ranch Owner	Dono do Rancho Chapéu-de-Sela	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66004;66005				0		Hernand	Hernand	0	0
 1003909	Svinholt Ranch Owner	Dono da Rancho Svinholt	131	1	1	0x95db8fb7;item:53:+100;grp:17069:+5;grp:17086:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66024				0		Pailune	Pailune	0	0
-1003910	Financial Consultant	Consultor Financeiro	32	0	0								0		Hernand	Hernand	0	0
 1003950	Antumbra Archbishop	Arcebispo de Antumbra	32	1	1	grp:17439:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5	Antumbra Order	Ordem de Antumbra					0		Pywel	Pywel	0	0
-1003973	Lacey	Lacey	160	0	1	item:1001330:+30;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	0
-1003988	Roy	Roy	32	0	0		Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
-1004032	Jasper	Jasper	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66036				0		Southern Pywel	Sul de Pywel	0	0
-1004033	Garkhan	Garkhan	8	0	1	item:1000662:+20;item:1006237:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	Ironflame Orcs	Orcs Flamiferro		Garkhan Buff: Increases earnings by 200% for its duration.	Efeito de Garkhan: Aumenta os lucros de venda em 200% durante a duração.	16982	21600		Southern Pywel	Sul de Pywel	0	0
+1003973	Lacey	Lacey	160	0	1	item:1001330:+30;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Hernand	Hernand	0	0
+1003988	Roy	Roy	288	0	0		Greymanes	Jubas Cinzentas					0		Greymane Camp	Acampamento dos Jubas Cinzentas	1	0
+1004032	Jasper	Jasper	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66036				0		Pywel	Pywel	0	0
+1004033	Garkhan	Garkhan	8	0	1	item:1000662:+20;item:1006237:+100;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30	Ironflame Orcs	Orcs Flamiferro		Garkhan Buff: Increases earnings by 200% for its duration.	Efeito de Garkhan: Aumenta os lucros de venda em 200% durante a duração.	16982	21600		Pywel	Pywel	0	0
 1004253	Markan	Markan	131	1	1	0x9f4c762a;grp:17069:+10;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66034;66035;66022;66023				0		Demeniss	Demeniss	0	0
-1004312	Vargus	Vargus	16	0	1	grp:17112:+10;item:26034:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+1004312	Vargus	Vargus	16	0	1	grp:17112:+10;item:26034:+10;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 1004357	Barrett	Barrett	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66020;66021;66051;66026				0		Delesyia	Delesyia	0	1
 1004385	Ian	Ian	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	1
 1004386	Milo	Milo	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Delesyia	Delesyia	0	1
@@ -631,9 +614,9 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1004422	Barton	Barton	131	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046;66036;66037				0		Crimson Desert	Deserto Escarlate	0	0
 1004423	Nasr	Nasr	131	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66034;66035				0		Crimson Desert	Deserto Escarlate	0	0
 1004433	Vancel	Vancel	131	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66022;66023				0		Pailune	Pailune	0	0
-1004469	Ludic	Ludic	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	1
+1004469	Ludic	Ludic	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Xamaca Island	Ilha Xamaca	0	1
 1004472	Rafi	Rafi	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Delesyia	Delesyia	0	1
-1004473	Killiian	Killian	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0				0	1
+1004473	Killiian	Killian	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Satyros Island	Ilha dos Sátiros	0	1
 1004486	Cruise	Cruise	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66010;66011;66048;66036;66037				0		Demeniss	Demeniss	0	1
 1004488	Dalt	Dalt	3	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66063				0		Hernand	Hernand	0	0
 1004489	Swalan	Swallan	3	0	1	0x53f1f7be;item:53:+100;grp:17069:+5;grp:17069:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66061;66062;66030				0		Calphade	Calphade	0	0
@@ -647,7 +630,7 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1004524	Juan	Juan	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046;66061;66062				0		Demeniss	Demeniss	0	1
 1004549	Hopkins	Hopkins	131	1	1	0x5998749b;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66053;66014;66015				0		Hernand	Hernand	0	1
 1004551	Harris	Harris	160	0	1	item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Samora Island	Ilha de Samora	0	1
-1004605	Azerian's Contact	Intermediário de Azerian	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	1
+1004605	Azerian's Contact	Intermediário de Azerian	32	1	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	1
 1004606	Holden	Holden	131	0	1	0x9f4c762a;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66036;66037;66058				0		Demeniss	Demeniss	0	0
 1004607	Camillo	Camillo	131	0	1	0x0d1ea345;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66046;66034;66035				0		Delesyia	Delesyia	0	0
 1004608	Jurian	Jurian	131	0	1	0x5998749b;item:53:+100;grp:17069:+5;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66006;66007;66034;66035				0		Hernand	Hernand	0	0
@@ -655,31 +638,30 @@ char_key	name_en	name_ptbr	roles	marriageable	has_affinity	affinity_groups	facti
 1004899	Sulivan	Sulivan	131	1	1	0x9f4c762a;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Demeniss	Demeniss	0	1
 1004900	Evander	Evander	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Satyros Island	Ilha dos Sátiros	0	1
 1004901	Reyard	Reyard	131	1	1	0x0d1ea345;item:53:+100;grp:17069:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66002;66003;66044;66026				0		Auronui Island	Ilha de Auronui	0	1
-200010138	Zadkiel	Zadkiel	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66061				0		Southern Pywel	Sul de Pywel	0	0
-200010154	Boris	Boris, o Bebum	11	0	0				66020;66021;66051;66061	Boris Buff: Increases speed of staff for its duration.	Efeito de Boris, o Beberrão: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16986	21600		Pailune	Pailune	0	0
-200010161	Theodore	Theodore	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200010162	Figo	Figo	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200010163	Ingbert	Ingbert	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200010164	Jasper	Jasper	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200010236	Hernandian Information Broker	Vendedor de Informações Hernandiano	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+200010138	Zadkiel	Zadkiel	67	0	1	0x5998749b;item:53:+100;grp:17069:+5;item:1001342:+20;item:1001344:+20;item:1001345:+20;item:1001350:+20;item:1001814:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66024;66025;66061				0		Pywel	Pywel	0	0
+200010154	Boris	Boris, o Bebum	11	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:30016:+20;item:22006:+10;item:1000607:+20;item:1000647:+20;item:1003225:+30;item:53:+100;grp:17069:+5			66020;66021;66051;66061	Boris Buff: Increases speed of staff for its duration.	Efeito de Boris, o Beberrão: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16986	21600		Pailune	Pailune	0	0
+200010161	Theodore	Theodore	32	0	0								0		Pywel	Pywel	0	0
+200010162	Figo	Figo	32	0	0								0		Pywel	Pywel	0	0
+200010163	Ingbert	Ingbert	32	0	0								0		Pywel	Pywel	0	0
+200010164	Jasper	Jasper	32	0	0								0		Pywel	Pywel	0	0
 200010254	Turnali	Turnali	3	1	1	0x5998749b;item:53:+100;grp:17069:+5;grp:16975:+10;grp:17045:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5			66012;66013;66064;66065;66066				0		Hernand	Hernand	0	0
 200010284	Hubert the Healer	Hubert, o Curandeiro	11	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;item:1001693:+30;item:1001694:+10;grp:17740:+10;grp:16971:+10;grp:17104:+10			66038;66039;66059;66061;66062	Hubert the Healer Buff: Increases speed of staff for its duration.	Efeito de Hubert, o Curandeiro: Durante a vigência do efeito, a velocidade dos funcionários nas instalações de gestão aumenta.	16987	21600		Hernand	Hernand	0	0
-200010285	Pilden	Pilden	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+200010285	Pilden	Pilden	32	0	0								0		Pywel	Pywel	0	0
 200010286	Graham Alfonso	Graham Alfonso	32	0	0								0		Hernand	Hernand	0	0
-200020005	Annabelle	Annabel	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200020012	Cecilia	Cecilia	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Southern Pywel	Sul de Pywel	0	0
+200020005	Annabelle	Annabel	32	0	0								0		Pywel	Pywel	0	0
+200020012	Cecilia	Cecilia	32	0	1	item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5							0		Pywel	Pywel	0	0
 200020014	Colette Azerian	Colette Azerian	8	0	1	0x9f4c762a;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17411:+25;grp:17473:+25;grp:17410:+10;grp:17518:+5;grp:17448:+5;item:53:+100;grp:17069:+5				Colette Azerian Buff: Increases speed of staff for its duration. | Only Demenissian guard customers will appear for its duration.	Efeito de Colette Azerian: Durante a duração do efeito, a velocidade dos funcionários das instalações de gestão aumenta. | Durante a duração do efeito, apenas clientes da Guarda de Demeniss irão aparecer.	16988;16968	21600		Demeniss	Demeniss	0	0
 200020024	Jacqueline	Jacqueline	32	0	0								0		Hernand	Hernand	0	0
 200020032	Abbess Marina	Abadessa Marina	8	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:1001342:+10;item:1001344:+10;item:1001345:+10;item:1001350:+10				Marina Buff: Slightly increases stats of management facility members for its duration.	Efeito Marina: Aumenta ligeiramente os atributos dos funcionários das Instalações de Gestão durante o período de efeito.	17133	21600		Demeniss	Demeniss	0	0
 200020037	Queloten	Quinn	67	0	1	0xcbfdd6d8;item:53:+100;grp:17069:+5;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5;item:1002155:+100;grp:17511:+20;grp:17307:+5			66030;66031;66022				0		Tashkalp	Tashkalp	0	0
-200050004	Rulupee	Rulupee	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17390:+5							0				0	0
-200090023	Ugmon	Ugmon	160	0	1	grp:17019:+10;item:1000627:+10;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Southern Pywel	Sul de Pywel	0	0
-200090050	Blib	Blib	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200110023	Beckrock	Beckrock	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
-200110051	Brock	Brock	32	0	0								0		Southern Pywel	Sul de Pywel	0	0
+200050004	Rulupee	Rulupee	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17390:+5							0		Unknown	Desconhecido	0	0
+200090023	Ugmon	Ugmon	160	0	1	grp:17019:+10;item:1000627:+10;grp:17451:+10;item:1002155:+100;grp:17511:+20;grp:17307:+5	Goldleaf Merchant Guild	Guilda de Mercadores Folha D'Ouro					0		Pywel	Pywel	0	0
+200090050	Blib	Blib	32	0	0								0		Pywel	Pywel	0	0
+200110023	Beckrock	Beckrock	32	0	0								0		Pywel	Pywel	0	0
+200110051	Brock	Brock	32	0	0								0		Pywel	Pywel	0	0
 200130004	Grimnir	Grimnir	32	0	1	0x5998749b;grp:17852:+50;grp:16993:+10;grp:17109:+25;item:30010:+2;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17406:+10;item:22007:+10							0		Hernand	Hernand	0	0
 200130005	Harvik	Harvik	32	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17406:+10;item:22007:+10;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Hernand	Hernand	0	0
 200130006	Irkyn	Irkyn	32	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17406:+10;item:22007:+10;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Hernand	Hernand	0	0
 200130007	Zerdi	Zerdi	32	0	1	0x5998749b;item:1002155:+100;grp:17511:+20;grp:17307:+5;grp:17406:+10;item:22007:+10;grp:17096:+10;grp:17448:+10;grp:17447:+5;grp:17104:+5;grp:17449:+5							0		Hernand	Hernand	0	0
-200200012	Ponto	Ponto	32	0	0								0				0	0
+200200012	Ponto	Ponto	32	0	0								0		Unknown	Desconhecido	0	0
 649237583	Marni Devotee	Devota de Marni	32	0	1	item:1002155:+100;grp:17511:+20;grp:17307:+5;item:53:+100;grp:17069:+5;grp:17011:+20;item:30016:+20							0		Delesyia	Delesyia	0	0

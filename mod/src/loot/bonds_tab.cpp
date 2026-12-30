@@ -73,7 +73,66 @@ namespace ml::gui
         static std::vector<Bonds::BondReward>         s_cachedRewards;
         static std::unordered_set<uint32_t>           s_revealedGifts;
 
-        static int s_ceremonyFilter      = 0; // 0 = Off, 1 = All 50+, 2 = Eligible 50+, 3 = Ineligible 50+
+        static const char* NpcQuestHint(uint32_t charKey, bool ptBr)
+        {
+            switch (charKey)
+            {
+                case 1003651u: // Uriel
+                    return ptBr ? "Patch 2.07.02: aparece em Senia após concluir Missing Relic."
+                                : "Patch 2.07.02: appears in Senia after completing Missing Relic.";
+                case 1000195u: // Grano
+                    return ptBr ? "Patch 2.07.02: aparece no Redfox Trading Post após concluir Broken Silence."
+                                : "Patch 2.07.02: appears at Redfox Trading Post after completing Broken Silence.";
+                case 1001107u: // Lola
+                    return ptBr ? "Perdível: aumente a Confiança durante Crime Doesn't Pay antes de concluir a missão (Joalheira Rank III)."
+                                : "Missable: raise Trust during Crime Doesn't Pay before finishing the quest (Rank III Jewelcrafter).";
+                case 1001255u: // Alderwick
+                    return ptBr ? "Perdível: missão de escolta em Vellua — o NPC parte após concluir a missão."
+                                : "Missable: Vellua escort quest — NPC leaves after completing the quest.";
+                case 1000895u: // Vera
+                    return ptBr ? "Perdível: missão de resgate em Vellua — há relatos de que some após a entrega."
+                                : "Missable: Vellua rescue quest — reportedly vanishes after turn-in.";
+                case 1001779u: // Rosa
+                    return ptBr ? "Ligada à missão de resgate em Vellua (Piratas Bagre)."
+                                : "Linked to Vellua rescue quest (Catfish Pirates).";
+                case 1003529u: // Eli
+                    return ptBr ? "Ligado a Forbidden Knowledge (Instituto Delesyiano)."
+                                : "Linked to Forbidden Knowledge (Delesyian Institute).";
+                case 50901u: // Matthias
+                    return ptBr ? "Recruta pós-jogo da DLC via Beyond the Margins."
+                                : "DLC post-game recruit via Beyond the Margins.";
+                case 164020u: // Varis
+                    return ptBr ? "Ligado a Varis's Request (Pailune); não recrutável."
+                                : "Linked to Varis's Request (Pailune); not recruitable.";
+                case 401u: // Young Jian
+                case 411u: // Jian
+                    return ptBr ? "NPC apenas de flashback (não fica ativo no acampamento)."
+                                : "Flashback-only NPC (not active in camp).";
+                case 1003988u: // Roy
+                    return ptBr ? "Juba Cinzenta apenas de história (não fica ativo no acampamento)."
+                                : "Story-only Greymane (not active in camp).";
+                default:
+                    return nullptr;
+            }
+        }
+
+        static const char* UnrecruitableTooltip(uint32_t charKey, bool ptBr)
+        {
+            if (charKey == Bonds::kVarisCharKey ||
+                charKey == 401u || charKey == 411u || charKey == 1003988u)
+                return ptBr ? "Não pode ser recrutado" : "Cannot be recruited";
+            return ptBr ? "Visita o Festival, mas não pode ser recrutada"
+                        : "Will visit the Festival, but cannot be recruited";
+        }
+
+        static const char* CheatOnlyTooltip(bool ptBr)
+        {
+            return ptBr
+                ? "Sem knowledgeKey (ou caso de borda explícito): pode ser apenas por trapaça OU NPC de missão/perdível (não confirmado como irrecrutável)."
+                : "No knowledgeKey (or explicit edge case): may be cheat-only OR a quest/missable NPC (not confirmed unrecruitable).";
+        }
+
+        static int s_ceremonyFilter      = 0; // 0 = Off, 1 = All 50+, 2 = Eligible 50+, 3 = Unrecruitable 50+
         static int s_poolEligibleCount   = 0;
         static int s_poolIneligibleCount = 0;
 
@@ -288,7 +347,7 @@ namespace ml::gui
             else if (affTex)
             {
                 const float pad = size * 0.19f;
-                const AtlasRect& r = npc.hasAffinity ? kUvPersonHeartLarge : kUvPersonDisabledSmall;
+                const AtlasRect& r = (npc.marriageable > 0) ? kUvPersonHeartLarge : kUvPersonDisabledSmall;
                 DrawAtlasSprite(dl, affTex, r,
                                 ImVec2(p0.x + pad, p0.y + pad), ImVec2(p1.x - pad, p1.y - pad),
                                 IM_COL32(204, 192, 168, 220));
@@ -811,15 +870,21 @@ namespace ml::gui
                 const float maxX = headerStart.x + availW - 4.0f * scale;
                 const float pillH = ImGui::GetTextLineHeight() + 5.0f * scale;
                 bool anyPill = false;
-                auto emitPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg) {
+                auto emitPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg, const char* tooltip = nullptr) {
                     const float estW = ImGui::CalcTextSize(txt).x + 14.0f * scale;
                     if (pillPos.x + estW > maxX && pillPos.x > headerStart.x + medSize + 12.0f * scale)
                     {
                         pillPos.x = headerStart.x + medSize + 10.0f * scale;
                         pillPos.y += pillH + 3.0f * scale;
                     }
+                    const ImVec2 pMin = pillPos;
                     float w = 0.0f;
                     DrawInlinePill(dl, pillPos, txt, bg, bd, fg, scale, w);
+                    if (tooltip && tooltip[0] &&
+                        ImGui::IsMouseHoveringRect(pMin, ImVec2(pMin.x + w, pMin.y + pillH)))
+                    {
+                        ImGui::SetTooltip("%s", tooltip);
+                    }
                     pillPos.x += w + 4.0f * scale;
                     anyPill = true;
                 };
@@ -831,10 +896,10 @@ namespace ml::gui
                 const char* fac = maskLoc ? "" : FactionLabel(npc, ptBr);
                 if (fac[0])
                     emitPill(fac, IM_COL32(34, 38, 48, 225), IM_COL32(142, 134, 114, 165), IM_COL32(228, 220, 204, 245));
-                if ((npc.roles & Bonds::kRoleEmploy) != 0)
+                if ((npc.roles & Bonds::kRoleEmploy) != 0 && !npc.IsUnrecruitable())
                     emitPill(TrCtx("Employable#singular", TR("Employable")),
                              IM_COL32(38, 34, 24, 225), IM_COL32(174, 148, 96, 185), IM_COL32(236, 220, 178, 250));
-                if ((npc.roles & Bonds::kRoleSkillWorker) != 0)
+                if ((npc.roles & Bonds::kRoleSkillWorker) != 0 && !npc.IsUnrecruitable())
                     emitPill(TR("Skill Worker"),
                              IM_COL32(34, 31, 24, 225), IM_COL32(188, 158, 102, 190), IM_COL32(240, 222, 176, 250));
                 if ((npc.roles & Bonds::kRoleComrade) != 0)
@@ -843,18 +908,21 @@ namespace ml::gui
                 if ((npc.roles & Bonds::kRoleNotable) != 0)
                     emitPill(TR("Notable"),
                              IM_COL32(58, 44, 20, 235), IM_COL32(224, 186, 108, 220), IM_COL32(248, 224, 156, 255));
-                if (npc.IsSynergyOnly())
-                    emitPill(TR("Synergy Only"),
-                             IM_COL32(36, 32, 38, 225), IM_COL32(148, 134, 148, 175), IM_COL32(218, 208, 222, 240));
-                if (npc.IsNamedNpc())
-                    emitPill(TR("Named NPC"),
-                             IM_COL32(30, 34, 40, 225), IM_COL32(138, 144, 154, 170), IM_COL32(214, 220, 228, 240));
                 if (npc.IsShopkeeper())
                     emitPill(TR("Shopkeeper"),
                              IM_COL32(28, 38, 34, 225), IM_COL32(118, 168, 144, 185), IM_COL32(198, 232, 214, 245));
+                if (npc.IsUnrecruitable())
+                    emitPill(ptBr ? "Irrecrutável" : "Unrecruitable",
+                             IM_COL32(56, 30, 42, 235), IM_COL32(188, 108, 142, 210), IM_COL32(242, 194, 214, 255),
+                             UnrecruitableTooltip(npc.charKey, ptBr));
                 if (npc.IsCheatOnly())
                     emitPill(TR("Cheat-only"),
-                             IM_COL32(62, 24, 28, 235), IM_COL32(196, 86, 88, 210), IM_COL32(246, 166, 168, 255));
+                             IM_COL32(62, 24, 28, 235), IM_COL32(196, 86, 88, 210), IM_COL32(246, 166, 168, 255),
+                             CheatOnlyTooltip(ptBr));
+                // Hide Named NPC badge whenever the NPC displays at least 1 other visible tag
+                if (npc.IsNamedNpc() && !anyPill)
+                    emitPill(TR("Named NPC"),
+                             IM_COL32(30, 34, 40, 225), IM_COL32(138, 144, 154, 170), IM_COL32(214, 220, 228, 240));
 
                 if (anyPill)
                 {
@@ -936,17 +1004,28 @@ namespace ml::gui
 
             ml::ui::Widgets::GradientDivider(scale, 5.0f);
 
-            // --- Relationship & Live Affinity Strip ---
+            // --- Verified quest / missable hint (static confirmed cases only) ---
+            if (const char* qHint = NpcQuestHint(npc.charKey, ptBr))
+            {
+                if (smallFont) ImGui::PushFont(smallFont);
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
+                ImGui::TextColored(ImVec4(0.88f, 0.78f, 0.54f, 0.96f), "%s", qHint);
+                ImGui::PopTextWrapPos();
+                ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
+                if (smallFont) ImGui::PopFont();
+            }
+
+            // --- Relationship & Live Affinity Strip (Romance UI strictly tied to marriageable > 0) ---
+            const bool isRomanceNpc = (npc.marriageable > 0);
             const bool hasLiveMar = live.synced && live.hasLiveMarriage && live.liveMarriageState != Bonds::kRelNone;
             const bool hasLiveScore = live.synced && live.HasDisplayScore();
-            if (npc.marriageable > 0 || npc.hasAffinity || hasLiveScore || hasLiveMar)
+            if (isRomanceNpc || hasLiveScore || hasLiveMar)
             {
                 const ImVec2 rp0 = ImGui::GetCursorScreenPos();
                 const float iconSz = 22.0f * scale;
                 if (affTex)
                 {
-                    const AtlasRect& badge = (npc.marriageable > 0) ? kUvRelAbleBadge
-                                           : (npc.hasAffinity || hasLiveScore ? kUvPersonHeartSmall : kUvRelDisableBadge);
+                    const AtlasRect& badge = isRomanceNpc ? kUvRelAbleBadge : kUvRelDisableBadge;
                     DrawAtlasSprite(dl, affTex, badge, rp0, ImVec2(rp0.x + iconSz, rp0.y + iconSz));
                     ImGui::SetCursorScreenPos(ImVec2(rp0.x + iconSz + 6.0f * scale, rp0.y + 2.0f * scale));
                 }
@@ -960,8 +1039,7 @@ namespace ml::gui
                 }
                 else
                 {
-                    ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s",
-                                       (npc.hasAffinity || !npc.gifts.empty()) ? TR("Affinity & Gifts") : TR("Trust"));
+                    ImGui::TextColored(ml::ui::Tokens::kIvoryText, "%s", TR("Trust"));
                 }
                 if (affTex)
                     ImGui::SetCursorScreenPos(ImVec2(rp0.x, std::max(ImGui::GetCursorScreenPos().y, rp0.y + iconSz + 3.0f * scale)));
@@ -978,8 +1056,8 @@ namespace ml::gui
                     if (smallFont) ImGui::PopFont();
                 }
 
-                // Manual relationship status selector (highlights EffectiveRelState; clicking sets manual override)
-                if (npc.marriageable > 0 || npc.hasAffinity || hasLiveMar)
+                // Manual relationship status selector (strictly gated on marriageable > 0 or live marriage state)
+                if (isRomanceNpc || hasLiveMar)
                 {
                     if (smallFont) ImGui::PushFont(smallFont);
                     const char* relLabels[4] = { TR("None"), TR("Courting"), TR("Spouse"), TR("Divorced") };
@@ -1572,43 +1650,52 @@ namespace ml::gui
             ImGui::SetCursorScreenPos(ImVec2(hdrStart.x, hdrBottom));
         }
 
-        // --- 4 Sub-tabs (+ right-aligned Reset filters chip when any filter is active) ---
+        // --- Non-exclusive Category Tabs (+ Synergies + right-aligned Reset filters chip) ---
         {
             ImGui::PushID("bonds_subtabs");
             const ImVec2 tabRowStart = ImGui::GetCursorScreenPos();
-            char tabAll[64], tabWork[64], tabNot[64], tabSyn[64];
+            const float tabRowRight = tabRowStart.x + availW - 2.0f * scale;
+            char tabAll[64], tabWork[64], tabNot[64], tabCom[64], tabShop[64], tabMar[64], tabOth[64], tabSyn[64];
             if (showCounts)
             {
-                std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All Named"), Bonds::VisibleAllNamedCount(false, s_filter.showCheatOnly));
-                std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),   Bonds::VisibleWorkerCount(false, s_filter.showCheatOnly));
-                if (s_filter.onlyCheatOnly)
-                {
-                    std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All Named"), Bonds::CheatOnlyTotalCount());
-                    std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),   Bonds::CheatOnlyTotalCount());
-                }
-                std::snprintf(tabNot,  sizeof tabNot,  "%s (%d)", TR("Notables"),  Bonds::NotableTotalCount());
-                std::snprintf(tabSyn,  sizeof tabSyn,  "%s (%d)", TR("Synergies"), static_cast<int>(Bonds::Synergies().size()));
+                std::snprintf(tabAll,  sizeof tabAll,  "%s (%d)", TR("All"),          Bonds::VisibleAllNamedCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabWork, sizeof tabWork, "%s (%d)", TR("Workers"),      Bonds::VisibleWorkerCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabNot,  sizeof tabNot,  "%s (%d)", TR("Notables"),     Bonds::VisibleNotableCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabCom,  sizeof tabCom,  "%s (%d)", TR("Comrades"),     Bonds::VisibleComradeCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabShop, sizeof tabShop, "%s (%d)", TR("Shopkeepers"),  Bonds::VisibleShopkeeperCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabMar,  sizeof tabMar,  "%s (%d)", TR("Marriageable"), Bonds::VisibleMarriageableCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabOth,  sizeof tabOth,  "%s (%d)", ptBr ? "Outros" : "Other", Bonds::VisibleOtherCount(false, s_filter.showCheatOnly));
+                std::snprintf(tabSyn,  sizeof tabSyn,  "%s (%d)", TR("Synergies"),    Bonds::VisibleSynergyCount(false));
             }
             else
             {
                 // Spoiler Mode: never display ANY total or category counts (including Greymane/worker counts)
-                std::snprintf(tabAll,  sizeof tabAll,  "%s", TR("All Named"));
+                std::snprintf(tabAll,  sizeof tabAll,  "%s", TR("All"));
                 std::snprintf(tabWork, sizeof tabWork, "%s", TR("Workers"));
                 std::snprintf(tabNot,  sizeof tabNot,  "%s", TR("Notables"));
+                std::snprintf(tabCom,  sizeof tabCom,  "%s", TR("Comrades"));
+                std::snprintf(tabShop, sizeof tabShop, "%s", TR("Shopkeepers"));
+                std::snprintf(tabMar,  sizeof tabMar,  "%s", TR("Marriageable"));
+                std::snprintf(tabOth,  sizeof tabOth,  "%s", ptBr ? "Outros" : "Other");
                 std::snprintf(tabSyn,  sizeof tabSyn,  "%s", TR("Synergies"));
             }
 
-            const struct { Bonds::BondSubTab tab; const char* label; } kTabs[4] = {
-                { Bonds::BondSubTab::All,       tabAll  },
-                { Bonds::BondSubTab::Workers,   tabWork },
-                { Bonds::BondSubTab::Notables,  tabNot  },
-                { Bonds::BondSubTab::Synergies, tabSyn  },
+            const struct { Bonds::BondSubTab tab; const char* label; } kTabs[8] = {
+                { Bonds::BondSubTab::All,          tabAll  },
+                { Bonds::BondSubTab::Workers,      tabWork },
+                { Bonds::BondSubTab::Notables,     tabNot  },
+                { Bonds::BondSubTab::Comrades,     tabCom  },
+                { Bonds::BondSubTab::Shopkeepers,  tabShop },
+                { Bonds::BondSubTab::Marriageable, tabMar  },
+                { Bonds::BondSubTab::Other,        tabOth  },
+                { Bonds::BondSubTab::Synergies,    tabSyn  },
             };
-            for (int i = 0; i < 4; ++i)
+            for (int i = 0; i < 8; ++i)
             {
-                if (i > 0) ImGui::SameLine(0.0f, 6.0f * scale);
+                if (i > 0)
+                    WrapSameLine(MeasureCatalogButtonW(kTabs[i].label, scale, 9.0f) + 2.0f * scale, 5.0f * scale, tabRowRight);
                 if (DrawCatalogActionButton(kTabs[i].label, s_filter.subTab == kTabs[i].tab,
-                                            scale, 11.0f, 26.0f))
+                                            scale, 9.0f, 26.0f))
                 {
                     if (s_filter.subTab != kTabs[i].tab)
                     {
@@ -1623,6 +1710,14 @@ namespace ml::gui
                         ? TR("Workers: NPCs you can hire or recruit as camp workers, plus Greymane Comrades (camp skills and worker roles). Marriageable workers cannot be married while employed.")
                         : (i == 2)
                         ? TR("Notables: key named NPCs with special Notable buffs/effects or unique Trust gifts, including the 7 Hybrid Worker + Notable NPCs.")
+                        : (i == 3)
+                        ? (ptBr ? "Companheiros: Jubas Cinzentas e aliados nativos da facção." : "Comrades: Greymane Comrades and allied Greymane faction members.")
+                        : (i == 4)
+                        ? TR("Active store vendors. Opening a shop does not count as greeting or raise Trust.")
+                        : (i == 5)
+                        ? TR("Shows marriageable NPCs (Affinity 100 or unique romance arc). Note: employing a marriageable worker blocks marriage until you release them.")
+                        : (i == 6)
+                        ? (ptBr ? "Outros: NPCs nomeados fora de Trabalhadores, Notáveis, Companheiros, Comerciantes ou Casáveis." : "Other: named NPCs outside Workers, Notables, Comrades, Shopkeepers, and Marriageable.")
                         : TR("Synergies: NPC pairs and relationships that grant bonuses or cause conflicts when placed or recruited together.");
                     ImGui::SetTooltip("%s", tip);
                 }
@@ -1634,7 +1729,7 @@ namespace ml::gui
                                            s_filter.hideMaxTrust || s_filter.onlyShopkeepers ||
                                            s_ceremonyFilter != 0 ||
                                            s_filter.trustGiftFilter != 0 || !s_filter.regionEn.empty() ||
-                                           s_filter.showCheatOnly || s_filter.onlyCheatOnly || s_filter.workerSubFilter != 0 ||
+                                           !s_filter.showCheatOnly || s_filter.onlyCheatOnly || s_filter.workerSubFilter != 0 ||
                                            !s_filter.disciplineEn.empty() || s_filter.notableSubFilter != 0 ||
                                            s_filter.synergyRelFilter != 0);
             if (hasActiveFilters)
@@ -1647,7 +1742,7 @@ namespace ml::gui
                 if (rstX > ImGui::GetItemRectMax().x + 8.0f * scale)
                 {
                     ImGui::SameLine(0.0f, 0.0f);
-                    ImGui::SetCursorScreenPos(ImVec2(rstX, tabRowStart.y + 1.0f * scale));
+                    ImGui::SetCursorScreenPos(ImVec2(rstX, ImGui::GetItemRectMin().y + 1.0f * scale));
                 }
                 else
                 {
@@ -1667,7 +1762,7 @@ namespace ml::gui
                     s_ceremonyFilter          = 0;
                     s_filter.trustGiftFilter  = 0;
                     s_filter.regionEn.clear();
-                    s_filter.showCheatOnly    = false;
+                    s_filter.showCheatOnly    = true;
                     s_filter.onlyCheatOnly    = false;
                     s_filter.workerSubFilter  = 0;
                     s_filter.disciplineEn.clear();
@@ -1787,6 +1882,20 @@ namespace ml::gui
                     s_reconcileSel = true;
                 }
                 trackRow1Right();
+
+                {
+                    char unrecLbl[48];
+                    std::snprintf(unrecLbl, sizeof unrecLbl, "%s##bonds_unrecruited", ptBr ? "Não recrutados" : "Unrecruited");
+                    WrapSameLine(MeasureCatalogButtonW(unrecLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                    if (DrawCatalogToggleChip(unrecLbl, s_filter.recruitFilter == 2,
+                                              IM_COL32(196, 154, 96, 235), scale, 9.0f, 24.0f))
+                    {
+                        s_filter.recruitFilter = (s_filter.recruitFilter == 2) ? 0 : 2;
+                        s_cacheDirty = true;
+                        s_reconcileSel = true;
+                    }
+                    trackRow1Right();
+                }
             }
 
             WrapSameLine(MeasureCatalogButtonW(TR("Favorites"), scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
@@ -1843,15 +1952,16 @@ namespace ml::gui
                 if (s_ceremonyFilter != 0)
                 {
                     char elLbl[64], inLbl[64];
+                    const char* unrecLbl = ptBr ? "Irrecrutável" : "Unrecruitable";
                     if (showCounts)
                     {
                         std::snprintf(elLbl, sizeof elLbl, "%s (%d)##bonds_pool_el", TR("Eligible"), s_poolEligibleCount);
-                        std::snprintf(inLbl, sizeof inLbl, "%s (%d)##bonds_pool_in", TR("Ineligible"), s_poolIneligibleCount);
+                        std::snprintf(inLbl, sizeof inLbl, "%s (%d)##bonds_pool_in", unrecLbl, s_poolIneligibleCount);
                     }
                     else
                     {
                         std::snprintf(elLbl, sizeof elLbl, "%s##bonds_pool_el", TR("Eligible"));
-                        std::snprintf(inLbl, sizeof inLbl, "%s##bonds_pool_in", TR("Ineligible"));
+                        std::snprintf(inLbl, sizeof inLbl, "%s##bonds_pool_in", unrecLbl);
                     }
                     WrapSameLine(MeasureCatalogButtonW(elLbl, scale, 8.0f) + 3.0f * scale, 4.0f * scale, rowRight);
                     if (DrawCatalogToggleChip(elLbl, s_ceremonyFilter == 2,
@@ -1869,6 +1979,8 @@ namespace ml::gui
                         s_cacheDirty = true;
                         s_reconcileSel = true;
                     }
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("%s", ptBr ? "Visita o Festival, mas não pode ser recrutada" : "Will visit the Festival, but cannot be recruited");
                 }
             }
             if (smallFont) ImGui::PopFont();
@@ -1990,21 +2102,22 @@ namespace ml::gui
                 }
             }
 
-            // 3) Show Cheat-Only: EXCLUSIVE toggle (shows only cheat-only NPCs; met/favorited ones included)
+            // 3) Show Cheat-Only: ADDITIVE toggle (default ON; turning OFF hides unmet/unfavorited Cheat-Only NPCs)
             char cheatLbl[64];
             std::snprintf(cheatLbl, sizeof cheatLbl, "%s##bonds_show_cheat_only", TR("Show Cheat-Only"));
             WrapSameLine(MeasureCatalogButtonW(cheatLbl, scale, 9.0f) + 3.0f * scale, 6.0f * scale, row2Right);
-            if (DrawCatalogToggleChip(cheatLbl, s_filter.onlyCheatOnly,
+            if (DrawCatalogToggleChip(cheatLbl, s_filter.showCheatOnly,
                                       IM_COL32(214, 92, 94, 245), scale, 9.0f, 24.0f))
             {
-                const bool on = !s_filter.onlyCheatOnly;
-                s_filter.onlyCheatOnly = on;
-                s_filter.showCheatOnly = on;
+                s_filter.showCheatOnly = !s_filter.showCheatOnly;
+                s_filter.onlyCheatOnly = false;
                 s_cacheDirty = true;
                 s_reconcileSel = true;
             }
             if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("%s", TR("Shows ONLY quest/story NPCs that carry worker data but cannot be hired without cheats (including ones you already met, recruited, or favorited). Click again to return to the full list."));
+                ImGui::SetTooltip("%s", ptBr
+                    ? "Ativado (padrão): exibe NPCs marcados como Cheat-Only junto aos demais (inclui NPCs de missão/perdíveis como Lola, Alderwick, Vera, Rosa). Desative para ocultar NPCs Cheat-Only não encontrados/favoritados."
+                    : "ON (default): includes Cheat-Only NPCs alongside everyone else (such as quest/missable NPCs like Lola, Alderwick, Vera, Rosa). Turn OFF to hide unmet/unfavorited Cheat-Only NPCs.");
 
             if (smallFont) ImGui::PopFont();
             ImGui::PopID();
@@ -2495,12 +2608,14 @@ namespace ml::gui
                             // Line 2: Faction + Role badges (generous vertical separation from Name & Line 3)
                             float p2x = tx0;
                             const float y2 = y1 + std::max(nts.y + 6.0f * scale, 22.0f * scale);
+                            bool anyCardPill = false;
                             auto cardPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg) {
                                 const float estW = ImGui::CalcTextSize(txt).x + 12.0f * scale;
                                 if (p2x + estW > maxTx) return;
                                 float ow = 0.0f;
                                 DrawInlinePill(dl, ImVec2(p2x, y2), txt, bg, bd, fg, scale, ow);
                                 p2x += ow + 4.0f * scale;
+                                anyCardPill = true;
                             };
                             const bool maskLoc  = Bonds::ShouldMaskLocation(npc, st, live, spoilerMode);
                             const bool maskGift = Bonds::ShouldMaskTrustGift(npc, st, live, spoilerMode);
@@ -2520,26 +2635,21 @@ namespace ml::gui
                             {
                                 cardPill(TR("Comrade"), IM_COL32(46, 40, 26, 225), IM_COL32(198, 166, 102, 190), IM_COL32(242, 220, 168, 245));
                             }
-                            else if ((npc.roles & Bonds::kRoleEmploy) != 0)
+                            else if ((npc.roles & Bonds::kRoleEmploy) != 0 && !npc.IsUnrecruitable())
                             {
                                 cardPill(TrCtx("Employable#singular", TR("Employable")),
                                          IM_COL32(38, 34, 24, 225), IM_COL32(174, 148, 96, 185), IM_COL32(236, 220, 178, 245));
                             }
-                            else if ((npc.roles & Bonds::kRoleSkillWorker) != 0)
+                            else if ((npc.roles & Bonds::kRoleSkillWorker) != 0 && !npc.IsUnrecruitable())
                             {
                                 cardPill(TR("Worker"),  IM_COL32(34, 31, 24, 225), IM_COL32(184, 154, 98, 190),  IM_COL32(238, 220, 176, 245));
-                            }
-                            else if (npc.IsSynergyOnly())
-                            {
-                                cardPill(TR("Synergy Only"), IM_COL32(36, 32, 38, 225), IM_COL32(148, 134, 148, 170), IM_COL32(216, 206, 220, 240));
-                            }
-                            else if (npc.IsNamedNpc())
-                            {
-                                cardPill(TR("Named NPC"), IM_COL32(30, 34, 40, 225), IM_COL32(132, 138, 148, 160), IM_COL32(210, 216, 224, 235));
                             }
 
                             if (npc.IsShopkeeper())
                                 cardPill(TR("Shop"), IM_COL32(28, 38, 34, 220), IM_COL32(118, 168, 144, 175), IM_COL32(198, 232, 214, 240));
+
+                            if (npc.IsUnrecruitable())
+                                cardPill(ptBr ? "Irrecrutável" : "Unrecruitable", IM_COL32(56, 30, 42, 230), IM_COL32(188, 108, 142, 200), IM_COL32(242, 194, 214, 255));
 
                             if (npc.IsCheatOnly())
                                 cardPill(TR("Cheat-only"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255));
@@ -2553,6 +2663,10 @@ namespace ml::gui
                                 else if (npc.HasArchetypeReward())
                                     cardPill(TR("Class Pool"), IM_COL32(26, 34, 40, 220), IM_COL32(126, 152, 164, 160), IM_COL32(198, 218, 228, 235));
                             }
+
+                            // Hide Named NPC badge whenever the NPC displays at least 1 other visible tag
+                            if (npc.IsNamedNpc() && !anyCardPill)
+                                cardPill(TR("Named NPC"), IM_COL32(30, 34, 40, 225), IM_COL32(132, 138, 148, 160), IM_COL32(210, 216, 224, 235));
 
                             // Line 3: Compact region subtitle + top skills OR notable buff title (clear of bottom frame)
                             const float line3H = ImGui::GetTextLineHeight();

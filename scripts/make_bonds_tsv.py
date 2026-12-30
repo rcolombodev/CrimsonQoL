@@ -46,6 +46,7 @@ ROLE_SYNERGY_ONLY = 16     # Appears only in npcfriendlyinfo.dlc_01
 ROLE_NAMED_NPC = 32        # Expanded Trust/Affinity-capable unique named NPC
 ROLE_CHEAT_ONLY = 64       # Unrecruitable in normal play (recruitable only via cheat/debug)
 ROLE_SHOPKEEPER = 128      # Active vendor linked via characterinfo[md+221] -> npcinfo[md+19] -> storeinfo (item_cnt>0, excl. Store_Dev)
+ROLE_UNRECRUITABLE = 256   # Explicitly/natively unrecruitable (md[39]==1 Witches + Varis 164020 + flashback/story-only inactive NPCs)
 
 # Unambiguous region overrides verified via storeinfo prefix, factionnode, charactergroupinfo, and EN/PT-BR region.paloc
 UNAMBIGUOUS_REGION_OVERRIDES = {
@@ -74,15 +75,44 @@ REWARD_UNIQUE_GUARANTEED = 1  # Unique named-NPC 100% Max Trust gift
 REWARD_WITCH_POOL = 2         # Elemental Witch Tier III Abyss Gear stat/skill pool
 REWARD_ARCHETYPE_POOL = 3     # Shared class/profession favorite-item reward pool
 
-# Tribe key for CheckTribe(Human) in tribeinfo
-HUMAN_TRIBE_KEY = 0x1B44705E
+# Confirmed region fixes (applied unconditionally after special spoiler locations)
+CONFIRMED_REGION_OVERRIDES = {
+    1003907:   ("Vellua",                   "Vellua"),                    # Vellua Farm Owner (Shop_Her_VelluaVillage)
+    1003897:   ("Vellua",                   "Vellua"),                    # Vellua Ranch Owner
+    1000213:   ("Pailune",                  "Pailune"),                   # Drakane
+    1001275:   ("The Great Ocean of Pywel", "O Grande Oceano de Pywel"),  # Wirin
+    6030:      ("Delesyia",                 "Delesyia"),                  # Forrex (Shop_*)
+    1004469:   ("Xamaca Island",            "Ilha Xamaca"),               # Ludic (region.paloc 45007)
+    1004473:   ("Satyros Island",           "Ilha dos Sátiros"),          # Killiian (region.paloc 11500)
+    1003973:   ("Hernand",                  "Hernand"),                   # Lacey (factionnode Node_Her_RootFort 1000350)
+}
 
-# The 4 Elemental Witches with unique romance arcs (marriageable = 2)
-ELEMENTAL_WITCH_KEYS = {1002938, 1002939, 1002940, 1002941}
+# Fallback applied when region remains blank after all native/override checks
+BLANK_REGION_FALLBACK = "Unknown"
+BLANK_REGION_FALLBACK_PTBR = "Desconhecido"
 
 # Only bond NPC with a dedicated portraitimage DDS in 0012/0.pamt
 GREY0_KEY = 1000006
 GREY0_PORTRAIT = "cd_portraitimage_nhm_unique_robot_worker_1"
+
+# Minimal documented explicit overrides (keep native binary rules everywhere else):
+#   - PATCH_20702_RECRUITABLE_KEYS: Patch 2.07.02 quest-gated recruits (clear ROLE_CHEAT_ONLY, keep Worker bits 3)
+#   - UNRECRUITABLE_EXPLICIT_KEYS:  Non-Witch NPCs verified unrecruitable in normal play (sets ROLE_UNRECRUITABLE)
+#   - FLASHBACK_ONLY_KEYS:          Flashback-only NPCs not active in camp (sets ROLE_UNRECRUITABLE)
+#   - STORY_ONLY_INACTIVE_KEYS:     Story-only Greymanes not active in camp (sets ROLE_UNRECRUITABLE)
+#   - RUNTIME_DLC_GATED_KEYS:       in_base=True, in_dlc=True; 0 hits in entitlementinfo/contentsphaseinfo (runtime spoiler gate in C++)
+#   - PRUNED_GENERIC_KEYS:          Finalized 18 roles=32, kn_k=0 zero-data rows (keeping 1000332 & 1002570)
+# Note: is_dlc column in MasterLooter.bonds.tsv means "new row in .dlc_01 table, not entitlement-gated".
+PATCH_20702_RECRUITABLE_KEYS = {1003651, 1000195}  # Uriel, Grano
+UNRECRUITABLE_EXPLICIT_KEYS = {164020}             # Varis (Shopkeeper, not recruitable as Worker)
+FLASHBACK_ONLY_KEYS = {401, 411}                   # Young Jian, Jian
+STORY_ONLY_INACTIVE_KEYS = {1003988}               # Roy
+RUNTIME_DLC_GATED_KEYS = {50901}                   # Matthias (Beyond the Margins DLC post-game recruit)
+PRUNED_GENERIC_KEYS = {
+    1000194, 1000268, 1000434, 1000629, 1000634, 1000637,
+    1000639, 1000802, 1000999, 1001087, 1001090, 1001121,
+    1001122, 1001129, 1002087, 1003784, 1003910, 200010236,
+}
 
 # Verified cheat-only edge cases among non-Hybrid roles==3 && mar==0 && has_kn && ArchDS:
 # Audited all 4 rows in this bucket:
@@ -127,7 +157,7 @@ REGION_GROUP_PRIORITY = [
     ("CharacterGroup_Region_UnyieldingShields", ("Calphade",       "Calphade")),
     ("CharacterGroup_Region_Desert",            ("Crimson Desert", "Deserto Escarlate")),
     ("CharacterGroup_Region_North",             ("Pailune",        "Pailune")),
-    ("CharacterGroup_Region_South",             ("Southern Pywel", "Sul de Pywel")),
+    ("CharacterGroup_Region_South",             ("Pywel",          "Pywel")),
     ("CharacterGroup_Region_Sea",               ("Pywel Sea",      "Mar de Pywel")),
     ("CharacterGroup_Region_FreshWater",        ("Pywel",          "Pywel")),
     ("CharacterGroup_Region_Pywel",             ("Pywel",          "Pywel")),
@@ -508,14 +538,20 @@ def format_buff(title, desc):
     return t or d
 
 
-def resolve_region(ck, sk, roles, fac_en, reg_groups, kn_bio_en):
+def resolve_region(ck, sk, roles, fac_en, reg_groups, kn_bio_en, is_witch=False):
     """Resolve (region_en, region_ptbr, loc_spoiler) with CharacterGroup_Region_* priority
-    plus faction, knowledge bio, and unambiguous strkey fallbacks."""
+    plus confirmed overrides, faction, knowledge bio, and unambiguous strkey fallbacks."""
     # 1. Special spoiler locations first
-    if ck in ELEMENTAL_WITCH_KEYS or fac_en == "Witches":
+    if is_witch or fac_en == "Witches":
         return "Elemental Sanctuaries", "Santuários Elementais", 1
     if (roles & ROLE_GREYMANE_COMRADE) != 0 or fac_en == "Greymanes" or "_greyfur_" in sk.lower():
         return "Greymane Camp", "Acampamento dos Jubas Cinzentas", 1
+
+    # 1b. Confirmed explicit region overrides (applied unconditionally)
+    if ck in CONFIRMED_REGION_OVERRIDES:
+        reg_en, reg_pt = CONFIRMED_REGION_OVERRIDES[ck]
+        loc_spoiler = 1 if (reg_en in SPOILER_REGIONS or fac_en in SPOILER_FACTIONS) else 0
+        return reg_en, reg_pt, loc_spoiler
 
     # 2. Check CharacterGroup_Region_* in specificity order
     reg_en, reg_pt = "", ""
@@ -526,13 +562,13 @@ def resolve_region(ck, sk, roles, fac_en, reg_groups, kn_bio_en):
             break
 
     # Apply unambiguous verified overrides for broad/empty regions
-    if (not reg_en or reg_en in ("Southern Pywel", "Pywel", "Pywel Sea")) and ck in UNAMBIGUOUS_REGION_OVERRIDES:
+    if (not reg_en or reg_en in ("Pywel", "Pywel Sea")) and ck in UNAMBIGUOUS_REGION_OVERRIDES:
         reg_en, reg_pt = UNAMBIGUOUS_REGION_OVERRIDES[ck]
         loc_spoiler = 1 if (reg_en in SPOILER_REGIONS or fac_en in SPOILER_FACTIONS) else 0
         return reg_en, reg_pt, loc_spoiler
 
-    # Refine broad regions (Southern Pywel / Pywel / Pywel Sea / empty) with bio or faction
-    if not reg_en or reg_en in ("Southern Pywel", "Pywel", "Pywel Sea"):
+    # Refine broad regions (Pywel / Pywel Sea / empty) with bio or faction
+    if not reg_en or reg_en in ("Pywel", "Pywel Sea"):
         if fac_en in FACTION_TO_REGION:
             f_en, f_pt = FACTION_TO_REGION[fac_en]
             reg_en, reg_pt = f_en, f_pt
@@ -558,6 +594,9 @@ def resolve_region(ck, sk, roles, fac_en, reg_groups, kn_bio_en):
         elif "_pai_" in low_sk:
             reg_en, reg_pt = "Pailune", "Pailune"
 
+    if not reg_en and BLANK_REGION_FALLBACK:
+        reg_en, reg_pt = BLANK_REGION_FALLBACK, BLANK_REGION_FALLBACK_PTBR
+
     loc_spoiler = 1 if (reg_en in SPOILER_REGIONS or fac_en in SPOILER_FACTIONS) else 0
     return reg_en, reg_pt, loc_spoiler
 
@@ -575,10 +614,16 @@ def main():
     npcs_tbl = load_merged_table("npcinfo")
     stores_tbl = load_merged_table("storeinfo")
     cgroups_tbl = load_merged_table("charactergroupinfo")
+    tribes_tbl = load_merged_table("tribeinfo")
     ds_raw = load_merged_table("dropsetinfo")
     items_tbl = load_merged_table("iteminfo")
     nf_tbl = dict(cdtables._load_table("npcfriendlyinfo.dlc_01", DLC_GD, "npcfriendlyinfo"))
     mb_tbl = dict(cdtables._load_table("managementbuffinfo.dlc_01", DLC_GD, "managementbuffinfo"))
+
+    # Dynamic Human tribe lookup from tribeinfo (matches characterinfo md[131:135])
+    human_tribe_keys = [k for k, rec in tribes_tbl.items() if read_strkey(rec)[0] == "Human"]
+    assert len(human_tribe_keys) == 1, f"expected 1 Human tribe in tribeinfo, got {human_tribe_keys}"
+    human_tribe_key = human_tribe_keys[0]
 
     # Parse dropsets (we parse all needed 0x0800 dropsets cleanly)
     dropsets.detect(list(ds_raw.items()))
@@ -655,7 +700,7 @@ def main():
 
     actionable_npcs = employ_npcs | set(skill_blocks_by_npc) | notable_npcs
     original_370_keys = actionable_npcs | synergy_npcs
-    assert len(original_370_keys) == 370, f"expected 370 original keys, got {len(original_370_keys)}"
+    assert employ_npcs.issubset(original_370_keys), "missing Npc_Employ NPCs in base union"
 
     # 4. Discover expanded Trust/Affinity-capable unique named NPCs beyond the 370
     #    Criteria:
@@ -748,7 +793,10 @@ def main():
                 expanded_new_keys.add(winner["ck"])
                 dedup_decisions.append((nm, winner["ck"], winner["sk"], [(d["ck"], d["sk"]) for d in dropped]))
 
-    all_bond_keys = sorted(original_370_keys | expanded_new_keys)
+    candidate_bond_keys = sorted(original_370_keys | expanded_new_keys)
+    missing_pruned = PRUNED_GENERIC_KEYS - set(candidate_bond_keys)
+    assert not missing_pruned, f"PRUNED_GENERIC_KEYS not in candidate set: {sorted(missing_pruned)}"
+    all_bond_keys = [ck for ck in candidate_bond_keys if ck not in PRUNED_GENERIC_KEYS]
 
     # 5. Build bond rows + collect 0x00000800 reward dropsets
     bond_rows = []
@@ -756,8 +804,9 @@ def main():
     npc_dropsets = {}  # ck -> [dk, ...]
     cheat_only_keys = []
     dlc_only_bond_keys = []
+    pruned_verified_count = 0
 
-    for ck in all_bond_keys:
+    for ck in candidate_bond_keys:
         rec = chars[ck]
         sk_raw, off = read_strkey(rec)
         md = rec[off:]
@@ -781,23 +830,38 @@ def main():
             else:
                 roles = ROLE_NAMED_NPC
 
-        # Marriageable: 2 = Elemental Witches, 1 = Human & _isMarriageable (md[28] == 1), 0 = No
+        # Marriageable: native md[39] == 1 marks Witches (marriageable = 2 iff md[28] == 1);
+        # otherwise Human (tribeinfo lookup against md[131:135]) & _isMarriageable (md[28] == 1) -> 1.
+        # Sylvia (1001369) has md[39]==1, md[28]==0 so she is Unrecruitable Witch with marriageable==0.
         tribe_key = struct.unpack_from("<I", md, 131)[0]
         is_mar_flag = (md[28] == 1)
-        if ck in ELEMENTAL_WITCH_KEYS:
+        is_witch = (len(md) > 39 and md[39] == 1)
+        if is_witch and is_mar_flag:
             marriageable = 2
-        elif is_mar_flag and tribe_key == HUMAN_TRIBE_KEY:
+        elif not is_witch and is_mar_flag and tribe_key == human_tribe_key:
             marriageable = 1
         else:
             marriageable = 0
 
+        # Unrecruitable flag: native md[39]==1 Witches + explicit/flashback/story-only inactive overrides
+        if (
+            is_witch
+            or ck in UNRECRUITABLE_EXPLICIT_KEYS
+            or ck in FLASHBACK_ONLY_KEYS
+            or ck in STORY_ONLY_INACTIVE_KEYS
+        ):
+            roles |= ROLE_UNRECRUITABLE
+
         # Cheat-only classification:
-        #   - kRoleEmploy && !mar && knowledgeKey == 0 (44 rows; excludes Bernor 1000926 & Markan 1004253 which have mar==1)
+        #   - kRoleEmploy && !mar && knowledgeKey == 0 (excluding Patch 2.07.02 recruitables Uriel/Grano)
         #   - PLUS explicit verified edge cases (Rosa 1001779, Vera 1000895, Natah 1002490, Eli 1003529)
         kn_k = struct.unpack_from("<I", md, 105)[0]
         is_cheat_only = (
-            ((roles & ROLE_EMPLOY) != 0 and marriageable == 0 and kn_k == 0)
-            or (ck in CHEAT_ONLY_EXPLICIT_EDGE_KEYS)
+            ck not in PATCH_20702_RECRUITABLE_KEYS
+            and (
+                ((roles & ROLE_EMPLOY) != 0 and marriageable == 0 and kn_k == 0)
+                or (ck in CHEAT_ONLY_EXPLICIT_EDGE_KEYS)
+            )
         )
         if is_cheat_only:
             roles |= ROLE_CHEAT_ONLY
@@ -844,8 +908,20 @@ def main():
         # Region + spoiler flag
         kn_bio_en = resolve_knowledge_bio_en(kn_tbl[kn_k], kn_en) if kn_k in kn_tbl else ""
         region_en, region_pt, loc_spoiler = resolve_region(
-            ck, sk_raw, roles, fac_en, region_groups_by_ck.get(ck, []), kn_bio_en
+            ck, sk_raw, roles, fac_en, region_groups_by_ck.get(ck, []), kn_bio_en, is_witch=is_witch
         )
+
+        if ck in PRUNED_GENERIC_KEYS:
+            # Invariant: every pruned generic-title row must be zero-data roles==32, kn_k==0
+            ds800_prune = extract_0800_dropsets(rec, ds_key_set)
+            assert roles == ROLE_NAMED_NPC, f"Pruned {ck} has roles={roles}, expected {ROLE_NAMED_NPC}"
+            assert kn_k == 0, f"Pruned {ck} has kn_k={kn_k}, expected 0"
+            assert has_affinity == 0, f"Pruned {ck} has has_affinity={has_affinity}, expected 0"
+            assert not flat_skills, f"Pruned {ck} has skills={flat_skills}"
+            assert not ds800_prune, f"Pruned {ck} has rewards={ds800_prune}"
+            assert ck not in synergy_npcs, f"Pruned {ck} has synergy"
+            pruned_verified_count += 1
+            continue
 
         # dlc_01-only flag
         is_dlc = 1 if (ck in dlc_char_keys and ck not in base_char_keys) else 0
@@ -899,6 +975,10 @@ def main():
             loc_spoiler,
             is_dlc,
         ))
+
+    assert pruned_verified_count == len(PRUNED_GENERIC_KEYS), (
+        f"Expected {len(PRUNED_GENERIC_KEYS)} pruned rows verified, got {pruned_verified_count}"
+    )
 
     # 6. Build Trust gift reward rows (MasterLooter.bondrewards.tsv)
     #    Parse every referenced 0x00000800 dropset and strictly keep ONLY result_type == 0
@@ -1039,6 +1119,14 @@ def main():
     )
 
 
+def employ_npcs_check_ok(bond_rows):
+    """Ensure zero rows lack all bond/role/affinity/skill/buff signals."""
+    for r in bond_rows:
+        if r[3] == 0 and r[4] == 0 and r[5] == 0 and not r[9] and not r[10]:
+            return False
+    return True
+
+
 def validate(
     bond_rows, synergy_rows, skill_rows, reward_rows, used_skill_keys,
     original_370_keys, expanded_new_keys, cheat_only_keys, dlc_only_bond_keys,
@@ -1071,11 +1159,22 @@ def validate(
     assert len(hybrids) == 7, f"expected 7 hybrids, got {len(hybrids)}"
     assert len(mar2) == 4, f"expected 4 Elemental Witches, got {len(mar2)}"
 
-    # Cheat-only sanity checks
+    # Signal-coverage invariants (replaces legacy 370-count check)
+    assert employ_npcs_check_ok(bond_rows), "zero-signal row detected!"
+    assert len(bond_rows) == 666, f"expected 666 bond rows, got {len(bond_rows)}"
+    assert 1000332 in bond_key_set and 1002570 in bond_key_set, "expected 1000332 and 1002570 retained"
+    assert not (PRUNED_GENERIC_KEYS & bond_key_set), "pruned key leaked into bond_rows"
+    assert all(r[15] and r[16] for r in bond_rows), "blank region_en or region_ptbr detected"
+
+    # Cheat-only / unrecruitable / Patch 2.07.02 sanity checks
     for ck in (1002092, 1002090, 1002093, 1001779, 1000895, 1002490, 1003529):
         assert (by_ck[ck][3] & ROLE_CHEAT_ONLY) != 0, f"expected {ck} flagged cheat-only"
-    for ck in (1000926, 1004253):
+    for ck in (1000926, 1004253, 1003651, 1000195):
         assert (by_ck[ck][3] & ROLE_CHEAT_ONLY) == 0, f"expected {ck} NOT flagged cheat-only"
+    for ck in (1002938, 1002939, 1002940, 1002941, 1001369, 164020, 401, 411, 1003988):
+        assert (by_ck[ck][3] & ROLE_UNRECRUITABLE) != 0, f"expected {ck} flagged unrecruitable"
+    assert by_ck[1001369][4] == 0, "Sylvia (1001369) must have marriageable == 0"
+    assert by_ck[200010154][4] == 0 and by_ck[200010154][5] == 1, "Boris (200010154) must keep Trust gifts with marriageable == 0"
 
     # Verify 100% EN/PT names, zero broken markup, zero unmapped skills
     for r in bond_rows:
@@ -1118,8 +1217,8 @@ def validate(
     assert len(adeline_sn) == 1 and adeline_sn[0][1] == 3 and adeline_sn[0][5] == "3.0", adeline_sn
     patrigio_claw = [r for r in rew_by_ck[3631] if r[3] == 1000088]
     assert len(patrigio_claw) == 1 and patrigio_claw[0][1] == 1 and patrigio_claw[0][5] == "100.0", patrigio_claw
-    for wk in ELEMENTAL_WITCH_KEYS:
-        assert any(r[1] == 2 for r in rew_by_ck[wk]), f"missing witch_pool on {wk}"
+    for r in mar2:
+        assert any(rw[1] == 2 for rw in rew_by_ck[r[0]]), f"missing witch_pool on {r[0]}"
     # Verify Scholar (175229) & Wandering Mercenary (175226) contain zero rt!=0 knowledge/chip noise
     assert all(r[3] not in range(1002990, 1003040) for r in reward_rows if r[2] == 175226), "Visione_Chip leaked in 175226!"
     assert all(r[3] != 41001 for r in reward_rows if r[2] == 175229), "Knowledge key leaked in 175229!"

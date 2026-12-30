@@ -726,10 +726,10 @@ static void ChecklistAndPins(const std::wstring& appdata)
     Check(Checklist::TranslateQuestListPtBr("Unknown Group - Unknown Quest") ==
           "Unknown Group - Unknown Quest",
           "Checklist::TranslateQuestListPtBr falls back to English when missing");
-    Check(!Checklist::SourcesOf(53).empty() && Checklist::SourcesOf(53).find("Fabricar:") != std::string::npos,
-          "Checklist::SourcesOf includes enriched PT-BR obtainment details");
-    const size_t posShop53 = Checklist::SourcesOf(53).find("Loja:");
-    const size_t posCraft53 = Checklist::SourcesOf(53).find("Fabricar:");
+    Check(!Checklist::SourcesOf(53).empty() && Checklist::SourcesOf(53).find("Craft:") != std::string::npos,
+          "Checklist::SourcesOf includes canonical English obtainment details");
+    const size_t posShop53 = Checklist::SourcesOf(53).find("Shop:");
+    const size_t posCraft53 = Checklist::SourcesOf(53).find("Craft:");
     Check(posShop53 != std::string::npos && posCraft53 != std::string::npos,
           "SourcesOf includes direct and crafting acquisition methods");
     Check(Checklist::SubCategoryCount(ChecklistCat::MountsPets) == 4,
@@ -2657,7 +2657,7 @@ static void KnowledgeSyncTests()
     constexpr size_t kSingleN   = sizeof(knowledge::kSingleKnowledgeToItem) / sizeof(knowledge::kSingleKnowledgeToItem[0]);
     constexpr size_t kMultiN    = sizeof(knowledge::kMultiKnowledgeItems) / sizeof(knowledge::kMultiKnowledgeItems[0]);
     constexpr size_t kMultiKeyN = sizeof(knowledge::kMultiKnowledgeKeys) / sizeof(knowledge::kMultiKnowledgeKeys[0]);
-    Check(kSingleN == 830, "Knowledge: exactly 830 single-key 1-to-1 items");
+    Check(kSingleN == 1089, "Knowledge: exactly 1089 single-key 1-to-1 items (830 + 259 Visione_Chip)");
     Check(kMultiN == 29, "Knowledge: exactly 29 multi-page ALL-required items");
     Check(kMultiKeyN == 148, "Knowledge: exactly 148 required keys across 29 multi-page items");
 
@@ -4635,12 +4635,12 @@ static void BondsV170Tests(const std::wstring& appdata)
     const auto& all = Bonds::All();
     const auto& syns = Bonds::Synergies();
     const auto& sks = Bonds::Skills();
-    Check(static_cast<int>(all.size()) == 684, "Bonds: 684 total deduplicated unique named NPCs");
+    Check(static_cast<int>(all.size()) == 666, "Bonds: 666 total deduplicated unique named NPCs");
     Check(Bonds::ActionableTotalCount() == 303, "Bonds: 303 actionable NPCs");
-    Check(Bonds::WorkerTotalCount() == 278, "Bonds: 278 workers");
+    Check(Bonds::WorkerTotalCount() == 277, "Bonds: 277 workers (Varis 164020 excluded)");
     Check(Bonds::NotableTotalCount() == 32, "Bonds: 32 notables");
     Check(Bonds::HybridTotalCount() == 7, "Bonds: 7 hybrids");
-    Check(Bonds::CheatOnlyTotalCount() == 48, "Bonds: 48 cheat-only recruitables");
+    Check(Bonds::CheatOnlyTotalCount() == 46, "Bonds: 46 cheat-only recruitables (Uriel/Grano cleared)");
     Check(static_cast<int>(syns.size()) == 153, "Bonds: 153 synergy pairs");
     Check(static_cast<int>(sks.size()) == 57, "Bonds: 57 management skills");
 
@@ -4674,7 +4674,7 @@ static void BondsV170Tests(const std::wstring& appdata)
     }
     Check(marHuman == 176 && marWitch == 4 && (marHuman + marWitch) == 180,
           "Bonds: 180 marriageable (176 Human + 4 Elemental Witches)");
-    Check(giftMapped == 594, "Bonds: 594 gift-mapped NPCs (Boris affinity removed)");
+    Check(giftMapped == 595, "Bonds: 595 gift-mapped NPCs (Boris 200010154 Trust gifts restored; HasRomanceUi==false)");
     Check(Bonds::GiftGroupTableCount() == 64 && unresolvedGroups == 0 && !rawGrpOrHexLeak,
           "Bonds: all 64 gift groups resolved with zero raw grp:/0x leaks");
 
@@ -4757,14 +4757,15 @@ static void BondsV170Tests(const std::wstring& appdata)
             seenAll.insert(n->charKey);
             if (n->charKey == 50901u) ++matthiasHits;
         }
-        Check(static_cast<int>(resAll.size()) == 636 &&
-              seenAll.size() == 636u && matthiasHits == 1,
-              "Bonds: All Named sub-tab returns 636 non-cheat-only deduplicated NPCs (50901 Matthias once)");
+        Check(static_cast<int>(resAll.size()) == 665 &&
+              seenAll.size() == 665u && matthiasHits == 0,
+              "Bonds: All sub-tab defaults to showCheatOnly=true, 665 NPCs (unrecruited 50901 Matthias strictly hidden)");
 
         Bonds::BondFilter fHyb;
         fHyb.subTab = Bonds::BondSubTab::All;
         fHyb.onlyHybrids = true;
-        Check(static_cast<int>(Bonds::QueryNpcs(fHyb).size()) == 7, "Bonds: onlyHybrids filter returns 7");
+        Check(static_cast<int>(Bonds::QueryNpcs(fHyb).size()) == 6,
+              "Bonds: onlyHybrids filter returns 6 while unrecruited 50901 Matthias is hidden (7 total)");
 
         Bonds::BondFilter fMar;
         fMar.subTab = Bonds::BondSubTab::All;
@@ -4777,14 +4778,16 @@ static void BondsV170Tests(const std::wstring& appdata)
         const auto resFav = Bonds::QueryNpcs(fFav);
         Check(resFav.size() == 1 && resFav[0]->charKey == 439u, "Bonds: onlyFavorites returns Lauren");
 
-        // Accent-folded search (Portuguese diacritics & gift group search)
+        // Accent-folded search (Portuguese diacritics & gift group search in PT-BR mode)
         Bonds::BondFilter fAccent;
         fAccent.subTab = Bonds::BondSubTab::All;
+        fAccent.ptBr = true;
         fAccent.query = "Culinaria"; // folds to match "Culinária"
         Check(!Bonds::QueryNpcs(fAccent).empty(), "Bonds: accent-folded search 'Culinaria' matches PT-BR 'Culinária'");
 
         Bonds::BondFilter fGift;
         fGift.subTab = Bonds::BondSubTab::All;
+        fGift.ptBr = true;
         fGift.query = "Calices"; // folds to match "Cálices" gift group
         Check(!Bonds::QueryNpcs(fGift).empty(), "Bonds: accent-folded search 'Calices' matches gift group 'Cálices'");
 
@@ -4935,7 +4938,8 @@ static void V170LiveFixTests()
         fPt.ptBr   = true;
         fPt.showCheatOnly = true;
         const auto ptList = Bonds::QueryNpcs(fPt);
-        Check(ptList.size() == 684u, "Bonds PT-BR sort: All Named list (incl. cheat-only) has 684 NPCs");
+        Check(ptList.size() == 665u,
+              "Bonds PT-BR sort: All Named list (incl. cheat-only) has 665 NPCs while unrecruited 50901 Matthias is hidden (666 total)");
 
         bool ptSorted = true;
         int idxEdelynPt = -1, idxOldrenPt = -1, idxAbbessPt = -1, idxAdrianPt = -1, idxAldenPt = -1, idxAlexiusPt = -1;
@@ -4951,7 +4955,7 @@ static void V170LiveFixTests()
             else if (ptList[i]->nameEn == "Alden") idxAldenPt = static_cast<int>(i);
             else if (ptList[i]->nameEn == "Alexius") idxAlexiusPt = static_cast<int>(i);
         }
-        Check(ptSorted, "Bonds PT-BR sort: all 684 NPCs strictly ordered by accent-folded PT-BR display name");
+        Check(ptSorted, "Bonds PT-BR sort: all 666 NPCs strictly ordered by accent-folded PT-BR display name");
         Check(idxEdelynPt > idxAdrianPt && idxAbbessPt >= 0 && idxAdrianPt > idxAbbessPt,
               "Bonds PT-BR sort: Edelyn (EN Adeline) sorts under E, NOT between Abadessa Marina and Adrian Alfonso");
         Check(idxOldrenPt > idxAlexiusPt && idxAldenPt >= 0 && idxAlexiusPt > idxAldenPt,
@@ -5451,11 +5455,17 @@ static void BondsOption3Tests()
               adeline && adeline->IsCheatOnly() && caspar && caspar->IsCheatOnly() && ella && ella->IsCheatOnly(),
               "Bonds Option 3: Adeline/Caspar/Ella + Rosa/Vera/Natah/Eli are flagged kRoleCheatOnly");
 
-        // Default showCheatOnly = false hides unmet/unfavorited cheat-only NPCs
+        // Default showCheatOnly = true (additive default ON); turning it OFF hides unmet/unfavorited cheat-only NPCs
         Bonds::BondFilter fDef;
         fDef.subTab = Bonds::BondSubTab::All;
-        Check(!fDef.showCheatOnly, "Bonds Option 3: BondFilter::showCheatOnly defaults to false");
-        const auto defList = Bonds::QueryNpcs(fDef);
+        Check(fDef.showCheatOnly, "Bonds v1.7.1: BondFilter::showCheatOnly defaults to true (additive)");
+        const auto onList = Bonds::QueryNpcs(fDef);
+        Check(static_cast<int>(onList.size()) == 665,
+              "Bonds v1.7.1: default Show Cheat-Only ON reveals 665 NPCs (unrecruited 50901 Matthias hidden)");
+
+        Bonds::BondFilter fHide = fDef;
+        fHide.showCheatOnly = false;
+        const auto defList = Bonds::QueryNpcs(fHide);
         bool sawAdelineDef = false, sawBernorDef = false;
         for (const auto* n : defList)
         {
@@ -5463,12 +5473,12 @@ static void BondsOption3Tests()
             if (n->charKey == 1000926u) sawBernorDef = true;
         }
         Check(!sawAdelineDef && sawBernorDef,
-              "Bonds Option 3: default Show Cheat-Only OFF hides unmet Adeline while keeping Bernor");
+              "Bonds v1.7.1: Show Cheat-Only OFF hides unmet Adeline while keeping Bernor");
 
         // Once met or favorited via cheats, Adeline/Rosa stay visible even with Show Cheat-Only OFF!
         Bonds::SetStatus(1002092u, Bonds::kStatusMet);
         Bonds::SetFlag(1001779u, Bonds::kFlagFavorite, true);
-        const auto afterCheatList = Bonds::QueryNpcs(fDef);
+        const auto afterCheatList = Bonds::QueryNpcs(fHide);
         bool sawAdelineMet = false, sawRosaFav = false, sawCasparHidden = false;
         for (const auto* n : afterCheatList)
         {
@@ -5479,14 +5489,7 @@ static void BondsOption3Tests()
         Check(sawAdelineMet && sawRosaFav && !sawCasparHidden,
               "Bonds Option 3: Show Cheat-Only OFF preserves already-met Adeline & favorited Rosa while hiding unmet Caspar");
 
-        // Turning Show Cheat-Only ON reveals all 684 NPCs (incl. Caspar)
-        Bonds::BondFilter fOn = fDef;
-        fOn.showCheatOnly = true;
-        const auto onList = Bonds::QueryNpcs(fOn);
-        Check(static_cast<int>(onList.size()) == 684,
-              "Bonds Option 3: Show Cheat-Only ON reveals all 684 NPCs");
-
-        // Exclusive "Show Cheat-Only" button (UI sets showCheatOnly + onlyCheatOnly): ONLY cheat NPCs, immediately
+        // Legacy exclusive flag compatibility check
         Bonds::BondFilter fEx = fDef;
         fEx.showCheatOnly = true;
         fEx.onlyCheatOnly = true;
@@ -5500,14 +5503,13 @@ static void BondsOption3Tests()
         Check(exAllCheat && exSawAdeline &&
               static_cast<int>(exList.size()) == Bonds::CheatOnlyTotalCount() &&
               exList.size() < onList.size() && exList.size() != afterCheatList.size(),
-              "Bonds Cheat-Only fix: exclusive toggle lists ONLY cheat-only NPCs (incl. Adeline) and visibly changes the list");
+              "Bonds Cheat-Only fix: exclusive flag still filters cheat-only NPCs for back-compat");
 
-        // Cache-key regression: toggling the flag alone must change the query result (UI marks cache dirty on click)
         Bonds::BondFilter fOff = fEx;
         fOff.showCheatOnly = false;
         fOff.onlyCheatOnly = false;
         Check(Bonds::QueryNpcs(fOff).size() == afterCheatList.size(),
-              "Bonds Cheat-Only fix: turning the toggle off restores the default list");
+              "Bonds Cheat-Only fix: turning the toggle off restores the hidden list");
 
         // Tab + region dropdown follow the exclusive flag
         Bonds::BondFilter fExW = fEx;
@@ -5536,8 +5538,8 @@ static void BondsOption3Tests()
             if (!n->HasUniqueReward()) allHaveUnique = false;
             if (n->charKey == 3631u) sawPatrigio = true;
         }
-        Check(allHaveUnique && sawPatrigio && static_cast<int>(uList.size()) == 15,
-              "Bonds Option 3: trustGiftFilter=2 (Unique 100%) returns all 15 unique gift NPCs incl. Patrigio");
+        Check(allHaveUnique && sawPatrigio && static_cast<int>(uList.size()) == 14,
+              "Bonds Option 3: trustGiftFilter=2 (Unique 100%) returns 14 visible unique gift NPCs incl. Patrigio while unrecruited 50901 Matthias is hidden (15 total)");
 
         Bonds::BondFilter fWitch;
         fWitch.subTab = Bonds::BondSubTab::All;
@@ -5632,7 +5634,7 @@ static void BondsOption3Tests()
             if (n.IsSynergyOnly() && n.IsShopkeeper()) ++synOnlyWithShop;
         }
         Check(Bonds::kRoleShopkeeper == 128u && shopCount == 276,
-              "Bonds Stage 2: kRoleShopkeeper (128u) matches 276/684 active store vendors");
+              "Bonds Stage 2: kRoleShopkeeper (128u) matches 276/666 active store vendors");
         Check(synOnlyCount == 67 && synOnlyWithShop == 47,
               "Bonds Stage 2: IsSynergyOnly() mask ignores kRoleCheatOnly | kRoleShopkeeper (67 total, 47 shopkeepers)");
 
@@ -5716,8 +5718,8 @@ static void BondsOption3Tests()
                 borisManualLive.liveRecruited = false;
                 Check(Bonds::EvaluateCeremonyPool(*boris, recSt, borisManualLive) == Bonds::CeremonyPoolStatus::None,
                       "Bonds v1.7.1: Boris (manual Recruited, liveFriendly>=50) excluded from Festival Pool");
-                Check(Bonds::EvaluateCeremonyPool(*boris, emptySt, borisManualLive) == Bonds::CeremonyPoolStatus::IneligibleInPool,
-                      "Bonds v1.7.1: unrecruited non-marriageable Boris at Trust 75 is IneligibleInPool");
+                Check(Bonds::EvaluateCeremonyPool(*boris, emptySt, borisManualLive) == Bonds::CeremonyPoolStatus::EligibleInPool,
+                      "Bonds v1.7.1: unrecruited non-marriageable Boris at Trust 75 is EligibleInPool (decoupled from marriageable)");
 
                 Bonds::BondLiveState comradeLive{};
                 comradeLive.synced = true;
@@ -6086,22 +6088,22 @@ static void Qol4FeaturesTests(const std::wstring& appdata)
                                                        : strcmp(subPt, adeline->nameEn.c_str()) == 0,
                   "QoL4: SecondaryName shown in PT-BR mode when distinct");
 
-            // Search matches both nameEn and namePtBr regardless of UI language
+            // Search is language-split: EN matches EN fields only, PT-BR matches PT-BR fields only (numeric charKey in both)
             Bonds::BondFilter fEn;
             fEn.ptBr = false;
             fEn.showCheatOnly = true;
-            fEn.query = adeline->namePtBr;
-            const auto hitPtInEn = Bonds::QueryNpcs(fEn);
-            bool foundByPtInEn = false;
-            for (const auto* n : hitPtInEn)
-                if (n->charKey == adeline->charKey) foundByPtInEn = true;
             fEn.query = adeline->nameEn;
             const auto hitEnInEn = Bonds::QueryNpcs(fEn);
             bool foundByEnInEn = false;
             for (const auto* n : hitEnInEn)
                 if (n->charKey == adeline->charKey) foundByEnInEn = true;
-            Check(foundByPtInEn && foundByEnInEn,
-                  "QoL4: search matches both EN and PT-BR names regardless of active UI language");
+            fEn.query = std::to_string(adeline->charKey);
+            const auto hitKeyInEn = Bonds::QueryNpcs(fEn);
+            bool foundByKeyInEn = false;
+            for (const auto* n : hitKeyInEn)
+                if (n->charKey == adeline->charKey) foundByKeyInEn = true;
+            Check(foundByEnInEn && foundByKeyInEn,
+                  "Bonds v1.7.1: search matches active-language name and numeric charKey");
         }
     }
 
@@ -6537,6 +6539,199 @@ static void PlacedInteriorHousingGuardTests()
           "HousingGuard: IsExcludedCampOrSceneryPrefab preserves recipe prefab");
 }
 
+static void Stage4V171PinCatalogTests()
+{
+    // 1. itemcoords.v2.tsv 10-column parsing (pywel vs abyss, y_trusted, region_id/region_en, ref_id)
+    //    + legacy 5-column backward compatibility + canonical English source mapping.
+    {
+        uint32_t k = 0;
+        Checklist::ItemCoord c{};
+        Check(Checklist::ParseItemCoordLine(
+                  "1\tchest\tpywel\t-10640.9\t600.6\t-3832.5\t1\t1201\tHernand Town\tref_42", &k, &c) &&
+                  k == 1u && c.source == "chest" && c.layer == Checklist::CoordLayer::Pywel &&
+                  !c.IsAbyss() && std::fabs(c.x - (-10640.9f)) < 0.1f && std::fabs(c.y - 600.6f) < 0.1f &&
+                  std::fabs(c.z - (-3832.5f)) < 0.1f && c.yTrusted &&
+                  c.regionId == 1201u && c.regionEn == "Hernand Town" && c.refId == "ref_42",
+              "Stage4: ParseItemCoordLine parses 10-column pywel row");
+
+        uint32_t kAbyss = 0;
+        Checklist::ItemCoord cAbyss{};
+        Check(Checklist::ParseItemCoordLine(
+                  "99001\tworld\tabyss\t-2872.5\t1845.0\t-9627.0\t0\t9001\tAbyss Nexus\t", &kAbyss, &cAbyss) &&
+                  kAbyss == 99001u && cAbyss.source == "world" && cAbyss.IsAbyss() && !cAbyss.yTrusted &&
+                  cAbyss.regionId == 9001u && cAbyss.regionEn == "Abyss Nexus" && cAbyss.refId.empty(),
+              "Stage4: ParseItemCoordLine parses 10-column abyss row with y_trusted=0");
+
+        uint32_t kLegacy = 0;
+        Checklist::ItemCoord cLegacy{};
+        Check(Checklist::ParseItemCoordLine("777\tBau\t100.0\t200.0\t300.0", &kLegacy, &cLegacy) &&
+                  kLegacy == 777u && cLegacy.source == "chest" && !cLegacy.IsAbyss() &&
+                  std::fabs(cLegacy.y - 200.0f) < 0.1f,
+              "Stage4: ParseItemCoordLine remains backward-compatible with 5-column legacy row");
+
+        Check(Checklist::CanonicalCoordSource("Loja") == "shop" &&
+                  Checklist::CanonicalCoordSource("Ferreiro") == "blacksmith" &&
+                  Checklist::CanonicalCoordSource("Recuperar") == "recover" &&
+                  Checklist::CanonicalCoordSource("Expedicao") == "expedition" &&
+                  Checklist::CanonicalCoordSource("Pesquisa") == "research" &&
+                  Checklist::CanonicalCoordSource("Mundo") == "world" &&
+                  Checklist::CanonicalCoordSource("Mapa") == "map",
+              "Stage4: CanonicalCoordSource normalizes all legacy PT-BR tokens to canonical English");
+        Check(strcmp(Checklist::CoordSourceLabelKey("shop"), "Shop / Vendor") == 0 &&
+                  strcmp(Checklist::CoordSourceLabelKey("chest"), "Chest") == 0 &&
+                  strcmp(Checklist::CoordSourceLabelKey("world"), "World") == 0 &&
+                  strcmp(Checklist::CoordSourceLabelKey("blacksmith"), "Blacksmith") == 0,
+              "Stage4: CoordSourceLabelKey maps canonical English sources to TR() label keys");
+    }
+
+    // 2. itemsources.v2.tsv canonical English prefix parsing + zero PT-BR fallback breakage.
+    {
+        Check(Checklist::PassesSourceFilter("Shop: Grover (Bank)", 1, false),
+              "Stage4: PassesSourceFilter matches English Shop: prefix");
+        Check(Checklist::PassesSourceFilter("Chest/Box: Strongbox (100%)", 2, false),
+              "Stage4: PassesSourceFilter matches English Chest/Box: prefix");
+        Check(Checklist::PassesSourceFilter("Map location: Chest (1 point, e.g.: -10641, -3833)", 2, false),
+              "Stage4: PassesSourceFilter matches English Map location: prefix");
+        Check(Checklist::PassesSourceFilter("Drop: Punter (100%)|Steal: Beggar", 3, false),
+              "Stage4: PassesSourceFilter matches English Drop:/Steal: prefixes");
+        Check(Checklist::PassesSourceFilter("Quest: Trials of Kindness|Expedition: Oakenshield Manor", 4, false),
+              "Stage4: PassesSourceFilter matches English Quest:/Expedition: prefixes");
+        Check(Checklist::PassesSourceFilter("Craft: Alchemy Cauldron (Gold Ore x3)|Blueprint (site): Test", 5, false),
+              "Stage4: PassesSourceFilter matches English Craft:/Blueprint (site): prefixes");
+        Check(Checklist::PassesSourceFilter("Trust: Balder's Family|Gift: Aldric", 6, false),
+              "Stage4: PassesSourceFilter matches English Trust:/Gift: prefixes");
+        Check(Checklist::PassesSourceFilter("Capture/Fishing: River|World gather: Herb|Research: Camp", 7, false),
+              "Stage4: PassesSourceFilter matches English Capture/Fishing:/World gather:/Research: prefixes");
+        Check(Checklist::PassesSourceFilter("Recover: Lost NPC|Starting gear: Hero", 8, false),
+              "Stage4: PassesSourceFilter places Recover:/Starting gear: in Other (group 8)");
+        Check(Checklist::PassesSourceFilter("Loja: Vendedor|Fabricar: Forja|Missao: Teste", 1, false) &&
+                  Checklist::PassesSourceFilter("Loja: Vendedor|Fabricar: Forja|Missao: Teste", 4, false) &&
+                  Checklist::PassesSourceFilter("Loja: Vendedor|Fabricar: Forja|Missao: Teste", 5, false),
+              "Stage4: PassesSourceFilter keeps PT-BR legacy prefix compatibility");
+
+        const std::string picked = MapOverlayUtil::SelectTooltipSourceSegment(
+            "Craft: Forge / Anvil (Iron Sword x1, Coal x2)|Chest/Box: Ancient Chest (100%)",
+            "Iron Sword");
+        Check(picked == "Chest/Box: Ancient Chest (100%)",
+              "Stage4: SelectTooltipSourceSegment skips self-referential English Craft: segment");
+    }
+
+    // 3. Pywel vs. Abyss layer filtering & ΔY elevation formatting.
+    {
+        Check(MapOverlayUtil::ResolveLayerMask(0, true, 600.0f) == MapOverlayUtil::kLayerBitPywel,
+              "Stage4: Auto layer filter selects Pywel below 1200 m");
+        Check(MapOverlayUtil::ResolveLayerMask(0, true, 1850.0f) == MapOverlayUtil::kLayerBitAbyss,
+              "Stage4: Auto layer filter selects Abyss at >= 1200 m");
+        Check(MapOverlayUtil::ResolveLayerMask(1, true, 1850.0f) == MapOverlayUtil::kLayerBitPywel,
+              "Stage4: Manual Pywel override stays Pywel even at 1850 m");
+        Check(MapOverlayUtil::ResolveLayerMask(2, true, 600.0f) == MapOverlayUtil::kLayerBitAbyss,
+              "Stage4: Manual Abyss override stays Abyss even at 600 m");
+        Check(MapOverlayUtil::ResolveLayerMask(3, true, 600.0f) == MapOverlayUtil::kLayerBitAll,
+              "Stage4: Manual All override enables both Pywel and Abyss");
+
+        // SpatialIndex separates Pywel surface pins from Abyss sky pins via layerMask
+        ItemDb::Load();
+        const auto& all = ItemDb::All();
+        if (all.size() >= 2)
+        {
+            RadarCache::SpatialIndex idx;
+            Checklist::CoordEntry ePywel{};
+            ePywel.key = all[0].key; ePywel.source = "world"; ePywel.x = 10.0f; ePywel.y = 600.0f; ePywel.z = 10.0f;
+            ePywel.layer = Checklist::CoordLayer::Pywel; ePywel.yTrusted = true; ePywel.regionEn = "Hernand Town";
+            Checklist::CoordEntry eAbyss{};
+            eAbyss.key = all[1].key; eAbyss.source = "world"; eAbyss.x = 12.0f; eAbyss.y = 1900.0f; eAbyss.z = 12.0f;
+            eAbyss.layer = Checklist::CoordLayer::Abyss; eAbyss.yTrusted = false; eAbyss.regionEn = "Abyss Nexus";
+            idx.RebuildFromCoords({ ePywel, eAbyss });
+
+            RadarCache::StaticQuery sq{};
+            sq.px = 10.0f; sq.pz = 10.0f; sq.radius = 50.0f;
+            sq.hideOwned = false; sq.hideDeferred = false; sq.hideOpenedChests = false; sq.acquireOnly = true;
+
+            sq.layerMask = MapOverlayUtil::kLayerBitPywel;
+            const auto& pyRes = idx.QueryStatic(sq, 1, 1);
+            Check(pyRes.size() == 1 && pyRes[0].key == ePywel.key && pyRes[0].regionEn == "Hernand Town",
+                  "Stage4: SpatialIndex Pywel mask hides 1900m Abyss sky pin");
+
+            sq.layerMask = MapOverlayUtil::kLayerBitAbyss;
+            const auto& abRes = idx.QueryStatic(sq, 1, 1);
+            Check(abRes.size() == 1 && abRes[0].key == eAbyss.key && abRes[0].layer == Checklist::CoordLayer::Abyss,
+                  "Stage4: SpatialIndex Abyss mask returns only Abyss pin");
+
+            sq.layerMask = MapOverlayUtil::kLayerBitAll;
+            const auto& allRes = idx.QueryStatic(sq, 1, 1);
+            Check(allRes.size() == 2,
+                  "Stage4: SpatialIndex All mask returns both Pywel and Abyss pins");
+        }
+
+        // ΔY elevation delta formatting
+        Check(MapOverlayUtil::FormatElevationDelta(619.9f, 600.0f, true).empty(),
+              "Stage4: FormatElevationDelta suppresses |ΔY| < 20 m");
+        Check(MapOverlayUtil::FormatElevationDelta(1773.0f, 600.0f, true) == "\xE2\x96\xB2 +1173 m",
+              "Stage4: FormatElevationDelta formats trusted positive ΔY with ▲");
+        Check(MapOverlayUtil::FormatElevationDelta(480.0f, 600.0f, true) == "\xE2\x96\xBC -120 m",
+              "Stage4: FormatElevationDelta formats trusted negative ΔY with ▼");
+        Check(MapOverlayUtil::FormatElevationDelta(1773.0f, 600.0f, false) == "~\xE2\x96\xB2 +1173 m",
+              "Stage4: FormatElevationDelta prefixes ~ when y_trusted == 0 (positive)");
+        Check(MapOverlayUtil::FormatElevationDelta(480.0f, 600.0f, false) == "~\xE2\x96\xBC -120 m",
+              "Stage4: FormatElevationDelta prefixes ~ when y_trusted == 0 (negative)");
+    }
+
+    // 4. knowledge_aliases.h Visione_Chip_* spot checks
+    {
+        Check(knowledge::LookupSingleItemKey(1003627u) == 1001078u,
+              "Stage4: knowledge_aliases maps 1003627 -> 1001078 (Someone Living Under a Bridge)");
+        Check(knowledge::LookupSingleItemKey(1000542u) == 1002595u,
+              "Stage4: knowledge_aliases maps 1000542 -> 1002595 (Sword of the Cursed)");
+        const uint32_t learned[2] = { 1003627u, 1000542u };
+        const auto resolved = knowledge::ResolveLearnedKnowledgeItemKeys(learned, 2);
+        Check(resolved.size() == 2 &&
+                  std::binary_search(resolved.begin(), resolved.end(), 1001078u) &&
+                  std::binary_search(resolved.begin(), resolved.end(), 1002595u),
+              "Stage4: ResolveLearnedKnowledgeItemKeys resolves both Visione_Chip_* items cleanly");
+    }
+
+    // 5. Smoke check: MasterLooter.itemcoords.tsv loads all 3,380 rows & MasterLooter.pt-br.txt has no duplicate keys
+    {
+        const auto allCoords = Checklist::AllCoords();
+        Check(allCoords.size() == 3380u,
+              "Stage4: MasterLooter.itemcoords.tsv loads all 3,380 rows cleanly");
+        size_t pywelN = 0, abyssN = 0, regionN = 0;
+        for (const auto& ce : allCoords)
+        {
+            if (ce.layer == Checklist::CoordLayer::Abyss) ++abyssN; else ++pywelN;
+            if (!ce.regionEn.empty()) ++regionN;
+        }
+        Check(pywelN == 3329u && abyssN == 51u && regionN > 3000u,
+              "Stage4: itemcoords.v2 has 3,329 Pywel + 51 Abyss rows with official region_en populated");
+
+        std::string ptText;
+        Check(Paths::ReadDataText(L"MasterLooter.pt-br.txt", L"ML_LANG_PTBR", ptText, nullptr) && !ptText.empty(),
+              "Stage4: MasterLooter.pt-br.txt readable");
+        std::unordered_set<std::string> seenKeys;
+        int dupCount = 0;
+        size_t pos = 0;
+        while (pos < ptText.size())
+        {
+            size_t eol = ptText.find('\n', pos);
+            if (eol == std::string::npos) eol = ptText.size();
+            size_t len = eol - pos;
+            if (len > 0 && ptText[pos + len - 1] == '\r') --len;
+            if (len > 0 && ptText[pos] != '#')
+            {
+                const size_t tab = ptText.find('\t', pos);
+                if (tab != std::string::npos && tab < pos + len)
+                {
+                    std::string key(ptText.data() + pos, tab - pos);
+                    if (!seenKeys.insert(std::move(key)).second) ++dupCount;
+                }
+            }
+            pos = (eol < ptText.size()) ? (eol + 1) : eol;
+        }
+        Check(dupCount == 0 && seenKeys.size() >= 1570u,
+              "Stage4: MasterLooter.pt-br.txt has 0 duplicate keys after Stage 4 append");
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc >= 3 && strcmp(argv[1], "--exe") == 0)
@@ -6600,6 +6795,201 @@ int main(int argc, char** argv)
     Stage3V170Tests(appdata);
     AutoPinBagAndContainerLabelTests();
     PlacedInteriorHousingGuardTests();
+    Stage4V171PinCatalogTests();
+
+    // v1.7.1 Bonds Overhaul targeted regression tests
+    {
+        Bonds::LoadCatalog();
+        Bonds::ClearAll();
+        Bonds::ClearLiveState(Bonds::LiveSyncStatus::WaitingSave);
+
+        // 1. Boris (200010154): mar == 0, Trust gifts intact, no Romance UI
+        const auto* boris = Bonds::Find(200010154u);
+        Check(boris && boris->marriageable == 0 && boris->hasAffinity && !boris->gifts.empty() && !boris->HasRomanceUi(),
+              "v1.7.1: Boris (200010154) has mar==0, Trust gifts intact, Romance UI false");
+
+        // 2. Sylvia (1001369): Unrecruitable Witch, mar == 0, no Romance UI; 4 Elemental Witches: Unrecruitable, mar == 2
+        const auto* sylvia = Bonds::Find(1001369u);
+        Check(sylvia && sylvia->IsUnrecruitable() && sylvia->marriageable == 0 && !sylvia->HasRomanceUi(),
+              "v1.7.1: Sylvia (1001369) is Unrecruitable with mar==0 and no Romance UI");
+        for (uint32_t wk : { 1002938u, 1002939u, 1002940u, 1002941u })
+        {
+            const auto* w = Bonds::Find(wk);
+            Check(w && w->IsUnrecruitable() && w->marriageable == 2 && w->HasRomanceUi(),
+                  "v1.7.1: Elemental Witch is Unrecruitable with mar==2");
+        }
+
+        // 3. Uriel (1003651) & Grano (1000195) cleared of Cheat-Only; Varis (164020) Unrecruitable + Shopkeeper, not Worker
+        const auto* uriel = Bonds::Find(1003651u);
+        const auto* grano = Bonds::Find(1000195u);
+        const auto* varis = Bonds::Find(164020u);
+        Check(uriel && !uriel->IsCheatOnly() && uriel->roles == 3u,
+              "v1.7.1: Uriel (1003651) cleared of Cheat-Only (roles==3)");
+        Check(grano && !grano->IsCheatOnly() && grano->roles == 3u && !Bonds::IsGreymaneAlly(*grano),
+              "v1.7.1: Grano (1000195) cleared of Cheat-Only (roles==3) and not Greymane");
+        Check(varis && varis->IsUnrecruitable() && varis->IsShopkeeper() && !varis->IsWorker(),
+              "v1.7.1: Varis (164020) is Unrecruitable + Shopkeeper and excluded from Workers");
+
+        // 4. Matthias (50901) hidden in BOTH Spoiler ON and Spoiler OFF until recruited
+        Check(!Bonds::IsNpcVisible(50901u, false) && !Bonds::IsNpcVisible(50901u, true),
+              "v1.7.1: Matthias (50901) hidden in BOTH Spoiler OFF and ON while unrecruited");
+        Bonds::SetStatus(50901u, Bonds::kStatusMet);
+        Check(!Bonds::IsNpcVisible(50901u, false) && !Bonds::IsNpcVisible(50901u, true),
+              "v1.7.1: Matthias (50901) stays hidden when only Met");
+        Bonds::SetStatus(50901u, Bonds::kStatusRecruited);
+        Check(Bonds::IsNpcVisible(50901u, false) && Bonds::IsNpcVisible(50901u, true),
+              "v1.7.1: Matthias (50901) becomes visible once Recruited");
+        Bonds::ClearAll();
+
+        // 5. EvaluateCeremonyPool allows mar==0 Workers and excludes 4 Witches, Varis, Comrades/Greymanes, Cheat-Only
+        Bonds::BondUserState emptySt{};
+        Bonds::BondLiveState trust60{};
+        trust60.synced = true;
+        trust60.liveKnown = true;
+        trust60.hasLiveFriendly = true;
+        trust60.liveFriendly = 60;
+        for (uint32_t okWorker : { 439u, 440u, 200010154u, 1003525u })
+        {
+            const auto* n = Bonds::Find(okWorker);
+            Check(n && Bonds::EvaluateCeremonyPool(*n, emptySt, trust60) == Bonds::CeremonyPoolStatus::EligibleInPool,
+                  "v1.7.1: EvaluateCeremonyPool marks unrecruited mar==0 Worker EligibleInPool");
+        }
+        for (uint32_t exKey : { 1002938u, 1002939u, 1002940u, 1002941u, 1001369u, 164020u, 1002092u, 409u })
+        {
+            const auto* n = Bonds::Find(exKey);
+            Check(n && Bonds::EvaluateCeremonyPool(*n, emptySt, trust60) == Bonds::CeremonyPoolStatus::None,
+                  "v1.7.1: EvaluateCeremonyPool excludes Witch/Sylvia/Varis/Cheat-Only/Comrade");
+        }
+
+        // 6. Search language split: EN "Rosa" matches 1001779 Rosa, NOT PT-BR false positives
+        {
+            Bonds::BondFilter fEn;
+            fEn.subTab = Bonds::BondSubTab::All;
+            fEn.ptBr = false;
+            fEn.query = "Rosa";
+            const auto resEn = Bonds::QueryNpcs(fEn);
+            bool sawRosa = false, sawFalsePos = false;
+            for (const auto* n : resEn)
+            {
+                if (n->charKey == 1001779u) sawRosa = true;
+                if (n->nameEn == "Mirella" || n->nameEn == "Patuno" || n->nameEn == "Pierre" ||
+                    n->nameEn == "Tanya" || n->nameEn == "Tessie" || n->nameEn == "Theobald")
+                    sawFalsePos = true;
+            }
+            Check(sawRosa && !sawFalsePos,
+                  "v1.7.1: EN search 'Rosa' matches 1001779 Rosa without PT-BR item false positives");
+
+            Bonds::BondFilter fPt;
+            fPt.subTab = Bonds::BondSubTab::All;
+            fPt.ptBr = true;
+            fPt.query = "Rosa";
+            const auto resPt = Bonds::QueryNpcs(fPt);
+            Check(resPt.size() > resEn.size(),
+                  "v1.7.1: PT-BR search 'Rosa' matches PT-BR items");
+        }
+
+        // 7. Unrecruited (recruitFilter==2) composes with Met (1) / Unmet (2) inside Workers
+        {
+            Bonds::SetStatus(439u, Bonds::kStatusMet);
+            Bonds::SetStatus(440u, Bonds::kStatusRecruited);
+            Bonds::BondFilter fWM;
+            fWM.subTab = Bonds::BondSubTab::Workers;
+            fWM.recruitFilter = 2;
+            fWM.metFilter = 1;
+            const auto wm = Bonds::QueryNpcs(fWM);
+            bool saw439 = false, saw440 = false;
+            for (const auto* n : wm)
+            {
+                if (n->charKey == 439u) saw439 = true;
+                if (n->charKey == 440u) saw440 = true;
+            }
+            Check(saw439 && !saw440,
+                  "v1.7.1: Unrecruited + Met inside Workers includes Met Lauren (439) and excludes Recruited Arlan (440)");
+
+            Bonds::BondFilter fWU = fWM;
+            fWU.metFilter = 2;
+            const auto wu = Bonds::QueryNpcs(fWU);
+            bool saw439u = false, saw440u = false;
+            for (const auto* n : wu)
+            {
+                if (n->charKey == 439u) saw439u = true;
+                if (n->charKey == 440u) saw440u = true;
+            }
+            Check(!saw439u && !saw440u && !wu.empty(),
+                  "v1.7.1: Unrecruited + Unmet inside Workers excludes Met Lauren and Recruited Arlan");
+            Bonds::ClearAll();
+        }
+
+        // 8. Greymane Ally grouping & non-exclusive category counts
+        Check(Bonds::VisibleComradeCount(false, true) == 60,
+              "v1.7.1: Comrades group contains 39 Comrades + 21 active Greymane allies = 60");
+
+        // 9. Flashback/story-only inactive NPCs (401 Young Jian, 411 Jian, 1003988 Roy)
+        {
+            Bonds::BondUserState emptySt{};
+            Bonds::BondLiveState trust60{};
+            trust60.synced = true;
+            trust60.liveKnown = true;
+            trust60.hasLiveFriendly = true;
+            trust60.liveFriendly = 60;
+            for (uint32_t ck : { 401u, 411u, 1003988u })
+            {
+                const auto* n = Bonds::Find(ck);
+                Check(n && n->roles == 288u &&
+                      n->IsUnrecruitable() &&
+                      !n->IsComradeOrGreymaneAlly() &&
+                      n->IsOtherCategory() &&
+                      !n->IsWorker() &&
+                      Bonds::EvaluateCeremonyPool(*n, emptySt, trust60) == Bonds::CeremonyPoolStatus::None,
+                      "v1.7.1: flashback/story-only inactive NPC (401/411/1003988) tagged unrecruitable in Other");
+            }
+            Check(Bonds::All().size() == 666u,
+                  "v1.7.1: total bond catalog is 666 NPCs after 18 generic-title rows pruned");
+            Bonds::BondFilter fVisAll;
+            fVisAll.subTab = Bonds::BondSubTab::All;
+            fVisAll.showCheatOnly = true;
+            Check(Bonds::QueryNpcs(fVisAll).size() == 665u,
+                  "v1.7.1: visible bond catalog is 665 NPCs with unrecruited 50901 Matthias hidden");
+
+            // Retained vs pruned generic-title checks
+            Check(Bonds::Find(1000332u) != nullptr && Bonds::Find(1002570u) != nullptr,
+                  "v1.7.1: retained 1000332 Pailune Militiaman and 1002570 Varnian King");
+            for (uint32_t pk : { 1000194u, 1001129u, 1003910u, 200010236u })
+            {
+                Check(Bonds::Find(pk) == nullptr,
+                      "v1.7.1: pruned generic-title sample absent from catalog");
+            }
+
+            // Resolved region overrides & zero blank regions
+            const auto* nForrex = Bonds::Find(6030u);
+            const auto* nLudic  = Bonds::Find(1004469u);
+            const auto* nKill   = Bonds::Find(1004473u);
+            const auto* nLacey  = Bonds::Find(1003973u);
+            Check(nForrex && nForrex->regionEn == "Delesyia" && nForrex->regionPtBr == "Delesyia",
+                  "v1.7.1: 6030 Forrex resolves to Delesyia");
+            Check(nLudic && nLudic->regionEn == "Xamaca Island" && nLudic->regionPtBr == "Ilha Xamaca",
+                  "v1.7.1: 1004469 Ludic resolves to Xamaca Island / Ilha Xamaca");
+            Check(nKill && nKill->regionEn == "Satyros Island" && nKill->regionPtBr == "Ilha dos Sátiros",
+                  "v1.7.1: 1004473 Killiian resolves to Satyros Island / Ilha dos Sátiros");
+            Check(nLacey && nLacey->regionEn == "Hernand" && nLacey->regionPtBr == "Hernand",
+                  "v1.7.1: 1003973 Lacey resolves to Hernand");
+
+            int blankRegionCount = 0;
+            int unknownRegionCount = 0;
+            bool badUnknownPtBr = false;
+            for (const auto& npc : Bonds::All())
+            {
+                if (npc.regionEn.empty() || npc.regionPtBr.empty()) ++blankRegionCount;
+                if (npc.regionEn == "Unknown")
+                {
+                    ++unknownRegionCount;
+                    if (npc.regionPtBr != "Desconhecido") badUnknownPtBr = true;
+                }
+            }
+            Check(blankRegionCount == 0 && unknownRegionCount == 25 && !badUnknownPtBr,
+                  "v1.7.1: 0 blank region rows and 25 Unknown / Desconhecido fallback rows");
+        }
+    }
 
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;

@@ -544,6 +544,8 @@ namespace ml::gui
         // Ensure UI punctuation & directional symbols never render as '?'
         static const ImWchar kExtraChars[] = { 0x00B7, 0x2013, 0x2014, 0x2022, 0x2026, 0x2190, 0x2192, 0x25C6, 0x2713, 0 };
         b.AddRanges(kExtraChars);
+        b.AddChar(0x25B2); // ▲
+        b.AddChar(0x25BC); // ▼
         // The language list is drawn whatever is loaded, English included,
         // so its names belong in the atlas even when no translation is on.
         int n = 0;
@@ -1077,7 +1079,8 @@ namespace ml::gui
 
     static bool IsAcquireCoord(const Checklist::ItemCoord& sc)
     {
-        return sc.source != "Ferreiro" && sc.source != "Recuperar";
+        return sc.source != "blacksmith" && sc.source != "recover" &&
+               sc.source != "Ferreiro" && sc.source != "Recuperar";
     }
 
     static bool IsPopInGearItem(const Item* it)
@@ -4001,17 +4004,26 @@ namespace ml::gui
     };
     static CcSetBackState s_ccSetBack;
     static bool        s_ccScrollToSet = false;
+    static bool        s_ccScrollToItem = false;
     static int         s_originFilter = 0;
     static float       s_ccOverviewScrollY = 0.0f;
     static float       s_ccItemsScrollY = 0.0f;
     static float       s_ccRestoreScrollY = 0.0f;
     static bool        s_ccRestoreCenterScroll = false;
     static uint32_t     s_ccSetFocusItemKey = 0;
+    static uint32_t     s_pendingCatalogFocusKey = 0;
     static int         s_ccCfgTab = 0;     // 0=General..11=Notices
     static int         s_gamepadTabDelta = 0; // -1 = LB, +1 = RB
     static uint32_t    s_ccSelKey = 0;     // Item key OR synthetic Mount (0x81...) / Pet (0x82...) key
     static std::string s_bestJumpEnemy;    // one-shot enemy focus requested from an item source
     static bool        s_ccDetailScroll = false;
+
+    static void FocusCatalogItem(uint32_t itemKey)
+    {
+        if (!ItemDb::Find(itemKey)) return;
+        s_pendingCatalogFocusKey = itemKey;
+        State::Get().menuOpen = true;
+    }
     static bool        s_ccInitStyle = false;
     static int         s_tierFilter = 0;   // 0=All, -1=T3+, 5=T5, 4=T4, 3=T3, 2=T2, 1=T1
     static bool        s_expandSubRecipes = false;
@@ -5305,14 +5317,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
     static const char* TranslateCoordSource(const std::string& src)
     {
-        if (src == "Expedicao") return TR("Expedition");
-        if (src == "Bau")       return TR("Chest");
-        if (src == "Loja")      return TR("Shop / Vendor");
-        if (src == "Pesquisa")  return TR("Research");
-        if (src == "Ferreiro")  return TR("Blacksmith");
-        if (src == "Recuperar") return TR("Recover");
-        if (src == "Missao")    return TR("Quest");
-        return src.c_str();
+        return TR(Checklist::CoordSourceLabelKey(src));
     }
 
     static const Checklist::ItemSetEntry* FindSetForItem(uint32_t itemKey)
@@ -6181,6 +6186,28 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         static int  s_onlyMissing  = 0; // 0 = all, 1 = missing only (off by default)
         static int  s_onlyNearby   = 0;
         static int  s_onlyDeferred = 0; // 0 = normal, 1 = hidden/deferred items only
+        if (s_pendingCatalogFocusKey != 0)
+        {
+            const uint32_t fk = s_pendingCatalogFocusKey;
+            s_pendingCatalogFocusKey = 0;
+            if (const Item* fit = ItemDb::Find(fk))
+            {
+                s_ccNav = CcNavMode::Category;
+                s_ccCat = static_cast<int>(Checklist::CategoryOf(*fit));
+                s_ccSub = -1;
+                s_ccSelSetKey.clear();
+                s_ccSetFocusItemKey = fk;
+                s_ccSelKey = fk;
+                s_query[0] = '\0';
+                s_onlyMissing = 0;
+                s_onlyNearby = 0;
+                s_onlyDeferred = 0;
+                s_originFilter = 0;
+                s_tierFilter = 0;
+                s_ccScrollToItem = true;
+                s_ccDetailScroll = true;
+            }
+        }
         static int  s_sortMode     = 0; // 0 = name, 1 = nearby first, 2 = tier desc
 
         RadarOptions opt = MapPins::GetOptions();
@@ -7192,7 +7219,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     if (PrettyButton(TR("Nearest Shop"), false, nullptr, 10.0f, 4.0f, 5.0f))
                     {
                         Checklist::StationCoord sc{};
-                        if (Checklist::FindNearestBySource("Loja", ls.hasPos ? ls.playerX : 0.0f, ls.hasPos ? ls.playerZ : 0.0f, &sc))
+                        if (Checklist::FindNearestBySource("shop", ls.hasPos ? ls.playerX : 0.0f, ls.hasPos ? ls.playerZ : 0.0f, &sc))
                         {
                             const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), TranslateCoordSource(sc.source), 0.0f);
                             if (pid) MapPins::FollowPin(pid);
@@ -7453,7 +7480,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     if (PrettyButton(TR("Nearest Blacksmith"), false, nullptr, 11.0f, 4.5f, 3.0f))
                     {
                         Checklist::StationCoord sc{};
-                        if (Checklist::FindNearestBySource("Ferreiro", ls.playerX, ls.playerZ, &sc))
+                        if (Checklist::FindNearestBySource("blacksmith", ls.playerX, ls.playerZ, &sc))
                         {
                             const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, sc.key, TR("Blacksmith"), "", 8.0f);
                             if (pid) MapPins::FollowPin(pid);
@@ -8077,30 +8104,38 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 // "Next missing nearby": nearest unowned items (including pop-in Set / Tier 3+ gear & Abyss items)
                 // using the shared 50m SpatialIndex + 1-click GPS Guide.
                 {
-                    struct MissCand { uint32_t key; float dist; float x, y, z; bool detected; };
+                    struct MissCand { uint32_t key; float dist; float x, y, z; bool detected; bool isAbyss; bool yTrusted; };
                     static std::vector<MissCand> s_ovMiss;
                     static ULONGLONG s_ovMissAt = 0;
                     static uint64_t  s_ovMissVer = UINT64_MAX;
                     static uint64_t  s_ovMissNearStamp = 0;
+                    static uint8_t   s_ovMissLayerMask = 0xFFu;
+                    static bool      s_ovMissAllCats = false;
                     const ULONGLONG nowMsM = GetTickCount64();
-                    if (ls.hasPos && (s_ovMissVer != Checklist::Version() || s_ovMissNearStamp != nearSetStamp || (nowMsM - s_ovMissAt) >= 3500))
+                    const uint8_t ovLayerMask = MapOverlayUtil::ResolveLayerMask(opt.mapLayerFilter, ls.hasPos, ls.playerY);
+                    if (ls.hasPos && (s_ovMissVer != Checklist::Version() || s_ovMissNearStamp != nearSetStamp ||
+                                      s_ovMissLayerMask != ovLayerMask || s_ovMissAllCats != opt.nextMissingAllCats ||
+                                      (nowMsM - s_ovMissAt) >= 3500))
                     {
                         s_ovMissVer = Checklist::Version();
                         s_ovMissNearStamp = nearSetStamp;
+                        s_ovMissLayerMask = ovLayerMask;
+                        s_ovMissAllCats = opt.nextMissingAllCats;
                         s_ovMissAt = nowMsM;
                         s_ovMiss.clear();
 
-                        auto upsertMiss = [&](uint32_t key, float dist, float x, float y, float z, bool detected) {
+                        auto upsertMiss = [&](uint32_t key, float dist, float x, float y, float z, bool detected, bool isAbyss, bool yTrusted) {
                             for (MissCand& mc : s_ovMiss)
                             {
                                 if (mc.key != key) continue;
                                 if ((detected && !mc.detected) || (detected == mc.detected && dist < mc.dist))
                                 {
                                     mc.dist = dist; mc.x = x; mc.y = y; mc.z = z; mc.detected = detected;
+                                    mc.isAbyss = isAbyss; mc.yTrusted = yTrusted;
                                 }
                                 return;
                             }
-                            s_ovMiss.push_back({ key, dist, x, y, z, detected });
+                            s_ovMiss.push_back({ key, dist, x, y, z, detected, isAbyss, yTrusted });
                         };
 
                         // 1) Absorb pop-in Set / Tier 3+ gear & live scanner hits near the player right now
@@ -8108,8 +8143,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         {
                             if (!sl.itemKey || !Checklist::IsNearestEligible(sl.itemKey)) continue;
                             const Item* it = ItemDb::Find(sl.itemKey);
-                            if (!IsPopInGearItem(it)) continue;
-                            upsertMiss(sl.itemKey, sl.dist, sl.x, sl.y, sl.z, sl.eid != 0);
+                            if (!it) continue;
+                            const ChecklistCat cat = Checklist::CategoryOf(*it);
+                            if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
+                            const bool isAbyss = (sl.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                            upsertMiss(sl.itemKey, sl.dist, sl.x, sl.y, sl.z, sl.eid != 0, isAbyss, true);
                         }
                         for (int i = 0; i < s_nearN; ++i)
                         {
@@ -8118,8 +8156,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const Item* it = ItemDb::Find(k);
                             if (!it) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
-                            if (!(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
-                            upsertMiss(k, s_nearRows[i].dist, s_nearRows[i].x, s_nearRows[i].y, s_nearRows[i].z, true);
+                            if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
+                            const bool isAbyss = (s_nearRows[i].y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                            upsertMiss(k, s_nearRows[i].dist, s_nearRows[i].x, s_nearRows[i].y, s_nearRows[i].z, true, isAbyss, true);
                         }
 
                         // 2) Query shared 50x50m SpatialIndex instead of scanning Checklist::Catalog() linearly
@@ -8135,15 +8174,17 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         sq.hideOpenedChests = false;
                         sq.acquireOnly = true;
                         sq.hideDeferred = true;
+                        sq.layerMask = ovLayerMask;
                         const auto& nodes = idx.QueryStatic(sq, Checklist::Version(), OpenedChests::Version());
                         for (const RadarCache::StaticNode& sn : nodes)
                         {
                             const Item* it = ItemDb::Find(sn.key);
                             if (!it || !Checklist::IsNearestEligible(it->key)) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
-                            if (!(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
+                            if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
                             const float d = hypotf(sn.x - ls.playerX, sn.z - ls.playerZ);
-                            upsertMiss(it->key, d, sn.x, sn.y, sn.z, false);
+                            upsertMiss(it->key, d, sn.x, sn.y, sn.z, false,
+                                       sn.layer == Checklist::CoordLayer::Abyss, sn.yTrusted);
                         }
 
                         std::sort(s_ovMiss.begin(), s_ovMiss.end(), [](const MissCand& a, const MissCand& b) {
@@ -8154,6 +8195,28 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     }
                     CollectionSection(TR("Next missing nearby"));
                     ImGui::TextDisabled("%s", TR("Not yet obtained in this collection. Distances are straight-line; the game map computes the route."));
+                    {
+                        if (g_fontSmall) ImGui::PushFont(g_fontSmall);
+                        const bool isPt = IsPtLang();
+                        char allCatsLbl[64];
+                        snprintf(allCatsLbl, sizeof allCatsLbl, "%s##ov_next_all_cats",
+                                 isPt ? "Todas as categorias" : "All categories");
+                        if (ml::ui::Widgets::FilterChip(allCatsLbl, opt.nextMissingAllCats,
+                                                        IM_COL32(216, 185, 121, 240), g_scale, 9.0f, 2.5f))
+                        {
+                            RadarOptions nextOpt = opt;
+                            nextOpt.nextMissingAllCats = !opt.nextMissingAllCats;
+                            MapPins::SetOptions(nextOpt);
+                            MapPins::Save(true);
+                            opt = nextOpt;
+                            s_ovMissAt = 0;
+                        }
+                        if (ImGui::IsItemHovered())
+                            ImGui::SetTooltip("%s", isPt
+                                ? "Desativado (padrão): prioriza Conjuntos, equipamentos Tier 3+, Abismo e Equip. do Abismo. Ativado: inclui todas as categorias (como Livros de Lore)."
+                                : "OFF (default): prioritizes Sets, Tier 3+ gear, Abyss, and Abyss Gear. ON: includes all checklist categories (such as Lore Books).");
+                        if (g_fontSmall) ImGui::PopFont();
+                    }
                     const int ovHiddenCount = Checklist::DeferredCount();
                     if (ovHiddenCount > 0)
                     {
@@ -8215,7 +8278,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const float smSz = smFont->FontSize;
                             char dBuf[24];
                             FormatDist(mc.dist, dBuf, sizeof dBuf);
-                            const char* sourceLabel = TR(mc.detected ? "Now" : "Catalog");
+                            const bool showAbyssTag = mc.isAbyss && (opt.mapLayerFilter == static_cast<int>(MapOverlayUtil::MapLayerFilter::All));
+                            const char* sourceLabel = showAbyssTag ? TR("Abyss") : TR(mc.detected ? "Now" : "Catalog");
                             const ImVec2 distSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, dBuf);
                             const float ir = 15.5f * g_scale;
                             const float iconBoxW = ir * 2.0f + 3.0f * g_scale;
@@ -8245,8 +8309,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const ImVec2 srcSz = smFont->CalcTextSizeA(smSz, FLT_MAX, 0.0f, fittedSrc);
                             const float srcY = ic.y - srcSz.y * 0.5f;
                             dl->AddText(smFont, smSz, ImVec2(distX, distY), ImGui::ColorConvertFloat4ToU32(kGold), dBuf);
-                            dl->AddText(smFont, smSz, ImVec2(srcX, srcY),
-                                        ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim), fittedSrc);
+                            const ImU32 srcCol = showAbyssTag
+                                ? IM_COL32(142, 198, 255, 255)
+                                : ImGui::ColorConvertFloat4ToU32(mc.detected ? kGood : kTextDim);
+                            dl->AddText(smFont, smSz, ImVec2(srcX, srcY), srcCol, fittedSrc);
 
                             const float divY = p0.y + 50.0f * g_scale;
                             ml::ui::Widgets::DrawOrnateDivider(
@@ -8269,8 +8335,21 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                              ImVec2(p1.x - 12.0f * g_scale, p1.y - 6.0f * g_scale), true);
                             dl->AddText(ImVec2(titleX, titleY), ImGui::ColorConvertFloat4ToU32(kText), fittedTitle);
                             dl->PopClipRect();
-                            if (hov && titleTrunc)
-                                ImGui::SetTooltip("%s", rawTitle);
+                            if (hov)
+                            {
+                                const std::string dyStr = ls.hasPos ? MapOverlayUtil::FormatElevationDelta(mc.y, ls.playerY, mc.yTrusted) : std::string();
+                                if (titleTrunc || !dyStr.empty() || mc.isAbyss)
+                                {
+                                    if (!dyStr.empty() && mc.isAbyss)
+                                        ImGui::SetTooltip("%s\n%s  %s  \xC2\xB7  %s", rawTitle, dBuf, dyStr.c_str(), TR("Abyss"));
+                                    else if (!dyStr.empty())
+                                        ImGui::SetTooltip("%s\n%s  %s", rawTitle, dBuf, dyStr.c_str());
+                                    else if (mc.isAbyss)
+                                        ImGui::SetTooltip("%s\n%s  \xC2\xB7  %s", rawTitle, dBuf, TR("Abyss"));
+                                    else
+                                        ImGui::SetTooltip("%s", rawTitle);
+                                }
+                            }
 
                             const float btnGap = 4.0f * g_scale;
                             const float hideBtnW = std::max(54.0f * g_scale, mTileW * 0.36f);
@@ -10147,8 +10226,23 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
                         static Checklist::GridSnapshot s_gridSnap;
                         Checklist::FillGridSnapshot(s_gridSnap);
+                        int scrollItemIdx = -1;
+                        if (s_ccScrollToItem && s_ccSelKey != 0)
+                        {
+                            for (size_t i = 0; i < rows.size(); ++i)
+                            {
+                                if (rows[i] && rows[i]->key == s_ccSelKey)
+                                {
+                                    scrollItemIdx = static_cast<int>(i);
+                                    break;
+                                }
+                            }
+                            if (scrollItemIdx < 0) s_ccScrollToItem = false;
+                        }
                         ImGuiListClipper clipper;
                         clipper.Begin(totalRows, tileH + gap);
+                        if (scrollItemIdx >= 0)
+                            clipper.IncludeItemByIndex(scrollItemIdx / cols);
                         while (clipper.Step())
                         {
                             for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
@@ -10158,6 +10252,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     const int idx = r * cols + col;
                                     if (idx >= static_cast<int>(rows.size())) break;
                                     const Item* it = rows[idx];
+                                    if (s_ccScrollToItem && idx == scrollItemIdx)
+                                    {
+                                        ImGui::SetScrollHereY(0.5f);
+                                        s_ccScrollToItem = false;
+                                    }
                                     const auto stIt = s_gridSnap.states.find(it->key);
                                     const CheckEntryState es = (stIt != s_gridSnap.states.end()) ? stIt->second : CheckEntryState{};
                                     const bool owned = es.IsOwned();
@@ -10371,13 +10470,33 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         Recipes::BuildIndex();
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, rowGap));
                         ImGuiListClipper clipper;
+                        int scrollRowIdx = -1;
+                        if (s_ccScrollToItem && s_ccSelKey != 0)
+                        {
+                            for (size_t i = 0; i < rows.size(); ++i)
+                            {
+                                if (rows[i] && rows[i]->key == s_ccSelKey)
+                                {
+                                    scrollRowIdx = static_cast<int>(i);
+                                    break;
+                                }
+                            }
+                            if (scrollRowIdx < 0) s_ccScrollToItem = false;
+                        }
                         clipper.Begin(static_cast<int>(rows.size()), rowH);
+                        if (scrollRowIdx >= 0)
+                            clipper.IncludeItemByIndex(scrollRowIdx);
                         while (clipper.Step())
                         {
                             for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
                             {
                                 const Item* it = rows[r];
                                 if (!it) { ImGui::Dummy(ImVec2(0, cardH)); continue; }
+                                if (s_ccScrollToItem && r == scrollRowIdx)
+                                {
+                                    ImGui::SetScrollHereY(0.5f);
+                                    s_ccScrollToItem = false;
+                                }
                                 const CheckEntryState es = Checklist::StateOf(it->key);
                                 const bool owned = es.IsOwned();
                                 const bool spoilHide = (opt.noSpoilers && !owned);
@@ -12053,6 +12172,31 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         }
                     }
 
+                    const auto pickNearestReportName = [&]() -> const char*
+                    {
+                        const char* bestName = "na";
+                        float bestDist = 1e30f;
+                        for (int ni = 0; ni < s_nearN; ++ni)
+                        {
+                            const char* nm = s_nearRows[ni].name;
+                            if (!nm || nm[0] == '\0') continue;
+                            if (_stricmp(nm, "entity") == 0 ||
+                                _stricmp(nm, "unknown") == 0 ||
+                                _stricmp(nm, "none") == 0 ||
+                                _stricmp(nm, "na") == 0 ||
+                                _stricmp(nm, "n/a") == 0 ||
+                                _stricmp(nm, "object") == 0 ||
+                                _stricmp(nm, "gimmick") == 0)
+                                continue;
+                            if (s_nearRows[ni].dist < bestDist)
+                            {
+                                bestDist = s_nearRows[ni].dist;
+                                bestName = nm;
+                            }
+                        }
+                        return bestName;
+                    };
+
                     ImGui::Dummy(ImVec2(0, 10.0f * g_scale));
                     CollectionSection(TR("Where to get it"));
                     const bool hasRealLoc = (nearHit != nullptr || hasStaticCoord);
@@ -12063,12 +12207,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const char* staticLocTitle = TR("Catalog location");
                     if (hasStaticCoord)
                     {
-                        if (staticCoord.source == "Loja") staticLocTitle = TR("Shop location from catalog");
-                        else if (staticCoord.source == "Bau") staticLocTitle = TR("Chest location from catalog");
-                        else if (staticCoord.source == "Expedicao") staticLocTitle = TR("Expedition location from catalog");
-                        else if (staticCoord.source == "Pesquisa") staticLocTitle = TR("Research location from catalog");
-                        else if (staticCoord.source == "Ferreiro") staticLocTitle = TR("Blacksmith / crafting location");
-                        else if (staticCoord.source == "Recuperar") staticLocTitle = TR("Recovery NPC (after obtaining/losing)");
+                        if (staticCoord.source == "shop" || staticCoord.source == "Loja") staticLocTitle = TR("Shop location from catalog");
+                        else if (staticCoord.source == "chest" || staticCoord.source == "Bau") staticLocTitle = TR("Chest location from catalog");
+                        else if (staticCoord.source == "expedition" || staticCoord.source == "Expedicao") staticLocTitle = TR("Expedition location from catalog");
+                        else if (staticCoord.source == "research" || staticCoord.source == "Pesquisa") staticLocTitle = TR("Research location from catalog");
+                        else if (staticCoord.source == "blacksmith" || staticCoord.source == "Ferreiro") staticLocTitle = TR("Blacksmith / crafting location");
+                        else if (staticCoord.source == "recover" || staticCoord.source == "Recuperar") staticLocTitle = TR("Recovery NPC (after obtaining/losing)");
+                        else if (staticCoord.source == "world" || staticCoord.source == "Mundo") staticLocTitle = TR("World location from catalog");
+                        else if (staticCoord.source == "map" || staticCoord.source == "Mapa") staticLocTitle = TR("Map location from catalog");
                     }
                     const char* cardLocTitle = nearHit ? TR("Detected nearby in the world")
                                                        : (hasStaticCoord ? staticLocTitle : nullptr);
@@ -12079,15 +12225,56 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                           cardLocTitle, cardLocSub, (nearHit != nullptr));
                     if (hasStaticCoord && !nearHit && !spoilHide)
                     {
+                        const char* regionDisp = !staticCoord.regionEn.empty()
+                            ? TR(staticCoord.regionEn.c_str())
+                            : TR("Region not included in catalog");
+                        const std::string dyStr = ls.hasPos
+                            ? MapOverlayUtil::FormatElevationDelta(staticCoord.y, ls.playerY, staticCoord.yTrusted)
+                            : std::string();
                         ImGui::PushTextWrapPos(0.0f);
-                        ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s", TR("Map coordinates"), staticCoord.x, staticCoord.z,
-                                            TR("Region not included in catalog"));
+                        if (staticCoord.IsAbyss() && !dyStr.empty())
+                            ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s  \xC2\xB7  %s  \xC2\xB7  %s",
+                                                TR("Map coordinates"), staticCoord.x, staticCoord.z,
+                                                regionDisp, TR("Abyss"), dyStr.c_str());
+                        else if (staticCoord.IsAbyss())
+                            ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s  \xC2\xB7  %s",
+                                                TR("Map coordinates"), staticCoord.x, staticCoord.z,
+                                                regionDisp, TR("Abyss"));
+                        else if (!dyStr.empty())
+                            ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s  \xC2\xB7  %s",
+                                                TR("Map coordinates"), staticCoord.x, staticCoord.z,
+                                                regionDisp, dyStr.c_str());
+                        else
+                            ImGui::TextDisabled("%s: X %.0f, Z %.0f  \xC2\xB7  %s",
+                                                TR("Map coordinates"), staticCoord.x, staticCoord.z,
+                                                regionDisp);
                         ImGui::PopTextWrapPos();
                         if (PrettyButton(TR("Report wrong location"), false, nullptr, 10.0f, 3.0f, 4.0f))
                         {
-                            char report[512];
-                            snprintf(report, sizeof report, "Master Looter location report\nItem: %s (key %u)\nSource: %s\nCoordinates: X %.1f, Y %.1f, Z %.1f\nRegion: unknown",
-                                     dispName, selItem->key, TranslateCoordSource(staticCoord.source), staticCoord.x, staticCoord.y, staticCoord.z);
+                            char report[896];
+                            char playerBuf[96];
+                            char deltaBuf[96];
+                            if (ls.hasPos)
+                            {
+                                snprintf(playerBuf, sizeof playerBuf, "player=(%.1f,%.1f,%.1f)", ls.playerX, ls.playerY, ls.playerZ);
+                                snprintf(deltaBuf, sizeof deltaBuf, "delta=(%.1f,%.1f,%.1f)",
+                                         staticCoord.x - ls.playerX, staticCoord.y - ls.playerY, staticCoord.z - ls.playerZ);
+                            }
+                            else
+                            {
+                                snprintf(playerBuf, sizeof playerBuf, "player=(na,na,na)");
+                                snprintf(deltaBuf, sizeof deltaBuf, "delta=(na,na,na)");
+                            }
+                            const char* nearestName = pickNearestReportName();
+                            snprintf(report, sizeof report,
+                                     "CrimsonQoL location report\nItem: %s (key %u)\nSource: %s\nLayer: %s (y_trusted=%d)\nCoordinates: X %.1f, Y %.1f, Z %.1f\nRegion: %s (id %u)\npin=(%.1f,%.1f,%.1f) | %s | %s | nearest=%s",
+                                     dispName, selItem->key, TranslateCoordSource(staticCoord.source),
+                                     staticCoord.IsAbyss() ? "abyss" : "pywel", staticCoord.yTrusted ? 1 : 0,
+                                     staticCoord.x, staticCoord.y, staticCoord.z,
+                                     staticCoord.regionEn.empty() ? "na" : staticCoord.regionEn.c_str(),
+                                     staticCoord.regionId,
+                                     staticCoord.x, staticCoord.y, staticCoord.z,
+                                     playerBuf, deltaBuf, nearestName);
                             ImGui::SetClipboardText(report);
                             State::Get().Notify(TR("Location report copied to clipboard."), 2400);
                         }
@@ -12122,39 +12309,58 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             int group = 0; // 0 = direct obtain, 1 = craft, 2 = recover
                             struct SrcPrefix { const char* pfx; const char* lbl; ImVec4 col; int grp; };
                             static const SrcPrefix kSrcPrefixes[] = {
+                                // Canonical English prefixes (itemsources.v2.tsv)
+                                { "Recipe teaches: ",        "Recipe teaches",     ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Blueprint (site): ",      "Blueprint required (crimsondesert.gg)", ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Blueprint: ",             "Blueprint",          ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Craft: ",                 "Crafting",           ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
+                                { "Shop: ",                  "Shop / Vendor",      ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Quest: ",                 "Quest",              ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Chest/Box: ",             "Chest / Box",        ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Drop: ",                  "Enemy Drops",        ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Steal: ",                 "Steal",              ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Capture/Fishing: ",       "Fishing / Capture",  ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
+                                { "World object: ",          "World object",       ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Map location: ",          "Map location",       ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "World drop: ",            "World drop",         ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Expedition: ",            "Expedition",         ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Research: ",              "Research",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Trust: ",                 "Trust (NPC)",        ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
+                                { "Recover: ",               "Recover",            ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
+                                { "Starting gear: ",         "Starting gear",      ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
+                                { "World gather: ",          "World gather",       ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                                { "Threat: ",                "Threat (Target)",    ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Gift: ",                  "Gift / Reward",      ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "MiniGame_Success: ",      "Minigame",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Help: ",                  "Help / Event",       ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Putpocket: ",             "Pickpocket / Trade", ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Equip/Drop: ",            nullptr,              ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Chest/Obj: ",             nullptr,              ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Shop/Obj: ",              nullptr,              ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Gather: ",                nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                                // Legacy PT-BR prefixes (backward compatibility)
                                 { "Receita ensina: ",        "Recipe teaches",     ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
                                 { "Projeto do site: ",       "Blueprint required (crimsondesert.gg)", ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
-                                { "Projeto: ",              "Blueprint",          ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
-                                { "Fabricar: ",             "Crafting",           ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
-                                { "Loja: ",                 "Shop / Vendor",      ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
-                                { "Missao: ",               "Quest",              ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
-                                { "Bau/Caixa: ",            "Chest / Box",        ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
-                                { "Dropa de: ",             "Enemy Drops",        ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
-                                { "Furtar: ",               "Steal",              ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
-                                { "Esfolar: ",              "Skinning",           ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
-                                { "Coletar: ",              "Gather",             ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
-                                { "Capturar: ",             "Capture",            ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
-                                { "Captura/Pesca: ",        "Fishing / Capture",  ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
-                                { "Objeto no mundo: ",      "World object",       ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
-                                { "Local no mapa: ",        "Map location",       ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
-                                { "Chao do mundo: ",        "World drop",         ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
-                                { "Expedicao: ",            "Expedition",         ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Pesquisa: ",             "Research",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Confianca: ",            "Trust (NPC)",        ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
-                                { "Recuperar apos perder: ", "Recover",           ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
-                                { "Equipamento inicial: ",  "Starting gear",      ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
-                                { "Coleta no mundo: ",      "World gather",       ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
-                                { "Threat: ",               "Threat (Target)",    ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
-                                { "Gift: ",                 "Gift / Reward",      ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
-                                { "MiniGame_Success: ",     "Minigame",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
-                                { "Help: ",                 "Help / Event",       ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
-                                { "Putpocket: ",            "Pickpocket / Trade", ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
-                                { "Craft: ",                nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
-                                { "Equip/Drop: ",           nullptr,              ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
-                                { "Drop: ",                 nullptr,              ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
-                                { "Chest/Obj: ",            nullptr,              ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
-                                { "Shop/Obj: ",             nullptr,              ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
-                                { "Gather: ",               nullptr,              ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
+                                { "Projeto: ",               "Blueprint",          ImVec4(0.55f, 0.88f, 0.72f, 1.0f), 1 },
+                                { "Fabricar: ",              "Crafting",           ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 1 },
+                                { "Loja: ",                  "Shop / Vendor",      ImVec4(0.55f, 0.85f, 0.95f, 1.0f), 0 },
+                                { "Missao: ",                "Quest",              ImVec4(0.95f, 0.80f, 0.35f, 1.0f), 0 },
+                                { "Bau/Caixa: ",             "Chest / Box",        ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Dropa de: ",              "Enemy Drops",        ImVec4(0.95f, 0.56f, 0.38f, 1.0f), 0 },
+                                { "Furtar: ",                "Steal",              ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Esfolar: ",               "Skinning",           ImVec4(0.86f, 0.65f, 0.92f, 1.0f), 0 },
+                                { "Coletar: ",               "Gather",             ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Capturar: ",              "Capture",            ImVec4(0.45f, 0.84f, 0.55f, 1.0f), 0 },
+                                { "Captura/Pesca: ",         "Fishing / Capture",  ImVec4(0.45f, 0.82f, 0.92f, 1.0f), 0 },
+                                { "Objeto no mundo: ",       "World object",       ImVec4(0.95f, 0.78f, 0.35f, 1.0f), 0 },
+                                { "Local no mapa: ",         "Map location",       ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Chao do mundo: ",         "World drop",         ImVec4(0.90f, 0.72f, 0.30f, 1.0f), 0 },
+                                { "Expedicao: ",             "Expedition",         ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Pesquisa: ",              "Research",           ImVec4(0.68f, 0.78f, 0.95f, 1.0f), 0 },
+                                { "Confianca: ",             "Trust (NPC)",        ImVec4(0.95f, 0.72f, 0.82f, 1.0f), 0 },
+                                { "Recuperar apos perder: ", "Recover",            ImVec4(0.92f, 0.56f, 0.48f, 1.0f), 2 },
+                                { "Equipamento inicial: ",   "Starting gear",      ImVec4(0.75f, 0.75f, 0.82f, 1.0f), 0 },
+                                { "Coleta no mundo: ",       "World gather",       ImVec4(0.42f, 0.85f, 0.48f, 1.0f), 0 },
                             };
                             const bool isPtBr = IsPtLang();
                             std::string bodyStr;
@@ -12166,37 +12372,62 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     body += plen;
                                     badgeCol = sp.col;
                                     group = sp.grp;
-                                    if (strcmp(sp.pfx, "Missao: ") == 0)
+                                    if (strcmp(sp.pfx, "Quest: ") == 0 || strcmp(sp.pfx, "Missao: ") == 0)
                                     {
                                         bodyStr = LocPack::TranslateQuestList(body);
                                         if (bodyStr == body && isPtBr)
                                             bodyStr = Checklist::TranslateQuestListPtBr(body);
                                         body = bodyStr.c_str();
                                     }
-                                    else if (strcmp(sp.pfx, "Dropa de: ") == 0 || strcmp(sp.pfx, "Furtar: ") == 0 || strcmp(sp.pfx, "Esfolar: ") == 0)
+                                    else if (strcmp(sp.pfx, "Drop: ") == 0 || strcmp(sp.pfx, "Steal: ") == 0 ||
+                                             strcmp(sp.pfx, "Dropa de: ") == 0 || strcmp(sp.pfx, "Furtar: ") == 0 || strcmp(sp.pfx, "Esfolar: ") == 0)
                                     {
                                         bodyStr = LocPack::TranslateEnemyList(body);
+                                        if (isPtBr)
+                                        {
+                                            for (size_t p = 0; (p = bodyStr.find(" enemies", p)) != std::string::npos; )
+                                            { bodyStr.replace(p, 8, " inimigos"); p += 9; }
+                                        }
                                         body = bodyStr.c_str();
                                     }
-                                    else if (isPtBr && strcmp(sp.pfx, "Local no mapa: ") == 0)
+                                    else if (strcmp(sp.pfx, "Craft: ") == 0 || strcmp(sp.pfx, "Fabricar: ") == 0)
+                                    {
+                                        bodyStr = Recipes::TranslateDisplay(body);
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (isPtBr && (strcmp(sp.pfx, "Shop: ") == 0 || strcmp(sp.pfx, "Loja: ") == 0))
                                     {
                                         bodyStr = body;
-                                        for (size_t pos = 0; (pos = bodyStr.find("Bau (", pos)) != std::string::npos; )
-                                        {
-                                            bodyStr.replace(pos, 5, "Ba\xC3\xBA (");
-                                            pos += 6;
-                                        }
-                                        for (size_t pos = 0; (pos = bodyStr.find("Bau/", pos)) != std::string::npos; )
-                                        {
-                                            bodyStr.replace(pos, 4, "Ba\xC3\xBA/");
-                                            pos += 5;
-                                        }
+                                        for (size_t p = 0; (p = bodyStr.find(" shops", p)) != std::string::npos; )
+                                        { bodyStr.replace(p, 6, " lojas"); p += 6; }
+                                        body = bodyStr.c_str();
+                                    }
+                                    else if (isPtBr && (strcmp(sp.pfx, "Map location: ") == 0 || strcmp(sp.pfx, "Local no mapa: ") == 0))
+                                    {
+                                        bodyStr = body;
+                                        auto repl = [&](const char* from, const char* to) {
+                                            const size_t fl = strlen(from), tl = strlen(to);
+                                            for (size_t p = 0; (p = bodyStr.find(from, p)) != std::string::npos; )
+                                            { bodyStr.replace(p, fl, to); p += tl; }
+                                        };
+                                        repl("Chest (", "Ba\xC3\xBA (");
+                                        repl("Chest/", "Ba\xC3\xBA/");
+                                        repl("Bau (", "Ba\xC3\xBA (");
+                                        repl("Bau/", "Ba\xC3\xBA/");
+                                        repl("World (", "Mundo (");
+                                        repl("Shop (", "Loja (");
+                                        repl("Expedition (", "Expedi\xC3\xA7\xC3\xA3o (");
+                                        repl("Recover (", "Recuperar (");
+                                        repl("Blacksmith (", "Ferreiro (");
+                                        repl("Research (", "Pesquisa (");
+                                        repl(" points", " pontos");
+                                        repl(" point", " ponto");
+                                        repl("e.g.:", "ex.:");
+                                        repl("e.g.", "ex.");
                                         body = bodyStr.c_str();
                                     }
                                     if (sp.lbl) label = TR(sp.lbl);
-                                    else if (strcmp(sp.pfx, "Craft: ") == 0) label = TR("Crafting");
                                     else if (strcmp(sp.pfx, "Equip/Drop: ") == 0) label = TR("Worn / Drop");
-                                    else if (strcmp(sp.pfx, "Drop: ") == 0) label = TR("Drop source");
                                     else if (strcmp(sp.pfx, "Chest/Obj: ") == 0) label = TR("Chest / Object");
                                     else if (strcmp(sp.pfx, "Shop/Obj: ") == 0) label = TR("Shop / Object");
                                     else label = TR("Gather node");
@@ -12531,12 +12762,49 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         const char* reportLabel = TR(sourceMissing ? "Suggest an item source" : "Report incorrect source");
                         if (PrettyButton(reportLabel, false, nullptr, 10.0f, 3.0f, 4.0f))
                         {
-                            char report[2048];
+                            char layerBuf[64];
+                            char regionBuf[128];
+                            char pinBuf[96];
+                            char playerBuf[96];
+                            char deltaBuf[96];
+                            if (hasStaticCoord)
+                            {
+                                snprintf(layerBuf, sizeof layerBuf, "%s (y_trusted=%d)",
+                                         staticCoord.IsAbyss() ? "abyss" : "pywel", staticCoord.yTrusted ? 1 : 0);
+                                snprintf(regionBuf, sizeof regionBuf, "%s (id %u)",
+                                         staticCoord.regionEn.empty() ? "na" : staticCoord.regionEn.c_str(),
+                                         staticCoord.regionId);
+                            }
+                            else
+                            {
+                                snprintf(layerBuf, sizeof layerBuf, "na (y_trusted=na)");
+                                snprintf(regionBuf, sizeof regionBuf, "na (id na)");
+                            }
+                            const bool hasPin = (nearHit != nullptr || hasStaticCoord);
+                            const float pinX = nearHit ? nearHit->x : (hasStaticCoord ? staticCoord.x : 0.0f);
+                            const float pinY = nearHit ? nearHit->y : (hasStaticCoord ? staticCoord.y : 0.0f);
+                            const float pinZ = nearHit ? nearHit->z : (hasStaticCoord ? staticCoord.z : 0.0f);
+                            if (hasPin)
+                                snprintf(pinBuf, sizeof pinBuf, "pin=(%.1f,%.1f,%.1f)", pinX, pinY, pinZ);
+                            else
+                                snprintf(pinBuf, sizeof pinBuf, "pin=(na,na,na)");
+                            if (ls.hasPos)
+                                snprintf(playerBuf, sizeof playerBuf, "player=(%.1f,%.1f,%.1f)", ls.playerX, ls.playerY, ls.playerZ);
+                            else
+                                snprintf(playerBuf, sizeof playerBuf, "player=(na,na,na)");
+                            if (hasPin && ls.hasPos)
+                                snprintf(deltaBuf, sizeof deltaBuf, "delta=(%.1f,%.1f,%.1f)",
+                                         pinX - ls.playerX, pinY - ls.playerY, pinZ - ls.playerZ);
+                            else
+                                snprintf(deltaBuf, sizeof deltaBuf, "delta=(na,na,na)");
+                            const char* nearestName = pickNearestReportName();
+                            char report[2560];
                             snprintf(report, sizeof report,
-                                     "Master Looter source report\nItem: %s\nEnglish name: %s\nKey: %u\nCategory: %s\nCurrent source: %s\nSuggested correction: ",
+                                     "CrimsonQoL source report\nItem: %s\nEnglish name: %s\nKey: %u\nCategory: %s\nCurrent source: %s\nLayer: %s\nRegion: %s\n%s | %s | %s | nearest=%s\nSuggested correction: ",
                                      dispName, selItem->name.c_str(), selItem->key,
                                      TR(Checklist::CategoryName(Checklist::CategoryOf(*selItem))),
-                                     sourceMissing ? "(not listed)" : rawSrc.c_str());
+                                     sourceMissing ? "(not listed)" : rawSrc.c_str(),
+                                     layerBuf, regionBuf, pinBuf, playerBuf, deltaBuf, nearestName);
                             ImGui::SetClipboardText(report);
                             State::Get().Notify(TR("Source report copied to clipboard."), 2400);
                         }
@@ -12863,6 +13131,17 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             if (CfgToggle(TR("Show Map Filter Overlay"), &cfg.mapFilterOverlayVisible))
                 Settings::MarkDirty();
             Help("Shows or hides the floating item-type filter panel over the native World Map. You can also collapse or hide it directly from the panel header and drag it anywhere on screen.");
+        }
+        {
+            const char* layerModes[] = { TR("Auto (altitude)"), TR("Pywel"), TR("Abyss"), TR("All layers") };
+            int lf = std::clamp(opt.mapLayerFilter, 0, 3);
+            ImGui::SetNextItemWidth(200.0f * g_scale);
+            if (ImGui::Combo(TR("Map layer"), &lf, layerModes, 4))
+            {
+                opt.mapLayerFilter = lf;
+                optChanged = true;
+            }
+            Help("Auto shows Pywel surface pins below 1200 m altitude and Abyss sky pins at or above 1200 m. You can override to Pywel, Abyss, or All layers.");
         }
         optChanged |= ml::ui::Widgets::SliderFloatUnit(TR("Map item radius"), &opt.mapItemRadius, 300.0f, 5000.0f, "%.0f m", nullptr, g_scale);
         ImGui::Spacing();
@@ -13401,8 +13680,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (s_stVer != cver)
                 {
                     s_stVer = cver;
-                    s_forgeCoords = Checklist::ListCoordsBySource("Ferreiro");
-                    s_shopCoords  = Checklist::ListCoordsBySource("Loja");
+                    s_forgeCoords = Checklist::ListCoordsBySource("blacksmith");
+                    s_shopCoords  = Checklist::ListCoordsBySource("shop");
                 }
                 auto drawStationLayer = [&](const std::vector<Checklist::StationCoord>& list, ImU32 fillCol, const char* kindLbl) {
                     const float r = 5.5f * g_scale;
@@ -13587,7 +13866,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             if (PrettyButton(TR("Nearest Blacksmith"), false, &forgeBg, 11.0f, 4.5f, 3.0f))
             {
                 Checklist::StationCoord sc{};
-                if (Checklist::FindNearestBySource("Ferreiro", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
+                if (Checklist::FindNearestBySource("blacksmith", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
                 {
                     const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Blacksmith"), TranslateCoordSource(sc.source), 0.0f);
                     if (pid) MapPins::FollowPin(pid);
@@ -13605,7 +13884,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             if (PrettyButton(TR("Nearest Shop"), false, &shopBg, 11.0f, 4.5f, 3.0f))
             {
                 Checklist::StationCoord sc{};
-                if (Checklist::FindNearestBySource("Loja", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
+                if (Checklist::FindNearestBySource("shop", s.hasPos ? s.playerX : 0.0f, s.hasPos ? s.playerZ : 0.0f, &sc))
                 {
                     const uint32_t pid = MapPins::AddPin(sc.x, sc.y, sc.z, PinKind::Custom, 0, TR("Shop / Vendor"), TranslateCoordSource(sc.source), 0.0f);
                     if (pid) MapPins::FollowPin(pid);
@@ -13735,6 +14014,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             sq.hideOwned = true;
             sq.hideOpenedChests = false;
             sq.acquireOnly = true;
+            sq.layerMask = MapOverlayUtil::ResolveLayerMask(opt.mapLayerFilter, s.hasPos, s.playerY);
             RadarCache::StaticNode nearest{};
             if (idx.FindNearestStatic(sq, 0.0f, Checklist::Version(), OpenedChests::Version(), &nearest))
             {
@@ -14426,10 +14706,20 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     dl->AddCircle(ImVec2(sx, sy), 3.8f * g_scale, IM_COL32(10, 12, 15, 220), 12, 1.2f * g_scale);
                 }
 
+                if (m.layer == Checklist::CoordLayer::Abyss &&
+                    opt.mapLayerFilter == static_cast<int>(MapOverlayUtil::MapLayerFilter::All))
+                    dl->AddCircle(ImVec2(sx, sy), 6.2f * g_scale, IM_COL32(142, 198, 255, 220), 14, 1.3f * g_scale);
+
                 if (priority || shownCount < 3)
                 {
-                    char dBuf[20];
-                    snprintf(dBuf, sizeof dBuf, "%.0fm", m.dist);
+                    const std::string dyStr = ls.hasPos
+                        ? MapOverlayUtil::FormatElevationDelta(m.y, ls.playerY, m.yTrusted)
+                        : std::string();
+                    char dBuf[48];
+                    if (!dyStr.empty())
+                        snprintf(dBuf, sizeof dBuf, "%.0fm %s", m.dist, dyStr.c_str());
+                    else
+                        snprintf(dBuf, sizeof dBuf, "%.0fm", m.dist);
                     const ImVec2 dsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, dBuf);
                     const float dx0 = sx + 7.0f * g_scale;
                     if (!overlapsCardinal(dx0, dx0 + dsz.x))
@@ -14452,8 +14742,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 const ImU32 accent = ImGui::ColorConvertFloat4ToU32(nav.kind == NavTargetKind::CraftRoute ? kCrimsonHi : kGold);
                 dl->AddCircleFilled(ImVec2(sx, sy), 5.2f * g_scale, accent, 16);
                 dl->AddCircle(ImVec2(sx, sy), 7.2f * g_scale, ImGui::ColorConvertFloat4ToU32(kGold), 16, 1.5f * g_scale);
-                char dBuf[20];
-                snprintf(dBuf, sizeof dBuf, "%.0fm", ndist);
+                Checklist::ItemCoord navIc{};
+                const bool navTrusted = !nav.itemKey || !Checklist::CoordsOf(nav.itemKey, &navIc) || navIc.yTrusted;
+                const std::string dyStr = MapOverlayUtil::FormatElevationDelta(nav.y, ls.playerY, navTrusted);
+                char dBuf[48];
+                if (!dyStr.empty())
+                    snprintf(dBuf, sizeof dBuf, "%.0fm %s", ndist, dyStr.c_str());
+                else
+                    snprintf(dBuf, sizeof dBuf, "%.0fm", ndist);
                 const ImVec2 dsz = smFont->CalcTextSizeA(smSize, FLT_MAX, 0.0f, dBuf);
                 const float dx0 = sx + 7.0f * g_scale;
                 if (!overlapsCardinal(dx0, dx0 + dsz.x))
@@ -14465,7 +14761,29 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             {
                 char cleanHover[128] = {};
                 if (hoverM->name[0]) NodeDb::CleanPrefabDisplayName(hoverM->name, cleanHover, sizeof cleanHover);
-                ImGui::SetTooltip("%s (%.0fm)", cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+                const char* nm = cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind));
+                const std::string dyStr = ls.hasPos
+                    ? MapOverlayUtil::FormatElevationDelta(hoverM->y, ls.playerY, hoverM->yTrusted)
+                    : std::string();
+                std::string tip = nm;
+                char distBuf[64];
+                if (!dyStr.empty())
+                    snprintf(distBuf, sizeof distBuf, " (%.0fm  %s)", hoverM->dist, dyStr.c_str());
+                else
+                    snprintf(distBuf, sizeof distBuf, " (%.0fm)", hoverM->dist);
+                tip += distBuf;
+                if (hoverM->layer == Checklist::CoordLayer::Abyss)
+                {
+                    tip += " [";
+                    tip += TR("Abyss");
+                    tip += "]";
+                }
+                if (hoverM->regionEn[0])
+                {
+                    tip += "\n";
+                    tip += TR(hoverM->regionEn);
+                }
+                ImGui::SetTooltip("%s", tip.c_str());
             }
 
             // Subtle active destination sub-pill directly below the compass tape
@@ -14690,6 +15008,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     dl->AddCircle(pt, 3.4f * g_scale, IM_COL32(10, 12, 15, 210), 12, 0.9f * g_scale);
                 }
 
+                if (m.layer == Checklist::CoordLayer::Abyss &&
+                    opt.mapLayerFilter == static_cast<int>(MapOverlayUtil::MapLayerFilter::All))
+                    dl->AddCircle(pt, 5.8f * g_scale, IM_COL32(142, 198, 255, 220), 14, 1.3f * g_scale);
+
                 if (interactive)
                 {
                     const float md2 = (mouse.x - pt.x) * (mouse.x - pt.x) + (mouse.y - pt.y) * (mouse.y - pt.y);
@@ -14712,7 +15034,29 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             {
                 char cleanHover[128] = {};
                 if (hoverM->name[0]) NodeDb::CleanPrefabDisplayName(hoverM->name, cleanHover, sizeof cleanHover);
-                ImGui::SetTooltip("%s (%.0fm)", cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind)), hoverM->dist);
+                const char* nm = cleanHover[0] ? cleanHover : TR(MapPins::KindName(hoverM->kind));
+                const std::string dyStr = ls.hasPos
+                    ? MapOverlayUtil::FormatElevationDelta(hoverM->y, ls.playerY, hoverM->yTrusted)
+                    : std::string();
+                std::string tip = nm;
+                char distBuf[64];
+                if (!dyStr.empty())
+                    snprintf(distBuf, sizeof distBuf, " (%.0fm  %s)", hoverM->dist, dyStr.c_str());
+                else
+                    snprintf(distBuf, sizeof distBuf, " (%.0fm)", hoverM->dist);
+                tip += distBuf;
+                if (hoverM->layer == Checklist::CoordLayer::Abyss)
+                {
+                    tip += " [";
+                    tip += TR("Abyss");
+                    tip += "]";
+                }
+                if (hoverM->regionEn[0])
+                {
+                    tip += "\n";
+                    tip += TR(hoverM->regionEn);
+                }
+                ImGui::SetTooltip("%s", tip.c_str());
             }
 
             // Footer: interactive quick buttons or marker count summary using g_fontSmall + FitCardLabel
@@ -16155,15 +16499,18 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         static float s_lastPlayerX = FLT_MAX, s_lastPlayerZ = FLT_MAX, s_lastRadius = -1.0f;
         static uint32_t s_lastCategoryMask = 0;
         static uint32_t s_lastRarityMask = UINT32_MAX;
+        static uint8_t  s_lastLayerMask = 0xFFu;
         static uint64_t s_lastCheckVer = UINT64_MAX;
         static uint64_t s_lastChestVer = UINT64_MAX;
         static std::vector<GameMapItemMarker> s_missing;
         const uint64_t version = Checklist::Version();
         const uint64_t chestVersion = OpenedChests::Version();
+        const uint8_t mapLayerMask = MapOverlayUtil::ResolveLayerMask(options.mapLayerFilter, status.hasPos, status.playerY);
         RadarCache::WorldMapCache().EnsureLoaded();
         const DWORD now = GetTickCount();
         const bool filterChanged = options.mapItemCategoryMask != s_lastCategoryMask ||
                                     options.mapRarityMask != s_lastRarityMask ||
+                                    mapLayerMask != s_lastLayerMask ||
                                     options.mapItemRadius != s_lastRadius ||
                                     version != s_lastCheckVer ||
                                     chestVersion != s_lastChestVer ||
@@ -16179,6 +16526,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             sq.hideOwned = true;
             sq.hideOpenedChests = true;
             sq.acquireOnly = true;
+            sq.layerMask = mapLayerMask;
             const std::vector<RadarCache::StaticNode>& cached =
                 RadarCache::WorldMapCache().QueryStatic(sq, version, chestVersion);
 
@@ -16192,7 +16540,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (!std::isfinite(distance) || distance > options.mapItemRadius) continue;
                 GameMapItemMarker candidate{};
                 candidate.item = it;
-                candidate.coord = { sn.source, sn.x, sn.y, sn.z };
+                candidate.coord.source   = sn.source;
+                candidate.coord.x        = sn.x;
+                candidate.coord.y        = sn.y;
+                candidate.coord.z        = sn.z;
+                candidate.coord.layer    = sn.layer;
+                candidate.coord.yTrusted = sn.yTrusted;
+                candidate.coord.regionEn = sn.regionEn;
                 candidate.distance = distance;
                 s_missing.push_back(std::move(candidate));
             }
@@ -16203,6 +16557,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             s_lastPlayerX = status.playerX; s_lastPlayerZ = status.playerZ;
             s_lastRadius = options.mapItemRadius; s_lastCategoryMask = options.mapItemCategoryMask;
             s_lastRarityMask = options.mapRarityMask;
+            s_lastLayerMask = mapLayerMask;
             s_lastCheckVer = version; s_lastChestVer = chestVersion;
         }
 
@@ -16354,6 +16709,41 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         }
                     }
                     ImGui::Spacing();
+                    {
+                        const char* lbl = TR("Map layer");
+                        const ImVec2 lp = ImGui::GetCursorScreenPos();
+                        const ImVec2 ls = pnlFont->CalcTextSizeA(pnlSize, FLT_MAX, 0.0f, lbl);
+                        AddTextShadowed(pnlDl, pnlFont, pnlSize, lp, ImGui::ColorConvertFloat4ToU32(kGold), lbl);
+                        ImGui::Dummy(ls);
+                    }
+                    {
+                        struct LayerOpt { int mode; const char* key; };
+                        static constexpr LayerOpt kLayerOpts[] = {
+                            { 0, "Auto"  },
+                            { 1, "Pywel" },
+                            { 2, "Abyss" },
+                            { 3, "All"   },
+                        };
+                        for (int li = 0; li < 4; ++li)
+                        {
+                            if (li == 1 || li == 3) ImGui::SameLine();
+                            const bool active = (mapOptions.mapLayerFilter == kLayerOpts[li].mode);
+                            if (active)
+                            {
+                                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.55f, 0.22f, 0.20f, 0.92f));
+                                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.68f, 0.28f, 0.24f, 0.96f));
+                            }
+                            char lBtn[48];
+                            snprintf(lBtn, sizeof lBtn, "%s##wml_%d", TR(kLayerOpts[li].key), li);
+                            if (ImGui::SmallButton(lBtn))
+                            {
+                                mapOptions.mapLayerFilter = kLayerOpts[li].mode;
+                                MapPins::SetOptions(mapOptions);
+                            }
+                            if (active) ImGui::PopStyleColor(2);
+                        }
+                    }
+                    ImGui::Spacing();
                     bool showAutoPins = mapOptions.mapShowAutoPins;
                     if (ImGui::Checkbox(TR("Show Auto-Pins"), &showAutoPins))
                     {
@@ -16427,6 +16817,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         float hoveredDistance = 0.0f;
         float hoverScore = FLT_MAX;
         float hoveredWorldX = 0.0f, hoveredWorldY = 0.0f, hoveredWorldZ = 0.0f;
+        bool hoveredIsAbyss = false;
+        bool hoveredYTrusted = true;
+        std::string hoveredRegionEn;
         uint32_t hoveredPinId = 0;
         bool mapClickHandled = mapTypesPanelClick;
 
@@ -16435,7 +16828,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                           mapCenter.y - (z - map.mapOriginZ) * pixelsPerMeter);
         };
         auto drawMarker = [&](const Item* item, float x, float y, float z, PinKind kind, uint32_t pinId, bool followed,
-                              const char* label, float distance) {
+                              const char* label, float distance, bool isAbyss, bool yTrusted, const char* regionEn) {
             const ImVec2 p = project(x, z);
             if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) return;
             const float size = followed ? options.mapIconSize * 1.25f : options.mapIconSize;
@@ -16444,6 +16837,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             const int alpha = static_cast<int>(std::clamp(options.mapIconAlpha, 0.35f, 1.0f) * 220.0f);
             markers->AddCircleFilled(p, size * 0.67f, IM_COL32(8, 9, 11, alpha), 24);
             markers->AddCircle(p, size * 0.67f, followed ? ImGui::ColorConvertFloat4ToU32(kGold) : accent, 24, (followed ? 2.2f : 1.4f) * g_scale);
+            if (isAbyss && options.mapLayerFilter == static_cast<int>(MapOverlayUtil::MapLayerFilter::All))
+            {
+                markers->AddCircle(p, size * 0.67f + 2.5f * g_scale, IM_COL32(142, 198, 255, 225), 24, 1.4f * g_scale);
+            }
             if (item)
             {
                 DrawItemVisual(markers, a, b, Checklist::CategoryOf(*item), accent, item,
@@ -16467,6 +16864,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         ? "???" : (label ? label : "");
                     hoveredDistance = distance;
                     hoveredWorldX = x; hoveredWorldY = y; hoveredWorldZ = z;
+                    hoveredIsAbyss = isAbyss;
+                    hoveredYTrusted = yTrusted;
+                    hoveredRegionEn = regionEn ? regionEn : "";
                     hoveredPinId = pinId;
                     if (mapMouseClick && !mapClickHandled)
                     {
@@ -16509,6 +16909,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (!MapOverlayUtil::ShouldShowWorldMapPin(pin.kind, followed, options.mapShowAutoPins)) continue;
                 if (pin.itemKey && Checklist::IsOwned(pin.itemKey)) continue;
                 if (!followed && pin.kind == PinKind::Chest && OpenedChests::IsOpened(pin.x, pin.y, pin.z)) continue;
+                if (!followed && pin.kind != PinKind::Custom)
+                {
+                    const bool pinAbyss = (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                    if (!MapOverlayUtil::MatchesLayerMask(pinAbyss, mapLayerMask)) continue;
+                }
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
                 if (!followed && (!std::isfinite(distance) || distance > options.mapItemRadius)) continue;
                 const Item* item = pin.itemKey ? ItemDb::Find(pin.itemKey) : nullptr;
@@ -16536,8 +16941,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
                 char cleanMapPin[128] = {};
                 if (!item && pin.name[0]) NodeDb::CleanPrefabDisplayName(pin.name, cleanMapPin, sizeof cleanMapPin);
+                Checklist::ItemCoord pinCoord{};
+                const bool hasPinCoord = (pin.itemKey != 0 && Checklist::CoordsOf(pin.itemKey, &pinCoord));
+                const bool pinIsAbyss = hasPinCoord ? pinCoord.IsAbyss() : (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                const bool pinYTrusted = hasPinCoord ? pinCoord.yTrusted : true;
                 drawMarker(item, pin.x, pin.y, pin.z, pin.kind, pin.id, options.followedPin == pin.id,
-                           item ? ItemDisplayName(item) : (cleanMapPin[0] ? cleanMapPin : pin.name), distance);
+                           item ? ItemDisplayName(item) : (cleanMapPin[0] ? cleanMapPin : pin.name), distance,
+                           pinIsAbyss, pinYTrusted, hasPinCoord ? pinCoord.regionEn.c_str() : "");
                 if (pin.itemKey) drawnPinKeys.insert(pin.itemKey);
                 if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
             }
@@ -16549,7 +16959,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const ImVec2 p = project(row.coord.x, row.coord.z);
                     if (p.x < -26.0f || p.x > display.x + 26.0f || p.y < 132.0f || p.y > display.y - 72.0f) continue;
                     drawMarker(row.item, row.coord.x, row.coord.y, row.coord.z, PinKind::Collectible, 0, false,
-                               ItemDisplayName(row.item), row.distance);
+                               ItemDisplayName(row.item), row.distance,
+                               row.coord.IsAbyss(), row.coord.yTrusted, row.coord.regionEn.c_str());
                     if (++visibleMarkers >= static_cast<size_t>(options.mapIconLimit)) break;
                 }
             }
@@ -16561,8 +16972,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         static std::string s_tooltipName;
         static float s_tooltipDistance = 0.0f;
         static float s_tooltipWorldX = 0.0f, s_tooltipWorldY = 0.0f, s_tooltipWorldZ = 0.0f;
+        static bool s_tooltipIsAbyss = false;
+        static bool s_tooltipYTrusted = true;
+        static std::string s_tooltipRegionEn;
         static ImVec2 s_tooltipPos(0.0f, 0.0f);
-        const float tooltipW = std::min(340.0f * g_scale, display.x - 24.0f);
+        const float tooltipW = std::min(((hoveredItem != nullptr) ? 380.0f : 340.0f) * g_scale, display.x - 24.0f);
         const bool tooltipIsItem = (hoveredItem != nullptr) || (s_tooltipActive && s_tooltipKey != 0);
         const bool tooltipIsChest = !tooltipIsItem &&
             ((!hoveredName.empty() && hoveredKind == PinKind::Chest) ||
@@ -16577,6 +16991,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             s_tooltipName = hoveredName;
             s_tooltipDistance = hoveredDistance;
             s_tooltipWorldX = hoveredWorldX; s_tooltipWorldY = hoveredWorldY; s_tooltipWorldZ = hoveredWorldZ;
+            s_tooltipIsAbyss = hoveredIsAbyss;
+            s_tooltipYTrusted = hoveredYTrusted;
+            s_tooltipRegionEn = hoveredRegionEn;
             s_tooltipPos = ImVec2(cursorX + 18.0f * g_scale, cursorY + 18.0f * g_scale);
             if (s_tooltipPos.x + tooltipW > display.x - 8.0f * g_scale) s_tooltipPos.x = cursorX - tooltipW - 18.0f * g_scale;
             if (s_tooltipPos.y + tooltipH > display.y - 8.0f * g_scale) s_tooltipPos.y = cursorY - tooltipH - 18.0f * g_scale;
@@ -16594,6 +17011,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             hoveredName = s_tooltipName;
             hoveredDistance = s_tooltipDistance;
             hoveredWorldX = s_tooltipWorldX; hoveredWorldY = s_tooltipWorldY; hoveredWorldZ = s_tooltipWorldZ;
+            hoveredIsAbyss = s_tooltipIsAbyss;
+            hoveredYTrusted = s_tooltipYTrusted;
+            hoveredRegionEn = s_tooltipRegionEn;
         }
         else
         {
@@ -16648,9 +17068,18 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 snprintf(kindAndTier, sizeof kindAndTier, "%s", kindLabel);
             FitCardLabelBuf(tipFont, tipSize, kindAndTier, textMaxW, kindFit, sizeof kindFit);
             AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 34.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), kindFit);
-            char distanceLabel[32];
-            snprintf(distanceLabel, sizeof distanceLabel, "%.0f m", hoveredDistance);
-            AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceLabel);
+            char distanceLabel[160], distanceFit[192];
+            const std::string mapDy = MapOverlayUtil::FormatElevationDelta(hoveredWorldY, status.playerY, hoveredYTrusted);
+            std::string distLine;
+            char baseDist[32];
+            snprintf(baseDist, sizeof baseDist, "%.0f m", hoveredDistance);
+            distLine = baseDist;
+            if (!mapDy.empty()) { distLine += "  "; distLine += mapDy; }
+            if (hoveredIsAbyss) { distLine += "  \xC2\xB7  "; distLine += TR("Abyss"); }
+            if (!hoveredRegionEn.empty()) { distLine += "  \xC2\xB7  "; distLine += TR(hoveredRegionEn.c_str()); }
+            snprintf(distanceLabel, sizeof distanceLabel, "%s", distLine.c_str());
+            FitCardLabelBuf(tipFont, tipSize, distanceLabel, textMaxW, distanceFit, sizeof distanceFit);
+            AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 54.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kGold), distanceFit);
             if (hoveredItem)
             {
                 const std::string& rawSources = Checklist::SourcesOf(hoveredItem->key);
@@ -16659,16 +17088,33 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     hoveredItem->name.c_str(),
                     Checklist::PtBrName(hoveredItem->key).c_str(),
                     ItemDisplayName(hoveredItem));
-                if (source.compare(0, 8, "Missao: ") == 0)
+                if (source.compare(0, 7, "Quest: ") == 0 || source.compare(0, 8, "Missao: ") == 0)
                 {
-                    std::string qBody = LocPack::TranslateQuestList(source.substr(8));
-                    if (qBody == source.substr(8) && IsPtLang())
-                        qBody = Checklist::TranslateQuestListPtBr(source.substr(8));
+                    const size_t pfxLen = (source[0] == 'Q') ? 7 : 8;
+                    std::string qBody = LocPack::TranslateQuestList(source.substr(pfxLen));
+                    if (qBody == source.substr(pfxLen) && IsPtLang())
+                        qBody = Checklist::TranslateQuestListPtBr(source.substr(pfxLen));
                     source = (IsPtLang() ? "Miss\xC3\xA3o: " : "Quest: ") + qBody;
                 }
-                else if (source.compare(0, 10, "Dropa de: ") == 0)
+                else if (source.compare(0, 6, "Drop: ") == 0 || source.compare(0, 10, "Dropa de: ") == 0)
                 {
-                    source = (IsPtLang() ? "Dropa de: " : "Drop: ") + LocPack::TranslateEnemyList(source.substr(10));
+                    const size_t pfxLen = (source[4] == ':') ? 6 : 10;
+                    source = (IsPtLang() ? "Dropa de: " : "Drop: ") + LocPack::TranslateEnemyList(source.substr(pfxLen));
+                }
+                else if (IsPtLang() && source.compare(0, 7, "Craft: ") == 0)
+                {
+                    source = std::string(TR("Crafting")) + ": " + Recipes::TranslateDisplay(source.substr(7));
+                }
+                else if (IsPtLang())
+                {
+                    const size_t colon = source.find(": ");
+                    if (colon != std::string::npos && colon < 24)
+                    {
+                        const std::string pfx = source.substr(0, colon);
+                        const char* locPfx = TR(pfx.c_str());
+                        if (locPfx && pfx != locPfx)
+                            source = std::string(locPfx) + source.substr(colon);
+                    }
                 }
                 if (source.empty()) source = TR("Source not listed");
                 char sourceRaw[256], sourceFit[320];
@@ -16677,8 +17123,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 AddTextShadowed(tip, tipFont, tipSize, ImVec2(textX, tipPos.y + 73.0f * g_scale), ImGui::ColorConvertFloat4ToU32(kTextDim), sourceFit);
                 tip->PopClipRect();
 
+                const float btnRowW = std::max(40.0f * g_scale, (tipEnd.x - 9.0f * g_scale) - textX);
+                const float btnGap = 6.0f * g_scale;
+                const float halfW = std::floor((btnRowW - btnGap) * 0.5f);
                 const ImVec2 buttonMin(textX, tipPos.y + 99.0f * g_scale);
-                const ImVec2 buttonMax(tipEnd.x - 9.0f * g_scale, tipPos.y + 130.0f * g_scale);
+                const ImVec2 buttonMax(textX + halfW, tipPos.y + 130.0f * g_scale);
                 const bool alreadyGoal = IsWishlisted(hoveredItem->key);
                 const bool buttonHover = hasCursor && cursorX >= buttonMin.x && cursorX <= buttonMax.x &&
                                          cursorY >= buttonMin.y && cursorY <= buttonMax.y;
@@ -16688,10 +17137,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 tip->AddRect(buttonMin, buttonMax, tierColor, 4.0f * g_scale, 0, 1.0f * g_scale);
                 const char* buttonLabel = alreadyGoal ? TR("Already in goals") : TR("Add to goals");
                 char btnFit[128];
-                FitCardLabelBuf(tipFont, tipSize, buttonLabel, std::max(24.0f * g_scale, (buttonMax.x - buttonMin.x) - 16.0f * g_scale), btnFit, sizeof btnFit);
+                FitCardLabelBuf(tipFont, tipSize, buttonLabel, std::max(24.0f * g_scale, (buttonMax.x - buttonMin.x) - 12.0f * g_scale), btnFit, sizeof btnFit);
                 const ImVec2 buttonText = tipFont->CalcTextSizeA(tipSize, FLT_MAX, 0.0f, btnFit);
                 AddTextShadowed(tip, tipFont, tipSize,
-                                ImVec2(buttonMin.x + 8.0f * g_scale, buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
+                                ImVec2(buttonMin.x + std::max(4.0f * g_scale, ((buttonMax.x - buttonMin.x) - buttonText.x) * 0.5f),
+                                       buttonMin.y + (buttonMax.y - buttonMin.y - buttonText.y) * 0.5f),
                                 ImGui::ColorConvertFloat4ToU32(kText), btnFit);
                 if (buttonHover && mapMouseClick && !alreadyGoal)
                 {
@@ -16701,6 +17151,30 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         snprintf(notice, sizeof notice, TR("Added to goals: %s"), hoveredName.c_str());
                         State::Get().Notify(notice, 2200);
                     }
+                    mapClickHandled = true;
+                }
+
+                // "Check in Catalog" button (opens/switches to Catalog tab and focuses hoveredItem->key)
+                const ImVec2 catMin(buttonMax.x + btnGap, buttonMin.y);
+                const ImVec2 catMax(tipEnd.x - 9.0f * g_scale, buttonMax.y);
+                const bool catHover = hasCursor && cursorX >= catMin.x && cursorX <= catMax.x &&
+                                      cursorY >= catMin.y && cursorY <= catMax.y;
+                tip->AddRectFilled(catMin, catMax,
+                    catHover ? IM_COL32(58, 52, 36, 250) : IM_COL32(34, 38, 46, 245),
+                    4.0f * g_scale);
+                tip->AddRect(catMin, catMax, catHover ? ImGui::ColorConvertFloat4ToU32(kGold) : IM_COL32(168, 144, 92, 210),
+                             4.0f * g_scale, 0, 1.0f * g_scale);
+                const char* catLabel = IsPtLang() ? "Ver no Cat\xC3\xA1logo" : "Check in Catalog";
+                char catFit[128];
+                FitCardLabelBuf(tipFont, tipSize, catLabel, std::max(24.0f * g_scale, (catMax.x - catMin.x) - 12.0f * g_scale), catFit, sizeof catFit);
+                const ImVec2 catText = tipFont->CalcTextSizeA(tipSize, FLT_MAX, 0.0f, catFit);
+                AddTextShadowed(tip, tipFont, tipSize,
+                                ImVec2(catMin.x + std::max(4.0f * g_scale, ((catMax.x - catMin.x) - catText.x) * 0.5f),
+                                       catMin.y + (catMax.y - catMin.y - catText.y) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(kText), catFit);
+                if (catHover && mapMouseClick)
+                {
+                    FocusCatalogItem(hoveredItem->key);
                     mapClickHandled = true;
                 }
             }

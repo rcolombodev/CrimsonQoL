@@ -9,16 +9,20 @@
 
 namespace ml::Bonds
 {
-    inline constexpr uint8_t kRoleEmploy          = 1u;  // Npc_Employ interaction
-    inline constexpr uint8_t kRoleSkillWorker     = 2u;  // Single-block management skill worker
-    inline constexpr uint8_t kRoleComrade         = 4u;  // Greymane Comrade (1-skill per slot)
-    inline constexpr uint8_t kRoleNotable         = 8u;  // Notable NPC (sub 0x35/0x36 buff)
-    inline constexpr uint8_t kRoleSynergyOnly     = 16u; // Only referenced in npcfriendlyinfo.dlc_01
-    inline constexpr uint8_t kRoleNamedNpc        = 32u; // Expanded Trust/Affinity-capable unique named NPC
-    inline constexpr uint8_t kRoleCheatOnly       = 64u; // Unrecruitable in normal play (cheat/debug only)
-    inline constexpr uint8_t kRoleShopkeeper      = 128u; // Active store vendor (store_key > 0, not Dev, item_cnt > 0)
-    inline constexpr uint8_t kRoleWorkerMask      = kRoleEmploy | kRoleSkillWorker | kRoleComrade;
-    inline constexpr uint8_t kRoleActionableMask  = kRoleEmploy | kRoleSkillWorker | kRoleComrade | kRoleNotable;
+    inline constexpr uint16_t kRoleEmploy          = 1u;   // Npc_Employ interaction
+    inline constexpr uint16_t kRoleSkillWorker     = 2u;   // Single-block management skill worker
+    inline constexpr uint16_t kRoleComrade         = 4u;   // Greymane Comrade (1-skill per slot)
+    inline constexpr uint16_t kRoleNotable         = 8u;   // Notable NPC (sub 0x35/0x36 buff)
+    inline constexpr uint16_t kRoleSynergyOnly     = 16u;  // Only referenced in npcfriendlyinfo.dlc_01
+    inline constexpr uint16_t kRoleNamedNpc        = 32u;  // Expanded Trust/Affinity-capable unique named NPC
+    inline constexpr uint16_t kRoleCheatOnly       = 64u;  // Unrecruitable in normal play (cheat/debug only)
+    inline constexpr uint16_t kRoleShopkeeper      = 128u; // Active store vendor (store_key > 0, not Dev, item_cnt > 0)
+    inline constexpr uint16_t kRoleUnrecruitable   = 256u; // Explicitly/natively unrecruitable (md[39]==1 Witches + Varis 164020)
+    inline constexpr uint16_t kRoleWorkerMask      = kRoleEmploy | kRoleSkillWorker | kRoleComrade;
+    inline constexpr uint16_t kRoleActionableMask  = kRoleEmploy | kRoleSkillWorker | kRoleComrade | kRoleNotable;
+
+    inline constexpr uint32_t kMatthiasCharKey     = 50901u;  // DLC post-game recruit; hidden in ALL modes until recruited
+    inline constexpr uint32_t kVarisCharKey        = 164020u; // Shopkeeper excluded from Workers
 
     inline constexpr uint8_t kRewardNone             = 0u;
     inline constexpr uint8_t kRewardUniqueGuaranteed = 1u; // Single-NPC 100% Max Trust gift
@@ -102,7 +106,7 @@ namespace ml::Bonds
         uint32_t              charKey      = 0;
         std::string           nameEn;
         std::string           namePtBr;
-        uint8_t               roles        = 0;
+        uint16_t              roles        = 0;
         uint8_t               marriageable = 0; // 0 = No, 1 = Human _isMarriageable, 2 = Elemental Witch
         bool                  hasAffinity  = false;
         std::vector<uint32_t> affinityGroupHashes; // hidden world/event hashes (0x...)
@@ -122,23 +126,30 @@ namespace ml::Bonds
         uint8_t               rewardMask      = 0;   // kRewardMask* bitmask
         int                   friendlyCount = 0;
         int                   hostileCount  = 0;
-        std::string           loSearch;            // accent-folded lowercase searchable text
+        std::string           loSearch;            // combined fallback accent-folded lowercase searchable text
+        std::string           loSearchEn;          // EN-only fields + charKey
+        std::string           loSearchPtBr;        // PT-BR-only fields + charKey
         std::string           sortKeyEn;           // accent-folded lowercase EN display name
         std::string           sortKeyPtBr;         // accent-folded lowercase PT-BR display name
 
-        bool IsActionable()       const { return (roles & kRoleActionableMask) != 0; }
-        bool IsWorker()           const { return (roles & kRoleWorkerMask) != 0; }
-        bool IsNotable()          const { return (roles & kRoleNotable) != 0; }
-        bool IsHybrid()           const { return IsNotable() && IsWorker(); }
-        bool IsSynergyOnly()      const { return (roles & ~(kRoleCheatOnly | kRoleShopkeeper)) == kRoleSynergyOnly; }
-        bool IsNamedNpc()         const { return (roles & kRoleNamedNpc) != 0; }
-        bool IsCheatOnly()        const { return (roles & kRoleCheatOnly) != 0; }
-        bool IsShopkeeper()       const { return (roles & kRoleShopkeeper) != 0; }
-        bool HasAnyReward()       const { return rewardMask != 0; }
-        bool HasUniqueReward()    const { return (rewardMask & kRewardMaskUnique) != 0; }
-        bool HasWitchReward()     const { return (rewardMask & kRewardMaskWitch) != 0; }
-        bool HasArchetypeReward() const { return (rewardMask & kRewardMaskArchetype) != 0; }
-        uint32_t PortraitIconKey() const { return portrait.empty() ? 0u : (kPortraitKeyMask | charKey); }
+        bool IsActionable()            const { return (roles & kRoleActionableMask) != 0; }
+        bool IsUnrecruitable()         const { return (roles & kRoleUnrecruitable) != 0; }
+        bool IsWorker()                const { return (roles & kRoleWorkerMask) != 0 && !IsUnrecruitable(); }
+        bool IsNotable()               const { return (roles & kRoleNotable) != 0; }
+        bool IsHybrid()                const { return IsNotable() && IsWorker(); }
+        bool IsSynergyOnly()           const { return (roles & ~(kRoleCheatOnly | kRoleShopkeeper | kRoleUnrecruitable)) == kRoleSynergyOnly; }
+        bool IsNamedNpc()              const { return (roles & kRoleNamedNpc) != 0; }
+        bool IsCheatOnly()             const { return (roles & kRoleCheatOnly) != 0; }
+        bool IsShopkeeper()            const { return (roles & kRoleShopkeeper) != 0; }
+        bool IsGreymaneAlly()          const { return (roles & kRoleComrade) == 0 && !IsUnrecruitable() && factionEn == "Greymanes"; }
+        bool IsComradeOrGreymaneAlly() const { return (roles & kRoleComrade) != 0 || IsGreymaneAlly(); }
+        bool IsOtherCategory()         const { return !IsWorker() && !IsNotable() && !IsComradeOrGreymaneAlly() && !IsShopkeeper() && marriageable == 0; }
+        bool HasRomanceUi()            const { return marriageable > 0; }
+        bool HasAnyReward()            const { return rewardMask != 0; }
+        bool HasUniqueReward()         const { return (rewardMask & kRewardMaskUnique) != 0; }
+        bool HasWitchReward()          const { return (rewardMask & kRewardMaskWitch) != 0; }
+        bool HasArchetypeReward()      const { return (rewardMask & kRewardMaskArchetype) != 0; }
+        uint32_t PortraitIconKey()     const { return portrait.empty() ? 0u : (kPortraitKeyMask | charKey); }
     };
 
     struct BondUserState
@@ -212,8 +223,12 @@ namespace ml::Bonds
     {
         All       = 0,
         Workers   = 1,
-        Notables  = 2,
-        Synergies = 3,
+        Notables     = 2,
+        Synergies    = 3,
+        Comrades     = 4,
+        Shopkeepers  = 5,
+        Marriageable = 6,
+        Other        = 7,
     };
 
     struct BondFilter
@@ -223,12 +238,12 @@ namespace ml::Bonds
         bool        onlyMarriageable = false;
         bool        onlyHybrids      = false;
         int         metFilter        = 0; // 0 = All, 1 = Met (status >= 1), 2 = Unmet (status == 0)
-        int         recruitFilter    = 0; // 0 = All, 1 = Recruited (status >= 2), 2 = Pending (status < 2)
+        int         recruitFilter    = 0; // 0 = All, 1 = Recruited (status >= 2), 2 = Unrecruited (status < 2)
         bool        onlyFavorites    = false;
         int         trustGiftFilter  = 0; // 0 = All, 1 = Any Trust Gift, 2 = Unique 100%, 3 = Witch Pool, 4 = Class Pool
         std::string regionEn;             // empty = All regions
-        bool        showCheatOnly    = false; // default OFF; never hides met/recruited/favorited NPCs
-        bool        onlyCheatOnly    = false; // exclusive: list ONLY cheat-only NPCs (UI toggle sets both flags)
+        bool        showCheatOnly    = true;  // additive toggle, default ON; turning OFF hides unmet/unfavorited Cheat-Only NPCs
+        bool        onlyCheatOnly    = false; // legacy exclusive flag (retained for test compatibility, unused by UI)
         bool        hideMaxTrust     = false; // Hide NPCs at Trust >= 100 (keeps < 100, unmet, and romanced Affinity NPCs)
         bool        onlyShopkeepers  = false; // Filter to active store vendors (kRoleShopkeeper)
         int         workerSubFilter  = 0; // 0 = All, 1 = Employable, 2 = Skill Workers, 3 = Comrades
@@ -258,7 +273,7 @@ namespace ml::Bonds
     std::vector<BondReward>         RewardsOf(uint32_t charKey);
     std::vector<std::pair<uint32_t, uint8_t>> PartnersOf(uint32_t charKey);
     std::vector<std::string>        WorkerDisciplines();
-    std::vector<BondRegionOption>   RegionOptions(bool spoilerMode, bool showCheatOnly = false, bool onlyCheatOnly = false);
+    std::vector<BondRegionOption>   RegionOptions(bool spoilerMode, bool showCheatOnly = true, bool onlyCheatOnly = false);
 
     // Gift group readable labels (53 itemgroupinfo keys -> EN / PT-BR)
     const char* GiftGroupLabel(uint32_t groupKey, bool ptBr);
@@ -310,8 +325,18 @@ namespace ml::Bonds
     int WorkerTotalCount();
     int NotableTotalCount();
     int HybridTotalCount();
-    int AllNamedTotalCount(bool showCheatOnly = false);
+    int AllNamedTotalCount(bool showCheatOnly = true);
     int CheatOnlyTotalCount();
+
+    // Native Greymane ally grouping helper (true for the 24 non-Comrade Greymanes + 39 Comrades)
+    inline bool IsGreymaneAlly(const BondNpc& npc) { return npc.IsGreymaneAlly(); }
+    inline bool IsComradeOrGreymaneAlly(const BondNpc& npc) { return npc.IsComradeOrGreymaneAlly(); }
+
+    // Strict spoiler gate for runtime DLC-gated NPC (50901 Matthias): hidden in BOTH Spoiler ON and OFF until recruited
+    inline bool IsMatthiasRevealed(const BondUserState& st, const BondLiveState& live)
+    {
+        return (live.synced && live.liveRecruited) || st.status >= kStatusRecruited;
+    }
 
     // Spoiler mode & display helpers (persisted in CrimsonQoL.bonds.tsv, default OFF)
     bool SpoilerMode();
@@ -325,14 +350,20 @@ namespace ml::Bonds
         return !spoilerMode;
     }
     bool IsNpcVisibleInSpoilerMode(const BondUserState& st, const BondLiveState& live);
+    bool IsNpcVisibleInSpoilerMode(uint32_t charKey, const BondUserState& st, const BondLiveState& live);
+    bool IsNpcAllowedToDisplay(uint32_t charKey, const BondUserState& st, const BondLiveState& live, bool spoilerMode);
     bool IsNpcVisible(uint32_t charKey, bool spoilerMode);
     bool IsCheatOnlyVisible(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool showCheatOnly);
     bool ShouldMaskLocation(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode);
     bool ShouldMaskTrustGift(const BondNpc& npc, const BondUserState& st, const BondLiveState& live, bool spoilerMode);
     int  VisibleActionableCount(bool spoilerMode);
-    int  VisibleAllNamedCount(bool spoilerMode, bool showCheatOnly = false);
-    int  VisibleWorkerCount(bool spoilerMode, bool showCheatOnly = false);
-    int  VisibleNotableCount(bool spoilerMode);
+    int  VisibleAllNamedCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleWorkerCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleNotableCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleComradeCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleShopkeeperCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleMarriageableCount(bool spoilerMode, bool showCheatOnly = true);
+    int  VisibleOtherCount(bool spoilerMode, bool showCheatOnly = true);
     int  VisibleSynergyCount(bool spoilerMode);
 
     // Parser helpers for unit tests (backward-compatible legacy 15-col and Option 3 19-col TSV lines)
@@ -374,16 +405,17 @@ namespace ml::Bonds
     {
         if (!live.synced || !live.hasLiveFriendly || live.IsUsingRomanceAffinity())
             return CeremonyPoolStatus::None;
-        if ((npc.roles & kRoleComrade) != 0 ||
+        if (npc.IsComradeOrGreymaneAlly() ||
+            npc.IsUnrecruitable() ||
+            npc.IsCheatOnly() ||
+            (npc.charKey == kMatthiasCharKey && !IsMatthiasRevealed(st, live)) ||
             live.liveRecruited ||
             EffectiveStatus(st, live) >= kStatusRecruited)
             return CeremonyPoolStatus::None;
-        // Stage 1 verified 180 eligible (176 Human + 4 Witches), 0 child/minor leaks, 17 Orcs excluded.
-        const bool isEligible = (npc.marriageable > 0) && !npc.IsCheatOnly();
+        // Decoupled from marriageable > 0 so non-marriageable Workers (Lauren, Arlan, Boris, Varke, etc.)
+        // are properly eligible for Festival 50+.
         if (live.liveFriendly >= cfg.trustThreshold)
-            return isEligible ? CeremonyPoolStatus::EligibleInPool : CeremonyPoolStatus::IneligibleInPool;
-        if (!isEligible && live.liveFriendly >= 0 && (live.liveFriendly + cfg.trustRequestJump) >= cfg.trustThreshold)
-            return CeremonyPoolStatus::IneligibleAtRisk;
+            return CeremonyPoolStatus::EligibleInPool;
         return CeremonyPoolStatus::None;
     }
 
