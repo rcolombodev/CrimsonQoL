@@ -3,6 +3,8 @@
 #include <cctype>
 #include <cstdint>
 #include <cstring>
+#include <string_view>
+#include <unordered_map>
 
 // Pure, header-only guard helpers shared between the runtime loot engine and
 // ml_tests so unit tests exercise the exact production predicates.
@@ -156,7 +158,11 @@ namespace ml::loot::guards
                ContainsCI(node, "gimmick_bigship_storage_door_0001") ||
                ContainsCI(node, "gimmick_bigship_storage_door_set_0001") ||
                ContainsCI(node, "gimmick_slidingame_door_01_cover_l") ||
-               ContainsCI(node, "gimmick_slidingame_door_01_cover_r");
+               ContainsCI(node, "gimmick_slidingame_door_01_cover_r") ||
+               ContainsCI(node, "cd_decals_umbra_") ||
+               ContainsCI(node, "gimmick_hexe_potspider_") ||
+               ContainsCI(node, "gimmick_hexe_soldier_") ||
+               ContainsCI(node, "gimmick_temple_enforce_laser_");
     }
 
     // Hand-only quest-lock prefabs that must never be auto-looted or picked up
@@ -453,6 +459,85 @@ namespace ml::loot::guards
     {
         return hasNodeType && breaks && !hasYields;
     }
+
+    // Donation reward coin boxes (gimmick_box_donation_reward_coin_01..03) are
+    // catalogued as breaks=1 with empty yields, yet arming them fills and lets
+    // the player/mod take the reward coin. Keep them eligible in [arm].
+    inline bool IsDonationRewardCoinBox(const char* prefab)
+    {
+        return ContainsCI(prefab, "gimmick_box_donation_reward_coin_");
+    }
+
+    // Per-entity cooldown for consecutive uncounted Action::Take misses.
+    // Bounded at kEidRefusalMaxEntries; never cools down by itemRow and never
+    // triggers a global bag-full state.
+    inline constexpr int    kEidRefusalMaxMisses  = 2;
+    inline constexpr DWORD  kEidRefusalCooldownMs = 120000;
+    inline constexpr size_t kEidRefusalMaxEntries = 512;
+
+    struct EidRefusalCooldown
+    {
+        struct Entry
+        {
+            int   misses  = 0;
+            DWORD coolAt  = 0;
+            bool  cooling = false;
+        };
+
+        std::unordered_map<uint32_t, Entry> entries;
+
+        void Clear() { entries.clear(); }
+
+        void Prune(DWORD now)
+        {
+            for (auto it = entries.begin(); it != entries.end();)
+            {
+                if (it->second.cooling && (now - it->second.coolAt) >= kEidRefusalCooldownMs)
+                    it = entries.erase(it);
+                else
+                    ++it;
+            }
+        }
+
+        // Returns true ONLY on the transition into cooldown (so callers log once).
+        bool RecordMiss(uint32_t eid, DWORD now)
+        {
+            if (eid == 0) return false;
+            Prune(now);
+            auto it = entries.find(eid);
+            if (it == entries.end())
+            {
+                if (entries.size() >= kEidRefusalMaxEntries)
+                {
+                    auto victim = entries.end();
+                    for (auto e = entries.begin(); e != entries.end(); ++e)
+                    {
+                        if (!e->second.cooling) { victim = e; break; }
+                    }
+                    if (victim == entries.end()) victim = entries.begin();
+                    entries.erase(victim);
+                }
+                entries[eid] = { 1, 0, false };
+                return false;
+            }
+            if (it->second.cooling) return false;
+            if (++it->second.misses >= kEidRefusalMaxMisses)
+            {
+                it->second.cooling = true;
+                it->second.coolAt = now;
+                return true;
+            }
+            return false;
+        }
+
+        bool IsCoolingDown(uint32_t eid, DWORD now) const
+        {
+            if (eid == 0) return false;
+            auto it = entries.find(eid);
+            if (it == entries.end() || !it->second.cooling) return false;
+            return (now - it->second.coolAt) < kEidRefusalCooldownMs;
+        }
+    };
 
     // Strict allow-list for genuine unopened treasure/reward chests.
     // Replaces the broad kind=="container" check (575 rows in MasterLooter.nodes.tsv)

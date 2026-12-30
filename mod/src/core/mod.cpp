@@ -307,7 +307,7 @@ namespace ml::Mod
     // crashed often had gigabytes of them beside the log (LuxDragon, 15
     // November 2026, around thirty). Runs on the dump thread at load, so it
     // costs the game nothing. New dumps are named
-    // MasterLooter-overflow-YYYYMMDD-HHMMSS.dmp; builds before this one wrote
+    // CrimsonQoL-overflow-YYYYMMDD-HHMMSS.dmp; builds before this one wrote
     // the time alone, so age is read from the file, not the name.
     static constexpr int kKeepDumps = 3;
 
@@ -428,21 +428,24 @@ namespace ml::Mod
         // First, before anything that uses stack, and before the check that
         // skips this module's own faults: an overflow is worth a dump wherever
         // it lands.
-        if (c == EXCEPTION_STACK_OVERFLOW && g_dumpAsk)
+        if (c == EXCEPTION_STACK_OVERFLOW)
         {
-            static volatile LONG s_dumped = 0;
-            if (InterlockedIncrement(&s_dumped) == 1)
+            if (g_dumpAsk)
             {
-                g_dumpXp = xp;
-                g_dumpThread = GetCurrentThreadId();
-                SetEvent(g_dumpAsk);
-                WaitForSingleObject(g_dumpDone, 120000);
+                static volatile LONG s_dumped = 0;
+                if (InterlockedIncrement(&s_dumped) == 1)
+                {
+                    g_dumpXp = xp;
+                    g_dumpThread = GetCurrentThreadId();
+                    SetEvent(g_dumpAsk);
+                    WaitForSingleObject(g_dumpDone, 120000);
+                }
             }
+            return EXCEPTION_CONTINUE_SEARCH;
         }
         if (c != EXCEPTION_ACCESS_VIOLATION &&
             c != EXCEPTION_ILLEGAL_INSTRUCTION &&
             c != EXCEPTION_PRIV_INSTRUCTION &&
-            c != EXCEPTION_STACK_OVERFLOW &&
             c != EXCEPTION_INT_DIVIDE_BY_ZERO &&
             c != 0xC0000374 /* heap corruption */)
             return EXCEPTION_CONTINUE_SEARCH;

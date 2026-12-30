@@ -1491,8 +1491,9 @@ namespace ml::loot
     // mine: sent by this mod. The rest came off the player's own hands, and
     // only what this mod picked up is ever offered to storage. yieldRow: what a
     // gather of this mod's is known to pay, -1 when nothing names it.
-    struct PendSend { DWORD at; Action act; uint16_t nodeType; int itemRow; bool counted = false; std::string node; bool mine = false; int yieldRow = -1; };
+    struct PendSend { DWORD at; Action act; uint16_t nodeType; int itemRow; bool counted = false; std::string node; bool mine = false; int yieldRow = -1; uint32_t eid = 0; };
     static std::vector<PendSend> g_pend;
+    static guards::EidRefusalCooldown g_eidRefusal;
     // The last time anything was done by hand. Kept apart from g_pend because a
     // hand gather of a node whose yield is already learned never goes into
     // g_pend at all, and auto-store has to know about it all the same.
@@ -2161,6 +2162,9 @@ namespace ml::loot
             if (now - p.at < kBagVerdictMs) continue;
             p.counted = true;
             ++missed;
+            if (p.eid && g_eidRefusal.RecordMiss(p.eid, now))
+                LOG("[bag] eid %08X missed %d consecutive pick-ups; cooling down for 120 s",
+                    p.eid, guards::kEidRefusalMaxMisses);
         }
         g_pend.erase(std::remove_if(g_pend.begin(), g_pend.end(), [now](const PendSend& p) { return now - p.at > 4000; }), g_pend.end());
         if (missed)
@@ -8754,11 +8758,12 @@ namespace ml::loot
                 const bool wasHeld = now < s_holdUntil;
                 if (!wasHeld) s_holdSince = now;
                 if (now - s_holdSince <= 5000) { s_holdUntil = now + hold; snprintf(s_holdWhy, sizeof s_holdWhy, "%s", why); }
-                g_done.clear();
-                g_searchAttempt.clear();
                 g_deadSince.clear();
                 if (actorOrRestart)
                 {
+                    g_done.clear();
+                    g_searchAttempt.clear();
+                    g_eidRefusal.Clear();
                     AcquireSRWLockExclusive(&g_confirmSearchLock);
                     g_confirmedSearches.clear();
                     ReleaseSRWLockExclusive(&g_confirmSearchLock);
@@ -9768,7 +9773,8 @@ namespace ml::loot
                     // Arming one held the break back a pass at a time while it waited
                     // for a fill. Issue #223.
                     if (BreakableContainer(k.node, k.nodeType)) continue;
-                    if (guards::IsEmptyYieldBreakableContainer(
+                    if (!guards::IsDonationRewardCoinBox(k.node) &&
+                        guards::IsEmptyYieldBreakableContainer(
                             k.nodeType != nullptr,
                             k.nodeType && k.nodeType->breaks,
                             k.nodeType && !k.nodeType->yields.empty())) continue;
@@ -10005,6 +10011,7 @@ namespace ml::loot
                     }
                     else
                     {
+                        if (v.act == Action::Take && g_eidRefusal.IsCoolingDown(k.eid, now) && held("missed twice recently; cooling down for 120 s")) continue;
                         if (RecentlyDone(key, now, cfg.retryAfterMs) && held("sent to recently, waiting out the retry delay")) continue;
                         if (v.act != Action::Catch && SpotRecent(k.pos, k.tid, k.eid, now, cfg.retryAfterMs) && held("something of its kind was taken from this spot just now")) continue;
                     }
@@ -10280,7 +10287,7 @@ namespace ml::loot
                     {
                         const Item* y = v.act == Action::Gather ? NodeYield(k) : nullptr;
                         g_pend.push_back({ now, v.act, v.act == Action::Gather ? k.gtid : static_cast<uint16_t>(0), k.db ? ItemDb::GameRow(*k.db) : -1, false,
-                                           std::string(), true, y ? ItemDb::GameRow(*y) : -1 });
+                                           std::string(), true, y ? ItemDb::GameRow(*y) : -1, v.act == Action::Take ? k.eid : 0u });
                         if (v.act == Action::Search || (v.act == Action::Gather && !y)) NoteModUnjudged(now);
                         if (y && !k.db && g_mineYields.size() < 256) g_mineYields.push_back({ now, static_cast<uint16_t>(ItemDb::GameRow(*y)) });
                     }

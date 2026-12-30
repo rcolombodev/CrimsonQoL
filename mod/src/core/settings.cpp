@@ -895,8 +895,9 @@ namespace ml::Settings
             c.pickUpItems = true; c.lootCorpses = true; c.searchBodies = true;
             c.gatherPlants = true; c.gatherCrops = true; c.gatherOre = true; c.gatherWood = true;
             c.gatherUnknown = true; c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
-            c.lootContainers = true; c.lootDyes = true; c.lootFurniture = true;
+            c.lootContainers = true; c.lootDyes = true; c.lootFurniture = false;
             c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+            c.scansPerSec = 10;
             c.scanRange = 150.0f; c.lootRange = 75.0f; c.gatherRange = 65.0f; c.catchRange = 45.0f; c.corpseRange = 75.0f;
         }
     }
@@ -925,7 +926,7 @@ namespace ml::Settings
             return LootPreset::Balanced;
 
         if (c.gatherUnknown && c.catchInsects && c.catchFish && c.catchAnimals &&
-            c.lootContainers && c.lootDyes && c.lootFurniture &&
+            c.lootContainers && c.lootDyes && !c.lootFurniture &&
             c.autoArm && c.gatherVeins && c.breakOre &&
             NearFloat(c.scanRange, 150.0f) && NearFloat(c.lootRange, 75.0f) &&
             NearFloat(c.gatherRange, 65.0f) && NearFloat(c.catchRange, 45.0f) &&

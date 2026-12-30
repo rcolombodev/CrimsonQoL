@@ -2566,6 +2566,16 @@ static void AuditRegressionTests()
               "Audit: keeps gimmick_mine_ironstone_place_01 allowed");
         Check(!IsExcludedMechanismPrefab("/object/cd_gimmick/00_common/interior/gimmick_shops_cerealbox_01.prefab"),
               "Audit: keeps gimmick_shops_cerealbox_01 allowed");
+        Check(IsExcludedMechanismPrefab("cd_decals_umbra_01.prefab"),
+              "Audit: excludes cd_decals_umbra_");
+        Check(IsExcludedMechanismPrefab("gimmick_hexe_potspider_01.prefab"),
+              "Audit: excludes gimmick_hexe_potspider_");
+        Check(IsExcludedMechanismPrefab("gimmick_hexe_soldier_01.prefab"),
+              "Audit: excludes gimmick_hexe_soldier_");
+        Check(IsExcludedMechanismPrefab("gimmick_temple_enforce_laser_01.prefab"),
+              "Audit: excludes gimmick_temple_enforce_laser_");
+        Check(!IsExcludedMechanismPrefab("gimmick_gemstone_lamp_0002.prefab"),
+              "Audit: keeps gimmick_gemstone_lamp_0002 allowed");
 
         // Shared hand-only quest-lock helper used by both auto-loot and pet guard.
         Check(IsHandOnlyQuestLockPrefab("gimmick_equip_openclose_helm.prefab"),
@@ -4507,6 +4517,36 @@ static void P0StabilityAndGuardTests()
           "P1Arm: does not treat non-breakable container as empty-yield breakable");
     Check(!IsEmptyYieldBreakableContainer(false, true, false),
           "P1Arm: does not match untyped node without nodeType");
+    Check(IsDonationRewardCoinBox("gimmick_box_donation_reward_coin_01"),
+          "P1Arm: IsDonationRewardCoinBox matches coin_01");
+    Check(IsDonationRewardCoinBox("gimmick_box_donation_reward_coin_02"),
+          "P1Arm: IsDonationRewardCoinBox matches coin_02");
+    Check(IsDonationRewardCoinBox("GIMMICK_BOX_DONATION_REWARD_COIN_03.prefab"),
+          "P1Arm: IsDonationRewardCoinBox matches coin_03 case-insensitively");
+    Check(!IsDonationRewardCoinBox("gimmick_box_chest_0001"),
+          "P1Arm: IsDonationRewardCoinBox rejects gimmick_box_chest_0001");
+    Check(!IsDonationRewardCoinBox("gimmick_pot_0010"),
+          "P1Arm: IsDonationRewardCoinBox rejects gimmick_pot_0010");
+
+    // Per-eid [bag] refusal cooldown
+    {
+        EidRefusalCooldown cd;
+        Check(!cd.RecordMiss(0x1001u, 1000) && !cd.IsCoolingDown(0x1001u, 1000),
+              "P2Bag: 1 miss does not cool down eid");
+        Check(cd.RecordMiss(0x1001u, 2000) && cd.IsCoolingDown(0x1001u, 2000),
+              "P2Bag: 2nd miss enters 120s cooldown");
+        Check(!cd.RecordMiss(0x1001u, 3000),
+              "P2Bag: further miss while cooling down does not re-trigger");
+        Check(!cd.IsCoolingDown(0x2002u, 3000),
+              "P2Bag: unrelated eid is unaffected");
+        Check(cd.IsCoolingDown(0x1001u, 2000 + kEidRefusalCooldownMs - 1),
+              "P2Bag: cooldown stays active before 120s elapses");
+        Check(!cd.IsCoolingDown(0x1001u, 2000 + kEidRefusalCooldownMs),
+              "P2Bag: cooldown expires at 120s");
+        cd.Clear();
+        Check(!cd.IsCoolingDown(0x1001u, 2000),
+              "P2Bag: Clear removes active cooldown entries");
+    }
 
     // Preserve recipes and normal loot/gather/breakable prefabs
     Check(!IsExcludedCampOrSceneryPrefab("Recipe_Paper_HousingObject_Tent_Graymane"),
@@ -6508,10 +6548,14 @@ static void Stage3V170Tests(const std::wstring& appdata)
                   "Stage3: Balanced preset clears when gatherRange is manually edited");
         }
 
+        Config def{};
+        Check(def.scansPerSec == 5,
+              "Stage3: default config keeps scansPerSec == 5");
         Settings::ApplyLootPresetToConfig(c, LootPreset::FastFarm);
         Check(Settings::DetectLootPreset(c) == LootPreset::FastFarm &&
-              c.gatherUnknown && c.lootContainers && c.lootDyes && c.lootFurniture,
-              "Stage3: Fast Farm preset enables all collect toggles and matches immediately after apply");
+              c.gatherUnknown && c.lootContainers && c.lootDyes && !c.lootFurniture &&
+              c.scansPerSec == 10,
+              "Stage3: Fast Farm preset enables collect toggles except lootFurniture, sets scansPerSec == 10, and matches immediately after apply");
         {
             Config mod = c;
             mod.lootContainers = false;
