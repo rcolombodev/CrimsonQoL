@@ -55,8 +55,8 @@ IDR_FONT_NOTOSANS_REGULAR RCDATA "../data/fonts/notosans_regular.ttf"
 IDR_FONT_NOTOSERIF        RCDATA "../data/fonts/notoserif.ttf"
 IDR_FONT_SPECTRAL_MEDIUM  RCDATA "../data/fonts/spectral-medium.ttf"
 
-CQ_LOC_ENG                RCDATA "../dist/loc/CrimsonQoL.loc.eng.tsv"
-CQ_LOC_POR_BR             RCDATA "../dist/loc/CrimsonQoL.loc.por-br.tsv"
+CQ_LOC_ENG                RCDATA "../data/loc/CrimsonQoL.loc.eng.tsv"
+CQ_LOC_POR_BR             RCDATA "../data/loc/CrimsonQoL.loc.por-br.tsv"
 
 // Translations ship inside the plugin for the same reason, since the mod
 // manager package is the .asi on its own. The name is ML_LANG_ plus the

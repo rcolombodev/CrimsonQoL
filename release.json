@@ -13,19 +13,19 @@
     "mod/CMakeLists.txt"
   ],
   "manualZip": [
-    "mod/README.md",
+    "README.md",
     "mod/THIRD_PARTY_NOTICES.md",
     "LICENSE"
   ],
   "manualZipDirs": {
     "loc": [
-      "mod/dist/loc/CrimsonQoL.loc.*.tsv"
+      "mod/data/loc/CrimsonQoL.loc.*.tsv"
     ],
     "fonts": [
-      "mod/dist/fonts/adelon.ttf",
-      "mod/dist/fonts/notosans_regular.ttf",
-      "mod/dist/fonts/notoserif.ttf",
-      "mod/dist/fonts/spectral-medium.ttf"
+      "mod/data/fonts/adelon.ttf",
+      "mod/data/fonts/notosans_regular.ttf",
+      "mod/data/fonts/notoserif.ttf",
+      "mod/data/fonts/spectral-medium.ttf"
     ]
   },
   "dmmZip": [

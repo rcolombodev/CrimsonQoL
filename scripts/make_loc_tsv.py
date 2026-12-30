@@ -1,4 +1,4 @@
-"""Generate optional external game-data localization packs: mod/dist/loc/CrimsonQoL.loc.<lang>.tsv.
+"""Generate optional external game-data localization packs: mod/data/loc/CrimsonQoL.loc.<lang>.tsv.
 
 Format (UTF-8 without BOM, LF line endings, tab-separated, '#' comments ignored):
   I\t<item_key>\t<name>\t<desc>
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 EXTRACTED = os.path.join(ROOT, "extracted")
 MOD_DATA = os.path.join(ROOT, "mod", "data")
-OUT_DIR = os.path.join(ROOT, "mod", "dist", "loc")
+OUT_DIR = os.path.join(ROOT, "mod", "data", "loc")
 
 # Confirmed local PAZ language groups (excluding 0033 / ara: no fallback font or RTL in ImGui).
 LANG_ARCHIVES = [
