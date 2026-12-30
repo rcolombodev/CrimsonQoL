@@ -4,6 +4,7 @@
 #include <intrin.h>
 #include <cstring>
 
+#include "auditguards.h"
 #include "bucketcap.h"
 #include "compat_resolve.h"
 #include "discardlayout.h"
@@ -3322,6 +3323,107 @@ namespace ml::loot::hooks
     static volatile LONG   g_activeStoreAt = 0;
     static volatile LONG   g_lastManualSellAt = 0;
     static volatile LONG   g_lastSelfSellAt = 0;
+    static volatile LONG   g_selfSellTid = 0;
+
+    static SRWLOCK g_sellStateLock = SRWLOCK_INIT;
+    static ManualSellInfo g_lastManualSell{};
+
+    struct SelfSellFlight
+    {
+        uint32_t npcEid = 0;
+        uint32_t itemKey = 0;
+        uint16_t slot = 0;
+        uint64_t amount = 0;
+        DWORD    sentAt = 0;
+        bool     active = false;
+    };
+    static constexpr DWORD kSelfSellFlightTtlMs = 15000;
+    static SelfSellFlight g_selfFlights[32] = {};
+    static SellRefusal g_sellRefusals[32] = {};
+    static int g_sellRefusalHead = 0;
+    static int g_sellRefusalCount = 0;
+
+    struct SellParseCtx
+    {
+        bool     active = false;
+        bool     layoutValid = false;
+        bool     isSelfSell = false;
+        uint16_t total = 0;
+        uint16_t bodyLen = 0;
+        uint32_t entryCount = 0;
+        uint32_t npcEid = 0;
+        uint32_t itemKey = 0;
+        uint16_t slot = 0;
+        uint64_t amount = 0;
+    };
+    static thread_local SellParseCtx tl_sellParse{};
+
+    static void RecordSelfSellFlight(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint64_t amount, DWORD now)
+    {
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        int pick = -1;
+        for (int i = 0; i < 32; ++i)
+        {
+            if (!g_selfFlights[i].active || (now - g_selfFlights[i].sentAt) > kSelfSellFlightTtlMs)
+            {
+                pick = i;
+                break;
+            }
+        }
+        if (pick < 0)
+        {
+            // Evict oldest entry.
+            pick = 0;
+            DWORD oldestAge = now - g_selfFlights[0].sentAt;
+            for (int i = 1; i < 32; ++i)
+            {
+                const DWORD age = now - g_selfFlights[i].sentAt;
+                if (age > oldestAge) { oldestAge = age; pick = i; }
+            }
+        }
+        g_selfFlights[pick] = { npcEid, itemKey, slot, amount, now, true };
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+    }
+
+    static bool ConsumeSelfSellFlight(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint64_t amount, bool hasExactItem, DWORD now)
+    {
+        bool matched = false;
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        for (int i = 0; i < 32; ++i)
+        {
+            SelfSellFlight& f = g_selfFlights[i];
+            if (!f.active) continue;
+            if ((now - f.sentAt) > kSelfSellFlightTtlMs) { f.active = false; continue; }
+            if (f.npcEid != npcEid) continue;
+            if (hasExactItem)
+            {
+                if (f.itemKey == itemKey && f.slot == slot && f.amount == amount)
+                {
+                    f.active = false;
+                    matched = true;
+                    break;
+                }
+            }
+            else
+            {
+                f.active = false;
+                matched = true;
+                break;
+            }
+        }
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+        return matched;
+    }
+
+    static void PushSellRefusal(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint32_t err, DWORD now)
+    {
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        const int idx = (g_sellRefusalHead + g_sellRefusalCount) & 31;
+        g_sellRefusals[idx] = { npcEid, itemKey, slot, err, now };
+        if (g_sellRefusalCount < 32) ++g_sellRefusalCount;
+        else g_sellRefusalHead = (g_sellRefusalHead + 1) & 31;
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+    }
 
     void NoteActiveStoreEid(uint32_t npcEid)
     {
@@ -3338,6 +3440,28 @@ namespace ml::loot::hooks
     uint32_t ActiveStoreEid() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_activeStoreEid, 0, 0)); }
     unsigned long ActiveStoreAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_activeStoreAt, 0, 0)); }
     unsigned long LastManualSellAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastManualSellAt, 0, 0)); }
+    bool GetLastManualSell(ManualSellInfo* out)
+    {
+        if (!out) return false;
+        AcquireSRWLockShared(&g_sellStateLock);
+        *out = g_lastManualSell;
+        ReleaseSRWLockShared(&g_sellStateLock);
+        return out->at != 0;
+    }
+    int DrainSellRefusals(SellRefusal* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        int copied = 0;
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        while (copied < max && g_sellRefusalCount > 0)
+        {
+            out[copied++] = g_sellRefusals[g_sellRefusalHead];
+            g_sellRefusalHead = (g_sellRefusalHead + 1) & 31;
+            --g_sellRefusalCount;
+        }
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+        return copied;
+    }
 
     static bool ResolveSendPacket()
     {
@@ -3375,14 +3499,61 @@ namespace ml::loot::hooks
     static uint64_t hkSellParse(void* a, void* b, void* c, void* d)
     {
         const uintptr_t p = reinterpret_cast<uintptr_t>(c);
-        uintptr_t sender = 0, buf = 0; uint16_t total = 0; uint32_t npcEid = 0;
+        uintptr_t sender = 0, buf = 0; uint16_t total = 0, bodyLen = 0; uint32_t npcEid = 0;
         bool hasMeta = false;
+        SellParseCtx prevCtx = tl_sellParse;
+        SellParseCtx ctx{};
+        ctx.active = true;
         if (p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
             mem::Read16(p + 0x10, &total) && buf && total >= 16)
         {
             hasMeta = mem::Read32(buf + 10, &npcEid) && npcEid != 0 && sender != 0;
+            ctx.npcEid = npcEid;
+            ctx.total = total;
+            if (mem::Read16(buf + 3, &bodyLen))
+            {
+                ctx.bodyLen = bodyLen;
+                uint32_t entryCount = 0;
+                if (guards::ValidateSellReqLayout(total, bodyLen, entryCount))
+                {
+                    ctx.layoutValid = true;
+                    ctx.entryCount = entryCount;
+                    if (entryCount == 1 && total >= 30)
+                    {
+                        uint32_t itemKey = 0; uint16_t slot = 0; uint64_t amount = 0;
+                        if (mem::Read32(buf + 16, &itemKey) &&
+                            mem::Read16(buf + 20, &slot) &&
+                            mem::Read64(buf + 22, &amount) &&
+                            itemKey != 0 && amount > 0)
+                        {
+                            ctx.itemKey = itemKey;
+                            ctx.slot = slot;
+                            ctx.amount = amount;
+                        }
+                        else
+                        {
+                            ctx.layoutValid = false;
+                            ctx.entryCount = 0;
+                        }
+                    }
+                    else if (entryCount > 1 && total >= 30)
+                    {
+                        // Diagnostic-only peek at first entry; never mirror multi-item sales.
+                        mem::Read32(buf + 16, &ctx.itemKey);
+                        mem::Read16(buf + 20, &ctx.slot);
+                        mem::Read64(buf + 22, &ctx.amount);
+                    }
+                }
+            }
+            const DWORD now = GetTickCount() | 1ul;
+            const bool exactSelf = ctx.layoutValid && ctx.entryCount == 1 && ctx.itemKey != 0;
+            ctx.isSelfSell =
+                (static_cast<DWORD>(InterlockedCompareExchange(&g_selfSellTid, 0, 0)) == GetCurrentThreadId()) ||
+                (hasMeta && ConsumeSelfSellFlight(npcEid, ctx.itemKey, ctx.slot, ctx.amount, exactSelf, now));
         }
+        tl_sellParse = ctx;
         const uint64_t r = oSellParse(a, b, c, d);
+        tl_sellParse = prevCtx;
         if (hasMeta)
         {
             uint32_t err = 0;
@@ -3407,21 +3578,72 @@ namespace ml::loot::hooks
         const DWORD now = GetTickCount() | 1ul;
         uint32_t nEid = 0;
         if (a4) mem::Read32(reinterpret_cast<uintptr_t>(a4), &nEid);
+        const SellParseCtx pctx = tl_sellParse;
+        const bool sameThreadSelf =
+            static_cast<DWORD>(InterlockedCompareExchange(&g_selfSellTid, 0, 0)) == GetCurrentThreadId();
+        const bool hasExactSingle = pctx.active && pctx.layoutValid && pctx.entryCount == 1 && pctx.itemKey != 0;
+        const bool isSelfSell = sameThreadSelf ||
+                                (pctx.active && pctx.isSelfSell) ||
+                                (!pctx.active && nEid && ConsumeSelfSellFlight(nEid, 0, 0, 0, false, now));
+
         if (err == 0 && nEid)
         {
             InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(nEid));
             InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(nEid));
-            const DWORD selfAt = static_cast<DWORD>(InterlockedCompareExchange(&g_lastSelfSellAt, 0, 0));
-            if (!selfAt || now - selfAt > 1500)
+            if (!isSelfSell)
+            {
+                ManualSellInfo info{};
+                info.at = now;
+                info.npcEid = nEid;
+                if (hasExactSingle)
+                {
+                    info.key = pctx.itemKey;
+                    info.count = 1;
+                    info.slot = pctx.slot;
+                    LOG("[sell] manual sale captured: key=%u slot=%u qty=%llu npc=%08X",
+                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), nEid);
+                }
+                else if (pctx.active && pctx.layoutValid && pctx.entryCount > 1)
+                {
+                    info.key = 0;
+                    info.count = pctx.entryCount;
+                    info.slot = 0;
+                    LOG("[sell] manual multi-item sale (count=%u total=%u bodyLen=%u firstKey=%u firstSlot=%u firstQty=%llu npc=%08X); single-item mirror disabled",
+                        pctx.entryCount, pctx.total, pctx.bodyLen,
+                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), nEid);
+                }
+                else
+                {
+                    uintptr_t vFirst = 0, vLast = 0;
+                    uint64_t vBytes = 0;
+                    if (a5Vec && mem::ReadPtr(reinterpret_cast<uintptr_t>(a5Vec), &vFirst) &&
+                        mem::ReadPtr(reinterpret_cast<uintptr_t>(a5Vec) + 8, &vLast) &&
+                        vLast >= vFirst && (vLast - vFirst) <= 0x10000)
+                        vBytes = static_cast<uint64_t>(vLast - vFirst);
+                    info.key = 0;
+                    info.count = 0;
+                    info.slot = 0;
+                    LOG("[sell] manual sale layout unvalidated (parseActive=%d total=%u bodyLen=%u vecBytes=%llu npc=%08X); single-item mirror disabled",
+                        pctx.active ? 1 : 0, pctx.total, pctx.bodyLen,
+                        static_cast<unsigned long long>(vBytes), nEid);
+                }
+                AcquireSRWLockExclusive(&g_sellStateLock);
+                g_lastManualSell = info;
+                ReleaseSRWLockExclusive(&g_sellStateLock);
                 InterlockedExchange(&g_lastManualSellAt, static_cast<LONG>(now));
+            }
         }
-        else if (err == 0xB917AEF6u) // eErrNoInvalidStoreNpc: store closed or out of range
+        else if (err == guards::kSellErrStoreClosed) // eErrNoInvalidStoreNpc: store closed or out of range
         {
             ClearActiveStoreEid();
         }
-        else if (err != 0 && Settings::Get().debugLog)
+        else if (err != 0)
         {
-            LOG_ERR("[sell] inner rejected npc=%08X err=0x%08X", nEid, err);
+            if (hasExactSingle)
+                PushSellRefusal(nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, err, now);
+            if (Settings::Get().debugLog)
+                LOG_ERR("[sell] inner rejected npc=%08X err=0x%08X key=%u slot=%u count=%u",
+                        nEid, err, pctx.itemKey, pctx.slot, pctx.entryCount);
         }
         return r;
     }
@@ -3512,12 +3734,17 @@ namespace ml::loot::hooks
         bool ok = false;
         __try
         {
-            InterlockedExchange(&g_lastSelfSellAt, static_cast<LONG>(GetTickCount() | 1ul));
+            const DWORD sendAt = GetTickCount() | 1ul;
+            InterlockedExchange(&g_lastSelfSellAt, static_cast<LONG>(sendAt));
+            RecordSelfSellFlight(npcEid, itemKey, slot, amount, sendAt);
+            InterlockedExchange(&g_selfSellTid, static_cast<LONG>(GetCurrentThreadId()));
             g_sendPacketFn(reinterpret_cast<void*>(net), &err, 4u, buf, static_cast<uint16_t>(sizeof buf), 0, 0x10);
+            InterlockedExchange(&g_selfSellTid, 0);
             ok = true;
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
         {
+            InterlockedExchange(&g_selfSellTid, 0);
             LOG_ERR("[sell] exception 0x%08X inside SendPacket", GetExceptionCode());
             err = 0xFFFFFFFFu;
         }

@@ -7592,6 +7592,219 @@ int main(int argc, char** argv)
                   "AutoSell: AutoSellKeepOneCopy=0 and AutoSellDuplicates=1 load independently");
             DeleteFileW(ini.c_str());
         }
+
+        // Auto-Sell Block B: packet layout validation, multi-stack Keep N/stack, mode 2, trigger state, scansPerSec restore
+        {
+            // Defaults
+            Check(!defCfg.autoSellKeepOneStack && defCfg.autoSellKeepCount == 0,
+                  "AutoSell B: autoSellKeepOneStack defaults false and autoSellKeepCount defaults 0");
+
+            // SellItemReq header/layout validation
+            uint32_t entryCount = 0;
+            Check(ValidateSellReqLayout(30, 25, entryCount) && entryCount == 1,
+                  "AutoSell B: single-item SellItemReq (30/25) validates with count 1");
+            Check(ValidateSellReqLayout(44, 39, entryCount) && entryCount == 2,
+                  "AutoSell B: multi-item SellItemReq (44/39) validates with count 2");
+            Check(!ValidateSellReqLayout(29, 24, entryCount) &&
+                  !ValidateSellReqLayout(30, 24, entryCount) &&
+                  !ValidateSellReqLayout(16, 11, entryCount) &&
+                  !ValidateSellReqLayout(31, 26, entryCount),
+                  "AutoSell B: malformed or zero-entry SellItemReq layouts are rejected");
+
+            // ComputeEffectiveKeepCount
+            Check(ComputeEffectiveKeepCount(0, false, 10) == 0 &&
+                  ComputeEffectiveKeepCount(5, false, 10) == 5 &&
+                  ComputeEffectiveKeepCount(0, true, 10) == 10 &&
+                  ComputeEffectiveKeepCount(5, true, 10) == 10 &&
+                  ComputeEffectiveKeepCount(15, true, 10) == 15,
+                  "AutoSell B: ComputeEffectiveKeepCount takes max(keepCount, maxStack if keepOneStack)");
+
+            // Multi-stack aggregation: 6 stacks of 10 with Keep 10 -> keeps 10, sells 50
+            {
+                const int64_t stacks[6] = { 10, 10, 10, 10, 10, 10 };
+                int64_t preserved = 0;
+                int64_t totalSold = 0;
+                for (int i = 0; i < 6; ++i)
+                {
+                    AutoSellDecisionInput in{};
+                    in.typeTierHit = true;
+                    in.entryCount = stacks[i];
+                    in.keepMinCount = 10;
+                    in.preservedCount = preserved;
+                    const AutoSellDecision d = EvaluateAutoSellSlot(in);
+                    preserved += d.preservedDelta;
+                    if (d.sell) totalSold += d.sellQty;
+                }
+                Check(preserved == 10 && totalSold == 50,
+                      "AutoSell B: 6x10 with Keep 10 preserves 10 and sells 50");
+            }
+
+            // Multi-stack aggregation with 1 locked stack: locked satisfies Keep 10, other 5 sell all (50)
+            {
+                const int64_t stacks[6] = { 10, 10, 10, 10, 10, 10 };
+                const bool locked[6] = { false, false, true, false, false, false };
+                int64_t preserved = 0;
+                int64_t totalSold = 0;
+                for (int i = 0; i < 6; ++i)
+                {
+                    if (locked[i]) preserved += stacks[i];
+                }
+                for (int i = 0; i < 6; ++i)
+                {
+                    if (locked[i]) continue;
+                    AutoSellDecisionInput in{};
+                    in.typeTierHit = true;
+                    in.entryCount = stacks[i];
+                    in.keepMinCount = 10;
+                    in.preservedCount = preserved;
+                    const AutoSellDecision d = EvaluateAutoSellSlot(in);
+                    preserved += d.preservedDelta;
+                    if (d.sell) totalSold += d.sellQty;
+                }
+                Check(preserved == 10 && totalSold == 50,
+                      "AutoSell B: 6x10 with Keep 10 and 1 locked stack sells all 5 unlocked stacks (50)");
+            }
+
+            // Partial stack sell: 2 stacks of 10 with Keep 15 -> keeps 15, sells 5
+            {
+                int64_t preserved = 0;
+                int64_t totalSold = 0;
+                AutoSellDecisionInput in{};
+                in.typeTierHit = true;
+                in.entryCount = 10;
+                in.keepMinCount = 15;
+                in.preservedCount = preserved;
+                const AutoSellDecision d1 = EvaluateAutoSellSlot(in);
+                preserved += d1.preservedDelta;
+                if (d1.sell) totalSold += d1.sellQty;
+
+                in.preservedCount = preserved;
+                const AutoSellDecision d2 = EvaluateAutoSellSlot(in);
+                preserved += d2.preservedDelta;
+                if (d2.sell) totalSold += d2.sellQty;
+                Check(!d1.sell && d2.sell && d2.sellQty == 5 && preserved == 15 && totalSold == 5,
+                      "AutoSell B: 2x10 with Keep 15 preserves 15 and partially sells 5");
+            }
+
+            // Interaction KeepOneCopy + KeepCount: highest minimum wins
+            {
+                AutoSellDecisionInput in{};
+                in.isKeepOneTarget = true;
+                in.autoSellKeepOne = true;
+                in.typeTierHit = true;
+                in.entryCount = 1;
+                in.keepMinCount = 3;
+                in.preservedCount = 0;
+                in.preservedCopies = 0;
+                const AutoSellDecision d1 = EvaluateAutoSellSlot(in);
+                in.preservedCount = 1; in.preservedCopies = 1;
+                const AutoSellDecision d2 = EvaluateAutoSellSlot(in);
+                in.preservedCount = 2; in.preservedCopies = 2;
+                const AutoSellDecision d3 = EvaluateAutoSellSlot(in);
+                in.preservedCount = 3; in.preservedCopies = 3;
+                const AutoSellDecision d4 = EvaluateAutoSellSlot(in);
+                Check(!d1.sell && !d2.sell && !d3.sell && d4.sell,
+                      "AutoSell B: KeepOneCopy + KeepCount=3 preserves 3 copies before selling #4");
+
+                AutoSellDecisionInput inLow{};
+                inLow.isKeepOneTarget = true;
+                inLow.autoSellKeepOne = true;
+                inLow.typeTierHit = true;
+                inLow.entryCount = 1;
+                inLow.keepMinCount = 0;
+                const AutoSellDecision dl = EvaluateAutoSellSlot(inLow);
+                Check(!dl.sell && dl.countPreserved,
+                      "AutoSell B: KeepOneCopy=true + KeepCount=0 still preserves 1 copy");
+            }
+
+            // Mode 2 sells only copies of manualSellKey (ignores autoSellTypes/MaxTier/refused/dup)
+            {
+                AutoSellDecisionInput other{};
+                other.mode2ManualOnly = true;
+                other.manualSellMatch = false;
+                other.typeTierHit = true;
+                other.refusedHit = true;
+                other.isDupCandidate = true;
+                other.autoSellDup = true;
+                other.preservedCopies = 2;
+                Check(!EvaluateAutoSellSlot(other).sell,
+                      "AutoSell B: mode 2 never sells non-matching item even if type/tier/refused/dup hit");
+
+                AutoSellDecisionInput same{};
+                same.mode2ManualOnly = true;
+                same.manualSellMatch = true;
+                same.typeTierHit = false;
+                same.refusedHit = false;
+                same.entryCount = 10;
+                same.keepMinCount = 10;
+                same.preservedCount = 0;
+                const AutoSellDecision dKeep = EvaluateAutoSellSlot(same);
+                same.preservedCount = 10;
+                const AutoSellDecision dSell = EvaluateAutoSellSlot(same);
+                Check(!dKeep.sell && dSell.sell && dSell.sellQty == 10 && std::strcmp(dSell.why, "manual-match") == 0,
+                      "AutoSell B: mode 2 sells matching copies ignoring autoSellTypes/MaxTier while honoring Keep N");
+
+                AutoSellDecisionInput sameLocked = same;
+                sameLocked.isLocked = true;
+                Check(!EvaluateAutoSellSlot(sameLocked).sell,
+                      "AutoSell B: mode 2 still refuses locked matching slot");
+
+                // manualSellKey == 0 behaves as non-matching (no generic sweep)
+                AutoSellDecisionInput zeroKey = other;
+                zeroKey.manualSellMatch = false;
+                Check(!EvaluateAutoSellSlot(zeroKey).sell,
+                      "AutoSell B: mode 2 with manualSellKey==0 sells nothing");
+            }
+
+            // Trigger expiration (>25s), settle delay (<400ms), and NPC switch reset
+            {
+                AutoSellTriggerState st{};
+                Check(EvaluateAutoSellTrigger(st, 1000, 0xB001, 1300) == AutoSellTriggerAction::WaitSettle,
+                      "AutoSell B: trigger waits during 400ms settle window");
+                Check(EvaluateAutoSellTrigger(st, 1000, 0xB001, 1500) == AutoSellTriggerAction::ResetAndReady,
+                      "AutoSell B: trigger resets and activates after settle window");
+                Check(EvaluateAutoSellTrigger(st, 1000, 0xB001, 1600) == AutoSellTriggerAction::Ready,
+                      "AutoSell B: same trigger/npc stays Ready");
+                Check(EvaluateAutoSellTrigger(st, 1000, 0xB002, 1700) == AutoSellTriggerAction::ResetAndReady &&
+                      st.soldNpc == 0xB002,
+                      "AutoSell B: switching npcEid resets trigger state even if triggerAt is unchanged");
+                Check(EvaluateAutoSellTrigger(st, 2000, 0xB002, 2000 + kAutoSellExpireMs + 1) == AutoSellTriggerAction::Expired,
+                      "AutoSell B: trigger older than 25000ms reports Expired");
+            }
+
+            // INI persistence for AutoSellKeepOneStack and AutoSellKeepCount
+            {
+                const std::wstring ini = Settings::Path();
+                const bool wrote = WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nAutoSellKeepOneStack=1\r\nAutoSellKeepCount=15\r\n");
+                Check(wrote, "AutoSell B: test ini with KeepOneStack/KeepCount written");
+                Settings::Load();
+                const Config loaded = Settings::Snapshot();
+                Check(loaded.autoSellKeepOneStack && loaded.autoSellKeepCount == 15,
+                      "AutoSell B: AutoSellKeepOneStack=1 and AutoSellKeepCount=15 load cleanly");
+                DeleteFileW(ini.c_str());
+            }
+
+            // scansPerSec restore in Safe/Balanced and RestoreLootPresetSnapshot after FastFarm
+            {
+                Config pc{};
+                pc.scansPerSec = 5;
+                LootPresetSnapshot snap{};
+                (void)Settings::ToggleLootPreset(pc, snap, LootPreset::FastFarm);
+                Check(pc.scansPerSec == 10 && snap.scansPerSec == 5,
+                      "AutoSell B: FastFarm sets scansPerSec=10 and snapshots previous scansPerSec=5");
+                Settings::ApplyLootPresetToConfig(pc, LootPreset::Safe);
+                Check(pc.scansPerSec == 5,
+                      "AutoSell B: Safe preset restores scansPerSec to 5");
+                pc.scansPerSec = 10;
+                Settings::ApplyLootPresetToConfig(pc, LootPreset::Balanced);
+                Check(pc.scansPerSec == 5,
+                      "AutoSell B: Balanced preset restores scansPerSec to 5");
+                pc.scansPerSec = 10;
+                Settings::RestoreLootPresetSnapshot(pc, snap);
+                Check(pc.scansPerSec == 5 && !snap.valid,
+                      "AutoSell B: RestoreLootPresetSnapshot restores scansPerSec after FastFarm");
+            }
+        }
     }
 
     printf("%d passed, %d failed\n", g_passed, g_failed);

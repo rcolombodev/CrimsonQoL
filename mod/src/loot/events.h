@@ -88,10 +88,15 @@ namespace ml::events
     // Queued for the game thread so the server context (TLS+0x260) is valid.
     bool SellItem(uint32_t itemKey, uint16_t slot, uint64_t amount, uint32_t playerEid, uint32_t npcEid);
     bool SellDescriptorReady();
+    bool OpenStoreResolved();
     uint32_t LastMerchantEid();
     uint32_t ActiveStoreEid();
     unsigned long ActiveStoreAt();
     unsigned long LastManualSellAt();
+    struct ManualSellInfo { unsigned long at = 0; uint32_t key = 0; uint32_t count = 0; uint16_t slot = 0; uint32_t npcEid = 0; };
+    bool GetLastManualSell(ManualSellInfo* out);
+    struct SellRefusal { uint32_t npcEid = 0; uint32_t itemKey = 0; uint16_t slot = 0; uint32_t err = 0; unsigned long at = 0; };
+    int DrainSellRefusals(SellRefusal* out, int max);
     unsigned long LastSellSentAt();
     uint32_t LastSellErr();
 

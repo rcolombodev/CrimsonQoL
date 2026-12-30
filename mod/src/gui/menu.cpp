@@ -2933,6 +2933,10 @@ namespace ml::gui
                 ImGui::Spacing();
                 dirty |= CfgToggle(TR("Keep at least 1 copy of gear and tools"), &c.autoSellKeepOneCopy,
                                    TR("Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold)."));
+                dirty |= CfgToggle(TR("Keep at least 1 full stack"), &c.autoSellKeepOneStack,
+                                   TR("Preserves at least the largest stack of each item across split stacks in your main bag. In mode 2, applies to copies of the manually sold item."));
+                dirty |= ml::ui::Widgets::SliderIntUnit(TR("Keep minimum count per item"), &c.autoSellKeepCount, 0, 9999, "%d", nullptr, g_scale);
+                Help(TR("0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2."));
                 dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));

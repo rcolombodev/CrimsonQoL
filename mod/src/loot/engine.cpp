@@ -6258,27 +6258,108 @@ namespace ml::loot
     static void AutoSellTick(const Config& cfg, DWORD now)
     {
         if (cfg.autoSellMode <= 0 || !events::SellDescriptorReady() || !g_meEid) return;
-        const unsigned long triggerAt = (cfg.autoSellMode == 2) ? events::LastManualSellAt() : events::ActiveStoreAt();
-        const uint32_t npcEid = events::ActiveStoreEid();
-        if (!triggerAt || !npcEid) return;
-        // Require a short settle delay so the store dialog state is registered server-side.
-        static unsigned long s_lastTrigger = 0;
+
+        static guards::AutoSellTriggerState s_triggerState{};
         static DWORD s_queueCool = 0;
         static int s_soldInOpen = 0;
-        static uint32_t s_soldNpc = 0;
         static std::unordered_set<uint16_t> s_triedSlots;
         static guards::EidRefusalCooldown s_sellIidCooldown;
-        if (triggerAt != s_lastTrigger)
+        static bool s_loggedOpenStoreFallback = false;
+
+        static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
+        bool invLoaded = false;
+        int n = 0, bn = 0;
+        auto ensureInv = [&]() {
+            if (!invLoaded)
+            {
+                n = game::InventoryEntries(BagActor(), ents, 4096);
+                bn = game::InventoryBuckets(BagActor(), bks, 64);
+                invLoaded = true;
+            }
+        };
+
+        // Drain server rejections propagated from hkSellInner into the same s_sellIidCooldown.
+        events::SellRefusal refusals[32] = {};
+        const int refN = events::DrainSellRefusals(refusals, 32);
+        if (refN > 0)
         {
-            if (now - static_cast<DWORD>(triggerAt) < 400) return;
-            if (now - static_cast<DWORD>(triggerAt) > 25000) { s_lastTrigger = triggerAt; return; }
-            s_lastTrigger = triggerAt;
+            ensureInv();
+            for (int r = 0; r < refN; ++r)
+            {
+                const events::SellRefusal& rf = refusals[r];
+                if (rf.err == guards::kSellErrStoreClosed) continue;
+                bool matched = false;
+                for (int i = 0; i < n; ++i)
+                {
+                    if (ents[i].count <= 0 || !ents[i].tid) continue;
+                    if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
+                    if (static_cast<uint16_t>(ents[i].slot) != rf.slot) continue;
+                    const Item* it = ItemDb::ByRow(ents[i].tid);
+                    if (!it || (rf.itemKey && it->key != rf.itemKey)) continue;
+                    matched = true;
+                    if (ents[i].iid != 0)
+                    {
+                        if (s_sellIidCooldown.RecordMiss(ents[i].iid, now, 1))
+                            LOG("[autosell] server rejected iid %u (%s, slot %u, err=0x%08X); cooling down %lus",
+                                ents[i].iid, it->name.c_str(), rf.slot, rf.err,
+                                static_cast<unsigned long>(guards::kEidRefusalCooldownMs / 1000));
+                    }
+                    else if (rf.npcEid == s_triggerState.soldNpc)
+                    {
+                        s_triedSlots.insert(rf.slot);
+                    }
+                    break;
+                }
+                if (!matched && Settings::Get().debugLog)
+                    LOG_ERR("[autosell] server rejected unmatched key %u slot %u npc=%08X err=0x%08X",
+                            rf.itemKey, rf.slot, rf.npcEid, rf.err);
+            }
+        }
+
+        int effectiveMode = cfg.autoSellMode;
+        if (cfg.autoSellMode == 1 && !events::OpenStoreResolved())
+        {
+            effectiveMode = 2;
+            if (!s_loggedOpenStoreFallback)
+            {
+                s_loggedOpenStoreFallback = true;
+                LOG("[autosell] OpenStore (0x07FC) unresolved; mode 1 falling back explicitly to safe manual-item mirror (mode 2)");
+            }
+        }
+
+        events::ManualSellInfo manualSell{};
+        unsigned long triggerAt = 0;
+        if (effectiveMode == 2)
+        {
+            events::GetLastManualSell(&manualSell);
+            triggerAt = manualSell.at;
+        }
+        else
+        {
+            triggerAt = events::ActiveStoreAt();
+        }
+        const uint32_t npcEid = events::ActiveStoreEid();
+
+        const guards::AutoSellTriggerAction trig =
+            guards::EvaluateAutoSellTrigger(s_triggerState, triggerAt, npcEid, now);
+        if (trig == guards::AutoSellTriggerAction::Ignore ||
+            trig == guards::AutoSellTriggerAction::WaitSettle)
+            return;
+        if (trig == guards::AutoSellTriggerAction::Expired)
+        {
+            LOG("[autosell] trigger expired (age=%lums > %lums, mode=%d npc=%08X); skipping",
+                static_cast<unsigned long>(now - static_cast<DWORD>(triggerAt)),
+                static_cast<unsigned long>(guards::kAutoSellExpireMs), effectiveMode, npcEid);
+            return;
+        }
+        if (trig == guards::AutoSellTriggerAction::ResetAndReady)
+        {
             s_soldInOpen = 0;
-            s_soldNpc = npcEid;
             s_triedSlots.clear();
         }
+
         const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
-        if (s_soldInOpen >= maxBatch || s_soldNpc != npcEid) return;
+        if (s_soldInOpen >= maxBatch) return;
         if (s_queueCool && now - s_queueCool < 250) return;
         if (events::LastSellErr() == guards::kSellErrStoreClosed && events::LastSellSentAt() >= triggerAt)
         {
@@ -6286,19 +6367,48 @@ namespace ml::loot
             return;
         }
 
-        static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
-        const int n = game::InventoryEntries(BagActor(), ents, 4096);
-        const int bn = game::InventoryBuckets(BagActor(), bks, 64);
+        if (effectiveMode == 2 && manualSell.key == 0)
+        {
+            if (manualSell.count > 1)
+                LOG("[autosell] mode 2 aborted: manual sale had %u items (multi-item mirror unsupported); no generic sweep triggered",
+                    manualSell.count);
+            else
+                LOG("[autosell] mode 2 aborted: manualSellKey==0 (capture failed or layout unvalidated); no generic sweep triggered");
+            s_soldInOpen = maxBatch;
+            return;
+        }
+
+        ensureInv();
         std::unordered_map<uint16_t, int> seenKeepOne;
+        std::unordered_map<uint16_t, int64_t> preservedQty;
+        std::unordered_map<uint16_t, int64_t> maxStackByTid;
+        std::vector<uint8_t> prePreserved(n > 0 ? static_cast<size_t>(n) : 0, 0);
         for (int i = 0; i < n; ++i)
         {
             if (ents[i].count <= 0 || !ents[i].tid) continue;
             if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
-            if (!game::IsSlotLocked(ents[i].addr)) continue;
+            int64_t& maxS = maxStackByTid[ents[i].tid];
+            if (ents[i].count > maxS) maxS = ents[i].count;
+
             const Item* it = ItemDb::ByRow(ents[i].tid);
             if (!it || !it->key) continue;
-            if (guards::IsAutoSellKeepOneTarget(Rules::IsUnstackableGear(*it), it->klass, it->HasTag("stackable")))
-                ++seenKeepOne[ents[i].tid];
+            const bool isGear = Rules::IsUnstackableGear(*it);
+            const bool isStackable = it->HasTag("stackable");
+            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
+            const bool isLocked = game::IsSlotLocked(ents[i].addr);
+            const bool cooling = s_sellIidCooldown.IsCoolingDown(ents[i].iid, now);
+            const Rules::Verdict r = Rules::Decide(*it, cfg);
+            const bool isProt = NeverDestroy(*it, r) ||
+                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item")) ||
+                                strcmp(r.rule, "tag always") == 0 ||
+                                (strcmp(r.rule, "item override") == 0 && r.loot) ||
+                                ShouldOverrideForGoal(it, "auto-sell", &cfg);
+            if (isLocked || cooling || isProt)
+            {
+                prePreserved[static_cast<size_t>(i)] = 1;
+                preservedQty[ents[i].tid] += ents[i].count;
+                if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+            }
         }
         int queued = 0;
         int failed = 0;
@@ -6308,7 +6418,7 @@ namespace ml::loot
         {
             if (ents[i].count <= 0 || !ents[i].tid) continue;
             if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
-            if (game::IsSlotLocked(ents[i].addr)) continue;
+            if (prePreserved[static_cast<size_t>(i)]) continue;
             const uint16_t slot = static_cast<uint16_t>(ents[i].slot);
             if (s_triedSlots.count(slot)) continue;
             const Item* it = ItemDb::ByRow(ents[i].tid);
@@ -6317,34 +6427,33 @@ namespace ml::loot
             const bool isStackable = it->HasTag("stackable");
             const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
             const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable);
-            const bool cooling = s_sellIidCooldown.IsCoolingDown(ents[i].iid, now);
             const Rules::Verdict r = Rules::Decide(*it, cfg);
-            const bool isProt = NeverDestroy(*it, r) ||
-                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item")) ||
-                                strcmp(r.rule, "tag always") == 0 ||
-                                (strcmp(r.rule, "item override") == 0 && r.loot) ||
-                                ShouldOverrideForGoal(it, "auto-sell", &cfg);
 
             guards::AutoSellDecisionInput in{};
-            in.isCoolingDown   = cooling;
-            in.isProtected     = isProt;
             in.isKeepOneTarget = isKeepOneTarget;
             in.isDupCandidate  = isDupCandidate;
             in.autoSellKeepOne = cfg.autoSellKeepOneCopy;
             in.autoSellDup     = cfg.autoSellDuplicates;
+            in.mode2ManualOnly = (effectiveMode == 2);
+            in.manualSellMatch = (effectiveMode == 2 && it->key == manualSell.key);
             in.typeTierHit     = (cfg.autoSellMaxTier < 0 || it->tier <= cfg.autoSellMaxTier) &&
                                  MatchesAutoSellType(*it, cfg.autoSellTypes);
             in.refusedHit      = cfg.autoSellRefused && !r.loot;
             in.preservedCopies = isKeepOneTarget ? seenKeepOne[ents[i].tid] : 0;
+            in.entryCount      = ents[i].count;
+            in.keepMinCount    = guards::ComputeEffectiveKeepCount(
+                cfg.autoSellKeepCount, cfg.autoSellKeepOneStack, maxStackByTid[ents[i].tid]);
+            in.preservedCount  = preservedQty[ents[i].tid];
 
             const guards::AutoSellDecision dec = guards::EvaluateAutoSellSlot(in);
             if (!dec.sell)
             {
-                if (dec.countPreserved) ++seenKeepOne[ents[i].tid];
+                if (dec.countPreserved && isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+                preservedQty[ents[i].tid] += dec.preservedDelta;
                 continue;
             }
 
-            const uint64_t qty = static_cast<uint64_t>(ents[i].count);
+            const uint64_t qty = static_cast<uint64_t>(dec.sellQty);
             if (!events::SellItem(it->key, slot, qty, g_meEid, npcEid))
             {
                 const uint32_t err = events::LastSellErr();
@@ -6370,10 +6479,13 @@ namespace ml::loot
                         it->name.c_str(), ents[i].slot, err);
                 }
                 if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+                preservedQty[ents[i].tid] += ents[i].count;
                 ++failed;
                 continue;
             }
             s_triedSlots.insert(slot);
+            if (dec.preservedDelta > 0)
+                preservedQty[ents[i].tid] += dec.preservedDelta;
             const char* why = (strcmp(dec.why, "refused") == 0) ? r.rule : dec.why;
             LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
                 static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, why);
@@ -6383,7 +6495,7 @@ namespace ml::loot
             DeletedRow& d = g_deletedRowAt[ents[i].tid];
             const DWORD t = GetTickCount() | 1ul;
             if (!d.at || t - d.at >= 4000) d.left = 0;
-            d.at = t; d.left += ents[i].count;
+            d.at = t; d.left += static_cast<int64_t>(qty);
             ++queued;
         }
         if (storeClosed)

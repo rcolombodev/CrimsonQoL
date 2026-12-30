@@ -263,6 +263,8 @@ namespace ml::Settings
         else if (k == "AutoSellRefused")     c.autoSellRefused = Flag(v);
         else if (k == "AutoSellDuplicates")  c.autoSellDuplicates = Flag(v);
         else if (k == "AutoSellKeepOneCopy") c.autoSellKeepOneCopy = Flag(v);
+        else if (k == "AutoSellKeepOneStack") c.autoSellKeepOneStack = Flag(v);
+        else if (k == "AutoSellKeepCount")   c.autoSellKeepCount = Clamp(v, 0, 9999);
         else if (k == "AutoSellMaxBatch")    c.autoSellMaxBatch = Clamp(v, 1, 1000);
         else if (k == "BreakTest")        c.breakTest = Clamp(v, 0, 2);
         else if (k == "EquipStrict")      c.equipStrict = Flag(v);
@@ -878,6 +880,7 @@ namespace ml::Settings
             c.gatherUnknown = false; c.catchInsects = false; c.catchFish = false; c.catchAnimals = false;
             c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
             c.gatherVeins = false; c.drawWells = false;
+            c.scansPerSec = 5;
             c.scanRange = 40.0f; c.lootRange = 20.0f; c.gatherRange = 20.0f; c.catchRange = 15.0f; c.corpseRange = 25.0f;
         }
         else if (preset == LootPreset::Balanced)
@@ -888,6 +891,7 @@ namespace ml::Settings
             c.gatherUnknown = false; c.catchInsects = true; c.catchFish = true; c.catchAnimals = true;
             c.lootContainers = false; c.lootDyes = false; c.lootFurniture = false;
             c.autoArm = true; c.gatherVeins = true; c.breakOre = true;
+            c.scansPerSec = 5;
             c.scanRange = 80.0f; c.lootRange = 40.0f; c.gatherRange = 35.0f; c.catchRange = 25.0f; c.corpseRange = 40.0f;
         }
         else if (preset == LootPreset::FastFarm)
@@ -966,6 +970,7 @@ namespace ml::Settings
         snap.gatherRange    = c.gatherRange;
         snap.catchRange     = c.catchRange;
         snap.corpseRange    = c.corpseRange;
+        snap.scansPerSec    = c.scansPerSec;
     }
 
     void RestoreLootPresetSnapshot(Config& c, LootPresetSnapshot& snap)
@@ -997,6 +1002,7 @@ namespace ml::Settings
         c.gatherRange    = snap.gatherRange;
         c.catchRange     = snap.catchRange;
         c.corpseRange    = snap.corpseRange;
+        c.scansPerSec    = snap.scansPerSec;
         snap.valid       = false;
     }
 
@@ -1032,7 +1038,8 @@ namespace ml::Settings
             || !NearFloat(a.lootRange,   b.lootRange)
             || !NearFloat(a.gatherRange, b.gatherRange)
             || !NearFloat(a.catchRange,  b.catchRange)
-            || !NearFloat(a.corpseRange, b.corpseRange);
+            || !NearFloat(a.corpseRange, b.corpseRange)
+            || a.scansPerSec != b.scansPerSec;
     }
 
     LootPresetToggleResult ToggleLootPreset(Config& c, LootPresetSnapshot& snap, LootPreset clicked)
@@ -1472,8 +1479,8 @@ namespace ml::Settings
         snprintf(b, sizeof b, "MinFoodHealth=%d\n", c.minFoodHealth); s += b;
         snprintf(b, sizeof b, "SkipCarriedGear=%d\n", c.skipCarriedGear); s += b;
         if (!c.deleteTestName.empty()) { snprintf(b, sizeof b, "DeleteTestName=%s\n", c.deleteTestName.c_str()); s += b; }
-        snprintf(b, sizeof b, "AutoSellMode=%d\nAutoSellMaxTier=%d\nAutoSellTypes=%s\nAutoSellRefused=%d\nAutoSellDuplicates=%d\nAutoSellKeepOneCopy=%d\nAutoSellMaxBatch=%d\n",
-                 c.autoSellMode, c.autoSellMaxTier, c.autoSellTypes.c_str(), c.autoSellRefused, c.autoSellDuplicates, c.autoSellKeepOneCopy, c.autoSellMaxBatch); s += b;
+        snprintf(b, sizeof b, "AutoSellMode=%d\nAutoSellMaxTier=%d\nAutoSellTypes=%s\nAutoSellRefused=%d\nAutoSellDuplicates=%d\nAutoSellKeepOneCopy=%d\nAutoSellKeepOneStack=%d\nAutoSellKeepCount=%d\nAutoSellMaxBatch=%d\n",
+                 c.autoSellMode, c.autoSellMaxTier, c.autoSellTypes.c_str(), c.autoSellRefused, c.autoSellDuplicates, c.autoSellKeepOneCopy, c.autoSellKeepOneStack, c.autoSellKeepCount, c.autoSellMaxBatch); s += b;
         if (c.breakTest) { snprintf(b, sizeof b, "BreakTest=%d\n", c.breakTest); s += b; }
         if (c.equipStrict) { snprintf(b, sizeof b, "EquipStrict=1\n"); s += b; }
         if (c.dupeProbe)  { snprintf(b, sizeof b, "DupeProbe=1\n"); s += b; }

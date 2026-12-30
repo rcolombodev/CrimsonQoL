@@ -528,7 +528,7 @@ namespace ml::events
             }
             if (hits > 1) break;
         }
-        LOG("[sell] OpenStore event not resolved; AutoSellMode=1 falls back to manual sale trigger");
+        LOG("[sell] OpenStore event not resolved (0x07FC); AutoSellMode=1 falls back to safe manual-item mirror (mode 2)");
     }
 
     // Asks the game for each descriptor id and matches the class name.
@@ -902,10 +902,29 @@ namespace ml::events
         return static_cast<uint32_t>(InterlockedCompareExchange(&g_lastSellErr, 0, 0)) == 0;
     }
     bool SellDescriptorReady() { return ml::loot::hooks::SellReady(); }
+    bool OpenStoreResolved() { return g_openStoreId != 0; }
     uint32_t LastMerchantEid() { return ml::loot::hooks::LastMerchantEid(); }
     uint32_t ActiveStoreEid() { return ml::loot::hooks::ActiveStoreEid(); }
     unsigned long ActiveStoreAt() { return ml::loot::hooks::ActiveStoreAt(); }
     unsigned long LastManualSellAt() { return ml::loot::hooks::LastManualSellAt(); }
+    bool GetLastManualSell(ManualSellInfo* out)
+    {
+        if (!out) return false;
+        ml::loot::hooks::ManualSellInfo h{};
+        if (!ml::loot::hooks::GetLastManualSell(&h)) { *out = {}; return false; }
+        *out = { h.at, h.key, h.count, h.slot, h.npcEid };
+        return true;
+    }
+    int DrainSellRefusals(SellRefusal* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        ml::loot::hooks::SellRefusal buf[32] = {};
+        const int cap = max < 32 ? max : 32;
+        const int n = ml::loot::hooks::DrainSellRefusals(buf, cap);
+        for (int i = 0; i < n; ++i)
+            out[i] = { buf[i].npcEid, buf[i].itemKey, buf[i].slot, buf[i].err, buf[i].at };
+        return n;
+    }
     unsigned long LastSellSentAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastSellAt, 0, 0)); }
     uint32_t LastSellErr() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_lastSellErr, 0, 0)); }
     uint32_t CompanionActiveAt() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_companionAt, 0, 0)); }

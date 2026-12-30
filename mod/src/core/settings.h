@@ -59,6 +59,7 @@ namespace ml
         float gatherRange    = 0.0f;
         float catchRange     = 0.0f;
         float corpseRange    = 0.0f;
+        int   scansPerSec    = 5;
     };
 
     struct OverlayPos
@@ -292,6 +293,8 @@ namespace ml
         bool        autoSellRefused = false;    // also sell items refused by loot rules
         bool        autoSellDuplicates = false; // additive trigger: sell extra copies of unstackable gear
         bool        autoSellKeepOneCopy = true; // guard: preserve at least 1 copy of gear and tools
+        bool        autoSellKeepOneStack = false; // guard: preserve at least 1 largest stack per item across split stacks
+        int         autoSellKeepCount = 0;    // guard: keep at least N units per item across stacks in main bag (0 = off)
         int         autoSellMaxBatch = 20;      // safety cap per merchant open (1..1000)
         // Research, 11 October 2026. Sacks and spider webs never fill, and the
         // pair the mod drives at a vein is absent from every one of their

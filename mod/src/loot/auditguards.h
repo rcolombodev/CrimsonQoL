@@ -542,6 +542,60 @@ namespace ml::loot::guards
     };
 
     inline constexpr uint32_t kSellErrStoreClosed = 0xB917AEF6u;
+    inline constexpr DWORD    kAutoSellSettleMs   = 400;
+    inline constexpr DWORD    kAutoSellExpireMs   = 25000;
+
+    // Validate variable-length SellItemReq packet header.
+    // Layout (verified against CallSell & MatchesSellParser div-by-14):
+    //   +0 u16 id, +2 u8 0, +3 u16 bodyLen, +5 u8 4, +6 u32 playerEid,
+    //   +10 u32 npcEid, +14 u16 arg3, +16 entries[N] (14 bytes each: u32 key, u16 slot, u64 qty).
+    inline bool ValidateSellReqLayout(uint16_t total, uint16_t bodyLen, uint32_t& outEntryCount)
+    {
+        outEntryCount = 0;
+        if (total < 16 || bodyLen + 5 != total || bodyLen < 11) return false;
+        const uint32_t entryBytes = static_cast<uint32_t>(bodyLen - 11);
+        if (entryBytes < 14 || (entryBytes % 14) != 0) return false;
+        outEntryCount = entryBytes / 14;
+        return true;
+    }
+
+    inline int64_t ComputeEffectiveKeepCount(int keepCountCfg, bool keepOneStack, int64_t maxStackInBag)
+    {
+        int64_t target = keepCountCfg > 0 ? static_cast<int64_t>(keepCountCfg) : 0;
+        if (keepOneStack && maxStackInBag > target) target = maxStackInBag;
+        return target;
+    }
+
+    struct AutoSellTriggerState
+    {
+        unsigned long lastTrigger = 0;
+        uint32_t      soldNpc     = 0;
+    };
+
+    enum class AutoSellTriggerAction : uint8_t
+    {
+        Ignore = 0,
+        WaitSettle = 1,
+        Expired = 2,
+        ResetAndReady = 3,
+        Ready = 4
+    };
+
+    inline AutoSellTriggerAction EvaluateAutoSellTrigger(
+        AutoSellTriggerState& st, unsigned long triggerAt, uint32_t npcEid, DWORD now)
+    {
+        if (!triggerAt || !npcEid) return AutoSellTriggerAction::Ignore;
+        if (triggerAt != st.lastTrigger || npcEid != st.soldNpc)
+        {
+            const DWORD age = now - static_cast<DWORD>(triggerAt);
+            if (age < kAutoSellSettleMs) return AutoSellTriggerAction::WaitSettle;
+            st.lastTrigger = triggerAt;
+            st.soldNpc = npcEid;
+            if (age > kAutoSellExpireMs) return AutoSellTriggerAction::Expired;
+            return AutoSellTriggerAction::ResetAndReady;
+        }
+        return AutoSellTriggerAction::Ready;
+    }
 
     // Explicit protection for currency/key-item rows that lack no-discard/no-sell/quest
     // tags in the shipped TSV (e.g. 3 kuku-currency and 7 key-item rows).
@@ -569,49 +623,99 @@ namespace ml::loot::guards
 
     struct AutoSellDecisionInput
     {
-        bool isLocked         = false;
-        bool isCoolingDown    = false;
-        bool isTriedSlot      = false;
-        bool isProtected      = false; // NeverDestroy, tag always, item override keep, goal override
-        bool isKeepOneTarget  = false; // gear or unstackable tool
-        bool isDupCandidate   = false; // gear excluding furniture and tool
-        bool autoSellKeepOne  = true;
-        bool autoSellDup      = false;
-        bool typeTierHit      = false;
-        bool refusedHit       = false;
-        int  preservedCopies  = 0;     // copies already guaranteed preserved (locked, protected, etc.)
+        bool    isLocked         = false;
+        bool    isCoolingDown    = false;
+        bool    isTriedSlot      = false;
+        bool    isProtected      = false; // NeverDestroy, tag always, item override keep, goal override
+        bool    isKeepOneTarget  = false; // gear or unstackable tool
+        bool    isDupCandidate   = false; // gear excluding furniture and tool
+        bool    autoSellKeepOne  = true;
+        bool    autoSellDup      = false;
+        bool    mode2ManualOnly  = false; // true when mirroring only the manually sold item key
+        bool    manualSellMatch  = false; // true when item key == captured manualSellKey
+        bool    typeTierHit      = false;
+        bool    refusedHit       = false;
+        int     preservedCopies  = 0;     // copies already guaranteed preserved (locked, protected, etc.)
+        int64_t entryCount       = 1;     // units currently in this slot
+        int64_t keepMinCount     = 0;     // effective Keep N / Keep 1 stack minimum for this tid (0 = off)
+        int64_t preservedCount   = 0;     // units already guaranteed preserved across slots of this tid
     };
 
     struct AutoSellDecision
     {
-        bool sell           = false;
-        bool countPreserved = false;
-        const char* why     = "";
+        bool        sell           = false;
+        bool        countPreserved = false;
+        int64_t     sellQty        = 0;
+        int64_t     preservedDelta = 0;
+        const char* why            = "";
     };
 
     inline AutoSellDecision EvaluateAutoSellSlot(const AutoSellDecisionInput& in)
     {
         AutoSellDecision out{};
         if (in.isTriedSlot) return out;
-        if (in.isLocked || in.isCoolingDown || in.isProtected)
+        if (in.isLocked || in.isCoolingDown || in.isProtected || in.entryCount <= 0)
         {
             out.countPreserved = in.isKeepOneTarget;
+            out.preservedDelta = (in.entryCount > 0) ? in.entryCount : 0;
             return out;
         }
         const int nextCopy = in.isKeepOneTarget ? (in.preservedCopies + 1) : 0;
-        if (in.isKeepOneTarget && in.autoSellKeepOne && nextCopy <= 1)
+        const int64_t keepOneMin = (in.isKeepOneTarget && in.autoSellKeepOne) ? 1 : 0;
+        const int64_t requiredKeep = (in.keepMinCount > keepOneMin) ? in.keepMinCount : keepOneMin;
+        const int64_t effectivePreserved =
+            (in.isKeepOneTarget && in.preservedCopies > in.preservedCount)
+                ? static_cast<int64_t>(in.preservedCopies)
+                : in.preservedCount;
+
+        if (in.mode2ManualOnly)
         {
-            out.countPreserved = true;
-            return out;
+            if (!in.manualSellMatch)
+            {
+                out.countPreserved = in.isKeepOneTarget;
+                out.preservedDelta = in.entryCount;
+                return out;
+            }
         }
-        const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
-        if (!dupHit && !in.typeTierHit && !in.refusedHit)
+        else
         {
-            out.countPreserved = in.isKeepOneTarget;
-            return out;
+            const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
+            if (!dupHit && !in.typeTierHit && !in.refusedHit)
+            {
+                out.countPreserved = in.isKeepOneTarget;
+                out.preservedDelta = in.entryCount;
+                return out;
+            }
         }
+
+        if (requiredKeep > 0 && effectivePreserved < requiredKeep)
+        {
+            const int64_t needMore = requiredKeep - effectivePreserved;
+            const int64_t preserveNow = (in.entryCount < needMore) ? in.entryCount : needMore;
+            out.preservedDelta = preserveNow;
+            out.sellQty = in.entryCount - preserveNow;
+            if (out.sellQty <= 0)
+            {
+                out.sellQty = 0;
+                out.countPreserved = in.isKeepOneTarget || preserveNow > 0;
+                return out;
+            }
+        }
+        else
+        {
+            out.sellQty = in.entryCount;
+        }
+
         out.sell = true;
-        out.why = dupHit ? "duplicate" : (in.refusedHit ? "refused" : "type/tier");
+        if (in.mode2ManualOnly)
+        {
+            out.why = "manual-match";
+        }
+        else
+        {
+            const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
+            out.why = dupHit ? "duplicate" : (in.refusedHit ? "refused" : "type/tier");
+        }
         return out;
     }
 

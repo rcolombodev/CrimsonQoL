@@ -280,6 +280,7 @@ Drag to pan, wheel to zoom	Arraste para mover, roda para zoom
 Draw water from wells	Tirar água de poços
 Drop Bestiary	Bestiário de Drops
 Drop refused loot from bodies	Descartar saque recusado de corpos
+Drop	Saque
 Drop source	Saque
 Dropped in world	No chão do mundo
 Drops	Inimigos / Drops
@@ -1489,6 +1490,10 @@ Also sell items refused by loot rules	Vender também itens recusados pelas regra
 Sell duplicate gear (keep 1 copy)	Vender equipamento duplicado (manter 1 cópia)
 Sell duplicate gear (additive)	Vender equipamento duplicado (aditivo)
 Keep at least 1 copy of gear and tools	Manter pelo menos 1 cópia de equipamentos e ferramentas
+Keep at least 1 full stack	Manter pelo menos 1 pilha completa
+Preserves at least the largest stack of each item across split stacks in your main bag. In mode 2, applies to copies of the manually sold item.	Preserva pelo menos a maior pilha de cada item entre pilhas divididas na bolsa principal. No modo 2, aplica-se às cópias do item vendido manualmente.
+Keep minimum count per item	Manter quantidade mínima por item
+0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2.	0 = desligado. Soma as quantidades entre pilhas divididas na bolsa principal (slots bloqueados contam para o mínimo preservado e nunca são vendidos). Combina com Manter 1 cópia/pilha preservando o maior mínimo, e também se aplica ao modo 2.
 Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold).	Preserva pelo menos 1 cópia de cada equipamento ou ferramenta não empilhável (slots bloqueados contam como cópia preservada e nunca são vendidos).
 Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates.	Também vende cópias extras de equipamentos não empilháveis mesmo se o tipo ou tier não estiver selecionado. Móveis nunca são vendidos como duplicatas.
 Warning: furniture sold via category selection cannot check house registration yet.	Aviso: móveis vendidos via seleção de categoria ainda não verificam registro em casa.
