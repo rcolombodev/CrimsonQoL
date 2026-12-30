@@ -140,12 +140,25 @@ namespace ml
         uint32_t TrackedKey();
         void     SetTrackedKey(uint32_t key);
 
+        enum class CoordLayer : uint8_t
+        {
+            Pywel = 0,
+            Abyss = 1,
+        };
+
         struct ItemCoord
         {
             std::string source;
-            float x = 0.0f;
-            float y = 0.0f;
-            float z = 0.0f;
+            float       x = 0.0f;
+            float       y = 0.0f;
+            float       z = 0.0f;
+            CoordLayer  layer = CoordLayer::Pywel;
+            bool        yTrusted = false;
+            uint32_t    regionId = 0;
+            std::string regionEn;
+            std::string refId;
+
+            bool IsAbyss() const { return layer == CoordLayer::Abyss; }
         };
 
         struct GridSnapshot
@@ -216,12 +229,20 @@ namespace ml
         std::string TranslateQuestListPtBr(const std::string& rawBody);
 
         // Static world coordinate loaded lazily from MasterLooter.itemcoords.tsv.
+        std::string CanonicalCoordSource(const std::string& raw);
+        const char* CoordSourceLabelKey(const std::string& src);
+        bool ParseItemCoordLine(const std::string& line, uint32_t* outKey, ItemCoord* outCoord);
         bool CoordsOf(uint32_t key, ItemCoord* out);
         struct CoordEntry
         {
             uint32_t    key = 0;
             std::string source;
             float       x = 0.0f, y = 0.0f, z = 0.0f;
+            CoordLayer  layer = CoordLayer::Pywel;
+            bool        yTrusted = false;
+            uint32_t    regionId = 0;
+            std::string regionEn;
+            std::string refId;
         };
         std::vector<CoordEntry> AllCoords();
         struct StationCoord

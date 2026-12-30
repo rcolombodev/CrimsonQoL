@@ -160,6 +160,21 @@ namespace Recipes
         replaceAll("Mesa de Operacoes", "Mesa de Opera\xC3\xA7\xC3\xB5""es");
         replaceAll("Conhecida desde o inicio", "Conhecida desde o in\xC3\xAD""cio");
         replaceAll("Known from start", "Conhecida desde o in\xC3\xAD""cio");
+        // Localize canonical English station names from itemsources.v2.tsv for PT-BR UI
+        replaceAll("Enchanting Table",    "Mesa de Encantamento");
+        replaceAll("Forge / Anvil",       "Forja / Bigorna");
+        replaceAll("Alchemy Cauldron",    "Caldeir\xC3\xA3o de Alquimia");
+        replaceAll("Campfire Skillet",    "Frigideira de Acampamento");
+        replaceAll("Carpentry Workbench", "Bancada de Carpintaria");
+        replaceAll("Medicine Workbench",  "Bancada de Medicina");
+        replaceAll("Campfire Pot",        "Panela de Acampamento");
+        replaceAll("Cooking Pot",         "Panela de Cozinha");
+        replaceAll("Prep Table",          "Mesa de Preparo");
+        replaceAll("Tailoring Workbench", "Bancada de Costura");
+        replaceAll("Abyss Forge",         "Forja do Abismo");
+        replaceAll("Operations Table",    "Mesa de Opera\xC3\xA7\xC3\xB5""es");
+        replaceAll("Witch's Workbench",   "Bancada da Bruxa");
+        replaceAll("Kuku Pot",            "Panela Kuku");
         // Replace longest generic names first so substrings don't collide
         static const std::pair<const char*, const char*> kDisp[] = {
             { "Kuku Pot Sealed Item x", "Item Selado da Panela Kuku x" },

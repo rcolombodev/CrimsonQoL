@@ -284,19 +284,31 @@ namespace ml::Checklist
 
         struct OriginPrefix { const char* prefix; int group; };
         static constexpr OriginPrefix kOriginPrefixes[] = {
-            { "Loja: ",             1 }, { "Shop/Obj: ",        1 },
-            { "Bau/Caixa: ",        2 }, { "Chao do mundo: ",   2 },
-            { "Objeto no mundo: ",  2 }, { "Chest/Obj: ",       2 }, { "Local no mapa: ", 2 },
-            { "Dropa de: ",         3 }, { "Equip/Drop: ",      3 },
-            { "Drop: ",             3 }, { "Furtar: ",          3 }, { "Esfolar: ",       3 },
-            { "Missao: ",           4 }, { "Expedicao: ",       4 },
-            { "Fabricar: ",         5 }, { "Craft: ",           5 },
-            { "Projeto: ",          5 }, { "Projeto do site: ", 5 }, { "Receita ensina: ", 5 },
-            { "Confianca: ",        6 }, { "Gift: ",            6 },
+            // Canonical English prefixes (itemsources.v2.tsv)
+            { "Shop: ",             1 }, { "Shop/Obj: ",        1 },
+            { "Chest/Box: ",        2 }, { "World drop: ",      2 },
+            { "World object: ",     2 }, { "Chest/Obj: ",       2 }, { "Map location: ", 2 },
+            { "Drop: ",             3 }, { "Equip/Drop: ",      3 }, { "Steal: ",        3 },
+            { "Quest: ",            4 }, { "Expedition: ",      4 },
+            { "Craft: ",            5 }, { "Blueprint: ",       5 },
+            { "Blueprint (site): ", 5 }, { "Recipe teaches: ",  5 },
+            { "Trust: ",            6 }, { "Gift: ",            6 },
             { "Putpocket: ",        6 }, { "Threat: ",          6 },
+            { "Capture/Fishing: ",  7 }, { "World gather: ",    7 },
+            { "Gather: ",           7 }, { "Capture: ",         7 },
+            { "Research: ",         7 }, { "MiniGame_Success: ", 7 }, { "Help: ", 7 },
+            // Legacy PT-BR prefixes (backward compatibility)
+            { "Loja: ",             1 },
+            { "Bau/Caixa: ",        2 }, { "Chao do mundo: ",   2 },
+            { "Objeto no mundo: ",  2 }, { "Local no mapa: ",   2 },
+            { "Dropa de: ",         3 }, { "Furtar: ",          3 }, { "Esfolar: ",       3 },
+            { "Missao: ",           4 }, { "Expedicao: ",       4 },
+            { "Fabricar: ",         5 }, { "Projeto: ",         5 },
+            { "Projeto do site: ",  5 }, { "Receita ensina: ",  5 },
+            { "Confianca: ",        6 },
             { "Captura/Pesca: ",    7 }, { "Coleta no mundo: ", 7 },
             { "Coletar: ",          7 }, { "Capturar: ",        7 },
-            { "Pesquisa: ",         7 }, { "MiniGame_Success: ", 7 }, { "Help: ", 7 },
+            { "Pesquisa: ",         7 },
         };
         if (originFilter == 8)
         {
@@ -1274,6 +1286,95 @@ namespace ml::Checklist
         return (it != g_sources.end()) ? it->second : kEmpty;
     }
 
+    std::string CanonicalCoordSource(const std::string& raw)
+    {
+        if (raw.empty()) return {};
+        if (_stricmp(raw.c_str(), "world") == 0 || _stricmp(raw.c_str(), "Mundo") == 0) return "world";
+        if (_stricmp(raw.c_str(), "shop") == 0 || _stricmp(raw.c_str(), "Loja") == 0) return "shop";
+        if (_stricmp(raw.c_str(), "chest") == 0 || _stricmp(raw.c_str(), "Bau") == 0 ||
+            _stricmp(raw.c_str(), "Ba\xC3\xBA") == 0) return "chest";
+        if (_stricmp(raw.c_str(), "expedition") == 0 || _stricmp(raw.c_str(), "Expedicao") == 0 ||
+            _stricmp(raw.c_str(), "Expedi\xC3\xA7\xC3\xA3o") == 0) return "expedition";
+        if (_stricmp(raw.c_str(), "recover") == 0 || _stricmp(raw.c_str(), "Recuperar") == 0) return "recover";
+        if (_stricmp(raw.c_str(), "blacksmith") == 0 || _stricmp(raw.c_str(), "Ferreiro") == 0 ||
+            _strnicmp(raw.c_str(), "Forge", 5) == 0 || _strnicmp(raw.c_str(), "Forja", 5) == 0) return "blacksmith";
+        if (_stricmp(raw.c_str(), "research") == 0 || _stricmp(raw.c_str(), "Pesquisa") == 0) return "research";
+        if (_stricmp(raw.c_str(), "map") == 0 || _stricmp(raw.c_str(), "Mapa") == 0) return "map";
+        if (_stricmp(raw.c_str(), "quest") == 0 || _stricmp(raw.c_str(), "Missao") == 0) return "quest";
+        return raw;
+    }
+
+    const char* CoordSourceLabelKey(const std::string& src)
+    {
+        const std::string c = CanonicalCoordSource(src);
+        if (c == "world")      return "World";
+        if (c == "shop")       return "Shop / Vendor";
+        if (c == "chest")      return "Chest";
+        if (c == "expedition") return "Expedition";
+        if (c == "recover")    return "Recover";
+        if (c == "blacksmith") return "Blacksmith";
+        if (c == "research")   return "Research";
+        if (c == "map")        return "Map";
+        if (c == "quest")      return "Quest";
+        return src.c_str();
+    }
+
+    bool ParseItemCoordLine(const std::string& line, uint32_t* outKey, ItemCoord* outCoord)
+    {
+        if (line.empty() || line.compare(0, 4, "key\t") == 0) return false;
+        std::vector<std::string> cols;
+        cols.reserve(10);
+        size_t pos = 0;
+        while (pos <= line.size())
+        {
+            const size_t tab = line.find('\t', pos);
+            if (tab == std::string::npos)
+            {
+                cols.push_back(line.substr(pos));
+                break;
+            }
+            cols.push_back(line.substr(pos, tab - pos));
+            pos = tab + 1;
+        }
+        if (cols.size() < 5) return false;
+
+        char* endKey = nullptr;
+        const uint32_t ik = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), &endKey, 10));
+        if (!ik || endKey == cols[0].c_str()) return false;
+
+        ItemCoord c;
+        c.source = CanonicalCoordSource(cols[1]);
+
+        // Detect 10-column v2 schema: key source layer x y z y_trusted region_id region_en ref_id
+        // vs legacy 5-column schema:  key source x y z
+        const bool isV2 = (cols.size() >= 6) &&
+                          (_stricmp(cols[2].c_str(), "pywel") == 0 ||
+                           _stricmp(cols[2].c_str(), "abyss") == 0);
+        if (isV2)
+        {
+            c.layer = (_stricmp(cols[2].c_str(), "abyss") == 0) ? CoordLayer::Abyss : CoordLayer::Pywel;
+            c.x = std::strtof(cols[3].c_str(), nullptr);
+            c.y = std::strtof(cols[4].c_str(), nullptr);
+            c.z = std::strtof(cols[5].c_str(), nullptr);
+            c.yTrusted = (cols.size() >= 7 && !cols[6].empty()) ? (std::atoi(cols[6].c_str()) != 0) : false;
+            c.regionId = (cols.size() >= 8 && !cols[7].empty()) ? static_cast<uint32_t>(std::strtoul(cols[7].c_str(), nullptr, 10)) : 0u;
+            if (cols.size() >= 9) c.regionEn = cols[8];
+            if (cols.size() >= 10) c.refId = cols[9];
+        }
+        else
+        {
+            c.layer = CoordLayer::Pywel;
+            c.x = std::strtof(cols[2].c_str(), nullptr);
+            c.y = std::strtof(cols[3].c_str(), nullptr);
+            c.z = std::strtof(cols[4].c_str(), nullptr);
+            c.yTrusted = false;
+        }
+
+        if (outKey) *outKey = ik;
+        if (outCoord) *outCoord = std::move(c);
+        return true;
+    }
+
     namespace
     {
         std::unordered_map<uint32_t, ItemCoord> g_coords;
@@ -1308,25 +1409,25 @@ namespace ml::Checklist
                     else
                     {
                         header = false;
-                        // key \t source \t x \t y \t z
                         std::string row(text.data() + pos, lineLen);
-                        size_t p1 = row.find('\t');
-                        size_t p2 = (p1 != std::string::npos) ? row.find('\t', p1 + 1) : std::string::npos;
-                        size_t p3 = (p2 != std::string::npos) ? row.find('\t', p2 + 1) : std::string::npos;
-                        size_t p4 = (p3 != std::string::npos) ? row.find('\t', p3 + 1) : std::string::npos;
-                        if (p1 != std::string::npos && p2 != std::string::npos &&
-                            p3 != std::string::npos && p4 != std::string::npos)
+                        uint32_t ik = 0;
+                        ItemCoord c;
+                        if (ParseItemCoordLine(row, &ik, &c))
                         {
-                            const uint32_t ik = static_cast<uint32_t>(std::strtoul(row.c_str(), nullptr, 10));
-                            if (ik)
+                            if (g_coords.emplace(ik, c).second)
                             {
-                                ItemCoord c;
-                                c.source = row.substr(p1 + 1, p2 - (p1 + 1));
-                                c.x = std::strtof(row.c_str() + p2 + 1, nullptr);
-                                c.y = std::strtof(row.c_str() + p3 + 1, nullptr);
-                                c.z = std::strtof(row.c_str() + p4 + 1, nullptr);
-                                if (g_coords.emplace(ik, c).second)
-                                    g_coordsList.push_back({ ik, std::move(c.source), c.x, c.y, c.z });
+                                CoordEntry ce;
+                                ce.key      = ik;
+                                ce.source   = c.source;
+                                ce.x        = c.x;
+                                ce.y        = c.y;
+                                ce.z        = c.z;
+                                ce.layer    = c.layer;
+                                ce.yTrusted = c.yTrusted;
+                                ce.regionId = c.regionId;
+                                ce.regionEn = c.regionEn;
+                                ce.refId    = c.refId;
+                                g_coordsList.push_back(std::move(ce));
                             }
                         }
                     }
@@ -1400,11 +1501,14 @@ namespace ml::Checklist
     {
         std::vector<StationCoord> out;
         if (!srcSubstr || !srcSubstr[0]) return out;
+        const std::string target = CanonicalCoordSource(srcSubstr);
         std::lock_guard<std::mutex> lk(g_mu);
         EnsureCoordsLocked();
         for (const auto& kv : g_coords)
         {
-            if (_stricmp(kv.second.source.c_str(), srcSubstr) == 0 ||
+            if (_stricmp(kv.second.source.c_str(), target.c_str()) == 0 ||
+                _stricmp(kv.second.source.c_str(), srcSubstr) == 0 ||
+                strstr(kv.second.source.c_str(), target.c_str()) != nullptr ||
                 strstr(kv.second.source.c_str(), srcSubstr) != nullptr)
             {
                 // Dedup points sitting within ~8m so overlapping shop lists render cleanly
@@ -1424,6 +1528,7 @@ namespace ml::Checklist
     bool FindNearestBySource(const char* srcSubstr, float px, float pz, StationCoord* out)
     {
         if (!srcSubstr || !srcSubstr[0]) return false;
+        const std::string target = CanonicalCoordSource(srcSubstr);
         std::lock_guard<std::mutex> lk(g_mu);
         EnsureCoordsLocked();
         bool found = false;
@@ -1432,7 +1537,9 @@ namespace ml::Checklist
         float bestD2 = 1e24f;
         for (const auto& kv : g_coords)
         {
-            if (_stricmp(kv.second.source.c_str(), srcSubstr) == 0 ||
+            if (_stricmp(kv.second.source.c_str(), target.c_str()) == 0 ||
+                _stricmp(kv.second.source.c_str(), srcSubstr) == 0 ||
+                strstr(kv.second.source.c_str(), target.c_str()) != nullptr ||
                 strstr(kv.second.source.c_str(), srcSubstr) != nullptr)
             {
                 const float dx = kv.second.x - px, dz = kv.second.z - pz;

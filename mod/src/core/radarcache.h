@@ -33,14 +33,17 @@ namespace ml::RadarCache
 
     struct StaticNode
     {
-        uint32_t    key = 0;
-        float       x = 0.0f, y = 0.0f, z = 0.0f;
-        int         tier = 0;
-        int         category = -1; // ChecklistCat index or -1
-        bool        isChest = false;
-        bool        isAcquire = true;
-        std::string source;
-        std::string name;
+        uint32_t              key = 0;
+        float                 x = 0.0f, y = 0.0f, z = 0.0f;
+        int                   tier = 0;
+        int                   category = -1; // ChecklistCat index or -1
+        bool                  isChest = false;
+        bool                  isAcquire = true;
+        Checklist::CoordLayer layer = Checklist::CoordLayer::Pywel;
+        bool                  yTrusted = false;
+        std::string           source;
+        std::string           regionEn;
+        std::string           name;
     };
 
     struct StaticQuery
@@ -55,6 +58,7 @@ namespace ml::RadarCache
         bool     hideOpenedChests = true;
         bool     acquireOnly = true;
         bool     hideDeferred = true;
+        uint8_t  layerMask = MapOverlayUtil::kLayerBitAll;
     };
 
     struct LiveInput
@@ -101,8 +105,11 @@ namespace ml::RadarCache
         bool         isRouteTarget = false;
         bool         isFollowed = false;
         bool         isLootable = false;
+        Checklist::CoordLayer layer = Checklist::CoordLayer::Pywel;
+        bool         yTrusted = true;
         char         name[64] = "";
         char         sourceTag[32] = "";
+        char         regionEn[64] = "";
     };
 
     struct CacheStats
@@ -180,6 +187,7 @@ namespace ml::RadarCache
             bool     hideOpenedChests = true;
             bool     acquireOnly = true;
             bool     hideDeferred = true;
+            uint8_t  layerMask = MapOverlayUtil::kLayerBitAll;
             uint64_t checklistVer = 0;
             uint64_t openedChestsVer = 0;
             uint64_t indexGen = 0;

@@ -16,7 +16,8 @@ namespace ml::RadarCache
     {
         bool IsAcquireSource(const std::string& src)
         {
-            return src != "Ferreiro" && src != "Recuperar";
+            return src != "blacksmith" && src != "recover" &&
+                   src != "Ferreiro" && src != "Recuperar";
         }
 
         void CopyStr(char* dst, size_t cap, const char* src)
@@ -62,6 +63,7 @@ namespace ml::RadarCache
                hideOpenedChests == q.hideOpenedChests &&
                acquireOnly == q.acquireOnly &&
                hideDeferred == q.hideDeferred &&
+               layerMask == q.layerMask &&
                checklistVer == cVer &&
                openedChestsVer == oVer &&
                indexGen == idxGen;
@@ -86,9 +88,12 @@ namespace ml::RadarCache
             sn.x = ce.x;
             sn.y = ce.y;
             sn.z = ce.z;
-            sn.source = ce.source;
-            sn.isAcquire = IsAcquireSource(ce.source);
-            sn.isChest = (ce.source == "Bau");
+            sn.source = Checklist::CanonicalCoordSource(ce.source);
+            sn.isAcquire = IsAcquireSource(sn.source);
+            sn.isChest = (sn.source == "chest");
+            sn.layer = ce.layer;
+            sn.yTrusted = ce.yTrusted;
+            sn.regionEn = ce.regionEn;
 
             const char* lang = Text::Language();
             const bool isPt = (lang && _strnicmp(lang, "pt", 2) == 0);
@@ -205,6 +210,7 @@ namespace ml::RadarCache
                 for (const StaticNode& sn : it->second)
                 {
                     if (q.acquireOnly && !sn.isAcquire) continue;
+                    if (!MapOverlayUtil::MatchesLayerMask(sn.layer == Checklist::CoordLayer::Abyss, q.layerMask)) continue;
                     const float dx = sn.x - cellCenterX;
                     const float dz = sn.z - cellCenterZ;
                     if (dx * dx + dz * dz > queryR2) continue;
@@ -237,6 +243,7 @@ namespace ml::RadarCache
         target.key.hideOpenedChests = q.hideOpenedChests;
         target.key.acquireOnly = q.acquireOnly;
         target.key.hideDeferred = q.hideDeferred;
+        target.key.layerMask = q.layerMask;
         target.key.checklistVer = checklistVer;
         target.key.openedChestsVer = openedChestsVer;
         target.key.indexGen = m_indexGen;
@@ -284,6 +291,7 @@ namespace ml::RadarCache
             for (const StaticNode& sn : kv.second)
             {
                 if (q.acquireOnly && !sn.isAcquire) continue;
+                if (!MapOverlayUtil::MatchesLayerMask(sn.layer == Checklist::CoordLayer::Abyss, q.layerMask)) continue;
                 if (sn.category >= 0 && sn.category < static_cast<int>(ChecklistCat::Count))
                 {
                     if ((q.categoryMask & (1u << sn.category)) == 0) continue;
@@ -325,7 +333,6 @@ namespace ml::RadarCache
                                              const GoalNeedFn& isGoalNeedFn,
                                              const DeferredFn& isDeferredFn)
     {
-        (void)py;
         outMarkers.clear();
 
         const OwnedFn& ownedCheck = isOwnedFn ? isOwnedFn : OwnedFn(DefaultOwned);
@@ -345,6 +352,8 @@ namespace ml::RadarCache
             return true;
         };
 
+        const uint8_t layerMask = MapOverlayUtil::ResolveLayerMask(opt.mapLayerFilter, hasPos, py);
+
         // 1) Static coordinates from quantized spatial cache (zero linear scan of itemcoords.tsv).
         if (hasPos && opt.radarShowStatic)
         {
@@ -358,6 +367,7 @@ namespace ml::RadarCache
             sq.hideOpenedChests = true;
             sq.acquireOnly = true;
             sq.hideDeferred = true;
+            sq.layerMask = layerMask;
 
             const std::vector<StaticNode>& statics = QueryStatic(sq, checklistVer, openedChestsVer, ownedCheck, openedCheck, deferredCheck);
             outMarkers.reserve(statics.size() + static_cast<size_t>(std::max(0, nearbyCount)) + pins.size() + 1);
@@ -379,8 +389,11 @@ namespace ml::RadarCache
                 m.isChest = sn.isChest;
                 m.isMissing = true;
                 m.isGoalNeed = goalCheck(sn.key);
+                m.layer = sn.layer;
+                m.yTrusted = sn.yTrusted;
                 CopyStr(m.name, sizeof m.name, sn.name.c_str());
                 CopyStr(m.sourceTag, sizeof m.sourceTag, sn.source.c_str());
+                CopyStr(m.regionEn, sizeof m.regionEn, sn.regionEn.c_str());
                 outMarkers.push_back(m);
             }
         }
@@ -449,6 +462,9 @@ namespace ml::RadarCache
                 m.isMissing = ln.missing && !deferredItem;
                 m.isGoalNeed = ln.isGoalNeed || goalCheck(ln.itemKey);
                 m.isLootable = ln.lootable;
+                m.layer = (ln.y >= MapOverlayUtil::kAbyssAltitudeThreshold)
+                    ? Checklist::CoordLayer::Abyss : Checklist::CoordLayer::Pywel;
+                m.yTrusted = true;
                 CopyStr(m.name, sizeof m.name, ln.name);
                 outMarkers.push_back(m);
             }
@@ -463,6 +479,9 @@ namespace ml::RadarCache
                 if (!followed && pin.itemKey != 0 && ownedCheck(pin.itemKey)) continue;
                 if (!followed && pin.itemKey != 0 && deferredCheck(pin.itemKey)) continue;
                 if (!followed && pin.kind == PinKind::Chest && openedCheck(pin.x, pin.y, pin.z)) continue;
+                const bool pinAbyss = (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                if (!followed && pin.kind != PinKind::Custom && !MapOverlayUtil::MatchesLayerMask(pinAbyss, layerMask))
+                    continue;
 
                 const float dx = pin.x - px;
                 const float dz = pin.z - pz;
@@ -502,6 +521,8 @@ namespace ml::RadarCache
                 m.isMissing = (pin.itemKey != 0 && !ownedCheck(pin.itemKey));
                 m.isGoalNeed = goalCheck(pin.itemKey);
                 m.isFollowed = followed;
+                m.layer = pinAbyss ? Checklist::CoordLayer::Abyss : Checklist::CoordLayer::Pywel;
+                m.yTrusted = true;
                 CopyStr(m.name, sizeof m.name, pin.name);
                 outMarkers.push_back(m);
             }

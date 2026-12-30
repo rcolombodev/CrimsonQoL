@@ -51,13 +51,22 @@ EXTRA_KEEPSAKE_ITEMS = {1002526, 1002566, 1002582, 1002588, 1003257}
 
 
 def main() -> int:
+    _orig_dlc = cdtables.DLC_GAMEDATA
+    _alt_dlc = ROOT / "extracted-probe" / "dlc_01" / "0008" / "gamedata"
+    if not Path(_orig_dlc).exists() and _alt_dlc.exists():
+        cdtables.DLC_GAMEDATA = str(_alt_dlc)
     k_rows = cdtables.load_table("knowledgeinfo", dlc=True)
+    cdtables.DLC_GAMEDATA = _orig_dlc
     k_key_to_str = {k: cdtables.Reader(rec).cstr() for k, rec in k_rows}
+    k_str_to_key = {v: k for k, v in k_key_to_str.items()}
 
     tsv_tags: dict[int, set[str]] = {}
+    tsv_sk: dict[int, str] = {}
     with ITEMS_TSV.open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
-            tsv_tags[int(row["key"])] = set(row["tags"].split()) if row["tags"] else set()
+            ik = int(row["key"])
+            tsv_tags[ik] = set(row["tags"].split()) if row["tags"] else set()
+            tsv_sk[ik] = row["string_key"]
 
     items_parsed, bad = cdtables.parse_all_items()
     if bad:
@@ -66,8 +75,12 @@ def main() -> int:
     # 1. Compute global collision set across ALL iteminfo rows (not just target tags).
     global_k_to_items: dict[int, set[int]] = defaultdict(set)
     item_rewards: dict[int, list[int]] = {}
+    item_knowledge_info: dict[int, int] = {}
     for it in items_parsed:
         item_key = int(it["key"])
+        ki = int(it.get("knowledge_info", 0))
+        if ki:
+            item_knowledge_info[item_key] = ki
         rws: list[int] = []
         for ins in it.get("inspect_data_list", []):
             rk = int(ins.get("reward_knowledge_info", 0))
@@ -95,6 +108,23 @@ def main() -> int:
             singles.append((clean[0], item_key))
         else:
             multis.append((item_key, clean))
+
+    # 2b. Add 1-to-1 Visione_Chip_* memory fragments (Knowledge_<string_key> == iteminfo.knowledge_info).
+    used_k = {k for k, _ in singles} | {k for _, ks in multis for k in ks}
+    used_i = {i for _, i in singles} | {i for i, _ in multis}
+    vc_count = 0
+    for item_key, sk in tsv_sk.items():
+        if not sk.startswith("Visione_Chip_"):
+            continue
+        kk = k_str_to_key.get("Knowledge_" + sk, 0)
+        if not kk or kk in colliding_k or kk in prop_k or kk in used_k or item_key in used_i:
+            continue
+        if item_key in item_knowledge_info and item_knowledge_info[item_key] != kk:
+            continue
+        singles.append((kk, item_key))
+        used_k.add(kk)
+        used_i.add(item_key)
+        vc_count += 1
 
     singles.sort(key=lambda pair: pair[0])
     multis.sort(key=lambda pair: pair[0])
