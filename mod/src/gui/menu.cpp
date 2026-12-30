@@ -10007,6 +10007,113 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     if (ImGui::BeginChild("##cc_abloc_scroll", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar))
                     {
                         ImDrawList* adl = ImGui::GetWindowDrawList();
+                        auto abyssTierColor = [](int tier) -> ImU32 {
+                            return (tier == 1)
+                                ? IM_COL32(198, 34, 42, 255)   // Deep Abyss: blood red
+                                : IM_COL32(102, 198, 255, 255); // Abyss Islands: sky blue
+                        };
+
+                        if (opt.listStyle == 0)
+                        {
+                            ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridTopPad * g_scale));
+                            const ml::ui::Widgets::CardGridLayout gl = ml::ui::Widgets::ComputeCardGridLayout(
+                                ImGui::GetCursorPosX(), ImGui::GetContentRegionAvail().x, g_scale, g_cardScale);
+                            const float gap    = gl.gap;
+                            const int   cols   = gl.cols;
+                            const float tileW  = gl.tileW;
+                            const float tileH  = gl.tileH;
+                            const float startX = gl.startX;
+                            const int totalRows = (static_cast<int>(alRows.size()) + cols - 1) / cols;
+                            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, gap));
+                            ImGuiListClipper clipper;
+                            clipper.Begin(totalRows, tileH + gap);
+                            while (clipper.Step())
+                            {
+                                for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                                {
+                                    for (int col = 0; col < cols; ++col)
+                                    {
+                                        const int idx = r * cols + col;
+                                        if (idx >= static_cast<int>(alRows.size())) break;
+                                        const Checklist::AbyssLocationEntry& al = *alRows[idx];
+                                        const bool owned     = Checklist::IsOwned(al.synthKey);
+                                        const bool spoilHide = (opt.noSpoilers && !owned);
+                                        const bool sel       = (s_ccSelKey == al.synthKey);
+                                        const std::string dispNm = AbyssLocDisplayName(al);
+                                        const char* tierLbl = (al.tier == 1) ? TR("Deep Abyss") : TR("Abyss Islands");
+
+                                        if (col == 0) ImGui::SetCursorPosX(startX);
+                                        else          ImGui::SameLine(0.0f, gap);
+                                        ImGui::PushID(static_cast<int>(al.synthKey));
+                                        const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                        const ImVec2 p1(p0.x + tileW, p0.y + tileH);
+                                        const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeCardFrameMetrics(p0, p1, g_scale);
+                                        const ImVec2 bc(fm.innerMax.x - 16.0f * g_scale, fm.innerMin.y + 16.0f * g_scale);
+                                        const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14 * g_scale, bc.y - 14 * g_scale), ImVec2(bc.x + 14 * g_scale, bc.y + 14 * g_scale));
+                                        if (ImGui::InvisibleButton("##abtile", ImVec2(tileW, tileH)))
+                                        {
+                                            s_ccSelKey = al.synthKey;
+                                            s_ccSelSetKey.clear();
+                                            s_ccDetailScroll = true;
+                                            if (inBadge || ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) Checklist::CycleManual(al.synthKey);
+                                        }
+                                        if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) { s_ccSelKey = al.synthKey; Checklist::CycleManual(al.synthKey); }
+                                        const bool hov = ImGui::IsItemHovered();
+                                        if (hov && !spoilHide)
+                                        {
+                                            ImGui::BeginTooltip();
+                                            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(abyssTierColor(al.tier)), "%s", dispNm.c_str());
+                                            ImGui::TextDisabled("%s", tierLbl);
+                                            ImGui::EndTooltip();
+                                        }
+
+                                        const ImU32 abTc = spoilHide ? IM_COL32(87, 77, 64, 175) : abyssTierColor(al.tier);
+                                        ml::ui::Widgets::DrawTexturedRarityCardBg(adl, p0, p1, abTc, ml::ui::Sigil::None, g_scale, owned, false);
+                                        if (hov && !sel)
+                                            ml::ui::Widgets::DrawRarityCardHoverWash(adl, fm, g_scale);
+
+                                        const float footerH = 40.0f * g_scale;
+                                        const ImVec2 f0(fm.innerMin.x, p1.y - footerH);
+                                        const ImVec2 f1(fm.innerMax.x, fm.innerMax.y);
+                                        adl->AddRectFilledMultiColor(f0, f1, IM_COL32(14, 13, 14, 195), IM_COL32(14, 13, 14, 195),
+                                                                     IM_COL32(12, 11, 12, 244), IM_COL32(12, 11, 12, 244));
+                                        adl->AddRectFilled(ImVec2(f0.x, f0.y), ImVec2(f1.x, f0.y + 2.0f * g_scale), abTc);
+
+                                        const float artSz = std::min(tileW - 26.0f * g_scale, tileH - footerH - 18.0f * g_scale);
+                                        const float acx = (p0.x + p1.x) * 0.5f;
+                                        const float acy = p0.y + (tileH - footerH) * 0.5f + 2.0f * g_scale;
+                                        DrawKeyVisual(adl, ImVec2(acx - artSz * 0.5f, acy - artSz * 0.5f), ImVec2(acx + artSz * 0.5f, acy + artSz * 0.5f),
+                                                      al.synthKey, ChecklistCat::Abyss, abTc, nullptr, true, owned, 7.0f, 1.0f, spoilHide);
+
+                                        ml::ui::Widgets::DrawRarityCardStateBorder(adl, fm, sel, hov,
+                                                                                   ImGui::ColorConvertFloat4ToU32(kGold), abTc,
+                                                                                   g_scale, false);
+                                        ml::ui::Widgets::DrawTexturedRarityCardFrame(adl, p0, p1, abTc, g_scale, false);
+                                        DrawCheckBadge(adl, bc, 10.5f * g_scale, owned, false);
+
+                                        const char* nm = spoilHide ? "???" : dispNm.c_str();
+                                        ImFont* labelFont = ImGui::GetFont();
+                                        const float labelSize = ImGui::GetFontSize() * 0.92f;
+                                        char fittedName[160];
+                                        FitCardLabelBuf(labelFont, labelSize, nm, fm.cornerClearX, fittedName, sizeof fittedName);
+                                        const ImVec2 nsz = labelFont->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, fittedName);
+                                        const float cardCenterX = p0.x + tileW * 0.5f;
+                                        const float txtX = cardCenterX - nsz.x * 0.5f;
+                                        const float safeBot = f1.y - 4.0f * g_scale;
+                                        const float txtY = f0.y + 2.0f * g_scale + std::max(0.0f, ((safeBot - (f0.y + 2.0f * g_scale)) - nsz.y) * 0.5f);
+                                        const float clipHalfW = fm.cornerClearX * 0.5f + 2.0f * g_scale;
+                                        adl->PushClipRect(ImVec2(cardCenterX - clipHalfW, f0.y + 2 * g_scale), ImVec2(cardCenterX + clipHalfW, safeBot + 1.0f * g_scale), true);
+                                        adl->AddText(labelFont, labelSize, ImVec2(txtX, txtY),
+                                                     ImGui::ColorConvertFloat4ToU32(owned ? kGood : kText), fittedName);
+                                        adl->PopClipRect();
+                                        ImGui::PopID();
+                                    }
+                                }
+                            }
+                            ImGui::PopStyleVar();
+                        }
+                        else
+                        {
                         const float abCardH = 48.0f * g_scale;
                         const float abGap   = 4.0f * g_scale;
                         const float rowH    = abCardH + abGap;
@@ -10072,19 +10179,20 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                 const bool hov = rowHov || actHov || inBadge;
 
                                 const ImU32 rowBg = (r & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245);
-                                const ImU32 abCol = (al.tier == 1) ? IM_COL32(126, 178, 255, 225) : ImGui::ColorConvertFloat4ToU32(kGold);
+                                const ImU32 abCol = spoilHide ? IM_COL32(87, 77, 64, 175) : abyssTierColor(al.tier);
                                 adl->AddRectFilled(p0, p1, rowBg, 2.0f * g_scale);
                                 if (hov && !sel)
-                                    adl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 2.0f * g_scale);
+                                    adl->AddRectFilled(p0, p1, (abCol & 0x00FFFFFFu) | (20u << 24), 2.0f * g_scale);
                                 adl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
                                              ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
                                              sel ? ImGui::ColorConvertFloat4ToU32(kGold)
-                                                 : (hov ? abCol : IM_COL32(74, 56, 27, 225)),
+                                                 : (hov ? abCol : ((abCol & 0x00FFFFFFu) | (150u << 24))),
                                              2.0f * g_scale, 0, sel ? 1.8f * g_scale : 1.0f * g_scale);
 
-                                const float th = 34.0f * g_scale;
-                                const ImVec2 icC(p0.x + 12.0f * g_scale + th * 0.5f, midY);
-                                DrawCategoryEmblem(adl, icC, th * 0.48f, ChecklistCat::Abyss, owned ? ImGui::ColorConvertFloat4ToU32(kGood) : abCol);
+                                const float th = 40.0f * g_scale;
+                                const ImVec2 tp0(p0.x + 8.0f * g_scale, p0.y + (abCardH - th) * 0.5f);
+                                const ImVec2 tp1(tp0.x + th, tp0.y + th);
+                                DrawKeyVisual(adl, tp0, tp1, al.synthKey, ChecklistCat::Abyss, abCol, nullptr, true, owned, 5.0f, 1.0f, spoilHide);
 
                                 DrawCheckBadge(adl, bc, 9.5f * g_scale, owned, isTrk);
                                 float rightBlockLeft = p1.x - checkReserveW;
@@ -10111,7 +10219,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     rightBlockLeft -= (dsz.x + 8.0f * g_scale);
                                 }
 
-                                const float textX = p0.x + 12.0f * g_scale + th + 10.0f * g_scale;
+                                const float textX = tp1.x + 10.0f * g_scale;
                                 const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
                                 const char* showNm = spoilHide ? "???" : dispNm.c_str();
                                 adl->PushClipRect(ImVec2(textX, p0.y), ImVec2(std::max(textX + 24.0f, rightBlockLeft - 4.0f * g_scale), p1.y), true);
@@ -10131,6 +10239,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             }
                         }
                         ImGui::PopStyleVar();
+                        }
                     }
                     ImGui::EndChild();
                 }
@@ -11809,11 +11918,15 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     const char* tierLbl = (selAbyssLoc->tier == 1) ? TR("Deep Abyss") : TR("Abyss Islands");
 
                     const ImVec2 sc0 = ImGui::GetCursorScreenPos();
-                    const float thumb = 64.0f * g_scale;
-                    const float heroPadX = 24.0f * g_scale;
-                    const float heroPadY = 22.0f * g_scale;
+                    const float thumb = 82.0f * g_scale;
+                    const float heroPadX = 34.0f * g_scale;
+                    const float heroPadY = 28.0f * g_scale;
                     const ImVec2 hp(sc0.x + heroPadX, sc0.y + heroPadY);
                     const ImVec2 hp1(hp.x + thumb, hp.y + thumb);
+                    const ImU32 abCol = (selAbyssLoc->tier == 1)
+                        ? IM_COL32(198, 34, 42, 255)    // Deep Abyss: blood red
+                        : IM_COL32(102, 198, 255, 255); // Abyss Islands: sky blue
+                    const ImVec4 abColV4 = ImGui::ColorConvertU32ToFloat4(abCol);
                     dl->ChannelsSplit(2);
                     dl->ChannelsSetCurrent(1);
                     ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14.0f * g_scale, sc0.y + heroPadY));
@@ -11822,16 +11935,17 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     ImGui::PushFont(g_fontHead);
                     ImGui::TextColored(kText, "%s", dispName);
                     ImGui::PopFont();
-                    ImGui::TextColored(kGold, "%s", tierLbl);
+                    ImGui::TextColored(abColV4, "%s", tierLbl);
                     ImGui::TextColored(kTextDim, "%s: %u", TR("Region ID"), selAbyssLoc->regionId);
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
                     const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
                     dl->ChannelsSetCurrent(0);
-                    const ImU32 abCol = (selAbyssLoc->tier == 1) ? IM_COL32(126, 178, 255, 225) : ImGui::ColorConvertFloat4ToU32(kGold);
-                    dl->AddRectFilled(sc0, sc1, IM_COL32(18, 20, 26, 240), 7.0f * g_scale);
-                    dl->AddRect(sc0, sc1, owned ? IM_COL32(74, 198, 125, 190) : abCol, 7.0f * g_scale, 0, 1.4f);
-                    DrawCategoryEmblem(dl, ImVec2((hp.x + hp1.x) * 0.5f, (hp.y + hp1.y) * 0.5f), thumb * 0.44f, ChecklistCat::Abyss, owned ? ImGui::ColorConvertFloat4ToU32(kGood) : abCol);
+                    ml::ui::Widgets::DrawTexturedRarityCardBg(dl, sc0, sc1, abCol, ml::ui::Sigil::None, g_scale, owned);
+                    dl->AddRectFilled(hp, hp1, IM_COL32(14, 15, 17, 245), 7.0f);
+                    dl->AddRect(hp, hp1, abCol, 7.0f, 0, 2.0f);
+                    DrawKeyVisual(dl, ImVec2(hp.x + 3, hp.y + 3), ImVec2(hp1.x - 3, hp1.y - 3), ek,
+                                  ChecklistCat::Abyss, abCol, nullptr, false, owned, 6.0f, 1.0f, spoilHide);
                     dl->ChannelsMerge();
                     ImGui::SetCursorScreenPos(ImVec2(sc0.x, sc1.y + 10 * g_scale));
 
@@ -11862,7 +11976,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         snprintf(flagsBuf, sizeof flagsBuf, "%s: %s  \xC2\xB7  %s: %s",
                                  TR("Abyss Transmitter"), selAbyssLoc->hasTransmitter ? TR("Yes") : TR("No"),
                                  TR("Abyss Gate"), selAbyssLoc->hasGate ? TR("Yes") : TR("No"));
-                        drawHighContrastCard(TR("Details"), abCol == ImGui::ColorConvertFloat4ToU32(kGold) ? kGoldDim : ImVec4(0.49f, 0.70f, 1.0f, 1.0f), flagsBuf, kText);
+                        drawHighContrastCard(TR("Details"), abColV4, flagsBuf, kText);
                     }
 
                     Section(TR("Where to get it"));

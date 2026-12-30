@@ -15,6 +15,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "../core/checklist.h"
 #include "../core/log.h"
 #include "../core/paths.h"
 #include "pamt_dds.h"
@@ -321,10 +322,12 @@ namespace ml::gui
                 if (fit == fnames.end()) continue;
                 const std::string fpath = ToLowerAscii(fit->second);
                 const bool isUiTexRoot = (fpath == "ui/texture");
+                const bool isKnowledgeImg = (fpath == "ui/texture/image/knowledgeimage");
                 const bool okDir = (fpath.find("ui/texture/icon") != std::string::npos ||
                                     fpath.find("ui/texture/image/horseimage") != std::string::npos ||
                                     fpath.find("ui/texture/image/pet") != std::string::npos ||
                                     fpath.find("ui/texture/image/portraitimage") != std::string::npos ||
+                                    isKnowledgeImg ||
                                     isUiTexRoot);
                 if (!okDir) continue;
 
@@ -363,6 +366,8 @@ namespace ml::gui
                     {
                         const bool isStaticKey = (StaticAtlasIndexForKey(key) >= 0);
                         if (isUiTexRoot != isStaticKey) continue;
+                        const bool isAbyssLocKey = ((key & 0xFF000000u) == 0x85000000u);
+                        if (isKnowledgeImg != isAbyssLocKey) continue;
                         if (overwriteExisting)
                         {
                             auto res = g_iconIndex.insert_or_assign(key, loc);
@@ -442,6 +447,17 @@ namespace ml::gui
             nameToKeys["cd_hud_affinity"].push_back(kStaticHudAffinityKey);
             nameToKeys["cd_uitexture_management"].push_back(kStaticMgmtAtlasKey);
             nameToKeys["cd_portraitimage_nhm_unique_robot_worker_1"].push_back(kGrey0PortraitKey);
+
+            // Abyss location card artwork (0x85000000u | regionId -> ui/texture/image/knowledgeimage).
+            for (const auto& al : Checklist::AbyssLocations())
+            {
+                std::string suffix = ToLowerAscii(al.internalName);
+                if (suffix.rfind("region_node_", 0) == 0)
+                    suffix.erase(0, 12);
+                if (suffix.empty() || !al.synthKey) continue;
+                nameToKeys["cd_knowledgeimage_icon_knowledge_node_" + suffix].push_back(al.synthKey);
+                nameToKeys["cd_knowledgeimage_knowledge_node_" + suffix].push_back(al.synthKey);
+            }
 
             // Read base 0012/0.pamt and optional dlc/dlc_01/0012/0.pamt overlay.
             g_iconIndex.clear();
