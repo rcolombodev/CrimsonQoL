@@ -289,9 +289,10 @@ namespace ml
         int         autoSellMode = 0;
         int         autoSellMaxTier = 1;       // -1 = any tier; 0..5 = sell tier <= max
         std::string autoSellTypes = "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory";
-        bool        autoSellRefused = false;   // also sell items refused by loot rules
-        bool        autoSellDuplicates = false;// keep 1 copy of unstackable gear, sell extras
-        int         autoSellMaxBatch = 20;     // safety cap per merchant open (1..1000)
+        bool        autoSellRefused = false;    // also sell items refused by loot rules
+        bool        autoSellDuplicates = false; // additive trigger: sell extra copies of unstackable gear
+        bool        autoSellKeepOneCopy = true; // guard: preserve at least 1 copy of gear and tools
+        int         autoSellMaxBatch = 20;      // safety cap per merchant open (1..1000)
         // Research, 11 October 2026. Sacks and spider webs never fill, and the
         // pair the mod drives at a vein is absent from every one of their
         // charts, so whether either can be broken from here is a question for

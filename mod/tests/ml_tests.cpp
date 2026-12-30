@@ -7440,6 +7440,160 @@ int main(int argc, char** argv)
         Check(stalePtHits == 0, "Bestiary: itemsources.tsv has 0 stale PT-BR drop/steal/skin prefixes");
     }
 
+    // Auto-Sell Block A guards, cooldown, KeepOneCopy, tool & furniture rules
+    {
+        using namespace ml::loot::guards;
+
+        // Defaults & INI flag
+        const Config defCfg{};
+        Check(defCfg.autoSellKeepOneCopy, "AutoSell: autoSellKeepOneCopy defaults to true");
+        Check(defCfg.autoSellTypes.find("tool") == std::string::npos,
+              "AutoSell: default autoSellTypes does not include tool");
+
+        // Special protected items (kuku-currency and key-item tag)
+        Check(IsProtectedSpecialItem("kuku-currency", false),
+              "AutoSell: kuku-currency is explicitly protected");
+        Check(IsProtectedSpecialItem("misc", true),
+              "AutoSell: key-item tag is explicitly protected");
+        Check(!IsProtectedSpecialItem("weapon", false),
+              "AutoSell: normal weapon is not special-protected");
+
+        // Locked slot never sold and counts as preserved copy
+        {
+            AutoSellDecisionInput locked{};
+            locked.isLocked = true;
+            locked.isKeepOneTarget = true;
+            locked.isDupCandidate = true;
+            locked.autoSellKeepOne = true;
+            locked.autoSellDup = true;
+            locked.typeTierHit = true;
+            locked.refusedHit = true;
+            const AutoSellDecision d = EvaluateAutoSellSlot(locked);
+            Check(!d.sell && d.countPreserved,
+                  "AutoSell: locked gear slot is never sold and counts as preserved");
+        }
+        // Locked copy enables selling unlocked copy #2 while preserving locked copy
+        {
+            AutoSellDecisionInput unlockedWithLocked{};
+            unlockedWithLocked.isLocked = false;
+            unlockedWithLocked.isKeepOneTarget = true;
+            unlockedWithLocked.isDupCandidate = true;
+            unlockedWithLocked.autoSellKeepOne = true;
+            unlockedWithLocked.autoSellDup = true;
+            unlockedWithLocked.preservedCopies = 1; // from locked pre-pass
+            const AutoSellDecision d = EvaluateAutoSellSlot(unlockedWithLocked);
+            Check(d.sell && std::strcmp(d.why, "duplicate") == 0,
+                  "AutoSell: unlocked copy sells as duplicate when a locked copy is preserved");
+        }
+        // Without locked copy, KeepOneCopy blocks selling copy #1 even on type/tier or refused hit
+        {
+            AutoSellDecisionInput firstCopy{};
+            firstCopy.isKeepOneTarget = true;
+            firstCopy.isDupCandidate = true;
+            firstCopy.autoSellKeepOne = true;
+            firstCopy.typeTierHit = true;
+            firstCopy.refusedHit = true;
+            firstCopy.preservedCopies = 0;
+            const AutoSellDecision d1 = EvaluateAutoSellSlot(firstCopy);
+            Check(!d1.sell && d1.countPreserved,
+                  "AutoSell: KeepOneCopy protects first unlocked copy from type/tier and refused hits");
+
+            firstCopy.preservedCopies = 1;
+            const AutoSellDecision d2 = EvaluateAutoSellSlot(firstCopy);
+            Check(d2.sell,
+                  "AutoSell: KeepOneCopy allows selling second copy once first is preserved");
+        }
+        // KeepOneCopy off allows selling copy #1 and does not falsely mark it preserved
+        {
+            AutoSellDecisionInput noKeep{};
+            noKeep.isKeepOneTarget = true;
+            noKeep.isDupCandidate = true;
+            noKeep.autoSellKeepOne = false;
+            noKeep.typeTierHit = true;
+            noKeep.preservedCopies = 0;
+            const AutoSellDecision d = EvaluateAutoSellSlot(noKeep);
+            Check(d.sell && !d.countPreserved,
+                  "AutoSell: KeepOneCopy=false sells copy #1 without counting it as preserved");
+        }
+
+        // Unstackable tool protection (and Rules::IsUnstackableGear remains unchanged)
+        Check(IsAutoSellKeepOneTarget(false, "tool", false),
+              "AutoSell: unstackable tool is a KeepOneCopy target");
+        Check(!IsAutoSellKeepOneTarget(false, "tool", true),
+              "AutoSell: stackable tool is not a KeepOneCopy target");
+        Check(!IsAutoSellDuplicateCandidate(false, "tool", false),
+              "AutoSell: tool does not enter automatic dupHit");
+        {
+            Item toolItem{};
+            toolItem.klass = "tool";
+            Check(!Rules::IsUnstackableGear(toolItem),
+                  "AutoSell: Rules::IsUnstackableGear stays unchanged for tool");
+            AutoSellDecisionInput toolIn{};
+            toolIn.isKeepOneTarget = IsAutoSellKeepOneTarget(false, "tool", false);
+            toolIn.isDupCandidate  = IsAutoSellDuplicateCandidate(false, "tool", false);
+            toolIn.autoSellKeepOne = true;
+            toolIn.autoSellDup     = true;
+            toolIn.typeTierHit     = true;
+            const AutoSellDecision dt = EvaluateAutoSellSlot(toolIn);
+            Check(!dt.sell && dt.countPreserved,
+                  "AutoSell: first unstackable tool copy is preserved by KeepOneCopy");
+        }
+
+        // Furniture excluded from dupHit, allowed only via explicit category
+        Check(!IsAutoSellDuplicateCandidate(true, "furniture", false),
+              "AutoSell: furniture is blocked from automatic dupHit");
+        {
+            AutoSellDecisionInput furnDup{};
+            furnDup.isKeepOneTarget = false;
+            furnDup.isDupCandidate  = IsAutoSellDuplicateCandidate(false, "furniture", false);
+            furnDup.autoSellDup     = true;
+            furnDup.typeTierHit     = false;
+            furnDup.preservedCopies = 1;
+            const AutoSellDecision df = EvaluateAutoSellSlot(furnDup);
+            Check(!df.sell,
+                  "AutoSell: furniture never sells automatically as duplicate");
+
+            furnDup.typeTierHit = true;
+            const AutoSellDecision dfExplicit = EvaluateAutoSellSlot(furnDup);
+            Check(dfExplicit.sell && std::strcmp(dfExplicit.why, "type/tier") == 0,
+                  "AutoSell: furniture sells only when explicitly selected by category");
+        }
+
+        // Per-iid sell failure cooldown (1 miss -> 120s, ignores iid==0, store-closed constant)
+        {
+            Check(kSellErrStoreClosed == 0xB917AEF6u,
+                  "AutoSell: kSellErrStoreClosed matches 0xB917AEF6");
+            EidRefusalCooldown sellCd;
+            Check(!sellCd.RecordMiss(0u, 1000, 1) && !sellCd.IsCoolingDown(0u, 1000),
+                  "AutoSell: iid==0 is ignored by EidRefusalCooldown");
+            Check(sellCd.RecordMiss(0x5001u, 1000, 1) && sellCd.IsCoolingDown(0x5001u, 1000),
+                  "AutoSell: 1 failed sell immediately cools down that iid");
+            Check(!sellCd.IsCoolingDown(0x5002u, 1000),
+                  "AutoSell: failing one iid does not cool down other slots/iids");
+            Check(sellCd.IsCoolingDown(0x5001u, 1000 + kEidRefusalCooldownMs - 1),
+                  "AutoSell: sell iid cooldown stays active for 120s");
+            Check(!sellCd.IsCoolingDown(0x5001u, 1000 + kEidRefusalCooldownMs),
+                  "AutoSell: sell iid cooldown expires after 120s");
+            // Bound at 512 entries
+            EidRefusalCooldown boundedCd;
+            for (uint32_t k = 1; k <= static_cast<uint32_t>(kEidRefusalMaxEntries) + 10u; ++k)
+                boundedCd.RecordMiss(k, 5000, 1);
+            Check(boundedCd.entries.size() == kEidRefusalMaxEntries,
+                  "AutoSell: sell EidRefusalCooldown is bounded at 512 entries");
+        }
+
+        // INI persistence for AutoSellKeepOneCopy
+        {
+            const std::wstring ini = Settings::Path();
+            const bool wrote = WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nAutoSellKeepOneCopy=0\r\nAutoSellDuplicates=1\r\n");
+            Check(wrote, "AutoSell: test ini with AutoSellKeepOneCopy=0 written");
+            Settings::Load();
+            Check(!Settings::Snapshot().autoSellKeepOneCopy && Settings::Snapshot().autoSellDuplicates,
+                  "AutoSell: AutoSellKeepOneCopy=0 and AutoSellDuplicates=1 load independently");
+            DeleteFileW(ini.c_str());
+        }
+    }
+
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;
 }

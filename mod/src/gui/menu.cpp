@@ -2632,6 +2632,7 @@ namespace ml::gui
                         if (c.autoSellMaxTier != val) { c.autoSellMaxTier = val; dirty = true; }
                     }
                 }
+                Help(TR("Max tier (default T1) blocks T2+ dishes. Note: store-food (7 items) and drink items tagged food (13 items) are separate categories from the food alias."));
 
                 auto splitTokens = [](const std::string& csv) {
                     std::vector<std::string> out;
@@ -2819,6 +2820,37 @@ namespace ml::gui
                 static constexpr int kTypeCount = static_cast<int>(sizeof(kTypes) / sizeof(kTypes[0]));
                 static char s_typeSearch[64] = "";
 
+                auto setToksBatch = [&](const std::vector<const char*>& batch, bool on) {
+                    if (batch.empty()) return;
+                    std::vector<std::string> toks = splitTokens(c.autoSellTypes);
+                    bool hadAll = false;
+                    for (const std::string& s : toks)
+                        if (s == "*" || _stricmp(s.c_str(), "all") == 0) { hadAll = true; break; }
+                    if (hadAll)
+                    {
+                        if (on) return;
+                        toks.clear();
+                        for (int ti = 0; ti < kTypeCount; ++ti) toks.emplace_back(kTypes[ti].tok);
+                    }
+                    else
+                    {
+                        expandAliases(toks);
+                    }
+                    toks.erase(std::remove_if(toks.begin(), toks.end(), [&](const std::string& s) {
+                        for (const char* t : batch)
+                            if (_stricmp(s.c_str(), t) == 0) return true;
+                        return false;
+                    }), toks.end());
+                    if (on)
+                    {
+                        for (const char* t : batch) toks.emplace_back(t);
+                    }
+                    std::string joined;
+                    for (size_t k = 0; k < toks.size(); ++k) { if (k) joined += ','; joined += toks[k]; }
+                    c.autoSellTypes = joined;
+                    dirty = true;
+                };
+
                 auto ciContains = [](const char* hay, const char* needle) -> bool {
                     if (!needle || !needle[0]) return true;
                     if (!hay) return false;
@@ -2859,6 +2891,23 @@ namespace ml::gui
                         {
                             if (i > 0) ImGui::Spacing();
                             ImGui::TextColored(kGold, "%s", TR(grp));
+                            int onCount = 0;
+                            std::vector<const char*> grpToks;
+                            grpToks.reserve(visible.size());
+                            for (int idx : visible)
+                            {
+                                grpToks.push_back(kTypes[idx].tok);
+                                if (hasTok(kTypes[idx].tok)) ++onCount;
+                            }
+                            ImGui::SameLine();
+                            char allLbl[64], noneLbl[64];
+                            snprintf(allLbl, sizeof allLbl, "%s##autosell_grp_all_%d", TR("All"), i);
+                            snprintf(noneLbl, sizeof noneLbl, "%s##autosell_grp_none_%d", TR("None"), i);
+                            if (ml::ui::Widgets::FilterChip(allLbl, onCount == static_cast<int>(visible.size()), goldU32, g_scale, 6.0f, 2.0f))
+                                setToksBatch(grpToks, true);
+                            ImGui::SameLine();
+                            if (ml::ui::Widgets::FilterChip(noneLbl, onCount == 0, goldU32, g_scale, 6.0f, 2.0f))
+                                setToksBatch(grpToks, false);
                             char tblId[64];
                             snprintf(tblId, sizeof tblId, "autosell_grp_%d", i);
                             if (ImGui::BeginTable(tblId, 3, ImGuiTableFlags_SizingStretchSame))
@@ -2882,8 +2931,13 @@ namespace ml::gui
                 ImGui::TextDisabled("%s", TR("Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items."));
 
                 ImGui::Spacing();
+                dirty |= CfgToggle(TR("Keep at least 1 copy of gear and tools"), &c.autoSellKeepOneCopy,
+                                   TR("Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold)."));
                 dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
-                dirty |= CfgToggle(TR("Sell duplicate gear (keep 1 copy)"), &c.autoSellDuplicates);
+                dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
+                                   TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));
+                if (hasTok("furniture"))
+                    ImGui::TextColored(kWarn, "%s", TR("Warning: furniture sold via category selection cannot check house registration yet."));
                 dirty |= ml::ui::Widgets::SliderIntUnit(TR("Max items per shop open"), &c.autoSellMaxBatch, 1, 1000, "%d", nullptr, g_scale);
                 Help(TR("Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold."));
             }

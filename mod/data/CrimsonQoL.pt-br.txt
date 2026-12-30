@@ -1487,6 +1487,12 @@ Other	Outros
 All types (*)	Todos os tipos (*)
 Also sell items refused by loot rules	Vender também itens recusados pelas regras de loot
 Sell duplicate gear (keep 1 copy)	Vender equipamento duplicado (manter 1 cópia)
+Sell duplicate gear (additive)	Vender equipamento duplicado (aditivo)
+Keep at least 1 copy of gear and tools	Manter pelo menos 1 cópia de equipamentos e ferramentas
+Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold).	Preserva pelo menos 1 cópia de cada equipamento ou ferramenta não empilhável (slots bloqueados contam como cópia preservada e nunca são vendidos).
+Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates.	Também vende cópias extras de equipamentos não empilháveis mesmo se o tipo ou tier não estiver selecionado. Móveis nunca são vendidos como duplicatas.
+Warning: furniture sold via category selection cannot check house registration yet.	Aviso: móveis vendidos via seleção de categoria ainda não verificam registro em casa.
+Max tier (default T1) blocks T2+ dishes. Note: store-food (7 items) and drink items tagged food (13 items) are separate categories from the food alias.	O tier máximo (padrão T1) bloqueia pratos T2+. Nota: store-food (7 itens) e itens drink com a tag food (13 itens) são categorias separadas do alias food.
 Max items per shop open	Máximo de itens por abertura de loja
 Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold.	Lê apenas a bolsa principal (tipo 1). Itens de missão, protegidos, no-discard, moedas, invendáveis, abaixo do valor mínimo, tag-always, exceções mantidas e objetivos de coleção nunca são vendidos.
 Weapons & Armor	Armas e armaduras

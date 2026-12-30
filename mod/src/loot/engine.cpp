@@ -5418,6 +5418,7 @@ namespace ml::loot
     // remaining 689, among them 424 keepsakes, 150 sealed artifacts and 5 keys.
     static bool NeverDestroy(const Item& it, const Rules::Verdict& r)
     {
+        if (guards::IsProtectedSpecialItem(it.klass, it.HasTag("key-item"))) return true;
         return NeverDelete(it, r) ||
                strcmp(r.rule, "unsellable") == 0 || strcmp(r.rule, "below value floor") == 0 ||
                strcmp(r.rule, "below health floor") == 0;
@@ -6266,6 +6267,7 @@ namespace ml::loot
         static int s_soldInOpen = 0;
         static uint32_t s_soldNpc = 0;
         static std::unordered_set<uint16_t> s_triedSlots;
+        static guards::EidRefusalCooldown s_sellIidCooldown;
         if (triggerAt != s_lastTrigger)
         {
             if (now - static_cast<DWORD>(triggerAt) < 400) return;
@@ -6278,7 +6280,7 @@ namespace ml::loot
         const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
         if (s_soldInOpen >= maxBatch || s_soldNpc != npcEid) return;
         if (s_queueCool && now - s_queueCool < 250) return;
-        if (events::LastSellErr() == 0xB917AEF6u && events::LastSellSentAt() >= triggerAt)
+        if (events::LastSellErr() == guards::kSellErrStoreClosed && events::LastSellSentAt() >= triggerAt)
         {
             s_soldInOpen = maxBatch; // store closed / invalid NPC
             return;
@@ -6287,34 +6289,92 @@ namespace ml::loot
         static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
         const int n = game::InventoryEntries(BagActor(), ents, 4096);
         const int bn = game::InventoryBuckets(BagActor(), bks, 64);
-        std::unordered_map<uint16_t, int> seenGear;
+        std::unordered_map<uint16_t, int> seenKeepOne;
+        for (int i = 0; i < n; ++i)
+        {
+            if (ents[i].count <= 0 || !ents[i].tid) continue;
+            if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
+            if (!game::IsSlotLocked(ents[i].addr)) continue;
+            const Item* it = ItemDb::ByRow(ents[i].tid);
+            if (!it || !it->key) continue;
+            if (guards::IsAutoSellKeepOneTarget(Rules::IsUnstackableGear(*it), it->klass, it->HasTag("stackable")))
+                ++seenKeepOne[ents[i].tid];
+        }
         int queued = 0;
+        int failed = 0;
+        bool storeClosed = false;
         char names[240] = ""; int nw = 0;
         for (int i = 0; i < n && s_soldInOpen + queued < maxBatch && queued < 16; ++i)
         {
             if (ents[i].count <= 0 || !ents[i].tid) continue;
             if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
-            if (s_triedSlots.count(static_cast<uint16_t>(ents[i].slot))) continue;
+            if (game::IsSlotLocked(ents[i].addr)) continue;
+            const uint16_t slot = static_cast<uint16_t>(ents[i].slot);
+            if (s_triedSlots.count(slot)) continue;
             const Item* it = ItemDb::ByRow(ents[i].tid);
             if (!it || !it->key) continue;
-            const Rules::Verdict r = Rules::Decide(*it, cfg);
-            if (NeverDestroy(*it, r)) continue;
-            if (strcmp(r.rule, "tag always") == 0) continue;
-            if (strcmp(r.rule, "item override") == 0 && r.loot) continue;
-            if (ShouldOverrideForGoal(it, "auto-sell", &cfg)) continue;
-
             const bool isGear = Rules::IsUnstackableGear(*it);
-            const bool dupHit = cfg.autoSellDuplicates && isGear && (++seenGear[ents[i].tid] > 1);
-            const bool typeTierHit = (cfg.autoSellMaxTier < 0 || it->tier <= cfg.autoSellMaxTier) &&
-                                     MatchesAutoSellType(*it, cfg.autoSellTypes);
-            const bool refusedHit = cfg.autoSellRefused && !r.loot;
-            if (!dupHit && !typeTierHit && !refusedHit) continue;
+            const bool isStackable = it->HasTag("stackable");
+            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
+            const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable);
+            const bool cooling = s_sellIidCooldown.IsCoolingDown(ents[i].iid, now);
+            const Rules::Verdict r = Rules::Decide(*it, cfg);
+            const bool isProt = NeverDestroy(*it, r) ||
+                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item")) ||
+                                strcmp(r.rule, "tag always") == 0 ||
+                                (strcmp(r.rule, "item override") == 0 && r.loot) ||
+                                ShouldOverrideForGoal(it, "auto-sell", &cfg);
+
+            guards::AutoSellDecisionInput in{};
+            in.isCoolingDown   = cooling;
+            in.isProtected     = isProt;
+            in.isKeepOneTarget = isKeepOneTarget;
+            in.isDupCandidate  = isDupCandidate;
+            in.autoSellKeepOne = cfg.autoSellKeepOneCopy;
+            in.autoSellDup     = cfg.autoSellDuplicates;
+            in.typeTierHit     = (cfg.autoSellMaxTier < 0 || it->tier <= cfg.autoSellMaxTier) &&
+                                 MatchesAutoSellType(*it, cfg.autoSellTypes);
+            in.refusedHit      = cfg.autoSellRefused && !r.loot;
+            in.preservedCopies = isKeepOneTarget ? seenKeepOne[ents[i].tid] : 0;
+
+            const guards::AutoSellDecision dec = guards::EvaluateAutoSellSlot(in);
+            if (!dec.sell)
+            {
+                if (dec.countPreserved) ++seenKeepOne[ents[i].tid];
+                continue;
+            }
 
             const uint64_t qty = static_cast<uint64_t>(ents[i].count);
-            if (!events::SellItem(it->key, static_cast<uint16_t>(ents[i].slot), qty, g_meEid, npcEid))
-                break;
-            s_triedSlots.insert(static_cast<uint16_t>(ents[i].slot));
-            const char* why = dupHit ? "duplicate" : (refusedHit ? r.rule : "type/tier");
+            if (!events::SellItem(it->key, slot, qty, g_meEid, npcEid))
+            {
+                const uint32_t err = events::LastSellErr();
+                if (err == guards::kSellErrStoreClosed)
+                {
+                    storeClosed = true;
+                    break;
+                }
+                if (ents[i].iid != 0)
+                {
+                    if (s_sellIidCooldown.RecordMiss(ents[i].iid, now, 1))
+                        LOG("[autosell] cooling down iid %u (%s, slot %d, err=0x%08X) for %lus",
+                            ents[i].iid, it->name.c_str(), ents[i].slot, err,
+                            static_cast<unsigned long>(guards::kEidRefusalCooldownMs / 1000));
+                    else
+                        LOG("[autosell] failed %s (iid %u slot %d err=0x%08X); skipping",
+                            it->name.c_str(), ents[i].iid, ents[i].slot, err);
+                }
+                else
+                {
+                    s_triedSlots.insert(slot);
+                    LOG("[autosell] failed %s (iid 0 slot %d err=0x%08X); skipping slot",
+                        it->name.c_str(), ents[i].slot, err);
+                }
+                if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+                ++failed;
+                continue;
+            }
+            s_triedSlots.insert(slot);
+            const char* why = (strcmp(dec.why, "refused") == 0) ? r.rule : dec.why;
             LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
                 static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, why);
             if (nw < static_cast<int>(sizeof names) - 48)
@@ -6326,20 +6386,19 @@ namespace ml::loot
             d.at = t; d.left += ents[i].count;
             ++queued;
         }
-        if (queued > 0)
-        {
+        if (storeClosed)
+            s_soldInOpen = maxBatch;
+        else if (queued > 0)
             s_soldInOpen += queued;
-            s_queueCool = now;
-            if (cfg.showHud)
-            {
-                char msg[320];
-                snprintf(msg, sizeof msg, TR("CrimsonQoL: sent %d item(s) to sell: %s"), queued, names);
-                State::Get().Notify(msg, 5500, true);
-            }
-        }
-        else
-        {
+        else if (failed == 0)
             s_soldInOpen = maxBatch; // nothing left to sell this open
+        if (queued > 0 || failed > 0)
+            s_queueCool = now;
+        if (queued > 0 && cfg.showHud)
+        {
+            char msg[320];
+            snprintf(msg, sizeof msg, TR("CrimsonQoL: sent %d item(s) to sell: %s"), queued, names);
+            State::Get().Notify(msg, 5500, true);
         }
     }
 

@@ -500,10 +500,11 @@ namespace ml::loot::guards
         }
 
         // Returns true ONLY on the transition into cooldown (so callers log once).
-        bool RecordMiss(uint32_t eid, DWORD now)
+        bool RecordMiss(uint32_t eid, DWORD now, int maxMisses = kEidRefusalMaxMisses)
         {
             if (eid == 0) return false;
             Prune(now);
+            const int threshold = maxMisses < 1 ? 1 : maxMisses;
             auto it = entries.find(eid);
             if (it == entries.end())
             {
@@ -517,11 +518,12 @@ namespace ml::loot::guards
                     if (victim == entries.end()) victim = entries.begin();
                     entries.erase(victim);
                 }
-                entries[eid] = { 1, 0, false };
-                return false;
+                const bool enter = threshold <= 1;
+                entries[eid] = { 1, enter ? now : 0, enter };
+                return enter;
             }
             if (it->second.cooling) return false;
-            if (++it->second.misses >= kEidRefusalMaxMisses)
+            if (++it->second.misses >= threshold)
             {
                 it->second.cooling = true;
                 it->second.coolAt = now;
@@ -538,6 +540,80 @@ namespace ml::loot::guards
             return (now - it->second.coolAt) < kEidRefusalCooldownMs;
         }
     };
+
+    inline constexpr uint32_t kSellErrStoreClosed = 0xB917AEF6u;
+
+    // Explicit protection for currency/key-item rows that lack no-discard/no-sell/quest
+    // tags in the shipped TSV (e.g. 3 kuku-currency and 7 key-item rows).
+    inline bool IsProtectedSpecialItem(std::string_view klass, bool hasKeyItemTag)
+    {
+        return klass == "kuku-currency" || hasKeyItemTag;
+    }
+
+    // Keep-at-least-1-copy target set for Auto-Sell. Kept separate from
+    // Rules::IsUnstackableGear so SkipCarriedGear and unrelated UI filters stay unchanged.
+    inline bool IsAutoSellKeepOneTarget(bool isUnstackableGear, std::string_view klass, bool isStackable)
+    {
+        if (isStackable) return false;
+        return isUnstackableGear || klass == "tool";
+    }
+
+    // Furniture is excluded from automatic duplicate selling until house
+    // registration state is readable; sell furniture only via explicit category.
+    // Tools are also excluded from automatic dupHit to stay conservative.
+    inline bool IsAutoSellDuplicateCandidate(bool isUnstackableGear, std::string_view klass, bool isStackable)
+    {
+        if (isStackable || klass == "furniture" || klass == "tool") return false;
+        return isUnstackableGear;
+    }
+
+    struct AutoSellDecisionInput
+    {
+        bool isLocked         = false;
+        bool isCoolingDown    = false;
+        bool isTriedSlot      = false;
+        bool isProtected      = false; // NeverDestroy, tag always, item override keep, goal override
+        bool isKeepOneTarget  = false; // gear or unstackable tool
+        bool isDupCandidate   = false; // gear excluding furniture and tool
+        bool autoSellKeepOne  = true;
+        bool autoSellDup      = false;
+        bool typeTierHit      = false;
+        bool refusedHit       = false;
+        int  preservedCopies  = 0;     // copies already guaranteed preserved (locked, protected, etc.)
+    };
+
+    struct AutoSellDecision
+    {
+        bool sell           = false;
+        bool countPreserved = false;
+        const char* why     = "";
+    };
+
+    inline AutoSellDecision EvaluateAutoSellSlot(const AutoSellDecisionInput& in)
+    {
+        AutoSellDecision out{};
+        if (in.isTriedSlot) return out;
+        if (in.isLocked || in.isCoolingDown || in.isProtected)
+        {
+            out.countPreserved = in.isKeepOneTarget;
+            return out;
+        }
+        const int nextCopy = in.isKeepOneTarget ? (in.preservedCopies + 1) : 0;
+        if (in.isKeepOneTarget && in.autoSellKeepOne && nextCopy <= 1)
+        {
+            out.countPreserved = true;
+            return out;
+        }
+        const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
+        if (!dupHit && !in.typeTierHit && !in.refusedHit)
+        {
+            out.countPreserved = in.isKeepOneTarget;
+            return out;
+        }
+        out.sell = true;
+        out.why = dupHit ? "duplicate" : (in.refusedHit ? "refused" : "type/tier");
+        return out;
+    }
 
     // Strict allow-list for genuine unopened treasure/reward chests.
     // Replaces the broad kind=="container" check (575 rows in MasterLooter.nodes.tsv)
