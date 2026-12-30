@@ -741,6 +741,17 @@ static void ChecklistAndPins(const std::wstring& appdata)
     Check(cookTot[3] >= 100, "Food and potion recipes included in Cooking -> Cooking Recipes");
     Check(cookTot[4] == 60, "All 60 dyes included in Cooking -> Dyes");
     Check(Checklist::ItemSets().size() == 121, "Checklist::ItemSets loads all 121 armor sets");
+    {
+        bool foundOdeck = false, foundAzure = false;
+        for (const auto& s : Checklist::ItemSets())
+        {
+            if (s.setKey == "m0001-00-orcumer-0002") foundOdeck = (s.effectPtBr == "Imunidade a zumbido");
+            if (s.setKey == "phw-00-0218")          foundAzure = (s.effectPtBr == "Imunidade a zumbido");
+        }
+        Check(foundOdeck && foundAzure, "ItemSets backfill sets Daze Immunity for Odeck and Sunken Azuretide");
+    }
+    for (uint32_t dashKey = 1000000u; dashKey <= 1000004u; ++dashKey)
+        Check(Checklist::PtBrDesc(dashKey).empty(), "itemptbr placeholder dash normalized to empty");
     Check(Checklist::Mounts().size() == 58, "Checklist::Mounts loads all 58 mounts");
     {
         int legCount = 0;
@@ -771,6 +782,10 @@ static void ChecklistAndPins(const std::wstring& appdata)
         Check(Checklist::CategoryOf(*wildRat) != ChecklistCat::MountsPets, "Wild animals excluded from MountsPets");
     if (const auto* pet0 = Checklist::Pets().empty() ? nullptr : &Checklist::Pets().front())
         Check(!pet0->tipPtBr.empty(), "Pets include official PT-BR tips");
+    if (const auto* brownDog = Checklist::FindPet(2182038448u))
+        Check(!brownDog->favFoodPtBr.empty() && !brownDog->trustItemsPtBr.empty(), "Pets backfill Brown Dog food/trust from characterinfo");
+    if (const auto* ashenCat = Checklist::FindPet(2182038415u))
+        Check(!ashenCat->favFoodPtBr.empty() && !ashenCat->trustItemsPtBr.empty(), "Pets backfill Ashen Cat food/trust from characterinfo");
     Checklist::ItemCoord testCoord;
     Check(Checklist::CoordsOf(1, &testCoord) && testCoord.x < -100.0f && !testCoord.source.empty(),
           "Checklist::CoordsOf loads static world coordinates");
@@ -6690,19 +6705,19 @@ static void Stage4V171PinCatalogTests()
               "Stage4: ResolveLearnedKnowledgeItemKeys resolves both Visione_Chip_* items cleanly");
     }
 
-    // 5. Smoke check: MasterLooter.itemcoords.tsv loads all 3,380 rows & MasterLooter.pt-br.txt has no duplicate keys
+    // 5. Smoke check: MasterLooter.itemcoords.tsv loads all 3,379 rows & MasterLooter.pt-br.txt has no duplicate keys
     {
         const auto allCoords = Checklist::AllCoords();
-        Check(allCoords.size() == 3380u,
-              "Stage4: MasterLooter.itemcoords.tsv loads all 3,380 rows cleanly");
+        Check(allCoords.size() == 3379u,
+              "Stage4: MasterLooter.itemcoords.tsv loads all 3,379 rows cleanly");
         size_t pywelN = 0, abyssN = 0, regionN = 0;
         for (const auto& ce : allCoords)
         {
             if (ce.layer == Checklist::CoordLayer::Abyss) ++abyssN; else ++pywelN;
             if (!ce.regionEn.empty()) ++regionN;
         }
-        Check(pywelN == 3329u && abyssN == 51u && regionN > 3000u,
-              "Stage4: itemcoords.v2 has 3,329 Pywel + 51 Abyss rows with official region_en populated");
+        Check(pywelN == 3328u && abyssN == 51u && regionN > 3000u,
+              "Stage4: itemcoords.v2 has 3,328 Pywel + 51 Abyss rows with official region_en populated");
 
         std::string ptText;
         Check(Paths::ReadDataText(L"MasterLooter.pt-br.txt", L"ML_LANG_PTBR", ptText, nullptr) && !ptText.empty(),

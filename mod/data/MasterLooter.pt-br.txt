@@ -718,6 +718,7 @@ resolved	resolvido
 Resource	Recurso
 Restart the game for the multiplier you picked to take effect.	Reinicie o jogo para que o multiplicador escolhido entre em vigor.
 Retry the same object after (ms)	Repetir o mesmo objeto após (ms)
+Right-click to pin / unpin	Clique direito para fixar / desafixar
 Right-click to set GPS	Clique direito para definir GPS
 RMB	BOTÃO DIR.
 Rotate with character	Girar com o personagem

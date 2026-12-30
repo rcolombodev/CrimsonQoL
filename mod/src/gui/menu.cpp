@@ -542,7 +542,19 @@ namespace ml::gui
         ImFontGlyphRangesBuilder b;
         b.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
         // Ensure UI punctuation & directional symbols never render as '?'
-        static const ImWchar kExtraChars[] = { 0x00B7, 0x2013, 0x2014, 0x2022, 0x2026, 0x2190, 0x2192, 0x25C6, 0x2713, 0 };
+        // (strictly paired { cp, cp } ranges terminated by 0 for AddRanges()).
+        static const ImWchar kExtraChars[] = {
+            0x00B7, 0x00B7, // ·
+            0x2013, 0x2013, // –
+            0x2014, 0x2014, // —
+            0x2022, 0x2022, // •
+            0x2026, 0x2026, // …
+            0x2190, 0x2190, // ←
+            0x2192, 0x2192, // →
+            0x25C6, 0x25C6, // ◆
+            0x2713, 0x2713, // ✓
+            0
+        };
         b.AddRanges(kExtraChars);
         b.AddChar(0x25B2); // ▲
         b.AddChar(0x25BC); // ▼
@@ -594,6 +606,27 @@ namespace ml::gui
         ImFontConfig memCfg = cfg ? *cfg : ImFontConfig();
         memCfg.FontDataOwnedByAtlas = false;
         return ImGui::GetIO().Fonts->AddFontFromMemoryTTF(data, static_cast<int>(sz), px, &memCfg, ranges);
+    }
+
+    // Symbol-only range for UI directional glyphs missing from bundled
+    // notosans_regular.ttf and adelon.ttf (strictly paired for AddFont*).
+    static const ImWchar kUiArrowRanges[] = {
+        0x2192, 0x2192, // →
+        0x25B2, 0x25B2, // ▲
+        0x25BC, 0x25BC, // ▼
+        0
+    };
+
+    // Merge only →, ▲, ▼ from bundled Spectral Medium (preferred for cleaner
+    // proportions and baseline alignment) with Noto Serif as bundled backup,
+    // before any Windows system-font fallback. LoadBundledFont() preserves
+    // FontDataOwnedByAtlas = false on the RT_RCDATA path and default on disk.
+    static void MergeBundledUiArrows(float px)
+    {
+        ImFontConfig cfg;
+        cfg.MergeMode = true;
+        if (!LoadBundledFont(L"fonts\\spectral-medium.ttf", IDR_FONT_SPECTRAL_MEDIUM, px, &cfg, kUiArrowRanges))
+            LoadBundledFont(L"fonts\\notoserif.ttf", IDR_FONT_NOTOSERIF, px, &cfg, kUiArrowRanges);
     }
 
     // Merged into the face just added, so Latin keeps the font the menu was
@@ -673,11 +706,12 @@ namespace ml::gui
             LOG("Menu font: none of Noto Sans, Segoe UI, Tahoma or Arial found; using the built-in face.");
             ImFontConfig d; d.SizePixels = bodyPx; g_fontBody = io.Fonts->AddFontDefault(&d);
         }
+        MergeBundledUiArrows(bodyPx);
         MergeFallback(fonts, bodyPx);
 
         const float smallPx = 18.5f * g_scale * g_fontScale;
         g_fontSmall = LoadBundledFont(L"fonts\\notosans_regular.ttf", IDR_FONT_NOTOSANS_REGULAR, smallPx, nullptr, g_glyphRanges.Data);
-        if (g_fontSmall) MergeFallback(fonts, smallPx);
+        if (g_fontSmall) { MergeBundledUiArrows(smallPx); MergeFallback(fonts, smallPx); }
         else             g_fontSmall = g_fontBody;
 
         const float subPx = 23.0f * g_scale * g_fontScale;
@@ -695,7 +729,7 @@ namespace ml::gui
             if (g_fontSub) break;
         }
         if (!g_fontSub) g_fontSub = LoadFont(fonts + "georgia.ttf", subPx, nullptr, g_glyphRanges.Data);
-        if (g_fontSub) MergeFallback(fonts, subPx);
+        if (g_fontSub) { MergeBundledUiArrows(subPx); MergeFallback(fonts, subPx); }
         else           g_fontSub = g_fontBody;
 
         const float headPx = 29.0f * g_scale * g_fontScale;
@@ -723,7 +757,7 @@ namespace ml::gui
                 if (g_fontHead) break;
             }
         }
-        if (g_fontHead) MergeFallback(fonts, headPx);
+        if (g_fontHead) { MergeBundledUiArrows(headPx); MergeFallback(fonts, headPx); }
         else            g_fontHead = g_fontBody;
 
         io.FontDefault = g_fontBody;

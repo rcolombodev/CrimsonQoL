@@ -67,7 +67,7 @@ name-demenissian-council	Luvas do Conselho de Demeniss	1004521,1004520,1004519	D
 m0001-00-skullknight-0003	Maldição Gélida	14416,111005,121017,14202,1000305	Imunidade a zumbido | Resistência a Gelo Nv. 7
 phm-00-0464	Mercenários Dourados	1000624,1002761	Disfarce de Arautos do Crepúsculo
 name-naval-officer-s	Oficial da Marinha	1004634,1004635	Resistência a Raio Nv. 1
-phw-00-0218	Onda Azul Submersa	1006340,1006338,1006339,1006341	
+phw-00-0218	Onda Azul Submersa	1006340,1006338,1006339,1006341	Imunidade a zumbido
 name-pavis-leather	Pavis	123041,133192	Resistência a Raio Nv. 1
 phm-00-0054-5	Pedrerudita	103112,1165010,12310,1000337	Resistência a Raio Nv. 1
 phm-00-0350	Perseguidor Carmesim	14405,8700,14302,1000287	Imunidade a zumbido
@@ -83,7 +83,7 @@ phm-00-0096	Placas Padrão de Sungrove	1002484,1001402	Disfarces da Facção de 
 phm-00-0357	Placas Padrão de Windmere	1918672776,1001413	Imunidade a dano de enxofre | Disfarces da Facção de Demeniss
 phm-00-0439	Placas Passos Valentes	1000992,1000953,1000985,1000872,1000981	Imunidade a zumbido
 name-pororin-cloth	Pororin	1165011,1000032	
-m0001-00-orcumer-0002	Protetor de Odeck	1000051,1000052,1000053,1000054,1002283	
+m0001-00-orcumer-0002	Protetor de Odeck	1000051,1000052,1000053,1000054,1002283	Imunidade a zumbido
 m0001-00-titan-0002	Raio	1001325,1001326,1001327,1001328	Imunidade a zumbido | Resistência a Raio Nv. 7
 m0001-00-so-pgm-42008	Rastreador de Lobos	1000200,1000179,1000181,1003286	Disfarce de Rastreador de Lobos | Rastreamento de Presa ({Key:Key_Skill_5_Start})
 phm-00-0166	Recanto do Orvalho	1003211,113524,1001574	Imunidade a zumbido | Disfarce de Recanto do Orvalho | Resistência a Raio Nv. 1
