@@ -21,6 +21,14 @@ One backend file, `src/gui/imgui_impl_dx12.cpp`, is a copy of upstream `backends
 ## MinHook
 Fetched at build time from https://github.com/TsudaKageyu/minhook (BSD 2-Clause License, Copyright (C) 2009-2017 Tsuda Kageyu). Its bundled HDE disassembler is used by `src/loot/farhook.cpp` to measure function prologues.
 
+## Bundled Fonts
+The following fonts are embedded in `CrimsonQoL.asi` (and mirrored under `bin64/fonts/` in the manual package):
+
+- **`notosans_regular.ttf` (Noto Sans Regular):** `Copyright 2015 Google Inc. All Rights Reserved.` (Monotype Imaging Inc. / Monotype Design Team). Licensed under the **SIL Open Font License, Version 1.1** (`http://scripts.sil.org/OFL`).
+- **`notoserif.ttf` (Noto Serif Regular):** `Copyright 2012 Google Inc. All Rights Reserved.` (Monotype Imaging Inc. / Monotype Design team). Licensed under the **Apache License, Version 2.0** (`http://www.apache.org/licenses/LICENSE-2.0`).
+- **`spectral-medium.ttf` (Spectral Medium):** `Copyright 2017 The Spectral Project Authors (http://github.com/productiontype/spectral)` (Production Type / Jean-Baptiste Levee). Licensed under the **SIL Open Font License, Version 1.1** (`http://scripts.sil.org/OFL`).
+- **`adelon.ttf` (Adelon Regular):** Embedded font metadata states `Brendel Informatik Cologne FRG` (no license string is embedded in the TTF file metadata).
+
 ## Research credits
 The loot engine in `src/loot` follows the reverse engineering published with CDLoot for Crimson Desert: the loot event protocol and descriptors, the entity and component layout, the ownership (Take or Steal) oracle and the node-arming call. `src/loot/signatures.h` records which of its patterns and offsets came from there. No CDLoot code is included. The debt is knowing where to look.
 

@@ -499,10 +499,19 @@ namespace ml::hooks
         std::vector<uint8_t> rgba;
         const std::wstring primaryPath = ml::Paths::File(L"CrimsonQoL.worldmap.png");
         const std::wstring fallbackPath = ml::Paths::File(L"data\\CrimsonQoL.worldmap.png");
-        if (!DecodePngFileWic(primaryPath.c_str(), &w, &h, &rgba) &&
-            !DecodePngFileWic(fallbackPath.c_str(), &w, &h, &rgba))
+        const char* source = nullptr;
+        if (DecodePngFileWic(primaryPath.c_str(), &w, &h, &rgba) ||
+            DecodePngFileWic(fallbackPath.c_str(), &w, &h, &rgba))
         {
-            LOG_OK("WorldMap: CrimsonQoL.worldmap.png not found next to plugin (optional 2D map background).");
+            source = "disk";
+        }
+        else if (DecodePngResourceWic(IDR_TEX_WORLDMAP, &w, &h, &rgba))
+        {
+            source = "embedded";
+        }
+        else
+        {
+            LOG_OK("WorldMap: CrimsonQoL.worldmap.png unavailable (disk override not found and embedded decode failed).");
             return;
         }
 
@@ -592,7 +601,7 @@ namespace ml::hooks
         g_worldMapTex.texId    = static_cast<ImTextureID>(gpu.ptr);
         g_worldMapTex.uploaded = false;
         g_worldMapUploadFence  = 0;
-        LOG_OK("WorldMap: loaded CrimsonQoL.worldmap.png (%ux%u) into SRV slot %u.", w, h, kWorldMapSrvSlot);
+        LOG_OK("WorldMap: loaded CrimsonQoL.worldmap.png (%ux%u, source=%s) into SRV slot %u.", w, h, source, kWorldMapSrvSlot);
     }
 
     static void UploadWorldMapTextureIfNeeded(ID3D12GraphicsCommandList* cmdList, UINT64 nextSubmitFence, UINT64 completedFence)

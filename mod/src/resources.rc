@@ -28,6 +28,7 @@ IDR_TEX_SIGIL_HOUSING            RCDATA "../assets/sigil_housing.png"
 IDR_TEX_SIGIL_COOKING            RCDATA "../assets/sigil_cooking.png"
 IDR_TEX_SIGIL_MATERIALS          RCDATA "../assets/sigil_materials.png"
 IDR_TEX_CARD_OBSIDIAN_BG_WIDE    RCDATA "../assets/card_obsidian_bg_wide.png"
+IDR_TEX_WORLDMAP                 RCDATA "../data/CrimsonQoL.worldmap.png"
 
 ML_ITEMS_TSV       RCDATA "../data/MasterLooter.items.tsv"
 ML_CREATURES_TSV   RCDATA "../data/MasterLooter.creatures.tsv"

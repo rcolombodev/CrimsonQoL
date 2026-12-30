@@ -23,6 +23,7 @@
 #define IDR_TEX_SIGIL_COOKING            221
 #define IDR_TEX_SIGIL_MATERIALS          222
 #define IDR_TEX_CARD_OBSIDIAN_BG_WIDE    223
+#define IDR_TEX_WORLDMAP                 224
 
 #define IDR_FONT_ADELON                  301
 #define IDR_FONT_NOTOSANS_REGULAR        302

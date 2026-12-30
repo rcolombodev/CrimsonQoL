@@ -50,6 +50,8 @@ CMake fetches Dear ImGui (`v1.91.5-docking`) and MinHook automatically and build
 2. Extract `CrimsonQoL-<version>.zip` into your **Crimson Desert** game root folder (so `bin64/CrimsonQoL.asi`, `bin64/fonts/`, and `bin64/loc/` land inside `bin64`).
 3. Launch the game and press the menu key (default `Insert`) to open the CrimsonQoL overlay.
 
+> Note: The 2D worldmap texture is embedded inside `CrimsonQoL.asi` and can optionally be overridden by placing `CrimsonQoL.worldmap.png` in `bin64\`.
+
 ---
 
 ## Credits & Attribution
