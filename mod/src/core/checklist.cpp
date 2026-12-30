@@ -355,13 +355,6 @@ namespace ml::Checklist
         g_statsValid = true;
     }
 
-    static bool ContainsAny(const std::string& hay, const char* const* needles, size_t n)
-    {
-        for (size_t i = 0; i < n; ++i)
-            if (hay.find(needles[i]) != std::string::npos) return true;
-        return false;
-    }
-
     ChecklistCat CategoryOf(const Item& it)
     {
         auto hasTag = [&](const char* tag) { return it.HasTag(tag); };
@@ -376,10 +369,7 @@ namespace ml::Checklist
             return ChecklistCat::Abyss;
 
         // 3. Ships & Wagons
-        static const char* kShips[] = { "ship", "wagon", "sail", "cannonball", "vehicle", "boat", "carriage" };
-        if (hasTag("vehicle-part") || hasTag("recipe-vehicle") ||
-            ContainsAny(it.klass, kShips, std::size(kShips)) ||
-            ContainsAny(it.stringKey, kShips, std::size(kShips)))
+        if (hasTag("vehicle-part") || hasTag("recipe-vehicle") || hasTag("cannonball"))
             return ChecklistCat::Ships;
 
         // 4. Keys & Tokens
@@ -406,10 +396,11 @@ namespace ml::Checklist
             hasTag("household") || hasTag("storage") || hasTag("collectible"))
             return ChecklistCat::Housing;
 
-        // 8. Cooking & Elixirs
-        if (it.heal > 0 || hasTag("food") || hasTag("drink") || hasTag("elixir") || hasTag("potion") ||
-            hasTag("cooking-basic") || hasTag("cooking-facility") || hasTag("field-cooked") ||
-            hasTag("store-food") || hasTag("stat-boost"))
+        // 8. Cooking & Elixirs (exclude non-dish rest-area utility packs -> Materials)
+        if (!hasTag("rest-area") &&
+            (hasTag("food") || hasTag("drink") || hasTag("elixir") || hasTag("potion") ||
+             hasTag("cooking-basic") || hasTag("cooking-facility") || hasTag("field-cooked") ||
+             hasTag("store-food")))
             return ChecklistCat::Cooking;
 
         // 9. Gear (Weapons, Armor, Shields, Accessories, Ammo)

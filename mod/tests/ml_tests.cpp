@@ -7356,6 +7356,68 @@ int main(int argc, char** argv)
         }
     }
 
+    // CategoryOf tightening, stat-boost/heal ordering, and Bestiary itemsources prefix sanity
+    {
+        auto checkCat = [&](uint32_t key, ChecklistCat wantCat, int wantSub, const char* msg) {
+            const Item* it = ItemDb::Find(key);
+            Check(it != nullptr &&
+                  Checklist::CategoryOf(*it) == wantCat &&
+                  (wantSub < 0 || Checklist::SubCategoryOf(*it) == wantSub),
+                  msg);
+        };
+
+        // Former Ships false positives & tightened rules
+        checkCat(29506u,   ChecklistCat::Materials,  2, "CategoryOf: Food_Sailfish -> Materials/Fish & Insects");
+        checkCat(1005451u, ChecklistCat::Materials,  2, "CategoryOf: Food_Red_Sailfish -> Materials/Fish & Insects");
+        checkCat(1006544u, ChecklistCat::Lore,       2, "CategoryOf: Quest_WantedPaper_PirateShip_0001 -> Lore/Letters & Notes");
+        checkCat(1004295u, ChecklistCat::Lore,       1, "CategoryOf: GoldLeaf Membership Pledge -> Lore/Books");
+        checkCat(1002327u, ChecklistCat::Keys,       1, "CategoryOf: Visione_Chip_Shipwreck -> Keys/Tokens & Keepsakes");
+        checkCat(1002315u, ChecklistCat::Keys,       1, "CategoryOf: Visione_Chip_WagonOnATree -> Keys/Tokens & Keepsakes");
+        checkCat(1001725u, ChecklistCat::Materials,  3, "CategoryOf: Trade_Cheese_PackedInVehicle -> Materials/Trade & Trophies");
+        checkCat(1005097u, ChecklistCat::Materials,  3, "CategoryOf: Trade_ModelShip_PackedInVehicle -> Materials/Trade & Trophies");
+        checkCat(1511015u, ChecklistCat::MountsPets, 2, "CategoryOf: Wagon_HorseArmor_Armor -> MountsPets/Equipment");
+        checkCat(1005665u, ChecklistCat::Housing,    1, "CategoryOf: Item_in_dpw_shiphandle_0001 -> Housing/Decorations");
+        checkCat(1002256u, ChecklistCat::Housing,    1, "CategoryOf: gimmick_tool_kinetic_boat_0001 -> Housing/Decorations");
+        checkCat(1005324u, ChecklistCat::Housing,    0, "CategoryOf: gimmick_cart_woodencarriage_01 -> Housing/Furniture");
+        checkCat(1006287u, ChecklistCat::Housing,    0, "CategoryOf: Item_gimmick_carriagehouse_0001_housing -> Housing/Furniture");
+        checkCat(1006212u, ChecklistCat::Lore,       0, "CategoryOf: Recipe_Item_Item_in_dpw_shiphandle_0001 -> Lore/Recipes");
+        checkCat(1006895u, ChecklistCat::Keys,       2, "CategoryOf: Essence_Riding_Big_Player_ship_PanokSeon_I -> Keys/Treasures");
+
+        // heal > 0 and stat-boost out of Cooking
+        checkCat(1006533u, ChecklistCat::Materials,  2, "CategoryOf: Item_Rare_Collect_GiantStarfish -> Materials/Fish & Insects");
+        checkCat(19994u,   ChecklistCat::Materials,  3, "CategoryOf: Abyss_InfiniteStat_Sp3 -> Materials (not Cooking)");
+        checkCat(1000000u, ChecklistCat::Materials,  3, "CategoryOf: Immediate_SubLevel_Hp -> Materials (not Cooking)");
+
+        // Genuine Ships, Gear backpacks, Housing mecha packs, and Cooking food preserved
+        checkCat(1005567u, ChecklistCat::Ships,      0, "CategoryOf: WarRobot_Backpack_04 -> Ships");
+        checkCat(1000692u, ChecklistCat::Ships,      1, "CategoryOf: CannonBall -> Ships/Wagons & Cannons");
+        checkCat(1000063u, ChecklistCat::Ships,      1, "CategoryOf: MultiCannonBall -> Ships/Wagons & Cannons");
+        checkCat(1005479u, ChecklistCat::Gear,       3, "CategoryOf: Diving_BackPack_02 -> Gear/Accessories");
+        checkCat(1003635u, ChecklistCat::Housing,    0, "CategoryOf: marni_machinetank_backpack_01 -> Housing (not Cooking)");
+        checkCat(1002495u, ChecklistCat::Cooking,    0, "CategoryOf: Item_BackPackChocolate -> Cooking/Dishes");
+        checkCat(1000084u, ChecklistCat::Materials, -1, "CategoryOf: Item_Set_A_RestArea -> Materials (not Cooking)");
+        checkCat(1002341u, ChecklistCat::Materials, -1, "CategoryOf: Item_Set_A_Enhance_RestArea -> Materials (not Cooking)");
+        checkCat(1005700u, ChecklistCat::Cooking,    0, "CategoryOf: Abalone Porridge -> Cooking/Dishes");
+        checkCat(1007005u, ChecklistCat::Cooking,    3, "CategoryOf: Alquimia: Elixir -> Cooking/Cooking Recipes");
+
+        // Bestiary itemsources.tsv prefixes match English ("Drop: ", "Steal: ") and never stale PT-BR
+        int dropHits = 0, stealHits = 0, stalePtHits = 0;
+        for (const auto& entry : Checklist::Catalog())
+        {
+            if (!entry.item) continue;
+            const std::string& src = Checklist::SourcesOf(entry.item->key);
+            if (src.find("Drop: ") != std::string::npos) ++dropHits;
+            if (src.find("Steal: ") != std::string::npos) ++stealHits;
+            if (src.find("Dropa de: ") != std::string::npos ||
+                src.find("Furtar: ") != std::string::npos ||
+                src.find("Esfolar: ") != std::string::npos)
+                ++stalePtHits;
+        }
+        Check(dropHits >= 1000, "Bestiary: itemsources.tsv has >= 1000 'Drop: ' entries");
+        Check(stealHits >= 50,  "Bestiary: itemsources.tsv has >= 50 'Steal: ' entries");
+        Check(stalePtHits == 0, "Bestiary: itemsources.tsv has 0 stale PT-BR drop/steal/skin prefixes");
+    }
+
     printf("%d passed, %d failed\n", g_passed, g_failed);
     return g_failed ? 1 : 0;
 }

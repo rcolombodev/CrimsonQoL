@@ -132,6 +132,7 @@ namespace ml::gui
                 { "armor", "Armadura", "Armor" },
                 { "arrow", "Flecha", "Arrow" },
                 { "artifact", "Artefato", "Artifact" },
+                { "backpack", "Mochila", "Backpack" },
                 { "bag", "Bolsa", "Bag" },
                 { "bait", "Isca", "Bait" },
                 { "body-armor", "Armadura", "Body Armor" },
@@ -5591,12 +5592,16 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         static std::vector<BestiaryEntry> s_entries;
         static size_t s_builtSz = 0;
         static uint64_t s_builtLocVer = UINT64_MAX;
+        static std::string s_builtLang;
         const auto& catList = Checklist::Catalog();
         const uint64_t curLocVer = LocPack::Version();
-        if (s_builtSz != catList.size() || s_builtLocVer != curLocVer)
+        const char* curLangRaw = Text::Language();
+        const std::string curLang = curLangRaw ? curLangRaw : "";
+        if (s_builtSz != catList.size() || s_builtLocVer != curLocVer || s_builtLang != curLang)
         {
             s_builtSz = catList.size();
             s_builtLocVer = curLocVer;
+            s_builtLang = curLang;
             s_entries.clear();
             std::unordered_map<std::string, size_t> byEnemy;
             for (const CachedItemMeta& m : catList)
@@ -5604,7 +5609,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (!m.item) continue;
                 const std::string& src = Checklist::SourcesOf(m.item->key);
                 static const struct { const char* prefix; const char* label; } kBestiarySources[] = {
-                    { "Dropa de: ", "Drop" }, { "Furtar: ", "Steal" }, { "Esfolar: ", "Skinning" }
+                    { "Drop: ", "Drop" }, { "Steal: ", "Steal" }
                 };
                 for (const auto& source : kBestiarySources)
                 {
@@ -6907,9 +6912,15 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 static std::string          s_lastBestQuery;
                 static bool                 s_lastBestOnlyMissing = false;
                 static uint64_t             s_lastBestChkVer = UINT64_MAX;
+                static uint64_t             s_lastBestLocVer = UINT64_MAX;
+                static std::string          s_lastBestLang;
 
                 const uint64_t bestChkVer = Checklist::Version();
-                if (hasBestJump || s_lastBestQuery != s_bestQuery || s_lastBestOnlyMissing != s_bestOnlyMissing || s_lastBestChkVer != bestChkVer)
+                const uint64_t bestLocVer = LocPack::Version();
+                const char* bestLangRaw = Text::Language();
+                const std::string bestLang = bestLangRaw ? bestLangRaw : "";
+                if (hasBestJump || s_lastBestQuery != s_bestQuery || s_lastBestOnlyMissing != s_bestOnlyMissing ||
+                    s_lastBestChkVer != bestChkVer || s_lastBestLocVer != bestLocVer || s_lastBestLang != bestLang)
                 {
                     const std::string bq = Lower(s_bestQuery);
                     s_bestRows.clear();
@@ -6939,6 +6950,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     s_lastBestQuery = s_bestQuery;
                     s_lastBestOnlyMissing = s_bestOnlyMissing;
                     s_lastBestChkVer = bestChkVer;
+                    s_lastBestLocVer = bestLocVer;
+                    s_lastBestLang = bestLang;
                 }
 
                 if (hasBestJump)
@@ -7135,10 +7148,25 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                 ddl->AddText(ImVec2(tx, lineY),
                                              (!spoil && dit->tier >= 2) ? TierColor(dit->tier) : ImGui::ColorConvertFloat4ToU32(spoil ? kMuted : kText),
                                              dispName);
+                                auto formatBestiaryMethods = [](const std::string& methods) -> std::string {
+                                    std::string out;
+                                    size_t pos = 0;
+                                    while (pos < methods.size())
+                                    {
+                                        const size_t sep = methods.find(" / ", pos);
+                                        const std::string tok = (sep == std::string::npos) ? methods.substr(pos) : methods.substr(pos, sep - pos);
+                                        if (!out.empty()) out += " / ";
+                                        out += TR(tok.c_str());
+                                        if (sep == std::string::npos) break;
+                                        pos = sep + 3;
+                                    }
+                                    return out;
+                                };
+                                const std::string locMethods = formatBestiaryMethods(bd.methods);
                                 if (!spoil)
                                 {
                                     char dropMeta[128];
-                                    const char* typeLbl = !bd.methods.empty() ? bd.methods.c_str()
+                                    const char* typeLbl = !locMethods.empty() ? locMethods.c_str()
                                         : (dit->klass.empty() ? TR(Checklist::CategoryName(Checklist::CategoryOf(*dit))) : dit->klass.c_str());
                                     snprintf(dropMeta, sizeof dropMeta, " \xC2\xB7 %s \xC2\xB7 %s", typeLbl, TR(TierNameKey(dit->tier)));
                                     ddl->AddText(ImVec2(tx + nameSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), dropMeta);
@@ -7152,8 +7180,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     ImGui::TextDisabled("%s \xC2\xB7 %s (T%d)",
                                                         dit->klass.empty() ? TR(Checklist::CategoryName(Checklist::CategoryOf(*dit))) : dit->klass.c_str(),
                                                         TR(TierNameKey(dit->tier)), dit->tier);
-                                    if (!bd.methods.empty() || !bd.rate.empty())
-                                        ImGui::TextColored(kGoldDim, "%s %s", bd.methods.c_str(), bd.rate.c_str());
+                                    if (!locMethods.empty() || !bd.rate.empty())
+                                        ImGui::TextColored(kGoldDim, "%s %s", locMethods.c_str(), bd.rate.c_str());
                                     if (const Recipes::Entry* recB = Recipes::Find(dit->key))
                                         DrawItemRecipeTooltipBody(dit, recB->recipes);
                                     ImGui::EndTooltip();
@@ -9913,9 +9941,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 static bool        s_cHideNoSrc     = false;
                 static std::string s_cQuery;
                 static uint64_t    s_cVer           = 0;
+                static uint64_t    s_cLocVer        = UINT64_MAX;
+                static std::string s_cLang;
                 static uint64_t    s_cNearSetStamp  = 0;
                 static ULONGLONG   s_lastNearMs     = 0;
 
+                const uint64_t curLocVer = LocPack::Version();
+                const char* curLangRaw = Text::Language();
+                const std::string curLang = curLangRaw ? curLangRaw : "";
                 const ULONGLONG nowMs = GetTickCount64();
                 const bool baseDirty = (forceNearRefresh ||
                                         s_cNav != s_ccNav || s_cCat != s_ccCat || s_cSub != s_ccSub ||
@@ -9925,7 +9958,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                         s_cCraftRdy != s_craftReadyOnly || s_cCraftProf != s_craftProfitOnly ||
                                         s_cOrigin != s_originFilter || s_cTier != s_tierFilter ||
                                         s_cNoSpoil != opt.noSpoilers || s_cHideNoSrc != opt.hideNoSourceItems ||
-                                        s_cQuery != q || s_cVer != curVer);
+                                        s_cQuery != q || s_cVer != curVer ||
+                                        s_cLocVer != curLocVer || s_cLang != curLang);
                 // When filtering only-nearby items, wait at least 3.0s between key-set updates so tiles stay steady under the cursor;
                 // when simply sorting a full category by closest, NEVER auto-jump rows on movement — user clicks "Refresh" or changes filter.
                 const bool nearSetDirty = (s_onlyNearby != 0 && s_cNearSetStamp != nearSetStamp && (nowMs - s_lastNearMs >= 3000));
@@ -9959,6 +9993,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     s_cHideNoSrc    = opt.hideNoSourceItems;
                     s_cQuery        = q;
                     s_cVer          = curVer;
+                    s_cLocVer       = curLocVer;
+                    s_cLang         = curLang;
                     s_cNearSetStamp = nearSetStamp;
                     s_lastNearMs    = nowMs;
 
@@ -10087,6 +10123,23 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
                     if (s_ccNav != CcNavMode::History)
                     {
+                        auto cmpFoldedName = [](const char* sa, const char* sb) -> int {
+                            if (sa == sb) return 0;
+                            const std::string_view a(sa ? sa : "");
+                            const std::string_view b(sb ? sb : "");
+                            size_t ia = 0, ib = 0;
+                            while (ia < a.size() && ib < b.size())
+                            {
+                                const unsigned char ca = FoldUtf8Char(a, ia);
+                                const unsigned char cb = FoldUtf8Char(b, ib);
+                                if (ca != cb) return static_cast<int>(ca) - static_cast<int>(cb);
+                                ++ia;
+                                ++ib;
+                            }
+                            if (ia < a.size()) return 1;
+                            if (ib < b.size()) return -1;
+                            return 0;
+                        };
                         if (s_sortMode == 3)
                         {
                             for (const Item* it : s_cachedRows)
@@ -10108,13 +10161,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                 if (ha != hb) return ha;
                                 if (ha && ia->second.first != ib->second.first)
                                     return ia->second.first > ib->second.first;
-                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                                return cmpFoldedName(ItemDisplayName(a), ItemDisplayName(b)) < 0;
                             });
                         }
                         else if (s_sortMode == 0)
                         {
-                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [](const Item* a, const Item* b) {
-                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
+                                return cmpFoldedName(ItemDisplayName(a), ItemDisplayName(b)) < 0;
                             });
                         }
                         else if (s_sortMode == 1)
@@ -10132,14 +10185,14 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
                                 const float da = itemDist(a->key), db = itemDist(b->key);
                                 if (da != db) return da < db;
-                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                                return cmpFoldedName(ItemDisplayName(a), ItemDisplayName(b)) < 0;
                             });
                         }
                         else if (s_sortMode == 2)
                         {
-                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [](const Item* a, const Item* b) {
+                            std::sort(s_cachedRows.begin(), s_cachedRows.end(), [&](const Item* a, const Item* b) {
                                 if (a->tier != b->tier) return a->tier > b->tier;
-                                return _stricmp(ItemDisplayName(a), ItemDisplayName(b)) < 0;
+                                return cmpFoldedName(ItemDisplayName(a), ItemDisplayName(b)) < 0;
                             });
                         }
                     }
