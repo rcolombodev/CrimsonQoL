@@ -460,7 +460,7 @@ namespace ml::Checklist
             case ChecklistCat::MountsPets: return 4; // Mounts, Pets, Equipment, Feed
             case ChecklistCat::Housing:    return 4; // Furniture, Decoration, Lighting & Dyes, Blueprints
             case ChecklistCat::Cooking:    return 5; // Dishes, Drinks, Elixirs & Potions, Cooking Recipes, Dyes
-            case ChecklistCat::Abyss:      return 3; // Artifacts, Sealed Relics, Challenges
+            case ChecklistCat::Abyss:      return 5; // Artifacts, Sealed Artifacts, Relics, Abyss Islands, Deep Abyss
             case ChecklistCat::Ships:      return 3; // Ship Parts, Wagons & Ammo, Blueprints
             case ChecklistCat::Keys:       return 3; // Keys, Tokens & Keepsakes, Treasures
             case ChecklistCat::AbyssGear:  return 3; // Abyss Equipment, Reactor Cores, Blueprints
@@ -494,8 +494,8 @@ namespace ml::Checklist
                 return (sub >= 0 && sub < 5) ? k[sub] : k[0];
             }
             case ChecklistCat::Abyss: {
-                static const char* k[] = { "Abyss Artifacts", "Sealed Artifacts", "Abyss Relics" };
-                return (sub >= 0 && sub < 3) ? k[sub] : k[0];
+                static const char* k[] = { "Abyss Artifacts", "Sealed Artifacts", "Abyss Relics", "Abyss Islands", "Deep Abyss" };
+                return (sub >= 0 && sub < 5) ? k[sub] : k[0];
             }
             case ChecklistCat::Ships: {
                 static const char* k[] = { "Ship Parts", "Wagons & Cannons", "Vehicle Plans" };
@@ -1563,6 +1563,10 @@ namespace ml::Checklist
         std::unordered_map<uint32_t, size_t>        g_petsByKey;
         bool                                        g_petsLoaded = false;
 
+        std::vector<AbyssLocationEntry>             g_abyssLocs;
+        std::unordered_map<uint32_t, size_t>        g_abyssLocsByKey;
+        bool                                        g_abyssLocsLoaded = false;
+
         std::unordered_map<std::string, std::string> g_questPtBr;
         bool                                         g_questPtBrLoaded = false;
 
@@ -1704,6 +1708,36 @@ namespace ml::Checklist
             LOG("[checklist] loaded %d ownable pets", static_cast<int>(g_pets.size()));
         }
 
+        void EnsureAbyssLocationsLocked()
+        {
+            if (g_abyssLocsLoaded) return;
+            g_abyssLocsLoaded = true;
+            ForEachTsvRow(L"CrimsonQoL.abyss_locations.tsv", L"ML_ABYSS_LOCATIONS_TSV", "synth_key\t", [](const std::vector<std::string>& cols) {
+                if (cols.size() < 13) return;
+                AbyssLocationEntry e;
+                e.synthKey       = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
+                e.regionId       = static_cast<uint32_t>(std::strtoul(cols[1].c_str(), nullptr, 10));
+                e.tier           = std::atoi(cols[2].c_str());
+                e.knowledgeId    = static_cast<uint32_t>(std::strtoul(cols[3].c_str(), nullptr, 10));
+                if (!e.synthKey || !e.regionId) return;
+                e.internalName   = cols[4];
+                e.nameEn         = cols[5];
+                e.namePtBr       = cols[6];
+                e.hasGate        = (cols[7] == "1");
+                e.hasTransmitter = (cols[8] == "1");
+                e.hasCoord       = (cols[12] == "1") && !cols[9].empty() && !cols[11].empty();
+                if (e.hasCoord)
+                {
+                    e.x = std::strtof(cols[9].c_str(), nullptr);
+                    e.y = std::strtof(cols[10].c_str(), nullptr);
+                    e.z = std::strtof(cols[11].c_str(), nullptr);
+                }
+                g_abyssLocsByKey[e.synthKey] = g_abyssLocs.size();
+                g_abyssLocs.push_back(std::move(e));
+            });
+            LOG("[checklist] loaded %d abyss locations", static_cast<int>(g_abyssLocs.size()));
+        }
+
         void EnsureQuestPtBrLocked()
         {
             if (g_questPtBrLoaded) return;
@@ -1785,6 +1819,22 @@ namespace ml::Checklist
         EnsurePetsLocked();
         const auto it = g_petsByKey.find(synthKey);
         return (it != g_petsByKey.end()) ? &g_pets[it->second] : nullptr;
+    }
+
+    const std::vector<AbyssLocationEntry>& AbyssLocations()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureAbyssLocationsLocked();
+        return g_abyssLocs;
+    }
+
+    const AbyssLocationEntry* FindAbyssLocation(uint32_t synthKey)
+    {
+        if (!synthKey) return nullptr;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureAbyssLocationsLocked();
+        const auto it = g_abyssLocsByKey.find(synthKey);
+        return (it != g_abyssLocsByKey.end()) ? &g_abyssLocs[it->second] : nullptr;
     }
 
     std::string QuestPtBrName(const std::string& enName)

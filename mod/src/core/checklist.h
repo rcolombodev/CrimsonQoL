@@ -217,6 +217,23 @@ namespace ml
             bool  hasCoord = false;
         };
 
+        struct AbyssLocationEntry
+        {
+            uint32_t    synthKey    = 0; // 0x85000000u | regionId
+            uint32_t    regionId    = 0;
+            int         tier        = 0; // 0 = Abyss Islands (Abyss_Lv1 + Riddle Square), 1 = Deep Abyss (Abyss_Lv2)
+            uint32_t    knowledgeId = 0;
+            std::string internalName;
+            std::string nameEn;
+            std::string namePtBr;
+            bool        hasGate        = false;
+            bool        hasTransmitter = false;
+            float       x = 0.0f;
+            float       y = 0.0f;
+            float       z = 0.0f;
+            bool        hasCoord = false;
+        };
+
         // Pipe-separated obtainment lines loaded from MasterLooter.itemsources.tsv (empty if none).
         const std::string& SourcesOf(uint32_t key);
 
@@ -262,6 +279,8 @@ namespace ml
         bool                             IsLegendaryMount(const MountEntry& mount);
         const std::vector<PetEntry>&     Pets();
         const PetEntry*                  FindPet(uint32_t synthKey);
+        const std::vector<AbyssLocationEntry>& AbyssLocations();
+        const AbyssLocationEntry*              FindAbyssLocation(uint32_t synthKey);
 
         // Newly discovered item keys observed after the initial bag snapshot.
         std::vector<uint32_t> ConsumeDiscoveries();

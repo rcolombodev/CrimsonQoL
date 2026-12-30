@@ -5051,8 +5051,15 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         SaveCircuitsFile();
     }
 
-    static bool IsSynthMountKey(uint32_t key) { return (key & 0xFF000000u) == 0x81000000u; }
-    static bool IsSynthPetKey(uint32_t key)   { return (key & 0xFF000000u) == 0x82000000u; }
+    static bool IsSynthMountKey(uint32_t key)    { return (key & 0xFF000000u) == 0x81000000u; }
+    static bool IsSynthPetKey(uint32_t key)      { return (key & 0xFF000000u) == 0x82000000u; }
+    static bool IsSynthAbyssLocKey(uint32_t key) { return (key & 0xFF000000u) == 0x85000000u; }
+
+    static std::string AbyssLocDisplayName(const Checklist::AbyssLocationEntry& al)
+    {
+        if (IsPtLang() && !al.namePtBr.empty()) return al.namePtBr;
+        return !al.nameEn.empty() ? al.nameEn : al.internalName;
+    }
 
     // Equipment classification helper defined earlier alongside WantsDraw()
 
@@ -5078,6 +5085,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             s_ccNav = CcNavMode::Category;
             s_ccCat = static_cast<int>(ChecklistCat::MountsPets);
             s_ccSub = 1;
+        }
+        else if (IsSynthAbyssLocKey(key))
+        {
+            const auto* al = Checklist::FindAbyssLocation(key);
+            s_ccNav = CcNavMode::Category;
+            s_ccCat = static_cast<int>(ChecklistCat::Abyss);
+            s_ccSub = (al && al->tier == 1) ? 4 : 3;
         }
         else if (const Item* it = ItemDb::Find(key))
         {
@@ -5328,6 +5342,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
     {
         int mountsOwn = 0, mountsTot = 0;
         int petsOwn   = 0, petsTot   = 0;
+        int abIslandsOwn = 0, abIslandsTot = 0;
+        int abDeepOwn    = 0, abDeepTot    = 0;
     };
 
     static MountPetCounts CachedMountPetCounts()
@@ -5340,12 +5356,21 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
             s_ver = ver;
             const auto& ms = Checklist::Mounts();
             const auto& ps = Checklist::Pets();
+            const auto& als = Checklist::AbyssLocations();
             s_c.mountsTot = static_cast<int>(ms.size());
             s_c.mountsOwn = 0;
             for (const auto& m : ms) if (Checklist::IsOwned(m.synthKey)) ++s_c.mountsOwn;
             s_c.petsTot = static_cast<int>(ps.size());
             s_c.petsOwn = 0;
             for (const auto& p : ps) if (Checklist::IsOwned(p.synthKey)) ++s_c.petsOwn;
+            s_c.abIslandsTot = 0; s_c.abIslandsOwn = 0;
+            s_c.abDeepTot    = 0; s_c.abDeepOwn    = 0;
+            for (const auto& al : als)
+            {
+                const bool own = Checklist::IsOwned(al.synthKey);
+                if (al.tier == 1) { ++s_c.abDeepTot;    if (own) ++s_c.abDeepOwn; }
+                else              { ++s_c.abIslandsTot; if (own) ++s_c.abIslandsOwn; }
+            }
         }
         return s_c;
     }
@@ -6614,6 +6639,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 static int      s_sideSetsOwn = 0, s_sideSetsTot = 0;
                 static int      s_sideMountsOwn = 0, s_sideMountsTot = 0;
                 static int      s_sidePetsOwn = 0, s_sidePetsTot = 0;
+                static int      s_sideAbIslOwn = 0, s_sideAbIslTot = 0;
+                static int      s_sideAbDeepOwn = 0, s_sideAbDeepTot = 0;
                 static int      s_sideCraftOwn = 0, s_sideCraftTot = 0;
                 const uint64_t sideCurVer = Checklist::Version();
                 if (s_sideStatsVer != sideCurVer)
@@ -6633,6 +6660,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     s_sideMountsOwn = mp.mountsOwn;
                     s_sidePetsTot   = mp.petsTot;
                     s_sidePetsOwn   = mp.petsOwn;
+                    s_sideAbIslTot  = mp.abIslandsTot;
+                    s_sideAbIslOwn  = mp.abIslandsOwn;
+                    s_sideAbDeepTot = mp.abDeepTot;
+                    s_sideAbDeepOwn = mp.abDeepOwn;
                     Recipes::GearCraftStats(&s_sideCraftOwn, &s_sideCraftTot);
                 }
 
@@ -6645,6 +6676,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 {
                     ct += s_sideMountsTot + s_sidePetsTot;
                     co += s_sideMountsOwn + s_sidePetsOwn;
+                }
+                else if (cat == ChecklistCat::Abyss)
+                {
+                    ct += s_sideAbIslTot + s_sideAbDeepTot;
+                    co += s_sideAbIslOwn + s_sideAbDeepOwn;
                 }
                 const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
                 snprintf(pctBuf, sizeof pctBuf, "%.0f %%", cf * 100.0f);
@@ -6746,6 +6782,16 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         {
                             total = s_sidePetsTot;
                             owned = s_sidePetsOwn;
+                        }
+                        else if (cat == ChecklistCat::Abyss && sub == 3)
+                        {
+                            total = s_sideAbIslTot;
+                            owned = s_sideAbIslOwn;
+                        }
+                        else if (cat == ChecklistCat::Abyss && sub == 4)
+                        {
+                            total = s_sideAbDeepTot;
+                            owned = s_sideAbDeepOwn;
                         }
                         char countText[24], uid[20];
                         snprintf(countText, sizeof countText, "%d/%d", owned, total);
@@ -6851,7 +6897,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     (s_ccSelKey != 0 && (
                                         (IsSynthMountKey(s_ccSelKey) && Checklist::FindMount(s_ccSelKey) != nullptr) ||
                                         (IsSynthPetKey(s_ccSelKey) && Checklist::FindPet(s_ccSelKey) != nullptr) ||
-                                        (!IsSynthMountKey(s_ccSelKey) && !IsSynthPetKey(s_ccSelKey) && ItemDb::Find(s_ccSelKey) != nullptr)));
+                                        (IsSynthAbyssLocKey(s_ccSelKey) && Checklist::FindAbyssLocation(s_ccSelKey) != nullptr) ||
+                                        (!IsSynthMountKey(s_ccSelKey) && !IsSynthPetKey(s_ccSelKey) && !IsSynthAbyssLocKey(s_ccSelKey) && ItemDb::Find(s_ccSelKey) != nullptr)));
         const bool showRight = (s_ccNav != CcNavMode::SettingsView && s_ccNav != CcNavMode::MapView && s_ccNav != CcNavMode::Bonds && s_ccNav != CcNavMode::TradeOutposts && hasItemDetails);
         const float workW   = std::max(400.0f, totalW - sideW - ImGui::GetStyle().ItemSpacing.x * (showRight ? 2.0f : 1.0f));
         const float rightW  = showRight ? std::clamp(workW * 0.38f, 320.0f * g_scale, 500.0f * g_scale) : 0.0f;
@@ -7971,6 +8018,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             ct += ovMp.mountsTot + ovMp.petsTot;
                             co += ovMp.mountsOwn + ovMp.petsOwn;
                         }
+                        else if (cat == ChecklistCat::Abyss)
+                        {
+                            ct += ovMp.abIslandsTot + ovMp.abDeepTot;
+                            co += ovMp.abIslandsOwn + ovMp.abDeepOwn;
+                        }
                         const float cf = ct > 0
                             ? static_cast<float>(co) / static_cast<float>(ct)
                             : 0.0f;
@@ -8453,6 +8505,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             ct += ovMp.mountsTot + ovMp.petsTot;
                             co += ovMp.mountsOwn + ovMp.petsOwn;
                         }
+                        else if (cat == ChecklistCat::Abyss)
+                        {
+                            ct += ovMp.abIslandsTot + ovMp.abDeepTot;
+                            co += ovMp.abIslandsOwn + ovMp.abDeepOwn;
+                        }
                         const float cf = ct > 0 ? static_cast<float>(co) / static_cast<float>(ct) : 0.0f;
                         const float rowH = 82.0f * g_scale;
                         const ImVec2 p0 = ImGui::GetCursorScreenPos();
@@ -8625,6 +8682,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 const bool inCraftMode  = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::Gear && s_ccSub == -3);
                 const bool inMountsMode = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::MountsPets && s_ccSub == 0);
                 const bool inPetsMode   = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::MountsPets && s_ccSub == 1);
+                const bool inAbyssLocMode = (s_ccNav == CcNavMode::Category && curCat == ChecklistCat::Abyss && (s_ccSub == 3 || s_ccSub == 4));
+                const int  abyssLocTier   = (s_ccSub == 4) ? 1 : 0;
 
                 static int  s_craftStation = 0; // 0=All, 1=Forge, 2=Kuku, 3=Alchemy, 4=Carpentry
                 static bool s_craftReadyOnly = false;
@@ -8636,7 +8695,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 int activeFilterCount = 0;
                 if (s_onlyMissing != 0) ++activeFilterCount;
                 if (s_onlyDeferred != 0) ++activeFilterCount;
-                if (!inSetsMode && !inMountsMode && !inPetsMode)
+                if (!inSetsMode && !inMountsMode && !inPetsMode && !inAbyssLocMode)
                 {
                     if (s_onlyNearby != 0) ++activeFilterCount;
                     if (s_originFilter != 0) ++activeFilterCount;
@@ -9920,6 +9979,161 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     }
                     ImGui::EndChild();
                 }
+                else if (inAbyssLocMode)
+                {
+                    const auto& allLocs = Checklist::AbyssLocations();
+                    std::vector<const Checklist::AbyssLocationEntry*> alRows;
+                    alRows.reserve(allLocs.size());
+                    for (const auto& al : allLocs)
+                    {
+                        if (al.tier != abyssLocTier) continue;
+                        const bool owned = Checklist::IsOwned(al.synthKey);
+                        if (s_onlyMissing && owned) continue;
+                        const std::string disp = AbyssLocDisplayName(al);
+                        if (!q.empty() && !Contains(disp, q) && !Contains(al.nameEn, q) && !Contains(al.namePtBr, q) && !Contains(al.internalName, q))
+                            continue;
+                        alRows.push_back(&al);
+                    }
+                    std::sort(alRows.begin(), alRows.end(), [&](const Checklist::AbyssLocationEntry* a, const Checklist::AbyssLocationEntry* b) {
+                        if (s_sortMode == 1 && ls.hasPos)
+                        {
+                            const float da = a->hasCoord ? hypotf(a->x - ls.playerX, a->z - ls.playerZ) : 1e9f;
+                            const float db = b->hasCoord ? hypotf(b->x - ls.playerX, b->z - ls.playerZ) : 1e9f;
+                            if (da != db) return da < db;
+                        }
+                        return _stricmp(AbyssLocDisplayName(*a).c_str(), AbyssLocDisplayName(*b).c_str()) < 0;
+                    });
+                    ImGui::Dummy(ImVec2(0.0f, ml::ui::Widgets::kCardGridPreScrollGap * g_scale));
+                    if (ImGui::BeginChild("##cc_abloc_scroll", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_AlwaysVerticalScrollbar))
+                    {
+                        ImDrawList* adl = ImGui::GetWindowDrawList();
+                        const float abCardH = 48.0f * g_scale;
+                        const float abGap   = 4.0f * g_scale;
+                        const float rowH    = abCardH + abGap;
+                        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, abGap));
+                        ImGuiListClipper clipper;
+                        clipper.Begin(static_cast<int>(alRows.size()), rowH);
+                        while (clipper.Step())
+                        {
+                            for (int r = clipper.DisplayStart; r < clipper.DisplayEnd; ++r)
+                            {
+                                const Checklist::AbyssLocationEntry& al = *alRows[r];
+                                const bool owned = Checklist::IsOwned(al.synthKey);
+                                const bool spoilHide = (opt.noSpoilers && !owned);
+                                const bool sel = (s_ccSelKey == al.synthKey);
+                                const bool isTrk = (Checklist::TrackedKey() == al.synthKey);
+                                const bool canGuide = !spoilHide && (al.hasCoord || isTrk);
+                                const std::string dispNm = AbyssLocDisplayName(al);
+                                const char* tierLbl = (al.tier == 1) ? TR("Deep Abyss") : TR("Abyss Islands");
+
+                                ImGui::PushID(static_cast<int>(al.synthKey));
+                                const ImVec2 p0 = ImGui::GetCursorScreenPos();
+                                const float rowFullW = ImGui::GetContentRegionAvail().x;
+                                const ImVec2 p1(p0.x + rowFullW, p0.y + abCardH);
+                                const float midY = (p0.y + p1.y) * 0.5f;
+                                const ImVec2 bc(p1.x - 18.0f * g_scale, midY);
+                                const bool inBadge = ImGui::IsMouseHoveringRect(ImVec2(bc.x - 14.0f * g_scale, bc.y - 14.0f * g_scale),
+                                                                                ImVec2(bc.x + 14.0f * g_scale, bc.y + 14.0f * g_scale));
+
+                                const char* actLbl = TR("Guide");
+                                const ImVec2 actTs = ImGui::CalcTextSize(actLbl);
+                                const float actPillW = canGuide ? (actTs.x + 22.0f * g_scale) : 0.0f;
+                                const float actPillH = 24.0f * g_scale;
+                                const float checkReserveW = 34.0f * g_scale;
+                                const float actZoneW = canGuide ? (actPillW + 6.0f * g_scale) : 0.0f;
+                                const float mainClickW = std::max(60.0f, rowFullW - checkReserveW - actZoneW);
+
+                                if (ImGui::InvisibleButton("##abrow", ImVec2(mainClickW, abCardH)))
+                                {
+                                    s_ccSelKey = al.synthKey; s_ccSelSetKey.clear(); s_ccDetailScroll = true;
+                                    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) Checklist::CycleManual(al.synthKey);
+                                }
+                                if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) { s_ccSelKey = al.synthKey; Checklist::CycleManual(al.synthKey); }
+                                const bool rowHov = ImGui::IsItemHovered();
+
+                                bool actHov = false;
+                                ImGui::SameLine(0.0f, 0.0f);
+                                if (ImGui::InvisibleButton("##abact", ImVec2(actZoneW + checkReserveW, abCardH)))
+                                {
+                                    if (inBadge) Checklist::CycleManual(al.synthKey);
+                                    else if (canGuide)
+                                    {
+                                        if (isTrk) CancelTrackedItem(al.synthKey);
+                                        else
+                                        {
+                                            const uint32_t pid = MapPins::AddPin(al.x, al.y, al.z, PinKind::Collectible, al.synthKey, dispNm.c_str(), tierLbl, 4.0f);
+                                            if (pid) { MapPins::FollowPin(pid); Checklist::SetTrackedKey(al.synthKey); }
+                                            events::SetWorldMapPin(al.x, al.y, al.z, 1);
+                                            s_ccSelKey = al.synthKey; s_ccSelSetKey.clear();
+                                        }
+                                    }
+                                }
+                                actHov = canGuide && ImGui::IsItemHovered() && !inBadge;
+                                const bool hov = rowHov || actHov || inBadge;
+
+                                const ImU32 rowBg = (r & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245);
+                                const ImU32 abCol = (al.tier == 1) ? IM_COL32(126, 178, 255, 225) : ImGui::ColorConvertFloat4ToU32(kGold);
+                                adl->AddRectFilled(p0, p1, rowBg, 2.0f * g_scale);
+                                if (hov && !sel)
+                                    adl->AddRectFilled(p0, p1, IM_COL32(230, 209, 171, 10), 2.0f * g_scale);
+                                adl->AddRect(ImVec2(std::floor(p0.x) + 0.5f, std::floor(p0.y) + 0.5f),
+                                             ImVec2(std::floor(p1.x) - 0.5f, std::floor(p1.y) - 0.5f),
+                                             sel ? ImGui::ColorConvertFloat4ToU32(kGold)
+                                                 : (hov ? abCol : IM_COL32(74, 56, 27, 225)),
+                                             2.0f * g_scale, 0, sel ? 1.8f * g_scale : 1.0f * g_scale);
+
+                                const float th = 34.0f * g_scale;
+                                const ImVec2 icC(p0.x + 12.0f * g_scale + th * 0.5f, midY);
+                                DrawCategoryEmblem(adl, icC, th * 0.48f, ChecklistCat::Abyss, owned ? ImGui::ColorConvertFloat4ToU32(kGood) : abCol);
+
+                                DrawCheckBadge(adl, bc, 9.5f * g_scale, owned, isTrk);
+                                float rightBlockLeft = p1.x - checkReserveW;
+                                if (canGuide)
+                                {
+                                    const ImVec2 ap0(rightBlockLeft - actPillW, midY - actPillH * 0.5f);
+                                    const ImVec2 ap1(rightBlockLeft, midY + actPillH * 0.5f);
+                                    const ImU32 aBg = isTrk
+                                        ? (actHov ? IM_COL32(46, 104, 66, 248) : IM_COL32(34, 78, 50, 242))
+                                        : (actHov ? IM_COL32(147, 19, 19, 250) : IM_COL32(110, 16, 20, 238));
+                                    adl->AddRectFilled(ap0, ap1, aBg, actPillH * 0.5f);
+                                    adl->AddRect(ap0, ap1, isTrk ? IM_COL32(84, 212, 134, 215) : IM_COL32(230, 209, 171, actHov ? 200 : 120), actPillH * 0.5f);
+                                    DrawMiniTarget(adl, ImVec2(ap0.x + 10.0f * g_scale, midY), 4.8f * g_scale, IM_COL32(246, 244, 238, 245));
+                                    adl->AddText(ImVec2(ap0.x + 17.0f * g_scale, midY - actTs.y * 0.5f), IM_COL32(248, 244, 236, 252), actLbl);
+                                    rightBlockLeft = ap0.x - 8.0f * g_scale;
+                                }
+                                if (!spoilHide && al.hasCoord && ls.hasPos)
+                                {
+                                    char dStr[24];
+                                    FormatDist(hypotf(al.x - ls.playerX, al.z - ls.playerZ), dStr, sizeof dStr);
+                                    const ImVec2 dsz = ImGui::CalcTextSize(dStr);
+                                    adl->AddText(ImVec2(rightBlockLeft - dsz.x, midY - dsz.y * 0.5f),
+                                                 ImGui::ColorConvertFloat4ToU32(kTextDim), dStr);
+                                    rightBlockLeft -= (dsz.x + 8.0f * g_scale);
+                                }
+
+                                const float textX = p0.x + 12.0f * g_scale + th + 10.0f * g_scale;
+                                const float lineY = midY - ImGui::GetTextLineHeight() * 0.5f;
+                                const char* showNm = spoilHide ? "???" : dispNm.c_str();
+                                adl->PushClipRect(ImVec2(textX, p0.y), ImVec2(std::max(textX + 24.0f, rightBlockLeft - 4.0f * g_scale), p1.y), true);
+                                adl->AddText(ImVec2(textX, lineY), ImGui::ColorConvertFloat4ToU32(spoilHide ? kMuted : (owned ? kGood : kText)), showNm);
+                                if (!spoilHide)
+                                {
+                                    const ImVec2 nmSz = ImGui::CalcTextSize(showNm);
+                                    char metaBuf[128];
+                                    snprintf(metaBuf, sizeof metaBuf, " \xC2\xB7 %s%s%s",
+                                             tierLbl,
+                                             al.hasTransmitter ? " \xC2\xB7 TX" : "",
+                                             al.hasGate ? " \xC2\xB7 Gate" : "");
+                                    adl->AddText(ImVec2(textX + nmSz.x, lineY), ImGui::ColorConvertFloat4ToU32(kTextDim), metaBuf);
+                                }
+                                adl->PopClipRect();
+                                ImGui::PopID();
+                            }
+                        }
+                        ImGui::PopStyleVar();
+                    }
+                    ImGui::EndChild();
+                }
                 else
                 {
                 // Build filtered item list (cached across frames; nearby key-set changes debounced to prevent UI jitter)
@@ -11171,12 +11385,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     }
                 };
 
-                const Checklist::ItemSetEntry* selSet   = !s_ccSelSetKey.empty() ? Checklist::FindSet(s_ccSelSetKey) : nullptr;
-                const Checklist::MountEntry*   selMount = (s_ccSelKey && IsSynthMountKey(s_ccSelKey)) ? Checklist::FindMount(s_ccSelKey) : nullptr;
-                const Checklist::PetEntry*     selPet   = (s_ccSelKey && IsSynthPetKey(s_ccSelKey)) ? Checklist::FindPet(s_ccSelKey) : nullptr;
-                const Item*                    selItem  = (s_ccSelKey && !selMount && !selPet) ? ItemDb::Find(s_ccSelKey) : nullptr;
+                const Checklist::ItemSetEntry*       selSet      = !s_ccSelSetKey.empty() ? Checklist::FindSet(s_ccSelSetKey) : nullptr;
+                const Checklist::MountEntry*         selMount    = (s_ccSelKey && IsSynthMountKey(s_ccSelKey)) ? Checklist::FindMount(s_ccSelKey) : nullptr;
+                const Checklist::PetEntry*           selPet      = (s_ccSelKey && IsSynthPetKey(s_ccSelKey)) ? Checklist::FindPet(s_ccSelKey) : nullptr;
+                const Checklist::AbyssLocationEntry* selAbyssLoc = (s_ccSelKey && IsSynthAbyssLocKey(s_ccSelKey)) ? Checklist::FindAbyssLocation(s_ccSelKey) : nullptr;
+                const Item*                          selItem     = (s_ccSelKey && !selMount && !selPet && !selAbyssLoc) ? ItemDb::Find(s_ccSelKey) : nullptr;
 
-                if (selSet || selMount || selPet)
+                if (selSet || selMount || selPet || selAbyssLoc)
                 {
                     const char* closeLbl = TR("Close");
                     const float closeW = ImGui::CalcTextSize(closeLbl).x + 22.0f * g_scale;
@@ -11583,6 +11798,81 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             drawHighContrastCard(TR("How to obtain"), kGold, seg.c_str(), kText);
                         }
                     }
+                }
+                else if (selAbyssLoc)
+                {
+                    const uint32_t ek = selAbyssLoc->synthKey;
+                    const bool owned = Checklist::IsOwned(ek);
+                    const bool spoilHide = (opt.noSpoilers && !owned);
+                    const std::string rawName = AbyssLocDisplayName(*selAbyssLoc);
+                    const char* dispName = spoilHide ? "???" : rawName.c_str();
+                    const char* tierLbl = (selAbyssLoc->tier == 1) ? TR("Deep Abyss") : TR("Abyss Islands");
+
+                    const ImVec2 sc0 = ImGui::GetCursorScreenPos();
+                    const float thumb = 64.0f * g_scale;
+                    const float heroPadX = 24.0f * g_scale;
+                    const float heroPadY = 22.0f * g_scale;
+                    const ImVec2 hp(sc0.x + heroPadX, sc0.y + heroPadY);
+                    const ImVec2 hp1(hp.x + thumb, hp.y + thumb);
+                    dl->ChannelsSplit(2);
+                    dl->ChannelsSetCurrent(1);
+                    ImGui::SetCursorScreenPos(ImVec2(hp1.x + 14.0f * g_scale, sc0.y + heroPadY));
+                    ImGui::BeginGroup();
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(70.0f * g_scale, (sc0.x + cardW - heroPadX) - ImGui::GetCursorPosX()));
+                    ImGui::PushFont(g_fontHead);
+                    ImGui::TextColored(kText, "%s", dispName);
+                    ImGui::PopFont();
+                    ImGui::TextColored(kGold, "%s", tierLbl);
+                    ImGui::TextColored(kTextDim, "%s: %u", TR("Region ID"), selAbyssLoc->regionId);
+                    ImGui::PopTextWrapPos();
+                    ImGui::EndGroup();
+                    const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
+                    dl->ChannelsSetCurrent(0);
+                    const ImU32 abCol = (selAbyssLoc->tier == 1) ? IM_COL32(126, 178, 255, 225) : ImGui::ColorConvertFloat4ToU32(kGold);
+                    dl->AddRectFilled(sc0, sc1, IM_COL32(18, 20, 26, 240), 7.0f * g_scale);
+                    dl->AddRect(sc0, sc1, owned ? IM_COL32(74, 198, 125, 190) : abCol, 7.0f * g_scale, 0, 1.4f);
+                    DrawCategoryEmblem(dl, ImVec2((hp.x + hp1.x) * 0.5f, (hp.y + hp1.y) * 0.5f), thumb * 0.44f, ChecklistCat::Abyss, owned ? ImGui::ColorConvertFloat4ToU32(kGood) : abCol);
+                    dl->ChannelsMerge();
+                    ImGui::SetCursorScreenPos(ImVec2(sc0.x, sc1.y + 10 * g_scale));
+
+                    // Collection status banner
+                    {
+                        const ImVec2 st0 = ImGui::GetCursorScreenPos();
+                        const float stH = 48.0f * g_scale;
+                        const ImVec2 st1(st0.x + cardW, st0.y + stH);
+                        dl->AddRectFilled(st0, st1, owned ? IM_COL32(24, 47, 32, 236) : IM_COL32(39, 30, 31, 236), 7.0f * g_scale);
+                        dl->AddRect(st0, st1, owned ? IM_COL32(74, 198, 125, 175) : IM_COL32(134, 118, 91, 160), 7.0f);
+                        const char* btnLbl = owned ? TR("Remove / Toggle") : TR("Add to my collection");
+                        const float btnW = ImGui::CalcTextSize(btnLbl).x + 24 * g_scale;
+                        dl->PushClipRect(ImVec2(st0.x + 12 * g_scale, st0.y), ImVec2(st1.x - btnW - 18 * g_scale, st1.y), true);
+                        dl->AddText(ImVec2(st0.x + 16 * g_scale, st0.y + (stH - ImGui::GetTextLineHeight()) * 0.5f),
+                                    owned ? ImGui::ColorConvertFloat4ToU32(kGoodText) : ImGui::ColorConvertFloat4ToU32(kGold),
+                                    owned ? TR("In your collection") : TR("Not found yet"));
+                        dl->PopClipRect();
+                        ImGui::SetCursorScreenPos(ImVec2(st1.x - btnW - 10 * g_scale, st0.y + (stH - 29 * g_scale) * 0.5f));
+                        const ImVec4 tgFill = owned ? ImVec4(0.46f, 0.06f, 0.08f, 1.0f) : ImVec4(0.18f, 0.44f, 0.25f, 1.0f);
+                        if (PrettyButton(btnLbl, true, &tgFill, 12.0f, 5.5f, 11.0f)) Checklist::CycleManual(ek);
+                        ImGui::SetCursorScreenPos(ImVec2(st0.x, st1.y + 10 * g_scale));
+                    }
+
+                    if (!spoilHide)
+                    {
+                        drawHighContrastCard(TR("How to obtain"), kGold, TR("Discovered via Abyss knowledge"), kText);
+                        char flagsBuf[128];
+                        snprintf(flagsBuf, sizeof flagsBuf, "%s: %s  \xC2\xB7  %s: %s",
+                                 TR("Abyss Transmitter"), selAbyssLoc->hasTransmitter ? TR("Yes") : TR("No"),
+                                 TR("Abyss Gate"), selAbyssLoc->hasGate ? TR("Yes") : TR("No"));
+                        drawHighContrastCard(TR("Details"), abCol == ImGui::ColorConvertFloat4ToU32(kGold) ? kGoldDim : ImVec4(0.49f, 0.70f, 1.0f, 1.0f), flagsBuf, kText);
+                    }
+
+                    Section(TR("Where to get it"));
+                    const bool hasLoc = selAbyssLoc->hasCoord && !spoilHide;
+                    const bool hiddenBySpoilers = selAbyssLoc->hasCoord && spoilHide;
+                    renderCoordPinActions(ek, dispName, tierLbl, hasLoc, hiddenBySpoilers,
+                                          hasLoc ? selAbyssLoc->x : 0.0f,
+                                          hasLoc ? selAbyssLoc->y : 0.0f,
+                                          hasLoc ? selAbyssLoc->z : 0.0f,
+                                          hasLoc ? dispName : nullptr, TR("Abyss"), false);
                 }
                 else if (!selItem)
                 {

@@ -7469,6 +7469,23 @@ namespace ml::loot
             if (!knowledge::IsRecipeKnowledgeTargetClass(it->klass.c_str())) continue;
             mappedItems.push_back(it->key);
         }
+        // Map Abyss region discovery knowledge keys directly to synthetic checklist keys.
+        static std::unordered_map<uint32_t, uint32_t> s_abyssKnowToSynth;
+        static bool s_abyssKnowBuilt = false;
+        if (!s_abyssKnowBuilt)
+        {
+            s_abyssKnowBuilt = true;
+            for (const auto& al : Checklist::AbyssLocations())
+                if (al.knowledgeId && al.synthKey)
+                    s_abyssKnowToSynth.emplace(al.knowledgeId, al.synthKey);
+        }
+        for (uint32_t i = 0; i < s_snap.learnedCount; ++i)
+        {
+            const auto itAb = s_abyssKnowToSynth.find(s_snap.learnedKeys[i]);
+            if (itAb != s_abyssKnowToSynth.end())
+                mappedItems.push_back(itAb->second);
+        }
+
         std::sort(mappedItems.begin(), mappedItems.end());
         mappedItems.erase(std::unique(mappedItems.begin(), mappedItems.end()), mappedItems.end());
 

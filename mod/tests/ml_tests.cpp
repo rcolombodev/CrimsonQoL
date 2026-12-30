@@ -772,6 +772,28 @@ static void ChecklistAndPins(const std::wstring& appdata)
           "SourcesOf includes direct and crafting acquisition methods");
     Check(Checklist::SubCategoryCount(ChecklistCat::MountsPets) == 4,
           "MountsPets defines Mounts, Pets, Equipment, Feed");
+    Check(Checklist::SubCategoryCount(ChecklistCat::Abyss) == 5,
+          "Abyss defines Artifacts, Sealed, Relics, Abyss Islands, Deep Abyss");
+    Check(std::strcmp(Checklist::SubCategoryName(ChecklistCat::Abyss, 3), "Abyss Islands") == 0 &&
+          std::strcmp(Checklist::SubCategoryName(ChecklistCat::Abyss, 4), "Deep Abyss") == 0,
+          "Abyss subcategory names for Option B split");
+    {
+        const auto& als = Checklist::AbyssLocations();
+        int t0 = 0, t1 = 0, withCoords = 0;
+        bool allValid = true;
+        std::unordered_set<uint32_t> seenKeys;
+        for (const auto& al : als)
+        {
+            if (al.tier == 0) ++t0;
+            else if (al.tier == 1) ++t1;
+            else allValid = false;
+            if (al.hasCoord) ++withCoords;
+            if ((al.synthKey & 0xFF000000u) != 0x85000000u || al.knowledgeId == 0 || !seenKeys.insert(al.synthKey).second)
+                allValid = false;
+        }
+        Check(allValid && als.size() == 48 && t0 == 39 && t1 == 9 && withCoords == 27,
+              "Checklist::AbyssLocations loads 48 unique entries (39 islands, 9 deep, 27 with coords)");
+    }
     Check(Checklist::SubCategoryCount(ChecklistCat::Cooking) == 5,
           "Cooking defines Dishes, Drinks, Elixirs, Recipes, Dyes");
     int cookTot[8] = {}, cookOwn[8] = {};

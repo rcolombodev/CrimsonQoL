@@ -1033,6 +1033,12 @@ Cooking Recipes	Receitas Culinárias
 Abyss Artifacts	Artefatos do Abismo
 Sealed Artifacts	Artefatos Selados
 Abyss Relics	Relíquias do Abismo
+Abyss Islands	Ilhas do Abismo
+Deep Abyss	Profundezas do Abismo
+Abyss Transmitter	Transmissor do Abismo
+Abyss Gate	Portão do Abismo
+Region ID	ID da Região
+Discovered via Abyss knowledge	Descoberto via conhecimento do Abismo
 Ship Parts	Peças de Navio
 Wagons & Cannons	Carroças e Canhões
 Vehicle Plans	Planos de Veículo
