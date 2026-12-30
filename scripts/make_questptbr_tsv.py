@@ -2,7 +2,7 @@
 
 Reads English strings from extracted/0020/gamedata/quest.paloc (and region.paloc
 for fort/location quest targets) and Brazilian Portuguese strings from
-extracted/0030/gamedata/, writing mod/data/MasterLooter.questptbr.tsv as
+extracted/0030/gamedata/, writing mod/data/CrimsonQoL.questptbr.tsv as
 UTF-8 without BOM (columns: en<TAB>ptbr).
 """
 
@@ -16,7 +16,7 @@ sys.path.insert(0, HERE)
 from cdtables import EXTRACTED, LOCDIR, load_paloc  # noqa: E402
 
 PT_LOCDIR = os.path.join(EXTRACTED, "0030", "gamedata")
-OUT = os.path.join(ROOT, "mod", "data", "MasterLooter.questptbr.tsv")
+OUT = os.path.join(ROOT, "mod", "data", "CrimsonQoL.questptbr.tsv")
 
 # Older/site quest titles used in itemsources.tsv mapped to their official PT-BR names from quest.paloc.
 SITE_ALIASES = {

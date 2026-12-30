@@ -146,9 +146,9 @@ namespace ml::Trade
 
         std::string raw;
         bool fromFile = false;
-        if (!Paths::ReadDataText(L"MasterLooter.trade.tsv", L"ML_TRADE_TSV", raw, &fromFile))
+        if (!Paths::ReadDataText(L"CrimsonQoL.trade.tsv", L"ML_TRADE_TSV", raw, &fromFile))
         {
-            LOG_ERR("[trade] Failed to load embedded or external MasterLooter.trade.tsv.");
+            LOG_ERR("[trade] Failed to load embedded or external CrimsonQoL.trade.tsv.");
             return false;
         }
 
@@ -245,7 +245,7 @@ namespace ml::Trade
         LOG("[trade] Loaded %d trade locations (%d outposts, %d wild stalls), %d distinct trade goods (%d sold) from %s.",
             static_cast<int>(g_outposts.size()), g_outpostCount, g_wildCount,
             static_cast<int>(g_goods.size()), g_distinctSold,
-            fromFile ? "MasterLooter.trade.tsv" : "embedded RCDATA");
+            fromFile ? "CrimsonQoL.trade.tsv" : "embedded RCDATA");
         return g_loaded;
     }
 

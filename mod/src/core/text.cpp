@@ -142,8 +142,12 @@ namespace ml::Text
         if (!lang || !*lang || _stricmp(lang, "en") == 0) { LocPack::Load("en"); LOG("Menu language: English."); return true; }
         if (!Nameable(lang)) { LocPack::Load("en"); LOG_ERR("Menu language \"%s\": not a language name, staying in English.", lang); return false; }
 
-        wchar_t name[64], res[64];
-        _snwprintf_s(name, _TRUNCATE, L"MasterLooter.%hs.txt", lang);
+        wchar_t name[64], legacyName[64], res[64];
+        _snwprintf_s(name, _TRUNCATE, L"CrimsonQoL.%hs.txt", lang);
+        _snwprintf_s(legacyName, _TRUNCATE, L"MasterLooter.%hs.txt", lang);
+        const wchar_t* diskName = (GetFileAttributesW(Paths::File(name).c_str()) == INVALID_FILE_ATTRIBUTES &&
+                                   GetFileAttributesW(Paths::File(legacyName).c_str()) != INVALID_FILE_ATTRIBUTES)
+            ? legacyName : name;
         _snwprintf_s(res, _TRUNCATE, L"ML_LANG_%hs", lang);
         for (wchar_t* w = res; *w; ++w)
         {
@@ -152,7 +156,7 @@ namespace ml::Text
         }
 
         std::string text;
-        if (!Paths::ReadDataText(name, res, text, &g_fromFile))
+        if (!Paths::ReadDataText(diskName, res, text, &g_fromFile))
         {
             LocPack::Load("en");
             LOG_ERR("Menu language \"%s\": no %ls beside the plugin and none built in, staying in English.", lang, name);
@@ -230,8 +234,8 @@ namespace ml::Text
     bool WriteTemplate()
     {
         std::lock_guard<std::recursive_mutex> lk(g_mu);
-        FILE* f = _wfopen(Paths::File(L"MasterLooter.template.txt").c_str(), L"wb");
-        if (!f) { LOG_ERR("Could not write MasterLooter.template.txt."); return false; }
+        FILE* f = _wfopen(Paths::File(L"CrimsonQoL.template.txt").c_str(), L"wb");
+        if (!f) { LOG_ERR("Could not write CrimsonQoL.template.txt."); return false; }
         fputs("# Master Looter menu text.\n", f);
         fputs("# One string per line: the English, a tab, then your translation.\n", f);
         fputs("# \\n is a line break. Lines starting with # are ignored. A line with\n", f);
@@ -239,8 +243,8 @@ namespace ml::Text
         fputs("# Keep every %d, %s and %.1f exactly as they appear and in the same\n", f);
         fputs("# order: they are replaced with numbers and names at runtime, and a\n", f);
         fputs("# line that changes them is ignored rather than risked.\n", f);
-        fputs("# Save as MasterLooter.<language>.txt beside the plugin, for example\n", f);
-        fputs("# MasterLooter.de.txt, then set Language=de in MasterLooter.ini.\n", f);
+        fputs("# Save as CrimsonQoL.<language>.txt beside the plugin, for example\n", f);
+        fputs("# CrimsonQoL.de.txt, then set Language=de in CrimsonQoL.ini.\n", f);
         fputs("#\n", f);
         fputs("# Only what has been on screen this session is listed, so open every\n", f);
         fputs("# tab before writing this out.\n\n", f);
@@ -254,7 +258,7 @@ namespace ml::Text
             fputc('\n', f);
         }
         fclose(f);
-        LOG("Wrote MasterLooter.template.txt with %d string(s).", static_cast<int>(g_seen.size()));
+        LOG("Wrote CrimsonQoL.template.txt with %d string(s).", static_cast<int>(g_seen.size()));
         return true;
     }
 }

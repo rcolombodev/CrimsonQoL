@@ -262,7 +262,7 @@ def translate_food_item(raw, pt_item_rev, pt_ig_rev, lang_item, lang_ig):
 
 def extract_unique_enemies():
     enemies = set()
-    src_path = os.path.join(MOD_DATA, "MasterLooter.itemsources.tsv")
+    src_path = os.path.join(MOD_DATA, "CrimsonQoL.itemsources.tsv")
     with open(src_path, encoding="utf-8") as f:
         for line in f:
             parts = line.rstrip("\r\n").split("\t", 1)
@@ -299,9 +299,9 @@ def main():
         print("ERROR: Reference extracted/0020 and extracted/0030 gamedata/*.paloc are required.", file=sys.stderr)
         sys.exit(1)
 
-    sets = load_tsv_dicts(os.path.join(MOD_DATA, "MasterLooter.itemsets.tsv"))
-    mounts = load_tsv_dicts(os.path.join(MOD_DATA, "MasterLooter.mounts.tsv"))
-    pets = load_tsv_dicts(os.path.join(MOD_DATA, "MasterLooter.pets.tsv"))
+    sets = load_tsv_dicts(os.path.join(MOD_DATA, "CrimsonQoL.itemsets.tsv"))
+    mounts = load_tsv_dicts(os.path.join(MOD_DATA, "CrimsonQoL.mounts.tsv"))
+    pets = load_tsv_dicts(os.path.join(MOD_DATA, "CrimsonQoL.pets.tsv"))
     enemies = extract_unique_enemies()
 
     pt_item = load_lang_table("0030", "item.paloc")
@@ -516,7 +516,7 @@ def main():
                     if ptrust:
                         stats["pets_trust"] += 1
 
-            # 5) Enemies / Creatures referenced in MasterLooter.itemsources.tsv (C)
+            # 5) Enemies / Creatures referenced in CrimsonQoL.itemsources.tsv (C)
             for ename in enemies:
                 el = ename.lower()
                 if el in pt_char48_rev:

@@ -408,7 +408,7 @@ namespace ml::MapPins
         FILE* f = _wfopen(tmp.c_str(), L"wb");
         if (!f) return false;
 
-        fputs("# MasterLooter Map Pins\n", f);
+        fputs("# CrimsonQoL Map Pins\n", f);
         fprintf(f, "#FOLLOWED\t%u\n", g_opts.followedPin);
         fputs("id\tx\ty\tz\tkind\titemKey\tcreated\tname\tnote\n", f);
         for (const MapPin& p : g_pins)

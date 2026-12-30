@@ -514,15 +514,15 @@ def main() -> int:
     dlc_only_g = [(k, rec) for k, rec in dlc_g_rows if k not in base_g_keys]
     print(f"gimmickinfo: base={len(base_g_rows)}, dlc_01={len(dlc_g_rows)}, dlc_only_rows={len(dlc_only_g)}")
 
-    # Load MasterLooter.nodes.tsv
-    nodes_tsv = os.path.join(REPO_ROOT, "mod", "data", "MasterLooter.nodes.tsv")
+    # Load CrimsonQoL.nodes.tsv
+    nodes_tsv = os.path.join(REPO_ROOT, "mod", "data", "CrimsonQoL.nodes.tsv")
     nodes_map: dict[str, dict] = {}
     with open(nodes_tsv, "r", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             nodes_map[row["prefab"].lower()] = row
 
-    # Load MasterLooter.items.tsv
-    items_tsv = os.path.join(REPO_ROOT, "mod", "data", "MasterLooter.items.tsv")
+    # Load CrimsonQoL.items.tsv
+    items_tsv = os.path.join(REPO_ROOT, "mod", "data", "CrimsonQoL.items.tsv")
     tsv_items: dict[int, dict] = {}
     with open(items_tsv, "r", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
@@ -635,19 +635,19 @@ def main() -> int:
         print(f"  UNHANDLED {e['prefab_key']} | breaks={int(e['breaks'])} expl={int(e['explosive'])} "
               f"tags={sorted(e['tags'])} yields={ynames} pat={pat_hit} | path={e['path']}")
 
-    # ------------------------------------------------------------------------- [5] dlc_01 iteminfo vs MasterLooter.items.tsv
-    print("\n=== [5] dlc_01 iteminfo vs MasterLooter.items.tsv ===")
+    # ------------------------------------------------------------------------- [5] dlc_01 iteminfo vs CrimsonQoL.items.tsv
+    print("\n=== [5] dlc_01 iteminfo vs CrimsonQoL.items.tsv ===")
     dlc_only_item_keys = sorted(set(dlc_items) - set(base_items))
     missing_from_tsv_dlc = sorted(k for k in dlc_items if k not in tsv_items)
     missing_from_tsv_base = sorted(k for k in base_items if k not in tsv_items)
     print(f"dlc_01 total items={len(dlc_items)}, dlc-only (not in base)={len(dlc_only_item_keys)}")
-    print(f"dlc_01 items MISSING from MasterLooter.items.tsv: {len(missing_from_tsv_dlc)}")
+    print(f"dlc_01 items MISSING from CrimsonQoL.items.tsv: {len(missing_from_tsv_dlc)}")
     for k in missing_from_tsv_dlc:
         it = dlc_items[k]
         en = en_paloc.get((k << 32) | 0x70, "")
         pt = pt_paloc.get((k << 32) | 0x70, "")
         print(f"  MISSING(dlc_01) key={k} skey={it.get('string_key')!r} en={en!r} pt={pt!r}")
-    print(f"base items MISSING from MasterLooter.items.tsv: {len(missing_from_tsv_base)}")
+    print(f"base items MISSING from CrimsonQoL.items.tsv: {len(missing_from_tsv_base)}")
     for k in missing_from_tsv_base[:25]:
         it = base_items[k]
         en = en_paloc.get((k << 32) | 0x70, "")

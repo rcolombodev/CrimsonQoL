@@ -7,10 +7,10 @@ Reads offline game static-info tables and EN/PT-BR localization tables:
   - extracted/0030/gamedata              (PT-BR .paloc)
 
 Emits four deterministic UTF-8 (no BOM, LF) TSV catalogs under mod/data/:
-  1. mod/data/MasterLooter.bonds.tsv          (all deduplicated Trust/Affinity unique named NPCs)
-  2. mod/data/MasterLooter.bondsynergies.tsv  (153 Friendly/Hostile pairs)
-  3. mod/data/MasterLooter.bondskills.tsv     (management worker skills 66002..66066)
-  4. mod/data/MasterLooter.bondrewards.tsv    (0x00000800 Trust gift rewards: unique/witch/class pools)
+  1. mod/data/CrimsonQoL.bonds.tsv          (all deduplicated Trust/Affinity unique named NPCs)
+  2. mod/data/CrimsonQoL.bondsynergies.tsv  (153 Friendly/Hostile pairs)
+  3. mod/data/CrimsonQoL.bondskills.tsv     (management worker skills 66002..66066)
+  4. mod/data/CrimsonQoL.bondrewards.tsv    (0x00000800 Trust gift rewards: unique/witch/class pools)
 
 Run directly to extract and validate:
   python scripts/make_bonds_tsv.py
@@ -32,12 +32,12 @@ DLC_GD = os.path.join(ROOT, "extracted-probe", "dlc_01", "0008", "gamedata")
 EN_LOC = os.path.join(ROOT, "extracted", "0020", "gamedata")
 PT_LOC = os.path.join(ROOT, "extracted", "0030", "gamedata")
 
-OUT_BONDS = os.path.join(ROOT, "mod", "data", "MasterLooter.bonds.tsv")
-OUT_SYNERGIES = os.path.join(ROOT, "mod", "data", "MasterLooter.bondsynergies.tsv")
-OUT_SKILLS = os.path.join(ROOT, "mod", "data", "MasterLooter.bondskills.tsv")
-OUT_REWARDS = os.path.join(ROOT, "mod", "data", "MasterLooter.bondrewards.tsv")
+OUT_BONDS = os.path.join(ROOT, "mod", "data", "CrimsonQoL.bonds.tsv")
+OUT_SYNERGIES = os.path.join(ROOT, "mod", "data", "CrimsonQoL.bondsynergies.tsv")
+OUT_SKILLS = os.path.join(ROOT, "mod", "data", "CrimsonQoL.bondskills.tsv")
+OUT_REWARDS = os.path.join(ROOT, "mod", "data", "CrimsonQoL.bondrewards.tsv")
 
-# Role bitmask flags in MasterLooter.bonds.tsv
+# Role bitmask flags in CrimsonQoL.bonds.tsv
 ROLE_EMPLOY = 1            # Npc_Employ interaction
 ROLE_SKILL_WORKER = 2      # Single-block management skill worker
 ROLE_GREYMANE_COMRADE = 4  # Greymane Comrade (1-skill per level-up slot)
@@ -70,7 +70,7 @@ UNAMBIGUOUS_REGION_OVERRIDES = {
     1004901: ("Auronui Island",  "Ilha de Auronui"),      # Store_Auronui_Relic_Shop
 }
 
-# Reward kind enum in MasterLooter.bondrewards.tsv
+# Reward kind enum in CrimsonQoL.bondrewards.tsv
 REWARD_UNIQUE_GUARANTEED = 1  # Unique named-NPC 100% Max Trust gift
 REWARD_WITCH_POOL = 2         # Elemental Witch Tier III Abyss Gear stat/skill pool
 REWARD_ARCHETYPE_POOL = 3     # Shared class/profession favorite-item reward pool
@@ -102,7 +102,7 @@ GREY0_PORTRAIT = "cd_portraitimage_nhm_unique_robot_worker_1"
 #   - STORY_ONLY_INACTIVE_KEYS:     Story-only Greymanes not active in camp (sets ROLE_UNRECRUITABLE)
 #   - RUNTIME_DLC_GATED_KEYS:       in_base=True, in_dlc=True; 0 hits in entitlementinfo/contentsphaseinfo (runtime spoiler gate in C++)
 #   - PRUNED_GENERIC_KEYS:          Finalized 18 roles=32, kn_k=0 zero-data rows (keeping 1000332 & 1002570)
-# Note: is_dlc column in MasterLooter.bonds.tsv means "new row in .dlc_01 table, not entitlement-gated".
+# Note: is_dlc column in CrimsonQoL.bonds.tsv means "new row in .dlc_01 table, not entitlement-gated".
 PATCH_20702_RECRUITABLE_KEYS = {1003651, 1000195}  # Uriel, Grano
 UNRECRUITABLE_EXPLICIT_KEYS = {164020}             # Varis (Shopkeeper, not recruitable as Worker)
 FLASHBACK_ONLY_KEYS = {401, 411}                   # Young Jian, Jian
@@ -980,7 +980,7 @@ def main():
         f"Expected {len(PRUNED_GENERIC_KEYS)} pruned rows verified, got {pruned_verified_count}"
     )
 
-    # 6. Build Trust gift reward rows (MasterLooter.bondrewards.tsv)
+    # 6. Build Trust gift reward rows (CrimsonQoL.bondrewards.tsv)
     #    Parse every referenced 0x00000800 dropset and strictly keep ONLY result_type == 0
     #    real localized items (filtering out rt=4 knowledge entries, rt=6 contribution entries,
     #    nested sub-dropsets, and any QA/placeholder keys).

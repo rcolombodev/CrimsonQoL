@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cdtables  # noqa: E402
 
 DST = os.path.join(ROOT, "mod", "data", "CrimsonQoL.itemstats.tsv")
-ITEMS_TSV = os.path.join(ROOT, "mod", "data", "MasterLooter.items.tsv")
+ITEMS_TSV = os.path.join(ROOT, "mod", "data", "CrimsonQoL.items.tsv")
 PTBR_LOCDIR = os.path.join(cdtables.EXTRACTED, "0030", "gamedata")
 DLC_PTBR_LOCDIR = os.path.join(cdtables.DLC_EXTRACTED, "0030", "gamedata")
 
@@ -628,7 +628,7 @@ def main():
         for row in exported:
             f.write("\t".join(row) + "\n")
 
-    # Audit coverage against MasterLooter.items.tsv
+    # Audit coverage against CrimsonQoL.items.tsv
     base_keys = {k for k, _ in cdtables.load_table("iteminfo", dlc=False)}
     dlc_only_keys = cdtables.dlc_keys("iteminfo")
     exported_keys = {int(r[0]) for r in exported}
@@ -651,7 +651,7 @@ def main():
     print(f"  parsed iteminfo: base={len(base_keys)}, dlc_01={len(dlc_only_keys)}, total={len(items)}")
     print(f"  exported base={len(exported_keys & base_keys)}, dlc_01={len(exported_keys & dlc_only_keys)}")
     if tsv_base or tsv_dlc:
-        print(f"  MasterLooter.items.tsv: base={len(tsv_base)}, dlc_01={len(tsv_dlc)}, total={len(tsv_base) + len(tsv_dlc)}")
+        print(f"  CrimsonQoL.items.tsv: base={len(tsv_base)}, dlc_01={len(tsv_dlc)}, total={len(tsv_base) + len(tsv_dlc)}")
         print(f"  TSV coverage: base={len(exported_keys & tsv_base)}/{len(tsv_base)}, dlc_01={len(exported_keys & tsv_dlc)}/{len(tsv_dlc)}")
 
 

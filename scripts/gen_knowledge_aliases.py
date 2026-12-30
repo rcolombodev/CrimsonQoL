@@ -2,7 +2,7 @@
 """Generate mod/src/loot/knowledge_aliases.h from extracted/0008/gamedata/.
 
 Reads iteminfo.staticinfo* (inspect_data_list[*].reward_knowledge_info),
-knowledgeinfo.staticinfo*, and mod/dist/MasterLooter.items.tsv (for item tags).
+knowledgeinfo.staticinfo*, and mod/dist/CrimsonQoL.items.tsv (for item tags).
 
 Rules:
 - Source field: ONLY iteminfo.inspect_data_list[*].reward_knowledge_info.
@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cdtables  # noqa: E402
 
 OUT_HEADER = ROOT / "mod" / "src" / "loot" / "knowledge_aliases.h"
-ITEMS_TSV_DATA = ROOT / "mod" / "data" / "MasterLooter.items.tsv"
-ITEMS_TSV = ITEMS_TSV_DATA if ITEMS_TSV_DATA.exists() else (ROOT / "mod" / "dist" / "MasterLooter.items.tsv")
+ITEMS_TSV_DATA = ROOT / "mod" / "data" / "CrimsonQoL.items.tsv"
+ITEMS_TSV = ITEMS_TSV_DATA if ITEMS_TSV_DATA.exists() else (ROOT / "mod" / "dist" / "CrimsonQoL.items.tsv")
 
 TARGET_TAGS = {
     "recipe-food",

@@ -40,7 +40,7 @@ namespace ml::NodeDb
     {
         std::string text;
         bool fromFile = false;
-        if (!Paths::ReadDataText(L"MasterLooter.nodes.tsv", L"ML_NODES_TSV", text, &fromFile)) return false;
+        if (!Paths::ReadDataText(L"CrimsonQoL.nodes.tsv", L"ML_NODES_TSV", text, &fromFile)) return false;
         g_source = fromFile ? "file next to the plugin" : "built into the plugin";
         bool header = true;
         size_t pos = 0;

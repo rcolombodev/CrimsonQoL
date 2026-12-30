@@ -409,15 +409,15 @@ namespace ml::Bonds
             std::string synText;
             std::string rewText;
             bool f1 = false, f2 = false, f3 = false, f4 = false;
-            if (!Paths::ReadDataText(L"MasterLooter.bondskills.tsv", L"ML_BONDSKILLS_TSV", skillsText, &f1) ||
-                !Paths::ReadDataText(L"MasterLooter.bonds.tsv", L"ML_BONDS_TSV", bondsText, &f2) ||
-                !Paths::ReadDataText(L"MasterLooter.bondsynergies.tsv", L"ML_BONDSYNERGIES_TSV", synText, &f3))
+            if (!Paths::ReadDataText(L"CrimsonQoL.bondskills.tsv", L"ML_BONDSKILLS_TSV", skillsText, &f1) ||
+                !Paths::ReadDataText(L"CrimsonQoL.bonds.tsv", L"ML_BONDS_TSV", bondsText, &f2) ||
+                !Paths::ReadDataText(L"CrimsonQoL.bondsynergies.tsv", L"ML_BONDSYNERGIES_TSV", synText, &f3))
             {
-                LOG_ERR("[bonds] Failed to load embedded or external MasterLooter.bond*.tsv tables.");
+                LOG_ERR("[bonds] Failed to load embedded or external CrimsonQoL.bond*.tsv tables.");
                 return false;
             }
             const bool hasRewardsFile =
-                Paths::ReadDataText(L"MasterLooter.bondrewards.tsv", L"ML_BONDREWARDS_TSV", rewText, &f4);
+                Paths::ReadDataText(L"CrimsonQoL.bondrewards.tsv", L"ML_BONDREWARDS_TSV", rewText, &f4);
 
             g_skills.clear();
             g_skillByKey.clear();

@@ -13,7 +13,7 @@ Finally the Nearby table's Decision column shows text the engine produced, which
 is passed through TR() at the point it is drawn, so those literals are collected
 as well.
 
-Writes docs/MasterLooter.template.txt, which is the copy a translator is given.
+Writes docs/CrimsonQoL.template.txt, which is the copy a translator is given.
 """
 
 import os
@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "mod", "src")
 # docs/, not mod/data/: this is for a translator to pick up, not something the
 # plugin compiles in, and the three tables next to it are the latter.
-OUT = os.path.join(HERE, "..", "docs", "MasterLooter.template.txt")
+OUT = os.path.join(HERE, "..", "docs", "CrimsonQoL.template.txt")
 
 # One literal, or several adjacent ones the compiler joins before TR sees them.
 LIT = r'"(?:[^"\\]|\\.)*"(?:\s*"(?:[^"\\]|\\.)*")*'
@@ -133,8 +133,8 @@ def main():
         f.write("# Keep every %d, %s and %.1f exactly as they appear and in the same\n")
         f.write("# order: they are replaced with numbers and names at runtime, and a\n")
         f.write("# line that changes them is ignored rather than risked.\n")
-        f.write("# Save as MasterLooter.<language>.txt beside the plugin, for example\n")
-        f.write("# MasterLooter.de.txt, then set Language=de in MasterLooter.ini or type\n")
+        f.write("# Save as CrimsonQoL.<language>.txt beside the plugin, for example\n")
+        f.write("# CrimsonQoL.de.txt, then set Language=de in CrimsonQoL.ini or type\n")
         f.write("# the language into General, Language.\n\n")
         for s in sorted(strings, key=lambda x: (x.lower(), x)):
             f.write(s + "\t\n")

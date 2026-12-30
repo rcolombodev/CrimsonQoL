@@ -394,9 +394,9 @@ namespace ml::gui
 
             std::string mapText;
             bool fromFile = false;
-            if (!Paths::ReadDataText(L"MasterLooter.itemicons.tsv", L"ML_ITEMICONS_TSV", mapText, &fromFile))
+            if (!Paths::ReadDataText(L"CrimsonQoL.itemicons.tsv", L"ML_ITEMICONS_TSV", mapText, &fromFile))
             {
-                LOG("[icons] MasterLooter.itemicons.tsv unavailable.");
+                LOG("[icons] CrimsonQoL.itemicons.tsv unavailable.");
                 return false;
             }
 

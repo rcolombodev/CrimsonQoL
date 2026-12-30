@@ -1,6 +1,6 @@
 """Export the creatures a player can catch, with the class of the item they become.
 
-Writes mod/data/MasterLooter.creatures.tsv with columns:
+Writes mod/data/CrimsonQoL.creatures.tsv with columns:
 character_key, string_key, name, item_row, item_class, skin, item_key, mount
 
 mount is 1 for a fish or seafood row whose CharacterInfo record carries a sea
@@ -31,7 +31,7 @@ import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DST = os.path.join(ROOT, "mod", "data", "MasterLooter.creatures.tsv")
+DST = os.path.join(ROOT, "mod", "data", "CrimsonQoL.creatures.tsv")
 CREATURE_CLASSES = ("insect", "fish", "seafood", "animal", "amphibian")
 
 SEAFOOD = ("crab", "lobster", "crayfish", "shrimp", "seahorse", "squid", "starfish", "clam", "octopus")

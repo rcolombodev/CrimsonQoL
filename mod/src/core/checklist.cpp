@@ -129,7 +129,7 @@ namespace ml::Checklist
         g_ptbrLoaded = true;
         std::string text;
         bool fromFile = false;
-        if (!Paths::ReadDataText(L"MasterLooter.itemptbr.tsv", L"ML_ITEMPTBR_TSV", text, &fromFile))
+        if (!Paths::ReadDataText(L"CrimsonQoL.itemptbr.tsv", L"ML_ITEMPTBR_TSV", text, &fromFile))
             return;
 
         g_ptbr.reserve(8192);
@@ -791,7 +791,7 @@ namespace ml::Checklist
         FILE* f = _wfopen(tmp.c_str(), L"wb");
         if (!f) return false;
 
-        fputs("# MasterLooter Checklist progression\n", f);
+        fputs("# CrimsonQoL Checklist progression\n", f);
         if (g_blockLegacyImport) fputs("#NO_LEGACY_IMPORT\t1\n", f);
         fprintf(f, "#TRACKED\t%u\n", g_trackedKey);
         fputs("key\tseen\tmanual\tfound\tdeferred\n", f);
@@ -1245,7 +1245,7 @@ namespace ml::Checklist
             g_sourcesLoaded = true;
             std::string text;
             bool fromFile = false;
-            if (Paths::ReadDataText(L"MasterLooter.itemsources.tsv", L"ML_ITEMSOURCES_TSV", text, &fromFile))
+            if (Paths::ReadDataText(L"CrimsonQoL.itemsources.tsv", L"ML_ITEMSOURCES_TSV", text, &fromFile))
             {
                 g_sources.reserve(4096);
                 size_t pos = 0;
@@ -1387,7 +1387,7 @@ namespace ml::Checklist
             g_coordsLoaded = true;
             std::string text;
             bool fromFile = false;
-            if (!Paths::ReadDataText(L"MasterLooter.itemcoords.tsv", L"ML_ITEMCOORDS_TSV", text, &fromFile))
+            if (!Paths::ReadDataText(L"CrimsonQoL.itemcoords.tsv", L"ML_ITEMCOORDS_TSV", text, &fromFile))
                 return;
 
             g_coords.reserve(4096);
@@ -1626,7 +1626,7 @@ namespace ml::Checklist
         {
             if (g_setsLoaded) return;
             g_setsLoaded = true;
-            ForEachTsvRow(L"MasterLooter.itemsets.tsv", L"ML_ITEMSETS_TSV", "set_key\t", [](const std::vector<std::string>& cols) {
+            ForEachTsvRow(L"CrimsonQoL.itemsets.tsv", L"ML_ITEMSETS_TSV", "set_key\t", [](const std::vector<std::string>& cols) {
                 if (cols.size() < 3 || cols[0].empty()) return;
                 ItemSetEntry e;
                 e.setKey   = cols[0];
@@ -1655,7 +1655,7 @@ namespace ml::Checklist
         {
             if (g_mountsLoaded) return;
             g_mountsLoaded = true;
-            ForEachTsvRow(L"MasterLooter.mounts.tsv", L"ML_MOUNTS_TSV", "synth_key\t", [](const std::vector<std::string>& cols) {
+            ForEachTsvRow(L"CrimsonQoL.mounts.tsv", L"ML_MOUNTS_TSV", "synth_key\t", [](const std::vector<std::string>& cols) {
                 if (cols.size() < 7) return;
                 MountEntry m;
                 m.synthKey    = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
@@ -1685,7 +1685,7 @@ namespace ml::Checklist
         {
             if (g_petsLoaded) return;
             g_petsLoaded = true;
-            ForEachTsvRow(L"MasterLooter.pets.tsv", L"ML_PETS_TSV", "synth_key\t", [](const std::vector<std::string>& cols) {
+            ForEachTsvRow(L"CrimsonQoL.pets.tsv", L"ML_PETS_TSV", "synth_key\t", [](const std::vector<std::string>& cols) {
                 if (cols.size() < 10) return;
                 PetEntry p;
                 p.synthKey       = static_cast<uint32_t>(std::strtoul(cols[0].c_str(), nullptr, 10));
@@ -1718,7 +1718,7 @@ namespace ml::Checklist
             if (g_questPtBrLoaded) return;
             g_questPtBrLoaded = true;
             g_questPtBr.reserve(12288);
-            ForEachTsvRow(L"MasterLooter.questptbr.tsv", L"ML_QUESTPTBR_TSV", "en\t", [](const std::vector<std::string>& cols) {
+            ForEachTsvRow(L"CrimsonQoL.questptbr.tsv", L"ML_QUESTPTBR_TSV", "en\t", [](const std::vector<std::string>& cols) {
                 if (cols.size() < 2 || cols[0].empty() || cols[1].empty()) return;
                 g_questPtBr.emplace(cols[0], cols[1]);
             });

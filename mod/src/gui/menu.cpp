@@ -2202,7 +2202,7 @@ namespace ml::gui
             }
             else say("That preset could not be read.");
         }
-        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.")); ImGui::EndTooltip(); }
+        if (ImGui::BeginItemTooltip()) { ImGui::TextUnformatted(TR("Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to CrimsonQoL.ini. Nothing of the current settings is kept, so back them up first if you want them.")); ImGui::EndTooltip(); }
         ImGui::SameLine();
         if (ConfirmButton("preset.over", "Save over", "Overwrite it?", true))
         {
@@ -2330,10 +2330,10 @@ namespace ml::gui
 
         if (s_said[0] && static_cast<LONG>(s_saidUntil - GetTickCount()) > 0) ImGui::TextColored(kGold, "%s", s_said);
         else if (Paths::DataDir().empty())
-            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin."));
+            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in CrimsonQoL.backups next to the plugin."));
         else
         {
-            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch."),
+            ImGui::TextDisabled(TR("A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of CrimsonQoL.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing CrimsonQoL.ini is put back from that copy at the next launch."),
                                 Paths::DataDirUtf8().c_str());
             ImGui::PushID("datadir");
             if (ImGui::SmallButton(TR("Open folder"))) ShellExecuteW(nullptr, L"open", Paths::DataDir().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -2504,9 +2504,9 @@ namespace ml::gui
                 Text::WriteTemplate();
             if (ImGui::BeginItemTooltip())
             {
-                ImGui::TextUnformatted(TR("Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. "
+                ImGui::TextUnformatted(TR("Writes CrimsonQoL.template.txt beside the plugin, holding every line the menu has shown this session. "
                                           "Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each "
-                                          "record, save it as MasterLooter.<language>.txt, and put that language here."));
+                                          "record, save it as CrimsonQoL.<language>.txt, and put that language here."));
                 ImGui::EndTooltip();
             }
             if (Text::Rejected())
@@ -2896,7 +2896,7 @@ namespace ml::gui
         bool cfgDirty = false;
         ml::ui::Widgets::SectionCardBegin("notices_hud", TR("On-screen notices"), nullptr, g_fontSub, g_scale);
         cfgDirty |= CfgToggle(TR("Show on-screen notices"), &c.showHud,
-                              "Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.");
+                              "Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after CrimsonQoL.ini went missing.");
         cfgDirty |= CfgToggle(TR("Say so on screen when the bag stops taking things"), &c.notifyBagFull,
                               "How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.");
         ml::ui::Widgets::SectionCardEnd(g_scale);
@@ -15579,10 +15579,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                           "Takes effect next launch.\n\nOn, the overlay draws under DLSS frame generation, which needs this mod to hand the game a wrapped swapchain.\n\n"
                           "Off, the overlay draws through the present hook instead. Everything looks the same unless frame generation is on, "
                           "and the mod stays off a path other overlay mods patch as well. Try this if the game will not start alongside another "
-                          "overlay mod; it can be set as WrapSwapChain in MasterLooter.ini without launching the game."))
+                          "overlay mod; it can be set as WrapSwapChain in CrimsonQoL.ini without launching the game."))
                 Settings::MarkDirty();
         }
-        OnOff("Item database", ItemDb::Loaded(), "loaded", "missing MasterLooter.items.tsv");
+        OnOff("Item database", ItemDb::Loaded(), "loaded", "missing CrimsonQoL.items.tsv");
         if (ItemDb::Loaded()) { ImGui::SameLine(); ImGui::TextDisabled(TR("%d items, %d classes, %d tags"), ItemDb::Count(), static_cast<int>(ItemDb::Classes().size()), static_cast<int>(ItemDb::Tags().size())); }
 
         Section(TR("Loot engine"));

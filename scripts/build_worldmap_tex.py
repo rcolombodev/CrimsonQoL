@@ -26,7 +26,7 @@ from extract_0008_probe import read_pamt  # noqa: E402
 PAK_DIR = r"C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert\0012"
 OUT_PNG = os.path.join(REPO_ROOT, "mod", "data", "CrimsonQoL.worldmap.png")
 PREVIEW_PNG = os.path.join(REPO_ROOT, "work", "map_preview", "worldmap_with_coords.png")
-ITEMCOORDS_TSV = os.path.join(REPO_ROOT, "mod", "data", "MasterLooter.itemcoords.tsv")
+ITEMCOORDS_TSV = os.path.join(REPO_ROOT, "mod", "data", "CrimsonQoL.itemcoords.tsv")
 
 TARGET_SIZE = 2048  # 16 tiles * 128 px/tile (4x box-averaged from 8192x8192)
 TILE_OUT = TARGET_SIZE // 16  # 128
@@ -256,7 +256,7 @@ def render_obsidian_pewter(
 def save_zoom_and_overlay_preview(rgb: np.ndarray, out_path: str) -> None:
     """Create a side-by-side verification image:
     Left  (1024x1024): 2x zoom over the dense central road web.
-    Right (1024x1024): full continent with MasterLooter.itemcoords.tsv in muted gold/amber.
+    Right (1024x1024): full continent with CrimsonQoL.itemcoords.tsv in muted gold/amber.
     """
     # Left panel: 512x512 crop over dense central-west road hub, upscaled 2x to 1024x1024
     # Center around pixel (720, 1240) in 2048x2048 (central Pywel road web / Hernand-Kweiden)

@@ -2501,7 +2501,7 @@ namespace ml::loot
                 }
                 Settings::MarkDirty();
                 LOG("[learn] forgot that %s holds %s (%s): a node never pays out equipment, so that was "
-                    "something held nearby when it broke. Removed from [NodeYields] in MasterLooter.ini.",
+                    "something held nearby when it broke. Removed from [NodeYields] in CrimsonQoL.ini.",
                     kv.first.c_str(), it->Label(), it->klass.c_str());
                 continue;
             }
@@ -3118,7 +3118,7 @@ namespace ml::loot
                     Settings::MarkDirty();
                     LOG("[break] %s did not answer the break, so it is not a vein: gathering these instead. "
                         "A vein drops within a frame or two of the swing; this one dropped nothing in %lu ms "
-                        "after the break ran. Written to [NotVeins] in MasterLooter.ini, so it is worked out "
+                        "after the break ran. Written to [NotVeins] in CrimsonQoL.ini, so it is worked out "
                         "once and not again.", b.node, static_cast<unsigned long>(now - events::BreakRanAt(b.eid)));
                 }
                 // Every silent vein is watched for a late drop, not only the
@@ -3436,7 +3436,7 @@ namespace ml::loot
                 const Item* it = ItemDb::ByStringKey(w.yield);
                 LOG("[learn] %s holds %s (%s), from what fell out of it. Your class, tag and item "
                     "rules reach this kind of node from now on, and it is in [NodeYields] in "
-                    "MasterLooter.ini so it is worked out once and not again.",
+                    "CrimsonQoL.ini so it is worked out once and not again.",
                     w.node, it ? it->Label() : w.yield, it ? it->klass.c_str() : "?");
             }
             else if (!g_nodeYield.count(w.node) && g_spillSilent.insert(w.node).second)

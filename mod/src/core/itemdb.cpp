@@ -45,7 +45,7 @@ namespace ml::ItemDb
     {
         std::string text;
         bool fromFile = false;
-        if (!Paths::ReadDataText(L"MasterLooter.items.tsv", L"ML_ITEMS_TSV", text, &fromFile)) return false;
+        if (!Paths::ReadDataText(L"CrimsonQoL.items.tsv", L"ML_ITEMS_TSV", text, &fromFile)) return false;
         g_source = fromFile ? "file next to the plugin" : "built into the plugin";
 
         std::map<std::string, int> classCount, tagCount;
@@ -121,7 +121,7 @@ namespace ml::ItemDb
         g_healCount = healCount;
         g_loaded = !g_items.empty();
         if (g_loaded && !hasRow)
-            LOG_ERR("MasterLooter.items.tsv has no row column; regenerate it with scripts/make_itemdb_tsv.py. Items will be matched by name only.");
+            LOG_ERR("CrimsonQoL.items.tsv has no row column; regenerate it with scripts/make_itemdb_tsv.py. Items will be matched by name only.");
         return g_loaded;
     }
 

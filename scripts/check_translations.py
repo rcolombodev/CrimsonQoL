@@ -1,7 +1,7 @@
 """Check every menu translation against the template.
 
-Reads docs/MasterLooter.template.txt for the set of English strings the menu
-uses, then holds each mod/data/MasterLooter.<lang>.txt up against it the way
+Reads docs/CrimsonQoL.template.txt for the set of English strings the menu
+uses, then holds each mod/data/CrimsonQoL.<lang>.txt up against it the way
 Text::Load in the plugin does: unescape both sides, split on the first tab,
 and refuse any line whose printf placeholders differ from the English.
 
@@ -25,7 +25,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE = os.path.join(HERE, "..", "docs", "MasterLooter.template.txt")
+TEMPLATE = os.path.join(HERE, "..", "docs", "CrimsonQoL.template.txt")
 DATA = os.path.join(HERE, "..", "mod", "data")
 
 SPEC_END = "diouxXeEfgGaAcspn%"
@@ -109,7 +109,7 @@ def template_keys():
 
 
 def check(path, keys, want_gaps=False, want_untranslated=False):
-    lang = os.path.basename(path)[len("MasterLooter."):-len(".txt")]
+    lang = os.path.basename(path)[len("CrimsonQoL."):-len(".txt")]
     recs, notes = read_records(path)
     if recs is None:
         print("%s: %s" % (lang, notes[0]))
@@ -247,9 +247,9 @@ def main(argv):
             break
         argv = argv[1:]
     keys = template_keys()
-    paths = sorted(glob.glob(os.path.join(DATA, "MasterLooter.*.txt")))
+    paths = sorted(glob.glob(os.path.join(DATA, "CrimsonQoL.*.txt")))
     if argv:
-        paths = [os.path.join(DATA, "MasterLooter.%s.txt" % a) for a in argv]
+        paths = [os.path.join(DATA, "CrimsonQoL.%s.txt" % a) for a in argv]
     if not want_gaps:
         print("template: %d strings" % len(keys))
     ok = check_counts(len(keys)) if (not want_gaps and not want_untranslated) else True

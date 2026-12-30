@@ -1,13 +1,13 @@
 """Hold the INI Master metadata up against the code that reads the ini.
 
-mod/data/MasterLooter.inimeta is compiled into the plugin as the INIMETA
+mod/data/CrimsonQoL.inimeta is compiled into the plugin as the INIMETA
 resource, and INI Master shows people what it says: the type of each key, its
 default, its range and its help. None of that is read from the code, so every
 new key, changed default or new clamp has to be copied across by hand, and a
 copy that is wrong does not fail anywhere. This is the check that it was
 copied.
 
-The code is the authority. For every key in [MasterLooter]:
+The code is the authority. For every key in [CrimsonQoL] (legacy [MasterLooter] in unedited inimeta):
 
   - Serialize() in settings.cpp writes it, so it must be in the metadata,
     and every key in the metadata must be one ApplyGeneral() reads.
@@ -39,7 +39,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-META = os.path.join(ROOT, "mod", "data", "MasterLooter.inimeta")
+META = os.path.join(ROOT, "mod", "data", "CrimsonQoL.inimeta")
 SETTINGS_CPP = os.path.join(ROOT, "mod", "src", "core", "settings.cpp")
 SETTINGS_H = os.path.join(ROOT, "mod", "src", "core", "settings.h")
 MENU_CPP = os.path.join(ROOT, "mod", "src", "gui", "menu.cpp")
@@ -157,7 +157,8 @@ def main():
     written = parse_written(cpp)
     defaults = parse_defaults(h)
     meta = load_meta()
-    keys = meta["sections"]["MasterLooter"]["keys"]
+    sec = meta["sections"].get("CrimsonQoL") or meta["sections"]["MasterLooter"]
+    keys = sec["keys"]
     errors, notes = [], []
 
     if defaults.get("configVersion") != fresh_version(cpp):

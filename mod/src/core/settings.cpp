@@ -497,10 +497,12 @@ namespace ml::Settings
         return true;
     }
 
-    // One key out of [MasterLooter], read the way ParseInto reads it but
-    // without ApplyGeneral, whose complaints about a bad key would otherwise
-    // be logged twice at every launch. An empty or missing ini falls back to
-    // the AppData recovery mirror (or legacy copy) exactly as Load does.
+    // One key out of [CrimsonQoL] (falling back to legacy [MasterLooter] when
+    // absent, with [CrimsonQoL] always winning), read the way ParseInto reads
+    // it but without ApplyGeneral, whose complaints about a bad key would
+    // otherwise be logged twice at every launch. An empty or missing ini falls
+    // back to legacy MasterLooter.ini or the AppData recovery mirror exactly
+    // as Load does.
     bool PeekLogFolder()
     {
         std::string text;
@@ -508,10 +510,16 @@ namespace ml::Settings
         if (!present)
         {
             text.clear();
+            present = ReadWhole(Paths::File(L"MasterLooter.ini"), text) &&
+                      text.find_first_not_of(" \t\r\n") != std::string::npos;
+        }
+        if (!present)
+        {
+            text.clear();
             if (!ReadCopyFallback(text)) return false;
         }
         std::string section;
-        bool on = false;
+        bool hasCurrent = false, onCurrent = false, onLegacy = false;
         size_t pos = 0;
         while (pos < text.size())
         {
@@ -521,12 +529,15 @@ namespace ml::Settings
             pos = nl + 1;
             if (line.empty() || line[0] == ';' || line[0] == '#') continue;
             if (line.front() == '[' && line.back() == ']') { section = line.substr(1, line.size() - 2); continue; }
-            if (section != "MasterLooter") continue;
+            const bool isCurrent = (section == "CrimsonQoL");
+            if (!isCurrent && section != "MasterLooter") continue;
             const size_t eq = line.find('=');
             if (eq == std::string::npos || Trim(line.substr(0, eq)) != "LogFolder") continue;
-            on = Flag(Trim(line.substr(eq + 1)));   // the last one wins, as in Load
+            const bool val = Flag(Trim(line.substr(eq + 1)));   // the last one wins, as in Load
+            if (isCurrent) { onCurrent = val; hasCurrent = true; }
+            else onLegacy = val;
         }
-        return on;
+        return hasCurrent ? onCurrent : onLegacy;
     }
     // Bring the AppData recovery mirror in line with the ini in bin64, when
     // there is one and the two differ. Only the copy of the plugin that owns
@@ -671,6 +682,8 @@ namespace ml::Settings
     static void ParseInto(const std::string& text, Config& c)
     {
         std::string section;
+        std::vector<std::pair<std::string, std::string>> legacyGeneral;
+        std::vector<std::pair<std::string, std::string>> currentGeneral;
         size_t pos = 0;
         while (pos < text.size())
         {
@@ -685,7 +698,8 @@ namespace ml::Settings
             const std::string k = Trim(line.substr(0, eq));
             const std::string v = Trim(line.substr(eq + 1));
             if (k.empty()) continue;
-            if (section == "MasterLooter") ApplyGeneral(c, k, v);
+            if (section == "CrimsonQoL") currentGeneral.emplace_back(k, v);
+            else if (section == "MasterLooter") legacyGeneral.emplace_back(k, v);
             else if (section == "Classes") c.classRule[k] = atoi(v.c_str()) != 0 ? 1 : 0;
             else if (section == "ClassFloors") { const int f = atoi(v.c_str()); if (f > 0) c.classFloor[k] = std::min(f, kMaxFloor); }
             else if (section == "ClassMultipliers") { const int m = atoi(v.c_str()); if (m >= 2) c.classMult[k] = std::min(m, kMaxClassMult); }
@@ -699,6 +713,10 @@ namespace ml::Settings
             else if (section == "Tags") { const int r = atoi(v.c_str()); if (r == 1 || r == -1) c.tagRule[k] = r; }
             else if (section == "Items") { const int r = atoi(v.c_str()); const unsigned long key = strtoul(k.c_str(), nullptr, 10); if (key && (r == 1 || r == -1)) c.itemRule[static_cast<uint32_t>(key)] = r; }
         }
+        // Apply legacy [MasterLooter] first so [CrimsonQoL] always takes
+        // precedence regardless of section order in the file.
+        for (const auto& kv : legacyGeneral) ApplyGeneral(c, kv.first, kv.second);
+        for (const auto& kv : currentGeneral) ApplyGeneral(c, kv.first, kv.second);
     }
 
     // Ranges beyond the scan range can never trigger, so they are pulled in
@@ -1344,8 +1362,15 @@ namespace ml::Settings
         if (!present)
         {
             text.clear();
-            if (ReadCopyFallback(text, &g_copySource)) { present = true; g_fromCopy = true; }
-            else text.clear();
+            if (ReadWhole(Paths::File(L"MasterLooter.ini"), text) &&
+                text.find_first_not_of(" \t\r\n") != std::string::npos)
+                present = true;
+            else
+            {
+                text.clear();
+                if (ReadCopyFallback(text, &g_copySource)) { present = true; g_fromCopy = true; }
+                else text.clear();
+            }
         }
         if (present) ParseInto(text, c);
         if (!present || (c.language.empty() && text.find("\nLanguage=") == std::string::npos && text.rfind("Language=", 0) != 0))
@@ -1408,9 +1433,9 @@ namespace ml::Settings
     {
         std::string s;
         char b[512];
-        s += "; Master Looter settings. Edited live from the in-game menu (Insert by default);\n";
+        s += "; CrimsonQoL settings. Edited live from the in-game menu (Insert by default);\n";
         s += "; hand edits are picked up within a second while the game runs.\n";
-        s += "[MasterLooter]\n";
+        s += "[CrimsonQoL]\n";
         snprintf(b, sizeof b, "Enabled=%d\nMenuKey=%d\nShowHud=%d\nNotifyBagFull=%d\nKeyToggle=%d\nKeyBurst=%d\nKeyWatch=%d\n",
                  c.enabled, c.menuKey, c.showHud, c.notifyBagFull, c.keyToggle, c.keyBurst, c.keyWatch); s += b;
         snprintf(b, sizeof b, "NotifyAutoStore=%d\nPetLootToStorage=%d\n", c.notifyAutoStore, c.petLootToStorage); s += b;

@@ -7,7 +7,7 @@ Reads offline game static-info tables and EN/PT-BR localization tables:
   - extracted/0030/gamedata              (PT-BR .paloc)
 
 Emits one deterministic UTF-8 (no BOM, LF) TSV catalog:
-  mod/data/MasterLooter.trade.tsv
+  mod/data/CrimsonQoL.trade.tsv
 
 Record types:
   O  store_key  store_strkey  node_key  char_key  npc_key  outpost_en  outpost_ptbr  region_en  region_ptbr  guild_en  guild_ptbr  manager_en  manager_ptbr  loc_spoiler  is_wild
@@ -33,7 +33,7 @@ BASE_GD = os.path.join(ROOT, "extracted", "0008", "gamedata")
 DLC_GD = os.path.join(ROOT, "extracted-probe", "dlc_01", "0008", "gamedata")
 EN_LOC = os.path.join(ROOT, "extracted", "0020", "gamedata")
 PT_LOC = os.path.join(ROOT, "extracted", "0030", "gamedata")
-OUT_TSV = os.path.join(ROOT, "mod", "data", "MasterLooter.trade.tsv")
+OUT_TSV = os.path.join(ROOT, "mod", "data", "CrimsonQoL.trade.tsv")
 
 DIGIT_LOC_RE = re.compile(rb"\d{12,20}")
 

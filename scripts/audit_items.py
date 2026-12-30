@@ -94,11 +94,11 @@ def dev_reason(sk, name, leaf):
 
 
 def main():
-    items = tsv(os.path.join(MDATA, "MasterLooter.items.tsv"))
+    items = tsv(os.path.join(MDATA, "CrimsonQoL.items.tsv"))
     tagged = {r["string_key"]: r for r in csvrows(os.path.join(DATA, "items_tagged.csv"))}
     sources = {r["string_key"]: r for r in csvrows(os.path.join(DATA, "item_sources.csv"))}
-    nodes = tsv(os.path.join(MDATA, "MasterLooter.nodes.tsv"))
-    creatures = tsv(os.path.join(MDATA, "MasterLooter.creatures.tsv"))
+    nodes = tsv(os.path.join(MDATA, "CrimsonQoL.nodes.tsv"))
+    creatures = tsv(os.path.join(MDATA, "CrimsonQoL.creatures.tsv"))
     by_sk = {r["string_key"]: r for r in items}
     by_name = collections.defaultdict(list)
     for r in items:

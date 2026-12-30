@@ -2,8 +2,8 @@
 """Offline builder for CrimsonQoL v1.7.1 Stage 3 Pin Catalog v2.
 
 Reads:
-  - mod/data/MasterLooter.itemcoords.tsv (3,380 rows)
-  - mod/data/MasterLooter.items.tsv
+  - mod/data/CrimsonQoL.itemcoords.tsv (3,380 rows)
+  - mod/data/CrimsonQoL.items.tsv
   - extracted/0008/gamedata/ (base) + extracted-probe/dlc_01/0008/gamedata/ (or extracted-dlc_01)
   - extracted/0020/gamedata/region.paloc (official English region names)
   - Crimson Desert/0012 (PAMT/PAZ):
@@ -11,8 +11,8 @@ Reads:
       * ui/texture/image/worldmapfog/bitmap_region.dds (3488x3488 uint16, 10 m/px)
 
 Writes ONLY under work/pins_v2/ (never modifies mod/data/* or mod/src/*):
-  - work/pins_v2/MasterLooter.itemcoords.v2.tsv
-  - work/pins_v2/MasterLooter.sealed_challenges.v2.tsv
+  - work/pins_v2/CrimsonQoL.itemcoords.v2.tsv
+  - work/pins_v2/CrimsonQoL.sealed_challenges.v2.tsv
   - work/pins_v2/build_itemcoords_v2_stats.json
 """
 
@@ -45,12 +45,12 @@ if not os.path.exists(cdtables.DLC_GAMEDATA):
 GAME_DIR = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Crimson Desert")
 PAK_0012 = GAME_DIR / "0012"
 
-ITEMCOORDS_IN = REPO_ROOT / "mod" / "data" / "MasterLooter.itemcoords.tsv"
-ITEMS_IN = REPO_ROOT / "mod" / "data" / "MasterLooter.items.tsv"
+ITEMCOORDS_IN = REPO_ROOT / "mod" / "data" / "CrimsonQoL.itemcoords.tsv"
+ITEMS_IN = REPO_ROOT / "mod" / "data" / "CrimsonQoL.items.tsv"
 
 OUT_DIR = REPO_ROOT / "work" / "pins_v2"
-OUT_ITEMCOORDS = OUT_DIR / "MasterLooter.itemcoords.v2.tsv"
-OUT_SEALED = OUT_DIR / "MasterLooter.sealed_challenges.v2.tsv"
+OUT_ITEMCOORDS = OUT_DIR / "CrimsonQoL.itemcoords.v2.tsv"
+OUT_SEALED = OUT_DIR / "CrimsonQoL.sealed_challenges.v2.tsv"
 OUT_STATS = OUT_DIR / "build_itemcoords_v2_stats.json"
 
 # Calibrated 0012 worldmap bounds (North-Up)
@@ -520,14 +520,14 @@ def main() -> int:
             "ref_id": ref_id_str,
         })
 
-    # Write work/pins_v2/MasterLooter.itemcoords.v2.tsv
+    # Write work/pins_v2/CrimsonQoL.itemcoords.v2.tsv
     cols = ["key", "source", "layer", "x", "y", "z", "y_trusted", "region_id", "region_en", "ref_id"]
     with OUT_ITEMCOORDS.open("w", encoding="utf-8", newline="\n") as f:
         w = csv.DictWriter(f, fieldnames=cols, delimiter="\t", lineterminator="\n")
         w.writeheader()
         w.writerows(final_rows)
 
-    # Write work/pins_v2/MasterLooter.sealed_challenges.v2.tsv
+    # Write work/pins_v2/CrimsonQoL.sealed_challenges.v2.tsv
     sealed_cols = ["item_key", "source_table", "ref_id", "challenge_group"]
     with OUT_SEALED.open("w", encoding="utf-8", newline="\n") as f:
         w = csv.DictWriter(f, fieldnames=sealed_cols, delimiter="\t", lineterminator="\n")

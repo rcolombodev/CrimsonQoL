@@ -7,7 +7,7 @@ and every one of those paths is a row of GimmickInfo. That row names the node
 and tags what kind of gathering it is, which is exactly what the Plants, Ore,
 Stone and Wood switches need.
 
-Writes mod/data/MasterLooter.nodes.tsv: prefab basename, kind, item string key
+Writes mod/data/CrimsonQoL.nodes.tsv: prefab basename, kind, item string key
 when the name gives one, the row's own name, whether the kind came from the
 game's own tag, and whether the node breaks. The plugin compiles it in.
 
@@ -33,7 +33,7 @@ import cdtables
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
-OUT = os.path.join(HERE, "..", "mod", "data", "MasterLooter.nodes.tsv")
+OUT = os.path.join(HERE, "..", "mod", "data", "CrimsonQoL.nodes.tsv")
 
 # Tags the game puts on a gimmick row, mapped to the switch that owns them.
 # A crop or a fruit is picked up as a ground item whether it is on the plant or

@@ -98,7 +98,7 @@ namespace ml::CreatureDb
     {
         std::string text;
         bool fromFile = false;
-        if (!Paths::ReadDataText(L"MasterLooter.creatures.tsv", L"ML_CREATURES_TSV", text, &fromFile)) return false;
+        if (!Paths::ReadDataText(L"CrimsonQoL.creatures.tsv", L"ML_CREATURES_TSV", text, &fromFile)) return false;
         g_source = fromFile ? "file next to the plugin" : "built into the plugin";
         bool header = true;
         size_t pos = 0;

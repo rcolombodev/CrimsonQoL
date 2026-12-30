@@ -499,7 +499,7 @@ static void NotVeins()
 {
     const std::wstring ini = Paths::File(L"CrimsonQoL.ini");
     Check(WriteText(ini,
-        "[MasterLooter]\r\nConfigVersion=9\r\n\r\n"
+        "[CrimsonQoL]\r\nConfigVersion=9\r\n\r\n"
         "[NotVeins]\r\n"
         "object/gimmick/mine/gimmick_mine_copperstone_place_01.prefab=1\r\n"
         "object/gimmick/mine/rock_b_0011.prefab=2\r\n"
@@ -511,54 +511,92 @@ static void NotVeins()
     Check(c.notVeins.count("object/gimmick/mine/rock_b_0011.prefab") == 1, "a =2 line is kept");
     Check(!c.notVeins.count("object/gimmick/mine/rock_b_0012.prefab"), "a =0 line is ignored");
     Check(!c.pauseAtHome, "PauseAtHome is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nPauseAtHome=1\r\n"), "the second test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nPauseAtHome=1\r\n"), "the second test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().pauseAtHome, "PauseAtHome=1 in the ini turns it on");
     Check(!Settings::Snapshot().pauseMounted, "PauseWhenMounted is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nPauseWhenMounted=1\r\n"), "the third test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nPauseWhenMounted=1\r\n"), "the third test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().pauseMounted, "PauseWhenMounted=1 in the ini turns it on");
     Check(!Settings::Snapshot().dropRefusedChests, "DropRefusedChests is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nDropRefusedChests=1\r\n"), "the DropRefusedChests test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nDropRefusedChests=1\r\n"), "the DropRefusedChests test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().dropRefusedChests, "DropRefusedChests=1 in the ini turns it on");
     Check(!Settings::Snapshot().dropRefused, "DropRefusedChests=1 leaves Drop refused loot from bodies off");
     Check(Settings::Snapshot().minFoodHealth == 0, "MinFoodHealth is 0 when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nMinFoodHealth=300\r\n"), "the MinFoodHealth test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nMinFoodHealth=300\r\n"), "the MinFoodHealth test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().minFoodHealth == 300, "MinFoodHealth=300 in the ini sets the floor");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nMinFoodHealth=-5\r\n"), "the negative MinFoodHealth test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nMinFoodHealth=-5\r\n"), "the negative MinFoodHealth test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().minFoodHealth == 0, "a negative MinFoodHealth reads as off");
     Check(!Settings::Snapshot().hideItemLog, "HideItemLog is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nHideItemLog=1\r\n"), "the HideItemLog test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nHideItemLog=1\r\n"), "the HideItemLog test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().hideItemLog, "HideItemLog=1 in the ini turns it on");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\n\r\n[Items]\r\nHideItemLog=1\r\n"), "the misplaced HideItemLog ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\n\r\n[Items]\r\nHideItemLog=1\r\n"), "the misplaced HideItemLog ini is written");
     Settings::Load();
-    Check(!Settings::Snapshot().hideItemLog, "HideItemLog outside [MasterLooter] does nothing");
+    Check(!Settings::Snapshot().hideItemLog, "HideItemLog outside [CrimsonQoL] does nothing");
     Check(!Settings::Snapshot().skipCarriedGear, "SkipCarriedGear is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nSkipCarriedGear=1\r\n"), "the SkipCarriedGear test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nSkipCarriedGear=1\r\n"), "the SkipCarriedGear test ini is written");
     Settings::Load();
     Check(Settings::Snapshot().skipCarriedGear, "SkipCarriedGear=1 in the ini turns it on");
     Check(!Settings::Snapshot().logFolder && !Settings::PeekLogFolder(), "LogFolder is off when the ini does not name it");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\nLogFolder=1\r\n"), "the LogFolder test ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nLogFolder=1\r\n"), "the LogFolder test ini is written");
     Check(Settings::PeekLogFolder(), "the early peek reads LogFolder=1 before any load");
     Settings::Load();
     Check(Settings::Snapshot().logFolder, "LogFolder=1 in the ini turns it on");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\n\r\n[Items]\r\nLogFolder=1\r\n"), "the misplaced LogFolder ini is written");
-    Check(!Settings::PeekLogFolder(), "the early peek ignores LogFolder outside [MasterLooter], as Load does");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\n\r\n[Items]\r\nLogFolder=1\r\n"), "the misplaced LogFolder ini is written");
+    Check(!Settings::PeekLogFolder(), "the early peek ignores LogFolder outside [CrimsonQoL], as Load does");
+
+    // Legacy [MasterLooter] INI fallback & precedence tests
+    Check(WriteText(ini,
+        "[MasterLooter]\r\nConfigVersion=9\r\nPauseAtHome=1\r\nMinFoodHealth=250\r\n"
+        "SkipCarriedGear=1\r\nLogFolder=1\r\n"), "the legacy-only [MasterLooter] ini is written");
+    Check(Settings::PeekLogFolder(), "PeekLogFolder reads LogFolder=1 from legacy [MasterLooter]");
+    Settings::Load();
+    Check(Settings::Snapshot().pauseAtHome, "legacy-only [MasterLooter] loads PauseAtHome=1");
+    Check(Settings::Snapshot().minFoodHealth == 250, "legacy-only [MasterLooter] loads MinFoodHealth=250");
+    Check(Settings::Snapshot().skipCarriedGear, "legacy-only [MasterLooter] loads SkipCarriedGear=1");
+    Check(Settings::Snapshot().logFolder, "legacy-only [MasterLooter] loads LogFolder=1");
+
+    // Both sections present with [MasterLooter] AFTER [CrimsonQoL]: [CrimsonQoL] must win
+    // on shared keys while legacy-only keys are still loaded.
+    Check(WriteText(ini,
+        "[CrimsonQoL]\r\nConfigVersion=9\r\nPauseAtHome=1\r\nMinFoodHealth=450\r\nLogFolder=1\r\n\r\n"
+        "[MasterLooter]\r\nConfigVersion=9\r\nPauseAtHome=0\r\nMinFoodHealth=100\r\nLogFolder=0\r\n"
+        "SkipCarriedGear=1\r\nHideItemLog=1\r\n"), "the mixed [CrimsonQoL]+[MasterLooter] ini is written");
+    Check(Settings::PeekLogFolder(), "PeekLogFolder prefers [CrimsonQoL] over trailing [MasterLooter]");
+    Settings::Load();
+    Check(Settings::Snapshot().pauseAtHome, "[CrimsonQoL] PauseAtHome=1 beats trailing [MasterLooter] PauseAtHome=0");
+    Check(Settings::Snapshot().minFoodHealth == 450, "[CrimsonQoL] MinFoodHealth=450 beats trailing [MasterLooter] 100");
+    Check(Settings::Snapshot().logFolder, "[CrimsonQoL] LogFolder=1 beats trailing [MasterLooter] LogFolder=0");
+    Check(Settings::Snapshot().skipCarriedGear, "legacy-only SkipCarriedGear=1 still loads alongside [CrimsonQoL]");
+    Check(Settings::Snapshot().hideItemLog, "legacy-only HideItemLog=1 still loads alongside [CrimsonQoL]");
+
+    // Saving migrates the file cleanly to [CrimsonQoL] with no [MasterLooter] duplicate.
+    Settings::Claim();
+    Settings::Save();
+    {
+        std::string saved;
+        FILE* sf = _wfopen(ini.c_str(), L"rb");
+        if (sf) { char buf[4096]; size_t n; while ((n = fread(buf, 1, sizeof buf, sf)) > 0) saved.append(buf, n); fclose(sf); }
+        Check(saved.find("[CrimsonQoL]\n") != std::string::npos, "Save writes [CrimsonQoL] header");
+        Check(saved.find("[MasterLooter]") == std::string::npos, "Save leaves no stale [MasterLooter] header");
+        Check(saved.find("MinFoodHealth=450\n") != std::string::npos, "Save preserves [CrimsonQoL] MinFoodHealth=450");
+    }
+
     DeleteFileW(ini.c_str());
 }
 
 static void ClassMultipliers()
 {
     const std::wstring ini = Paths::File(L"CrimsonQoL.ini");
-    Check(WriteText(ini, "[MasterLooter]\r\nConfigVersion=9\r\n"), "the multiplier-free ini is written");
+    Check(WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\n"), "the multiplier-free ini is written");
     Settings::Load();
     Check(Settings::Snapshot().classMult.empty(), "no class is multiplied when the ini names none");
     Check(WriteText(ini,
-        "[MasterLooter]\r\nConfigVersion=9\r\n\r\n"
+        "[CrimsonQoL]\r\nConfigVersion=9\r\n\r\n"
         "[ClassMultipliers]\r\n"
         "ore=3\r\n"
         "stone=1\r\n"
@@ -1343,7 +1381,7 @@ static void SetTrackerTests()
     ItemDb::Load();
     Checklist::Preload();
     const auto& sets = Checklist::ItemSets();
-    Check(!sets.empty(), "item sets are loaded from MasterLooter.itemsets.tsv");
+    Check(!sets.empty(), "item sets are loaded from CrimsonQoL.itemsets.tsv");
     bool ok = !sets.empty();
     for (const auto& s : sets) if (s.itemKeys.empty()) { ok = false; break; }
     Check(ok, "every shipped set has pieces");
@@ -2287,10 +2325,10 @@ static void AuditRegressionTests()
         Check(IsCatchAllowedForCat2(0x05, true), "Audit: identified cat2=0x05 catch allowed");
         Check(IsCatchAllowedForCat2(0x09, false), "Audit: cat2=0x09 catch behavior unchanged");
 
-        // Verify MasterLooter.nodes.tsv no longer lists gimmick_item_poop_spawn_0001.
+        // Verify CrimsonQoL.nodes.tsv no longer lists gimmick_item_poop_spawn_0001.
         std::string nodesText;
-        FILE* nf = std::fopen("mod/data/MasterLooter.nodes.tsv", "rb");
-        if (!nf) nf = std::fopen("../data/MasterLooter.nodes.tsv", "rb");
+        FILE* nf = std::fopen("mod/data/CrimsonQoL.nodes.tsv", "rb");
+        if (!nf) nf = std::fopen("../data/CrimsonQoL.nodes.tsv", "rb");
         if (nf)
         {
             char buf[4096];
@@ -2298,7 +2336,7 @@ static void AuditRegressionTests()
             while ((nr = std::fread(buf, 1, sizeof buf, nf)) > 0) nodesText.append(buf, nr);
             std::fclose(nf);
             Check(nodesText.find("gimmick_item_poop_spawn_0001") == std::string::npos,
-                  "Audit: MasterLooter.nodes.tsv excludes gimmick_item_poop_spawn_0001");
+                  "Audit: CrimsonQoL.nodes.tsv excludes gimmick_item_poop_spawn_0001");
         }
     }
 
@@ -2499,8 +2537,8 @@ static void AuditRegressionTests()
               !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_basic_horse_bag.prefab"),
               "Audit: preserves yielding gimmick_item_basic_horse_bag as normal loot");
 
-        FILE* nf = std::fopen("mod/data/MasterLooter.nodes.tsv", "rb");
-        if (!nf) nf = std::fopen("../data/MasterLooter.nodes.tsv", "rb");
+        FILE* nf = std::fopen("mod/data/CrimsonQoL.nodes.tsv", "rb");
+        if (!nf) nf = std::fopen("../data/CrimsonQoL.nodes.tsv", "rb");
         std::string nodesContent;
         if (nf)
         {
@@ -2511,7 +2549,7 @@ static void AuditRegressionTests()
         }
         Check(nodesContent.find("gimmick_breakable_ex_dpf_herbsack_02\t") != std::string::npos &&
               nodesContent.find("gimmick_breakable_sack_13\t") != std::string::npos,
-              "Audit: MasterLooter.nodes.tsv includes herbsack_02 and sack_13 rows");
+              "Audit: CrimsonQoL.nodes.tsv includes herbsack_02 and sack_13 rows");
     }
 }
 
@@ -2599,14 +2637,14 @@ static void RosterSyncTests()
         }
     }
 
-    // 5. All 14 new Group A pets present in Checklist, LocPack, and MasterLooter.itemicons.tsv
+    // 5. All 14 new Group A pets present in Checklist, LocPack, and CrimsonQoL.itemicons.tsv
     {
         const uint32_t groupA[14] = {
             1000368u, 1002271u, 1000369u, 1000370u, 1000371u, 1002900u, 1001855u, 1001856u,
             1000335u, 1000336u, 1000338u, 1002899u, 1001853u, 1001854u
         };
-        FILE* f = std::fopen("mod/data/MasterLooter.itemicons.tsv", "rb");
-        if (!f) f = std::fopen("../data/MasterLooter.itemicons.tsv", "rb");
+        FILE* f = std::fopen("mod/data/CrimsonQoL.itemicons.tsv", "rb");
+        if (!f) f = std::fopen("../data/CrimsonQoL.itemicons.tsv", "rb");
         std::string iconsText;
         if (f)
         {
@@ -2621,7 +2659,7 @@ static void RosterSyncTests()
             Check(Checklist::FindPet(sk) != nullptr, "Roster: Group A pet loaded in Checklist::Pets");
             char needle[32];
             snprintf(needle, sizeof needle, "\n%u\tcd_portrait_petimage_", sk);
-            Check(iconsText.find(needle) != std::string::npos, "Roster: Group A pet present in MasterLooter.itemicons.tsv");
+            Check(iconsText.find(needle) != std::string::npos, "Roster: Group A pet present in CrimsonQoL.itemicons.tsv");
         }
         Check(LocPack::Load("en"), "Roster: LocPack eng loaded for Group A check");
         const auto* ashen = LocPack::FindPet(0x82000000u | 1000335u);
@@ -3712,7 +3750,7 @@ static void V170ProfilesAndModesTests(const std::wstring& appdata)
               "v10 fresh install: DetectMode() == AppMode::TrackerOnly");
 
         // 2b. Legacy ConfigVersion=9 (Enabled=1 / omitted legacy defaults) -> preserved + bumped to 10
-        Check(writeTextW(iniPath, "[MasterLooter]\r\nConfigVersion=9\r\nEnabled=1\r\n"),
+        Check(writeTextW(iniPath, "[CrimsonQoL]\r\nConfigVersion=9\r\nEnabled=1\r\n"),
               "write legacy v9 Enabled=1 ini");
         Settings::Load();
         Config upg = Settings::Snapshot();
@@ -3727,7 +3765,7 @@ static void V170ProfilesAndModesTests(const std::wstring& appdata)
 
         // 2c. Minimal hand-written v9 tracker-only INI -> stays TrackerOnly + migrates cleanly to 10
         Check(writeTextW(iniPath,
-                         "[MasterLooter]\r\nConfigVersion=9\r\nEnabled=0\r\nKeyToggle=0\r\nKeyBurst=0\r\nBagMaxSlots=0\r\nStorageMaxSlots=0\r\n"),
+                         "[CrimsonQoL]\r\nConfigVersion=9\r\nEnabled=0\r\nKeyToggle=0\r\nKeyBurst=0\r\nBagMaxSlots=0\r\nStorageMaxSlots=0\r\n"),
               "write minimal hand-written v9 tracker-only ini");
         Settings::Load();
         Config minTracker = Settings::Snapshot();
@@ -3956,7 +3994,7 @@ static void V170ProfilesAndModesTests(const std::wstring& appdata)
                     if (!data.empty()) fwrite(data.data(), 1, data.size(), f);
                 };
                 putU32(5u); // legacy 5-entry count
-                putEntry("CrimsonQoL.ini", "[MasterLooter]\nConfigVersion=9\nEnabled=0\nKeyToggle=0\nKeyBurst=0\nBagMaxSlots=0\nStorageMaxSlots=0\n");
+                putEntry("CrimsonQoL.ini", "[CrimsonQoL]\nConfigVersion=9\nEnabled=0\nKeyToggle=0\nKeyBurst=0\nBagMaxSlots=0\nStorageMaxSlots=0\n");
                 putEntry("CrimsonQoL.checklist.tsv",
                          "# MasterLooter Checklist progression\n#NO_LEGACY_IMPORT\t1\nkey\tseen\tmanual\tfound\n" +
                          std::to_string(testKey) + "\t1\t-1\t1700000000\n");
@@ -4047,7 +4085,7 @@ static void IniBackupMirrorTests(const std::wstring& appdata)
     DeleteFileW(backupPath.c_str());
     DeleteFileW(legacyPath.c_str());
     Check(writeTextW(backupPath,
-                     "[MasterLooter]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=23.5\r\nBagMaxSlots=1460\r\nStorageMaxSlots=1460\r\n"),
+                     "[CrimsonQoL]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=23.5\r\nBagMaxSlots=1460\r\nStorageMaxSlots=1460\r\n"),
           "IniMirror: wrote backup mirror for restore test");
     Check(Settings::PeekLogFolder(),
           "IniMirror: PeekLogFolder() reads CrimsonQoL.ini.backup when primary is missing");
@@ -4073,7 +4111,7 @@ static void IniBackupMirrorTests(const std::wstring& appdata)
     DeleteFileW(iniPath.c_str());
     DeleteFileW(backupPath.c_str());
     Check(writeTextW(legacyPath,
-                     "[MasterLooter]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=19.0\r\n"),
+                     "[CrimsonQoL]\r\nConfigVersion=10\r\nEnabled=1\r\nLogFolder=1\r\nScanRange=19.0\r\n"),
           "IniMirror: wrote legacy DataDir()\\CrimsonQoL.ini");
     Check(Settings::PeekLogFolder(),
           "IniMirror: PeekLogFolder() falls back to legacy DataDir()\\CrimsonQoL.ini");
@@ -4099,7 +4137,7 @@ static void IniBackupMirrorTests(const std::wstring& appdata)
     }
 
     // 5. Save() and RefreshCopy() write .ini.backup, clean stale legacy copy, and never delete primary
-    Check(writeTextW(legacyPath, "[MasterLooter]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
+    Check(writeTextW(legacyPath, "[CrimsonQoL]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
           "IniMirror: re-created stale legacy copy before Save()");
     Settings::Save();
     {
@@ -4112,7 +4150,7 @@ static void IniBackupMirrorTests(const std::wstring& appdata)
               "IniMirror: Save() removes stale legacy DataDir()\\CrimsonQoL.ini");
     }
 
-    Check(writeTextW(legacyPath, "[MasterLooter]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
+    Check(writeTextW(legacyPath, "[CrimsonQoL]\r\nConfigVersion=10\r\nScanRange=12.0\r\n"),
           "IniMirror: re-created stale legacy copy before Load()/RefreshCopy()");
     Settings::Load();
     Check(existsW(iniPath) && existsW(backupPath) && !existsW(legacyPath),
@@ -4856,7 +4894,7 @@ static void BondsV170Tests(const std::wstring& appdata)
                     if (!data.empty()) std::fwrite(data.data(), 1, data.size(), f);
                 };
                 putU32(6u);
-                putEntry("CrimsonQoL.ini", "[MasterLooter]\nConfigVersion=10\nEnabled=0\n");
+                putEntry("CrimsonQoL.ini", "[CrimsonQoL]\nConfigVersion=10\nEnabled=0\n");
                 putEntry("CrimsonQoL.checklist.tsv", "# MasterLooter Checklist progression\n#NO_LEGACY_IMPORT\t1\nkey\tseen\tmanual\tfound\n");
                 putEntry("CrimsonQoL.pins.tsv", "");
                 putEntry("CrimsonQoL.opened_chests.tsv", "# MasterLooter Opened Chests\nx\ty\tz\tkey\tname\n10.0\t2.0\t20.0\t0\tPreBondsChest\n");
@@ -5042,7 +5080,7 @@ static void V170LiveFixTests()
               "Bonds facility_hint: spot-checked PT-BR and EN returns match expected labels");
     }
 
-    // 4. Singular/plural PT-BR keys and zero duplicate keys in MasterLooter.pt-br.txt
+    // 4. Singular/plural PT-BR keys and zero duplicate keys in CrimsonQoL.pt-br.txt
     {
         Text::Load("pt-br");
         Check(strcmp(TR("Employable"), "Contratáveis") == 0 &&
@@ -5058,8 +5096,8 @@ static void V170LiveFixTests()
 
         std::string ptRaw;
         bool fromFile = false;
-        Check(Paths::ReadDataText(L"MasterLooter.pt-br.txt", L"ML_LANG_PT_BR", ptRaw, &fromFile),
-              "MasterLooter.pt-br.txt readable for duplicate-key audit");
+        Check(Paths::ReadDataText(L"CrimsonQoL.pt-br.txt", L"ML_LANG_PT_BR", ptRaw, &fromFile),
+              "CrimsonQoL.pt-br.txt readable for duplicate-key audit");
         std::unordered_set<std::string> seenKeys;
         int dupCount = 0;
         size_t pos = 0;
@@ -5076,7 +5114,7 @@ static void V170LiveFixTests()
             if (!seenKeys.insert(key).second) ++dupCount;
         }
         Check(dupCount == 0 && seenKeys.size() > 1300u,
-              "MasterLooter.pt-br.txt has zero duplicate keys");
+              "CrimsonQoL.pt-br.txt has zero duplicate keys");
     }
 }
 
@@ -5397,7 +5435,7 @@ static void BondsOption3Tests()
     // 2. Trust rewards verification: Adeline -> Saint's Necklace (archetype_pool 3.0%), Patrigio -> The Claw (unique 100%), Witches -> witch_pool
     {
         const auto& allRew = Bonds::AllRewards();
-        Check(!allRew.empty(), "Bonds Option 3: MasterLooter.bondrewards.tsv loaded non-empty");
+        Check(!allRew.empty(), "Bonds Option 3: CrimsonQoL.bondrewards.tsv loaded non-empty");
 
         // Adeline (1002092) -> Saint's Necklace (1000972, archetype_pool, 3.0%)
         const auto adelineRews = Bonds::RewardsOf(1002092u);
@@ -6143,7 +6181,7 @@ static void Qol4FeaturesTests(const std::wstring& appdata)
               "QoL4: marriage note hidden when NPC is not marriageable");
     }
 
-    // 5. New PT-BR keys resolve and have zero duplicate keys in MasterLooter.pt-br.txt
+    // 5. New PT-BR keys resolve and have zero duplicate keys in CrimsonQoL.pt-br.txt
     {
         Text::Load("pt-br");
         Check(strcmp(TR("Hidden"), "Ocultos") == 0 &&
@@ -6356,7 +6394,7 @@ static void Stage3V170Tests(const std::wstring& appdata)
     // 3. Trade Outpost catalog integrity, accent-folded search, and Spoiler Mode masking
     {
         Trade::ResetForTests();
-        Check(Trade::LoadCatalog(), "Stage3: Trade::LoadCatalog loads MasterLooter.trade.tsv cleanly");
+        Check(Trade::LoadCatalog(), "Stage3: Trade::LoadCatalog loads CrimsonQoL.trade.tsv cleanly");
         const auto& outposts = Trade::Outposts();
         Check(outposts.size() == 149 && Trade::OutpostCount() == 16 && Trade::WildTraderCount() == 133,
               "Stage3: all 16 TradeManager outposts and 133 wild trading stalls loaded (149 total)");
@@ -6705,11 +6743,11 @@ static void Stage4V171PinCatalogTests()
               "Stage4: ResolveLearnedKnowledgeItemKeys resolves both Visione_Chip_* items cleanly");
     }
 
-    // 5. Smoke check: MasterLooter.itemcoords.tsv loads all 3,379 rows & MasterLooter.pt-br.txt has no duplicate keys
+    // 5. Smoke check: CrimsonQoL.itemcoords.tsv loads all 3,379 rows & CrimsonQoL.pt-br.txt has no duplicate keys
     {
         const auto allCoords = Checklist::AllCoords();
         Check(allCoords.size() == 3379u,
-              "Stage4: MasterLooter.itemcoords.tsv loads all 3,379 rows cleanly");
+              "Stage4: CrimsonQoL.itemcoords.tsv loads all 3,379 rows cleanly");
         size_t pywelN = 0, abyssN = 0, regionN = 0;
         for (const auto& ce : allCoords)
         {
@@ -6720,8 +6758,8 @@ static void Stage4V171PinCatalogTests()
               "Stage4: itemcoords.v2 has 3,328 Pywel + 51 Abyss rows with official region_en populated");
 
         std::string ptText;
-        Check(Paths::ReadDataText(L"MasterLooter.pt-br.txt", L"ML_LANG_PTBR", ptText, nullptr) && !ptText.empty(),
-              "Stage4: MasterLooter.pt-br.txt readable");
+        Check(Paths::ReadDataText(L"CrimsonQoL.pt-br.txt", L"ML_LANG_PTBR", ptText, nullptr) && !ptText.empty(),
+              "Stage4: CrimsonQoL.pt-br.txt readable");
         std::unordered_set<std::string> seenKeys;
         int dupCount = 0;
         size_t pos = 0;
@@ -6743,7 +6781,7 @@ static void Stage4V171PinCatalogTests()
             pos = (eol < ptText.size()) ? (eol + 1) : eol;
         }
         Check(dupCount == 0 && seenKeys.size() >= 1570u,
-              "Stage4: MasterLooter.pt-br.txt has 0 duplicate keys after Stage 4 append");
+              "Stage4: CrimsonQoL.pt-br.txt has 0 duplicate keys after Stage 4 append");
     }
 }
 

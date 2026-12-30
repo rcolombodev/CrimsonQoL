@@ -1,6 +1,6 @@
 """Export the tagged item table as the runtime database the plugin reads.
 
-Writes mod/data/MasterLooter.items.tsv with columns:
+Writes mod/data/CrimsonQoL.items.tsv with columns:
 row, key, string_key, name, class, tags, tier, value_copper
 
 row is the record's position in iteminfo.staticinfoheader, which is what the
@@ -42,7 +42,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "items_tagged.csv")
-DST = os.path.join(ROOT, "mod", "data", "MasterLooter.items.tsv")
+DST = os.path.join(ROOT, "mod", "data", "CrimsonQoL.items.tsv")
 
 # The dish skills: Item_Active_Food_HP and Item_Active_Food_HP_1 to _5.
 DISH_SKILL = re.compile(r"^Item_Active_Food_HP(_[1-9])?$")
