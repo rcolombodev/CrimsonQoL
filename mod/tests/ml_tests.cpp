@@ -8222,6 +8222,77 @@ int main(int argc, char** argv)
                 const AutoSellDecision du2 = EvaluateAutoSellSlot(u1);
                 Check(!du1.sell && du1.preservedDelta == 1 && du2.sell && du2.sellQty == 1,
                       "AutoSell maxStack: unstackable maxStack 1 keeps 1 copy and sells second");
+
+                // Multi-stack descending order: partial (63) + full (100) + full (100) with keepMin=1 + KeepOneStack
+                // must preserve the intact 100 stack and sell 100 + 63 instead of fragmenting into 63 + 37.
+                {
+                    const int64_t keepTarget = ComputeEffectiveKeepCount(1, true, ComputeEffectiveMaxStack(100, 100));
+                    Check(keepTarget == 100, "AutoSell multi-stack: keepMin=1 + KeepOneStack(100) == 100");
+                    std::vector<int64_t> counts = { 63, 100, 100 };
+                    std::vector<int> order = { 0, 1, 2 };
+                    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return counts[a] > counts[b]; });
+                    int64_t preserved = 0, soldTotal = 0;
+                    int intactKept = 0;
+                    for (int idx : order)
+                    {
+                        AutoSellDecisionInput in{};
+                        in.typeTierHit    = true;
+                        in.entryCount     = counts[idx];
+                        in.keepMinCount   = keepTarget;
+                        in.preservedCount = preserved;
+                        const AutoSellDecision d = EvaluateAutoSellSlot(in);
+                        preserved += d.preservedDelta;
+                        if (d.sell) soldTotal += d.sellQty;
+                        else if (counts[idx] == 100 && d.preservedDelta == 100) ++intactKept;
+                    }
+                    Check(intactKept == 1 && preserved == 100 && soldTotal == 163,
+                          "AutoSell multi-stack: 63+100+100 preserves intact 100 stack and sells 163");
+                }
+
+                // Multi-stack 100 x4 with keepMin=1 + KeepOneStack preserves 100 and sells 300.
+                {
+                    const int64_t keepTarget = ComputeEffectiveKeepCount(1, true, ComputeEffectiveMaxStack(100, 100));
+                    int64_t preserved = 0, soldTotal = 0;
+                    for (int k = 0; k < 4; ++k)
+                    {
+                        AutoSellDecisionInput in{};
+                        in.typeTierHit    = true;
+                        in.entryCount     = 100;
+                        in.keepMinCount   = keepTarget;
+                        in.preservedCount = preserved;
+                        const AutoSellDecision d = EvaluateAutoSellSlot(in);
+                        preserved += d.preservedDelta;
+                        if (d.sell) soldTotal += d.sellQty;
+                    }
+                    Check(preserved == 100 && soldTotal == 300,
+                          "AutoSell multi-stack: 100 x4 keeps 100 and sells 300");
+                }
+
+                // Multi-batch continuity: partial slot preserved delta (37) carried into batch 2 via triedSlotKept
+                // prevents over-preserving on subsequent stacks (63 + 50 + 100 with keepMin=100).
+                {
+                    // Batch 1 processes 63 (keeps 63) and 50 (keeps 37, sells 13 -> triedSlotKept[slot1]=37).
+                    int64_t p1 = 0;
+                    AutoSellDecisionInput b1a{};
+                    b1a.typeTierHit = true; b1a.entryCount = 63; b1a.keepMinCount = 100; b1a.preservedCount = p1;
+                    const AutoSellDecision db1a = EvaluateAutoSellSlot(b1a);
+                    p1 += db1a.preservedDelta; // 63
+                    AutoSellDecisionInput b1b{};
+                    b1b.typeTierHit = true; b1b.entryCount = 50; b1b.keepMinCount = 100; b1b.preservedCount = p1;
+                    const AutoSellDecision db1b = EvaluateAutoSellSlot(b1b); // keeps 37, sells 13
+                    const int64_t triedKeptSlot1 = db1b.preservedDelta;
+                    // Batch 2 pre-preserves triedKeptSlot1 (37), then sees 63 (keeps 63 -> total 100) and sells full 100.
+                    int64_t p2 = triedKeptSlot1;
+                    AutoSellDecisionInput b2a{};
+                    b2a.typeTierHit = true; b2a.entryCount = 63; b2a.keepMinCount = 100; b2a.preservedCount = p2;
+                    const AutoSellDecision db2a = EvaluateAutoSellSlot(b2a);
+                    p2 += db2a.preservedDelta; // 100
+                    AutoSellDecisionInput b2b{};
+                    b2b.typeTierHit = true; b2b.entryCount = 100; b2b.keepMinCount = 100; b2b.preservedCount = p2;
+                    const AutoSellDecision db2b = EvaluateAutoSellSlot(b2b);
+                    Check(triedKeptSlot1 == 37 && !db2a.sell && db2b.sell && db2b.sellQty == 100,
+                          "AutoSell multi-batch: triedSlotKept preserves partial count across batches without over-keeping");
+                }
             }
         }
     }

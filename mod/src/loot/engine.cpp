@@ -6263,7 +6263,7 @@ namespace ml::loot
         static guards::AutoSellTriggerState s_triggerState{};
         static DWORD s_queueCool = 0;
         static int s_soldInOpen = 0;
-        static std::unordered_set<uint16_t> s_triedSlots;
+        static std::unordered_map<uint16_t, int64_t> s_triedSlotKept;
         static guards::EidRefusalCooldown s_sellIidCooldown;
         static bool s_loggedOpenStoreFallback = false;
 
@@ -6307,7 +6307,7 @@ namespace ml::loot
                     }
                     else if (rf.npcEid == s_triggerState.soldNpc)
                     {
-                        s_triedSlots.insert(rf.slot);
+                        s_triedSlotKept[rf.slot] = ents[i].count;
                     }
                     break;
                 }
@@ -6358,7 +6358,7 @@ namespace ml::loot
         if (trig == guards::AutoSellTriggerAction::ResetAndReady)
         {
             s_soldInOpen = 0;
-            s_triedSlots.clear();
+            s_triedSlotKept.clear();
         }
 
         if (s_soldInOpen >= maxBatch) return;
@@ -6416,18 +6416,35 @@ namespace ml::loot
                 if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
                 ++protOrLocked;
             }
+            else
+            {
+                const auto tit = s_triedSlotKept.find(static_cast<uint16_t>(ents[i].slot));
+                if (tit != s_triedSlotKept.end())
+                {
+                    prePreserved[static_cast<size_t>(i)] = 1;
+                    preservedQty[ents[i].tid] += tit->second;
+                    if (tit->second > 0 && isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+                }
+            }
         }
+        std::vector<int> evalOrder;
+        evalOrder.reserve(n > 0 ? static_cast<size_t>(n) : 0);
+        for (int i = 0; i < n; ++i)
+            if (!prePreserved[static_cast<size_t>(i)] && ents[i].count > 0 && ents[i].tid &&
+                ents[i].bucket < bn && bks[ents[i].bucket].type == 1)
+                evalOrder.push_back(i);
+        std::stable_sort(evalOrder.begin(), evalOrder.end(), [&](int a, int b) {
+            return ents[a].count > ents[b].count;
+        });
         int queued = 0;
         int failed = 0;
         bool storeClosed = false;
         char names[240] = ""; int nw = 0;
-        for (int i = 0; i < n && s_soldInOpen + queued < maxBatch && queued < 16; ++i)
+        for (int i : evalOrder)
         {
-            if (ents[i].count <= 0 || !ents[i].tid) continue;
-            if (ents[i].bucket >= bn || bks[ents[i].bucket].type != 1) continue;
-            if (prePreserved[static_cast<size_t>(i)]) continue;
+            if (s_soldInOpen + queued >= maxBatch || queued >= 16) break;
             const uint16_t slot = static_cast<uint16_t>(ents[i].slot);
-            if (s_triedSlots.count(slot)) continue;
+            if (s_triedSlotKept.count(slot)) continue;
             const Item* it = ItemDb::ByRow(ents[i].tid);
             if (!it || !it->key) continue;
             const bool isGear = Rules::IsUnstackableGear(*it);
@@ -6481,7 +6498,7 @@ namespace ml::loot
                 }
                 else
                 {
-                    s_triedSlots.insert(slot);
+                    s_triedSlotKept[slot] = ents[i].count;
                     LOG("[autosell] failed %s (iid 0 slot %d err=0x%08X); skipping slot",
                         it->name.c_str(), ents[i].slot, err);
                 }
@@ -6490,7 +6507,7 @@ namespace ml::loot
                 ++failed;
                 continue;
             }
-            s_triedSlots.insert(slot);
+            s_triedSlotKept[slot] = dec.preservedDelta;
             if (dec.preservedDelta > 0)
                 preservedQty[ents[i].tid] += dec.preservedDelta;
             LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
