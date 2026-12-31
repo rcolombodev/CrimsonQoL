@@ -890,7 +890,7 @@ namespace ml::events
             LOG_ERR("[sell] key %u slot %u qty %llu npc %08X failed (ok=%d err=0x%08X)",
                     p.itemKey, p.slot, static_cast<unsigned long long>(p.amount), p.npcEid, ok ? 1 : 0, err);
         else
-            LOG("[sell] sold key %u slot %u qty %llu via merchant %08X (err=0)",
+            LOG("[sell] sent key %u slot %u qty %llu via merchant %08X (sendErr=0)",
                 p.itemKey, p.slot, static_cast<unsigned long long>(p.amount), p.npcEid);
     }
 

@@ -6268,9 +6268,12 @@ namespace ml::loot
         static int s_soldInOpen = 0;
         static std::unordered_map<uint16_t, int64_t> s_triedSlotKept;
         static guards::EidRefusalCooldown s_sellIidCooldown;
+        static AutoSellRefusalBreaker s_refusalBreaker;
         static bool s_loggedOpenStoreFallback = false;
+        static bool s_loggedInvalidSellActor = false;
         static unsigned long s_summaryTriggerAt = 0;
         static uint32_t s_summaryNpc = 0;
+        const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
 
         static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
         bool invLoaded = false;
@@ -6290,6 +6293,7 @@ namespace ml::loot
         int confRecorded = 0;
         if (confN > 0)
         {
+            s_refusalBreaker.Reset();
             std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
             for (int c = 0; c < confN; ++c)
             {
@@ -6321,6 +6325,16 @@ namespace ml::loot
                         ++refRecorded;
                 }
                 if (rf.err == guards::kSellErrStoreClosed) continue;
+                if (s_refusalBreaker.RecordRefusal(rf.err, rf.isSelfSell) && s_soldInOpen < maxBatch)
+                {
+                    s_soldInOpen = maxBatch;
+                    if (rf.err == kSellErrInvalidInventory)
+                        LOG_ERR("[autosell] aborting store sweep on fatal err=0x%08X (eErrNoInvalidInventory, npc=%08X key=%u slot=%u)",
+                                rf.err, rf.npcEid, rf.itemKey, rf.slot);
+                    else
+                        LOG_ERR("[autosell] aborting store sweep after %d consecutive self-sell refusals with err=0x%08X (npc=%08X key=%u slot=%u)",
+                                s_refusalBreaker.consecutive, rf.err, rf.npcEid, rf.itemKey, rf.slot);
+                }
                 bool matched = false;
                 for (int i = 0; i < n; ++i)
                 {
@@ -6391,7 +6405,6 @@ namespace ml::loot
         }
         const uint32_t npcEid = events::ActiveStoreEid();
 
-        const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
         const guards::AutoSellTriggerAction trig =
             guards::EvaluateAutoSellTrigger(s_triggerState, triggerAt, npcEid, now);
         if (trig == guards::AutoSellTriggerAction::Ignore ||
@@ -6409,6 +6422,8 @@ namespace ml::loot
         {
             s_soldInOpen = 0;
             s_triedSlotKept.clear();
+            s_refusalBreaker.Reset();
+            s_loggedInvalidSellActor = false;
         }
 
         if (s_soldInOpen >= maxBatch) return;
@@ -6416,6 +6431,22 @@ namespace ml::loot
         if (events::LastSellErr() == guards::kSellErrStoreClosed && events::LastSellSentAt() >= triggerAt)
         {
             s_soldInOpen = maxBatch; // store closed / invalid NPC
+            return;
+        }
+
+        uint32_t bagEid = 0;
+        if (const uintptr_t bag = BagActor()) game::Eid(bag, &bagEid);
+        if (!bagEid) bagEid = g_bagActorEid.load();
+        const uint32_t sellActorEid = ResolveAutoSellActorEid(bagEid, g_meEid, game::kTagPlayer);
+        if (!sellActorEid)
+        {
+            if (!s_loggedInvalidSellActor)
+            {
+                s_loggedInvalidSellActor = true;
+                LOG_ERR("[autosell] skipping store %08X: no player-tagged actor available (bag=%08X me=%08X)",
+                        npcEid, bagEid, g_meEid);
+            }
+            s_soldInOpen = maxBatch;
             return;
         }
 
@@ -6541,7 +6572,7 @@ namespace ml::loot
             }
 
             const uint64_t qty = static_cast<uint64_t>(dec.sellQty);
-            if (!events::SellItem(it->key, slot, qty, g_meEid, npcEid))
+            if (!events::SellItem(it->key, slot, qty, sellActorEid, npcEid))
             {
                 const uint32_t err = events::LastSellErr();
                 if (err == guards::kSellErrStoreClosed)

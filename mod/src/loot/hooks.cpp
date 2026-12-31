@@ -3357,6 +3357,7 @@ namespace ml::loot::hooks
         uint16_t total = 0;
         uint16_t bodyLen = 0;
         uint32_t entryCount = 0;
+        uint32_t playerEid = 0;
         uint32_t npcEid = 0;
         uint32_t itemKey = 0;
         uint16_t slot = 0;
@@ -3547,6 +3548,7 @@ namespace ml::loot::hooks
         if (p && mem::ReadPtr(p, &sender) && mem::ReadPtr(p + 0x18, &buf) &&
             mem::Read16(p + 0x10, &total) && buf && total >= 16)
         {
+            mem::Read32(buf + 6, &ctx.playerEid);
             hasMeta = mem::Read32(buf + 10, &npcEid) && npcEid != 0 && sender != 0;
             ctx.npcEid = npcEid;
             ctx.total = total;
@@ -3601,8 +3603,8 @@ namespace ml::loot::hooks
             if (err == 0 && sender)
                 InterlockedExchange64(&g_lastMerchantSender, static_cast<LONG64>(sender));
             else if (err != 0 && Settings::Get().debugLog)
-                LOG_ERR("[sell] parse rejected err=0x%08X npc=%08X key=%u slot=%u count=%u self=%d",
-                        err, npcEid, ctx.itemKey, ctx.slot, ctx.entryCount, ctx.isSelfSell ? 1 : 0);
+                LOG_ERR("[sell] parse rejected err=0x%08X player=%08X npc=%08X key=%u slot=%u count=%u self=%d",
+                        err, ctx.playerEid, npcEid, ctx.itemKey, ctx.slot, ctx.entryCount, ctx.isSelfSell ? 1 : 0);
         }
         return r;
     }
@@ -3677,8 +3679,8 @@ namespace ml::loot::hooks
                     if (!s_lastSelfAcceptLog || now - s_lastSelfAcceptLog >= 3000)
                     {
                         s_lastSelfAcceptLog = now;
-                        LOG("[sell] inner accepted self-sell npc=%08X key=%u slot=%u",
-                            nEid, cKey, cSlot);
+                        LOG("[sell] inner accepted self-sell player=%08X npc=%08X key=%u slot=%u",
+                            pctx.playerEid, nEid, cKey, cSlot);
                     }
                 }
             }
@@ -3692,17 +3694,17 @@ namespace ml::loot::hooks
                     info.key = pctx.itemKey;
                     info.count = 1;
                     info.slot = pctx.slot;
-                    LOG("[sell] manual sale captured: key=%u slot=%u qty=%llu npc=%08X",
-                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), nEid);
+                    LOG("[sell] manual sale captured: key=%u slot=%u qty=%llu player=%08X npc=%08X",
+                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), pctx.playerEid, nEid);
                 }
                 else if (pctx.active && pctx.layoutValid && pctx.entryCount > 1)
                 {
                     info.key = 0;
                     info.count = pctx.entryCount;
                     info.slot = 0;
-                    LOG("[sell] manual multi-item sale (count=%u total=%u bodyLen=%u firstKey=%u firstSlot=%u firstQty=%llu npc=%08X); single-item mirror disabled",
+                    LOG("[sell] manual multi-item sale (count=%u total=%u bodyLen=%u firstKey=%u firstSlot=%u firstQty=%llu player=%08X npc=%08X); single-item mirror disabled",
                         pctx.entryCount, pctx.total, pctx.bodyLen,
-                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), nEid);
+                        pctx.itemKey, pctx.slot, static_cast<unsigned long long>(pctx.amount), pctx.playerEid, nEid);
                 }
                 else
                 {
@@ -3715,9 +3717,9 @@ namespace ml::loot::hooks
                     info.key = 0;
                     info.count = 0;
                     info.slot = 0;
-                    LOG("[sell] manual sale layout unvalidated (parseActive=%d total=%u bodyLen=%u vecBytes=%llu npc=%08X); single-item mirror disabled",
+                    LOG("[sell] manual sale layout unvalidated (parseActive=%d total=%u bodyLen=%u vecBytes=%llu player=%08X npc=%08X); single-item mirror disabled",
                         pctx.active ? 1 : 0, pctx.total, pctx.bodyLen,
-                        static_cast<unsigned long long>(vBytes), nEid);
+                        static_cast<unsigned long long>(vBytes), pctx.playerEid, nEid);
                 }
                 AcquireSRWLockExclusive(&g_sellStateLock);
                 g_lastManualSell = info;
@@ -3728,8 +3730,8 @@ namespace ml::loot::hooks
         else if (err == guards::kSellErrStoreClosed) // eErrNoInvalidStoreNpc: store closed or out of range
         {
             if (Settings::Get().debugLog)
-                LOG_ERR("[sell] inner store-closed (0x%08X) npc=%08X key=%u slot=%u self=%d",
-                        err, nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, isSelfSell ? 1 : 0);
+                LOG_ERR("[sell] inner store-closed (0x%08X) player=%08X npc=%08X key=%u slot=%u self=%d",
+                        err, pctx.playerEid, nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, isSelfSell ? 1 : 0);
             ClearActiveStoreEid();
         }
         else if (err != 0)
@@ -3739,8 +3741,8 @@ namespace ml::loot::hooks
             else if (flightSelf)
                 PushSellRefusal(nEid ? nEid : matchedFlight.npcEid, matchedFlight.itemKey, matchedFlight.slot, err, now, true);
             if (Settings::Get().debugLog)
-                LOG_ERR("[sell] inner rejected npc=%08X err=0x%08X key=%u slot=%u count=%u",
-                        nEid, err, pctx.itemKey, pctx.slot, pctx.entryCount);
+                LOG_ERR("[sell] inner rejected player=%08X npc=%08X err=0x%08X key=%u slot=%u count=%u",
+                        pctx.playerEid, nEid, err, pctx.itemKey, pctx.slot, pctx.entryCount);
         }
         return r;
     }

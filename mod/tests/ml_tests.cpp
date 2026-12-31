@@ -8665,6 +8665,48 @@ int main(int argc, char** argv)
                     Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Custom,
                           "AutoSell preset detection returns Custom after manual floor edit");
                 }
+                {
+                    // AutoSell actor selection (P0): prefer BagActor kTagPlayer over gear-holder g_meEid
+                    constexpr uint8_t kPTag = ml::game::kTagPlayer;
+                    Check(loot::ResolveAutoSellActorEid(0xA0100001u, 0xB0100006u, kPTag) == 0xA0100001u,
+                          "AutoSell actor: prefers BagActor A0100001 over gear holder B0100006");
+                    Check(loot::ResolveAutoSellActorEid(0xA0100001u, 0xB0100002u, kPTag) == 0xA0100001u,
+                          "AutoSell actor: prefers BagActor A0100001 over body holder B0100002");
+                    Check(loot::ResolveAutoSellActorEid(0xB0100006u, 0xA0100001u, kPTag) == 0xA0100001u,
+                          "AutoSell actor: falls back to player-tagged g_meEid when BagActor is not player-tagged");
+                    Check(loot::ResolveAutoSellActorEid(0xB0100006u, 0xB0100002u, kPTag) == 0u,
+                          "AutoSell actor: refuses send when neither BagActor nor g_meEid is player-tagged");
+                    Check(loot::ResolveAutoSellActorEid(0u, 0xB0100006u, kPTag) == 0u,
+                          "AutoSell actor: refuses send when BagActor is 0 and g_meEid is gear holder");
+
+                    // AutoSell refusal circuit breaker (P1)
+                    loot::AutoSellRefusalBreaker brk{};
+                    Check(!brk.RecordRefusal(loot::kSellErrInvalidInventory, false),
+                          "AutoSell breaker: ignores 0x73353994 when isSelfSell is false");
+                    Check(brk.RecordRefusal(loot::kSellErrInvalidInventory, true),
+                          "AutoSell breaker: aborts immediately on self-sell 0x73353994 (eErrNoInvalidInventory)");
+
+                    brk.Reset();
+                    Check(!brk.RecordRefusal(0x11223344u, true),
+                          "AutoSell breaker: does not abort on 1st isolated self-sell refusal");
+                    Check(!brk.RecordRefusal(0x11223344u, false),
+                          "AutoSell breaker: non-self-sell refusal does not increment streak");
+                    Check(!brk.RecordRefusal(0x11223344u, true),
+                          "AutoSell breaker: does not abort on 2nd consecutive identical refusal");
+                    Check(brk.RecordRefusal(0x11223344u, true),
+                          "AutoSell breaker: aborts on 3rd consecutive identical self-sell refusal");
+
+                    brk.Reset();
+                    Check(!brk.RecordRefusal(0x11223344u, true) &&
+                          !brk.RecordRefusal(0x11223344u, true) &&
+                          !brk.RecordRefusal(0x55667788u, true),
+                          "AutoSell breaker: different error code resets consecutive streak");
+                    Check(!brk.RecordRefusal(loot::guards::kSellErrStoreClosed, true),
+                          "AutoSell breaker: store-closed error handled separately and does not trip streak");
+                    brk.Reset();
+                    Check(!brk.RecordRefusal(0x55667788u, true),
+                          "AutoSell breaker: Reset() clears streak after confirmation or store reopen");
+                }
             }
         }
     }

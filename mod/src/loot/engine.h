@@ -40,6 +40,53 @@ namespace ml::loot
     };
 
     inline constexpr DWORD kSessionHeartbeatMaxAgeMs = 500;
+    inline constexpr uint32_t kSellErrInvalidInventory = 0x73353994u;
+    inline constexpr int      kAutoSellFatalStreakThreshold = 3;
+
+    // Resolve the player-tagged actor EID for SellItemReq (+6). Prefer the bag
+    // actor (the player-tagged identity) over g_meEid, which can be a gear holder
+    // (e.g. B0100006/B0100002) that has no player inventory and triggers
+    // eErrNoInvalidInventory (0x73353994). Returns 0 if neither is player-tagged.
+    inline uint32_t ResolveAutoSellActorEid(uint32_t bagActorEid, uint32_t meEid, uint8_t playerTag)
+    {
+        if (bagActorEid != 0 && static_cast<uint8_t>(bagActorEid >> 24) == playerTag)
+            return bagActorEid;
+        if (meEid != 0 && static_cast<uint8_t>(meEid >> 24) == playerTag)
+            return meEid;
+        return 0;
+    }
+
+    // Circuit breaker for Auto-Sell server refusals within a single store open.
+    // Aborts immediately on eErrNoInvalidInventory (0x73353994) or after
+    // kAutoSellFatalStreakThreshold consecutive self-sell refusals with the same
+    // non-store-closed error code.
+    struct AutoSellRefusalBreaker
+    {
+        uint32_t lastErr = 0;
+        int      consecutive = 0;
+
+        void Reset() { lastErr = 0; consecutive = 0; }
+
+        bool RecordRefusal(uint32_t err, bool isSelfSell)
+        {
+            if (!isSelfSell || err == 0 || err == guards::kSellErrStoreClosed)
+                return false;
+            if (err == kSellErrInvalidInventory)
+            {
+                lastErr = err;
+                ++consecutive;
+                return true;
+            }
+            if (err == lastErr)
+                ++consecutive;
+            else
+            {
+                lastErr = err;
+                consecutive = 1;
+            }
+            return consecutive >= kAutoSellFatalStreakThreshold;
+        }
+    };
 
     inline bool HasValidWorldCoords(const Status& s)
     {
