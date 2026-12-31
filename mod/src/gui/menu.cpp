@@ -2347,16 +2347,6 @@ namespace ml::gui
         bool dirty = false;
         DrawOperatingModeSection(c);
         DrawProfilesSection(c);
-        ml::ui::Widgets::SectionCardBegin("gen_auto", TR("Automation"), nullptr, g_fontSub, g_scale);
-        if (CfgToggle(TR("Auto-loot enabled"), &c.enabled,
-                      "The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works."))
-        {
-            dirty = true;
-            LOG("[loot] auto-loot switched %s in the menu", c.enabled ? "on" : "off");
-            State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
-        }
-        if (PrettyButton(TR("Loot everything in range now"), false, nullptr, 14.0f, 6.0f, 3.0f)) loot::RequestBurst();
-        ml::ui::Widgets::SectionCardEnd(g_scale);
 
         ml::ui::Widgets::SectionCardBegin("gen_keys", TR("Keys"), nullptr, g_fontSub, g_scale);
         dirty |= KeyRow("Open and close this menu", c, 0,
@@ -2540,60 +2530,34 @@ namespace ml::gui
         }
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        ml::ui::Widgets::SectionCardBegin("gen_pace", TR("Pace"), nullptr, g_fontSub, g_scale);
+        ml::ui::Widgets::SectionCardBegin("loot_capacity", TR("Inventory & Storage Capacity"),
+                                          TR("Expand backpack and storage chest slots natively without altering saved expansion counts."),
+                                          g_fontSub, g_scale);
         {
-            const ImVec2 bodyPos = ImGui::GetCursorPos();
-            const char* resetLbl = TR("Reset");
-            const float padX = 10.0f;
-            const float padY = 3.0f;
-            const float btnW = ImGui::CalcTextSize(resetLbl).x + (padX * 2.0f) * g_scale;
-            const float btnH = ImGui::GetFontSize() + (padY * 2.0f) * g_scale;
-            const float headerGap = 6.0f * g_scale + 2.0f * ImGui::GetStyle().ItemSpacing.y;
-            const float btnY = bodyPos.y - headerGap - btnH;
-            const float btnX = bodyPos.x + ImGui::GetContentRegionAvail().x - btnW - 12.0f * g_scale;
-            ImGui::SetCursorPos(ImVec2(btnX, btnY));
-            if (PrettyButton(resetLbl, false, nullptr, padX, padY, 3.0f))
-            {
-                if (Settings::ResetPaceToDefaults(c))
+            auto capacitySlider = [&](const char* label, int* val, int minVal, const char* helpText) {
+                const int prev = *val;
+                if (ml::ui::Widgets::SliderIntUnit(TR(label), val, 0, 1460, "%d", TR("vanilla"), g_scale))
                 {
-                    Settings::ClearLootPresetSnapshot(g_lootPresetSnap);
+                    if (*val > 0 && *val < minVal)
+                        *val = (prev == 0) ? minVal : 0;
                     dirty = true;
                 }
-                State::Get().Notify(TR("Pace reset to defaults"));
-            }
-            ImGui::SetCursorPos(bodyPos);
+                Help(helpText);
+            };
+            capacitySlider("Backpack capacity (slots)", &c.bagMaxSlots, 240,
+                           "Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
+            capacitySlider("Storage chests capacity (slots)", &c.storageMaxSlots, 100,
+                           "Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
         }
-        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Scans per second"), &c.scansPerSec, 1, 30, "%d/s", nullptr, g_scale);
-        Help(TR("How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond."));
-        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per scan"), &c.perScan, 0, 64, "%d", TR("no limit"), g_scale);
-        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per burst press"), &c.burstPerKey, 0, 64, "%d", TR("everything in range"), g_scale);
-        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Retry the same object after (ms)"), &c.retryAfterMs, 500, 30000, "%d ms", nullptr, g_scale);
-        Help(TR("The game removes taken objects with a delay. This stops the same object being sent twice while it fades."));
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        ml::ui::Widgets::SectionCardBegin("gen_filters", TR("Filters & Safety"), nullptr, g_fontSub, g_scale);
-        dirty |= CfgToggle(TR("Skip quest items"), &c.skipQuestItems,
-                           "Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.");
-        dirty |= CfgToggle(TR("Skip quest equipment"), &c.skipQuestGear,
-                           "Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.");
-        dirty |= CfgToggle(TR("Skip items shops refuse to buy"), &c.skipNoSell);
-        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Minimum list price (copper)"), &c.minValueCopper, 0, 10000, "%d", TR("off"), g_scale, true);
-        Help((std::string(TR("It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.")) + " " + TR("A floor set for a class on the Classes tab takes the place of this one for that class.")).c_str());
-        dirty |= CfgToggle(TR("Take items the database cannot name"), &c.takeUnknownItems,
-                           "Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.");
-        dirty |= CfgToggle(TR("Drop refused loot from bodies"), &c.dropRefused,
-                           "Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.");
-        dirty |= CfgToggle(TR("Leave living creatures alone"), &c.spareLiving,
-                           "Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.");
-        dirty |= CfgToggle(TR("Stop pets picking up loose items"), &c.stopPetLooting,
-                           "The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.");
-        dirty |= CfgToggle(TR("Stop pets looting bodies"), &c.stopPetBodies,
-                           "The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.");
-        dirty |= CfgToggle(TR("Pets and companions follow the filters"), &c.petFilter,
-                           (std::string(TR("A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.")) + "\n\n" + TR("Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.")).c_str());
-        dirty |= CfgToggle(TR("Verbose log"), &c.debugLog);
-        ml::ui::Widgets::SectionCardEnd(g_scale);
+        DrawPresets();
+        if (dirty) Settings::MarkDirty();
+    }
 
+    static void TabAutoSell(Config& c)
+    {
+        bool dirty = false;
         ml::ui::Widgets::SectionCardBegin("gen_autosell", TR("Merchant Auto-Sell"), nullptr, g_fontSub, g_scale);
         {
             const ImU32 goldU32 = ImGui::ColorConvertFloat4ToU32(kGold);
@@ -2935,8 +2899,68 @@ namespace ml::gui
                                    TR("Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold)."));
                 dirty |= CfgToggle(TR("Keep at least 1 full stack"), &c.autoSellKeepOneStack,
                                    TR("Preserves at least the largest stack of each item across split stacks in your main bag. In mode 2, applies to copies of the manually sold item."));
-                dirty |= ml::ui::Widgets::SliderIntUnit(TR("Keep minimum count per item"), &c.autoSellKeepCount, 0, 9999, "%d", nullptr, g_scale);
-                Help(TR("0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2."));
+                {
+                    const char* keepTip = TR("0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2. Slider range is 0-300; Ctrl+Click the bar to type any value up to 9999, or use - / + for fine adjustment and values above 300 (hold Shift for step 10).");
+                    auto showKeepTip = [&] {
+                        if (ImGui::BeginItemTooltip())
+                        {
+                            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+                            ImGui::TextUnformatted(keepTip);
+                            ImGui::PopTextWrapPos();
+                            ImGui::EndTooltip();
+                        }
+                    };
+
+                    const float availW = ImGui::GetContentRegionAvail().x;
+                    const float spacing = ImGui::GetStyle().ItemSpacing.x;
+                    const float helpW = ImGui::CalcTextSize("(?)").x + spacing + 10.0f * g_scale;
+                    const float btnW = 26.0f * g_scale;
+                    const float btnPadY = (g_scale > 0.0f) ? (ImGui::GetStyle().FramePadding.y / g_scale) : 0.0f;
+                    const float sliderW = std::clamp(availW * 0.30f, 110.0f * g_scale, 200.0f * g_scale);
+                    const float controlsW = sliderW + spacing + btnW + spacing + btnW + helpW;
+                    const float labelMaxW = std::max(60.0f * g_scale, availW - controlsW - spacing);
+                    const float rowH = ImGui::GetFrameHeight();
+                    const float lineH = ImGui::GetTextLineHeight();
+
+                    const ImVec2 lp0 = ImGui::GetCursorScreenPos();
+                    ImGui::Dummy(ImVec2(labelMaxW, rowH));
+                    showKeepTip();
+                    ImDrawList* dl = ImGui::GetWindowDrawList();
+                    dl->PushClipRect(lp0, ImVec2(lp0.x + labelMaxW, lp0.y + rowH), true);
+                    dl->AddText(ImVec2(lp0.x + 2.0f * g_scale, lp0.y + (rowH - lineH) * 0.5f),
+                                ImGui::ColorConvertFloat4ToU32(ml::ui::Tokens::kIvoryText),
+                                TR("Keep minimum count per item"));
+                    dl->PopClipRect();
+
+                    ImGui::SameLine(0.0f, spacing);
+                    ImGui::SetNextItemWidth(sliderW);
+                    const int prevKeep = c.autoSellKeepCount;
+                    ImGui::SliderInt("##keep_cnt_slider", &c.autoSellKeepCount, 0, 300, "%d", ImGuiSliderFlags_None);
+                    c.autoSellKeepCount = std::clamp(c.autoSellKeepCount, 0, 9999);
+                    if (c.autoSellKeepCount != prevKeep) dirty = true;
+                    showKeepTip();
+
+                    const int step = ImGui::GetIO().KeyShift ? 10 : 1;
+                    ImGui::PushItemFlag(ImGuiItemFlags_ButtonRepeat, true);
+                    ImGui::SameLine(0.0f, spacing);
+                    if (PrettyButton("-##keep_cnt_minus", false, nullptr, 0.0f, btnPadY, 4.0f, nullptr, nullptr, btnW))
+                    {
+                        const int nv = std::clamp(c.autoSellKeepCount - step, 0, 9999);
+                        if (nv != c.autoSellKeepCount) { c.autoSellKeepCount = nv; dirty = true; }
+                    }
+                    showKeepTip();
+
+                    ImGui::SameLine(0.0f, spacing);
+                    if (PrettyButton("+##keep_cnt_plus", false, nullptr, 0.0f, btnPadY, 4.0f, nullptr, nullptr, btnW))
+                    {
+                        const int nv = std::clamp(c.autoSellKeepCount + step, 0, 9999);
+                        if (nv != c.autoSellKeepCount) { c.autoSellKeepCount = nv; dirty = true; }
+                    }
+                    showKeepTip();
+                    ImGui::PopItemFlag();
+
+                    Help(keepTip);
+                }
                 dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));
@@ -3143,12 +3167,23 @@ namespace ml::gui
     static void TabClasses(Config& c);
     static void TabMultipliers(Config& c);
 
-    static void TabLooting(Config& c)
+    static void TabAutoLoot(Config& c)
     {
         bool dirty = false;
 
         const Config beforeLootPreset = c;
         bool presetButtonClicked = false;
+        ml::ui::Widgets::SectionCardBegin("gen_auto", TR("Automation"), nullptr, g_fontSub, g_scale);
+        if (CfgToggle(TR("Auto-loot enabled"), &c.enabled,
+                      "The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works."))
+        {
+            dirty = true;
+            LOG("[loot] auto-loot switched %s in the menu", c.enabled ? "on" : "off");
+            State::Get().Notify(c.enabled ? TR("CrimsonQoL: auto-loot on") : TR("CrimsonQoL: auto-loot off"));
+        }
+        if (PrettyButton(TR("Loot everything in range now"), false, nullptr, 14.0f, 6.0f, 3.0f)) loot::RequestBurst();
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
         // Top Quick Presets + Live Safety Badges strip
         {
             const LootPreset activePreset = Settings::DetectLootPreset(c);
@@ -3224,12 +3259,66 @@ namespace ml::gui
             ml::ui::Widgets::GradientDivider(g_scale, 4.0f);
         }
 
+        ml::ui::Widgets::SectionCardBegin("gen_pace", TR("Pace"), nullptr, g_fontSub, g_scale);
+        {
+            const ImVec2 bodyPos = ImGui::GetCursorPos();
+            const char* resetLbl = TR("Reset");
+            const float padX = 10.0f;
+            const float padY = 3.0f;
+            const float btnW = ImGui::CalcTextSize(resetLbl).x + (padX * 2.0f) * g_scale;
+            const float btnH = ImGui::GetFontSize() + (padY * 2.0f) * g_scale;
+            const float headerGap = 6.0f * g_scale + 2.0f * ImGui::GetStyle().ItemSpacing.y;
+            const float btnY = bodyPos.y - headerGap - btnH;
+            const float btnX = bodyPos.x + ImGui::GetContentRegionAvail().x - btnW - 12.0f * g_scale;
+            ImGui::SetCursorPos(ImVec2(btnX, btnY));
+            if (PrettyButton(resetLbl, false, nullptr, padX, padY, 3.0f))
+            {
+                if (Settings::ResetPaceToDefaults(c))
+                {
+                    Settings::ClearLootPresetSnapshot(g_lootPresetSnap);
+                    dirty = true;
+                }
+                State::Get().Notify(TR("Pace reset to defaults"));
+            }
+            ImGui::SetCursorPos(bodyPos);
+        }
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Scans per second"), &c.scansPerSec, 1, 30, "%d/s", nullptr, g_scale);
+        Help(TR("How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond."));
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per scan"), &c.perScan, 0, 64, "%d", TR("no limit"), g_scale);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Objects per burst press"), &c.burstPerKey, 0, 64, "%d", TR("everything in range"), g_scale);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Retry the same object after (ms)"), &c.retryAfterMs, 500, 30000, "%d ms", nullptr, g_scale);
+        Help(TR("The game removes taken objects with a delay. This stops the same object being sent twice while it fades."));
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
+        ml::ui::Widgets::SectionCardBegin("gen_filters", TR("Filters & Safety"), nullptr, g_fontSub, g_scale);
+        dirty |= CfgToggle(TR("Skip quest items"), &c.skipQuestItems,
+                           "Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.");
+        dirty |= CfgToggle(TR("Skip quest equipment"), &c.skipQuestGear,
+                           "Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.");
+        dirty |= CfgToggle(TR("Skip items shops refuse to buy"), &c.skipNoSell);
+        dirty |= ml::ui::Widgets::SliderIntUnit(TR("Minimum list price (copper)"), &c.minValueCopper, 0, 10000, "%d", TR("off"), g_scale, true);
+        Help((std::string(TR("It reads the item's list price in the game data, and a shop pays less than that when you sell. Items with no list price are never filtered by it.")) + " " + TR("A floor set for a class on the Classes tab takes the place of this one for that class.")).c_str());
+        dirty |= CfgToggle(TR("Take items the database cannot name"), &c.takeUnknownItems,
+                           "Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.");
+        dirty |= CfgToggle(TR("Drop refused loot from bodies"), &c.dropRefused,
+                           "Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.");
+        dirty |= CfgToggle(TR("Leave living creatures alone"), &c.spareLiving,
+                           "Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.");
+        dirty |= CfgToggle(TR("Stop pets picking up loose items"), &c.stopPetLooting,
+                           "The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.");
+        dirty |= CfgToggle(TR("Stop pets looting bodies"), &c.stopPetBodies,
+                           "The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.");
+        dirty |= CfgToggle(TR("Pets and companions follow the filters"), &c.petFilter,
+                           (std::string(TR("A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.")) + "\n\n" + TR("Nothing you pick up yourself is ever deleted, whether or not a pet or a mercenary is out.")).c_str());
+        dirty |= CfgToggle(TR("Verbose log"), &c.debugLog);
+        ml::ui::Widgets::SectionCardEnd(g_scale);
+
         ml::ui::Widgets::SectionCardBegin("loot_collect", TR("What to collect"), TR("Enable or restrict categories collected automatically in the world."), g_fontSub, g_scale);
         struct Toggle { const char* label; bool* value; const char* help; };
         const Toggle toggles[] = {
             { "Ground items",   &c.pickUpItems,    "Items lying in the world, including drops from enemies." },
-            { "Carcasses",      &c.lootCorpses,    "Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General." },
-            { "Bodies",         &c.searchBodies,   "Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse." },
+            { "Carcasses",      &c.lootCorpses,    "Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under Filters & Safety." },
+            { "Bodies",         &c.searchBodies,   "Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under Filters & Safety puts back down what they refuse." },
             { "Plants",         &c.gatherPlants,   "Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control." },
             { "Crops",          &c.gatherCrops,    "Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants." },
             { "Ore and stone",  &c.gatherOre,      "Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over." },
@@ -3350,28 +3439,6 @@ namespace ml::gui
         }
         ml::ui::Widgets::SectionCardEnd(g_scale);
 
-        ml::ui::Widgets::SectionCardBegin("loot_capacity", TR("Inventory & Storage Capacity"),
-                                          TR("Expand backpack and storage chest slots natively without altering saved expansion counts."),
-                                          g_fontSub, g_scale);
-        {
-            auto capacitySlider = [&](const char* label, int* val, int minVal, const char* helpText) {
-                const int prev = *val;
-                if (ml::ui::Widgets::SliderIntUnit(TR(label), val, 0, 1460, "%d", TR("vanilla"), g_scale))
-                {
-                    if (*val > 0 && *val < minVal)
-                        *val = (prev == 0) ? minVal : 0;
-                    dirty = true;
-                }
-                Help(helpText);
-            };
-            capacitySlider("Backpack capacity (slots)", &c.bagMaxSlots, 240,
-                           "Sets the native backpack slot capacity (240 to 1460, or 0 for vanilla). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
-            capacitySlider("Storage chests capacity (slots)", &c.storageMaxSlots, 100,
-                           "Sets the native capacity of storage chests (100 to 1460, or 0 for vanilla), preserving fixed-size chests (Collectibles Chest 958, Bird Feed 50). 1460 is the safe native physical limit of the engine for your save; lowering it takes effect on the next launch.");
-        }
-        ml::ui::Widgets::SectionCardEnd(g_scale);
-
-        DrawPresets();
         if (!presetButtonClicked && Settings::LootPresetFieldsDiffer(c, beforeLootPreset))
             Settings::ClearLootPresetSnapshot(g_lootPresetSnap);
         if (dirty) Settings::MarkDirty();
@@ -4105,7 +4172,7 @@ namespace ml::gui
     static bool        s_ccRestoreCenterScroll = false;
     static uint32_t     s_ccSetFocusItemKey = 0;
     static uint32_t     s_pendingCatalogFocusKey = 0;
-    static int         s_ccCfgTab = 0;     // 0=General..11=Notices
+    static int         s_ccCfgTab = 0;     // 0=General, 1=Auto Loot, 2=Auto Sell, 3=Map & Pins, 4=Notices, 5=Advanced
     static int         s_gamepadTabDelta = 0; // -1 = LB, +1 = RB
     static uint32_t    s_ccSelKey = 0;     // Item key OR synthetic Mount (0x81...) / Pet (0x82...) key
     static std::string s_bestJumpEnemy;    // one-shot enemy focus requested from an item source
@@ -5201,12 +5268,13 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         struct CfgPill { const char* label; int id; };
         const CfgPill pills[] = {
             { "General", 0 },
-            { "Looting", 1 },
-            { "Map & Pins", 2 },
-            { "Notices", 3 },
-            { "Advanced", 4 }
+            { "Auto Loot", 1 },
+            { "Auto Sell", 2 },
+            { "Map & Pins", 3 },
+            { "Notices", 4 },
+            { "Advanced", 5 }
         };
-        if (s_ccCfgTab < 0 || s_ccCfgTab > 4)
+        if (s_ccCfgTab < 0 || s_ccCfgTab > 5)
             s_ccCfgTab = 0;
 
         constexpr size_t kPillCount = sizeof(pills) / sizeof(pills[0]);
@@ -5248,7 +5316,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         if (ImGui::BeginChild("##cc_cfg_body", ImVec2(0, 0), ImGuiChildFlags_None))
         {
             ImGui::PushTextWrapPos(0.0f);
-            const bool isFormTab = (s_ccCfgTab == 0 || s_ccCfgTab == 1 || s_ccCfgTab == 2 || s_ccCfgTab == 3);
+            const bool isFormTab = (s_ccCfgTab >= 0 && s_ccCfgTab <= 4);
             const float availW = ImGui::GetContentRegionAvail().x;
             const float formW = isFormTab ? std::min(availW, 1120.0f * g_scale) : availW;
             bool formWrapOpen = false;
@@ -5263,10 +5331,11 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 switch (s_ccCfgTab)
                 {
                     case 0: TabGeneral(c); TabAppearance(); break;
-                    case 1: TabLooting(c); break;
-                    case 2: TabMapSettings(); break;
-                    case 3: TabNotices(c); break;
-                    case 4: TabAdvanced(c); break;
+                    case 1: TabAutoLoot(c); break;
+                    case 2: TabAutoSell(c); break;
+                    case 3: TabMapSettings(); break;
+                    case 4: TabNotices(c); break;
+                    case 5: TabAdvanced(c); break;
                     default: TabGeneral(c); TabAppearance(); break;
                 }
                 ml::ui::Widgets::SetSectionCardExtraPad(0.0f, 0.0f);
