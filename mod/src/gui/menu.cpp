@@ -2920,7 +2920,7 @@ namespace ml::gui
                 dirty |= CfgToggle(TR("Keep at least 1 copy of gear and tools"), &c.autoSellKeepOneCopy,
                                    TR("Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold)."));
                 dirty |= CfgToggle(TR("Keep at least 1 full stack"), &c.autoSellKeepOneStack,
-                                   TR("Preserves at least the largest stack of each item across split stacks in your main bag. In mode 2, applies to copies of the manually sold item."));
+                                   TR("Preserves at least one full stack of each item using its real max stack size (falls back to the largest stack in your main bag when uncapped). In mode 2, applies to copies of the manually sold item."));
                 {
                     const char* keepTip = TR("0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2. Slider range is 0-300; Ctrl+Click the bar to type any value up to 9999, or use - / + for fine adjustment and values above 300 (hold Shift for step 10).");
                     auto showKeepTip = [&] {

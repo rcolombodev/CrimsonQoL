@@ -570,10 +570,16 @@ namespace ml::loot::guards
         return true;
     }
 
-    inline int64_t ComputeEffectiveKeepCount(int keepCountCfg, bool keepOneStack, int64_t maxStackInBag)
+    inline int64_t ComputeEffectiveMaxStack(int itemMaxStack, int64_t observedInBag)
+    {
+        const int64_t dbCap = itemMaxStack > 0 ? static_cast<int64_t>(itemMaxStack) : 0;
+        return dbCap > observedInBag ? dbCap : observedInBag;
+    }
+
+    inline int64_t ComputeEffectiveKeepCount(int keepCountCfg, bool keepOneStack, int64_t effectiveMaxStack)
     {
         int64_t target = keepCountCfg > 0 ? static_cast<int64_t>(keepCountCfg) : 0;
-        if (keepOneStack && maxStackInBag > target) target = maxStackInBag;
+        if (keepOneStack && effectiveMaxStack > target) target = effectiveMaxStack;
         return target;
     }
 

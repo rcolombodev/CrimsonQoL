@@ -6445,8 +6445,9 @@ namespace ml::loot
                                  MatchesAutoSellType(*it, cfg.autoSellTypes);
             in.preservedCopies = isKeepOneTarget ? seenKeepOne[ents[i].tid] : 0;
             in.entryCount      = ents[i].count;
+            const int64_t effMaxStack = guards::ComputeEffectiveMaxStack(it->maxStack, maxStackByTid[ents[i].tid]);
             in.keepMinCount    = guards::ComputeEffectiveKeepCount(
-                cfg.autoSellKeepCount, cfg.autoSellKeepOneStack, maxStackByTid[ents[i].tid]);
+                cfg.autoSellKeepCount, cfg.autoSellKeepOneStack, effMaxStack);
             in.preservedCount  = preservedQty[ents[i].tid];
 
             const guards::AutoSellDecision dec = guards::EvaluateAutoSellSlot(in);

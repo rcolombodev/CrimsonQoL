@@ -33,6 +33,12 @@ Filling Pan-Fried Rice Cakes reads HP_3 level 6, 600 health, and its fire
 resistance at buff level 6, both as the vulkk.com item database lists them.
 Raw ingredients, horse feed, potions and the percentage dishes use skills of
 other names and stay at 0, so the floor never reaches them.
+
+An eleventh column, max_stack, is the item's per-slot stack cap from
+iteminfo.max_stack_count (regardless of apply_max_stack_cap, which is 0 for
+arrows, cannonballs, consumables and furniture). Values >= 1e12 (sentinels such
+as 9e18), non-positive values, or items absent from the table export as 0,
+meaning no fixed cap (runtime falls back to the largest stack observed in bag).
 """
 import csv
 import os
@@ -111,6 +117,20 @@ def placed_prefabs(cdtables, housing):
     return out
 
 
+# Values >= 1e12 in iteminfo.max_stack_count are sentinels (e.g. 9e18).
+MAX_STACK_SENTINEL = 10**12
+
+
+def max_stacks(cdtables):
+    """{int_key: max_stack_count} from iteminfo; 0 for sentinels (>= 1e12) or <= 0."""
+    items, _bad = cdtables.parse_all_items()
+    out = {}
+    for it in items:
+        v = it.get("max_stack_count", 0)
+        out[it["key"]] = v if 0 < v < MAX_STACK_SENTINEL else 0
+    return out
+
+
 def main():
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import cdtables
@@ -122,16 +142,21 @@ def main():
     housing = {r["string_key"] for r in rows if "housing-only" in r["tags"].split()}
     placed = placed_prefabs(cdtables, housing)
     heal = food_health(cdtables)
+    stacks = max_stacks(cdtables)
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
-        f.write("row\tkey\tstring_key\tname\tclass\ttags\ttier\tvalue_copper\tplaced_prefab\theal_hp\n")
+        f.write("row\tkey\tstring_key\tname\tclass\ttags\ttier\tvalue_copper\tplaced_prefab\theal_hp\tmax_stack\n")
         for r in rows:
             name = r["name"].replace("\t", " ").replace("\n", " ")
-            f.write("%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\n" % (order.get(int(r["key"]), -1), r["key"], r["string_key"], name,
-                                                             r["klass"], r["tags"], r["tier"], r["value_copper"],
-                                                             placed.get(r["string_key"], ""), heal.get(r["string_key"], 0)))
+            key_int = int(r["key"])
+            f.write("%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%d\n" % (
+                order.get(key_int, -1), r["key"], r["string_key"], name,
+                r["klass"], r["tags"], r["tier"], r["value_copper"],
+                placed.get(r["string_key"], ""), heal.get(r["string_key"], 0),
+                stacks.get(key_int, 0)))
     print("wrote", DST, len(rows), "items,", sum(1 for r in rows if int(r["key"]) not in order), "of them DLC-only,",
           len(placed), "of", len(housing), "housing-only items with a placed prefab,",
-          sum(1 for r in rows if heal.get(r["string_key"])), "dishes with a health value")
+          sum(1 for r in rows if heal.get(r["string_key"])), "dishes with a health value,",
+          sum(1 for r in rows if stacks.get(int(r["key"]), 0) > 0), "items with max_stack")
 
 
 if __name__ == "__main__":

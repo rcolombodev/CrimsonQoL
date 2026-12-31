@@ -24,6 +24,9 @@ namespace ml
         // dish skills count, so raw ingredients, potions and the dishes that
         // heal by a percentage or raise maximum health read 0.
         int         heal  = 0;
+        // Per-slot max stack size from iteminfo.max_stack_count (max_stack
+        // column). 0 when uncapped/sentinel (>= 1e12), absent, or legacy TSV.
+        int         maxStack = 0;
         // The other half of a pack and what it holds, 0 for nearly everything.
         // A Delysian machine drops Cog_Pack, which turns into Cog the moment it
         // is taken; both are called Cogwheel, so the Items tab lists two rows

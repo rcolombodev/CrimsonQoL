@@ -1033,7 +1033,7 @@
           "default": "0",
           "true": "1",
           "false": "0",
-          "help": "Preserves at least the largest stack of each item across split stacks in your main bag during merchant auto-sell.",
+          "help": "Preserves at least one full stack of each item using its real max stack size (falls back to the largest stack in your main bag when uncapped) during merchant auto-sell.",
           "order": 88
         },
         "AutoSellKeepCount": {

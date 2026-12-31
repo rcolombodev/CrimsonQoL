@@ -3,6 +3,7 @@
 #include <Windows.h>
 #include <algorithm>
 #include <atomic>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -81,6 +82,13 @@ namespace ml::ItemDb
             it.value     = cols[c].empty() ? -1 : atoll(cols[c].c_str());
             const std::string placed = c + 1 < cols.size() ? cols[c + 1] : std::string();
             it.heal      = c + 2 < cols.size() ? std::max(0, atoi(cols[c + 2].c_str())) : 0;
+            if (c + 3 < cols.size() && !cols[c + 3].empty())
+            {
+                char* end = nullptr;
+                const long long ms = strtoll(cols[c + 3].c_str(), &end, 10);
+                if (end != cols[c + 3].c_str() && ms > 0 && ms < 1000000000000LL && ms <= INT_MAX)
+                    it.maxStack = static_cast<int>(ms);
+            }
             if (it.heal > 0) ++healCount;
             if (it.row > maxRow) maxRow = it.row;
             classCount[it.klass]++;

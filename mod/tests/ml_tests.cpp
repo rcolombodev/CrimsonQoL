@@ -8048,6 +8048,57 @@ int main(int argc, char** argv)
                       nearest.key == kValidCollectible,
                       "MissingNearby: SpatialIndex::FindNearestStatic returns valid collectible after exclusions");
             }
+
+            // ItemDb max_stack & AutoSell ComputeEffectiveMaxStack / ComputeEffectiveKeepCount
+            {
+                auto checkMaxStack = [](uint32_t key, int expected, const char* msg) {
+                    const Item* it = ItemDb::Find(key);
+                    Check(it != nullptr && it->maxStack == expected, msg);
+                };
+                checkMaxStack(2200,    100, "ItemDb maxStack: 2200 Pyeonjeon_Arrow == 100");
+                checkMaxStack(50001,   100, "ItemDb maxStack: 50001 Arrow == 100");
+                checkMaxStack(50057,    10, "ItemDb maxStack: 50057 MultiArrow == 10");
+                checkMaxStack(1000692,  50, "ItemDb maxStack: 1000692 CannonBall == 50");
+                checkMaxStack(754004,   99, "ItemDb maxStack: 754004 Spider_Poison == 99");
+                checkMaxStack(1002971,   5, "ItemDb maxStack: 1002971 Cog_Pack == 5");
+                checkMaxStack(1004411,  10, "ItemDb maxStack: 1004411 Carpet == 10");
+                checkMaxStack(75100,   999, "ItemDb maxStack: 75100 Quest_GrayBrotherMark == 999");
+                checkMaxStack(1000547,   0, "ItemDb maxStack: 1000547 Cog sentinel == 0");
+
+                // Real maxStack > observedInBag (e.g. 40+12 arrows in bag, real stack 100 -> keep 100)
+                const int64_t effFromDb = ComputeEffectiveMaxStack(100, 40);
+                Check(effFromDb == 100 && ComputeEffectiveKeepCount(0, true, effFromDb) == 100,
+                      "AutoSell maxStack: db maxStack 100 overrides smaller observed stack 40");
+
+                // Observed stack > db maxStack (future patch / DLC cap increase -> preserve observed)
+                const int64_t effFromBagHigher = ComputeEffectiveMaxStack(100, 120);
+                Check(effFromBagHigher == 120 && ComputeEffectiveKeepCount(0, true, effFromBagHigher) == 120,
+                      "AutoSell maxStack: larger observed stack 120 overrides db maxStack 100");
+
+                // Sentinel / unknown (maxStack == 0) -> fallback to observedInBag
+                const int64_t effFallback = ComputeEffectiveMaxStack(0, 37);
+                Check(effFallback == 37 && ComputeEffectiveKeepCount(0, true, effFallback) == 37,
+                      "AutoSell maxStack: sentinel maxStack 0 falls back to observed stack 37");
+
+                // Unstackable (maxStack == 1) with KeepOneStack preserves 1 copy, sells extras
+                const int64_t effUnstack = ComputeEffectiveMaxStack(1, 1);
+                const int64_t keepUnstack = ComputeEffectiveKeepCount(0, true, effUnstack);
+                Check(effUnstack == 1 && keepUnstack == 1,
+                      "AutoSell maxStack: unstackable maxStack 1 computes keepMinCount 1");
+                AutoSellDecisionInput u1{};
+                u1.isKeepOneTarget = true;
+                u1.isDupCandidate  = true;
+                u1.typeTierHit     = true;
+                u1.entryCount      = 1;
+                u1.keepMinCount    = keepUnstack;
+                u1.preservedCount  = 0;
+                const AutoSellDecision du1 = EvaluateAutoSellSlot(u1);
+                u1.preservedCopies = 1;
+                u1.preservedCount  = du1.preservedDelta;
+                const AutoSellDecision du2 = EvaluateAutoSellSlot(u1);
+                Check(!du1.sell && du1.preservedDelta == 1 && du2.sell && du2.sellQty == 1,
+                      "AutoSell maxStack: unstackable maxStack 1 keeps 1 copy and sells second");
+            }
         }
     }
 
