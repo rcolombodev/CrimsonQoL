@@ -671,6 +671,9 @@ Profitable crafts	Crafts lucrativos
 Profitable only	Somente lucrativas
 Progress by collection. Select a row to browse its items.	Progresso por coleção. Selecione uma linha para ver os itens.
 protected item name	nome de item protegido
+protected: gimmick	protegido: mecanismo
+protected: housing-fixture	protegido: mobília de moradia
+protected: housing-only	protegido: exclusivo de moradia
 Put what Master Looter picks up into storage	Guardar automaticamente nos baús o que o Master Looter coleta
 Puts every setting and rule back to what it was at that moment.	Restaura todas as configurações e regras exatamente como estavam naquele momento.
 quest or memory trigger	gatilho de missão ou memória

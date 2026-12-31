@@ -221,7 +221,9 @@ static void ProtectedTags()
     always.tagRule["gimmick"] = 1;
     const Item* core = nullptr;
     for (const Item& it : ItemDb::All())
-        if (it.HasTag("gimmick") && !it.HasTag("material") && !it.HasTag("memory-fragment") && !it.HasTag("housing-only"))
+        if (it.HasTag("gimmick") && !it.HasTag("material") && !it.HasTag("memory-fragment") && !it.HasTag("housing-only") &&
+            !loot::guards::IsProtectedPlacedHousingItem(it.stringKey.c_str(), it.klass.c_str(), it.HasTag("recipe")) &&
+            !loot::guards::IsProtectedOutdoorBrazierItem(it.stringKey.c_str(), it.klass.c_str(), it.HasTag("recipe")))
         { core = &it; break; }
     if (core) printf("      gimmick part used: %s\n", core->stringKey.c_str());
     Check(core && Prot(Rules::Decide(*core, cfg)), "a gimmick part without material stays protected");
@@ -2853,6 +2855,18 @@ static void AuditRegressionTests()
         Check(!loot::guards::IsBreakableSackPrefab("/object/cd_gimmick/gimmick_item_basic_horse_bag.prefab") &&
               !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_basic_horse_bag.prefab"),
               "Audit: preserves yielding gimmick_item_basic_horse_bag as normal loot");
+        Check(loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_tool_book_0001.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_tool_bookstand_0001.prefab") &&
+              loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_paper_empty.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_tool_helm_0001.prefab") &&
+              !loot::guards::IsExcludedNonLootPropPrefab("/object/cd_gimmick/gimmick_item_tool_shield_0001.prefab"),
+              "Audit B: excludes empty-yield book/bookstand/paper_empty props while keeping helm/shield yielding props");
+        Check(loot::guards::IsProtectedPlacedHousingItem("Item_cd_statue_wooden_horse_01_housing_index0001", "furniture", false) &&
+              loot::guards::IsProtectedPlacedHousingItem("Item_cd_products_farm_gate_01_housing_index0001", "furniture", false) &&
+              loot::guards::IsProtectedPlacedHousingItem("Item_cd_barnia_obj_pillar_deco_02_housing_index0002", "furniture", false) &&
+              loot::guards::IsProtectedPlacedHousingItem("Item_gimmick_in_dpf_carpet_0001", "furniture", false) &&
+              !loot::guards::IsProtectedPlacedHousingItem("Item_common_iron_ore", "material", false),
+              "Audit B: IsProtectedPlacedHousingItem catches _housing_index and Item_gimmick_in_* while allowing non-housing items");
 
         FILE* nf = std::fopen("mod/data/CrimsonQoL.nodes.tsv", "rb");
         if (!nf) nf = std::fopen("../data/CrimsonQoL.nodes.tsv", "rb");

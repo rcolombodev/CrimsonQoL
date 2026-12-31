@@ -225,6 +225,12 @@ namespace ml::loot::guards
         // while _02 and _03 yield Trade_Flour_01 and remain lootable.
         if (ContainsCI(node, "gimmick_item_trade_flour_01"))
             return true;
+        // Empty-yield prop nodes verified in CrimsonQoL.nodes.tsv (yield column empty);
+        // preserves gimmick_item_tool_helm_0001 and gimmick_item_tool_shield_0001 (real yields).
+        if (ContainsCI(node, "gimmick_item_tool_book_0001") ||
+            ContainsCI(node, "gimmick_item_tool_bookstand_0001") ||
+            ContainsCI(node, "gimmick_item_paper_empty"))
+            return true;
         return false;
     }
 
@@ -265,7 +271,12 @@ namespace ml::loot::guards
                StartsWithCI(stringKey, "Item_in_dpf_") ||
                StartsWithCI(stringKey, "Item_in_dpw_") ||
                StartsWithCI(stringKey, "Item_in_dpfo_") ||
-               EndsWithCI(stringKey, "_housing");
+               StartsWithCI(stringKey, "Item_gimmick_in_dff_") ||
+               StartsWithCI(stringKey, "Item_gimmick_in_dpf_") ||
+               StartsWithCI(stringKey, "Item_gimmick_in_dpw_") ||
+               StartsWithCI(stringKey, "Item_gimmick_in_dpfo_") ||
+               EndsWithCI(stringKey, "_housing") ||
+               ContainsCI(stringKey, "_housing_index");
     }
 
     // Prefab-level exclusion for outdoor decorative stone & metal braziers so
