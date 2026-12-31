@@ -10495,6 +10495,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     }
                                 }
                                 actHov = canGuide && ImGui::IsItemHovered() && !inBadge;
+                                if (rowHov && !spoilHide && al.regionId == 52004u)
+                                    ImGui::SetTooltip("%s", TR("Shares entrance portal with Axiom Archive (52002)"));
                                 const bool hov = rowHov || actHov || inBadge;
 
                                 const ImU32 rowBg = (r & 1) ? IM_COL32(23, 26, 33, 245) : IM_COL32(19, 22, 29, 245);
@@ -12258,6 +12260,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     ImGui::PopFont();
                     ImGui::TextColored(abColV4, "%s", tierLbl);
                     ImGui::TextColored(kTextDim, "%s: %u", TR("Region ID"), selAbyssLoc->regionId);
+                    if (selAbyssLoc->regionId == 52004u && !spoilHide)
+                        ImGui::TextColored(kGoldDim, "%s", TR("Shares entrance portal with Axiom Archive (52002)"));
                     ImGui::PopTextWrapPos();
                     ImGui::EndGroup();
                     const ImVec2 sc1(sc0.x + cardW, std::max(sc0.y + thumb + heroPadY * 2.0f, ImGui::GetItemRectMax().y + heroPadY));
@@ -12368,6 +12372,85 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                                   ImVec2(fm.innerMin.x + 4.2f * g_scale, barY1), accentU32, 1.0f);
                             dl->ChannelsMerge();
                             ImGui::SetCursorScreenPos(ImVec2(c0.x, c1.y + 5 * g_scale));
+                        }
+
+                        // Compact collapsible Boss Rush checklist for Garden of Trials (52004)
+                        if (selAbyssLoc->regionId == 52004u)
+                        {
+                            struct BossRushStageInfo
+                            {
+                                const char* missionKey;
+                                uint32_t    missionId;
+                                const char* rewardRoman;
+                                uint32_t    dropsetId;
+                            };
+                            static const BossRushStageInfo kBossRushStages[Checklist::kBossRushStageCount] = {
+                                { "Goblin",      1004633u, "I",    1016614u },
+                                { "AIMarni",     1004637u, "II",   1016615u },
+                                { "Spearman",    1004648u, "III",  1016616u },
+                                { "Troll",       1004649u, "IV",   1016617u },
+                                { "GiantShield", 1004657u, "V",    1016618u },
+                                { "Ranged",      1004658u, "VI",   1016619u },
+                                { "Beast",       1004810u, "VII",  1016620u },
+                                { "Awakening",   1004811u, "VIII", 1016621u },
+                                { "Shadow",      1004812u, "IX",   1016622u },
+                                { "Death",       1004813u, "X",    1016623u },
+                            };
+                            Config& brCfg = Settings::Get();
+                            uint32_t brMask = brCfg.abyssBossRushMask & Checklist::kBossRushMaskAll;
+                            const int brDone = Checklist::CountBossRushDone(brMask);
+                            char brHeader[96];
+                            snprintf(brHeader, sizeof brHeader, "%s (%d/%d)###cc_bossrush",
+                                     TR("Boss Rush Checklist"), brDone, Checklist::kBossRushStageCount);
+                            if (ImGui::CollapsingHeader(brHeader, ImGuiTreeNodeFlags_DefaultOpen))
+                            {
+                                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f * g_scale, 3.0f * g_scale));
+                                ImGui::TextColored(kGoldDim, "%s", TR("Auto status (read-only)"));
+                                const bool knGarden = Checklist::IsOwned(ek) || Checklist::IsAbyssKnowledgeLearned(1007026u);
+                                const bool knNexus  = Checklist::IsAbyssNexusCompleted(1007021u);
+                                const bool knLetter = Checklist::IsAbyssKnowledgeLearned(1006806u);
+                                auto drawAutoLine = [&](const char* lbl, bool ok, const char* yesLbl, const char* noLbl) {
+                                    ImGui::TextColored(kTextDim, "  %s: ", lbl);
+                                    ImGui::SameLine(0.0f, 0.0f);
+                                    ImGui::TextColored(ok ? kGoodText : kText, "%s", ok ? yesLbl : noLbl);
+                                };
+                                drawAutoLine(TR("Garden of Trials (1007026)"),    knGarden, TR("Completed"), TR("Pending"));
+                                drawAutoLine(TR("Boss Rush Nexus (1007021)"),     knNexus,  TR("Completed"), TR("Pending"));
+                                drawAutoLine(TR("White Crow's Letter (1006806)"), knLetter, TR("Learned"),   TR("Pending"));
+
+                                const bool ownLetter = Checklist::IsOwned(1006737u);
+                                const bool ownFeast  = Checklist::IsOwned(1005923u);
+                                ImGui::TextColored(kGoldDim, "%s", TR("Related items"));
+                                drawAutoLine("1006737 - BossRush_WhiteCrow_Witch_Letter", ownLetter, TR("Owned"), TR("Missing"));
+                                drawAutoLine("1005923 - Gimbap_BossRush_00",              ownFeast,  TR("Owned"), TR("Missing"));
+
+                                ImGui::TextColored(kTextDim, "  %s", TR("Quests (IDs only, no live hook): 1000764, 1001026, 1001247"));
+                                ImGui::Dummy(ImVec2(0, 3 * g_scale));
+                                ImGui::TextColored(kGoldDim, "%s", TR("10 Stages / Rewards (manual)"));
+                                bool brDirty = false;
+                                for (int i = 0; i < Checklist::kBossRushStageCount; ++i)
+                                {
+                                    const auto& st = kBossRushStages[i];
+                                    const uint32_t bit = (1u << i);
+                                    bool checked = (brMask & bit) != 0;
+                                    char cbLbl[128];
+                                    snprintf(cbLbl, sizeof cbLbl, "%d. %s  (%u)  -  Reward %s (%u)##br_%d",
+                                             i + 1, st.missionKey, st.missionId, st.rewardRoman, st.dropsetId, i);
+                                    if (ImGui::Checkbox(cbLbl, &checked))
+                                    {
+                                        if (checked) brMask |= bit;
+                                        else brMask &= ~bit;
+                                        brDirty = true;
+                                    }
+                                }
+                                if (brDirty)
+                                {
+                                    brCfg.abyssBossRushMask = brMask;
+                                    Settings::MarkDirty();
+                                }
+                                ImGui::PopStyleVar();
+                                ImGui::Dummy(ImVec2(0, 4 * g_scale));
+                            }
                         }
                     }
 

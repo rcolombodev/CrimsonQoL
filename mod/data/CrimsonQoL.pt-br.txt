@@ -1668,3 +1668,14 @@ No favorite gifts in bag.	Nenhum presente favorito na mochila.
 Missable	Perdível
 Rank	Rank
 Filter by worker skill rank (hides ranks with 0 NPCs in this view). Also searchable by Roman or numeric rank.	Filtra pelo rank de habilidade do trabalhador (oculta ranks com 0 NPCs nesta aba). Também pesquisável por rank romano ou numérico.
+Shares entrance portal with Axiom Archive (52002)	Compartilha o portal de entrada com Arquivo de Axiom (52002)
+Boss Rush Checklist	Checklist do Modo Chefe em Série
+Auto status (read-only)	Status automático (somente leitura)
+Garden of Trials (1007026)	Jardim das Provações (1007026)
+Boss Rush Nexus (1007021)	Nexo do Modo Chefe em Série (1007021)
+White Crow's Letter (1006806)	Carta do Corvo Branco (1006806)
+Related items	Itens relacionados
+Learned	Aprendido
+Owned	Obtido
+Quests (IDs only, no live hook): 1000764, 1001026, 1001247	Missões (apenas IDs, sem leitura ao vivo): 1000764, 1001026, 1001247
+10 Stages / Rewards (manual)	10 Fases / Recompensas (manual)

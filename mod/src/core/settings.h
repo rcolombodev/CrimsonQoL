@@ -359,6 +359,7 @@ namespace ml
         bool  mapFilterOverlayCollapsed   = false;
         float mapFilterOverlayX           = -1.0f;
         float mapFilterOverlayY           = -1.0f;
+        uint32_t abyssBossRushMask        = 0;     // bits 0..9: manual Boss Rush checklist (Garden of Trials, 52004)
         int   configVersion  = 10;    // bumps when a default changes in a way old files should follow; Migrate() stamps a fresh file with the same number
 
         // [Classes] class -> 1 loot / 0 skip. Absent means loot.

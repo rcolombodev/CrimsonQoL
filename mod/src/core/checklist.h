@@ -291,6 +291,18 @@ namespace ml
         void ClearAbyssLiveState();
         bool IsAbyssNexusCompleted(uint32_t nexusKnowledgeId);
         bool IsAbyssTransmitterActive(uint32_t txKnowledgeId);
+        bool IsAbyssKnowledgeLearned(uint32_t knowledgeId);
+
+        inline constexpr int      kBossRushStageCount = 10;
+        inline constexpr uint32_t kBossRushMaskAll    = (1u << kBossRushStageCount) - 1u;
+        inline int CountBossRushDone(uint32_t mask)
+        {
+            mask &= kBossRushMaskAll;
+            int n = 0;
+            for (int i = 0; i < kBossRushStageCount; ++i)
+                if (mask & (1u << i)) ++n;
+            return n;
+        }
 
         // Newly discovered item keys observed after the initial bag snapshot.
         std::vector<uint32_t> ConsumeDiscoveries();

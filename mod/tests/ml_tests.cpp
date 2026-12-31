@@ -785,6 +785,8 @@ static void ChecklistAndPins(const std::wstring& appdata)
         bool allValid = true;
         bool allCoordsInAbyss = true;
         bool has52002 = false, has52004 = false, has52316 = false;
+        float x52002 = 0.0f, y52002 = 0.0f, z52002 = 0.0f;
+        float x52004 = 0.0f, y52004 = 0.0f, z52004 = 0.0f;
         bool missing52305 = false, missing52310 = false, missing52311 = false;
         std::unordered_set<uint32_t> seenKeys;
         for (const auto& al : als)
@@ -797,8 +799,16 @@ static void ChecklistAndPins(const std::wstring& appdata)
                 ++withCoords;
                 if (al.y <= 1500.0f) allCoordsInAbyss = false;
             }
-            if (al.regionId == 52002) has52002 = (al.tier == 0 && al.hasCoord);
-            if (al.regionId == 52004) has52004 = (al.tier == 0 && al.knowledgeId == 1007026 && al.hasCoord && al.y > 1500.0f);
+            if (al.regionId == 52002)
+            {
+                has52002 = (al.tier == 0 && al.hasCoord);
+                x52002 = al.x; y52002 = al.y; z52002 = al.z;
+            }
+            if (al.regionId == 52004)
+            {
+                has52004 = (al.tier == 0 && al.knowledgeId == 1007026 && al.hasCoord && al.y > 1500.0f);
+                x52004 = al.x; y52004 = al.y; z52004 = al.z;
+            }
             if (al.regionId == 52316) has52316 = (al.tier == 1 && al.hasCoord);
             if (al.regionId == 52305) missing52305 = !al.hasCoord;
             if (al.regionId == 52310) missing52310 = !al.hasCoord;
@@ -806,6 +816,9 @@ static void ChecklistAndPins(const std::wstring& appdata)
             if ((al.synthKey & 0xFF000000u) != 0x85000000u || al.knowledgeId == 0 || !seenKeys.insert(al.synthKey).second)
                 allValid = false;
         }
+        // Keep 49 entries (40 islands + 9 deep): the 8 orphaned Knowledge_AbyssRuins_AbyssIsland_*
+        // keys (1001172, 1001173, 1001174, 1001193, 1001194, 1001772, 1001934, 1001947) have no
+        // regioninfo, factionnode, or dropsetinfo entry and are intentionally excluded.
         Check(allValid && als.size() == 49 && t0 == 40 && t1 == 9 && withCoords == 46,
               "Checklist::AbyssLocations loads 49 unique entries (40 islands, 9 deep, 46 with coords)");
         Check(allCoordsInAbyss,
@@ -814,6 +827,12 @@ static void ChecklistAndPins(const std::wstring& appdata)
               "Checklist::AbyssLocations filled entries 52002 (Islands) and 52316 (Deep) have coords");
         Check(has52004,
               "Checklist::AbyssLocations includes dlc_01 52004 (Garden of Trials) with coord in Abyss layer");
+        // 52004 (Node_Garden_of_Trials, 1001312) deliberately shares the entrance portal coord
+        // (-10583.0, 1802.0, -3781.0) with 52002 (Node_Abyssone_0002, 1000004) in dlc_01 factionnode.
+        Check(has52002 && has52004 &&
+                  std::fabs(x52002 - (-10583.0f)) < 0.1f && std::fabs(y52002 - 1802.0f) < 0.1f && std::fabs(z52002 - (-3781.0f)) < 0.1f &&
+                  std::fabs(x52004 - x52002) < 0.1f && std::fabs(y52004 - y52002) < 0.1f && std::fabs(z52004 - z52002) < 0.1f,
+              "Checklist::AbyssLocations 52004 deliberately shares (-10583, 1802, -3781) entrance portal with 52002");
         Check(missing52305 && missing52310 && missing52311,
               "Checklist::AbyssLocations keeps 52305, 52310, and 52311 without coords");
 
@@ -8706,6 +8725,35 @@ int main(int argc, char** argv)
                     brk.Reset();
                     Check(!brk.RecordRefusal(0x55667788u, true),
                           "AutoSell breaker: Reset() clears streak after confirmation or store reopen");
+                }
+
+                // Boss Rush (52004) checklist bitmask persistence round-trip and live knowledge sync
+                {
+                    const uint32_t origMask = Settings::Get().abyssBossRushMask;
+                    const uint32_t testMask = (1u << 0) | (1u << 4) | (1u << 9); // Goblin, GiantShield, Death
+                    Check(Checklist::CountBossRushDone(0u) == 0 &&
+                          Checklist::CountBossRushDone(testMask) == 3 &&
+                          Checklist::CountBossRushDone(0xFFFFFFFFu) == Checklist::kBossRushStageCount,
+                          "BossRush: CountBossRushDone masks to 10 stages");
+
+                    Settings::Get().abyssBossRushMask = testMask | 0xFC00u; // extra high bits should be masked out on save/load
+                    Settings::Save();
+                    Settings::Get().abyssBossRushMask = 0u;
+                    Settings::Load();
+                    Check(Settings::Snapshot().abyssBossRushMask == testMask,
+                          "BossRush: abyssBossRushMask round-trips through Settings::Save/Load masked to 10 bits");
+
+                    Settings::Get().abyssBossRushMask = origMask;
+                    Settings::Save();
+
+                    const uint32_t sampleKids[] = { 1006806u, 1007021u, 1007026u };
+                    Checklist::SyncAbyssLiveKnowledge(sampleKids, 3);
+                    Check(Checklist::IsAbyssKnowledgeLearned(1006806u) &&
+                          Checklist::IsAbyssKnowledgeLearned(1007021u) &&
+                          Checklist::IsAbyssKnowledgeLearned(1007026u) &&
+                          !Checklist::IsAbyssKnowledgeLearned(1001172u),
+                          "BossRush: SyncAbyssLiveKnowledge tracks 1006806/1007021/1007026 and ignores orphaned keys");
+                    Checklist::ClearAbyssLiveState();
                 }
             }
         }

@@ -282,6 +282,7 @@ namespace ml::Settings
         else if (k == "MapFilterOverlayCollapsed")   c.mapFilterOverlayCollapsed = Flag(v);
         else if (k == "MapFilterOverlayX")           c.mapFilterOverlayX = OverlayCoord(v);
         else if (k == "MapFilterOverlayY")           c.mapFilterOverlayY = OverlayCoord(v);
+        else if (k == "AbyssBossRushMask")           c.abyssBossRushMask = static_cast<uint32_t>(strtoul(v.c_str(), nullptr, 0)) & 0x3FFu;
         else if (k == "ConfigVersion")    c.configVersion = atoi(v.c_str());
     }
 
@@ -1572,10 +1573,11 @@ namespace ml::Settings
         snprintf(b, sizeof b, "LogFolder=%d\n", c.logFolder); s += b;
         snprintf(b, sizeof b, "ActiveProfile=%s\nPauseTracking=%d\nPauseOnSaveChange=%d\nFirstRunModeBannerDismissed=%d\n",
                  c.activeProfile.c_str(), c.pauseTracking, c.pauseOnSaveChange, c.firstRunModeBannerDismissed); s += b;
-        snprintf(b, sizeof b, "MapFilterOverlayVisible=%d\nMapFilterOverlayCollapsed=%d\nMapFilterOverlayX=%.1f\nMapFilterOverlayY=%.1f\n",
+        snprintf(b, sizeof b, "MapFilterOverlayVisible=%d\nMapFilterOverlayCollapsed=%d\nMapFilterOverlayX=%.1f\nMapFilterOverlayY=%.1f\nAbyssBossRushMask=%u\n",
                  c.mapFilterOverlayVisible, c.mapFilterOverlayCollapsed,
                  (std::isfinite(c.mapFilterOverlayX) && c.mapFilterOverlayX >= 0.0f) ? c.mapFilterOverlayX : -1.0f,
-                 (std::isfinite(c.mapFilterOverlayY) && c.mapFilterOverlayY >= 0.0f) ? c.mapFilterOverlayY : -1.0f); s += b;
+                 (std::isfinite(c.mapFilterOverlayY) && c.mapFilterOverlayY >= 0.0f) ? c.mapFilterOverlayY : -1.0f,
+                 c.abyssBossRushMask & 0x3FFu); s += b;
         s += "\n; class -> 1 loot, 0 skip (classes not listed are looted)\n[Classes]\n";
         for (const auto& kv : c.classRule) { s += kv.first; s += kv.second ? "=1\n" : "=0\n"; }
         s += "\n; class -> copper: items of that class worth less are skipped. Takes the place\n"

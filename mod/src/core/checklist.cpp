@@ -1860,7 +1860,8 @@ namespace ml::Checklist
         {
             const uint32_t k = learnedKeys[i];
             if (!k) continue;
-            if (g_abyssNexusKids.count(k) != 0 || g_abyssTxKids.count(k) != 0)
+            if (g_abyssNexusKids.count(k) != 0 || g_abyssTxKids.count(k) != 0 ||
+                k == 1006806u || k == 1007021u || k == 1007026u)
                 g_abyssLiveLearnedKids.insert(k);
         }
     }
@@ -1887,6 +1888,13 @@ namespace ml::Checklist
         EnsureAbyssLocationsLocked();
         return g_abyssTxKids.count(txKnowledgeId) != 0 &&
                g_abyssLiveLearnedKids.count(txKnowledgeId) != 0;
+    }
+
+    bool IsAbyssKnowledgeLearned(uint32_t knowledgeId)
+    {
+        if (!knowledgeId) return false;
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_abyssLiveLearnedKids.count(knowledgeId) != 0;
     }
 
     std::string QuestPtBrName(const std::string& enName)
