@@ -241,9 +241,9 @@ namespace ml::Mod
             g_selfCheckUntil = GetTickCount64() + 120000;
             char name[9] = {};
             memcpy(name, s->Name, 8);
-            LOG("[fault] the exe has a code section it can write to, %s at +0x%lX, %lu MB. Since exe "
-                "1.0.0.3392 the game's self-checking code faults there on purpose at startup and handles "
-                "every fault itself, so for two minutes faults there of that kind are counted, not written. "
+            LOG("[fault] the exe has a code section it can write to, %s at +0x%lX, %lu MB. The game's "
+                "self-checking code faults there on purpose at startup and handles every fault itself, "
+                "so for two minutes faults there of that kind are counted, not written. "
                 "Any other fault there is written as usual.",
                 name, static_cast<unsigned long>(s->VirtualAddress),
                 static_cast<unsigned long>(s->Misc.VirtualSize >> 20));
