@@ -8013,6 +8013,10 @@ int main(int argc, char** argv)
         {
             Check(kSellErrStoreClosed == 0xB917AEF6u,
                   "AutoSell: kSellErrStoreClosed matches 0xB917AEF6");
+            Check(kSellErrMerchantRefused == 0xC6D6D00Au && SellErrorName(kSellErrMerchantRefused) != nullptr,
+                  "AutoSell: kSellErrMerchantRefused has a readable error name");
+            Check(SellErrorName(kSellErrStoreClosed) != nullptr && SellErrorName(0xDEADBEEFu) == nullptr,
+                  "AutoSell: SellErrorName maps known errors and returns null for unknown");
             EidRefusalCooldown sellCd;
             Check(!sellCd.RecordMiss(0u, 1000, 1) && !sellCd.IsCoolingDown(0u, 1000),
                   "AutoSell: iid==0 is ignored by EidRefusalCooldown");
@@ -8230,6 +8234,8 @@ int main(int argc, char** argv)
                       "AutoSell B: switching npcEid resets trigger state even if triggerAt is unchanged");
                 Check(EvaluateAutoSellTrigger(st, 2000, 0xB002, 2000 + kAutoSellExpireMs + 1) == AutoSellTriggerAction::Expired,
                       "AutoSell B: trigger older than 25000ms reports Expired");
+                Check(EvaluateAutoSellTrigger(st, 3001, 0xB003, 3000) == AutoSellTriggerAction::WaitSettle,
+                      "AutoSell B: triggerAt 1ms ahead of now waits instead of underflowing to Expired");
             }
 
             // INI persistence for AutoSellKeepOneStack and AutoSellKeepCount
@@ -8677,8 +8683,9 @@ int main(int argc, char** argv)
                           pc.autoSellKeepOneCopy && !pc.autoSellKeepOneStack &&
                           pc.autoSellKeepCount == 0 && pc.autoSellMaxBatch == 100 &&
                           pc.autoSellTypes.find("tool") == std::string::npos &&
-                          pc.autoSellTypes.find("furniture") == std::string::npos,
-                          "AutoSell preset ClearJunk: caps at T2, keeps 1 copy, excludes tools and furniture");
+                          pc.autoSellTypes.find("furniture") == std::string::npos &&
+                          pc.autoSellTypes.find("trade-good") == std::string::npos,
+                          "AutoSell preset ClearJunk: caps at T2, keeps 1 copy, excludes tools, furniture and trade-good");
 
                     pc.autoSellKeepCount = 3;
                     Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Custom,

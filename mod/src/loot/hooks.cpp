@@ -3730,8 +3730,8 @@ namespace ml::loot::hooks
         else if (err == guards::kSellErrStoreClosed) // eErrNoInvalidStoreNpc: store closed or out of range
         {
             if (Settings::Get().debugLog)
-                LOG_ERR("[sell] inner store-closed (0x%08X) player=%08X npc=%08X key=%u slot=%u self=%d",
-                        err, pctx.playerEid, nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, isSelfSell ? 1 : 0);
+                LOG("[sell] warn: inner store-closed (0x%08X) player=%08X npc=%08X key=%u slot=%u self=%d",
+                    err, pctx.playerEid, nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, isSelfSell ? 1 : 0);
             ClearActiveStoreEid();
         }
         else if (err != 0)
@@ -3741,8 +3741,13 @@ namespace ml::loot::hooks
             else if (flightSelf)
                 PushSellRefusal(nEid ? nEid : matchedFlight.npcEid, matchedFlight.itemKey, matchedFlight.slot, err, now, true);
             if (Settings::Get().debugLog)
-                LOG_ERR("[sell] inner rejected player=%08X npc=%08X err=0x%08X key=%u slot=%u count=%u",
-                        pctx.playerEid, nEid, err, pctx.itemKey, pctx.slot, pctx.entryCount);
+            {
+                const char* errName = guards::SellErrorName(err);
+                LOG_ERR("[sell] inner rejected player=%08X npc=%08X err=0x%08X%s%s%s key=%u slot=%u count=%u",
+                        pctx.playerEid, nEid, err,
+                        errName ? " (" : "", errName ? errName : "", errName ? ")" : "",
+                        pctx.itemKey, pctx.slot, pctx.entryCount);
+            }
         }
         return r;
     }

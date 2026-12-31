@@ -552,9 +552,18 @@ namespace ml::loot::guards
         }
     };
 
-    inline constexpr uint32_t kSellErrStoreClosed = 0xB917AEF6u;
-    inline constexpr DWORD    kAutoSellSettleMs   = 400;
-    inline constexpr DWORD    kAutoSellExpireMs   = 25000;
+    inline constexpr uint32_t kSellErrStoreClosed     = 0xB917AEF6u;
+    inline constexpr uint32_t kSellErrMerchantRefused = 0xC6D6D00Au;
+    inline constexpr DWORD    kAutoSellSettleMs       = 400;
+    inline constexpr DWORD    kAutoSellExpireMs       = 25000;
+
+    inline const char* SellErrorName(uint32_t err)
+    {
+        if (err == kSellErrStoreClosed)     return "store-closed";
+        if (err == kSellErrMerchantRefused) return "merchant-refused-item (e.g. trade-good on regular NPC)";
+        if (err == 0x73353994u)             return "eErrNoInvalidInventory";
+        return nullptr;
+    }
 
     // Validate variable-length SellItemReq packet header.
     // Layout (verified against CallSell & MatchesSellParser div-by-14):
@@ -604,7 +613,9 @@ namespace ml::loot::guards
         if (!triggerAt || !npcEid) return AutoSellTriggerAction::Ignore;
         if (triggerAt != st.lastTrigger || npcEid != st.soldNpc)
         {
-            const DWORD age = now - static_cast<DWORD>(triggerAt);
+            const int32_t signedAge = static_cast<int32_t>(now - static_cast<DWORD>(triggerAt));
+            if (signedAge < 0) return AutoSellTriggerAction::WaitSettle;
+            const DWORD age = static_cast<DWORD>(signedAge);
             if (age < kAutoSellSettleMs) return AutoSellTriggerAction::WaitSettle;
             st.lastTrigger = triggerAt;
             st.soldNpc = npcEid;

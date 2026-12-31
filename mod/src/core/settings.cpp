@@ -1135,7 +1135,7 @@ namespace ml::Settings
         "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory";
     static constexpr const char* kAutoSellTypesClearJunk =
         "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory,"
-        "ring,necklace,earring,food,field-cooked,store-food,drink,trade-good,treasure";
+        "ring,necklace,earring,food,field-cooked,store-food,drink,treasure";
 
     void ApplyAutoSellPresetToConfig(Config& c, AutoSellPreset preset)
     {

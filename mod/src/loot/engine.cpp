@@ -6328,12 +6328,17 @@ namespace ml::loot
                 if (s_refusalBreaker.RecordRefusal(rf.err, rf.isSelfSell) && s_soldInOpen < maxBatch)
                 {
                     s_soldInOpen = maxBatch;
+                    const char* errName = guards::SellErrorName(rf.err);
                     if (rf.err == kSellErrInvalidInventory)
                         LOG_ERR("[autosell] aborting store sweep on fatal err=0x%08X (eErrNoInvalidInventory, npc=%08X key=%u slot=%u)",
                                 rf.err, rf.npcEid, rf.itemKey, rf.slot);
                     else
-                        LOG_ERR("[autosell] aborting store sweep after %d consecutive self-sell refusals with err=0x%08X (npc=%08X key=%u slot=%u)",
-                                s_refusalBreaker.consecutive, rf.err, rf.npcEid, rf.itemKey, rf.slot);
+                        LOG_ERR("[autosell] aborting store sweep after %d consecutive self-sell refusals with err=0x%08X%s%s%s (npc=%08X key=%u slot=%u)",
+                                s_refusalBreaker.consecutive, rf.err,
+                                errName ? " (" : "", errName ? errName : "", errName ? ")" : "",
+                                rf.npcEid, rf.itemKey, rf.slot);
+                    if (rf.err == guards::kSellErrMerchantRefused && cfg.showHud)
+                        State::Get().Notify(TR("CrimsonQoL: merchant refused these items (e.g. trade goods at a regular NPC); auto-sell paused for this visit."), 6000, true);
                 }
                 bool matched = false;
                 for (int i = 0; i < n; ++i)
@@ -6347,9 +6352,13 @@ namespace ml::loot
                     if (ents[i].iid != 0)
                     {
                         if (s_sellIidCooldown.RecordMiss(ents[i].iid, now, 1))
-                            LOG("[autosell] server rejected iid %u (%s, slot %u, err=0x%08X); cooling down %lus",
+                        {
+                            const char* errName = guards::SellErrorName(rf.err);
+                            LOG("[autosell] server rejected iid %u (%s, slot %u, err=0x%08X%s%s%s); cooling down %lus",
                                 ents[i].iid, it->name.c_str(), rf.slot, rf.err,
+                                errName ? " - " : "", errName ? errName : "", "",
                                 static_cast<unsigned long>(guards::kEidRefusalCooldownMs / 1000));
+                        }
                     }
                     else if (rf.npcEid == s_triggerState.soldNpc)
                     {
@@ -6580,21 +6589,25 @@ namespace ml::loot
                     storeClosed = true;
                     break;
                 }
+                const char* errName = guards::SellErrorName(err);
                 if (ents[i].iid != 0)
                 {
                     if (s_sellIidCooldown.RecordMiss(ents[i].iid, now, 1))
-                        LOG("[autosell] cooling down iid %u (%s, slot %d, err=0x%08X) for %lus",
+                        LOG("[autosell] cooling down iid %u (%s, slot %d, err=0x%08X%s%s) for %lus",
                             ents[i].iid, it->name.c_str(), ents[i].slot, err,
+                            errName ? " - " : "", errName ? errName : "",
                             static_cast<unsigned long>(guards::kEidRefusalCooldownMs / 1000));
                     else
-                        LOG("[autosell] failed %s (iid %u slot %d err=0x%08X); skipping",
-                            it->name.c_str(), ents[i].iid, ents[i].slot, err);
+                        LOG("[autosell] failed %s (iid %u slot %d err=0x%08X%s%s); skipping",
+                            it->name.c_str(), ents[i].iid, ents[i].slot, err,
+                            errName ? " - " : "", errName ? errName : "");
                 }
                 else
                 {
                     s_triedSlotKept[slot] = ents[i].count;
-                    LOG("[autosell] failed %s (iid 0 slot %d err=0x%08X); skipping slot",
-                        it->name.c_str(), ents[i].slot, err);
+                    LOG("[autosell] failed %s (iid 0 slot %d err=0x%08X%s%s); skipping slot",
+                        it->name.c_str(), ents[i].slot, err,
+                        errName ? " - " : "", errName ? errName : "");
                 }
                 {
                     std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
