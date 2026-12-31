@@ -2904,6 +2904,8 @@ namespace ml::gui
                                     ImGui::PushID(4200 + idx);
                                     if (CfgToggle(TR(kTypes[idx].label), &on))
                                         setTok(kTypes[idx].tok, on);
+                                    if (mode2 && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+                                        ImGui::SetTooltip("%s", TR("Disabled in Mode 2. Switch to Mode 1 or 3 to edit."));
                                     ImGui::PopID();
                                 }
                                 ImGui::EndTable();
@@ -2984,8 +2986,12 @@ namespace ml::gui
                     Help(keepTip);
                 }
                 if (mode2) ImGui::BeginDisabled(true);
+                ImGui::BeginGroup();
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture and tools are never sold as duplicates."));
+                ImGui::EndGroup();
+                if (mode2 && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+                    ImGui::SetTooltip("%s", TR("Disabled in Mode 2. Switch to Mode 1 or 3 to edit."));
                 if (hasTok("furniture"))
                     ImGui::TextColored(kWarn, "%s", TR("Warning: furniture sold via category selection cannot check house registration yet."));
                 if (mode2) ImGui::EndDisabled();

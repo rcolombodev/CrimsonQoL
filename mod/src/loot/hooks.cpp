@@ -3313,6 +3313,8 @@ namespace ml::loot::hooks
     // --- Merchant SellItemReq (resolved dynamically by parser signature) ---
     using FnSendPacket = uint64_t (*)(void*, uint32_t*, uint32_t, const void*, uint16_t, uint8_t, uint16_t);
     static FnParse      oSellParse = nullptr;
+    static FnParse      oOpenStoreParse = nullptr;
+    static uint16_t     g_openStoreId = 0;
     static uintptr_t    g_sellDesc = 0;
     static uint16_t     g_sellId = 0;
     static uintptr_t    g_netClientSlot = 0;
@@ -3564,6 +3566,31 @@ namespace ml::loot::hooks
         return r;
     }
 
+    static uint64_t hkOpenStoreParse(void* a, void* b, void* c, void* d)
+    {
+        const uintptr_t p = reinterpret_cast<uintptr_t>(c);
+        uintptr_t buf = 0; uint16_t total = 0;
+        if (p && mem::ReadPtr(p + 0x18, &buf) && mem::Read16(p + 0x10, &total) && buf && total >= 15)
+        {
+            uint32_t npcEid = 0;
+            if (mem::Read32(buf + 0x0B, &npcEid) && (npcEid >> 24) == 0xB0)
+            {
+                NoteActiveStoreEid(npcEid);
+                if (Settings::Get().debugLog)
+                    LOG("[sell] store opened: npc %08X (event 0x%04X, parser, total=%u)", npcEid, g_openStoreId, total);
+            }
+            else if (Settings::Get().debugLog)
+            {
+                uint32_t w3 = 0, w7 = 0;
+                mem::Read32(buf + 0x03, &w3);
+                mem::Read32(buf + 0x07, &w7);
+                LOG("[sell] OpenStore 0x%04X parser hit unexpected layout: total=%u +3=%08X +7=%08X +B=%08X",
+                    g_openStoreId, total, w3, w7, npcEid);
+            }
+        }
+        return oOpenStoreParse(a, b, c, d);
+    }
+
     // Resolve inner sell handler (called by 0x30BBF40) so we can log its real error code.
     // Verified stack layout at 0x30BBF40+0x70:
     //   [rsp+0x20] (a5) = vector<SellEntry>*  ([r11-0x58] with frame 0x78 -> +0x20)
@@ -3701,6 +3728,17 @@ namespace ml::loot::hooks
             LOG("[sell] SellItemReq 0x%04X hooked at +0x%llX", sellId, static_cast<unsigned long long>(mem::Rva(parser)));
         else
             LOG_ERR("[sell] failed to hook SellItemReq 0x%04X parser at +0x%llX", sellId, static_cast<unsigned long long>(mem::Rva(parser)));
+    }
+
+    void InstallOpenStore(uintptr_t openStoreDesc, uint16_t openStoreId)
+    {
+        const uintptr_t parser = ParserOf(openStoreDesc);
+        if (!parser || !openStoreId) return;
+        g_openStoreId = openStoreId;
+        if (Hook("open store parser", parser, reinterpret_cast<void*>(&hkOpenStoreParse), reinterpret_cast<void**>(&oOpenStoreParse)))
+            LOG("[sell] OpenStore 0x%04X parser hooked at +0x%llX", openStoreId, static_cast<unsigned long long>(mem::Rva(parser)));
+        else
+            LOG_ERR("[sell] failed to hook OpenStore 0x%04X parser at +0x%llX", openStoreId, static_cast<unsigned long long>(mem::Rva(parser)));
     }
 
     bool SellReady() { return g_sellDesc != 0 && g_sellId != 0 && oSellParse != nullptr && g_netClientSlot != 0 && g_sendPacketFn != nullptr; }

@@ -126,6 +126,7 @@ namespace ml::loot::hooks
     // Merchant sell request (variable-length Req under mask 4, 0x0B11 on 4090).
     // Resolved dynamically by size 5 + parser signature (division by 14).
     void InstallSell(uintptr_t sellDesc, uint16_t sellId);
+    void InstallOpenStore(uintptr_t openStoreDesc, uint16_t openStoreId);
     bool SellReady();
     uint32_t LastMerchantEid();
     uintptr_t LastMerchantSender();

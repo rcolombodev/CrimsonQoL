@@ -135,7 +135,7 @@ namespace ml::ui
 
         static ImU32 LerpU32(const ImVec4& a, const ImVec4& b, float t)
         {
-            return ImGui::ColorConvertFloat4ToU32(ImVec4(
+            return ImGui::GetColorU32(ImVec4(
                 a.x + (b.x - a.x) * t,
                 a.y + (b.y - a.y) * t,
                 a.z + (b.z - a.z) * t,
@@ -384,11 +384,12 @@ namespace ml::ui
             const bool hov = ImGui::IsItemHovered();
             const float t = Animate01(ImGui::GetID("##pill_sw"), *value, 14.0f);
             const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+            const float styleAlpha = ImGui::GetStyle().Alpha;
 
             ImDrawList* dl = ImGui::GetWindowDrawList();
             const ImVec2 row1(p0.x + availW, p0.y + rowH);
             if (hov)
-                dl->AddRectFilled(p0, row1, ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, 0.065f)), 3.0f * scale);
+                dl->AddRectFilled(p0, row1, ImGui::GetColorU32(ImVec4(accent.x, accent.y, accent.z, 0.065f)), 3.0f * scale);
 
             // Switch pill on the right edge
             const ImVec4 activeBg = ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive);
@@ -400,7 +401,7 @@ namespace ml::ui
             dl->AddRectFilled(s0, s1, trackCol, swH * 0.5f);
             dl->AddLine(ImVec2(s0.x + swH * 0.45f, s0.y + 1.0f * scale),
                         ImVec2(s1.x - swH * 0.45f, s0.y + 1.0f * scale),
-                        IM_COL32(0, 0, 0, 95), std::max(0.8f, 1.0f * scale));
+                        IM_COL32(0, 0, 0, static_cast<int>(95.0f * styleAlpha)), std::max(0.8f, 1.0f * scale));
             dl->AddRect(s0, s1, rimCol, swH * 0.5f, 0, std::max(0.9f, 1.05f * scale));
 
             const float knobR = (swH - 4.0f * scale) * 0.5f;
@@ -410,13 +411,13 @@ namespace ml::ui
             {
                 const float glowA = std::max(t * 0.24f, hov ? 0.14f : 0.0f);
                 dl->AddCircleFilled(ImVec2(kx, ky), knobR + 2.6f * scale,
-                                    ImGui::ColorConvertFloat4ToU32(ImVec4(accent.x, accent.y, accent.z, glowA)), 20);
+                                    ImGui::GetColorU32(ImVec4(accent.x, accent.y, accent.z, glowA)), 20);
             }
             dl->AddCircleFilled(ImVec2(kx, ky), knobR,
-                                t > 0.5f ? ImGui::ColorConvertFloat4ToU32(accent)
-                                         : ImGui::ColorConvertFloat4ToU32(Tokens::kMutedText), 20);
+                                t > 0.5f ? ImGui::GetColorU32(accent)
+                                         : ImGui::GetColorU32(Tokens::kMutedText), 20);
             dl->AddCircleFilled(ImVec2(kx - knobR * 0.24f, ky - knobR * 0.24f), knobR * 0.34f,
-                                IM_COL32(255, 248, 232, static_cast<int>(t * 105.0f + 42.0f)), 12);
+                                IM_COL32(255, 248, 232, static_cast<int>((t * 105.0f + 42.0f) * styleAlpha)), 12);
 
             const char* visibleEnd = std::strstr(label, "##");
             const float textMaxX = s0.x - 10.0f * scale;
@@ -430,14 +431,14 @@ namespace ml::ui
             if (fittedLabel[0])
             {
                 dl->AddText(ImVec2(p0.x + 2.0f * scale, ty),
-                            (*value || hov) ? ImGui::ColorConvertFloat4ToU32(Tokens::kIvoryText)
-                                            : IM_COL32(212, 206, 194, 225),
+                            (*value || hov) ? ImGui::GetColorU32(Tokens::kIvoryText)
+                                            : IM_COL32(212, 206, 194, static_cast<int>(225.0f * styleAlpha)),
                             fittedLabel);
             }
             if (hasDesc)
             {
                 dl->AddText(ImVec2(p0.x + 2.0f * scale, ty + lineH + 1.0f * scale),
-                            ImGui::ColorConvertFloat4ToU32(Tokens::kDisabledText), microDesc);
+                            ImGui::GetColorU32(Tokens::kDisabledText), microDesc);
             }
             dl->PopClipRect();
             if (hov && truncated)

@@ -506,6 +506,7 @@ namespace ml::events
         const uint32_t masks[] = { 2u, knownMask, 0xFFFFFFFFu };
         for (const uint32_t mask : masks)
         {
+            uintptr_t unique = 0;
             uint16_t uniqueId = 0;
             int hits = 0;
             for (uint32_t id = 1; id <= 0x1FFF; ++id)
@@ -516,14 +517,16 @@ namespace ml::events
                 uint16_t sz = 0;
                 if (!mem::Read16(ptr + kOff_Desc_Size, &sz) || sz != 15) continue;
                 if (!MatchesOpenStoreParser(ptr)) continue;
+                unique = ptr;
                 uniqueId = static_cast<uint16_t>(id);
                 ++hits;
                 if (hits > 1) break;
             }
-            if (hits == 1 && uniqueId)
+            if (hits == 1 && unique && uniqueId)
             {
                 g_openStoreId = uniqueId;
                 LOG("[sell] OpenStore event resolved to 0x%04X", g_openStoreId);
+                ml::loot::hooks::InstallOpenStore(unique, uniqueId);
                 return;
             }
             if (hits > 1) break;
@@ -2089,7 +2092,8 @@ namespace ml::events
         if (!mem::Read32(ev + kOff_Ev_Player, &who) || !mem::Read32(ev + kOff_Ev_Route, &rt)) return;
 
         // Detect opening a merchant/NPC store dialog (0x07FC on 1.0.0.4090, resolved dynamically).
-        if (g_openStoreId && (who >> 24) == game::kTagPlayer)
+        // Raised with world/actor tag (e.g. who=B0100002), not kTagPlayer (0xA0).
+        if (g_openStoreId)
         {
             uintptr_t payload = 0; uint16_t size = 0, id = 0; uint32_t npcEid = 0;
             if (mem::ReadPtr(ev + kOff_Ev_Buffer, &payload) &&
