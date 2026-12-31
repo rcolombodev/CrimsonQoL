@@ -5640,7 +5640,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         if (const Creature* cr = CreatureDb::ByCharacterKey(m.charKey); cr && !cr->name.empty())
             return cr->name;
         char buf[32];
-        snprintf(buf, sizeof buf, "Mount #%u", m.charKey);
+        snprintf(buf, sizeof buf, TR("Mount #%u"), m.charKey);
         return buf;
     }
 
@@ -5653,7 +5653,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
         if (const Creature* cr = CreatureDb::ByCharacterKey(p.petKey); cr && !cr->name.empty())
             return cr->name;
         char buf[32];
-        snprintf(buf, sizeof buf, "Pet #%u", p.petKey);
+        snprintf(buf, sizeof buf, TR("Pet #%u"), p.petKey);
         return buf;
     }
 
@@ -12421,12 +12421,35 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                 const bool ownLetter = Checklist::IsOwned(1006737u);
                                 const bool ownFeast  = Checklist::IsOwned(1005923u);
                                 ImGui::TextColored(kGoldDim, "%s", TR("Related items"));
-                                drawAutoLine("1006737 - BossRush_WhiteCrow_Witch_Letter", ownLetter, TR("Owned"), TR("Missing"));
-                                drawAutoLine("1005923 - Gimbap_BossRush_00",              ownFeast,  TR("Owned"), TR("Missing"));
+                                auto fmtBrItem = [](uint32_t id, const char* fallback, char* out, size_t outSz) {
+                                    const Item* it = ItemDb::Find(id);
+                                    const char* nm = it ? ItemDisplayName(it) : nullptr;
+                                    snprintf(out, outSz, "%u - %s", id, (nm && *nm) ? nm : fallback);
+                                    return out;
+                                };
+                                char brLetterLbl[128], brFeastLbl[128];
+                                drawAutoLine(fmtBrItem(1006737u, "BossRush_WhiteCrow_Witch_Letter", brLetterLbl, sizeof brLetterLbl), ownLetter, TR("Owned"), TR("Missing"));
+                                drawAutoLine(fmtBrItem(1005923u, "Gimbap_BossRush_00",              brFeastLbl,  sizeof brFeastLbl),  ownFeast,  TR("Owned"), TR("Missing"));
 
                                 ImGui::TextColored(kTextDim, "  %s", TR("Quests (IDs only, no live hook): 1000764, 1001026, 1001247"));
                                 ImGui::Dummy(ImVec2(0, 3 * g_scale));
                                 ImGui::TextColored(kGoldDim, "%s", TR("10 Stages / Rewards (manual)"));
+                                static auto brStageLabel = [](int idx, const char* fallback) -> const char* {
+                                    switch (idx)
+                                    {
+                                        case 0:  return TR("Goblin");
+                                        case 1:  return TR("AIMarni");
+                                        case 2:  return TR("Spearman");
+                                        case 3:  return TR("Troll");
+                                        case 4:  return TR("GiantShield");
+                                        case 5:  return TR("Ranged");
+                                        case 6:  return TR("Beast");
+                                        case 7:  return TR("Awakening");
+                                        case 8:  return TR("Shadow");
+                                        case 9:  return TR("Death");
+                                        default: return fallback;
+                                    }
+                                };
                                 bool brDirty = false;
                                 for (int i = 0; i < Checklist::kBossRushStageCount; ++i)
                                 {
@@ -12434,8 +12457,8 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                     const uint32_t bit = (1u << i);
                                     bool checked = (brMask & bit) != 0;
                                     char cbLbl[128];
-                                    snprintf(cbLbl, sizeof cbLbl, "%d. %s  (%u)  -  Reward %s (%u)##br_%d",
-                                             i + 1, st.missionKey, st.missionId, st.rewardRoman, st.dropsetId, i);
+                                    snprintf(cbLbl, sizeof cbLbl, TR("%d. %s  (%u)  -  Reward %s (%u)##br_%d"),
+                                             i + 1, brStageLabel(i, st.missionKey), st.missionId, st.rewardRoman, st.dropsetId, i);
                                     if (ImGui::Checkbox(cbLbl, &checked))
                                     {
                                         if (checked) brMask |= bit;
@@ -16603,13 +16626,15 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                     loot::SessionCount(static_cast<int>(events::Action::Take)), loot::SessionCount(static_cast<int>(events::Action::Gather)),
                     loot::SessionCount(static_cast<int>(events::Action::Catch)), loot::SessionCount(static_cast<int>(events::Action::Search)));
 
-        if (ImGui::TreeNode("Signatures"))
+        char sigHdr[64];
+        snprintf(sigHdr, sizeof sigHdr, "%s###Signatures", TR("Signatures"));
+        if (ImGui::TreeNode(sigHdr))
         {
             for (int i = 0; i < game::SigCount(); ++i)
             {
                 const game::SigResult& r = game::Sig(i);
                 if (r.addr) ImGui::TextColored(kGood, TR("%-18s +0x%llX"), r.name, static_cast<unsigned long long>(mem::Rva(r.addr)));
-                else ImGui::TextColored(r.required ? kWarn : kMuted, TR("%-18s %s (%zu hits)%s"), r.name, r.hits ? "ambiguous" : "missing", r.hits, r.required ? "  required" : "  optional");
+                else ImGui::TextColored(r.required ? kWarn : kMuted, TR("%-18s %s (%zu hits)%s"), r.name, r.hits ? TR("ambiguous") : TR("missing"), r.hits, r.required ? TR("  required") : TR("  optional"));
             }
             ImGui::TreePop();
         }

@@ -6,21 +6,25 @@
 # Keep every %d, %s and %.1f exactly as they appear and in the same
 # order: they are replaced with numbers and names at runtime, and a
 # line that changes them is ignored rather than risked.
-# Save as MasterLooter.<language>.txt beside the plugin, for example
-# MasterLooter.de.txt, then set Language=de in MasterLooter.ini or type
+# Save as CrimsonQoL.<language>.txt beside the plugin, for example
+# CrimsonQoL.de.txt, then set Language=de in CrimsonQoL.ini or type
 # the language into General, Language.
 
+  (shop closed early)	
   bag full	
+  optional	
+  required	
  (first 250)	
 %-18s %s (%zu hits)%s	
 %d / %d collected (%.0f%%)	
 %d classes	
 %d enemies / bosses	
-%d items	
-%d items shown	
+%d item(s) moved to bag	
+%d item(s) stored	
 %d items, %d classes, %d tags	
 %d last time	
 %d line(s) were ignored: their %%d or %%s placeholders did not match the English, and using them would print the wrong values.	
+%d location(s) · %d trade goods	
 %d matches%s	
 %d missing piece(s) pinned on map!	
 %d node kinds learned this session.	
@@ -29,7 +33,7 @@
 %d of %d, the rest do not stack	
 %d overrides	
 %d personal milestones completed; first: %s	
-%d recipes	
+%d. %s  (%u)  -  Reward %s (%u)##br_%d	
 %lld copper	
 %s %s for game build %s	
 %s (key %u, row %d, tier %d)	
@@ -42,12 +46,18 @@
 %s straight-line from you (%s)	
 %s, %d rules, %s	
 %s, let go to keep it	
++ New profile	
++%d more item(s)	
+0 = left, 50 = center, 100 = right. Scales with screen resolution.	
+0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2. Slider range is 0-300; Ctrl+Click the bar to type any value up to 9999, or use - / + for fine adjustment and values above 300 (hold Shift for step 10).	
+0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	
 1 match%s	
+10 Stages / Rewards (manual)	
 1x (off)	
 3 of 3	
 \"%s\" already exists. Saving over it asks first.	
-A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in MasterLooter.backups next to the plugin.	
-A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of MasterLooter.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing MasterLooter.ini is put back from that copy at the next launch.	
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept in CrimsonQoL.backups next to the plugin.	
+A backup is written when settings or collection data differ from the newest one. It includes your settings, collection marks, map pins, goals and saved routes; the last twelve are kept. Backups, presets and a copy of CrimsonQoL.ini are kept in %s, where a mod manager reinstalling the plugin cannot reach them, and a missing CrimsonQoL.ini is put back from that copy at the next launch.	
 A bigger multiplier takes hold as soon as you pick it. A smaller one waits for the next launch.	
 a crafting station	
 A creature the game gives no item of its own, such as a Firefly Colony, is judged by this switch and by the Classes tab, where a Firefly Colony counts as insect. No tag or item rule can reach it, because there is no item to check one against.	
@@ -58,18 +68,31 @@ a Master Looter key
 a Master Looter shortcut	
 A pet loots whatever it likes and the game has no switch for it. On: a pet is told no before it reaches for a loose item your item rules, tags, classes or value floor refuse, and whatever it takes from a body that your item rules, tags or classes refuse is deleted from the inventory as it lands, with a notice saying what went. Quest and protected items are never deleted, and nothing already in your bag is touched.	
 a placed Field Pot or Bonfire	
+A profile with that name already exists.	
 a reason this build of Master Looter does not know	
 a sea creature you can ride, never caught	
 a seed planted in your camp farm	
 a trap, not loot	
+Abyss	
 Abyss and Kuku	
-Abyss Gear	
+Abyss Gate	
+Abyss gear	
+Abyss gear boxes	
+Abyss gear recipes	
 Abyss gear, Kuku pots and their parts.	
-abyss-gear	
+Abyss Islands	
+Abyss items	
+Abyss Nexus	
+Abyss Transmitter	
 Accent colors	
 Accepts any matching item of this category	
 Accessories	
+Accessories & Gear	
 ACTIVE	
+Active folder: %s	
+Active preset (matches current looting settings)	
+Active profile	
+Active store vendors. Opening a shop does not count as greeting or raise Trust.	
 Active time	
 Add	
 add an item: type 3+ letters of its name	
@@ -78,50 +101,80 @@ Add to goals
 Add to my collection	
 Added stop to active route.	
 Added to goals: %s	
-Alchemy Material	
-alchemy-material reagent	
+Adjust where the compass appears on screen. Position scales automatically with your resolution.	
+AIMarni	
+Alchemy materials	
 All	
 All categories	
+All Disciplines	
+All layers	
 All missing pieces are already in Goals.	
+All Notables	
 All rarities	
+All Regions	
 All sources	
+All types (*)	
+All Workers	
 allowed	
 Already in goals	
 also %s	
+Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture and tools are never sold as duplicates.	
 Always	
 always	
 always beats the class rule; never beats always	
 Always loot Tier+	
+Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items.	
+ambiguous	
 Amethyst	
+Ammo	
+Ammo & Combat	
+Ammo bundles	
 Ammunition	
+Amphibians	
 an ore vein, left to your pickaxe while Mine ore veins for you is off	
+Animals	
 another mod is changing stack limits instead	
+Any	
 Arm mechanism containers too	
 Arm nodes ourselves	
 Arming ignores walls. Keep it short or you will gather through the wall of the next room. Ore is the exception and is always reached for at up to 25 m, because a vein takes seconds to answer and asking only once you are on top of it means it opens too late to be any use.	
 Arming range	
+Armor recipes	
+Arrows	
+Artifacts	
 ATK	
-Attack Reagent	
 Attributes	
+Auto (altitude)	
+Auto shows Pywel surface pins below 1200 m altitude and Abyss sky pins at or above 1200 m. You can override to Pywel, Abyss, or All layers.	
+Auto status (read-only)	
 Auto-GPS	
-Auto-Loot	
 Auto-loot enabled	
 Auto-loot missing goal ingredients	
 Auto-loot on / off	
+Auto-loot, F10/F11 hotkeys and bag expansion start off on fresh installs. Use the Mode button in the top bar anytime to enable Auto-Loot or Full mode.	
 Auto-Loot: OFF	
 Auto-Loot: ON	
 Auto-Loot: PAUSED	
+Auto-pause tracking on save change	
 Auto-Pin Chests & Missing	
+Auto-Sell mode changed while this shop is open. Reopen the shop to apply the new mode cleanly, or revert to this session's mode.	
 Automatically marks when picked up or present in your inventory.	
+Automatically pauses tracking when a save or character transition is detected until you confirm or switch profile.	
 Automation	
+Awakening	
 Azure steel	
 Back to item	
-backpack packaged	
 Backups	
 Bag	
 Bag FULL	
+Bag full or item rejected	
 Bag: %lld  |  Chest: %lld  |  Total: %lld	
+Bags	
+Bait	
 Balanced	
+Basic cooking	
+Beast	
+Best in bag	
 Birds	
 Birds only land while the feeder is at least one percent full, so it stays at the game's size.	
 Blacksmith	
@@ -129,24 +182,34 @@ Blacksmith / crafting location
 blank for English	
 Bodies	
 bodies off	
+Body armor	
+Bonds	
+Bone	
+Books	
 Books and papers	
+Boots	
 Boss rewards, artifacts, memory items, coin pouches and reward chests.	
+Boss Rush Checklist	
+Boss Rush Nexus (1007021)	
 Bottom Left	
 Bottom Right	
+Bounty notices	
 Brass	
 Break veins open rather than emptying them	
+Bullets	
 Butterflies, beetles, dragonflies, bees, spiders, scorpions, snails and the other small things the game files as insects. Species come from the creature table; a creature the table cannot name is only caught when every category it could belong to is on (a flyer could be a fish, an insect or a bird).	
+Buys / Demand	
 By name	
 By tier	
 Can craft now:	
+Cannonballs	
 captured	
 Carcasses	
 Carcasses and bodies	
 carcasses off	
+Card size	
 Carried Bag: %d / %d slots (%.0f%%)  |  Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	
 Catalog location	
-Catalyst	
-catalyst	
 Catching	
 Category	
 Cats	
@@ -154,41 +217,58 @@ Caught creatures, live or lying around; a creature the table can name follows it
 Center	
 Changes the collection window, text and controls immediately. The game resolution is not changed.	
 Changes the highlight colors while keeping the dark background and item tier colors.	
+Changes the size of the cards in Grid mode immediately.	
+Changes the text size across the collection window immediately.	
 Chest	
 Chest / Object	
 Chest already marked as opened nearby.	
 Chest location from catalog	
+Chests	
 Chests & World	
 Choose a piece or a collection	
+Choose how CrimsonQoL interacts with the game: tracker only, auto-loot, or full convenience.	
+Choose Mode...	
+Choose the interface language or load a custom translation file.	
 Circuit name...	
 Circuit saved!	
-Clam	
-clam	
 Class	
 class %s	
+Class Pool	
 Classes	
 Classes & Item Groups	
 Clear	
+Clear all	
 Clear all goals	
+Clear all marks in this profile?	
 Clear Auto Pins	
 Clear comparison	
 Clear Filters	
 Clear floors	
+Clear Junk	
 Clear multipliers	
 Clear opened chests	
+Clear or adjust filters above.	
 Clear overrides	
+Clears checklist, pins, opened chests, goals and routes in the active profile. Pause tracking first if a save is loaded and you do not want live items re-synced.	
 Clears what this session worked out from your bag. Nodes named by the prefab table are unaffected.	
 Click again to reset	
+Click any NPC or synergy partner to inspect details.	
+Click to find all outposts trading this item	
+Click to see where this item is sold	
 Click to set game destination	
+Click to switch to: Store in Bag	
+Click to switch to: Store in Chest	
 Click to view details	
+Cloaks	
 Close	
 closed	
-Closer to you	
 Closest first	
+Collapse map filter	
 Collectible	
 Collection	
 Collection Mastery	
 Collection route completed!	
+Collection, World Map, Radar and Pins only. Auto-loot, F10/F11 hotkeys and slot expansion off.	
 Collections progress	
 Collector & Tier Rules	
 Collector Mode: auto-loot missing items	
@@ -197,13 +277,22 @@ Color palette
 Compare	
 Compare equipment	
 Comparing (Base)	
-Complete Armor Sets	
+Compass position	
+Compass preview	
+Completed	
 Completed Sets	
+Comrade	
+Comrades	
+Configure optional controller shortcuts.	
+confirmed	
 container (off)	
 Containers	
 containers off	
 Context Pauses	
 Controller	
+Cooking facilities	
+Copies all 5 collection files from the active profile into a new profile.	
+copper	
 Copper/hour (list price)	
 Copy	
 Copy missing list	
@@ -212,18 +301,26 @@ Copy to the clipboard.
 corpse	
 corpse already searched	
 corpse: loot drops separately	
+Could not create profile.	
+Could not delete profile.	
+Could not duplicate profile.	
+Could not rename profile.	
+Courting	
 Craft	
-Profitable Craft	
 Craftable Gear	
 Craftable missing: %d/%d  |  Mats ready: %d/%zu  |  Est. material value: %lld copper	
 Crafting	
 Crafting / Blueprints	
+Crafting materials	
 Crafting station	
 Crafting Tree	
+Create	
+Creates a clean playthrough profile and switches to it.	
 Creature	
 creature	
 Creatures	
 Crimson and gold	
+CrimsonQoL v%s for game build %s	
 CrimsonQoL: %s moved here from \"%s\", which has no key now.	
 CrimsonQoL: %s opens this menu, so it cannot do that as well.	
 CrimsonQoL: a second copy of the plugin is installed and was not started. The log names both files; delete one.	
@@ -239,50 +336,82 @@ CrimsonQoL: looting everything in range
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it, %s to close it.	
 CrimsonQoL: menu in watch mode, so the game keeps your mouse. %s to use it.	
 CrimsonQoL: ore breaking is off for this session, restart to restore it	
+CrimsonQoL: sent %d item(s) to sell: %s	
+CrimsonQoL: switched to Full mode (Loot + 1460 Slots)	
+CrimsonQoL: switched to Tracker + Auto-Loot mode	
+CrimsonQoL: switched to Tracker-Only mode	
 CrimsonQoL: taking owned goods, the game calls this stealing	
 Crops	
 crops off	
+Current mode: Custom	
 Custom	
 Custom Circuit	
+Custom code	
 cycle	
 Damaged gear	
 Dead zone around you	
+Death	
 Decision	
+Decorations	
+Decrease card size	
+Decrease font size	
 Decrease interface size	
+Deep Abyss	
 DEF	
+Default	
 default	
-Defense Reagent	
+Default profile cannot be renamed or deleted (use Reset progress to clear it).	
 Delete	
+Delete profile?	
 Detailed log	
+Details	
 Detected nearby in the world	
 DirectX 12 hooks	
+Disabled by default. When enabled, automatically sells matching items from your main bag while a merchant shop is open.	
+Disabled in Mode 2. Switch to Mode 1 or 3 to edit.	
+Discovered via Abyss knowledge	
 Distance (m)	
+Divorced	
+Documents	
 does not respond	
 Dogs	
+Done	
+Drag to move · Resize from corner	
+Drag to move · Shift disables snap	
 Drag to pan, wheel to zoom	
 Draw water from wells	
+Drinks	
 Drop Bestiary	
 Drop refused loot from bodies	
-Drop source	
 Dropped in world	
 Drops	
+Duplicate	
 Durability	
 Dyes	
 dyes off	
 Each item goes to the first storage in this list that takes it.	
+Earrings	
 Effect	
+Eligible	
+Elixirs	
+Employable	
 Empty your big stacks before turning this down or off.	
 Empty: auto-store may move anything a storage takes.	
+Enable auto-pause on save change	
 Enable or restrict categories collected automatically in the world.	
+Enable Spoilers in the top bar to reveal and pin catalog coordinates.	
+Enables automatic looting and gathering (F10/F11) while keeping vanilla bag and storage slot limits.	
+Enemy Drops	
 Engine	
 English	
 Enhancement	
+Enter a valid profile name (no slashes, '..' or reserved characters).	
 Enter through the portal to open CrimsonQoL.	
 entity	
 entity %08X	
 entity %08X, %d items across every store	
 entity %08X, bag %d of %d slots, %d items across every store	
-Esfolar	
+Est. list value: ~%s (catalog price, not exact merchant payout)	
 Estimated at list price	
 Event descriptors	
 Every rock: ore and stone chunks on the ground, veins, boulders, rubble piles and quarry stone. A vein is broken where it stands and its contents picked up off the floor, which is what your pickaxe does and what makes a better pickaxe worth carrying: the tool's Mining Yield Up applies to the drop, not to the node. Each vein is struck once and left alone until the game brings it back. Reaching for veins starts as far out as the scan can see, because they take seconds to answer where a bush takes a fraction of one.\n\nStone used to have a switch of its own and the split never held: the game files most quarry stone under mining, so turning Stone off left it arriving anyway. To keep the ore and leave the stone, refuse the class stone on the Classes tab. That covers Stone, Fine Stone, Flawless Stone and Stalactite, and every rock the game says holds nothing else is then left standing, the mine rocks and the stalactites included. A vein that also holds ore or a jewel is still broken, since refusing the stone is not refusing what sits beside it. Where the game describes a node not at all, it takes ore, jewels and stone all being refused before that one is passed over.	
@@ -291,39 +420,59 @@ Every stackable item's limit is multiplied when the game starts. The setting is 
 Every storage's size and how many slots are in use, written to PrivateStorageMaster.log. Attach it to a size report.	
 everything in range	
 Everything needed is in the bag	
+Expand backpack and storage chest slots natively without altering saved expansion counts.	
+Expand map filter	
 Expand sub-recipes (raw materials)	
 Expedition location from catalog	
+Explosives	
 Export one-file backup	
 Extra ore per vein	
+Eyewear	
+Fabric	
 failed	
 Fast Farm	
 fast-travel artifact	
+Favorite	
 Favorite food	
+Favorite Gifts	
+Favorited	
+Favorites	
+Festival 50+	
+Festival Pool (50+): ineligible NPC.	
+Festival Pool (Trust 50+): shows Eligible / Ineligible counts and filters NPCs at 50+ Trust. Counts stay hidden in Spoiler Mode.	
+Field-cooked meals	
+Filter by worker skill rank (hides ranks with 0 NPCs in this view). Also searchable by Roman or numeric rank.	
 filter classes	
 filter tags	
+Filter types...	
 Filters	
 Filters & Safety	
 First found	
 Fish	
-fish legendary-fish	
 fish off	
 Fish, and whatever else you catch in the water: crabs, shrimp, squid, starfish and seahorses.	
 Floor	
-Flower Pot	
-flower-pot	
+Flower pots	
 Follow	
+Font size	
+Food	
+Food & Consumables	
 Food and drink	
+Food recipes	
 Forget	
 found	
 Frame pins	
-Fruit	
-fruit	
+Freezes automatic checklist, chest and auto-pin recording while keeping looting and live bag counts active.	
+Friendly	
+Fruits	
+Full (Loot + 1460 Slots)	
+Full automatic looting plus safe native 1460-slot capacity for backpack and storage chests.	
 Full Set Crafting Economy	
 Furniture	
 Furniture and decor	
+Furniture blueprints	
 furniture node (off)	
 furniture off	
-Furtar	
 Game functions	
 Game functions did not resolve; see Status.	
 Game map detected; native scale unavailable	
@@ -331,42 +480,69 @@ Game map zoom: %.2fx
 game size (%d)	
 Game window	
 Game-thread pump	
+Garden of Trials (1007026)	
 Gather Multipliers	
 Gather node	
 gather node	
 Gathering	
 General	
 general	
+GiantShield	
+Gimmicks	
+Gloves	
 Go there	
 GO THERE -> %.0fm	
 GOAL	
 Goals	
 Goals HUD	
+Goblin	
+Got it	
 GPS Route	
 GPS set to nearest Blacksmith.	
 GPS set to nearest Shop.	
-Grain	
-grain	
+Grains	
+Greymane Camp Comrade (level-up skills)	
+Greymane Comrade	
 Grid	
 Ground items	
 Groups	
+Guaranteed at Max Trust	
 Guide	
 Guide missing material	
 Guide on map	
+Has Trust Gift	
 Heading there	
 Heading to	
-Health Reagent	
-herb	
+Helms	
 Herb, flower and mushroom nodes, and the same lying on the ground, seeds included. Food crops have their own switch. To keep the herbs and leave the seeds, or the other way round, refuse the class on the Classes tab: herb and seed are separate there. That sorts what is lying on the ground item by item, and it reaches the node as well wherever the game says what the node holds: refuse herb and a herb patch is left alone. Plant nodes are a mixed lot, paying grain and crafting materials too, and for the ones the game does not describe this switch is the only control.	
+Herbs	
+Hidden	
+Hidden in Spoiler Mode until you meet this NPC.	
+Hide	
 Hide already collected	
+Hide from Nearest	
+Hide items with no source listed	
+Hide Max Trust	
+Hide overlay (re-enable in Settings -> Map)	
+Hide spoilers across tabs. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	
 Hide tags	
+Hide the menu and drag the compass directly on screen.	
+Hides items without an obtainment source listed. Selecting 'No source listed' in Source temporarily overrides this filter.	
+Hides NPCs at Trust 100+. Keeps NPCs below 100, unmet NPCs, and romanced NPCs on Affinity visible.	
+Hides unmet NPCs (except Favorites) and all catalog/Greymane counts. Top-bar Spoilers pushes its state here on toggle, but this button toggles independently.	
+Hire via dialogue (Employ)	
 History	
 hits %llu | root %p | map %s | +AF8 %.5f | +B30 %02X | +B34 %02X | +B35 %02X | +B54 %08X | +B5C %d	
 hold a button, then press the one that opens it (Escape cancels)	
 Hold one or more buttons, then press the one that opens the storage. The pressed button is hidden from the game while the others are held.	
 Hold other keys back while Ctrl is down	
 hold two buttons (Escape cancels)	
+Honey	
+Horizontal position	
+Hostile	
 Household clutter and collectibles, most of it worthless.	
+Household items	
+Housing, Books & Recipes	
 How many Private Storage slots come from expansions you bought and from the story. The slider's total counts them, so the base size is the total less these.	
 How often the scene is read. The scan runs on its own thread; only the final take costs the game a fraction of a millisecond.	
 How to obtain	
@@ -375,16 +551,24 @@ Icon size
 Icon transparency	
 Import one-file backup	
 In bag	
+In camp	
 In chest	
 In chest / container	
 In your collection	
-INACTIVE	
 incomplete	
+Increase card size	
+Increase font size	
 Increase interface size	
+Individual switches or slot capacities were customized beyond the 3 presets.	
+Ingredients	
 Insects	
 insects off	
 Inspect item	
 installed	
+Instant / Gift	
+Instant Gifts	
+Interface language	
+Inventory & Storage Capacity	
 Inventory Overview	
 it could not find where the game reads its item table	
 it is the one changing stack limits	
@@ -396,9 +580,9 @@ item name not loaded yet
 item names unavailable	
 Item stacks: %s	
 Item table	
+Item types to sell	
 Items	
 Items auto-store always leaves in the bag. The default is every currency: silver, coin pouches, gold bars, camp funds and supplies, tokens and bonds. Reset to defaults below puts that list back.	
-Items detected in the world around you right now.	
 Items lying in the world, including drops from enemies.	
 Items of this class with a list price under this many copper are skipped, in place of Minimum list price on the General tab. Drag it, or Ctrl+click to type a number. At 0 the class follows the General tab.	
 Items on the ground	
@@ -408,33 +592,55 @@ Its details card appears here: where to find it, stats and a button to pin or na
 its hook could not be installed	
 Its settings live in PrivateStorageMaster.ini beside the plugin. Changes here are saved there at once.	
 Jade	
-Jewel	
-jewel	
+Jewels	
+Keep at least 1 copy of gear and tools	
+Keep at least 1 full stack	
+Keep minimum count per item	
+Keepsakes	
+Kept in bag: %d key, %d locked	
+Key items & locked stay in bag	
+Key items (stay in bag): %u	
 Keyboard & Mouse Shortcuts	
 Keys	
 Keys and tools	
-Kuku Pot Sealed Item	
-kuku-pot-item	
+Kuku cores	
+Kuku pot items	
+Kuku pots	
+Kuku power cores	
+Lamps	
 Language	
 Largest limit	
+Last auto-sell summary	
 Last error	
+Learned	
 learned from the game	
 Leave every size alone	
 Leave living creatures alone	
 left as the game has them	
+Legendary animal reports	
 Legendary mounts	
+Lights	
 List	
 List price	
 list price %lld copper	
 List price estimate: product list price minus the list price of its ingredients. Shops pay less than the list price.	
+Live	
+Live: active	
+Live: unavailable	
+Live: waiting for save	
 Load	
 load a save to see it	
 Load Circuit	
 loaded	
 Loading databases...	
 Loading item data...	
+Local backups and portable exports (.cqol) target the currently active profile.	
 Location report copied to clipboard.	
 locked	
+Locked (kept in chest): %d	
+Locked (stay in bag): %u	
+Locked (stay in chest): %u	
+Locked items stay in chest	
 Log	
 Log: %ls	
 Loot	
@@ -443,11 +649,17 @@ Loot engine
 Loot engine not started.	
 Loot everything in range now	
 Loot everything in range once	
+Loot only missing collection items	
 Loot sources from %s (%d):	
 loot: %s	
 looted	
 Lowering the multiplier does not shrink a stack you already built. A slot holding more than the game now allows keeps what is in it until you take some out, and anything above the new limit can be lost.	
 machinery or a fixture, not loot	
+Magic bullets	
+Manage profiles in Settings...	
+Management Skill Worker	
+Manual sale (same item)	
+Manual sale (use filters)	
 Map	
 Map & Pins Behavior	
 Map coordinates	
@@ -456,44 +668,67 @@ Map item filters
 Map item radius	
 Map item rarity	
 Map item types	
+Map layer	
+Map location from catalog	
 Map target	
-Marine Plants	
 Mark as owned	
 Mark chest opened	
 Mark Chest##rad	
 Mark nearby chest opened	
 Marked chest as opened: %s	
 markers	
-Master Looter v%s for game build %s	
+Marriageable	
+Marriageable · Requires Affinity 100	
+Masks	
+mat.	
 Materials	
+Materials & Gathering	
+Max items per shop open	
+Max tier (default T1) blocks T2+ dishes. Note: store-food (7 items) and drink items tagged food (13 items) are separate categories from the food alias.	
 Maximum map icons	
+Maximum tier to sell	
 Meat	
-meat	
 mechanism part	
-Medicinal Herb	
+Meet NPCs in-game, favorite them, or disable Spoiler Mode.	
 Memory chips and puzzle parts	
+Merchant 0x%08X	
+Merchant Auto-Sell	
+Met	
 Mine ore veins for you	
 Minimum list price (copper)	
+Missable	
+Missable/Quest	
 Missing	
 missing	
+missing CrimsonQoL.items.tsv	
 Missing gear list price: %lld copper (Craft delta: %+lld)	
-missing MasterLooter.items.tsv	
 Missing materials list copied to clipboard!	
 Missing raw materials	
 mission object	
+Mode 2 sells only remaining copies of the item you sold manually (ignoring max tier, item types and duplicates). Keep at least 1 copy still preserves 1 copy (you need 3+ copies before the manual sale to auto-sell another gear/tool piece).	
+Mode 3 triggers the rules and filters below across your main bag after you sell 1 item manually.	
+Mode · Custom	
+Mode · Full	
+Mode · Loot	
+Mode · Tracker	
 more	
 more matches; type more of the name	
 Most profitable	
 Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. Picking a bigger multiplier takes hold at once; a smaller one waits for the next launch, because a stack already built cannot be shrunk under what is in it.	
 Most things the game lets you stack 100 of, so at x10 they hold 1000. It applies to everything that stacks and never to what does not, like weapons and armour, and the deepest stacks in the game stop at the limit that mod reports above. The multiplier is read when the game starts, so the game has to be restarted before it shows.	
+Mount #%u	
+Mount feed	
+Mount gear	
+Mount utilities	
 Mounts and vehicles	
+Move on screen	
+Multi-save tip: enable 'Auto-pause tracking on save change' to avoid mixing progress across playthroughs.	
 Multipliers are saved immediately; restart the game once for new gather hooks to activate.	
 Multiplies drops from gather nodes and veins worked by Auto-Loot via the game's own drop count (never hand gathers or bodies).	
-Mushroom	
-mushroom	
 My Bag & Storages	
 My collection	
 name a new preset	
+Named NPC	
 Nearby	
 Nearby Items	
 Nearby only	
@@ -501,6 +736,7 @@ Nearby: %d  |  Missing nearby: %d
 Nearest Blacksmith	
 Nearest Blacksmith pinned on map!	
 Nearest Shop	
+Necklaces	
 Never	
 never	
 Never move	
@@ -508,11 +744,17 @@ NEW
 New collection discoveries	
 NEW COLLECTION PIECE!	
 New found	
+New or target name	
 Next missing nearby	
 Next Stop	
+No	
 no	
 No Blacksmith coordinates indexed.	
+No bonds match	
+No catalog coordinates available (pinnable when detected nearby).	
+No coordinates available in extracted data for this Abyss location.	
 No exact map location	
+No favorite gifts in bag.	
 No goals pinned yet. Click \"Pin goal\" on any item to track it and sum its crafting materials.	
 no interaction node	
 no item by that name that is not listed already	
@@ -523,6 +765,8 @@ no limit
 No matching enemies or bosses found.	
 No matching items seen in your bag or storages yet. Open your inventory or a chest once to populate.	
 No matching items. Try a Portuguese or English name, item key, or class.	
+No matching trade goods or discovered outposts found. Meet Trade Managers in-game or disable Spoiler Mode.	
+No matching trade outposts or trade goods found.	
 No missing collectible coordinates nearby.	
 No missing items with coordinates found near you yet.	
 No missing pieces with known coordinates in this set.	
@@ -531,9 +775,12 @@ No recipe
 No Set or Tier 3+ equipment nearby.	
 No Shop coordinates indexed.	
 No source listed	
+No synergies match	
+No transferable items	
 No uncollected stops with coordinates found for route.	
 Nodes are named by the prefab they were placed from; anything that table misses is identified the first time it yields something. A node's type number changes between sessions, so nothing is remembered after you quit.	
 Nodes the prefab table does not name and that have not yielded anything yet this session. Off (the default) leaves them alone. On makes the mod gather them to find out, which means a plant can be taken while Plants is off.	
+None	
 none	
 none saved yet	
 none seen	
@@ -542,14 +789,22 @@ North##rad
 Not found yet	
 not found yet	
 not found, bound keys also reach the game	
+not in collection catalog	
 not in item database	
+Not met	
 Not on this game version: Private Storage Master could not find the move it needs.	
 not ready (node empty)	
 not resolved yet	
+not set	
 not started	
 not yet	
 Not yet obtained in this collection. Distances are straight-line; the game map computes the route.	
+Notable	
+Notable Special Buff	
+Notables	
+Notables: key named NPCs with special Notable buffs/effects or unique Trust gifts, including the 7 Hybrid Worker + Notable NPCs.	
 Note (optional)	
+Notes	
 nothing	
 Nothing looted yet this session.	
 Nothing profitable matches the current filters.	
@@ -569,6 +824,7 @@ off
 off, see the error below	
 off, the mod is disabled	
 on a living creature	
+On shop open	
 on the player	
 on XInput slot %d	
 On-screen notices	
@@ -577,35 +833,51 @@ One key on its own. Ctrl and Alt combinations are never read, because these keys
 Only missing	
 Only missing drops	
 Only move what was picked up	
+Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold.	
 open	
 Open an enemy in the Drop Bestiary:	
 Open and close this menu	
 Open folder	
 Open now	
+Open Settings...	
 Opened chests tracked: %d	
 Opens the folder in Explorer. The log is rewritten every launch and is what to attach to a report.	
+Operating Mode	
+Ore	
 Ore and stone	
 ore off	
 Ore, gems, stone, timber, hides, herbs, dyes, trade goods and other crafting input.	
+Ornaments	
+Other (misc plants)	
 Other sources	
 Others	
 out of range	
+Outposts	
 Overlay	
 Override	
 Overrides class/value filters for items of this tier or higher (quests, theft and explicit Never rules remain protected).	
 Overview	
+Owned	
 owned by someone (theft)	
 Ownership	
 Ownership oracle	
 Pace	
-Pack	
+Pace reset to defaults	
+Paintings	
 part of a creature or a mechanism	
 part of a mechanism, not loose loot	
-part of the Reed Field quest, take it by hand	
 Pause at camp or house	
+Pause tracking	
 Pause while mounted	
+PAUSED	
 paused: %s	
+Pending	
+Permanently deletes all saved automatic pins from disk (keeps manual custom pins).	
 Personal milestone completed: %s	
+Personal Notes	
+Personal Storage	
+Pet #%u	
+Pet gear	
 Pets and companions follow the filters	
 pick one	
 pick up off	
@@ -631,11 +903,18 @@ Player
 Player equipment.	
 Player not found in the scene yet.	
 Player: %.1f, %.1f, %.1f	
+Playthrough Profiles	
 Popup Corner	
 Portable backup imported and restored.	
+Posters	
+Potion recipes	
+Potions	
+Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold).	
+Preserves at least one full stack of each item using its real max stack size (falls back to the largest stack in your main bag when uncapped). Applies to automatic sales only; does not block the Max quantity you sell manually in Modes 2 or 3.	
 Preset applied: Balanced	
 Preset applied: Fast Farm	
 Preset applied: Safe	
+Preset reverted to previous settings	
 Presets	
 press a key (Escape cancels)	
 press a key, with Ctrl, Shift or Alt if you want (Escape cancels)	
@@ -647,14 +926,25 @@ Private Storage Master on
 Private Storage Master refused the change	
 Private Storage Master: %s	
 PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	
+Profile created: %s	
+Profile deleted: %s	
+Profile duplicated to: %s	
+Profile name...	
+Profile progress cleared: %s	
+Profile renamed to: %s	
+Profile: %s	
+Profit	
+Profitable Craft	
 Profitable crafts	
 Profitable only	
 Progress by collection. Select a row to browse its items.	
 protected item name	
 Put what Master Looter picks up into storage	
 Puts every setting and rule back to what it was at that moment.	
+Pywel	
 quest or memory trigger	
 Quests	
+Quests (IDs only, no live hook): 1000764, 1001026, 1001247	
 Quick Actions	
 Quick Presets	
 Radar (North)	
@@ -666,7 +956,9 @@ Radar offset Y
 Radar range	
 Radar size	
 Raising stack limits	
+Ranged	
 Ranges (metres)	
+Rank	
 Rates appear after the first few seconds of the session.	
 Rats, squirrels, birds, lizards, frogs and salamanders: anything else the game puts in the bag whole.	
 Raw object path: %s	
@@ -674,35 +966,64 @@ Reaching nodes
 read from the save	
 READY	
 Ready to craft	
-reagent	
+Ready to move to bag: %u	
+Ready to store: %u	
 Rebind	
 Recent loot	
 Recenter	
+Recipe books	
+Recover	
 Recover lost item	
 Recovery NPC (after obtaining/losing)	
+Recruited	
+Recruited: hired workers (excludes Greymane Comrades).\nIn camp: combined workers + comrades roster (no double-counting).\nMet: unique NPCs met in your catalog.	
+Recruitment	
 Recursively decomposes intermediate craft materials down to raw gatherable ingredients.	
 Refresh	
+refused	
+Refused: %d  |  Send failed: %d%s	
+Region ID	
 Region not included in catalog	
+Related items	
+Release from employment to unlock marriage.	
 Reload from the ini	
 Reload now	
 Remove	
 Remove / Toggle	
 Remove from goals	
 Remove goal	
+Rename	
+Renames the active profile folder.	
 Replace current settings and collection?	
-Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to MasterLooter.ini. Nothing of the current settings is kept, so back them up first if you want them.	
+Replaces every setting and every class, tag and item rule with what the preset holds, and writes it to CrimsonQoL.ini. Nothing of the current settings is kept, so back them up first if you want them.	
 Report wrong location	
 Req. Level	
 Research location from catalog	
+Reset	
+Reset all	
 Reset all tags	
+Reset filters	
+Reset map filter overlay	
+Reset position	
+Reset progress	
 Reset stats	
+Reset storage window	
 Reset to defaults	
 resolved	
 Resource	
 Restart the game for the multiplier you picked to take effect.	
+Restores the Personal Storage transfer overlay to its default position and size.	
+Restores the World Map filter overlay to visible, expanded, and its default top-right position.	
+Resume tracking	
 Retry the same object after (ms)	
+Reveal gift	
+Revert to session mode	
+Review items hidden from Nearest and unhide them with one click.	
+Right-click to pin / unpin	
 Right-click to set GPS	
+Rings	
 RMB	
+Romance Affinity	
 Rotate with character	
 Route	
 Route %zu/%zu: %s	
@@ -715,13 +1036,13 @@ Rule
 Rule Audit: Recently Skipped	
 Safe	
 same as gathering	
-Enemy Drops	
 Save Circuit	
 Save filter	
 Save now	
 Saved	
 Saved as \"%s\": a preset name keeps letters, digits, spaces, dashes and underscores.	
 Saved map filters	
+Saved Pins	
 Saved Pins (%d)	
 Say so on screen when the bag stops taking things	
 scan %.1f ms	
@@ -729,19 +1050,28 @@ Scan radius
 Scans %ld, events sent %ld, pump ticks %ld, guarded faults %ld, node kinds learned %d	
 Scans per second	
 Seafood	
-seafood clam shellfish	
+Sealed artifacts	
 Search	
+Search any Packaged Trade Good, outpost, region, or Trade Manager (EN/PT-BR).	
 Search boss, enemy or drop item...	
 Search by name, class or tag...	
 Search craftable item...	
 search item name or key (3+ letters)	
+Search NPC, region, faction, skill, buff or gift...	
 Search owned items in bag or chests...	
-Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under General puts back down what they refuse.	
-seaweed algae	
+Search trade good, outpost, region, or manager...	
+Searching the people you kill, once per body. Animals go under Carcasses. What a search pays out arrives before your filters see it, the same as a carcass, and Drop refused loot from bodies under Filters & Safety puts back down what they refuse.	
 Secondary stats	
+Seeds	
+Select a Bond	
 Sell candidates in bag: %d item(s)  |  Est. list value: %lld copper	
+Sell duplicate gear (additive)	
+Sells	
 Sending events	
+Sent: %d stack(s) (%llu units)  |  Confirmed: %d stack(s) (%llu units)	
+Separate collection progress, pins, opened chests, goals and routes per playthrough.	
 Session Farm & Yield	
+session mode	
 Set	
 set	
 Set bonuses & effects	
@@ -755,28 +1085,50 @@ settings and collection
 Settings file	
 settings only	
 Settings: %ls	
+Shadow	
+Shared class pool — favorite-item gifting	
+Shares entrance portal with Axiom Archive (52002)	
+Shields	
 Shift+Click any item to update comparison.	
+Shop	
 Shop / Object	
 Shop / Vendor	
 Shop location from catalog	
+Shop open: Merchant 0x%08X	
+Shopkeeper	
+Shopkeepers	
 Shops	
 Shortcut Tips	
 Show a notice when loot is stored	
 Show a popup when a new collection item is found	
+Show Auto-Pins	
+Show Auto-Pins on World Map	
 Show Blacksmiths	
+Show in Nearest	
+Show Map Filter Overlay	
+Show Missable/Quest	
 Show on-screen notices	
 Show Shops	
 Show static map items	
 Show tags	
 Showing current overrides. Type to search all %d items.	
 Showing the nearest %d of %d. The rest are further away.	
+Shows marriageable NPCs (Affinity 100 or unique romance arc). Note: employing a marriageable worker blocks marriage until you release them.	
+Shows or hides the floating item-type filter panel over the native World Map. You can also collapse or hide it directly from the panel header and drag it anywhere on screen.	
 Side-by-Side Comparison	
+Signatures	
 Silence all categories	
+silver	
 Since Private Storage Master 1.1.4 the Arrow is on it by default as well, so arrows you pick back up stay in the quiver.	
 Size changes take effect the next time the game starts.	
 Sizes	
+Skill books	
+Skill posters	
+Skill Worker	
+Skill Workers	
 Skills / Passives / Effects	
-Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under General.	
+Skinning	
+Skinning the animals you kill, once per carcass. People go under Bodies. The mod never sees what skinning pays out before it lands, so your filters cannot stop it arriving. To have what they refuse put back on the ground, turn on Drop refused loot from bodies under Filters & Safety.	
 Skip all	
 Skip items shops refuse to buy	
 Skip loose Tier 1 gear	
@@ -788,37 +1140,60 @@ small animals off
 Sockets	
 Some changes take effect the next time the game starts.	
 Some items reached the largest stack that mod allows, %d, and stopped there.	
-someone is wearing this; taking it would copy it	
+someone is wearing this or it is a protected equip prop	
 Sort by total profit	
 Source	
 Source lists may be summarized; +N means more entries were omitted.	
 Source not listed	
 Source report copied to clipboard.	
 Source:	
+Spearman	
+Special armor	
 Species rules can be set on the Advanced -> Items tab.	
-Spirit Reagent	
+Spoiler Mode	
+Spoiler Mode: unmet managers & outposts masked	
 Spoilers	
+Spoilers hidden. Toggling this button also pushes its state to Bonds Spoiler Mode (which can then be toggled independently).	
+Spouse	
 stack at one point (storage contents)	
 Stack multiplier	
 Stacks	
 stacks are the size the game ships	
-Stamina Reagent	
 Start GPS Route	
+Started in Tracker-Only Mode	
+Stat boosts	
 Status	
+Steal	
 Steel	
+Stone	
 Stop	
 Stop pets looting	
 Stop pets looting bodies	
 Stop pets picking up loose items	
 Stop Route	
 Storage	
+Storage full or item rejected	
 Storage keys	
 Storage sizes	
+Store food	
+Store in Bag	
+Store in Chest	
 Store loot	
 Store what your pet loots from bodies	
+Stored %lld item:	
+Stored %lld items:	
 Storing loot needs a newer Private Storage Master.	
+Storing...	
 Subcategory	
 Swap items	
+Switched to profile: %s	
+Switches back to Default and permanently deletes this profile folder.	
+Synergies	
+Synergies & Conflicts	
+Synergies: NPC pairs and relationships that grant bonuses or cause conflicts when placed or recruited together.	
+T0 damaged gear only. Duplicates off, Keep 1 copy & 1 full stack on, Keep minimum 10, max 20/open.	
+T0-T1 gear + duplicate gear. Keep 1 copy on, Keep 1 stack off, Keep minimum 5, max 40/open.	
+T0-T2 gear, accessories, basic food/drinks & trade/treasure junk + duplicate gear. Keep 1 copy on, Keep minimum 0, max 100/open (protects T3+, tools, keys & special items).	
 Tables, chairs, beds, carpets, lamps, candles, paintings, pots and the rest of a furnished room, whether you pick one up off the floor or take it from its own interaction node. Most of it has a list price of a copper or two, but the carpets and the luxury beds run to thousands, so turn this on before furnishing a house. Chests and the other things that hold something answer to Containers instead. Off by default.	
 Tactical Compass	
 Tactical Radar & Compass	
@@ -829,8 +1204,9 @@ Take goods that belong to someone
 Take goods that belong to someone, on / off	
 Take items the database cannot name	
 Take owned goods on / off	
-take this one by hand, looting it can lock the quest	
 Target	
+Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible.	
+Temporarily shows or hides automatic pins (chests, resources, creatures, collectibles) on the World Map without deleting them. Manual custom pins and the followed pin stay visible. Use 'Clear Auto Pins' to permanently delete saved auto-pins.	
 That mod did not hand over its stack settings.	
 The 60 dyes, the ones you already know and the ones you do not. The game tags every dye as furniture too, but this switch is the one that decides them. Dyes on a shop shelf belong to the shopkeeper and are left alone unless Take goods that belong to someone is on. Off by default.	
 The catalog does not include a confirmed way to obtain this item.	
@@ -863,30 +1239,50 @@ Tier 4+ (Purple)
 Tier 5 (Gold)	
 Tier 5 (Legendary)	
 Timber and branches on the ground, and the nodes that yield them. What most of these hold is read out of the game data itself, so refusing the class wood on the Classes tab leaves the trees standing as well as the timber under them. Where the game says nothing about a node, this switch is the only control it has.	
+Timed Buffs	
 Tip	
 To leave one species alone, set what it becomes to never on the Items tab: Item_Tench, Item_Ricefish, Item_Iguana. The mod reads the creature's own row in the game's character table, so it knows which species it is looking at before it catches anything. A few unusual creatures still fall back to guessing from their model name and are caught by category only.	
+Tools	
 Top Left	
 Top Right	
 Total	
 Total materials needed	
 Track on top bar	
 Track Route (Auto-GPS)	
+Tracker + Auto-Loot	
 Tracker HUD	
+Tracker-Only	
+Tracking auto-paused on save change. Confirm or switch profile, then click Resume tracking.	
+Tracking is paused. Collection marks, auto-pins and opened chests will not record until resumed.	
+Trade & Loot	
+Trade goods	
+Trade Manager	
+Trade outpost catalog could not be loaded.	
+Trade Outposts	
 Treasure and keepsakes	
+Treasure maps	
+Treasures	
+Troll	
+Trust	
 Trust items	
+Trust Rewards	
 Turn that on and off	
 Two buttons at once, never one: every single button already does something in this game. The mod only reads the pad, so the game still sees both buttons. Pick a pair that does nothing together, like the two shoulder buttons, or Back and a face button.	
 Two things that hold things. The chests, crates and drop-set nodes you open, which rarely answer the loot event. And anything on the ground whose job is to hold something: bottles, jars, clay pots, waterskins, vases and the storage boxes you place. Off by default, and off means a shelf of pottery is left where it stands. Reward boxes are not covered, since those are loot in their own right and belong to Treasure and keepsakes on the Classes tab.\n\nWhat comes out of a chest is not checked against your filters. The game hands the contents over in one go and the mod never sees them as objects, so for those this switch is all or nothing.	
-Unbound until you set it. The game calls taking owned goods stealing and puts a bounty on you for it, so this is the switch you want on for a moment and off again, which is a poor fit for a menu.	
 Unfollow	
+Unhide	
+Unhide all items hidden from Nearest.	
 Unidentified nodes	
 unidentified nodes off	
 Unidentified object	
 unidentified: could be a fish, a flying insect or a bird	
 unidentified: could be an insect or a small animal	
+Unique 100%	
 Unique items: %zu  |  Total units: %lld  |  Est. Value: %lld copper	
+Unique Romance Arc	
 unit	
 Unknown	
+Unknown Location	
 Unmark owned	
 unnamed item	
 Untrack	
@@ -894,11 +1290,15 @@ Use filter
 Use this language	
 Used in Recipes	
 using the player's own field	
-Vegetable	
-vegetable	
+vanilla	
+Vanilla capacity applies fully on next save reload; clear excess items first.	
+Vegetables	
 Vegetables, fruit and grain: sweet potato, barley, cabbage, apples, grapes and the rest of the farmed and foraged food, on the plant or lying loose. These used to answer to Ground items, which is why turning Plants off still emptied a field: of the 72 collection sockets in the game, 44 are crops and only 28 are plants.	
+Vehicle blueprints	
+Vehicle parts	
 Verbose log	
 Verdict	
+Vertical position	
 View Set	
 waiting	
 Waiting for a restart, or pick it again out in the world and it takes hold at once.	
@@ -907,36 +1307,54 @@ Waiting for player coordinates in world...
 waiting for the game to check an item	
 waiting for the game to check ownership once	
 Waiting for the world to load.	
+Warning: a single +50 Trust request can push this ineligible NPC into the Festival Pool (50+).	
+Warning: furniture sold via category selection cannot check house registration yet.	
 Watch	
 Watch mode	
 Watch mode (menu stays up, you keep playing)	
 Watch mode: the game has your controls. %s to interact, %s to close.	
 Watch mode: the game has your controls. %s to interact.	
+Weapons	
+Weapons & Armor	
 Weapons and armor	
 What enters the working list at all. The ranges below are clamped to it.	
 What to collect	
 Where to get it	
+White Crow's Letter (1006806)	
 Why	
+Wild Stall	
+Wild Stalls	
 Window size	
+Witch Pool	
+Witch Tier III pool	
+Withdrawing...	
 Wood	
 wood off	
+Worker	
+Worker & Skills	
+Workers	
+Workers: NPCs you can hire or recruit as camp workers, plus Greymane Comrades (camp skills and worker roles). Marriageable workers cannot be married while employed.	
 working	
+World	
 World & Collectibles	
 World (actor manager)	
 World activities	
+World location from catalog	
 World map state	
 Worn / Drop	
 worn by someone	
 Worn gear that enemies drop as they die. Cheap and heavy, but plentiful.	
 worn or carried by you	
 Wrap the swapchain	
+Write here...	
 Write the size dump to the log	
 Write translation template	
-Writes MasterLooter.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as MasterLooter.<language>.txt, and put that language here.	
+Writes CrimsonQoL.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as CrimsonQoL.<language>.txt, and put that language here.	
 Writes the settings as they are now into \"%s\". Load it, change what you like, then save it back.	
 Writes the settings as they are now, named %s.	
 x%d, by %s	
 Yaw##rad	
+Yes	
 yes	
 you dropped this	
 your own camp farm (off)	
@@ -945,242 +1363,3 @@ your rules refuse all stone
 your rules refuse everything this node holds	
 yours, just out of your hand	
 Zoom	
-N	
-NE	
-E	
-SE	
-S	
-SW	
-W	
-NW	
-Profit	
-silver	
-copper	
-Recipe teaches	
-Blueprint required (crimsondesert.gg)	
-Blueprint	
-Quest	
-Chest / Box	
-Steal	
-Skinning	
-Gather	
-Capture	
-Fishing / Capture	
-World object	
-Map location	
-World drop	
-Expedition	
-Research	
-Trust (NPC)	
-Recover	
-Starting gear	
-World gather	
-Threat (Target)	
-Gift / Reward	
-Minigame	
-Help / Event	
-Pickpocket / Trade	
-TO FIND	
-JOURNAL	
-GEAR	
-LORE	
-MOUNTS & PETS	
-HOUSING	
-COOKING	
-ABYSS	
-SHIPS & WAGONS	
-KEYS	
-ABYSS GEAR	
-WORLD & MATERIALS	
-Armor	
-Weapons	
-Shields	
-Damaged	
-Recipes	
-Books	
-Letters & Notes	
-Posters	
-Treasure Maps	
-Mounts	
-Pets	
-Equipment	
-Feed	
-Decorations	
-Lighting & Dyes	
-Blueprints	
-Dishes	
-Drinks	
-Elixirs & Potions	
-Cooking Recipes	
-Abyss Artifacts	
-Sealed Artifacts	
-Abyss Relics	
-Ship Parts	
-Wagons & Cannons	
-Vehicle Plans	
-Tokens & Keepsakes	
-Treasures	
-Reactor Cores	
-Abyss Blueprints	
-Ore, Stone & Wood	
-Herbs & Crops	
-Fish & Insects	
-Trade & Trophies	
-Common	
-Uncommon	
-Rare	
-Epic	
-Legendary	
-Campfire / Kitchen	
-mat.	
-Abyss Gear Box	
-Abyss Gear Recipe	
-Abyss Item	
-Accessory	
-Ammo	
-Ammo Bundle	
-Amphibian	
-Animal	
-Armor Recipe	
-Arrow	
-Artifact	
-Bait	
-Basic Ingredient	
-Body Armor	
-Bone	
-Book	
-Boots	
-Bounty Notice	
-Bullet	
-Cannonball	
-Cloak	
-Container	
-Crafting Material	
-Currency	
-Damaged Gear	
-Decoration	
-Development	
-Document	
-Drink	
-Dye	
-Earring	
-Elixir	
-Explosive	
-Eyewear	
-Fabric	
-Field-Cooked Food	
-Food	
-Food Recipe	
-Furniture Recipe	
-Gimmick	
-Gloves	
-Goods	
-Helm	
-Herb	
-Hide	
-Honey	
-Household Item	
-Ingredient	
-Insect	
-Keepsake	
-Key	
-Key Item	
-Kuku Core	
-Kuku Currency	
-Kuku Pot	
-Kuku Pot Item	
-Kuku Power Core	
-Lamp	
-Legendary Animal Report	
-Light	
-Magic Bullet	
-Mask	
-Mount Feed	
-Mount Gear	
-Mount Utility	
-Necklace	
-Note	
-Ore	
-Ornament	
-Painting	
-Pet Gear	
-Poster	
-Potion	
-Potion Recipe	
-Quest Item	
-Recipe	
-Recipe Book	
-Ring	
-Sealed Artifact	
-Seed	
-Shield	
-Skill Book	
-Skill Poster	
-Stat Boost	
-Stone	
-Store Food	
-Tool	
-Trade Good	
-Treasure	
-Treasure Map	
-Unsellable	
-Vehicle Part	
-Vehicle Recipe	
-Weapon	
-The engine scans around you and takes what the rules allow. Off means nothing is taken automatically; the burst key still works.	
-Items tagged quest are left alone, so puzzles and story pickups are not auto-taken. It reads the item's own tags, so it covers anything you pick up and every node whose contents the mod can name. Two things fall outside it. A node it cannot name is decided by the switch for its kind, because there is no item there to read a tag from. And skinning a carcass pays out without the mod ever seeing what arrived.	
-Tools and gear the game marks important that no shop will buy: the fertilizer and lubricant sprayers, the Kuku spears, the scout rings and necklaces. 251 items, nearly all with a list price of a single copper, and taking one off the floor early can put a quest step out of order.\n\nIt reads the two marks together, so an item carrying only one of them is not covered. The Field Sprayer is unsellable and not marked important, and still comes in.	
-Some world objects carry no readable item name. On: take them anyway. Off: leave them alone.\n\nThis covers loose items only. A pick-up the node table vouches for, such as a coin pile or a stack of gold bars, is taken whichever way this is set: the table naming the prefab is what identifies it, and the item inside it having no name is a separate question. Its own category switch still applies.	
-Searching a body or a carcass hands over everything it holds, and the mod only sees it once it is in the bag. On: whatever of that your item rules, tags, classes or value floor refuse is put straight back on the ground beside you, through the same drop the game uses when you drop something yourself, one pile per stack. It covers the mod's own searches and the bodies a pet or a companion loots, whose refused items land beside you as well. A body you search yourself keeps what it paid. Money, documents, quest items and protected items stay in the bag.	
-Skips anything attached to a creature that is still alive, such as the Abyss cells on a stone crab. Taking one kills the creature, which then does not count for a challenge and loses its own drops. Dead creatures are not affected, and Carcasses still skins them. Catching small animals has its own switch. Off lets the mod take them.	
-The game asks before a pet takes an item lying on the ground, and this answers no. The pet walks past it and nothing needs deleting afterwards. Whether a mercenary asks the same question has not been tested.	
-The game asks separately before a pet loots a body, and this answers no. Turn on one of the two and not the other if you want a pet stripping corpses but not collecting loose items, or the other way round.	
-Off hides the notices the mod puts on screen. Four still show because they need you: bag full, which has its own switch below; another loot mod being installed; the menu being in watch mode; and settings put back after MasterLooter.ini went missing.	
-How full the bag is is read from the bag itself, so the notice appears the moment it fills, whether or not you are looting. If those numbers ever stop making sense the mod falls back to watching what happens after a pick-up: three in a row that reach nothing raise the notice, and one landing clears it.	
-Choose which collection categories can show a discovery popup. This does not change the map pins or the collection progress.	
-Font size	
-Decrease font size	
-Increase font size	
-Changes the text size across the collection window immediately.	
-Card size	
-Decrease card size	
-Increase card size	
-Changes the size of the cards in Grid mode immediately.	
-The game fills a node's data only when it thinks you can reach it. Arming asks it to do that from a distance, which is also what lets an ore vein be harvested where it stands. Veins take several seconds to answer where a bush takes a fraction of one.	
-On, a vein is harvested where it stands and you never swing a pickaxe. Off, veins are left alone and only the chunks you knock loose are picked up. Needs arming, since asking the vein to open is the whole trick.	
-Winds the handle for you and takes what comes up, by driving the same state transitions the game drives when you hold the interact button. A well raises no loot event at all, so this is a replay of a captured sequence rather than the game being asked for anything. Off by default, because a well it gets wrong is a well left standing without its bucket.	
-Breaking drives the game's own state machine at the vein, the swing landing and then the break, so the node spills its contents on the ground and disappears exactly as it does under a pickaxe. Emptying instead lifts the ore straight out and skips the drop entirely. Neither route pays your tool's Mining Yield Up, which the game only grants to a swing it counts as yours, so set the extra below to make up the difference. Each vein is struck once and then left alone until the game respawns it.	
-A well bucket and the like are never looted, but arming one makes the game offer its interaction so you can use it by hand.	
-Uses the game's own Take or Steal check; owned goods are skipped until it has been observed once.	
-Suspends auto-loot while resting inside a camp, inn room or owned house so household props stay untouched.	
-Suspends auto-loot while riding a mount so world pickups do not interrupt galloping or combat.	
-Collects unowned collectibles, gear, books and recipes automatically even if their category is off (quests, theft and Never rules remain protected).	
-Leaves unstackable Tier 1 weapons, armor and accessories on the ground (explicit Always rules and Collector Mode still pick up missing ones).	
-Inventory & Storage Capacity	
-Expand backpack and storage chest slots natively without altering saved expansion counts.	
-vanilla	
-Looting	
-Map & Pins	
-Notices	
-Advanced	
-Compass preview	
-Compass position	
-Adjust where the compass appears on screen. Position scales automatically with your resolution.	
-Horizontal position	
-0 = left, 50 = center, 100 = right. Scales with screen resolution.	
-Vertical position	
-0 = top, 50 = middle, 100 = bottom. Scales with screen resolution.	
-Reset position	
-Move on screen	
-Hide the menu and drag the compass directly on screen.	
-Drag to move · Shift disables snap	
-Done	
-Reset	
-Catalog	
-Weapons, armor, shields, accessories and gear sets.	
-Recipes, books, letters, notices and treasure maps.	
-Mounts, adoptable pets, equipment and feed.	
-Furniture, lamps, decorations, dyes and blueprints.	
-Every dish, potion, elixir, recipe and dye you can cook.	
-Abyss artifacts, seals, relics and ancient challenges.	
-Saved Pins	

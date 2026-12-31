@@ -64,6 +64,9 @@ def from_tables(s):
     English, so it is left alone.
     """
     out = set()
+    # Skip internal { class_key, pt_br, en } lookup tables (TagPair kMap[])
+    # which share the 3-string-literal shape of ClassGroup entries.
+    s = re.sub(r"static\s+constexpr\s+TagPair\s+kMap\[\]\s*=\s*\{.*?\};", "", s, flags=re.S)
     toggle = r"\{\s*(" + LIT + r")\s*,\s*&[^,]+,\s*(" + LIT + r")\s*\}"
     group = r"\{\s*(" + LIT + r")\s*,\s*" + LIT + r"\s*,\s*(" + LIT + r")\s*\}"
     for pat in (toggle, group):
@@ -103,10 +106,24 @@ def from_engine(path):
     return out
 
 
+def from_all_tr(src_root):
+    """Collect TR("...") literals from every .cpp file under mod/src/."""
+    out = set()
+    for root, _, files in os.walk(src_root):
+        for fn in sorted(files):
+            if not fn.endswith(".cpp"):
+                continue
+            path = os.path.join(root, fn)
+            with open(path, encoding="utf-8", errors="replace") as f:
+                out |= from_tr(f.read())
+    return out
+
+
 def main():
     strings = set()
     strings |= from_menu(os.path.join(SRC, "gui", "menu.cpp"))
     strings |= from_engine(os.path.join(SRC, "loot", "engine.cpp"))
+    strings |= from_all_tr(SRC)
     strings = {s for s in strings if s.strip() and not s.startswith("##")}
     # Anything that is only placeholders and punctuation has nothing to
     # translate and would just be noise in front of a translator. The length

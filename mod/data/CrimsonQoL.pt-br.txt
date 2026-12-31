@@ -665,7 +665,7 @@ Private Storage Master did not hand over its defaults	O Private Storage Master n
 Private Storage Master did not hand over its store loot settings.	O Private Storage Master não forneceu suas configurações de armazenar saque.
 Private Storage Master on	Private Storage Master ativado
 Private Storage Master refused the change	O Private Storage Master recusou a alteração
-Private Storage Master: %s	Private Storage Master: %s
+Private Storage Master: %s	Mestre do Armazém Privado: %s
 PrivateStorageAnywhere.asi is also installed. The two change the same parts of the game; remove that one.	PrivateStorageAnywhere.asi também está instalado. Os dois alteram as mesmas partes do jogo; remova aquele.
 Profitable crafts	Crafts lucrativos
 Profitable only	Somente lucrativas
@@ -1679,3 +1679,30 @@ Learned	Aprendido
 Owned	Obtido
 Quests (IDs only, no live hook): 1000764, 1001026, 1001247	Missões (apenas IDs, sem leitura ao vivo): 1000764, 1001026, 1001247
 10 Stages / Rewards (manual)	10 Fases / Recompensas (manual)
+Details	Detalhes
+Yes	Sim
+No	Não
+Disabled in Mode 2. Switch to Mode 1 or 3 to edit.	Desativado no Modo 2. Mude para o Modo 1 ou 3 para editar.
+Goblin	Goblin
+AIMarni	IA Marni
+Spearman	Lanceiro
+Troll	Troll
+GiantShield	Escudo Gigante
+Ranged	À Distância
+Beast	Fera
+Awakening	Despertar
+Shadow	Sombra
+Death	Morte
+%d. %s  (%u)  -  Reward %s (%u)##br_%d	%d. %s  (%u)  -  Recompensa %s (%u)##br_%d
+Mount #%u	Montaria #%u
+Pet #%u	Mascote #%u
+Signatures	Assinaturas
+ambiguous	ambígua
+  required	  obrigatória
+  optional	  opcional
+Stored %lld item:	%lld item armazenado:
+Stored %lld items:	%lld itens armazenados:
+Auto shows Pywel surface pins below 1200 m altitude and Abyss sky pins at or above 1200 m. You can override to Pywel, Abyss, or All layers.	Auto exibe marcadores da superfície de Pywel abaixo de 1200 m de altitude e marcadores do Abismo em 1200 m ou mais. Você pode forçar Pywel, Abismo ou Todas as camadas.
+missing CrimsonQoL.items.tsv	CrimsonQoL.items.tsv ausente
+not in collection catalog	fora do catálogo da coleção
+someone is wearing this or it is a protected equip prop	alguém está usando isto ou é um equipamento protegido

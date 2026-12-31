@@ -1930,7 +1930,7 @@ namespace ml::loot
         }
         if (!total) return;
         char msg[256];
-        int len = snprintf(msg, sizeof msg, "Stored %lld item%s:", total, total == 1 ? "" : "s");
+        int len = snprintf(msg, sizeof msg, total == 1 ? TR("Stored %lld item:") : TR("Stored %lld items:"), total);
         bool first = true;
         for (int s = 0; s <= PSM_WEAPONS_POT && len > 0 && len < static_cast<int>(sizeof msg) - 1; ++s)
         {
