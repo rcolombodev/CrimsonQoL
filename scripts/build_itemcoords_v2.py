@@ -18,6 +18,7 @@ Writes ONLY under work/pins_v2/ (never modifies mod/data/* or mod/src/*):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -85,6 +86,11 @@ SOURCE_MAP = {
     "Pesquisa": "research",
     "Mapa": "map",
 }
+VALID_SOURCES = set(SOURCE_MAP.values())
+
+# Authoritative 0008 knowledgeinfo group ID for KnowledgeGroup_VisioneReadMemory_Abyss_HideWay
+KNOWLEDGE_GROUP_ABYSS_HIDEWAY = 1861
+MISSION_ABYSS_PHASE_RE = re.compile(rb"AbyssIsland_(\d{4})_Phase[A-Za-z0-9_]*")
 
 # Exact factionnode XZ match tolerance for recovering real Y from 0008 factionnode
 FACTIONNODE_EXACT_DIST_M = 0.15
@@ -296,6 +302,59 @@ def build_sealed_artifact_refs(items: dict[int, dict]) -> tuple[dict[int, dict],
     return resolved, unresolved
 
 
+def build_mission_abyss_phase_map(items: dict[int, dict], abyss_fns: list[dict]) -> dict[int, dict]:
+    """Map items explicitly bound to an AbyssIsland_XXXX_Phase* block in 0008 missioninfo
+    to their corresponding Node_Abyssone_XXXX factionnode.
+    """
+    sk_to_item = {it["string_key"]: k for k, it in items.items()}
+    abyss_fn_by_sk = {n["string_key"]: n for n in abyss_fns}
+    resolved: dict[int, dict] = {}
+
+    for _mk, rec in cdtables.load_table("missioninfo", dlc=True):
+        for m in MISSION_ABYSS_PHASE_RE.finditer(rec):
+            island_num = m.group(1).decode("ascii")
+            pos_after = m.end()
+            if pos_after + 4 > len(rec):
+                continue
+            next_len = struct.unpack_from("<I", rec, pos_after)[0]
+            if not (1 <= next_len <= 128) or pos_after + 4 + next_len > len(rec):
+                continue
+            try:
+                next_str = rec[pos_after + 4 : pos_after + 4 + next_len].decode("ascii")
+            except UnicodeDecodeError:
+                continue
+            ik = sk_to_item.get(next_str)
+            node_sk = f"Node_Abyssone_{island_num}"
+            if ik is not None and node_sk in abyss_fn_by_sk:
+                resolved[ik] = abyss_fn_by_sk[node_sk]
+
+    return resolved
+
+
+def build_abyss_hideway_visione_chips(items: dict[int, dict]) -> set[int]:
+    """Return Visione_Chip_* item keys whose 0008 knowledgeinfo group_id
+    at body[87:89] equals KNOWLEDGE_GROUP_ABYSS_HIDEWAY (1861).
+    """
+    sk_to_item = {it["string_key"]: k for k, it in items.items()}
+    result: set[int] = set()
+
+    for _kk, rec in cdtables.load_table("knowledgeinfo", dlc=True):
+        r = cdtables.Reader(rec)
+        ksk = r.cstr()
+        body = rec[r.p :]
+        if len(body) < 89:
+            continue
+        if struct.unpack_from("<H", body, 87)[0] != KNOWLEDGE_GROUP_ABYSS_HIDEWAY:
+            continue
+        if not ksk.startswith("Knowledge_Visione_Chip_"):
+            continue
+        ik = sk_to_item.get(ksk[len("Knowledge_") :])
+        if ik is not None:
+            result.add(ik)
+
+    return result
+
+
 def fit_linear_height(hs: np.ndarray, ys: np.ndarray) -> dict:
     A = np.vstack([hs, np.ones_like(hs)]).T
     a, b = np.linalg.lstsq(A, ys, rcond=None)[0]
@@ -328,13 +387,24 @@ def fit_linear_height(hs: np.ndarray, ys: np.ndarray) -> dict:
     }
 
 
-def main() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build CrimsonQoL v2 itemcoords TSV.")
+    parser.add_argument(
+        "--in-place",
+        action="store_true",
+        help="Write updated itemcoords directly to mod/data/CrimsonQoL.itemcoords.tsv without modifying work/pins_v2/.",
+    )
+    args = parser.parse_args(argv)
+
+    if not args.in_place:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     with ITEMS_IN.open(encoding="utf-8") as f:
         items = {int(r["key"]): r for r in csv.DictReader(f, delimiter="\t")}
     with ITEMCOORDS_IN.open(encoding="utf-8") as f:
         raw_rows = list(csv.DictReader(f, delimiter="\t"))
+
+    input_is_v2 = bool(raw_rows) and ("y_trusted" in raw_rows[0])
 
     entries_0012 = read_pamt(str(PAK_0012))
     bh, bh_meta = load_0012_dds(entries_0012, "cd_worldmap_blur_height", np.uint8)
@@ -346,6 +416,8 @@ def main() -> int:
 
     vc_base, vc_all = build_visione_chip_refs(items)
     sealed_refs, sealed_unresolved = build_sealed_artifact_refs(items)
+    mission_abyss_nodes = build_mission_abyss_phase_map(items, abyss_fns)
+    abyss_hideway_chips = build_abyss_hideway_visione_chips(items)
 
     # Pass 1: normalize sources, preserve existing trusted Y, recover exact factionnode Y
     staged: list[dict] = []
@@ -354,32 +426,43 @@ def main() -> int:
 
     for r in raw_rows:
         key = int(r["key"])
-        src_pt = r["source"]
-        if src_pt not in SOURCE_MAP:
-            raise ValueError(f"Unknown source token {src_pt!r} for key {key}")
-        src = SOURCE_MAP[src_pt]
+        src_raw = r["source"]
+        if src_raw in SOURCE_MAP:
+            src = SOURCE_MAP[src_raw]
+        elif src_raw in VALID_SOURCES:
+            src = src_raw
+        else:
+            raise ValueError(f"Unknown source token {src_raw!r} for key {key}")
         wx = float(r["x"])
         wy_raw = float(r["y"])
         wz = float(r["z"])
 
-        is_dummy = abs(wy_raw - DUMMY_Y_SENTINEL) < 1e-6
-        if not is_dummy:
+        if input_is_v2:
+            y_trusted = int(r["y_trusted"])
             wy = wy_raw
-            y_trusted = 1
-            y_origin = "existing_real"
-        else:
-            # Check exact factionnode XZ match (dist <= 0.15 m)
-            d2 = (fn_xy[:, 0] - wx) ** 2 + (fn_xy[:, 1] - wz) ** 2
-            idx = int(np.argmin(d2))
-            dist = float(math.sqrt(d2[idx]))
-            if dist <= FACTIONNODE_EXACT_DIST_M:
-                wy = round(all_fns[idx]["y"], 1)
-                y_trusted = 1
-                y_origin = f"factionnode_exact_{src}"
+            if y_trusted:
+                y_origin = "existing_real"
             else:
-                wy = DUMMY_Y_SENTINEL
-                y_trusted = 0
-                y_origin = "dummy_pending"
+                y_origin = "v2_projected"
+        else:
+            is_dummy = abs(wy_raw - DUMMY_Y_SENTINEL) < 1e-6
+            if not is_dummy:
+                wy = wy_raw
+                y_trusted = 1
+                y_origin = "existing_real"
+            else:
+                # Check exact factionnode XZ match (dist <= 0.15 m)
+                d2 = (fn_xy[:, 0] - wx) ** 2 + (fn_xy[:, 1] - wz) ** 2
+                idx = int(np.argmin(d2))
+                dist = float(math.sqrt(d2[idx]))
+                if dist <= FACTIONNODE_EXACT_DIST_M:
+                    wy = round(all_fns[idx]["y"], 1)
+                    y_trusted = 1
+                    y_origin = f"factionnode_exact_{src}"
+                else:
+                    wy = DUMMY_Y_SENTINEL
+                    y_trusted = 0
+                    y_origin = "dummy_pending"
 
         y_origin_counts[y_origin] += 1
         staged.append({
@@ -419,16 +502,26 @@ def main() -> int:
                 ho_y.append(row["y"])
     ho_h_arr = np.array(ho_h)
     ho_y_arr = np.array(ho_y)
-    ho_err_all = ho_y_arr - (fit_all["a"] * ho_h_arr + fit_all["b"])
-    ho_err_land = ho_y_arr - (fit_overland["a"] * ho_h_arr + fit_overland["b"])
-    heldout_stats = {
-        "n": int(len(ho_h_arr)),
-        "all_surface_fit_mae": float(np.mean(np.abs(ho_err_all))),
-        "all_surface_fit_rmse": float(np.sqrt(np.mean(ho_err_all ** 2))),
-        "overland_fit_mae": float(np.mean(np.abs(ho_err_land))),
-        "overland_fit_rmse": float(np.sqrt(np.mean(ho_err_land ** 2))),
-        "overland_fit_med_ae": float(np.median(np.abs(ho_err_land))),
-    }
+    if len(ho_h_arr) > 0:
+        ho_err_all = ho_y_arr - (fit_all["a"] * ho_h_arr + fit_all["b"])
+        ho_err_land = ho_y_arr - (fit_overland["a"] * ho_h_arr + fit_overland["b"])
+        heldout_stats = {
+            "n": int(len(ho_h_arr)),
+            "all_surface_fit_mae": float(np.mean(np.abs(ho_err_all))),
+            "all_surface_fit_rmse": float(np.sqrt(np.mean(ho_err_all ** 2))),
+            "overland_fit_mae": float(np.mean(np.abs(ho_err_land))),
+            "overland_fit_rmse": float(np.sqrt(np.mean(ho_err_land ** 2))),
+            "overland_fit_med_ae": float(np.median(np.abs(ho_err_land))),
+        }
+    else:
+        heldout_stats = {
+            "n": 0,
+            "all_surface_fit_mae": 0.0,
+            "all_surface_fit_rmse": 0.0,
+            "overland_fit_mae": 0.0,
+            "overland_fit_rmse": 0.0,
+            "overland_fit_med_ae": 0.0,
+        }
 
     # Sanity-check reference Hernand pins against both fits
     sc_h = sample_blur_height_bilinear(bh, -10381.2, -4534.6)
@@ -453,48 +546,72 @@ def main() -> int:
         wx, wy, wz = row["x"], row["y"], row["z"]
         y_trusted = row["y_trusted"]
 
-        if row["y_origin"] == "dummy_pending":
-            hv = sample_blur_height_bilinear(bh, wx, wz)
-            if hv is not None:
-                wy = round(proj_a * hv + proj_b, 1)
-                proj_counts["blur_height_projected"] += 1
-            else:
-                # Outside 19440m heightmap coverage (DLC ocean islands); keep sentinel with y_trusted=0
-                wy = DUMMY_Y_SENTINEL
-                proj_counts["out_of_19440m_sentinel"] += 1
+        # Deterministic 0008 Abyss overrides (applied strictly to y_trusted == 0 rows):
+        # (a) missioninfo -> AbyssIsland_XXXX_Phase* -> Node_Abyssone_XXXX
+        # (b) knowledgeinfo[body+87:89] == 1861 (Abyss_HideWay) -> nearest Abyss node in XZ
+        override_node: dict | None = None
+        override_kind: str | None = None
+        if y_trusted == 0:
+            if key in mission_abyss_nodes:
+                override_node = mission_abyss_nodes[key]
+                override_kind = "abyss_mission_phase"
+            elif key in abyss_hideway_chips:
+                override_node = min(
+                    abyss_fns,
+                    key=lambda n: (wx - n["x"]) ** 2 + (wz - n["z"]) ** 2,
+                )
+                override_kind = "abyss_knowledge_hideway"
 
-        # Layer separation: Y >= 1500 m => abyss (51 sky-island chests, 1781..2331 m);
-        # all 8 rows in 1000..1500 m are verified Pywel mountains (1000.4..1142.0 m).
-        layer = "abyss" if wy >= ABYSS_Y_THRESHOLD else "pywel"
-
-        # Region resolution (strictly separating pywel surface vs abyss sky!)
-        region_id = 0
-        region_en = ""
-        if layer == "abyss":
-            best = min(
-                abyss_fns,
-                key=lambda n: (wx - n["x"]) ** 2 + (wy - n["y"]) ** 2 + (wz - n["z"]) ** 2,
-            )
-            region_id = int(best["region_id"])
-            region_en = best["region_en"]
-            region_method_counts["abyss_nearest_node"] += 1
+        if override_node is not None:
+            wy = round(override_node["y"], 1)
+            layer = "abyss"
+            region_id = int(override_node["region_id"])
+            region_en = override_node["region_en"]
+            proj_counts[override_kind] += 1
+            region_method_counts[override_kind] += 1
         else:
-            px = int(math.floor((wx - (BM_CENTER_X - BM_HALF_SPAN)) / BM_MPP))
-            py = int(math.floor(((BM_CENTER_Z + BM_HALF_SPAN) - wz) / BM_MPP))
-            if 0 <= px < BM_SIZE and 0 <= py < BM_SIZE:
-                col = int(bm_reg[py, px])
-                if col in color_to_reg:
-                    region_id = color_to_reg[col]
-                    region_en = reg_by_id[region_id]["name_en"]
-                    region_method_counts["bitmap_exact"] += 1
-                elif (col & 0xFF) in color_to_reg:
-                    region_id = color_to_reg[col & 0xFF]
-                    region_en = reg_by_id[region_id]["name_en"]
-                    region_method_counts["bitmap_parent_color"] += 1
+            if row["y_origin"] == "dummy_pending":
+                hv = sample_blur_height_bilinear(bh, wx, wz)
+                if hv is not None:
+                    wy = round(proj_a * hv + proj_b, 1)
+                    proj_counts["blur_height_projected"] += 1
+                else:
+                    # Outside 19440m heightmap coverage (DLC ocean islands); keep sentinel with y_trusted=0
+                    wy = DUMMY_Y_SENTINEL
+                    proj_counts["out_of_19440m_sentinel"] += 1
+
+            # Layer separation: Y >= 1500 m => abyss (51 sky-island chests, 1781..2331 m);
+            # all 8 rows in 1000..1500 m are verified Pywel mountains (1000.4..1142.0 m).
+            layer = "abyss" if wy >= ABYSS_Y_THRESHOLD else "pywel"
+
+            # Region resolution (strictly separating pywel surface vs abyss sky!)
+            region_id = 0
+            region_en = ""
+            if layer == "abyss":
+                best = min(
+                    abyss_fns,
+                    key=lambda n: (wx - n["x"]) ** 2 + (wy - n["y"]) ** 2 + (wz - n["z"]) ** 2,
+                )
+                region_id = int(best["region_id"])
+                region_en = best["region_en"]
+                region_method_counts["abyss_nearest_node"] += 1
+            else:
+                px = int(math.floor((wx - (BM_CENTER_X - BM_HALF_SPAN)) / BM_MPP))
+                py = int(math.floor(((BM_CENTER_Z + BM_HALF_SPAN) - wz) / BM_MPP))
+                if 0 <= px < BM_SIZE and 0 <= py < BM_SIZE:
+                    col = int(bm_reg[py, px])
+                    if col in color_to_reg:
+                        region_id = color_to_reg[col]
+                        region_en = reg_by_id[region_id]["name_en"]
+                        region_method_counts["bitmap_exact"] += 1
+                    elif (col & 0xFF) in color_to_reg:
+                        region_id = color_to_reg[col & 0xFF]
+                        region_en = reg_by_id[region_id]["name_en"]
+                        region_method_counts["bitmap_parent_color"] += 1
+                    else:
+                        region_method_counts["unmatched"] += 1
                 else:
                     region_method_counts["unmatched"] += 1
-            else:
-                region_method_counts["unmatched"] += 1
 
         # Pairing ref_id
         ref_id_str = ""
@@ -520,26 +637,28 @@ def main() -> int:
             "ref_id": ref_id_str,
         })
 
-    # Write work/pins_v2/CrimsonQoL.itemcoords.v2.tsv
+    # Write itemcoords output
+    out_itemcoords = ITEMCOORDS_IN if args.in_place else OUT_ITEMCOORDS
     cols = ["key", "source", "layer", "x", "y", "z", "y_trusted", "region_id", "region_en", "ref_id"]
-    with OUT_ITEMCOORDS.open("w", encoding="utf-8", newline="\n") as f:
+    with out_itemcoords.open("w", encoding="utf-8", newline="\n") as f:
         w = csv.DictWriter(f, fieldnames=cols, delimiter="\t", lineterminator="\n")
         w.writeheader()
         w.writerows(final_rows)
 
-    # Write work/pins_v2/CrimsonQoL.sealed_challenges.v2.tsv
-    sealed_cols = ["item_key", "source_table", "ref_id", "challenge_group"]
-    with OUT_SEALED.open("w", encoding="utf-8", newline="\n") as f:
-        w = csv.DictWriter(f, fieldnames=sealed_cols, delimiter="\t", lineterminator="\n")
-        w.writeheader()
-        for ik in sorted(sealed_refs):
-            sr = sealed_refs[ik]
-            w.writerow({
-                "item_key": sr["item_key"],
-                "source_table": sr["source_table"],
-                "ref_id": sr["ref_id"],
-                "challenge_group": sr["challenge_group"],
-            })
+    if not args.in_place:
+        # Write work/pins_v2/CrimsonQoL.sealed_challenges.v2.tsv
+        sealed_cols = ["item_key", "source_table", "ref_id", "challenge_group"]
+        with OUT_SEALED.open("w", encoding="utf-8", newline="\n") as f:
+            w = csv.DictWriter(f, fieldnames=sealed_cols, delimiter="\t", lineterminator="\n")
+            w.writeheader()
+            for ik in sorted(sealed_refs):
+                sr = sealed_refs[ik]
+                w.writerow({
+                    "item_key": sr["item_key"],
+                    "source_table": sr["source_table"],
+                    "ref_id": sr["ref_id"],
+                    "challenge_group": sr["challenge_group"],
+                })
 
     # Check gimmick_box_chest_* / /interior/dff/
     bad_interior = sum(
@@ -589,10 +708,12 @@ def main() -> int:
         "sealed_unresolved": sealed_unresolved,
         "gimmick_box_chest_or_interior_dff_count": bad_interior,
     }
-    OUT_STATS.write_text(json.dumps(stats, indent=2), encoding="utf-8", newline="\n")
+    if not args.in_place:
+        OUT_STATS.write_text(json.dumps(stats, indent=2), encoding="utf-8", newline="\n")
 
-    print(f"Wrote {OUT_ITEMCOORDS} ({len(final_rows)} rows)")
-    print(f"Wrote {OUT_SEALED} ({len(sealed_refs)} rows)")
+    print(f"Wrote {out_itemcoords} ({len(final_rows)} rows)")
+    if not args.in_place:
+        print(f"Wrote {OUT_SEALED} ({len(sealed_refs)} rows)")
     print(f"Sources: {dict(source_counts)}")
     print(f"Layers : {dict(layer_counts)}")
     print(f"y_trusted: {dict(trusted_counts)} | origins: {dict(y_origin_counts)} | proj: {dict(proj_counts)}")

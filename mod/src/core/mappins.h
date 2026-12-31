@@ -76,7 +76,7 @@ namespace ml
         float storageSizeW      = -1.0f;  // 0..1 normalized personal storage overlay W (-1 = resolution-relative default)
         float storageSizeH      = -1.0f;  // 0..1 normalized personal storage overlay H (-1 = resolution-relative default)
         bool  mapShowAutoPins   = true;   // show automatic pins (chests/resources/creatures/collectibles) on World Map without deleting them
-        int   mapLayerFilter    = 0;      // 0=Auto (Pywel <1200m, Abyss >=1200m), 1=Pywel, 2=Abyss, 3=All
+        int   mapLayerFilter    = 0;      // 0=Auto (Pywel <1500m, Abyss >=1500m), 1=Pywel, 2=Abyss, 3=All
         bool  nextMissingAllCats = false; // false = prioritized (Sets, Tier 3+, Abyss, AbyssGear), true = all checklist categories
     };
 
@@ -182,8 +182,8 @@ namespace ml
             return hiddenBySpoilers ? CatalogPinMode::BlockedBySpoilers : CatalogPinMode::BlockedNoCoords;
         }
 
-        // Pywel vs. Abyss vertical layer filtering & ΔY elevation formatting.
-        inline constexpr float   kAbyssAltitudeThreshold = 1200.0f;
+        // Pywel vs. Abyss vertical layer filtering (matches ABYSS_Y_THRESHOLD = 1500.0) & ΔY elevation formatting.
+        inline constexpr float   kAbyssAltitudeThreshold = 1500.0f;
         inline constexpr uint8_t kLayerBitPywel = 0x1u;
         inline constexpr uint8_t kLayerBitAbyss = 0x2u;
         inline constexpr uint8_t kLayerBitAll   = 0x3u;

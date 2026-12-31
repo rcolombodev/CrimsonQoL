@@ -7023,10 +7023,22 @@ static void Stage4V171PinCatalogTests()
 
     // 3. Pywel vs. Abyss layer filtering & ΔY elevation formatting.
     {
+        Check(MapOverlayUtil::kAbyssAltitudeThreshold == 1500.0f,
+              "Stage4: kAbyssAltitudeThreshold aligned to 1500.0f");
+        Check(!MapOverlayUtil::IsPlayerInAbyss(true, 1250.0f) &&
+                  !MapOverlayUtil::IsPlayerInAbyss(true, 1320.0f),
+              "Stage4: IsPlayerInAbyss treats 1250 m and 1320 m as Pywel");
+        Check(MapOverlayUtil::IsPlayerInAbyss(true, 1500.0f) &&
+                  MapOverlayUtil::IsPlayerInAbyss(true, 1781.0f),
+              "Stage4: IsPlayerInAbyss treats 1500 m and 1781 m as Abyss");
         Check(MapOverlayUtil::ResolveLayerMask(0, true, 600.0f) == MapOverlayUtil::kLayerBitPywel,
-              "Stage4: Auto layer filter selects Pywel below 1200 m");
+              "Stage4: Auto layer filter selects Pywel below 1500 m");
+        Check(MapOverlayUtil::ResolveLayerMask(0, true, 1320.0f) == MapOverlayUtil::kLayerBitPywel,
+              "Stage4: Auto layer filter stays Pywel at 1320 m (< 1500 m)");
+        Check(MapOverlayUtil::ResolveLayerMask(0, true, 1781.0f) == MapOverlayUtil::kLayerBitAbyss,
+              "Stage4: Auto layer filter selects Abyss at 1781 m (>= 1500 m)");
         Check(MapOverlayUtil::ResolveLayerMask(0, true, 1850.0f) == MapOverlayUtil::kLayerBitAbyss,
-              "Stage4: Auto layer filter selects Abyss at >= 1200 m");
+              "Stage4: Auto layer filter selects Abyss at >= 1500 m");
         Check(MapOverlayUtil::ResolveLayerMask(1, true, 1850.0f) == MapOverlayUtil::kLayerBitPywel,
               "Stage4: Manual Pywel override stays Pywel even at 1850 m");
         Check(MapOverlayUtil::ResolveLayerMask(2, true, 600.0f) == MapOverlayUtil::kLayerBitAbyss,
@@ -7100,14 +7112,47 @@ static void Stage4V171PinCatalogTests()
         const auto allCoords = Checklist::AllCoords();
         Check(allCoords.size() == 3379u,
               "Stage4: CrimsonQoL.itemcoords.tsv loads all 3,379 rows cleanly");
-        size_t pywelN = 0, abyssN = 0, regionN = 0;
+        size_t pywelN = 0, abyssN = 0, pywelYt1 = 0, pywelYt0 = 0, abyssYt1 = 0, abyssYt0 = 0, regionN = 0;
         for (const auto& ce : allCoords)
         {
-            if (ce.layer == Checklist::CoordLayer::Abyss) ++abyssN; else ++pywelN;
+            if (ce.layer == Checklist::CoordLayer::Abyss)
+            {
+                ++abyssN;
+                if (ce.yTrusted) ++abyssYt1; else ++abyssYt0;
+            }
+            else
+            {
+                ++pywelN;
+                if (ce.yTrusted) ++pywelYt1; else ++pywelYt0;
+            }
             if (!ce.regionEn.empty()) ++regionN;
         }
-        Check(pywelN == 3328u && abyssN == 51u && regionN > 3000u,
-              "Stage4: itemcoords.v2 has 3,328 Pywel + 51 Abyss rows with official region_en populated");
+        Check(pywelN == 3319u && abyssN == 60u &&
+                  pywelYt1 == 580u && pywelYt0 == 2739u &&
+                  abyssYt1 == 51u && abyssYt0 == 9u && regionN > 3000u,
+              "Stage4: itemcoords.v2 has 3,319 Pywel (580/2739) + 60 Abyss (51/9) rows with official region_en");
+
+        // Spot-check 9 proven Abyss items moved via deterministic 0008 rules (y_trusted=0) + Pywel controls
+        Checklist::ItemCoord c{};
+        Check(Checklist::CoordsOf(1003909u, &c) && c.IsAbyss() && !c.yTrusted &&
+                  c.regionId == 52002u && c.regionEn == "Axiom Archive" && c.y >= 1500.0f,
+              "Stage4: item 1003909 (Alustin_Journal_Book_I) is Abyss in 52002 Axiom Archive with y>=1500");
+        Check(Checklist::CoordsOf(1003914u, &c) && c.IsAbyss() && !c.yTrusted &&
+                  c.regionId == 52002u && c.regionEn == "Axiom Archive" && c.y >= 1500.0f,
+              "Stage4: item 1003914 (Alustin_Journal_Book_VI) is Abyss in 52002 Axiom Archive with y>=1500");
+        Check(Checklist::CoordsOf(1003744u, &c) && c.IsAbyss() && !c.yTrusted &&
+                  c.regionId == 52113u && c.regionEn == "Disconnected Truth" && c.y >= 1500.0f,
+              "Stage4: item 1003744 (Visione_Chip_Abyss_Platform_01) is Abyss in 52113 Disconnected Truth");
+        Check(Checklist::CoordsOf(1003745u, &c) && c.IsAbyss() && !c.yTrusted &&
+                  c.regionId == 52018u && c.regionEn == "Ether Fragment" && c.y >= 1500.0f,
+              "Stage4: item 1003745 (Visione_Chip_Abyss_Platform_02) is Abyss in 52018 Ether Fragment");
+        Check(Checklist::CoordsOf(1003746u, &c) && c.IsAbyss() && !c.yTrusted &&
+                  c.regionId == 52175u && c.regionEn == "Loop of Life" && c.y >= 1500.0f,
+              "Stage4: item 1003746 (Visione_Chip_Abyss_Platform_03) is Abyss in 52175 Loop of Life");
+        Check(Checklist::CoordsOf(1004337u, &c) && !c.IsAbyss() && c.yTrusted,
+              "Stage4: control item 1004337 remains Pywel (y_trusted=1)");
+        Check(Checklist::CoordsOf(1002591u, &c) && !c.IsAbyss() && !c.yTrusted,
+              "Stage4: control item 1002591 remains Pywel (y_trusted=0)");
 
         std::string ptText;
         Check(Paths::ReadDataText(L"CrimsonQoL.pt-br.txt", L"ML_LANG_PTBR", ptText, nullptr) && !ptText.empty(),

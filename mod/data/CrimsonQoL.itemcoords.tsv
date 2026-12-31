@@ -2321,9 +2321,9 @@ key	source	layer	x	y	z	y_trusted	region_id	region_en	ref_id
 1003678	shop	pywel	-10642.6	601.5	-3870.2	0	1201	Hernand Town	
 1003685	shop	pywel	-3729.6	667.6	3504.7	0	1302	Varnia	
 1003697	world	pywel	-10840.8	680.8	-3499.2	0	10000	Hernandian Territory	
-1003744	world	pywel	-5140.0	522.2	-1944.8	0	47072	Skullstone Totem	1001784
-1003745	world	pywel	-5803.3	469.3	-2664.7	0	14	Kingdom of Demeniss	1003062
-1003746	world	pywel	-10506.7	680.8	956.4	0	14000	Pailune	1003063
+1003744	world	abyss	-5140.0	1867.0	-1944.8	0	52113	Disconnected Truth	1001784
+1003745	world	abyss	-5803.3	1792.0	-2664.7	0	52018	Ether Fragment	1003062
+1003746	world	abyss	-10506.7	1876.2	956.4	0	52175	Loop of Life	1003063
 1003750	world	pywel	-9975.1	694.0	-2460.5	0	41160	Arboria Castle	
 1003751	world	pywel	-5585.8	535.4	-2570.8	0	46122	Gearmelt Confectionery Storehouse	
 1003752	research	pywel	-5977.0	517.0	-4153.0	1	46010	Gorthak Ironworks	
@@ -2342,12 +2342,12 @@ key	source	layer	x	y	z	y_trusted	region_id	region_en	ref_id
 1003776	recover	pywel	-7373.3	456.1	-4637.2	0	12000	Demeniss	
 1003823	shop	pywel	-4737.1	403.2	-4220.3	0	46140	Timberton	
 1003848	shop	pywel	-10642.6	601.5	-3870.2	0	1201	Hernand Town	
-1003909	world	pywel	-10561.2	601.5	-3828.6	0	1201	Hernand Town	
-1003910	world	pywel	-10548.5	608.6	-3798.8	0	1201	Hernand Town	
-1003911	world	pywel	-10548.4	601.5	-3833.3	0	1201	Hernand Town	
-1003912	world	pywel	-10532.0	601.5	-3816.5	0	1201	Hernand Town	
-1003913	world	pywel	-10537.9	601.5	-3803.2	0	1201	Hernand Town	
-1003914	world	pywel	-10566.7	605.0	-3815.7	0	1201	Hernand Town	
+1003909	world	abyss	-10561.2	1802.0	-3828.6	0	52002	Axiom Archive	
+1003910	world	abyss	-10548.5	1802.0	-3798.8	0	52002	Axiom Archive	
+1003911	world	abyss	-10548.4	1802.0	-3833.3	0	52002	Axiom Archive	
+1003912	world	abyss	-10532.0	1802.0	-3816.5	0	52002	Axiom Archive	
+1003913	world	abyss	-10537.9	1802.0	-3803.2	0	52002	Axiom Archive	
+1003914	world	abyss	-10566.7	1802.0	-3815.7	0	52002	Axiom Archive	
 1003916	shop	pywel	-9888.1	641.1	218.7	0	1102	City of Pailune	
 1003924	shop	pywel	-7901.4	508.9	-3591.5	0	1202	City of Demeniss	
 1003925	shop	pywel	-7901.4	508.9	-3591.5	0	1202	City of Demeniss	
