@@ -257,7 +257,7 @@ namespace ml::Settings
         else if (k == "SpareLivingCreatures") c.spareLiving = Flag(v);
         else if (k == "DebugLog")         c.debugLog = Flag(v);
         else if (k == "DeleteTestName")   c.deleteTestName = v;
-        else if (k == "AutoSellMode")       c.autoSellMode = Clamp(v, 0, 2);
+        else if (k == "AutoSellMode")       c.autoSellMode = Clamp(v, 0, 3);
         else if (k == "AutoSellMaxTier")    c.autoSellMaxTier = Clamp(v, -1, 5);
         else if (k == "AutoSellTypes")      c.autoSellTypes = v;
         else if (k == "AutoSellRefused")     c.autoSellRefused = Flag(v);

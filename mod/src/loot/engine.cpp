@@ -6329,7 +6329,7 @@ namespace ml::loot
 
         events::ManualSellInfo manualSell{};
         unsigned long triggerAt = 0;
-        if (effectiveMode == 2)
+        if (effectiveMode == 2 || effectiveMode == 3)
         {
             events::GetLastManualSell(&manualSell);
             triggerAt = manualSell.at;
@@ -6383,6 +6383,9 @@ namespace ml::loot
         std::unordered_map<uint16_t, int64_t> preservedQty;
         std::unordered_map<uint16_t, int64_t> maxStackByTid;
         std::vector<uint8_t> prePreserved(n > 0 ? static_cast<size_t>(n) : 0, 0);
+        int matchedKey = 0;
+        int keptByRule = 0;
+        int protOrLocked = 0;
         for (int i = 0; i < n; ++i)
         {
             if (ents[i].count <= 0 || !ents[i].tid) continue;
@@ -6392,6 +6395,7 @@ namespace ml::loot
 
             const Item* it = ItemDb::ByRow(ents[i].tid);
             if (!it || !it->key) continue;
+            if (manualSell.key != 0 && it->key == manualSell.key) ++matchedKey;
             const bool isGear = Rules::IsUnstackableGear(*it);
             const bool isStackable = it->HasTag("stackable");
             const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
@@ -6408,6 +6412,7 @@ namespace ml::loot
                 prePreserved[static_cast<size_t>(i)] = 1;
                 preservedQty[ents[i].tid] += ents[i].count;
                 if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
+                ++protOrLocked;
             }
         }
         int queued = 0;
@@ -6450,6 +6455,7 @@ namespace ml::loot
             {
                 if (dec.countPreserved && isKeepOneTarget) ++seenKeepOne[ents[i].tid];
                 preservedQty[ents[i].tid] += dec.preservedDelta;
+                ++keptByRule;
                 continue;
             }
 
@@ -6503,7 +6509,12 @@ namespace ml::loot
         else if (queued > 0)
             s_soldInOpen += queued;
         else if (failed == 0)
+        {
+            if (cfg.debugLog && trig == guards::AutoSellTriggerAction::ResetAndReady)
+                LOG("[autosell] nothing to sell (mode=%d npc=%08X manualKey=%u matchedKey=%d keptByRule=%d protOrLocked=%d)",
+                    effectiveMode, npcEid, manualSell.key, matchedKey, keptByRule, protOrLocked);
             s_soldInOpen = maxBatch; // nothing left to sell this open
+        }
         if (queued > 0 || failed > 0)
             s_queueCool = now;
         if (queued > 0 && cfg.showHud)

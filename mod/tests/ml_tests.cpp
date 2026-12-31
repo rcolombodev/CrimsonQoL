@@ -7784,6 +7784,93 @@ int main(int argc, char** argv)
                 DeleteFileW(ini.c_str());
             }
 
+            // Mode 3 (rules after 1 manual sale) + Mode 2 KeepOneCopy interaction + AutoSellMode=3 INI persistence
+            {
+                // Mode 3 sells other items (key != manualSell.key) matching type/tier, duplicates, or refused
+                AutoSellDecisionInput m3Type{};
+                m3Type.mode2ManualOnly = false;
+                m3Type.manualSellMatch = false;
+                m3Type.typeTierHit = true;
+                m3Type.entryCount = 20;
+                m3Type.keepMinCount = ComputeEffectiveKeepCount(5, true, 12); // max(5, 12) = 12
+                m3Type.preservedCount = 0;
+                const AutoSellDecision dType = EvaluateAutoSellSlot(m3Type);
+                Check(dType.sell && dType.sellQty == 8 && dType.preservedDelta == 12 &&
+                      std::strcmp(dType.why, "type/tier") == 0,
+                      "AutoSell Mode 3: sells non-manual item by type/tier while honoring KeepOneStack/KeepCount");
+
+                AutoSellDecisionInput m3Dup{};
+                m3Dup.mode2ManualOnly = false;
+                m3Dup.manualSellMatch = false;
+                m3Dup.isKeepOneTarget = true;
+                m3Dup.isDupCandidate = true;
+                m3Dup.autoSellKeepOne = true;
+                m3Dup.autoSellDup = true;
+                m3Dup.preservedCopies = 0;
+                const AutoSellDecision dDup1 = EvaluateAutoSellSlot(m3Dup);
+                m3Dup.preservedCopies = 1;
+                const AutoSellDecision dDup2 = EvaluateAutoSellSlot(m3Dup);
+                Check(!dDup1.sell && dDup1.countPreserved && dDup2.sell &&
+                      std::strcmp(dDup2.why, "duplicate") == 0,
+                      "AutoSell Mode 3: sells duplicate gear after preserving 1 copy via KeepOneCopy");
+
+                AutoSellDecisionInput m3Refused{};
+                m3Refused.mode2ManualOnly = false;
+                m3Refused.manualSellMatch = false;
+                m3Refused.refusedHit = true;
+                m3Refused.entryCount = 5;
+                const AutoSellDecision dRef = EvaluateAutoSellSlot(m3Refused);
+                Check(dRef.sell && dRef.sellQty == 5 && std::strcmp(dRef.why, "refused") == 0,
+                      "AutoSell Mode 3: sells non-manual item refused by loot rules");
+
+                AutoSellDecisionInput m3Locked = m3Refused;
+                m3Locked.isLocked = true;
+                Check(!EvaluateAutoSellSlot(m3Locked).sell,
+                      "AutoSell Mode 3: respects IsSlotLocked");
+
+                AutoSellDecisionInput m3Prot = m3Refused;
+                m3Prot.isProtected = true;
+                Check(!EvaluateAutoSellSlot(m3Prot).sell,
+                      "AutoSell Mode 3: respects NeverDestroy / protected items");
+
+                // Mode 3 trigger: does not fire without manual sale (triggerAt == 0);
+                // fires on valid manual sale even when manualSell.key == 0 (multi-item sale)
+                AutoSellTriggerState m3St{};
+                Check(EvaluateAutoSellTrigger(m3St, 0, 0xC001, 5000) == AutoSellTriggerAction::Ignore,
+                      "AutoSell Mode 3: does not trigger without manual sale");
+                Check(EvaluateAutoSellTrigger(m3St, 5000, 0xC001, 5500) == AutoSellTriggerAction::ResetAndReady,
+                      "AutoSell Mode 3: triggers after valid manual sale even with manualSellKey==0");
+
+                // Mode 2 KeepOneCopy interaction: preserves 1 copy when KeepOneCopy==1, sells when KeepOneCopy==0
+                AutoSellDecisionInput m2Keep{};
+                m2Keep.mode2ManualOnly = true;
+                m2Keep.manualSellMatch = true;
+                m2Keep.isKeepOneTarget = true;
+                m2Keep.autoSellKeepOne = true;
+                m2Keep.typeTierHit = false;
+                m2Keep.refusedHit = false;
+                m2Keep.preservedCopies = 0;
+                const AutoSellDecision dm2Keep = EvaluateAutoSellSlot(m2Keep);
+                Check(!dm2Keep.sell && dm2Keep.countPreserved,
+                      "AutoSell Mode 2: KeepOneCopy=true preserves 1 remaining copy of manually sold gear/tool");
+
+                AutoSellDecisionInput m2NoKeep = m2Keep;
+                m2NoKeep.autoSellKeepOne = false;
+                const AutoSellDecision dm2Sell = EvaluateAutoSellSlot(m2NoKeep);
+                Check(dm2Sell.sell && dm2Sell.sellQty == 1 && std::strcmp(dm2Sell.why, "manual-match") == 0,
+                      "AutoSell Mode 2: KeepOneCopy=false sells remaining copy of manually sold gear/tool");
+
+                // INI persistence for AutoSellMode=3
+                const std::wstring ini = Settings::Path();
+                const bool wrote = WriteText(ini, "[CrimsonQoL]\r\nConfigVersion=9\r\nAutoSellMode=3\r\n");
+                Check(wrote, "AutoSell Mode 3: test ini with AutoSellMode=3 written");
+                Settings::Load();
+                const Config loaded = Settings::Snapshot();
+                Check(loaded.autoSellMode == 3,
+                      "AutoSell Mode 3: AutoSellMode=3 loads cleanly from INI");
+                DeleteFileW(ini.c_str());
+            }
+
             // scansPerSec restore in Safe/Balanced and RestoreLootPresetSnapshot after FastFarm
             {
                 Config pc{};

@@ -983,9 +983,9 @@
           "type": "int",
           "group": "Auto-sell",
           "default": "0",
-          "help": "Controls merchant auto-sell: 0 disables auto-sell, 1 previews/confirms before selling, 2 sells matching items automatically when opening a merchant.",
+          "help": "Controls merchant auto-sell: 0 disables auto-sell, 1 sells matching items on shop open (falls back to mode 2 if OpenStore is unresolved), 2 sells remaining copies of the manually sold item after 1 manual sale, 3 sells items matching your rules and filters after 1 manual sale.",
           "min": 0,
-          "max": 2,
+          "max": 3,
           "order": 77
         },
         "AutoSellMaxTier": {
@@ -1025,6 +1025,36 @@
           "false": "0",
           "help": "Keeps one copy of unstackable gear and marks extra duplicate copies eligible for auto-sell.",
           "order": 81
+        },
+        "AutoSellKeepOneCopy": {
+          "label": "Auto-sell keep at least 1 copy",
+          "type": "bool",
+          "group": "Auto-sell",
+          "default": "1",
+          "true": "1",
+          "false": "0",
+          "help": "Preserves at least 1 copy of each unstackable gear item or tool during merchant auto-sell.",
+          "order": 87
+        },
+        "AutoSellKeepOneStack": {
+          "label": "Auto-sell keep at least 1 full stack",
+          "type": "bool",
+          "group": "Auto-sell",
+          "default": "0",
+          "true": "1",
+          "false": "0",
+          "help": "Preserves at least the largest stack of each item across split stacks in your main bag during merchant auto-sell.",
+          "order": 88
+        },
+        "AutoSellKeepCount": {
+          "label": "Auto-sell keep minimum count per item",
+          "type": "int",
+          "group": "Auto-sell",
+          "default": "0",
+          "help": "Minimum number of units to preserve per item across stacks in your main bag (0 to 9999; 0 disables).",
+          "min": 0,
+          "max": 9999,
+          "order": 89
         },
         "AutoSellMaxBatch": {
           "label": "Auto-sell max items per visit",

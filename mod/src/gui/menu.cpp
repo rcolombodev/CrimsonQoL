@@ -2561,15 +2561,22 @@ namespace ml::gui
         ml::ui::Widgets::SectionCardBegin("gen_autosell", TR("Merchant Auto-Sell"), nullptr, g_fontSub, g_scale);
         {
             const ImU32 goldU32 = ImGui::ColorConvertFloat4ToU32(kGold);
-            const char* modeLabels[3] = {
+            const char* modeLabels[4] = {
                 TR("Off"),
                 TR("On shop open"),
-                TR("After 1 manual sale")
+                TR("Manual sale (same item)"),
+                TR("Manual sale (use filters)")
             };
-            for (int m = 0; m < 3; ++m)
+            const float rightEdge = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+            for (int m = 0; m < 4; ++m)
             {
-                if (m > 0) ImGui::SameLine();
-                char lbl[64];
+                if (m > 0)
+                {
+                    const float chipW = ImGui::CalcTextSize(modeLabels[m]).x + 24.0f * g_scale;
+                    if (ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + chipW <= rightEdge)
+                        ImGui::SameLine();
+                }
+                char lbl[80];
                 snprintf(lbl, sizeof lbl, "%s##autosell_mode_%d", modeLabels[m], m);
                 if (ml::ui::Widgets::FilterChip(lbl, c.autoSellMode == m, goldU32, g_scale, 10.0f, 4.5f))
                 {
@@ -2582,6 +2589,20 @@ namespace ml::gui
             }
             else
             {
+                const bool mode2 = (c.autoSellMode == 2);
+                if (mode2)
+                {
+                    ImGui::Spacing();
+                    ImGui::PushTextWrapPos(0.0f);
+                    ImGui::TextColored(kWarn, "%s", TR("Mode 2 sells only remaining copies of the item you sold manually (ignoring max tier, item types, refused rules and duplicates). Keep at least 1 copy still preserves 1 copy (you need 3+ copies before the manual sale to auto-sell another gear/tool piece)."));
+                    ImGui::PopTextWrapPos();
+                }
+                else if (c.autoSellMode == 3)
+                {
+                    Help(TR("Mode 3 triggers the rules and filters below across your main bag after you sell 1 item manually."));
+                }
+
+                if (mode2) ImGui::BeginDisabled(true);
                 ImGui::Spacing();
                 ImGui::TextDisabled("%s", TR("Maximum tier to sell"));
                 const char* tierLabels[7] = { "Any", "T0", "T1", "T2", "T3", "T4", "T5" };
@@ -2893,6 +2914,7 @@ namespace ml::gui
                 }
                 ImGui::EndChild();
                 ImGui::TextDisabled("%s", TR("Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items."));
+                if (mode2) ImGui::EndDisabled();
 
                 ImGui::Spacing();
                 dirty |= CfgToggle(TR("Keep at least 1 copy of gear and tools"), &c.autoSellKeepOneCopy,
@@ -2961,11 +2983,13 @@ namespace ml::gui
 
                     Help(keepTip);
                 }
+                if (mode2) ImGui::BeginDisabled(true);
                 dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));
                 if (hasTok("furniture"))
                     ImGui::TextColored(kWarn, "%s", TR("Warning: furniture sold via category selection cannot check house registration yet."));
+                if (mode2) ImGui::EndDisabled();
                 dirty |= ml::ui::Widgets::SliderIntUnit(TR("Max items per shop open"), &c.autoSellMaxBatch, 1, 1000, "%d", nullptr, g_scale);
                 Help(TR("Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold."));
             }

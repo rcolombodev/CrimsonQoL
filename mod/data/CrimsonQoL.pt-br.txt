@@ -1482,6 +1482,10 @@ Click to see where this item is sold	Clique para ver onde este item é vendido
 Merchant Auto-Sell	Venda automática no mercador
 On shop open	Ao abrir a loja
 After 1 manual sale	Após 1 venda manual
+Manual sale (same item)	Venda manual (mesmo item)
+Manual sale (use filters)	Venda manual (usar filtros)
+Mode 2 sells only remaining copies of the item you sold manually (ignoring max tier, item types, refused rules and duplicates). Keep at least 1 copy still preserves 1 copy (you need 3+ copies before the manual sale to auto-sell another gear/tool piece).	O Modo 2 vende apenas cópias restantes do item vendido manualmente (ignorando tier máximo, tipos de item, regras de recusados e duplicatas). Manter pelo menos 1 cópia continua preservando 1 cópia (são necessárias 3+ cópias antes da venda manual para vender outra peça de equipamento/ferramenta).
+Mode 3 triggers the rules and filters below across your main bag after you sell 1 item manually.	O Modo 3 aciona as regras e filtros abaixo na bolsa principal após você vender 1 item manualmente.
 Disabled by default. When enabled, automatically sells matching items from your main bag while a merchant shop is open.	Desativado por padrão. Quando ativado, vende automaticamente os itens que atendem às regras na bolsa principal enquanto a loja estiver aberta.
 Maximum tier to sell	Tier máximo para vender
 Any	Qualquer
