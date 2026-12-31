@@ -618,14 +618,20 @@ namespace ml::loot::guards
     inline constexpr uint32_t kProtectedItemKeyMysteriousGift = 1002155u;
 
     // Explicit protection for high-value / special item IDs (#53 Gold Bar,
-    // #1002155 Mysterious Gift) and currency/key-item rows that lack
+    // #1002155 Mysterious Gift), currency/key-item rows that lack
     // no-discard/no-sell/quest tags in the shipped TSV (e.g. 3 kuku-currency
-    // and 7 key-item rows).
-    inline bool IsProtectedSpecialItem(std::string_view klass, bool hasKeyItemTag, uint32_t itemKey = 0)
+    // and 7 key-item rows), and Bonds unique 100% / Witch pool rewards
+    // (conservatively protected if Bonds catalog has not loaded yet on boot).
+    inline bool IsProtectedSpecialItem(std::string_view klass, bool hasKeyItemTag, uint32_t itemKey = 0,
+                                       bool isProtectedBondItem = false, bool bondsCatalogReady = true)
     {
         if (itemKey == kProtectedItemKeyGoldBar || itemKey == kProtectedItemKeyMysteriousGift)
             return true;
-        return klass == "kuku-currency" || hasKeyItemTag;
+        if (klass == "kuku-currency" || hasKeyItemTag)
+            return true;
+        if (itemKey != 0 && (!bondsCatalogReady || isProtectedBondItem))
+            return true;
+        return false;
     }
 
     // Keep-at-least-1-copy target set for Auto-Sell. Kept separate from

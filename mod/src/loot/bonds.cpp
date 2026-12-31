@@ -1,4 +1,5 @@
 #include "loot/bonds.h"
+#include "loot/bond_gift_groups.h"
 
 #include "core/checklist.h"
 #include "core/itemdb.h"
@@ -7,6 +8,7 @@
 
 #include <Windows.h>
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -137,8 +139,9 @@ namespace ml::Bonds
             return nullptr;
         }
 
-        static std::mutex g_mu;
-        static bool       g_catalogLoaded = false;
+        static std::mutex        g_mu;
+        static bool              g_catalogLoaded = false;
+        static std::atomic<bool> g_catalogLoadedAtomic{false};
 
         static std::vector<BondNpc>                         g_npcs;
         static std::unordered_map<uint32_t, size_t>         g_npcByKey;
@@ -147,7 +150,26 @@ namespace ml::Bonds
         static std::unordered_map<uint32_t, size_t>         g_skillByKey;
         static std::vector<BondReward>                      g_rewards;
         static std::unordered_map<uint32_t, std::vector<size_t>> g_rewardsByChar;
+        static std::unordered_set<uint32_t>                 g_protectedUniqueItems;
+        static std::unordered_set<uint32_t>                 g_protectedWitchItems;
+        static std::once_flag                               g_giftGroupRevOnce;
+        static std::unordered_map<uint32_t, std::vector<uint32_t>> g_itemToGiftGroups;
         static std::unordered_map<uint32_t, std::vector<std::pair<uint32_t, uint8_t>>> g_partners;
+
+        static void EnsureGiftGroupReverseIndex()
+        {
+            std::call_once(g_giftGroupRevOnce, []() {
+                g_itemToGiftGroups.reserve(2048);
+                for (const auto& sp : detail::kBondGiftGroupSpans)
+                {
+                    for (uint32_t i = 0; i < sp.count; ++i)
+                    {
+                        const uint32_t ik = detail::kBondGiftGroupItems[sp.offset + i];
+                        g_itemToGiftGroups[ik].push_back(sp.groupKey);
+                    }
+                }
+            });
+        }
 
         static std::unordered_map<uint32_t, BondUserState>  g_userStates;
         static std::unordered_map<uint32_t, BondLiveState>  g_liveStates;
@@ -256,15 +278,46 @@ namespace ml::Bonds
                 if (it != g_skillByKey.end())
                 {
                     const BondSkill& s = g_skills[it->second];
+                    const std::string& namePt = !s.namePtBr.empty() ? s.namePtBr : s.nameEn;
+                    const std::string& discPt = !s.disciplinePtBr.empty() ? s.disciplinePtBr : s.disciplineEn;
                     addEn(s.nameEn);
-                    addPt(!s.namePtBr.empty() ? s.namePtBr : s.nameEn);
+                    addPt(namePt);
                     addEn(s.disciplineEn);
-                    addPt(!s.disciplinePtBr.empty() ? s.disciplinePtBr : s.disciplineEn);
+                    addPt(discPt);
                     addEn(s.facilityHint);
                     if (const auto* fh = FindFacilityHintEntry(s.facilityHint))
                         addPt(fh->ptBr);
                     else
                         addPt(s.facilityHint);
+                    if (s.tier > 0)
+                    {
+                        const std::string numStr = std::to_string(s.tier);
+                        const char* rom = RomanTier(s.tier);
+                        addEn("rank " + numStr);
+                        addEn("tier " + numStr);
+                        addPt("rank " + numStr);
+                        addPt("tier " + numStr);
+                        addPt("nivel " + numStr);
+                        if (!s.nameEn.empty())       addEn(s.nameEn + " " + numStr);
+                        if (!s.disciplineEn.empty()) addEn(s.disciplineEn + " " + numStr);
+                        if (!namePt.empty())         addPt(namePt + " " + numStr);
+                        if (!discPt.empty())         addPt(discPt + " " + numStr);
+                        if (rom[0])
+                        {
+                            const std::string romStr(rom);
+                            addEn(romStr);
+                            addEn("rank " + romStr);
+                            addEn("tier " + romStr);
+                            addPt(romStr);
+                            addPt("rank " + romStr);
+                            addPt("tier " + romStr);
+                            addPt("nivel " + romStr);
+                            if (!s.nameEn.empty())       addEn(s.nameEn + " " + romStr);
+                            if (!s.disciplineEn.empty()) addEn(s.disciplineEn + " " + romStr);
+                            if (!namePt.empty())         addPt(namePt + " " + romStr);
+                            if (!discPt.empty())         addPt(discPt + " " + romStr);
+                        }
+                    }
                 }
             }
             for (const BondGift& g : npc.gifts)
@@ -427,6 +480,8 @@ namespace ml::Bonds
             g_partners.clear();
             g_rewards.clear();
             g_rewardsByChar.clear();
+            g_protectedUniqueItems.clear();
+            g_protectedWitchItems.clear();
             g_actionableTotal = 0;
             g_workerTotal     = 0;
             g_notableTotal    = 0;
@@ -493,6 +548,10 @@ namespace ml::Bonds
                     const uint8_t bit = static_cast<uint8_t>(1u << (rw.rewardKind - 1u));
                     g_npcs[itNpc->second].rewardMask |= bit;
                     g_rewardsByChar[rw.charKey].push_back(idx);
+                    if (rw.rewardKind == kRewardUniqueGuaranteed && rw.itemKey != 0)
+                        g_protectedUniqueItems.insert(rw.itemKey);
+                    else if (rw.rewardKind == kRewardWitchPool && rw.itemKey != 0)
+                        g_protectedWitchItems.insert(rw.itemKey);
                     g_rewards.push_back(std::move(rw));
                 }
             }
@@ -544,6 +603,7 @@ namespace ml::Bonds
             }
 
             g_catalogLoaded = !g_npcs.empty();
+            g_catalogLoadedAtomic.store(g_catalogLoaded, std::memory_order_release);
             if (g_catalogLoaded)
             {
                 LOG_OK("[bonds] Loaded %d bonds (%d actionable, %d workers, %d notables, %d hybrids, %d cheat-only), %d synergies, %d skills, %d reward rows.",
@@ -738,6 +798,11 @@ namespace ml::Bonds
     {
         std::lock_guard<std::mutex> lk(g_mu);
         return g_catalogLoaded;
+    }
+
+    bool IsLoaded()
+    {
+        return g_catalogLoadedAtomic.load(std::memory_order_acquire);
     }
 
     void Load()
@@ -972,6 +1037,168 @@ namespace ml::Bonds
         return ptBr ? "Item Especial" : "Special Item";
     }
 
+    const uint32_t* GiftGroupItemKeys(uint32_t groupKey, size_t& outCount)
+    {
+        outCount = 0;
+        if (!groupKey) return nullptr;
+        constexpr size_t kN = sizeof(detail::kBondGiftGroupSpans) / sizeof(detail::kBondGiftGroupSpans[0]);
+        size_t lo = 0, hi = kN;
+        while (lo < hi)
+        {
+            const size_t mid = lo + (hi - lo) / 2;
+            const uint32_t k = detail::kBondGiftGroupSpans[mid].groupKey;
+            if (k < groupKey) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo < kN && detail::kBondGiftGroupSpans[lo].groupKey == groupKey)
+        {
+            outCount = detail::kBondGiftGroupSpans[lo].count;
+            return detail::kBondGiftGroupItems + detail::kBondGiftGroupSpans[lo].offset;
+        }
+        return nullptr;
+    }
+
+    std::vector<uint32_t> ExpandGiftItemKeys(const BondGift& gift)
+    {
+        std::vector<uint32_t> out;
+        if (gift.key == 0) return out;
+        if (!gift.isGroup)
+        {
+            out.push_back(gift.key);
+            return out;
+        }
+        size_t count = 0;
+        const uint32_t* items = GiftGroupItemKeys(gift.key, count);
+        if (items && count > 0)
+            out.assign(items, items + count);
+        return out;
+    }
+
+    ProtectedGiftKind ProtectedBondGiftKind(uint32_t itemKey)
+    {
+        if (!itemKey || !IsLoaded()) return ProtectedGiftKind::None;
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (g_protectedUniqueItems.find(itemKey) != g_protectedUniqueItems.end())
+            return ProtectedGiftKind::UniqueGuaranteed;
+        if (g_protectedWitchItems.find(itemKey) != g_protectedWitchItems.end())
+            return ProtectedGiftKind::WitchPool;
+        return ProtectedGiftKind::None;
+    }
+
+    bool IsProtectedBondGift(uint32_t itemKey)
+    {
+        return ProtectedBondGiftKind(itemKey) != ProtectedGiftKind::None;
+    }
+
+    bool ShouldAutoSellProtectBondItem(uint32_t itemKey, bool* outDeferredBoot)
+    {
+        if (outDeferredBoot) *outDeferredBoot = false;
+        if (!itemKey) return false;
+        if (!IsLoaded())
+        {
+            if (outDeferredBoot) *outDeferredBoot = true;
+            return true;
+        }
+        return IsProtectedBondGift(itemKey);
+    }
+
+    size_t ProtectedUniqueItemCount()
+    {
+        if (!IsLoaded()) return 0;
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_protectedUniqueItems.size();
+    }
+
+    size_t ProtectedWitchItemCount()
+    {
+        if (!IsLoaded()) return 0;
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_protectedWitchItems.size();
+    }
+
+    std::vector<BagItemQty> CaptureBagInventory()
+    {
+        const auto snap = Checklist::BagSnapshot();
+        std::vector<BagItemQty> out;
+        out.reserve(snap.size());
+        for (const auto& s : snap)
+        {
+            if (s.key != 0 && s.bagOnly > 0)
+                out.push_back({ s.key, s.bagOnly, s.total });
+        }
+        return out;
+    }
+
+    std::vector<BagGiftMatch> FindBagGiftsForNpc(const BondNpc& npc, const std::vector<BagItemQty>& bagInv)
+    {
+        std::vector<BagGiftMatch> out;
+        if (npc.gifts.empty() || bagInv.empty()) return out;
+
+        EnsureGiftGroupReverseIndex();
+
+        for (const BagItemQty& b : bagInv)
+        {
+            if (b.itemKey == 0 || b.bagOnly <= 0) continue;
+
+            int      bestPts       = 0;
+            uint32_t bestSourceKey = 0;
+            bool     bestFromGroup = true;
+
+            // Direct item gifts
+            for (const BondGift& g : npc.gifts)
+            {
+                if (!g.isGroup && g.key == b.itemKey && g.points > 0)
+                {
+                    if (g.points > bestPts || (g.points == bestPts && bestFromGroup))
+                    {
+                        bestPts       = g.points;
+                        bestSourceKey = g.key;
+                        bestFromGroup = false;
+                    }
+                }
+            }
+
+            // Expanded itemgroupinfo gifts
+            auto revIt = g_itemToGiftGroups.find(b.itemKey);
+            if (revIt != g_itemToGiftGroups.end())
+            {
+                for (uint32_t gk : revIt->second)
+                {
+                    for (const BondGift& g : npc.gifts)
+                    {
+                        if (g.isGroup && g.key == gk && g.points > 0)
+                        {
+                            if (g.points > bestPts)
+                            {
+                                bestPts       = g.points;
+                                bestSourceKey = g.key;
+                                bestFromGroup = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (bestPts > 0)
+            {
+                out.push_back({ b.itemKey, bestSourceKey, bestFromGroup, bestPts, b.bagOnly, b.total });
+            }
+        }
+
+        std::sort(out.begin(), out.end(), [](const BagGiftMatch& a, const BagGiftMatch& b) {
+            if (a.points != b.points) return a.points > b.points;
+            if (a.bagOnly != b.bagOnly) return a.bagOnly > b.bagOnly;
+            if (a.fromGroup != b.fromGroup) return !a.fromGroup;
+            return a.itemKey < b.itemKey;
+        });
+        return out;
+    }
+
+    std::vector<BagGiftMatch> FindLiveBagGiftsForNpc(const BondNpc& npc)
+    {
+        return FindBagGiftsForNpc(npc, CaptureBagInventory());
+    }
+
     const char* FacilityHintLabel(const std::string& hintEn, bool ptBr)
     {
         if (ptBr)
@@ -1091,6 +1318,26 @@ namespace ml::Bonds
                 if (npc.regionEn != filter.regionEn) continue;
             }
 
+            if (filter.skillTierFilter > 0)
+            {
+                const bool matchDisc = (filter.subTab == BondSubTab::Workers && !filter.disciplineEn.empty());
+                bool hasTier = false;
+                for (uint32_t sk : npc.skillKeys)
+                {
+                    auto it = g_skillByKey.find(sk);
+                    if (it != g_skillByKey.end())
+                    {
+                        const BondSkill& s = g_skills[it->second];
+                        if (s.tier == filter.skillTierFilter && (!matchDisc || s.disciplineEn == filter.disciplineEn))
+                        {
+                            hasTier = true;
+                            break;
+                        }
+                    }
+                }
+                if (!hasTier) continue;
+            }
+
             if (!q.empty())
             {
                 const std::string& blob = filter.ptBr ? npc.loSearchPtBr : npc.loSearchEn;
@@ -1113,6 +1360,46 @@ namespace ml::Bonds
             return a->charKey < b->charKey;
         });
 
+        return out;
+    }
+
+    std::vector<std::pair<int, int>> AvailableSkillTiers(const BondFilter& filter)
+    {
+        BondFilter base = filter;
+        base.skillTierFilter = 0;
+        const auto npcs = QueryNpcs(base);
+        std::lock_guard<std::mutex> lk(g_mu);
+        const bool matchDisc = (base.subTab == BondSubTab::Workers && !base.disciplineEn.empty());
+        std::unordered_map<int, int> counts;
+        for (const BondNpc* npc : npcs)
+        {
+            if (!npc || npc->skillKeys.empty()) continue;
+            uint32_t seenMask = 0;
+            for (uint32_t sk : npc->skillKeys)
+            {
+                auto it = g_skillByKey.find(sk);
+                if (it == g_skillByKey.end()) continue;
+                const BondSkill& s = g_skills[it->second];
+                if (s.tier <= 0 || s.tier >= 31) continue;
+                if (matchDisc && s.disciplineEn != base.disciplineEn) continue;
+                const uint32_t bit = 1u << static_cast<uint32_t>(s.tier);
+                if ((seenMask & bit) == 0)
+                {
+                    seenMask |= bit;
+                    ++counts[s.tier];
+                }
+            }
+        }
+        std::vector<std::pair<int, int>> out;
+        out.reserve(counts.size());
+        for (const auto& kv : counts)
+        {
+            if (kv.second > 0)
+                out.push_back(kv);
+        }
+        std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) {
+            return a.first < b.first;
+        });
         return out;
     }
 

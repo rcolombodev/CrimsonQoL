@@ -6438,6 +6438,7 @@ namespace ml::loot
         int matchedKey = 0;
         int keptByRule = 0;
         int protOrLocked = 0;
+        const bool bondsReady = Bonds::IsLoaded();
         for (int i = 0; i < n; ++i)
         {
             if (ents[i].count <= 0 || !ents[i].tid) continue;
@@ -6454,8 +6455,9 @@ namespace ml::loot
             const bool isLocked = game::IsSlotLocked(ents[i].addr);
             const bool cooling = s_sellIidCooldown.IsCoolingDown(ents[i].iid, now);
             const Rules::Verdict r = Rules::Decide(*it, cfg);
+            const bool isBondProt = bondsReady && Bonds::IsProtectedBondGift(it->key);
             const bool isProt = NeverDestroy(*it, r) ||
-                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item"), it->key) ||
+                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item"), it->key, isBondProt, bondsReady) ||
                                 strcmp(r.rule, "tag always") == 0 ||
                                 (strcmp(r.rule, "item override") == 0 && r.loot) ||
                                 ShouldOverrideForGoal(it, "auto-sell", &cfg);
@@ -6612,10 +6614,17 @@ namespace ml::loot
             s_soldInOpen += queued;
         else if (failed == 0)
         {
-            if (cfg.debugLog && trig == guards::AutoSellTriggerAction::ResetAndReady)
-                LOG("[autosell] nothing to sell (mode=%d npc=%08X manualKey=%u matchedKey=%d keptByRule=%d protOrLocked=%d)",
-                    effectiveMode, npcEid, manualSell.key, matchedKey, keptByRule, protOrLocked);
-            s_soldInOpen = maxBatch; // nothing left to sell this open
+            if (!bondsReady)
+            {
+                s_queueCool = now; // defer until Bonds::LoadCatalog() finishes on boot
+            }
+            else
+            {
+                if (cfg.debugLog && trig == guards::AutoSellTriggerAction::ResetAndReady)
+                    LOG("[autosell] nothing to sell (mode=%d npc=%08X manualKey=%u matchedKey=%d keptByRule=%d protOrLocked=%d)",
+                        effectiveMode, npcEid, manualSell.key, matchedKey, keptByRule, protOrLocked);
+                s_soldInOpen = maxBatch; // nothing left to sell this open
+            }
         }
         if (queued > 0 || failed > 0)
         {

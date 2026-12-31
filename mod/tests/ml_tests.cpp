@@ -5144,7 +5144,17 @@ static void BondsV170Tests(const std::wstring& appdata)
     const std::wstring ccDir = appdata + L"\\CrimsonQoL";
 
     Check(ItemDb::Load(), "Bonds: ItemDb loaded");
+    {
+        // Phase B boot guard: before Bonds::LoadCatalog(), Auto-Sell must conservatively protect/defer
+        Check(!Bonds::IsLoaded(), "v1.7.1 Phase B: Bonds::IsLoaded() is false before LoadCatalog()");
+        bool deferredBoot = false;
+        Check(Bonds::ShouldAutoSellProtectBondItem(50001u, &deferredBoot) && deferredBoot,
+              "v1.7.1 Phase B: ShouldAutoSellProtectBondItem conservatively defers before LoadCatalog()");
+        Check(ml::loot::guards::IsProtectedSpecialItem("arrow", false, 50001u, false, Bonds::IsLoaded()),
+              "v1.7.1 Phase B: ml::loot::guards::IsProtectedSpecialItem blocks Auto-Sell while Bonds catalog is unloaded");
+    }
     Check(Bonds::LoadCatalog(), "Bonds: LoadCatalog succeeds");
+    Check(Bonds::IsLoaded(), "v1.7.1 Phase B: Bonds::IsLoaded() is true after LoadCatalog()");
 
     // 1. Exact catalog counts
     const auto& all = Bonds::All();
@@ -7413,7 +7423,7 @@ int main(int argc, char** argv)
               "v1.7.1: Matthias (50901) becomes visible once Recruited");
         Bonds::ClearAll();
 
-        // 5. EvaluateCeremonyPool allows mar==0 Workers and excludes 4 Witches, Varis, Comrades/Greymanes, Cheat-Only
+        // 5. EvaluateCeremonyPool allows mar==0 Workers & Missable/Quest (3cb52dc) and excludes 4 Witches, Sylvia, Varis, Comrades/Greymanes
         Bonds::BondUserState emptySt{};
         Bonds::BondLiveState trust60{};
         trust60.synced = true;
@@ -7426,11 +7436,18 @@ int main(int argc, char** argv)
             Check(n && Bonds::EvaluateCeremonyPool(*n, emptySt, trust60) == Bonds::CeremonyPoolStatus::EligibleInPool,
                   "v1.7.1: EvaluateCeremonyPool marks unrecruited mar==0 Worker EligibleInPool");
         }
-        for (uint32_t exKey : { 1002938u, 1002939u, 1002940u, 1002941u, 1001369u, 164020u, 1002092u, 409u })
+        {
+            // 3cb52dc: Missable/Quest (former Cheat-Only) NPCs like 1002092 Adeline are eligible for Festival 50+
+            const auto* adeline = Bonds::Find(1002092u);
+            Check(adeline && adeline->IsCheatOnly() &&
+                  Bonds::EvaluateCeremonyPool(*adeline, emptySt, trust60) == Bonds::CeremonyPoolStatus::EligibleInPool,
+                  "v1.7.1: EvaluateCeremonyPool includes Missable/Quest NPC (1002092 Adeline)");
+        }
+        for (uint32_t exKey : { 1002938u, 1002939u, 1002940u, 1002941u, 1001369u, 164020u, 409u })
         {
             const auto* n = Bonds::Find(exKey);
             Check(n && Bonds::EvaluateCeremonyPool(*n, emptySt, trust60) == Bonds::CeremonyPoolStatus::None,
-                  "v1.7.1: EvaluateCeremonyPool excludes Witch/Sylvia/Varis/Cheat-Only/Comrade");
+                  "v1.7.1: EvaluateCeremonyPool excludes Witch/Sylvia/Varis/Comrade");
         }
 
         // 6. Search language split: EN "Rosa" matches 1001779 Rosa, NOT PT-BR false positives
@@ -7561,6 +7578,208 @@ int main(int argc, char** argv)
             Check(blankRegionCount == 0 && unknownRegionCount == 25 && !badUnknownPtBr,
                   "v1.7.1: 0 blank region rows and 25 Unknown / Desconhecido fallback rows");
         }
+
+        // 10. Phase B: itemgroupinfo expansion, Unique/Witch Auto-Sell protection, Bag x Trust matching, Skill/Rank search & filter
+        {
+            // 10a. All isGroup gifts resolve to non-empty ItemDb item keys
+            std::unordered_set<uint32_t> distinctGroups;
+            int unresolvedGroupExpand = 0;
+            int invalidItemKeyInGroup = 0;
+            size_t totalExpandedLinks = 0;
+            for (const auto& npc : Bonds::All())
+            {
+                for (const auto& g : npc.gifts)
+                {
+                    if (!g.isGroup) continue;
+                    if (!distinctGroups.insert(g.key).second) continue;
+                    const auto keys = Bonds::ExpandGiftItemKeys(g);
+                    if (keys.empty()) ++unresolvedGroupExpand;
+                    totalExpandedLinks += keys.size();
+                    for (uint32_t ik : keys)
+                    {
+                        if (!ItemDb::Find(ik)) ++invalidItemKeyInGroup;
+                    }
+                }
+            }
+            Check(distinctGroups.size() == 64u && unresolvedGroupExpand == 0 &&
+                  invalidItemKeyInGroup == 0 && totalExpandedLinks == 2528u,
+                  "v1.7.1 Phase B: all 64 itemgroupinfo gift groups expand cleanly to 2528 valid ItemDb keys");
+
+            Bonds::BondGift directG{ false, 53u, 100 };
+            const auto directExp = Bonds::ExpandGiftItemKeys(directG);
+            Check(directExp.size() == 1u && directExp[0] == 53u,
+                  "v1.7.1 Phase B: ExpandGiftItemKeys returns direct item key when isGroup==false");
+
+            // 10b. Protection of all 15 unique (rewardKind==1) + 40 Witch pool (rewardKind==2, 8 dropsets / 4 Witches)
+            Check(Bonds::ProtectedUniqueItemCount() == 15u && Bonds::ProtectedWitchItemCount() == 40u,
+                  "v1.7.1 Phase B: protection index holds 15 unique and 40 Witch pool items");
+            std::unordered_set<uint32_t> uniqueChars, witchChars, witchDropsets;
+            bool allUniqueProtected = true;
+            bool allWitchProtected  = true;
+            for (const auto& rw : Bonds::AllRewards())
+            {
+                if (rw.rewardKind == Bonds::kRewardUniqueGuaranteed)
+                {
+                    uniqueChars.insert(rw.charKey);
+                    bool def = false;
+                    const bool ok = (Bonds::ProtectedBondGiftKind(rw.itemKey) == Bonds::ProtectedGiftKind::UniqueGuaranteed) &&
+                                    Bonds::IsProtectedBondGift(rw.itemKey) &&
+                                    Bonds::ShouldAutoSellProtectBondItem(rw.itemKey, &def) && !def &&
+                                    ml::loot::guards::IsProtectedSpecialItem("material", false, rw.itemKey,
+                                                                   Bonds::IsProtectedBondGift(rw.itemKey),
+                                                                   Bonds::IsLoaded());
+                    if (!ok) allUniqueProtected = false;
+                }
+                else if (rw.rewardKind == Bonds::kRewardWitchPool)
+                {
+                    witchChars.insert(rw.charKey);
+                    witchDropsets.insert(rw.dropsetKey);
+                    bool def = false;
+                    const bool ok = (Bonds::ProtectedBondGiftKind(rw.itemKey) == Bonds::ProtectedGiftKind::WitchPool) &&
+                                    Bonds::IsProtectedBondGift(rw.itemKey) &&
+                                    Bonds::ShouldAutoSellProtectBondItem(rw.itemKey, &def) && !def &&
+                                    ml::loot::guards::IsProtectedSpecialItem("abyss-gear", false, rw.itemKey,
+                                                                   Bonds::IsProtectedBondGift(rw.itemKey),
+                                                                   Bonds::IsLoaded());
+                    if (!ok) allWitchProtected = false;
+                }
+            }
+            Check(uniqueChars.size() == 15u && allUniqueProtected,
+                  "v1.7.1 Phase B: all 15 unique 100% Bond rewards are protected in Auto-Sell");
+            Check(witchChars.size() == 4u && witchDropsets.size() == 8u && allWitchProtected,
+                  "v1.7.1 Phase B: all 40 Witch pool items across 8 dropsets / 4 Witches are protected in Auto-Sell");
+
+            // Non-protected normal item vs boot-guard & preserved Phase A protections
+            bool normalDef = true;
+            Check(!Bonds::IsProtectedBondGift(50001u) &&
+                  !Bonds::ShouldAutoSellProtectBondItem(50001u, &normalDef) && !normalDef &&
+                  !ml::loot::guards::IsProtectedSpecialItem("arrow", false, 50001u, false, true),
+                  "v1.7.1 Phase B: normal non-bond item (50001 Arrow) is not blocked when Bonds loaded");
+            Check(ml::loot::guards::IsProtectedSpecialItem("arrow", false, 50001u, false, false),
+                  "v1.7.1 Phase B: ml::loot::guards::IsProtectedSpecialItem conservatively protects when bondsCatalogReady==false");
+            Check(ml::loot::guards::IsProtectedSpecialItem("material", false, 53u, false, true) &&
+                  ml::loot::guards::IsProtectedSpecialItem("material", false, 1002155u, false, true) &&
+                  ml::loot::guards::IsProtectedSpecialItem("kuku-currency", false, 999999u, false, true) &&
+                  ml::loot::guards::IsProtectedSpecialItem("material", true, 999999u, false, true),
+                  "v1.7.1 Phase B: #53, #1002155, kuku-currency, and key-item protections remain intact");
+
+            // 10c. Inventory x Trust gain matching (direct + expanded isGroup + live Checklist bridge)
+            const auto* pryce = Bonds::Find(408u); // item:53:+100, grp:17511:+20, grp:17054:+10, etc.
+            Check(pryce != nullptr, "v1.7.1 Phase B: 408 Pryce found for Bag x Trust test");
+            if (pryce)
+            {
+                size_t finePotCnt = 0, drinkCnt = 0;
+                const uint32_t* finePots = Bonds::GiftGroupItemKeys(17511u, finePotCnt);
+                const uint32_t* drinks   = Bonds::GiftGroupItemKeys(17054u, drinkCnt);
+                Check(finePots && finePotCnt > 0 && drinks && drinkCnt > 0,
+                      "v1.7.1 Phase B: group 17511 (Fine Flower Pots) and 17054 (Drinks) expand");
+                if (finePots && finePotCnt > 0 && drinks && drinkCnt > 0)
+                {
+                    const uint32_t potKey   = finePots[0];
+                    const uint32_t drinkKey = drinks[0];
+                    std::vector<Bonds::BagItemQty> bag = {
+                        { 50001u,   99, 99 }, // unrelated arrow
+                        { drinkKey,  4,  4 }, // grp:17054 -> +10
+                        { potKey,    2,  5 }, // grp:17511 -> +20
+                        { 53u,       1,  1 }, // direct item:53 -> +100
+                        { 1002155u,  0,  3 }, // storage-only (bagOnly==0) -> excluded
+                    };
+                    const auto matches = Bonds::FindBagGiftsForNpc(*pryce, bag);
+                    Check(matches.size() == 3u &&
+                          matches[0].itemKey == 53u && matches[0].points == 100 && !matches[0].fromGroup && matches[0].bagOnly == 1 &&
+                          matches[1].itemKey == potKey && matches[1].points == 20 && matches[1].fromGroup && matches[1].bagOnly == 2 &&
+                          matches[2].itemKey == drinkKey && matches[2].points == 10 && matches[2].fromGroup && matches[2].bagOnly == 4,
+                          "v1.7.1 Phase B: FindBagGiftsForNpc ranks highest Trust first, expands isGroup, excludes storage-only");
+
+                    const auto emptyMatches = Bonds::FindBagGiftsForNpc(*pryce, {});
+                    Check(emptyMatches.empty(), "v1.7.1 Phase B: FindBagGiftsForNpc returns empty for empty bag");
+
+                    // Live Checklist bridge check
+                    const Item* potIt = ItemDb::Find(potKey);
+                    if (potIt && potIt->row >= 0)
+                    {
+                        uint16_t rRow = static_cast<uint16_t>(potIt->row);
+                        long long rQty = 3;
+                        Checklist::ObserveInventoryCounts(&rRow, &rQty, 1);
+                        Checklist::ObserveCarriedBagCounts(&rRow, &rQty, 1);
+                        const auto liveMatches = Bonds::FindLiveBagGiftsForNpc(*pryce);
+                        Check(!liveMatches.empty() && liveMatches[0].itemKey == potKey &&
+                              liveMatches[0].points == 20 && liveMatches[0].bagOnly == 3,
+                              "v1.7.1 Phase B: FindLiveBagGiftsForNpc resolves live carried bag group gift");
+                        Checklist::ObserveInventoryCounts(nullptr, nullptr, 0);
+                        Checklist::ObserveCarriedBagCounts(nullptr, nullptr, 0);
+                    }
+                }
+            }
+
+            // 10d. Skill/rank search (Roman + numeric, EN + PT-BR) and compact Rank filter hiding 0-count options
+            {
+                auto containsNpc = [](const std::vector<const Bonds::BondNpc*>& list, uint32_t ck) {
+                    for (const auto* n : list) if (n && n->charKey == ck) return true;
+                    return false;
+                };
+                Bonds::BondFilter f;
+                f.subTab = Bonds::BondSubTab::Workers;
+                f.showCheatOnly = true;
+
+                f.ptBr = false; f.query = "Jewelcrafting III";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: EN search 'Jewelcrafting III' finds 1001107 Lola");
+                f.ptBr = false; f.query = "Jewelcrafting 3";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: EN search 'Jewelcrafting 3' finds 1001107 Lola");
+                f.ptBr = false; f.query = "Rank III";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: EN search 'Rank III' finds 1001107 Lola");
+                f.ptBr = false; f.query = "Rank 3";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: EN search 'Rank 3' finds 1001107 Lola");
+
+                f.ptBr = true; f.query = "Confecção de Joias III";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: PT-BR search 'Confecção de Joias III' finds 1001107 Lola");
+                f.ptBr = true; f.query = "Confecção de Joias 3";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: PT-BR search 'Confecção de Joias 3' finds 1001107 Lola");
+                f.ptBr = true; f.query = "Nivel 3";
+                Check(containsNpc(Bonds::QueryNpcs(f), 1001107u),
+                      "v1.7.1 Phase B: PT-BR search 'Nivel 3' finds 1001107 Lola");
+
+                // Rank filter + zero-count hiding
+                Bonds::BondFilter fTier;
+                fTier.subTab = Bonds::BondSubTab::Workers;
+                fTier.showCheatOnly = true;
+                const auto workerTiers = Bonds::AvailableSkillTiers(fTier);
+                bool anyZeroTier = false;
+                for (const auto& kv : workerTiers)
+                    if (kv.second <= 0) anyZeroTier = true;
+                Check(!workerTiers.empty() && !anyZeroTier,
+                      "v1.7.1 Phase B: AvailableSkillTiers hides 0-count options in Workers");
+
+                fTier.skillTierFilter = 3;
+                const auto rank3Workers = Bonds::QueryNpcs(fTier);
+                bool allHaveTier3 = !rank3Workers.empty();
+                for (const auto* n : rank3Workers)
+                {
+                    bool has3 = false;
+                    for (uint32_t sk : n->skillKeys)
+                        if (const auto* s = Bonds::FindSkill(sk); s && s->tier == 3) { has3 = true; break; }
+                    if (!has3) { allHaveTier3 = false; break; }
+                }
+                Check(allHaveTier3 && containsNpc(rank3Workers, 1001107u),
+                      "v1.7.1 Phase B: skillTierFilter==3 returns only Rank III workers including Lola");
+
+                Bonds::BondFilter fOther;
+                fOther.subTab = Bonds::BondSubTab::Other;
+                fOther.showCheatOnly = true;
+                const auto otherTiers = Bonds::AvailableSkillTiers(fOther);
+                bool anyZeroOther = false;
+                for (const auto& kv : otherTiers)
+                    if (kv.second <= 0) anyZeroOther = true;
+                Check(otherTiers.empty() && !anyZeroOther,
+                      "v1.7.1 Phase B: AvailableSkillTiers returns empty (hides all) for Other category with 0 skill NPCs");
+            }
+        }
     }
 
     // CategoryOf tightening, stat-boost/heal ordering, and Bestiary itemsources prefix sanity
@@ -7636,21 +7855,21 @@ int main(int argc, char** argv)
               "AutoSell: default autoSellTypes does not include tool");
 
         // Special protected items (kuku-currency, key-item tag, and explicit #53 / #1002155 IDs)
-        Check(IsProtectedSpecialItem("kuku-currency", false),
+        Check(ml::loot::guards::IsProtectedSpecialItem("kuku-currency", false),
               "AutoSell: kuku-currency is explicitly protected");
-        Check(IsProtectedSpecialItem("misc", true),
+        Check(ml::loot::guards::IsProtectedSpecialItem("misc", true),
               "AutoSell: key-item tag is explicitly protected");
-        Check(!IsProtectedSpecialItem("weapon", false),
+        Check(!ml::loot::guards::IsProtectedSpecialItem("weapon", false),
               "AutoSell: normal weapon is not special-protected");
-        Check(IsProtectedSpecialItem("", false, 53u),
+        Check(ml::loot::guards::IsProtectedSpecialItem("", false, 53u),
               "AutoSell: Gold Bar (#53) is explicitly protected even without helper tags");
-        Check(IsProtectedSpecialItem("misc", false, 53u),
+        Check(ml::loot::guards::IsProtectedSpecialItem("misc", false, 53u),
               "AutoSell: Gold Bar (#53) is explicitly protected under arbitrary class");
-        Check(IsProtectedSpecialItem("", false, 1002155u),
+        Check(ml::loot::guards::IsProtectedSpecialItem("", false, 1002155u),
               "AutoSell: Mysterious Gift (#1002155) is explicitly protected even without helper tags");
-        Check(IsProtectedSpecialItem("treasure", false, 1002155u),
+        Check(ml::loot::guards::IsProtectedSpecialItem("treasure", false, 1002155u),
               "AutoSell: Mysterious Gift (#1002155) is explicitly protected under treasure class");
-        Check(!IsProtectedSpecialItem("treasure", false, 999999u),
+        Check(!ml::loot::guards::IsProtectedSpecialItem("treasure", false, 999999u),
               "AutoSell: ordinary treasure key is not special-protected");
 
         // Locked slot never sold and counts as preserved copy

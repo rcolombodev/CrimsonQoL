@@ -68,10 +68,27 @@ namespace ml::gui
         static std::vector<const Bonds::BondNpc*>     s_cachedNpcs;
         static std::vector<const Bonds::BondSynergy*> s_cachedSynergies;
         static std::vector<Bonds::BondRegionOption>   s_cachedRegions;
+        static std::vector<std::pair<int, int>>       s_cachedSkillTiers;
+        static std::vector<Bonds::BagItemQty>         s_frameBagInv;
         static uint32_t                               s_cachedRewardsKey = 0;
         static uint64_t                               s_cachedRewardsVer = 0;
         static std::vector<Bonds::BondReward>         s_cachedRewards;
         static std::unordered_set<uint32_t>           s_revealedGifts;
+
+        static bool IsVerifiedMissableNpc(uint32_t charKey)
+        {
+            return charKey == 1001107u || // Lola
+                   charKey == 1001255u || // Alderwick
+                   charKey == 1000895u;   // Vera
+        }
+
+        static std::string BagItemDisplayName(uint32_t itemKey, bool ptBr)
+        {
+            Bonds::BondGift g;
+            g.isGroup = false;
+            g.key     = itemKey;
+            return Bonds::GiftDisplayName(g, ptBr);
+        }
 
         static const char* NpcQuestHint(uint32_t charKey, bool ptBr)
         {
@@ -219,13 +236,7 @@ namespace ml::gui
 
         static const char* RomanTier(int tier)
         {
-            switch (tier)
-            {
-                case 1:  return "I";
-                case 2:  return "II";
-                case 3:  return "III";
-                default: return "";
-            }
+            return Bonds::RomanTier(tier);
         }
 
         static const char* DisciplineDisplay(const std::string& discEn, bool ptBr)
@@ -462,11 +473,22 @@ namespace ml::gui
             {
                 s_cachedSynergies = Bonds::QuerySynergies(s_filter);
                 s_cachedNpcs.clear();
+                s_cachedSkillTiers.clear();
                 s_poolEligibleCount   = 0;
                 s_poolIneligibleCount = 0;
             }
             else
             {
+                s_cachedSkillTiers = Bonds::AvailableSkillTiers(s_filter);
+                if (s_filter.skillTierFilter != 0)
+                {
+                    bool foundTier = false;
+                    for (const auto& kv : s_cachedSkillTiers)
+                    {
+                        if (kv.first == s_filter.skillTierFilter) { foundTier = true; break; }
+                    }
+                    if (!foundTier) s_filter.skillTierFilter = 0;
+                }
                 s_cachedNpcs = Bonds::QueryNpcs(s_filter);
                 s_cachedSynergies.clear();
                 s_poolEligibleCount   = 0;
@@ -915,10 +937,16 @@ namespace ml::gui
                     emitPill(ptBr ? "Irrecrutável" : "Unrecruitable",
                              IM_COL32(56, 30, 42, 235), IM_COL32(188, 108, 142, 210), IM_COL32(242, 194, 214, 255),
                              UnrecruitableTooltip(npc.charKey, ptBr));
-                if (npc.IsCheatOnly())
+                if (npc.IsCheatOnly() || IsVerifiedMissableNpc(npc.charKey))
+                {
+                    const bool verifiedMiss = IsVerifiedMissableNpc(npc.charKey);
+                    const char* qTip = NpcQuestHint(npc.charKey, ptBr);
                     emitPill(TR("Missable/Quest"),
-                             IM_COL32(62, 24, 28, 235), IM_COL32(196, 86, 88, 210), IM_COL32(246, 166, 168, 255),
-                             CheatOnlyTooltip(ptBr));
+                             verifiedMiss ? IM_COL32(74, 24, 28, 242) : IM_COL32(62, 24, 28, 235),
+                             verifiedMiss ? IM_COL32(226, 108, 96, 235) : IM_COL32(196, 86, 88, 210),
+                             verifiedMiss ? IM_COL32(252, 196, 186, 255) : IM_COL32(246, 166, 168, 255),
+                             qTip ? qTip : CheatOnlyTooltip(ptBr));
+                }
                 // Hide Named NPC badge whenever the NPC displays at least 1 other visible tag
                 if (npc.IsNamedNpc() && !anyPill)
                     emitPill(TR("Named NPC"),
@@ -1004,15 +1032,51 @@ namespace ml::gui
 
             ml::ui::Widgets::GradientDivider(scale, 5.0f);
 
-            // --- Verified quest / missable hint (static confirmed cases only) ---
-            if (const char* qHint = NpcQuestHint(npc.charKey, ptBr))
+            // --- Verified quest / missable hint (standardized callout for missables) ---
             {
-                if (smallFont) ImGui::PushFont(smallFont);
-                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
-                ImGui::TextColored(ImVec4(0.88f, 0.78f, 0.54f, 0.96f), "%s", qHint);
-                ImGui::PopTextWrapPos();
-                ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
-                if (smallFont) ImGui::PopFont();
+                const char* qHint = NpcQuestHint(npc.charKey, ptBr);
+                const bool verifiedMiss = IsVerifiedMissableNpc(npc.charKey);
+                if (verifiedMiss && qHint)
+                {
+                    if (smallFont) ImGui::PushFont(smallFont);
+                    const ImVec2 boxMin = ImGui::GetCursorScreenPos();
+                    const float padX = 8.0f * scale;
+                    const float padY = 5.0f * scale;
+                    const float wrapW = std::max(80.0f * scale, availW - 2.0f * padX - 4.0f * scale);
+                    const char* tagTxt = TR("Missable");
+                    const ImVec2 tagSz = ImGui::CalcTextSize(tagTxt);
+                    const ImVec2 bodySz = ImGui::CalcTextSize(qHint, nullptr, false, wrapW);
+                    const float boxH = tagSz.y + bodySz.y + padY * 2.0f + 2.0f * scale;
+                    const ImVec2 boxMax(boxMin.x + availW - 2.0f * scale, boxMin.y + boxH);
+                    dl->AddRectFilled(boxMin, boxMax, IM_COL32(64, 22, 26, 218), 3.5f * scale);
+                    dl->AddRect(boxMin, boxMax, IM_COL32(214, 96, 94, 215), 3.5f * scale, 0, 1.1f);
+                    dl->AddText(ImVec2(boxMin.x + padX, boxMin.y + padY), IM_COL32(252, 186, 178, 255), tagTxt);
+                    ImGui::SetCursorScreenPos(ImVec2(boxMin.x + padX, boxMin.y + padY + tagSz.y + 2.0f * scale));
+                    ImGui::PushTextWrapPos(boxMin.x + padX + wrapW);
+                    ImGui::TextColored(ImVec4(0.96f, 0.84f, 0.78f, 0.96f), "%s", qHint);
+                    ImGui::PopTextWrapPos();
+                    ImGui::SetCursorScreenPos(ImVec2(boxMin.x, boxMax.y + 4.0f * scale));
+                    if (smallFont) ImGui::PopFont();
+                }
+                else if (qHint)
+                {
+                    if (smallFont) ImGui::PushFont(smallFont);
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
+                    ImGui::TextColored(ImVec4(0.88f, 0.78f, 0.54f, 0.96f), "%s", qHint);
+                    ImGui::PopTextWrapPos();
+                    ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
+                    if (smallFont) ImGui::PopFont();
+                }
+                else if (npc.IsCheatOnly())
+                {
+                    if (smallFont) ImGui::PushFont(smallFont);
+                    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + availW - 4.0f * scale);
+                    ImGui::TextColored(ImVec4(0.92f, 0.66f, 0.66f, 0.90f), "%s: %s",
+                                       TR("Missable/Quest"), CheatOnlyTooltip(ptBr));
+                    ImGui::PopTextWrapPos();
+                    ImGui::Dummy(ImVec2(0.0f, 3.0f * scale));
+                    if (smallFont) ImGui::PopFont();
+                }
             }
 
             // --- Relationship & Live Affinity Strip (Romance UI strictly tied to marriageable > 0) ---
@@ -1151,6 +1215,84 @@ namespace ml::gui
                     ImGui::SetCursorScreenPos(ImVec2(gp0.x, std::max(ImGui::GetCursorScreenPos().y, gp0.y + gIcon + 3.0f * scale)));
 
                 if (smallFont) ImGui::PushFont(smallFont);
+
+                // --- Live Bag x Trust summary strip (expands itemgroupinfo groups) ---
+                const std::vector<Bonds::BagGiftMatch> bagMatches = Bonds::FindBagGiftsForNpc(npc, s_frameBagInv);
+                if (!bagMatches.empty())
+                {
+                    const Bonds::BagGiftMatch& best = bagMatches[0];
+                    const std::string bestName = BagItemDisplayName(best.itemKey, ptBr);
+                    char bestLine[220];
+                    std::snprintf(bestLine, sizeof bestLine, "%s: %s  +%d  (x%lld)",
+                                  TR("Best in bag"), bestName.c_str(), best.points, best.bagOnly);
+
+                    std::string altLine;
+                    const size_t altShow = std::min<size_t>(bagMatches.size(), 3u);
+                    for (size_t ai = 1; ai < altShow; ++ai)
+                    {
+                        const auto& m = bagMatches[ai];
+                        if (!altLine.empty()) altLine += "  \xC2\xB7  ";
+                        char abuf[140];
+                        std::snprintf(abuf, sizeof abuf, "%s +%d (x%lld)",
+                                      BagItemDisplayName(m.itemKey, ptBr).c_str(), m.points, m.bagOnly);
+                        altLine += abuf;
+                    }
+                    if (bagMatches.size() > 3u)
+                    {
+                        char mbuf[48];
+                        std::snprintf(mbuf, sizeof mbuf, TR("+%d more item(s)"), static_cast<int>(bagMatches.size() - 3u));
+                        if (!altLine.empty()) altLine += "  \xC2\xB7  ";
+                        altLine += mbuf;
+                    }
+
+                    const ImVec2 b0 = ImGui::GetCursorScreenPos();
+                    const float lineH = ImGui::GetTextLineHeight();
+                    const float padX = 7.0f * scale;
+                    const float padY = 4.0f * scale;
+                    const float boxH = padY * 2.0f + lineH + (altLine.empty() ? 0.0f : (lineH + 2.0f * scale));
+                    const ImVec2 b1(b0.x + availW - 2.0f * scale, b0.y + boxH);
+                    dl->AddRectFilled(b0, b1, IM_COL32(22, 46, 34, 225), 3.0f * scale);
+                    dl->AddRect(b0, b1, IM_COL32(102, 186, 134, 215), 3.0f * scale, 0, 1.0f);
+
+                    float btx = b0.x + padX;
+                    if (ImTextureID bIco = IconsGet(best.itemKey))
+                    {
+                        const float isz = lineH + 2.0f * scale;
+                        dl->AddImage(bIco, ImVec2(b0.x + padX - 2.0f * scale, b0.y + padY - 1.0f * scale),
+                                     ImVec2(b0.x + padX - 2.0f * scale + isz, b0.y + padY - 1.0f * scale + isz));
+                        btx += isz + 4.0f * scale;
+                    }
+                    dl->PushClipRect(ImVec2(b0.x + 2.0f * scale, b0.y), ImVec2(b1.x - 4.0f * scale, b1.y), true);
+                    dl->AddText(ImVec2(btx, b0.y + padY), IM_COL32(188, 242, 204, 255), bestLine);
+                    if (!altLine.empty())
+                        dl->AddText(ImVec2(b0.x + padX, b0.y + padY + lineH + 2.0f * scale),
+                                    IM_COL32(158, 206, 174, 230), altLine.c_str());
+                    dl->PopClipRect();
+
+                    if (ImGui::IsMouseHoveringRect(b0, b1))
+                    {
+                        ImGui::BeginTooltip();
+                        ImGui::TextColored(ImVec4(0.68f, 0.94f, 0.76f, 1.0f), "%s (%d)",
+                                           TR("In bag"), static_cast<int>(bagMatches.size()));
+                        const size_t tipN = std::min<size_t>(bagMatches.size(), 8u);
+                        for (size_t ti = 0; ti < tipN; ++ti)
+                        {
+                            const auto& m = bagMatches[ti];
+                            ImGui::Text("%s  +%d  (x%lld)",
+                                        BagItemDisplayName(m.itemKey, ptBr).c_str(), m.points, m.bagOnly);
+                        }
+                        if (bagMatches.size() > tipN)
+                            ImGui::TextDisabled(TR("+%d more item(s)"), static_cast<int>(bagMatches.size() - tipN));
+                        ImGui::EndTooltip();
+                    }
+                    ImGui::SetCursorScreenPos(ImVec2(gp0.x, b1.y + 4.0f * scale));
+                }
+                else
+                {
+                    ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", TR("No favorite gifts in bag."));
+                    ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+                }
+
                 const float chipH = ImGui::GetTextLineHeight() + 7.0f * scale;
                 float curX = gp0.x;
                 float curY = ImGui::GetCursorScreenPos().y;
@@ -1167,16 +1309,25 @@ namespace ml::gui
                     ImTextureID itemIcon = 0;
                     if (!g.isGroup)
                     {
-                        bagQty = Checklist::BagCount(g.key);
+                        const long long bagOnly = Checklist::BagOnlyCount(g.key);
+                        const long long bagAll  = Checklist::BagCount(g.key);
+                        bagQty = (bagOnly > 0) ? bagOnly : bagAll;
                         ownedFlag = (bagQty > 0) || Checklist::IsOwned(g.key);
                         itemIcon = IconsGet(g.key);
+                    }
+                    else
+                    {
+                        for (const auto& m : bagMatches)
+                        {
+                            if (m.fromGroup && m.sourceKey == g.key)
+                                bagQty += m.bagOnly;
+                        }
+                        ownedFlag = (bagQty > 0);
                     }
 
                     char fullBuf[160];
                     if (bagQty > 0)
                         std::snprintf(fullBuf, sizeof fullBuf, "%s  %s  (x%lld)", label.c_str(), ptsBuf, bagQty);
-                    else if (ownedFlag)
-                        std::snprintf(fullBuf, sizeof fullBuf, "%s  %s", label.c_str(), ptsBuf);
                     else
                         std::snprintf(fullBuf, sizeof fullBuf, "%s  %s", label.c_str(), ptsBuf);
 
@@ -1212,6 +1363,25 @@ namespace ml::gui
                                    : highTier  ? IM_COL32(244, 222, 168, 250)
                                                : IM_COL32(222, 216, 204, 240);
                     dl->AddText(ImVec2(tx, c0.y + 3.0f * scale), fg, fullBuf);
+                    if (g.isGroup && bagQty > 0 && ImGui::IsMouseHoveringRect(c0, c1))
+                    {
+                        ImGui::BeginTooltip();
+                        ImGui::TextColored(ImVec4(0.68f, 0.94f, 0.76f, 1.0f), "%s (%s)", label.c_str(), TR("In bag"));
+                        int shown = 0;
+                        for (const auto& m : bagMatches)
+                        {
+                            if (m.fromGroup && m.sourceKey == g.key)
+                            {
+                                if (shown < 6)
+                                    ImGui::Text("%s  +%d  (x%lld)",
+                                                BagItemDisplayName(m.itemKey, ptBr).c_str(), m.points, m.bagOnly);
+                                ++shown;
+                            }
+                        }
+                        if (shown > 6)
+                            ImGui::TextDisabled(TR("+%d more item(s)"), shown - 6);
+                        ImGui::EndTooltip();
+                    }
                     curX += chipW + 4.0f * scale;
                 }
                 if (smallFont) ImGui::PopFont();
@@ -1528,6 +1698,8 @@ namespace ml::gui
         s_noteBuf[0]          = '\0';
         s_cachedRewardsKey    = 0;
         s_cachedRewards.clear();
+        s_cachedSkillTiers.clear();
+        s_frameBagInv.clear();
         s_revealedGifts.clear();
         s_ceremonyFilter      = 0;
         s_poolEligibleCount   = 0;
@@ -1540,6 +1712,7 @@ namespace ml::gui
     {
         Bonds::LoadCatalog();
         Bonds::SaveIfDirty(false); // flush debounced note edits
+        s_frameBagInv = Bonds::CaptureBagInventory();
 
         const bool ptBr = IsPtBr();
         const bool spoilerMode = Bonds::SpoilerMode(); // decoupled from top-bar OR lock; top-bar pushes on toggle
@@ -1730,8 +1903,8 @@ namespace ml::gui
                                            s_ceremonyFilter != 0 ||
                                            s_filter.trustGiftFilter != 0 || !s_filter.regionEn.empty() ||
                                            !s_filter.showCheatOnly || s_filter.onlyCheatOnly || s_filter.workerSubFilter != 0 ||
-                                           !s_filter.disciplineEn.empty() || s_filter.notableSubFilter != 0 ||
-                                           s_filter.synergyRelFilter != 0);
+                                           !s_filter.disciplineEn.empty() || s_filter.skillTierFilter != 0 ||
+                                           s_filter.notableSubFilter != 0 || s_filter.synergyRelFilter != 0);
             if (hasActiveFilters)
             {
                 if (smallFont) ImGui::PushFont(smallFont);
@@ -1766,6 +1939,7 @@ namespace ml::gui
                     s_filter.onlyCheatOnly    = false;
                     s_filter.workerSubFilter  = 0;
                     s_filter.disciplineEn.clear();
+                    s_filter.skillTierFilter  = 0;
                     s_filter.notableSubFilter = 0;
                     s_filter.synergyRelFilter = 0;
                     s_cacheDirty              = true;
@@ -2220,6 +2394,49 @@ namespace ml::gui
             if (smallFont) ImGui::PopFont();
             ImGui::PopID();
         }
+
+        // Compact Skill Rank/Tier filter (strictly hides options with 0 NPCs in the active category)
+        if (s_filter.subTab != Bonds::BondSubTab::Synergies && !s_cachedSkillTiers.empty())
+        {
+            ImGui::PushID("bonds_rank_filters");
+            ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
+            if (smallFont) ImGui::PushFont(smallFont);
+            const float rankRowRight = ImGui::GetCursorScreenPos().x + availW - 2.0f * scale;
+            for (size_t ri = 0; ri < s_cachedSkillTiers.size(); ++ri)
+            {
+                const int tier  = s_cachedSkillTiers[ri].first;
+                const int count = s_cachedSkillTiers[ri].second;
+                if (count <= 0) continue;
+                const char* rom = RomanTier(tier);
+                char rLbl[64];
+                if (showCounts)
+                {
+                    if (rom[0])
+                        std::snprintf(rLbl, sizeof rLbl, "%s %s (%d)##bonds_tier_%d", TR("Rank"), rom, count, tier);
+                    else
+                        std::snprintf(rLbl, sizeof rLbl, "%s %d (%d)##bonds_tier_%d", TR("Rank"), tier, count, tier);
+                }
+                else
+                {
+                    if (rom[0])
+                        std::snprintf(rLbl, sizeof rLbl, "%s %s##bonds_tier_%d", TR("Rank"), rom, tier);
+                    else
+                        std::snprintf(rLbl, sizeof rLbl, "%s %d##bonds_tier_%d", TR("Rank"), tier, tier);
+                }
+                if (ri > 0)
+                    WrapSameLine(MeasureCatalogButtonW(rLbl, scale, 8.0f) + 3.0f * scale, 4.0f * scale, rankRowRight);
+                if (DrawCatalogToggleChip(rLbl, s_filter.skillTierFilter == tier, goldAccent, scale, 8.0f, 22.0f))
+                {
+                    s_filter.skillTierFilter = (s_filter.skillTierFilter == tier) ? 0 : tier;
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("%s", TR("Filter by worker skill rank (hides ranks with 0 NPCs in this view). Also searchable by Roman or numeric rank."));
+            }
+            if (smallFont) ImGui::PopFont();
+            ImGui::PopID();
+        }
         else if (s_filter.subTab == Bonds::BondSubTab::Synergies)
         {
             ImGui::PushID("bonds_synergy_filters");
@@ -2570,6 +2787,45 @@ namespace ml::gui
                                                     live.liveRecruited ? IM_COL32(126, 206, 144, 245) : IM_COL32(216, 182, 108, 235));
                                 rightX -= dotR * 2.0f + 6.0f * scale;
                             }
+                            if (!npc.gifts.empty())
+                            {
+                                const std::vector<Bonds::BagGiftMatch> cardBag = Bonds::FindBagGiftsForNpc(npc, s_frameBagInv);
+                                if (!cardBag.empty())
+                                {
+                                    const auto& best = cardBag[0];
+                                    char bgLbl[48];
+                                    std::snprintf(bgLbl, sizeof bgLbl, "%s +%d (x%lld)", TR("Bag"), best.points, best.bagOnly);
+                                    const float pw = ImGui::CalcTextSize(bgLbl).x + 12.0f * scale;
+                                    if (rightX - pw > tx0 + 96.0f * scale)
+                                    {
+                                        float ow = 0.0f;
+                                        const ImVec2 pMin(rightX - pw, y1);
+                                        const float pillH = ImGui::GetTextLineHeight() + 5.0f * scale;
+                                        DrawInlinePill(dl, pMin, bgLbl,
+                                                       IM_COL32(22, 50, 34, 230), IM_COL32(102, 186, 134, 210),
+                                                       IM_COL32(182, 240, 198, 255), scale, ow);
+                                        if (ImGui::IsMouseHoveringRect(pMin, ImVec2(pMin.x + ow, pMin.y + pillH)))
+                                        {
+                                            ImGui::BeginTooltip();
+                                            ImGui::TextColored(ImVec4(0.68f, 0.94f, 0.76f, 1.0f), "%s: %s  +%d  (x%lld)",
+                                                               TR("Best in bag"),
+                                                               BagItemDisplayName(best.itemKey, ptBr).c_str(),
+                                                               best.points, best.bagOnly);
+                                            const size_t tipN = std::min<size_t>(cardBag.size(), 4u);
+                                            for (size_t ti = 1; ti < tipN; ++ti)
+                                            {
+                                                ImGui::Text("%s  +%d  (x%lld)",
+                                                            BagItemDisplayName(cardBag[ti].itemKey, ptBr).c_str(),
+                                                            cardBag[ti].points, cardBag[ti].bagOnly);
+                                            }
+                                            if (cardBag.size() > tipN)
+                                                ImGui::TextDisabled(TR("+%d more item(s)"), static_cast<int>(cardBag.size() - tipN));
+                                            ImGui::EndTooltip();
+                                        }
+                                        rightX -= ow + 4.0f * scale;
+                                    }
+                                }
+                            }
                             if (smallFont) ImGui::PopFont();
 
                             // Line 1: Name + marriage rings (clipped cleanly before right-aligned pills)
@@ -2595,20 +2851,32 @@ namespace ml::gui
                             // Line 2: Faction + Role badges (generous vertical separation from Name & Line 3)
                             float p2x = tx0;
                             const float y2 = y1 + std::max(nts.y + 6.0f * scale, 22.0f * scale);
+                            const float pillH2 = ImGui::GetTextLineHeight() + 5.0f * scale;
                             bool anyCardPill = false;
-                            auto cardPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg) {
+                            auto cardPill = [&](const char* txt, ImU32 bg, ImU32 bd, ImU32 fg, const char* tip = nullptr) {
                                 const float estW = ImGui::CalcTextSize(txt).x + 12.0f * scale;
                                 if (p2x + estW > maxTx) return;
                                 float ow = 0.0f;
-                                DrawInlinePill(dl, ImVec2(p2x, y2), txt, bg, bd, fg, scale, ow);
+                                const ImVec2 pMin(p2x, y2);
+                                DrawInlinePill(dl, pMin, txt, bg, bd, fg, scale, ow);
+                                if (tip && tip[0] && ImGui::IsMouseHoveringRect(pMin, ImVec2(pMin.x + ow, pMin.y + pillH2)))
+                                    ImGui::SetTooltip("%s", tip);
                                 p2x += ow + 4.0f * scale;
                                 anyCardPill = true;
                             };
                             const bool maskLoc  = Bonds::ShouldMaskLocation(npc, st, live, spoilerMode);
                             const bool maskGift = Bonds::ShouldMaskTrustGift(npc, st, live, spoilerMode);
+                            const bool verifiedMiss = IsVerifiedMissableNpc(npc.charKey);
                             const char* fac = maskLoc ? "" : FactionLabel(npc, ptBr);
                             if (fac[0])
                                 cardPill(fac, IM_COL32(30, 34, 42, 220), IM_COL32(124, 118, 102, 150), IM_COL32(214, 208, 194, 235));
+                            if (verifiedMiss)
+                            {
+                                const char* qTip = NpcQuestHint(npc.charKey, ptBr);
+                                cardPill(TR("Missable/Quest"),
+                                         IM_COL32(74, 24, 28, 242), IM_COL32(226, 108, 96, 235), IM_COL32(252, 196, 186, 255),
+                                         qTip ? qTip : CheatOnlyTooltip(ptBr));
+                            }
                             if (npc.IsHybrid())
                             {
                                 cardPill(TR("Notable"), IM_COL32(58, 44, 20, 230), IM_COL32(224, 186, 108, 210), IM_COL32(248, 224, 156, 255));
@@ -2638,8 +2906,12 @@ namespace ml::gui
                             if (npc.IsUnrecruitable())
                                 cardPill(ptBr ? "Irrecrutável" : "Unrecruitable", IM_COL32(56, 30, 42, 230), IM_COL32(188, 108, 142, 200), IM_COL32(242, 194, 214, 255));
 
-                            if (npc.IsCheatOnly())
-                                cardPill(TR("Missable/Quest"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255));
+                            if (npc.IsCheatOnly() && !verifiedMiss)
+                            {
+                                const char* qTip = NpcQuestHint(npc.charKey, ptBr);
+                                cardPill(TR("Missable/Quest"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255),
+                                         qTip ? qTip : CheatOnlyTooltip(ptBr));
+                            }
 
                             if (!maskGift)
                             {

@@ -1663,3 +1663,8 @@ Est. list value: ~%s (catalog price, not exact merchant payout)	Valor est. de ca
 confirmed	confirmado
 refused	recusado
 +%d more item(s)	+%d outro(s) item(ns)
+Best in bag	Melhor na mochila
+No favorite gifts in bag.	Nenhum presente favorito na mochila.
+Missable	Perdível
+Rank	Rank
+Filter by worker skill rank (hides ranks with 0 NPCs in this view). Also searchable by Roman or numeric rank.	Filtra pelo rank de habilidade do trabalhador (oculta ranks com 0 NPCs nesta aba). Também pesquisável por rank romano ou numérico.

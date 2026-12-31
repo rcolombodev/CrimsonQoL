@@ -59,6 +59,43 @@ namespace ml::Bonds
         int      points  = 0;
     };
 
+    enum class ProtectedGiftKind : uint8_t
+    {
+        None             = 0,
+        UniqueGuaranteed = 1, // 15 single-NPC 100% Max Trust gifts (rewardKind == 1)
+        WitchPool        = 2, // 40 Witch Tier III pool items across 8 dropsets / 4 Witches (rewardKind == 2)
+    };
+
+    struct BagItemQty
+    {
+        uint32_t  itemKey = 0;
+        long long bagOnly = 0;
+        long long total   = 0;
+    };
+
+    struct BagGiftMatch
+    {
+        uint32_t  itemKey   = 0;
+        uint32_t  sourceKey = 0; // original BondGift::key (itemKey or itemgroupinfo key)
+        bool      fromGroup = false;
+        int       points    = 0;
+        long long bagOnly   = 0;
+        long long total     = 0;
+    };
+
+    inline const char* RomanTier(int tier)
+    {
+        switch (tier)
+        {
+            case 1:  return "I";
+            case 2:  return "II";
+            case 3:  return "III";
+            case 4:  return "IV";
+            case 5:  return "V";
+            default: return "";
+        }
+    }
+
     struct BondSkill
     {
         uint32_t    skillKey = 0;
@@ -248,6 +285,7 @@ namespace ml::Bonds
         bool        onlyShopkeepers  = false; // Filter to active store vendors (kRoleShopkeeper)
         int         workerSubFilter  = 0; // 0 = All, 1 = Employable, 2 = Skill Workers, 3 = Comrades
         std::string disciplineEn;         // empty = All
+        int         skillTierFilter  = 0; // 0 = All ranks, 1 = I, 2 = II, 3 = III, ...
         int         notableSubFilter = 0; // 0 = All, 1 = Timed Buffs, 2 = Gifts (durationS == 0), 3 = Hybrids
         int         synergyRelFilter = 0; // 0 = All, 1 = Friendly, 2 = Hostile
         bool        ptBr             = false; // Active UI language for alphabetical sorting
@@ -257,6 +295,7 @@ namespace ml::Bonds
     // Catalog & profile persistence lifecycle
     bool LoadCatalog();
     bool CatalogLoaded();
+    bool IsLoaded(); // Lock-free atomic check safe for Auto-Sell hot tick
     void Load();
     bool Save(bool force = false);
     void SaveIfDirty(bool force = false);
@@ -275,11 +314,29 @@ namespace ml::Bonds
     std::vector<std::string>        WorkerDisciplines();
     std::vector<BondRegionOption>   RegionOptions(bool spoilerMode, bool showCheatOnly = true, bool onlyCheatOnly = false);
 
-    // Gift group readable labels (53 itemgroupinfo keys -> EN / PT-BR)
+    // Gift group readable labels & itemgroupinfo expansion (64 itemgroupinfo keys)
     const char* GiftGroupLabel(uint32_t groupKey, bool ptBr);
     bool        HasGiftGroupLabel(uint32_t groupKey);
     int         GiftGroupTableCount();
     std::string GiftDisplayName(const BondGift& gift, bool ptBr);
+    const uint32_t*       GiftGroupItemKeys(uint32_t groupKey, size_t& outCount);
+    std::vector<uint32_t> ExpandGiftItemKeys(const BondGift& gift);
+
+    // Thread-safe Auto-Sell protection index for unique 100% (rewardKind==1) and Witch pool (rewardKind==2) items.
+    // Note: live game state does not expose per-NPC reward claim completion, so all cataloged unique/Witch items stay protected.
+    ProtectedGiftKind ProtectedBondGiftKind(uint32_t itemKey);
+    bool              IsProtectedBondGift(uint32_t itemKey);
+    bool              ShouldAutoSellProtectBondItem(uint32_t itemKey, bool* outDeferredBoot = nullptr);
+    size_t            ProtectedUniqueItemCount();
+    size_t            ProtectedWitchItemCount();
+
+    // Inventory x Trust gift cross-referencing (expands isGroup via itemgroupinfo)
+    std::vector<BagItemQty>   CaptureBagInventory();
+    std::vector<BagGiftMatch> FindBagGiftsForNpc(const BondNpc& npc, const std::vector<BagItemQty>& bagInv);
+    std::vector<BagGiftMatch> FindLiveBagGiftsForNpc(const BondNpc& npc);
+
+    // Skill rank/tier options with >0 NPCs in the active filter context (sorted by tier ascending)
+    std::vector<std::pair<int, int>> AvailableSkillTiers(const BondFilter& filter);
 
     // Facility hint localization (all 21 distinct facility_hint strings -> EN / PT-BR)
     const char* FacilityHintLabel(const std::string& hintEn, bool ptBr);
