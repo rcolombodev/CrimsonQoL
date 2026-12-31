@@ -17598,7 +17598,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (!followed && pin.kind == PinKind::Chest && OpenedChests::IsOpened(pin.x, pin.y, pin.z)) continue;
                 if (!followed && pin.kind != PinKind::Custom)
                 {
-                    const bool pinAbyss = (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                    Checklist::ItemCoord pinCoord{};
+                    const bool hasPinCoord = (pin.itemKey != 0 && Checklist::CoordsOf(pin.itemKey, &pinCoord));
+                    const bool pinAbyss = MapOverlayUtil::IsPinInAbyss(hasPinCoord, pinCoord.IsAbyss(), pin.y);
                     if (!MapOverlayUtil::MatchesLayerMask(pinAbyss, mapLayerMask)) continue;
                 }
                 const float distance = std::hypot(pin.x - status.playerX, pin.z - status.playerZ);
@@ -17630,7 +17632,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                 if (!item && pin.name[0]) NodeDb::CleanPrefabDisplayName(pin.name, cleanMapPin, sizeof cleanMapPin);
                 Checklist::ItemCoord pinCoord{};
                 const bool hasPinCoord = (pin.itemKey != 0 && Checklist::CoordsOf(pin.itemKey, &pinCoord));
-                const bool pinIsAbyss = hasPinCoord ? pinCoord.IsAbyss() : (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                const bool pinIsAbyss = MapOverlayUtil::IsPinInAbyss(hasPinCoord, pinCoord.IsAbyss(), pin.y);
                 const bool pinYTrusted = hasPinCoord ? pinCoord.yTrusted : true;
                 drawMarker(item, pin.x, pin.y, pin.z, pin.kind, pin.id, options.followedPin == pin.id,
                            item ? ItemDisplayName(item) : (cleanMapPin[0] ? cleanMapPin : pin.name), distance,

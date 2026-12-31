@@ -7045,6 +7045,14 @@ static void Stage4V171PinCatalogTests()
         Check(MapOverlayUtil::IsPlayerInAbyss(true, 1500.0f) &&
                   MapOverlayUtil::IsPlayerInAbyss(true, 1781.0f),
               "Stage4: IsPlayerInAbyss treats 1500 m and 1781 m as Abyss");
+        Check(MapOverlayUtil::IsPinInAbyss(true, true, 600.0f),
+              "Stage4: IsPinInAbyss trusts TSV Abyss layer over lower pin altitude");
+        Check(!MapOverlayUtil::IsPinInAbyss(true, false, 1800.0f),
+              "Stage4: IsPinInAbyss trusts TSV Pywel layer over higher pin altitude");
+        Check(!MapOverlayUtil::IsPinInAbyss(false, true, 1499.9f),
+              "Stage4: IsPinInAbyss falls back to < 1500 m Pywel when no catalog coord");
+        Check(MapOverlayUtil::IsPinInAbyss(false, false, 1500.0f),
+              "Stage4: IsPinInAbyss falls back to >= 1500 m Abyss when no catalog coord");
         Check(MapOverlayUtil::ResolveLayerMask(0, true, 600.0f) == MapOverlayUtil::kLayerBitPywel,
               "Stage4: Auto layer filter selects Pywel below 1500 m");
         Check(MapOverlayUtil::ResolveLayerMask(0, true, 1320.0f) == MapOverlayUtil::kLayerBitPywel,

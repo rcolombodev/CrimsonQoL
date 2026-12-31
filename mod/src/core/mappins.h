@@ -201,6 +201,11 @@ namespace ml
             return hasPos && std::isfinite(playerY) && playerY >= kAbyssAltitudeThreshold;
         }
 
+        inline bool IsPinInAbyss(bool hasPinCoord, bool pinCoordIsAbyss, float pinY)
+        {
+            return hasPinCoord ? pinCoordIsAbyss : (pinY >= kAbyssAltitudeThreshold);
+        }
+
         inline uint8_t ResolveLayerMask(int mapLayerFilter, bool hasPos, float playerY)
         {
             switch (mapLayerFilter)

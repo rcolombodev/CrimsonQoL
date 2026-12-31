@@ -488,7 +488,9 @@ namespace ml::RadarCache
                 if (!followed && pin.itemKey != 0 && ownedCheck(pin.itemKey)) continue;
                 if (!followed && pin.itemKey != 0 && deferredCheck(pin.itemKey)) continue;
                 if (!followed && pin.kind == PinKind::Chest && openedCheck(pin.x, pin.y, pin.z)) continue;
-                const bool pinAbyss = (pin.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
+                Checklist::ItemCoord pinCoord{};
+                const bool hasPinCoord = (pin.itemKey != 0 && Checklist::CoordsOf(pin.itemKey, &pinCoord));
+                const bool pinAbyss = MapOverlayUtil::IsPinInAbyss(hasPinCoord, pinCoord.IsAbyss(), pin.y);
                 if (!followed && pin.kind != PinKind::Custom && !MapOverlayUtil::MatchesLayerMask(pinAbyss, layerMask))
                     continue;
 
