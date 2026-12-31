@@ -51,6 +51,14 @@ EXTRA_KEEPSAKE_ITEMS = {1002526, 1002566, 1002582, 1002588, 1003257}
 # Explicitly excluded colliding keys (defense-in-depth in addition to global iteminfo collision scan):
 # 1006904 = Knowledge_gimmick_tool_paper_flyer_0002
 EXPLICIT_EXCLUDED_KNOWLEDGE = {1006904}
+# Verified 1-to-1 item_use_info_list -> itemuseinfo -> knowledgeinfo mappings
+# for use-immediately bank permits (KnowledgeManager +0x150):
+#   1001762 (License_Operation_HernandBank)     -> itemuseinfo[1009227] -> knowledgeinfo[1000698] (Knowledge_Bank_License)
+#   1004546 (License_Operation_CopperPaperBank) -> itemuseinfo[1009228] -> knowledgeinfo[1005384] (Knowledge_Bank_License_CopperPaper)
+EXPLICIT_ITEM_USE_KNOWLEDGE = (
+    (1000698, 1001762),
+    (1005384, 1004546),
+)
 
 
 def main() -> int:
@@ -129,6 +137,14 @@ def main() -> int:
         used_k.add(kk)
         used_i.add(item_key)
         vc_count += 1
+
+    # 2c. Add verified 1-to-1 item_use_info_list bank permit mappings.
+    for kk, item_key in EXPLICIT_ITEM_USE_KNOWLEDGE:
+        if kk not in k_key_to_str or kk in colliding_k or kk in prop_k or kk in used_k or item_key in used_i:
+            raise RuntimeError(f"EXPLICIT_ITEM_USE_KNOWLEDGE entry ({kk}, {item_key}) invalid or colliding")
+        singles.append((kk, item_key))
+        used_k.add(kk)
+        used_i.add(item_key)
 
     singles.sort(key=lambda pair: pair[0])
     multis.sort(key=lambda pair: pair[0])

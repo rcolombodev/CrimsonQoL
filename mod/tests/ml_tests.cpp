@@ -3044,7 +3044,7 @@ static void KnowledgeSyncTests()
     constexpr size_t kSingleN   = sizeof(knowledge::kSingleKnowledgeToItem) / sizeof(knowledge::kSingleKnowledgeToItem[0]);
     constexpr size_t kMultiN    = sizeof(knowledge::kMultiKnowledgeItems) / sizeof(knowledge::kMultiKnowledgeItems[0]);
     constexpr size_t kMultiKeyN = sizeof(knowledge::kMultiKnowledgeKeys) / sizeof(knowledge::kMultiKnowledgeKeys[0]);
-    Check(kSingleN == 1348, "Knowledge: exactly 1348 single-key 1-to-1 items (base + dlc_01 + Visione_Chip)");
+    Check(kSingleN == 1350, "Knowledge: exactly 1350 single-key 1-to-1 items (base + dlc_01 + Visione_Chip + bank permits)");
     Check(kMultiN == 33, "Knowledge: exactly 33 multi-page ALL-required items");
     Check(kMultiKeyN == 161, "Knowledge: exactly 161 required keys across 33 multi-page items");
 
@@ -3090,6 +3090,9 @@ static void KnowledgeSyncTests()
         Check(knowledge::LookupSingleItemKey(1003534u) == 1002141u, "Knowledge: poster 1003534 -> 1002141 (NoticePaper_Her_LostCow)");
         Check(knowledge::LookupSingleItemKey(1000346u) == 1002526u, "Knowledge: keepsake 1000346 -> 1002526 (Memo_Serkis_Piece_1)");
         Check(knowledge::LookupSingleItemKey(1005872u) == 1005709u, "Knowledge: dlc_01 recipe-food 1005872 -> 1005709 (Recipe_Parboiled_Seafood)");
+        Check(knowledge::LookupSingleItemKey(1000698u) == 1001762u, "Knowledge: bank permit 1000698 -> 1001762 (License_Operation_HernandBank)");
+        Check(knowledge::LookupSingleItemKey(1005384u) == 1004546u, "Knowledge: bank permit 1005384 -> 1004546 (License_Operation_CopperPaperBank)");
+        Check(knowledge::LookupSingleItemKey(1005707u) == 1005384u, "Knowledge: book_folktales_CassiusMorten 1005707 -> 1005384 unaffected by bank permit knowledgeKey 1005384");
     }
 
     // 5. Multi-reward ALL-required rule (partial vs complete)
@@ -3124,6 +3127,15 @@ static void KnowledgeSyncTests()
         const auto fullKuku = knowledge::ResolveLearnedKnowledgeItemKeys(completeKuku, 8);
         Check(fullKuku.size() == 1 && fullKuku[0] == 1002129u,
               "Knowledge: 1002129 matches when all 8 non-colliding keys are learned");
+
+        // Recipe_Book_LeatherArmor_IV (1000433): requires 1001190 + 1003356 (regression)
+        const uint32_t partialLeather[1]  = { 1001190u };
+        const uint32_t completeLeather[2] = { 1001190u, 1003356u };
+        Check(knowledge::ResolveLearnedKnowledgeItemKeys(partialLeather, 1).empty(),
+              "Knowledge: 1000433 (Recipe_Book_LeatherArmor_IV) partial key does not match");
+        const auto fullLeather = knowledge::ResolveLearnedKnowledgeItemKeys(completeLeather, 2);
+        Check(fullLeather.size() == 1 && fullLeather[0] == 1000433u,
+              "Knowledge: 1000433 (Recipe_Book_LeatherArmor_IV) still maps from {1001190, 1003356}");
     }
 
     // 6. Pure resolver ignores 0, unknown keys, null/empty, and deduplicates output
