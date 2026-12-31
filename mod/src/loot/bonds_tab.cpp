@@ -1808,34 +1808,38 @@ namespace ml::gui
                     row1MaxX = std::max(row1MaxX, rmax.x);
             };
 
-            bool prevMar = s_filter.onlyMarriageable;
-            DrawMarriageFilterChip(s_filter.onlyMarriageable, scale);
-            trackRow1Right();
-            if (s_filter.onlyMarriageable != prevMar)
+            const bool showMarChip = (s_filter.subTab == Bonds::BondSubTab::Workers ||
+                                      s_filter.subTab == Bonds::BondSubTab::Shopkeepers);
+            if (!showMarChip && s_filter.onlyMarriageable)
             {
+                s_filter.onlyMarriageable = false;
                 s_cacheDirty = true;
                 s_reconcileSel = true;
+            }
+            if (s_filter.onlyShopkeepers)
+            {
+                s_filter.onlyShopkeepers = false;
+                s_cacheDirty = true;
+                s_reconcileSel = true;
+            }
+            if (showMarChip)
+            {
+                bool prevMar = s_filter.onlyMarriageable;
+                DrawMarriageFilterChip(s_filter.onlyMarriageable, scale);
+                trackRow1Right();
+                if (s_filter.onlyMarriageable != prevMar)
+                {
+                    s_cacheDirty = true;
+                    s_reconcileSel = true;
+                }
             }
 
             if (s_filter.subTab != Bonds::BondSubTab::Synergies)
             {
-                char shopLbl[64];
-                std::snprintf(shopLbl, sizeof shopLbl, "%s##bonds_shopkeepers", TR("Shopkeepers"));
-                WrapSameLine(MeasureCatalogButtonW(shopLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
-                if (DrawCatalogToggleChip(shopLbl, s_filter.onlyShopkeepers,
-                                          IM_COL32(118, 184, 156, 240), scale, 9.0f, 24.0f))
-                {
-                    s_filter.onlyShopkeepers = !s_filter.onlyShopkeepers;
-                    s_cacheDirty = true;
-                    s_reconcileSel = true;
-                }
-                trackRow1Right();
-                if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", TR("Active store vendors. Opening a shop does not count as greeting or raise Trust."));
-
                 char metLbl[48];
                 std::snprintf(metLbl, sizeof metLbl, "%s##bonds_met", TR("Met"));
-                WrapSameLine(MeasureCatalogButtonW(metLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
+                if (showMarChip)
+                    WrapSameLine(MeasureCatalogButtonW(metLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
                 if (DrawCatalogToggleChip(metLbl, s_filter.metFilter == 1,
                                           IM_COL32(138, 184, 152, 235), scale, 9.0f, 24.0f))
                 {
