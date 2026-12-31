@@ -232,6 +232,12 @@ namespace ml
             float       y = 0.0f;
             float       z = 0.0f;
             bool        hasCoord = false;
+            uint32_t    nexusKnowledgeId = 0;
+            uint32_t    txKnowledgeId    = 0;
+            std::string objectiveEn;
+            std::string objectivePtBr;
+            std::string hintEn;
+            std::string hintPtBr;
         };
 
         // Pipe-separated obtainment lines loaded from MasterLooter.itemsources.tsv (empty if none).
@@ -281,6 +287,10 @@ namespace ml
         const PetEntry*                  FindPet(uint32_t synthKey);
         const std::vector<AbyssLocationEntry>& AbyssLocations();
         const AbyssLocationEntry*              FindAbyssLocation(uint32_t synthKey);
+        void SyncAbyssLiveKnowledge(const uint32_t* learnedKeys, size_t count);
+        void ClearAbyssLiveState();
+        bool IsAbyssNexusCompleted(uint32_t nexusKnowledgeId);
+        bool IsAbyssTransmitterActive(uint32_t txKnowledgeId);
 
         // Newly discovered item keys observed after the initial bag snapshot.
         std::vector<uint32_t> ConsumeDiscoveries();

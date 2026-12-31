@@ -12123,12 +12123,83 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
                     if (!spoilHide)
                     {
+                        const bool isPtAb = IsPtLang();
                         drawHighContrastCard(TR("How to obtain"), kGold, TR("Discovered via Abyss knowledge"), kText);
-                        char flagsBuf[128];
-                        snprintf(flagsBuf, sizeof flagsBuf, "%s: %s  \xC2\xB7  %s: %s",
-                                 TR("Abyss Transmitter"), selAbyssLoc->hasTransmitter ? TR("Yes") : TR("No"),
-                                 TR("Abyss Gate"), selAbyssLoc->hasGate ? TR("Yes") : TR("No"));
-                        drawHighContrastCard(TR("Details"), abColV4, flagsBuf, kText);
+
+                        const std::string& objText = (isPtAb && !selAbyssLoc->objectivePtBr.empty())
+                            ? selAbyssLoc->objectivePtBr
+                            : selAbyssLoc->objectiveEn;
+                        if (!objText.empty())
+                            drawHighContrastCard(isPtAb ? "Objetivo" : "Objective", kGold, objText.c_str(), kText);
+
+                        const std::string& hintText = (isPtAb && !selAbyssLoc->hintPtBr.empty())
+                            ? selAbyssLoc->hintPtBr
+                            : selAbyssLoc->hintEn;
+                        if (!hintText.empty())
+                            drawHighContrastCard(isPtAb ? "Dica" : "Hint", kGoldDim, hintText.c_str(), kTextDim);
+
+                        // Details card with live Abyss Nexus / Transmitter runtime status
+                        {
+                            const ImVec2 c0 = ImGui::GetCursorScreenPos();
+                            const float innerPadL = 22.0f * g_scale;
+                            const float innerPadR = 20.0f * g_scale;
+                            const float innerPadY = 16.0f * g_scale;
+                            const float innerWrapW = std::max(80.0f * g_scale, cardW - innerPadL - innerPadR);
+                            dl->ChannelsSplit(2);
+                            dl->ChannelsSetCurrent(1);
+                            ImGui::Dummy(ImVec2(0, innerPadY));
+                            ImGui::SetCursorScreenPos(ImVec2(c0.x + innerPadL, ImGui::GetCursorScreenPos().y));
+                            ImGui::BeginGroup();
+                            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + innerWrapW);
+                            if (g_fontSub) ImGui::PushFont(g_fontSub);
+                            ImGui::TextColored(abColV4, "%s", TR("Details"));
+                            if (g_fontSub) ImGui::PopFont();
+                            ImGui::Dummy(ImVec2(0, 2 * g_scale));
+
+                            if (selAbyssLoc->nexusKnowledgeId > 0)
+                            {
+                                const bool nexusDone = Checklist::IsAbyssNexusCompleted(selAbyssLoc->nexusKnowledgeId);
+                                ImGui::TextColored(kTextDim, "%s: ", TR("Abyss Nexus"));
+                                ImGui::SameLine(0.0f, 0.0f);
+                                ImGui::TextColored(nexusDone ? kGoodText : kText, "%s",
+                                                   nexusDone ? (isPtAb ? "Conclu\xC3\xAD" "do" : "Completed")
+                                                             : (isPtAb ? "Pendente" : "Pending"));
+                            }
+
+                            ImGui::TextColored(kTextDim, "%s: ", TR("Abyss Transmitter"));
+                            ImGui::SameLine(0.0f, 0.0f);
+                            if (selAbyssLoc->txKnowledgeId > 0)
+                            {
+                                const bool txActive = Checklist::IsAbyssTransmitterActive(selAbyssLoc->txKnowledgeId);
+                                ImGui::TextColored(txActive ? kGoodText : kText, "%s",
+                                                   txActive ? (isPtAb ? "Ativo" : "Active")
+                                                            : (isPtAb ? "Pendente" : "Not activated yet"));
+                            }
+                            else
+                            {
+                                ImGui::TextColored(kText, "%s", selAbyssLoc->hasTransmitter ? TR("Yes") : TR("No"));
+                            }
+
+                            ImGui::TextColored(kTextDim, "%s: ", TR("Abyss Gate"));
+                            ImGui::SameLine(0.0f, 0.0f);
+                            ImGui::TextColored(kText, "%s", selAbyssLoc->hasGate ? TR("Yes") : TR("No"));
+
+                            ImGui::PopTextWrapPos();
+                            ImGui::EndGroup();
+                            ImGui::Dummy(ImVec2(0, innerPadY));
+                            const ImVec2 c1(c0.x + cardW, ImGui::GetCursorScreenPos().y);
+                            const ml::ui::Widgets::FrameMetrics fm = ml::ui::Widgets::ComputeSectionCardMetrics(c0, c1, g_scale);
+                            dl->ChannelsSetCurrent(0);
+                            const ImU32 accentU32 = ImGui::ColorConvertFloat4ToU32(abColV4);
+                            ml::ui::Widgets::DrawTexturedSectionCard(dl, c0, c1, accentU32, g_scale);
+                            const float barY0 = fm.innerMin.y + std::max(8.0f * g_scale, fm.cornerScrollH * 0.65f);
+                            const float barY1 = fm.innerMax.y - std::max(8.0f * g_scale, fm.cornerScrollH * 0.65f);
+                            if (barY1 > barY0 + 4.0f * g_scale)
+                                dl->AddRectFilled(ImVec2(fm.innerMin.x + 2.0f * g_scale, barY0),
+                                                  ImVec2(fm.innerMin.x + 4.2f * g_scale, barY1), accentU32, 1.0f);
+                            dl->ChannelsMerge();
+                            ImGui::SetCursorScreenPos(ImVec2(c0.x, c1.y + 5 * g_scale));
+                        }
                     }
 
                     Section(TR("Where to get it"));

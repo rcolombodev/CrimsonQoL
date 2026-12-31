@@ -816,6 +816,91 @@ static void ChecklistAndPins(const std::wstring& appdata)
               "Checklist::AbyssLocations includes dlc_01 52004 (Garden of Trials) with coord in Abyss layer");
         Check(missing52305 && missing52310 && missing52311,
               "Checklist::AbyssLocations keeps 52305, 52310, and 52311 without coords");
+
+        int withNexus = 0, withTx = 0, withObjEn = 0, withObjPt = 0, withHintEn = 0, withHintPt = 0;
+        bool cleanText = true;
+        bool spot52001 = false, spot52004 = false, spot52079 = false, spot52312 = false, spot52301 = false, spot52316 = false;
+        uint32_t synth52001 = 0;
+        auto hasBadMarkup = [](const std::string& s) {
+            if (s.find('\n') != std::string::npos || s.find('\r') != std::string::npos || s.find('\t') != std::string::npos)
+                return true;
+            std::string low = s;
+            for (char& ch : low) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            return low.find("<br") != std::string::npos;
+        };
+        for (const auto& al : als)
+        {
+            if (al.nexusKnowledgeId > 0) ++withNexus;
+            if (al.txKnowledgeId > 0) ++withTx;
+            if (!al.objectiveEn.empty()) ++withObjEn;
+            if (!al.objectivePtBr.empty()) ++withObjPt;
+            if (!al.hintEn.empty()) ++withHintEn;
+            if (!al.hintPtBr.empty()) ++withHintPt;
+            if (hasBadMarkup(al.objectiveEn) || hasBadMarkup(al.objectivePtBr) ||
+                hasBadMarkup(al.hintEn) || hasBadMarkup(al.hintPtBr))
+                cleanText = false;
+
+            if (al.regionId == 52001)
+            {
+                synth52001 = al.synthKey;
+                spot52001 = (al.nexusKnowledgeId == 1001155u && al.txKnowledgeId == 1003559u &&
+                             !al.objectiveEn.empty() && !al.objectivePtBr.empty() &&
+                             !al.hintEn.empty() && !al.hintPtBr.empty());
+            }
+            if (al.regionId == 52004)
+            {
+                spot52004 = (al.nexusKnowledgeId == 1007021u && al.txKnowledgeId == 0u &&
+                             !al.objectiveEn.empty() && !al.objectivePtBr.empty() &&
+                             !al.hintEn.empty() && !al.hintPtBr.empty());
+            }
+            if (al.regionId == 52079)
+            {
+                spot52079 = (al.nexusKnowledgeId == 1001195u && al.txKnowledgeId == 1001962u &&
+                             al.hintPtBr.find("presente.Ele") == std::string::npos &&
+                             al.hintPtBr.find("presente. Ele") != std::string::npos);
+            }
+            if (al.regionId == 52312)
+            {
+                spot52312 = (al.nexusKnowledgeId == 0u && al.txKnowledgeId == 0u &&
+                             !al.objectiveEn.empty() && !al.objectivePtBr.empty() &&
+                             !al.hintEn.empty() && !al.hintPtBr.empty());
+            }
+            if (al.regionId == 52301)
+            {
+                spot52301 = (al.nexusKnowledgeId == 0u && al.txKnowledgeId == 0u &&
+                             al.objectiveEn.empty() && al.objectivePtBr.empty() &&
+                             !al.hintEn.empty() && !al.hintPtBr.empty());
+            }
+            if (al.regionId == 52316)
+            {
+                spot52316 = (al.nexusKnowledgeId == 0u && al.txKnowledgeId == 0u &&
+                             al.objectiveEn.empty() && al.objectivePtBr.empty() &&
+                             !al.hintEn.empty() && !al.hintPtBr.empty());
+            }
+        }
+        Check(withNexus == 40 && withTx == 39 && withObjEn == 44 && withObjPt == 44 && withHintEn == 49 && withHintPt == 49,
+              "Checklist::AbyssLocations metadata counts match (40 nexus, 39 tx, 44 objectives, 49 hints)");
+        Check(spot52001 && spot52004 && spot52079 && spot52312 && spot52301 && spot52316,
+              "Checklist::AbyssLocations spot-checks pass for 52001, 52004, 52079, 52312, 52301, and 52316");
+        Check(cleanText,
+              "Checklist::AbyssLocations hints and objectives contain no <br, newline, or tab characters");
+
+        // Runtime Nexus/Transmitter live status: learning nexus_kid/tx_kid sets flags without altering IsOwned(),
+        // and ClearAbyssLiveState() resets state cleanly on save transitions.
+        Checklist::ClearAbyssLiveState();
+        const bool ownedBefore = (synth52001 != 0) && Checklist::IsOwned(synth52001);
+        Check(!Checklist::IsAbyssNexusCompleted(1001155u) && !Checklist::IsAbyssTransmitterActive(1003559u),
+              "Abyss live status starts cleared before SyncAbyssLiveKnowledge");
+        const uint32_t liveKids[] = { 1001155u, 1003559u, 9999999u };
+        Checklist::SyncAbyssLiveKnowledge(liveKids, 3);
+        Check(Checklist::IsAbyssNexusCompleted(1001155u) && Checklist::IsAbyssTransmitterActive(1003559u) &&
+              !Checklist::IsAbyssNexusCompleted(1007021u) && !Checklist::IsAbyssTransmitterActive(0u),
+              "SyncAbyssLiveKnowledge marks learned Nexus and Transmitter flags accurately");
+        Check(synth52001 != 0 && Checklist::IsOwned(synth52001) == ownedBefore,
+              "SyncAbyssLiveKnowledge does not alter Collection IsOwned() for the Abyss node");
+        Checklist::ClearAbyssLiveState();
+        Check(!Checklist::IsAbyssNexusCompleted(1001155u) && !Checklist::IsAbyssTransmitterActive(1003559u),
+              "ClearAbyssLiveState resets Nexus and Transmitter flags on save switch");
     }
     Check(Checklist::SubCategoryCount(ChecklistCat::Cooking) == 5,
           "Cooking defines Dishes, Drinks, Elixirs, Recipes, Dyes");

@@ -1565,6 +1565,9 @@ namespace ml::Checklist
 
         std::vector<AbyssLocationEntry>             g_abyssLocs;
         std::unordered_map<uint32_t, size_t>        g_abyssLocsByKey;
+        std::unordered_set<uint32_t>                g_abyssNexusKids;
+        std::unordered_set<uint32_t>                g_abyssTxKids;
+        std::unordered_set<uint32_t>                g_abyssLiveLearnedKids;
         bool                                        g_abyssLocsLoaded = false;
 
         std::unordered_map<std::string, std::string> g_questPtBr;
@@ -1732,6 +1735,16 @@ namespace ml::Checklist
                     e.y = std::strtof(cols[10].c_str(), nullptr);
                     e.z = std::strtof(cols[11].c_str(), nullptr);
                 }
+                if (cols.size() >= 14 && !cols[13].empty())
+                    e.nexusKnowledgeId = static_cast<uint32_t>(std::strtoul(cols[13].c_str(), nullptr, 10));
+                if (cols.size() >= 15 && !cols[14].empty())
+                    e.txKnowledgeId    = static_cast<uint32_t>(std::strtoul(cols[14].c_str(), nullptr, 10));
+                if (cols.size() >= 16) e.objectiveEn   = cols[15];
+                if (cols.size() >= 17) e.objectivePtBr = cols[16];
+                if (cols.size() >= 18) e.hintEn        = cols[17];
+                if (cols.size() >= 19) e.hintPtBr      = cols[18];
+                if (e.nexusKnowledgeId) g_abyssNexusKids.insert(e.nexusKnowledgeId);
+                if (e.txKnowledgeId)    g_abyssTxKids.insert(e.txKnowledgeId);
                 g_abyssLocsByKey[e.synthKey] = g_abyssLocs.size();
                 g_abyssLocs.push_back(std::move(e));
             });
@@ -1835,6 +1848,45 @@ namespace ml::Checklist
         EnsureAbyssLocationsLocked();
         const auto it = g_abyssLocsByKey.find(synthKey);
         return (it != g_abyssLocsByKey.end()) ? &g_abyssLocs[it->second] : nullptr;
+    }
+
+    void SyncAbyssLiveKnowledge(const uint32_t* learnedKeys, size_t count)
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureAbyssLocationsLocked();
+        g_abyssLiveLearnedKids.clear();
+        if (!learnedKeys || count == 0) return;
+        for (size_t i = 0; i < count; ++i)
+        {
+            const uint32_t k = learnedKeys[i];
+            if (!k) continue;
+            if (g_abyssNexusKids.count(k) != 0 || g_abyssTxKids.count(k) != 0)
+                g_abyssLiveLearnedKids.insert(k);
+        }
+    }
+
+    void ClearAbyssLiveState()
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        g_abyssLiveLearnedKids.clear();
+    }
+
+    bool IsAbyssNexusCompleted(uint32_t nexusKnowledgeId)
+    {
+        if (!nexusKnowledgeId) return false;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureAbyssLocationsLocked();
+        return g_abyssNexusKids.count(nexusKnowledgeId) != 0 &&
+               g_abyssLiveLearnedKids.count(nexusKnowledgeId) != 0;
+    }
+
+    bool IsAbyssTransmitterActive(uint32_t txKnowledgeId)
+    {
+        if (!txKnowledgeId) return false;
+        std::lock_guard<std::mutex> lk(g_mu);
+        EnsureAbyssLocationsLocked();
+        return g_abyssTxKids.count(txKnowledgeId) != 0 &&
+               g_abyssLiveLearnedKids.count(txKnowledgeId) != 0;
     }
 
     std::string QuestPtBrName(const std::string& enName)

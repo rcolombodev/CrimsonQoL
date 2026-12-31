@@ -7592,6 +7592,7 @@ namespace ml::loot
             s_prevLearnedCount = 0;
             s_prevHash         = 0;
             s_submittedItems.clear();
+            Checklist::ClearAbyssLiveState();
         }
 
         if (s_lastPollAt != 0 && (now - s_lastPollAt) < 2000u) return;
@@ -7615,7 +7616,10 @@ namespace ml::loot
         if (s_snap.playerData != 0)
         {
             if (g_lastSeenPlayerData != 0 && s_snap.playerData != g_lastSeenPlayerData)
+            {
+                Checklist::ClearAbyssLiveState();
                 TriggerPauseOnSaveChange(cfg, "PlayerData changed");
+            }
             g_lastSeenPlayerData = s_snap.playerData;
         }
         if (IsTrackingPaused()) return;
@@ -7631,7 +7635,12 @@ namespace ml::loot
         }
 
         if (s_haveCommitted && s_snap.playerData != s_prevPlayerData)
+        {
             s_submittedItems.clear();
+            Checklist::ClearAbyssLiveState();
+        }
+
+        Checklist::SyncAbyssLiveKnowledge(s_snap.learnedKeys, s_snap.learnedCount);
 
         std::vector<uint32_t> mappedItems =
             knowledge::ResolveLearnedKnowledgeItemKeys(s_snap.learnedKeys, s_snap.learnedCount);
@@ -8238,6 +8247,7 @@ namespace ml::loot
             Bonds::ClearLiveState((game::UserManagerGlobal() && (bl.friendlyValid || bl.maritalValid))
                                       ? Bonds::LiveSyncStatus::WaitingSave
                                       : Bonds::LiveSyncStatus::Unavailable);
+            Checklist::ClearAbyssLiveState();
             g_deadSince.clear();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
@@ -8699,6 +8709,7 @@ namespace ml::loot
                 g_hadActiveSession = false;
                 TriggerPauseOnSaveChange(cfg, "player actor unloaded");
             }
+            Checklist::ClearAbyssLiveState();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
             g_status.actorManager = true;
@@ -10706,6 +10717,7 @@ namespace ml::loot
                 g_hadActiveSession = false;
                 TriggerPauseOnSaveChange(Settings::Snapshot(), "ActorManager unloaded");
             }
+            Checklist::ClearAbyssLiveState();
             g_deadSince.clear();
             game::InventoryReset();
             std::lock_guard<std::mutex> lk(g_mu);
@@ -11115,6 +11127,7 @@ namespace ml::loot
         Bonds::ClearLiveState((game::UserManagerGlobal() && (bl.friendlyValid || bl.maritalValid))
                                   ? Bonds::LiveSyncStatus::WaitingSave
                                   : Bonds::LiveSyncStatus::Unavailable);
+        Checklist::ClearAbyssLiveState();
         std::lock_guard<std::mutex> lk(g_mu);
         g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
     }
