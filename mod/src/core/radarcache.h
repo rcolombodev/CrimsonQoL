@@ -217,6 +217,10 @@ namespace ml::RadarCache
         int32_t                 m_lastCachedCellZ = 0;
     };
 
+    // Returns true for items excluded from Missing nearby / SpatialIndex / Next missing nearby:
+    // housing-only camp fixtures and instant-use permanent bag/document tokens.
+    bool IsExcludedFromMissingNearby(const Item& it);
+
     // Single shared UI-thread 50x50m spatial index (reused by HUD radar/compass, WorldMap, and Overview).
     SpatialIndex& SharedCache();
     SpatialIndex& HudCache();

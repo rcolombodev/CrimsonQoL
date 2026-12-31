@@ -8407,7 +8407,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         {
                             if (!sl.itemKey || !Checklist::IsNearestEligible(sl.itemKey)) continue;
                             const Item* it = ItemDb::Find(sl.itemKey);
-                            if (!it) continue;
+                            if (!it || RadarCache::IsExcludedFromMissingNearby(*it)) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
                             if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
                             const bool isAbyss = (sl.y >= MapOverlayUtil::kAbyssAltitudeThreshold);
@@ -8418,7 +8418,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                             const uint32_t k = s_nearRows[i].itemKey;
                             if (!k || !Checklist::IsNearestEligible(k)) continue;
                             const Item* it = ItemDb::Find(k);
-                            if (!it) continue;
+                            if (!it || RadarCache::IsExcludedFromMissingNearby(*it)) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
                             if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
                             const bool isAbyss = (s_nearRows[i].y >= MapOverlayUtil::kAbyssAltitudeThreshold);
@@ -8443,7 +8443,7 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         for (const RadarCache::StaticNode& sn : nodes)
                         {
                             const Item* it = ItemDb::Find(sn.key);
-                            if (!it || !Checklist::IsNearestEligible(it->key)) continue;
+                            if (!it || RadarCache::IsExcludedFromMissingNearby(*it) || !Checklist::IsNearestEligible(it->key)) continue;
                             const ChecklistCat cat = Checklist::CategoryOf(*it);
                             if (!opt.nextMissingAllCats && !(IsPopInGearItem(it) || cat == ChecklistCat::Abyss || cat == ChecklistCat::AbyssGear)) continue;
                             const float d = hypotf(sn.x - ls.playerX, sn.z - ls.playerZ);
@@ -12818,6 +12818,12 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
 
                     const auto pickNearestReportName = [&]() -> const char*
                     {
+                        const auto ciHas = [](const char* hay, const char* needle) -> bool {
+                            const size_t nlen = strlen(needle);
+                            for (const char* p = hay; *p; ++p)
+                                if (_strnicmp(p, needle, nlen) == 0) return true;
+                            return false;
+                        };
                         const char* bestName = "na";
                         float bestDist = 1e30f;
                         for (int ni = 0; ni < s_nearN; ++ni)
@@ -12830,7 +12836,9 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                                 _stricmp(nm, "na") == 0 ||
                                 _stricmp(nm, "n/a") == 0 ||
                                 _stricmp(nm, "object") == 0 ||
-                                _stricmp(nm, "gimmick") == 0)
+                                _stricmp(nm, "gimmick") == 0 ||
+                                ciHas(nm, "autospawn") ||
+                                ciHas(nm, "transparency"))
                                 continue;
                             if (s_nearRows[ni].dist < bestDist)
                             {

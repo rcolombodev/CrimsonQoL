@@ -7940,6 +7940,92 @@ int main(int argc, char** argv)
                 Check(pc.scansPerSec == 5 && !snap.valid,
                       "AutoSell B: RestoreLootPresetSnapshot restores scansPerSec after FastFarm");
             }
+
+            // Missing nearby / SpatialIndex exclusions: housing-only & use-immediately documents
+            {
+                ItemDb::Load();
+                const Item* book = ItemDb::Find(1003941);
+                const Item* bed = ItemDb::Find(1003972);
+                const Item* table = ItemDb::Find(1005540);
+                Check(book != nullptr && RadarCache::IsExcludedFromMissingNearby(*book),
+                      "MissingNearby: housing-only Book 1003941 is excluded");
+                Check(bed != nullptr && RadarCache::IsExcludedFromMissingNearby(*bed),
+                      "MissingNearby: housing-only Lord's Bed 1003972 is excluded");
+                Check(table != nullptr && RadarCache::IsExcludedFromMissingNearby(*table),
+                      "MissingNearby: housing-only Slim-Legged Table 1005540 is excluded");
+
+                Item untaggedFurniture{};
+                untaggedFurniture.key = 9990001;
+                untaggedFurniture.klass = "furniture";
+                untaggedFurniture.tags = " furniture ";
+                Check(!RadarCache::IsExcludedFromMissingNearby(untaggedFurniture),
+                      "MissingNearby: furniture without housing-only tag remains allowed");
+
+                bool checkedRealUntaggedFurniture = false;
+                for (const Item& it : ItemDb::All())
+                {
+                    if (it.klass == "furniture" && !it.HasTag("housing-only"))
+                    {
+                        Check(!RadarCache::IsExcludedFromMissingNearby(it),
+                              "MissingNearby: real ItemDb furniture without housing-only tag remains allowed");
+                        checkedRealUntaggedFurniture = true;
+                        break;
+                    }
+                }
+                Check(checkedRealUntaggedFurniture,
+                      "MissingNearby: found real untagged furniture item in ItemDb");
+
+                const Item* doc1 = ItemDb::Find(1001762);
+                const Item* doc2 = ItemDb::Find(1004546);
+                Check(doc1 != nullptr && doc1->klass == "document" && doc1->HasTag("use-immediately") &&
+                      RadarCache::IsExcludedFromMissingNearby(*doc1),
+                      "MissingNearby: use-immediately document 1001762 is excluded");
+                Check(doc2 != nullptr && doc2->klass == "document" && doc2->HasTag("use-immediately") &&
+                      RadarCache::IsExcludedFromMissingNearby(*doc2),
+                      "MissingNearby: use-immediately document 1004546 is excluded");
+
+                Item abyssBox{};
+                abyssBox.klass = "abyss-gear-box";
+                abyssBox.tags = " use-immediately ";
+                Check(!RadarCache::IsExcludedFromMissingNearby(abyssBox),
+                      "MissingNearby: use-immediately abyss-gear-box remains allowed");
+
+                Item treasure{};
+                treasure.klass = "treasure";
+                treasure.tags = " use-immediately ";
+                Check(!RadarCache::IsExcludedFromMissingNearby(treasure),
+                      "MissingNearby: use-immediately treasure remains allowed");
+
+                Item arrow{};
+                arrow.klass = "arrow";
+                arrow.tags = " use-immediately ";
+                Check(!RadarCache::IsExcludedFromMissingNearby(arrow),
+                      "MissingNearby: use-immediately arrow remains allowed");
+
+                RadarCache::SpatialIndex idx;
+                constexpr uint32_t kValidCollectible = 2111089;
+                std::vector<Checklist::CoordEntry> coords = {
+                    { 1003941,          "world",     100.0f, 10.0f, 100.0f },
+                    { 1003972,          "world",     102.0f, 10.0f, 100.0f },
+                    { 1005540,          "world",     104.0f, 10.0f, 100.0f },
+                    { 1001762,          "world",     106.0f, 10.0f, 100.0f },
+                    { 1004546,          "world",     108.0f, 10.0f, 100.0f },
+                    { kValidCollectible,"chest",     120.0f, 10.0f, 100.0f },
+                };
+                idx.RebuildFromCoords(coords);
+                Check(idx.Stats().indexedNodes == 1,
+                      "MissingNearby: SpatialIndex::RebuildFromCoords skips housing-only and use-immediately documents");
+
+                RadarCache::StaticQuery sq{};
+                sq.px = 100.0f; sq.pz = 100.0f;
+                sq.categoryMask = (1u << static_cast<int>(ChecklistCat::Count)) - 1u;
+                sq.rarityMask = 0x3Fu;
+                sq.hideOwned = false; sq.hideOpenedChests = false; sq.acquireOnly = true;
+                RadarCache::StaticNode nearest{};
+                Check(idx.FindNearestStatic(sq, 0.0f, Checklist::Version(), OpenedChests::Version(), &nearest) &&
+                      nearest.key == kValidCollectible,
+                      "MissingNearby: SpatialIndex::FindNearestStatic returns valid collectible after exclusions");
+            }
         }
     }
 

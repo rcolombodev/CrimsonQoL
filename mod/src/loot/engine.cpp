@@ -35,6 +35,7 @@
 #include "../core/checklist.h"
 #include "../core/mappins.h"
 #include "../core/openedchests.h"
+#include "../core/radarcache.h"
 #include "../core/mod.h"
 #include "../core/log.h"
 #include "../core/paths.h"
@@ -9560,7 +9561,9 @@ namespace ml::loot
             if (!itemRef && list[i].species) itemRef = CatchItem(list[i].species);
             const uint32_t itemKey = itemRef ? itemRef->key : 0;
             const bool miss = !(isCorpse && (!verdicts[i].loot || isRetired)) &&
-                              itemKey != 0 && Checklist::IsMissing(itemKey);
+                              itemKey != 0 &&
+                              !RadarCache::IsExcludedFromMissingNearby(*itemRef) &&
+                              Checklist::IsMissing(itemKey);
             if (miss) ++missingNearby;
             const bool isChest = list[i].nodeType && KindFromName(list[i].nodeType->kind) == GatherKind::Container;
             int pk = static_cast<int>(PinKind::Custom);
