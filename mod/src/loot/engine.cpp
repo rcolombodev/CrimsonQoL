@@ -6432,7 +6432,6 @@ namespace ml::loot
             const bool isStackable = it->HasTag("stackable");
             const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
             const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable);
-            const Rules::Verdict r = Rules::Decide(*it, cfg);
 
             guards::AutoSellDecisionInput in{};
             in.isKeepOneTarget = isKeepOneTarget;
@@ -6443,7 +6442,6 @@ namespace ml::loot
             in.manualSellMatch = (effectiveMode == 2 && it->key == manualSell.key);
             in.typeTierHit     = (cfg.autoSellMaxTier < 0 || it->tier <= cfg.autoSellMaxTier) &&
                                  MatchesAutoSellType(*it, cfg.autoSellTypes);
-            in.refusedHit      = cfg.autoSellRefused && !r.loot;
             in.preservedCopies = isKeepOneTarget ? seenKeepOne[ents[i].tid] : 0;
             in.entryCount      = ents[i].count;
             in.keepMinCount    = guards::ComputeEffectiveKeepCount(
@@ -6492,9 +6490,8 @@ namespace ml::loot
             s_triedSlots.insert(slot);
             if (dec.preservedDelta > 0)
                 preservedQty[ents[i].tid] += dec.preservedDelta;
-            const char* why = (strcmp(dec.why, "refused") == 0) ? r.rule : dec.why;
             LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
-                static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, why);
+                static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, dec.why);
             if (nw < static_cast<int>(sizeof names) - 48)
                 nw += snprintf(names + nw, sizeof names - nw, "%s%llu %s", nw ? ", " : "",
                                static_cast<unsigned long long>(qty), it->name.c_str());

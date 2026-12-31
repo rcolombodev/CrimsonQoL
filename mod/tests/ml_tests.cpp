@@ -7485,7 +7485,6 @@ int main(int argc, char** argv)
             locked.autoSellKeepOne = true;
             locked.autoSellDup = true;
             locked.typeTierHit = true;
-            locked.refusedHit = true;
             const AutoSellDecision d = EvaluateAutoSellSlot(locked);
             Check(!d.sell && d.countPreserved,
                   "AutoSell: locked gear slot is never sold and counts as preserved");
@@ -7503,18 +7502,17 @@ int main(int argc, char** argv)
             Check(d.sell && std::strcmp(d.why, "duplicate") == 0,
                   "AutoSell: unlocked copy sells as duplicate when a locked copy is preserved");
         }
-        // Without locked copy, KeepOneCopy blocks selling copy #1 even on type/tier or refused hit
+        // Without locked copy, KeepOneCopy blocks selling copy #1 even on type/tier hit
         {
             AutoSellDecisionInput firstCopy{};
             firstCopy.isKeepOneTarget = true;
             firstCopy.isDupCandidate = true;
             firstCopy.autoSellKeepOne = true;
             firstCopy.typeTierHit = true;
-            firstCopy.refusedHit = true;
             firstCopy.preservedCopies = 0;
             const AutoSellDecision d1 = EvaluateAutoSellSlot(firstCopy);
             Check(!d1.sell && d1.countPreserved,
-                  "AutoSell: KeepOneCopy protects first unlocked copy from type/tier and refused hits");
+                  "AutoSell: KeepOneCopy protects first unlocked copy from type/tier hits");
 
             firstCopy.preservedCopies = 1;
             const AutoSellDecision d2 = EvaluateAutoSellSlot(firstCopy);
@@ -7735,24 +7733,22 @@ int main(int argc, char** argv)
                       "AutoSell B: KeepOneCopy=true + KeepCount=0 still preserves 1 copy");
             }
 
-            // Mode 2 sells only copies of manualSellKey (ignores autoSellTypes/MaxTier/refused/dup)
+            // Mode 2 sells only copies of manualSellKey (ignores autoSellTypes/MaxTier/dup)
             {
                 AutoSellDecisionInput other{};
                 other.mode2ManualOnly = true;
                 other.manualSellMatch = false;
                 other.typeTierHit = true;
-                other.refusedHit = true;
                 other.isDupCandidate = true;
                 other.autoSellDup = true;
                 other.preservedCopies = 2;
                 Check(!EvaluateAutoSellSlot(other).sell,
-                      "AutoSell B: mode 2 never sells non-matching item even if type/tier/refused/dup hit");
+                      "AutoSell B: mode 2 never sells non-matching item even if type/tier/dup hit");
 
                 AutoSellDecisionInput same{};
                 same.mode2ManualOnly = true;
                 same.manualSellMatch = true;
                 same.typeTierHit = false;
-                same.refusedHit = false;
                 same.entryCount = 10;
                 same.keepMinCount = 10;
                 same.preservedCount = 0;
@@ -7804,7 +7800,7 @@ int main(int argc, char** argv)
 
             // Mode 3 (rules after 1 manual sale) + Mode 2 KeepOneCopy interaction + AutoSellMode=3 INI persistence
             {
-                // Mode 3 sells other items (key != manualSell.key) matching type/tier, duplicates, or refused
+                // Mode 3 sells other items (key != manualSell.key) matching type/tier or duplicates
                 AutoSellDecisionInput m3Type{};
                 m3Type.mode2ManualOnly = false;
                 m3Type.manualSellMatch = false;
@@ -7832,21 +7828,12 @@ int main(int argc, char** argv)
                       std::strcmp(dDup2.why, "duplicate") == 0,
                       "AutoSell Mode 3: sells duplicate gear after preserving 1 copy via KeepOneCopy");
 
-                AutoSellDecisionInput m3Refused{};
-                m3Refused.mode2ManualOnly = false;
-                m3Refused.manualSellMatch = false;
-                m3Refused.refusedHit = true;
-                m3Refused.entryCount = 5;
-                const AutoSellDecision dRef = EvaluateAutoSellSlot(m3Refused);
-                Check(dRef.sell && dRef.sellQty == 5 && std::strcmp(dRef.why, "refused") == 0,
-                      "AutoSell Mode 3: sells non-manual item refused by loot rules");
-
-                AutoSellDecisionInput m3Locked = m3Refused;
+                AutoSellDecisionInput m3Locked = m3Type;
                 m3Locked.isLocked = true;
                 Check(!EvaluateAutoSellSlot(m3Locked).sell,
                       "AutoSell Mode 3: respects IsSlotLocked");
 
-                AutoSellDecisionInput m3Prot = m3Refused;
+                AutoSellDecisionInput m3Prot = m3Type;
                 m3Prot.isProtected = true;
                 Check(!EvaluateAutoSellSlot(m3Prot).sell,
                       "AutoSell Mode 3: respects NeverDestroy / protected items");
@@ -7866,7 +7853,6 @@ int main(int argc, char** argv)
                 m2Keep.isKeepOneTarget = true;
                 m2Keep.autoSellKeepOne = true;
                 m2Keep.typeTierHit = false;
-                m2Keep.refusedHit = false;
                 m2Keep.preservedCopies = 0;
                 const AutoSellDecision dm2Keep = EvaluateAutoSellSlot(m2Keep);
                 Check(!dm2Keep.sell && dm2Keep.countPreserved,

@@ -2594,7 +2594,7 @@ namespace ml::gui
                 {
                     ImGui::Spacing();
                     ImGui::PushTextWrapPos(0.0f);
-                    ImGui::TextColored(kWarn, "%s", TR("Mode 2 sells only remaining copies of the item you sold manually (ignoring max tier, item types, refused rules and duplicates). Keep at least 1 copy still preserves 1 copy (you need 3+ copies before the manual sale to auto-sell another gear/tool piece)."));
+                    ImGui::TextColored(kWarn, "%s", TR("Mode 2 sells only remaining copies of the item you sold manually (ignoring max tier, item types and duplicates). Keep at least 1 copy still preserves 1 copy (you need 3+ copies before the manual sale to auto-sell another gear/tool piece)."));
                     ImGui::PopTextWrapPos();
                 }
                 else if (c.autoSellMode == 3)
@@ -2984,7 +2984,6 @@ namespace ml::gui
                     Help(keepTip);
                 }
                 if (mode2) ImGui::BeginDisabled(true);
-                dirty |= CfgToggle(TR("Also sell items refused by loot rules"), &c.autoSellRefused);
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));
                 if (hasTok("furniture"))

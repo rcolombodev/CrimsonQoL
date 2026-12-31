@@ -634,7 +634,6 @@ namespace ml::loot::guards
         bool    mode2ManualOnly  = false; // true when mirroring only the manually sold item key
         bool    manualSellMatch  = false; // true when item key == captured manualSellKey
         bool    typeTierHit      = false;
-        bool    refusedHit       = false;
         int     preservedCopies  = 0;     // copies already guaranteed preserved (locked, protected, etc.)
         int64_t entryCount       = 1;     // units currently in this slot
         int64_t keepMinCount     = 0;     // effective Keep N / Keep 1 stack minimum for this tid (0 = off)
@@ -680,7 +679,7 @@ namespace ml::loot::guards
         else
         {
             const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
-            if (!dupHit && !in.typeTierHit && !in.refusedHit)
+            if (!dupHit && !in.typeTierHit)
             {
                 out.countPreserved = in.isKeepOneTarget;
                 out.preservedDelta = in.entryCount;
@@ -714,7 +713,7 @@ namespace ml::loot::guards
         else
         {
             const bool dupHit = in.autoSellDup && in.isDupCandidate && (nextCopy > 1);
-            out.why = dupHit ? "duplicate" : (in.refusedHit ? "refused" : "type/tier");
+            out.why = dupHit ? "duplicate" : "type/tier";
         }
         return out;
     }

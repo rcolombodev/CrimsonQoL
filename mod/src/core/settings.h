@@ -290,7 +290,6 @@ namespace ml
         int         autoSellMode = 0;
         int         autoSellMaxTier = 1;       // -1 = any tier; 0..5 = sell tier <= max
         std::string autoSellTypes = "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory";
-        bool        autoSellRefused = false;    // also sell items refused by loot rules
         bool        autoSellDuplicates = false; // additive trigger: sell extra copies of unstackable gear
         bool        autoSellKeepOneCopy = true; // guard: preserve at least 1 copy of gear and tools
         bool        autoSellKeepOneStack = false; // guard: preserve at least 1 largest stack per item across split stacks

@@ -1006,16 +1006,6 @@
           "help": "Comma-separated list of item classes eligible for merchant auto-sell.",
           "order": 79
         },
-        "AutoSellRefused": {
-          "label": "Auto-sell items refused by loot rules",
-          "type": "bool",
-          "group": "Auto-sell",
-          "default": "0",
-          "true": "1",
-          "false": "0",
-          "help": "When enabled, items already in your bag that would be refused by your loot rules are also eligible for auto-sell.",
-          "order": 80
-        },
         "AutoSellDuplicates": {
           "label": "Auto-sell duplicate gear",
           "type": "bool",
