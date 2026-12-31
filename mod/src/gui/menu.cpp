@@ -2857,7 +2857,16 @@ namespace ml::gui
                 ImGui::SetNextItemWidth(220.0f * g_scale);
                 ImGui::InputTextWithHint("##autosell_type_search", TR("Filter types..."), s_typeSearch, sizeof s_typeSearch);
 
-                if (ImGui::BeginChild("autosell_types_scroll", ImVec2(0, 260.0f * g_scale), true))
+                ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 4.0f * g_scale);
+                ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 14.0f * g_scale);
+                ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.035f, 0.047f, 0.067f, 0.88f));
+                ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.76f, 0.65f, 0.44f, 0.24f));
+                ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4(0.025f, 0.031f, 0.043f, 0.85f));
+                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImVec4(0.76f * 0.80f, 0.65f * 0.80f, 0.44f * 0.80f, 0.68f));
+                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, ImVec4(0.85f, 0.72f, 0.47f, 0.85f));
+                ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, ImVec4(0.92f, 0.79f, 0.54f, 0.96f));
+                if (ImGui::BeginChild("autosell_types_scroll", ImVec2(0, 260.0f * g_scale), ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_AlwaysVerticalScrollbar))
                 {
                     int i = 0;
                     while (i < kTypeCount)
@@ -2915,6 +2924,8 @@ namespace ml::gui
                     }
                 }
                 ImGui::EndChild();
+                ImGui::PopStyleColor(6);
+                ImGui::PopStyleVar(3);
                 ImGui::TextDisabled("%s", TR("Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items."));
                 if (mode2) ImGui::EndDisabled();
 
