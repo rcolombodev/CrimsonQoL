@@ -632,9 +632,9 @@ namespace ml::loot::guards
     // Furniture is excluded from automatic duplicate selling until house
     // registration state is readable; sell furniture only via explicit category.
     // Tools are also excluded from automatic dupHit to stay conservative.
-    inline bool IsAutoSellDuplicateCandidate(bool isUnstackableGear, std::string_view klass, bool isStackable)
+    inline bool IsAutoSellDuplicateCandidate(bool isUnstackableGear, std::string_view klass, bool isStackable, bool hasToolTag = false)
     {
-        if (isStackable || klass == "furniture" || klass == "tool") return false;
+        if (isStackable || klass == "furniture" || klass == "tool" || hasToolTag) return false;
         return isUnstackableGear;
     }
 

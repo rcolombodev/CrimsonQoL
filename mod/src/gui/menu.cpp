@@ -2985,7 +2985,7 @@ namespace ml::gui
                 }
                 if (mode2) ImGui::BeginDisabled(true);
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
-                                   TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture is never sold as duplicates."));
+                                   TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture and tools are never sold as duplicates."));
                 if (hasTok("furniture"))
                     ImGui::TextColored(kWarn, "%s", TR("Warning: furniture sold via category selection cannot check house registration yet."));
                 if (mode2) ImGui::EndDisabled();

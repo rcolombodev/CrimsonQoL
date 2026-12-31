@@ -6432,7 +6432,7 @@ namespace ml::loot
             const bool isGear = Rules::IsUnstackableGear(*it);
             const bool isStackable = it->HasTag("stackable");
             const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
-            const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable);
+            const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable, it->HasTag("tool"));
 
             guards::AutoSellDecisionInput in{};
             in.isKeepOneTarget = isKeepOneTarget;

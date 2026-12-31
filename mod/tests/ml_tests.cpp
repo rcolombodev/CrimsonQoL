@@ -7706,6 +7706,25 @@ int main(int argc, char** argv)
               "AutoSell: stackable tool is not a KeepOneCopy target");
         Check(!IsAutoSellDuplicateCandidate(false, "tool", false),
               "AutoSell: tool does not enter automatic dupHit");
+        Check(!IsAutoSellDuplicateCandidate(true, "weapon", false, true),
+              "AutoSell: tool-tagged weapon (e.g. Magic Scythe) does not enter automatic dupHit");
+        Check(IsAutoSellDuplicateCandidate(true, "weapon", false, false),
+              "AutoSell: ordinary unstackable weapon remains eligible for automatic dupHit");
+        Check(IsAutoSellDuplicateCandidate(true, "weapon", false),
+              "AutoSell: 3-arg IsAutoSellDuplicateCandidate defaults hasToolTag=false");
+        if (const Item* scythe = ItemDb::Find(1001196))
+        {
+            Check(scythe->klass == "weapon" && scythe->HasTag("tool"),
+                  "AutoSell: 1001196 Magic Scythe is weapon with tool tag");
+            Check(!IsAutoSellDuplicateCandidate(
+                      Rules::IsUnstackableGear(*scythe), scythe->klass,
+                      scythe->HasTag("stackable"), scythe->HasTag("tool")),
+                  "AutoSell: 1001196 Magic Scythe is excluded from automatic dupHit");
+        }
+        else
+        {
+            Check(false, "AutoSell: 1001196 Magic Scythe exists in ItemDb");
+        }
         {
             Item toolItem{};
             toolItem.klass = "tool";
