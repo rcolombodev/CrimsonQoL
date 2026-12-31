@@ -6341,6 +6341,7 @@ namespace ml::loot
         }
         const uint32_t npcEid = events::ActiveStoreEid();
 
+        const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
         const guards::AutoSellTriggerAction trig =
             guards::EvaluateAutoSellTrigger(s_triggerState, triggerAt, npcEid, now);
         if (trig == guards::AutoSellTriggerAction::Ignore ||
@@ -6348,6 +6349,7 @@ namespace ml::loot
             return;
         if (trig == guards::AutoSellTriggerAction::Expired)
         {
+            s_soldInOpen = maxBatch;
             LOG("[autosell] trigger expired (age=%lums > %lums, mode=%d npc=%08X); skipping",
                 static_cast<unsigned long>(now - static_cast<DWORD>(triggerAt)),
                 static_cast<unsigned long>(guards::kAutoSellExpireMs), effectiveMode, npcEid);
@@ -6359,7 +6361,6 @@ namespace ml::loot
             s_triedSlots.clear();
         }
 
-        const int maxBatch = cfg.autoSellMaxBatch < 1 ? 1 : (cfg.autoSellMaxBatch > 1000 ? 1000 : cfg.autoSellMaxBatch);
         if (s_soldInOpen >= maxBatch) return;
         if (s_queueCool && now - s_queueCool < 250) return;
         if (events::LastSellErr() == guards::kSellErrStoreClosed && events::LastSellSentAt() >= triggerAt)

@@ -2602,7 +2602,7 @@ namespace ml::gui
                     Help(TR("Mode 3 triggers the rules and filters below across your main bag after you sell 1 item manually."));
                 }
 
-                if (mode2) ImGui::BeginDisabled(true);
+                if (mode2) { ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.28f); ImGui::BeginDisabled(true); }
                 ImGui::Spacing();
                 ImGui::TextDisabled("%s", TR("Maximum tier to sell"));
                 const char* tierLabels[7] = { "Any", "T0", "T1", "T2", "T3", "T4", "T5" };
@@ -2927,7 +2927,7 @@ namespace ml::gui
                 ImGui::PopStyleColor(6);
                 ImGui::PopStyleVar(3);
                 ImGui::TextDisabled("%s", TR("Always protected: currency, kuku-currency, dev, key-item, quest and no-discard items."));
-                if (mode2) ImGui::EndDisabled();
+                if (mode2) { ImGui::EndDisabled(); ImGui::PopStyleVar(); }
 
                 ImGui::Spacing();
                 dirty |= CfgToggle(TR("Keep at least 1 copy of gear and tools"), &c.autoSellKeepOneCopy,
@@ -2996,7 +2996,7 @@ namespace ml::gui
 
                     Help(keepTip);
                 }
-                if (mode2) ImGui::BeginDisabled(true);
+                if (mode2) { ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.28f); ImGui::BeginDisabled(true); }
                 ImGui::BeginGroup();
                 dirty |= CfgToggle(TR("Sell duplicate gear (additive)"), &c.autoSellDuplicates,
                                    TR("Also sells extra copies of unstackable gear even if their type or tier is not selected. Furniture and tools are never sold as duplicates."));
@@ -3005,7 +3005,7 @@ namespace ml::gui
                     ImGui::SetTooltip("%s", TR("Disabled in Mode 2. Switch to Mode 1 or 3 to edit."));
                 if (hasTok("furniture"))
                     ImGui::TextColored(kWarn, "%s", TR("Warning: furniture sold via category selection cannot check house registration yet."));
-                if (mode2) ImGui::EndDisabled();
+                if (mode2) { ImGui::EndDisabled(); ImGui::PopStyleVar(); }
                 dirty |= ml::ui::Widgets::SliderIntUnit(TR("Max items per shop open"), &c.autoSellMaxBatch, 1, 1000, "%d", nullptr, g_scale);
                 Help(TR("Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold."));
             }

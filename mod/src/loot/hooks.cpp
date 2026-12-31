@@ -3562,6 +3562,9 @@ namespace ml::loot::hooks
             if (b) mem::Read32(reinterpret_cast<uintptr_t>(b), &err);
             if (err == 0 && sender)
                 InterlockedExchange64(&g_lastMerchantSender, static_cast<LONG64>(sender));
+            else if (err != 0 && Settings::Get().debugLog)
+                LOG_ERR("[sell] parse rejected err=0x%08X npc=%08X key=%u slot=%u count=%u self=%d",
+                        err, npcEid, ctx.itemKey, ctx.slot, ctx.entryCount, ctx.isSelfSell ? 1 : 0);
         }
         return r;
     }
@@ -3617,6 +3620,16 @@ namespace ml::loot::hooks
         {
             InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(nEid));
             InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(nEid));
+            if (isSelfSell && Settings::Get().debugLog)
+            {
+                static DWORD s_lastSelfAcceptLog = 0;
+                if (!s_lastSelfAcceptLog || now - s_lastSelfAcceptLog >= 3000)
+                {
+                    s_lastSelfAcceptLog = now;
+                    LOG("[sell] inner accepted self-sell npc=%08X key=%u slot=%u",
+                        nEid, pctx.itemKey, pctx.slot);
+                }
+            }
             if (!isSelfSell)
             {
                 ManualSellInfo info{};
@@ -3662,6 +3675,9 @@ namespace ml::loot::hooks
         }
         else if (err == guards::kSellErrStoreClosed) // eErrNoInvalidStoreNpc: store closed or out of range
         {
+            if (Settings::Get().debugLog)
+                LOG_ERR("[sell] inner store-closed (0x%08X) npc=%08X key=%u slot=%u self=%d",
+                        err, nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, isSelfSell ? 1 : 0);
             ClearActiveStoreEid();
         }
         else if (err != 0)
