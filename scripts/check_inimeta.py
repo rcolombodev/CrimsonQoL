@@ -135,11 +135,11 @@ def parse_written(cpp):
 def parse_defaults(h):
     """member -> default as the ini would write it."""
     out = {}
-    for m in re.finditer(r"^\s*(bool|int|unsigned|float|std::string)\s+(\w+)\s*(?:=\s*([^;]+))?;", h, re.M):
+    for m in re.finditer(r"^\s*(bool|int|unsigned|uint32_t|float|std::string)\s+(\w+)\s*(?:=\s*([^;]+))?;", h, re.M):
         typ, name, val = m.group(1), m.group(2), (m.group(3) or "").strip()
         if typ == "bool":
             out[name] = "1" if val == "true" else "0"
-        elif typ in ("int", "unsigned"):
+        elif typ in ("int", "unsigned", "uint32_t"):
             out[name] = str(int(val, 0)) if val else "0"
         elif typ == "float":
             out[name] = float(val.rstrip("f")) if val else 0.0
