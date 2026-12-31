@@ -1327,6 +1327,7 @@ Configure optional controller shortcuts.	Configure atalhos do controle (opcional
 CrimsonQoL v%s for game build %s	CrimsonQoL v%s para a versão %s do jogo
 Enable Spoilers in the top bar to reveal and pin catalog coordinates.	Ative Revelações na barra superior para exibir e marcar coordenadas do catálogo.
 No catalog coordinates available (pinnable when detected nearby).	Sem coordenadas no catálogo (marcável ao detectar por perto).
+No coordinates available in extracted data for this Abyss location.	Sem coordenadas disponíveis nos dados extraídos para este local do Abismo.
 Bonds	Vínculos
 Workers	Trabalhadores
 Notables	Notáveis

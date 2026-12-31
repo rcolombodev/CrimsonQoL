@@ -11628,8 +11628,10 @@ static float CalcModeChoiceCardHeight(const char* desc, float cardW)
                         {
                             ImGui::Dummy(ImVec2(0, 2.0f * g_scale));
                             ImGui::PushTextWrapPos(0.0f);
-                            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s",
-                                               TR("No catalog coordinates available (pinnable when detected nearby)."));
+                            const char* noCoordMsg = IsSynthAbyssLocKey(entityKey)
+                                ? TR("No coordinates available in extracted data for this Abyss location.")
+                                : TR("No catalog coordinates available (pinnable when detected nearby).");
+                            ImGui::TextColored(ml::ui::Tokens::kMutedText, "%s", noCoordMsg);
                             ImGui::PopTextWrapPos();
                         }
                         if (g_fontSmall) ImGui::PopFont();

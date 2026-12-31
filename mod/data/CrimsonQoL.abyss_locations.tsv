@@ -1,49 +1,49 @@
 synth_key	region_id	tier	knowledge_id	internal_name	name_en	name_ptbr	has_gate	has_transmitter	x	y	z	has_coord
 2231421827	52099	0	1002564	Region_Node_Her_LonelyAltar	Altar of Solitude	Altar da Solidão	1	1	-11265.8	1805.3	-4139.3	1
 2231421811	52083	0	1002560	Region_Node_Dem_GuruHaven	Ascetic's Rest	Descanso do Asceta	1	1	-7829.6	1817.1	-5310.1	1
-2231421730	52002	0	1000061	Region_Node_Abyssone_0002	Axiom Archive	Arquivo de Axiom	1	1				0
+2231421730	52002	0	1000061	Region_Node_Abyssone_0002	Axiom Archive	Arquivo de Axiom	1	1	-10583.0	1802.0	-3781.0	1
 2231421878	52150	0	1002558	Region_Node_Dem_ChaosForest	Chaos Forest	Floresta do Caos	1	1	-9883.5	1785.3	-6279.7	1
 2231421886	52158	0	1000075	Region_Node_Abyssone_0158	Courtyard of Precision	Jardim da Verdade	1	1	-10503.0	1807.0	-5196.8	1
-2231421928	52200	0	1000077	Region_Node_Abyssone_0200	Cradle of Truth	Berço da Verdade	1	1				0
+2231421928	52200	0	1000077	Region_Node_Abyssone_0200	Cradle of Truth	Berço da Verdade	1	1	-5932.1	2005.1	468.6	1
 2231421868	52140	0	1002539	Region_Node_Crim_CrescentSkyway	Crescent Skybridge	Caminho Celestial Crescente	1	1	-8099.8	1970.5	-2345.6	1
-2231421929	52201	0	1002245	Region_Node_Abyssone_0201	Crossroads of Uncertainty	Encruzilhada da Incerteza	0	1				0
-2231421737	52009	0	1000062	Region_Node_Abyssone_0009	Crow's Nest	Ninho do Corvo	1	1				0
+2231421929	52201	0	1002245	Region_Node_Abyssone_0201	Crossroads of Uncertainty	Encruzilhada da Incerteza	0	1	-8084.8	1959.4	-3587.2	1
+2231421737	52009	0	1000062	Region_Node_Abyssone_0009	Crow's Nest	Ninho do Corvo	1	1	-9391.0	2051.0	-2993.0	1
 2231421866	52138	0	1002565	Region_Node_DesertFragment	Desert Fragment	Fragmento do Deserto	1	1	-7875.0	1859.4	415.0	1
-2231421917	52189	0	1002542	Region_Node_Crim_DimensionMaze	Dimensional Labyrinth	Labirinto Dimensional	1	1				0
+2231421917	52189	0	1002542	Region_Node_Crim_DimensionMaze	Dimensional Labyrinth	Labirinto Dimensional	1	1	-7432.0	1998.0	-805.0	1
 2231421841	52113	0	1000074	Region_Node_Abyssone_0113	Disconnected Truth	Verdade Esturricada	1	1	-5039.6	1801.2	-1896.5	1
 2231421746	52018	0	1002555	Region_Node_Dem_SkyFragment	Ether Fragment	Fragmento do Éter	1	1	-5874.4	1787.4	-2582.1	1
-2231421744	52016	0	1002545	Region_Node_Kwe_SkyRest	Ether Rest	Descanso do Éter	1	1				0
+2231421744	52016	0	1002545	Region_Node_Kwe_SkyRest	Ether Rest	Descanso do Éter	1	1	-11879.0	1983.0	-775.0	1
 2231421729	52001	0	1000065	Region_Node_Abyssone_0001	Ethereal Pathway	Caminho Etéreo	1	1	-10075.5	1838.7	-4198.7	1
 2231421764	52036	0	1000069	Region_Node_Abyssone_0036	Forgotten Altar	Altar Esquecido	1	1	-4343.1	1841.9	-1610.1	1
-2231421859	52131	0	1002550	Region_Node_Kwe_WinterParadise	Frostbitten Paradise	Paraíso Amargo	1	1				0
+2231421859	52131	0	1002550	Region_Node_Kwe_WinterParadise	Frostbitten Paradise	Paraíso Amargo	1	1	-12163.0	1841.0	-13.0	1
 2231421817	52089	0	1000073	Region_Node_Abyssone_0089	Ice Cradle	Berço de Gelo	1	1	-12381.4	2070.6	-3137.0	1
 2231421903	52175	0	1002556	Region_Node_Crim_LifeCircles	Loop of Life	Ciclo da Vida	1	1	-10508.5	1826.3	1010.4	1
 2231421890	52162	0	1002540	Region_Node_Dem_BigRockCrown	Monolith Crown	Coroa Megalítica	1	1	-8897.9	1792.3	-1529.7	1
 2231421807	52079	0	1002551	Region_Node_Del_BraveNest	Nest of Valor	Ninho da Valentia	1	1	-7963.4	2010.3	-692.2	1
-2231421819	52091	0	1002553	Region_Node_Del_ThinkCore	Origin of Thoughts	Origem do Pensamento	1	1				0
+2231421819	52091	0	1002553	Region_Node_Del_ThinkCore	Origin of Thoughts	Origem do Pensamento	1	1	-6973.0	2902.0	-2934.0	1
 2231421904	52176	0	1002552	Region_Node_Del_FallenGateway	Passage of Malice	Passagem da Maldade	1	1	-8151.9	1953.3	-1044.1	1
-2231421850	52122	0	1002559	Region_Node_Dem_SnakePath	Path of Serpents	Caminho da Cobra	1	1				0
+2231421850	52122	0	1002559	Region_Node_Dem_SnakePath	Path of Serpents	Caminho da Cobra	1	1	-7893.0	1812.0	-5685.0	1
 2231421837	52109	0	1002549	Region_Node_Kwe_TestWay	Path of Trials	Caminho das Provações	1	1	-11457.8	2003.7	943.1	1
-2231421872	52144	0	1000068	Region_Node_Abyssone_0144	Precipice of Truth	Precipício da Verdade	1	1				0
-2231421865	52137	0	1002554	Region_Node_Dem_MysterySquare	Riddle Square	Praça do Enigma	1	1				0
+2231421872	52144	0	1000068	Region_Node_Abyssone_0144	Precipice of Truth	Precipício da Verdade	1	1	-8352.1	1821.4	-4785.2	1
+2231421865	52137	0	1002554	Region_Node_Dem_MysterySquare	Riddle Square	Praça do Enigma	1	1	-6341.0	1982.0	-3044.0	1
 2231421741	52013	0	1000067	Region_Node_Abyssone_0013	Root's End	Ponta da Raiz	1	1	-8740.8	2155.1	-4731.1	1
 2231421825	52097	0	1002557	Region_Node_Her_TruthRoot	Roots of Truth	Raiz da Verdade	1	1	-10027.7	1943.7	-5782.0	1
 2231421769	52041	0	1002547	Region_Node_Kwe_DarkTemple	Sanctorum of Darkness	Santuário das Trevas	1	1	-11139.2	1785.7	234.8	1
 2231421751	52023	0	1002561	Region_Node_Her_MindAltar	Sanctorum of Insight	Santuário da Percepção	1	1	-12243.1	1834.5	-4915.1	1
 2231421849	52121	0	1000063	Region_Node_Abyssone_0121	Sanctum of Transcendence	Sacrário da Transcendência	1	1	-7101.5	1886.5	-489.5	1
-2231421919	52191	0	1002562	Region_Node_Her_SecretGarden	Secret Garden	Jardim Secreto	1	1				0
-2231421742	52014	0	1002546	Region_Node_Kwe_SkyloopBridge	Skyloop Bridge	Ponte do Ciclo Celeste	1	1				0
+2231421919	52191	0	1002562	Region_Node_Her_SecretGarden	Secret Garden	Jardim Secreto	1	1	-12430.0	1794.0	-5235.0	1
+2231421742	52014	0	1002546	Region_Node_Kwe_SkyloopBridge	Skyloop Bridge	Ponte do Ciclo Celeste	1	1	-10874.7	1875.2	-1312.8	1
 2231421879	52151	0	1002543	Region_Node_Crim_TruthThrone	Throne of Truth	Trono da Verdade	1	1	-7228.0	1917.3	-953.0	1
 2231421812	52084	0	1002541	Region_Node_Crim_TombOfPeace	Tomb of Perdition	Tumba da Perdição	1	1	-8489.3	1798.2	-354.1	1
 2231421880	52152	0	1002548	Region_Node_Kwe_DreamTree	Tree of Slumber	Árvore dos Sonhos	1	1	-9930.3	1781.0	268.7	1
 2231421783	52055	0	1000071	Region_Node_Abyssone_0055	Twisted Thicketway	Trilha Tortuosa do Matagal	1	1	-10627.8	1895.6	-1762.8	1
 2231421731	52003	0	1002563	Region_Node_Her_VengeanceDoor	Vault of Vengeance	Porta da Vingança	1	1	-11130.5	1868.6	-6099.0	1
-2231422044	52316	1	1003491	Region_Node_Abyss_MechHeart	Clockwork Heart	Área do Coração Mecânico	0	0				0
+2231422044	52316	1	1003491	Region_Node_Abyss_MechHeart	Clockwork Heart	Área do Coração Mecânico	0	0	-4310.0	1797.0	-4521.0	1
 2231422039	52311	1	1000006	Region_Node_Abyss_Corridor	Corridor of the Void	Corredor Abissal	0	0				0
 2231422029	52301	1	1002612	Region_Node_Abyssone_End_0001	Dimensional Bonds	Estrutura Dimensional	0	0	-7736.2	2253.8	-2309.1	1
-2231422043	52315	1	1003490	Region_Node_Abyss_RecordFleet	Fleet of Archives	Frota de Arquivos	0	0				0
+2231422043	52315	1	1003490	Region_Node_Abyss_RecordFleet	Fleet of Archives	Frota de Arquivos	0	0	-3699.2	2028.8	-4566.3	1
 2231422033	52305	1	1000087	Region_Node_Abyssone_End_0005	Light and Darkness	Luz e Escuridão	0	0				0
-2231422041	52313	1	1003488	Region_Node_Abyss_SkyPillars	Skypillar Archipelago	Arquipélago Pilar Celeste	0	0				0
-2231422042	52314	1	1003489	Region_Node_Abyss_StreamSky	Steamclouds Station	Estação Vaporosa	0	0				0
-2231422040	52312	1	1003487	Region_Node_Abyss_SteelSail	Steelsail Archipelago	Arquipélago Vela de Aço	0	0				0
+2231422041	52313	1	1003488	Region_Node_Abyss_SkyPillars	Skypillar Archipelago	Arquipélago Pilar Celeste	0	0	-4822.0	1953.0	-5233.0	1
+2231422042	52314	1	1003489	Region_Node_Abyss_StreamSky	Steamclouds Station	Estação Vaporosa	0	0	-5719.0	1874.0	-4028.0	1
+2231422040	52312	1	1003487	Region_Node_Abyss_SteelSail	Steelsail Archipelago	Arquipélago Vela de Aço	0	0	-3506.0	1889.0	-5461.0	1
 2231422038	52310	1	1000088	Region_Node_Abyssone_End_0006	The Depths	Abismo	1	0				0
