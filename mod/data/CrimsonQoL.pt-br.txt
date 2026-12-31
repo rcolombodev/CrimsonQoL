@@ -1362,7 +1362,9 @@ Friendly	Amigáveis
 Friendly#singular	Amigável
 Hostile	Hostis
 Hostile#singular	Hostil
-Unmet	Não encontrado
+Not met	Não encontrado
+Missable/Quest	Perdível/Missão
+Show Missable/Quest	Mostrar Perdíveis/Missão
 Met	Conhecido
 Completed	Completo
 None	Nenhum

@@ -128,8 +128,8 @@ namespace ml::gui
         static const char* CheatOnlyTooltip(bool ptBr)
         {
             return ptBr
-                ? "Sem knowledgeKey (ou caso de borda explícito): pode ser apenas por trapaça OU NPC de missão/perdível (não confirmado como irrecrutável)."
-                : "No knowledgeKey (or explicit edge case): may be cheat-only OR a quest/missable NPC (not confirmed unrecruitable).";
+                ? "Sem knowledgeKey (ou caso de borda explícito): NPC de missão/perdível, mas elegível para o Festival 50+."
+                : "No knowledgeKey (or explicit edge case): quest/missable NPC, eligible for Festival 50+.";
         }
 
         static int s_ceremonyFilter      = 0; // 0 = Off, 1 = All 50+, 2 = Eligible 50+, 3 = Unrecruitable 50+
@@ -916,7 +916,7 @@ namespace ml::gui
                              IM_COL32(56, 30, 42, 235), IM_COL32(188, 108, 142, 210), IM_COL32(242, 194, 214, 255),
                              UnrecruitableTooltip(npc.charKey, ptBr));
                 if (npc.IsCheatOnly())
-                    emitPill(TR("Cheat-only"),
+                    emitPill(TR("Missable/Quest"),
                              IM_COL32(62, 24, 28, 235), IM_COL32(196, 86, 88, 210), IM_COL32(246, 166, 168, 255),
                              CheatOnlyTooltip(ptBr));
                 // Hide Named NPC badge whenever the NPC displays at least 1 other visible tag
@@ -943,7 +943,7 @@ namespace ml::gui
             {
                 const bool isFav = (st.flags & Bonds::kFlagFavorite) != 0;
                 const char* statusLabels[4] = {
-                    TR("Unmet"),
+                    TR("Not met"),
                     TR("Met"),
                     TrCtx("Recruited#singular", TR("Recruited")),
                     TR("Completed")
@@ -1833,19 +1833,6 @@ namespace ml::gui
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("%s", TR("Active store vendors. Opening a shop does not count as greeting or raise Trust."));
 
-                char topHybLbl[64];
-                std::snprintf(topHybLbl, sizeof topHybLbl, "%s##bonds_top_hybrids", TR("Hybrids"));
-                WrapSameLine(MeasureCatalogButtonW(topHybLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
-                if (DrawCatalogToggleChip(topHybLbl, s_filter.onlyHybrids, goldAccent, scale, 9.0f, 24.0f))
-                {
-                    s_filter.onlyHybrids = !s_filter.onlyHybrids;
-                    s_cacheDirty = true;
-                    s_reconcileSel = true;
-                }
-                trackRow1Right();
-                if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", TR("Shows NPCs who are both Workers and Notables (camp skills + Notable buff/gift). Note: employing a marriageable worker blocks marriage until you release them."));
-
                 char metLbl[48];
                 std::snprintf(metLbl, sizeof metLbl, "%s##bonds_met", TR("Met"));
                 WrapSameLine(MeasureCatalogButtonW(metLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
@@ -1861,7 +1848,7 @@ namespace ml::gui
                 if (!spoilerMode)
                 {
                     char unmetLbl[48];
-                    std::snprintf(unmetLbl, sizeof unmetLbl, "%s##bonds_unmet", TR("Unmet"));
+                    std::snprintf(unmetLbl, sizeof unmetLbl, "%s##bonds_unmet", TR("Not met"));
                     WrapSameLine(MeasureCatalogButtonW(unmetLbl, scale, 9.0f) + 3.0f * scale, chipGap, rowRight);
                     if (DrawCatalogToggleChip(unmetLbl, s_filter.metFilter == 2,
                                               IM_COL32(174, 156, 122, 230), scale, 9.0f, 24.0f))
@@ -2102,9 +2089,9 @@ namespace ml::gui
                 }
             }
 
-            // 3) Show Cheat-Only: ADDITIVE toggle (default ON; turning OFF hides unmet/unfavorited Cheat-Only NPCs)
+            // 3) Show Missable/Quest: ADDITIVE toggle (default ON; turning OFF hides unmet/unfavorited Missable/Quest NPCs)
             char cheatLbl[64];
-            std::snprintf(cheatLbl, sizeof cheatLbl, "%s##bonds_show_cheat_only", TR("Show Cheat-Only"));
+            std::snprintf(cheatLbl, sizeof cheatLbl, "%s##bonds_show_cheat_only", TR("Show Missable/Quest"));
             WrapSameLine(MeasureCatalogButtonW(cheatLbl, scale, 9.0f) + 3.0f * scale, 6.0f * scale, row2Right);
             if (DrawCatalogToggleChip(cheatLbl, s_filter.showCheatOnly,
                                       IM_COL32(214, 92, 94, 245), scale, 9.0f, 24.0f))
@@ -2116,8 +2103,8 @@ namespace ml::gui
             }
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("%s", ptBr
-                    ? "Ativado (padrão): exibe NPCs marcados como Cheat-Only junto aos demais (inclui NPCs de missão/perdíveis como Lola, Alderwick, Vera, Rosa). Desative para ocultar NPCs Cheat-Only não encontrados/favoritados."
-                    : "ON (default): includes Cheat-Only NPCs alongside everyone else (such as quest/missable NPCs like Lola, Alderwick, Vera, Rosa). Turn OFF to hide unmet/unfavorited Cheat-Only NPCs.");
+                    ? "Ativado (padrão): exibe NPCs Perdíveis/Missão junto aos demais (elegíveis para o Festival 50+, como Lola, Alderwick, Vera, Rosa). Desative para ocultar NPCs Perdíveis/Missão não encontrados/favoritados."
+                    : "ON (default): includes Missable/Quest NPCs alongside everyone else (eligible for Festival 50+, such as Lola, Alderwick, Vera, Rosa). Turn OFF to hide unmet/unfavorited Missable/Quest NPCs.");
 
             if (smallFont) ImGui::PopFont();
             ImGui::PopID();
@@ -2215,10 +2202,8 @@ namespace ml::gui
             ImGui::PushID("bonds_notable_filters");
             ImGui::Dummy(ImVec2(0.0f, 2.0f * scale));
             if (smallFont) ImGui::PushFont(smallFont);
-            char notHybLbl[64];
-            std::snprintf(notHybLbl, sizeof notHybLbl, "%s##bonds_notable_hybrids", TR("Hybrids"));
-            const char* nLabels[4] = { TR("All Notables"), TR("Timed Buffs"), TR("Instant Gifts"), notHybLbl };
-            for (int i = 0; i < 4; ++i)
+            const char* nLabels[3] = { TR("All Notables"), TR("Timed Buffs"), TR("Instant Gifts") };
+            for (int i = 0; i < 3; ++i)
             {
                 if (i > 0) ImGui::SameLine(0.0f, 4.0f * scale);
                 if (DrawCatalogToggleChip(nLabels[i], s_filter.notableSubFilter == i, goldAccent, scale, 8.0f, 22.0f))
@@ -2227,8 +2212,6 @@ namespace ml::gui
                     s_cacheDirty = true;
                     s_reconcileSel = true;
                 }
-                if (i == 3 && ImGui::IsItemHovered())
-                    ImGui::SetTooltip("%s", TR("Shows NPCs who are both Workers and Notables (camp skills + Notable buff/gift). Note: employing a marriageable worker blocks marriage until you release them."));
             }
             if (smallFont) ImGui::PopFont();
             ImGui::PopID();
@@ -2652,7 +2635,7 @@ namespace ml::gui
                                 cardPill(ptBr ? "Irrecrutável" : "Unrecruitable", IM_COL32(56, 30, 42, 230), IM_COL32(188, 108, 142, 200), IM_COL32(242, 194, 214, 255));
 
                             if (npc.IsCheatOnly())
-                                cardPill(TR("Cheat-only"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255));
+                                cardPill(TR("Missable/Quest"), IM_COL32(62, 24, 28, 230), IM_COL32(196, 86, 88, 200), IM_COL32(246, 166, 168, 255));
 
                             if (!maskGift)
                             {

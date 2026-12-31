@@ -407,13 +407,12 @@ namespace ml::Bonds
             return CeremonyPoolStatus::None;
         if (npc.IsComradeOrGreymaneAlly() ||
             npc.IsUnrecruitable() ||
-            npc.IsCheatOnly() ||
             (npc.charKey == kMatthiasCharKey && !IsMatthiasRevealed(st, live)) ||
             live.liveRecruited ||
             EffectiveStatus(st, live) >= kStatusRecruited)
             return CeremonyPoolStatus::None;
-        // Decoupled from marriageable > 0 so non-marriageable Workers (Lauren, Arlan, Boris, Varke, etc.)
-        // are properly eligible for Festival 50+.
+        // Decoupled from marriageable > 0 and includes Missable/Quest (former Cheat-Only) NPCs
+        // so non-marriageable and quest-gated Workers are eligible for Festival 50+.
         if (live.liveFriendly >= cfg.trustThreshold)
             return CeremonyPoolStatus::EligibleInPool;
         return CeremonyPoolStatus::None;
