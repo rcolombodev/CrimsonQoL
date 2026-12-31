@@ -166,7 +166,7 @@ namespace ml::gui
         static bool IsPtBr()
         {
             const char* lang = Text::Language();
-            return lang && (std::strncmp(lang, "pt", 2) == 0);
+            return lang && _strnicmp(lang, "pt", 2) == 0;
         }
 
         // Context-aware lookup for English adjectives whose singular and plural

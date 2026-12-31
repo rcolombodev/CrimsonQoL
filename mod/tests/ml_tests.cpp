@@ -8064,6 +8064,11 @@ int main(int argc, char** argv)
                 checkMaxStack(1004411,  10, "ItemDb maxStack: 1004411 Carpet == 10");
                 checkMaxStack(75100,   999, "ItemDb maxStack: 75100 Quest_GrayBrotherMark == 999");
                 checkMaxStack(1000547,   0, "ItemDb maxStack: 1000547 Cog sentinel == 0");
+                // DLC-only items populated from dlc_01
+                checkMaxStack(1004921,  10, "ItemDb maxStack: 1004921 DLC Multipurpose Cooking Pot == 10");
+                checkMaxStack(1005663,  50, "ItemDb maxStack: 1005663 DLC Seahorse Statue == 50");
+                checkMaxStack(1005493, 10000, "ItemDb maxStack: 1005493 DLC Ancient Relic == 10000");
+                checkMaxStack(1006663,   1, "ItemDb maxStack: 1006663 DLC Timberham Sawmill For Lease == 1");
 
                 // Real maxStack > observedInBag (e.g. 40+12 arrows in bag, real stack 100 -> keep 100)
                 const int64_t effFromDb = ComputeEffectiveMaxStack(100, 40);

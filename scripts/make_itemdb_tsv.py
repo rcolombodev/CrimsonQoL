@@ -119,15 +119,50 @@ def placed_prefabs(cdtables, housing):
 
 # Values >= 1e12 in iteminfo.max_stack_count are sentinels (e.g. 9e18).
 MAX_STACK_SENTINEL = 10**12
+DLC_PROBE_GAMEDATA = os.path.join(ROOT, "extracted-probe", "dlc_01", "0008", "gamedata")
+
+
+def _parse_dlc_iteminfo(cdtables, gamedata):
+    """Parse iteminfo.dlc_01 from a DLC gamedata directory, returning parsed items."""
+    hdr = os.path.join(gamedata, "iteminfo.%s.staticinfoheader" % cdtables.DLC)
+    if not os.path.exists(hdr):
+        return []
+    rows = cdtables._load_table("iteminfo.%s" % cdtables.DLC, gamedata, "iteminfo")
+    if not rows:
+        return []
+    saved = (cdtables.ITEM_3663, cdtables.ITEM_3732, cdtables.ITEM_4090)
+    try:
+        sample = [rec for _, rec in rows[:256]]
+        cdtables.ITEM_3663, cdtables.ITEM_3732, cdtables.ITEM_4090 = max(
+            cdtables.ITEM_LAYOUTS, key=lambda v: sum(cdtables._fits(x, *v) for x in sample)
+        )
+        out = []
+        for _key, rec in rows:
+            try:
+                it, r = cdtables.parse_item(rec)
+                if r.p == len(rec):
+                    out.append(it)
+            except Exception:
+                continue
+        return out
+    finally:
+        cdtables.ITEM_3663, cdtables.ITEM_3732, cdtables.ITEM_4090 = saved
 
 
 def max_stacks(cdtables):
-    """{int_key: max_stack_count} from iteminfo; 0 for sentinels (>= 1e12) or <= 0."""
+    """{int_key: max_stack_count} from iteminfo; 0 for sentinels (>= 1e12) or <= 0.
+    Falls back to extracted-probe/dlc_01 for keys absent from the base extraction."""
     items, _bad = cdtables.parse_all_items()
     out = {}
     for it in items:
         v = it.get("max_stack_count", 0)
         out[it["key"]] = v if 0 < v < MAX_STACK_SENTINEL else 0
+    for dlc_dir in (cdtables.DLC_GAMEDATA, DLC_PROBE_GAMEDATA):
+        for it in _parse_dlc_iteminfo(cdtables, dlc_dir):
+            key = it["key"]
+            if key not in out:
+                v = it.get("max_stack_count", 0)
+                out[key] = v if 0 < v < MAX_STACK_SENTINEL else 0
     return out
 
 

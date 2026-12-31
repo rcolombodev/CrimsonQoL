@@ -25,7 +25,7 @@ namespace ml::gui
         static bool IsPtBrUi()
         {
             const char* lang = Text::Language();
-            return lang && _stricmp(lang, "pt-br") == 0;
+            return lang && _strnicmp(lang, "pt", 2) == 0;
         }
     }
 
