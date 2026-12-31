@@ -1103,6 +1103,91 @@ namespace ml::Settings
         out.y = std::clamp(rawY, margin, maxY);
         return out;
     }
+
+    static std::set<std::string> NormalizeAutoSellTypeTokens(const std::string& csv)
+    {
+        std::set<std::string> out;
+        size_t pos = 0;
+        while (pos < csv.size())
+        {
+            while (pos < csv.size() && (csv[pos] == ' ' || csv[pos] == ',' || csv[pos] == '\t')) ++pos;
+            size_t end = pos;
+            while (end < csv.size() && csv[end] != ',') ++end;
+            size_t tend = end;
+            while (tend > pos && (csv[tend - 1] == ' ' || csv[tend - 1] == '\t')) --tend;
+            if (tend > pos)
+            {
+                std::string tok;
+                tok.reserve(tend - pos);
+                for (size_t i = pos; i < tend; ++i)
+                    tok.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(csv[i]))));
+                out.insert(std::move(tok));
+            }
+            pos = end + 1;
+        }
+        return out;
+    }
+
+    static constexpr const char* kAutoSellTypesSafe =
+        "damaged-gear";
+    static constexpr const char* kAutoSellTypesBalanced =
+        "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory";
+    static constexpr const char* kAutoSellTypesClearJunk =
+        "damaged-gear,weapon,shield,helm,body-armor,gloves,boots,cloak,accessory,"
+        "ring,necklace,earring,food,field-cooked,store-food,drink,trade-good,treasure";
+
+    void ApplyAutoSellPresetToConfig(Config& c, AutoSellPreset preset)
+    {
+        if (preset == AutoSellPreset::Safe)
+        {
+            c.autoSellMaxTier      = 0;
+            c.autoSellTypes        = kAutoSellTypesSafe;
+            c.autoSellDuplicates   = false;
+            c.autoSellKeepOneCopy  = true;
+            c.autoSellKeepOneStack = true;
+            c.autoSellKeepCount    = 10;
+            c.autoSellMaxBatch     = 20;
+        }
+        else if (preset == AutoSellPreset::Balanced)
+        {
+            c.autoSellMaxTier      = 1;
+            c.autoSellTypes        = kAutoSellTypesBalanced;
+            c.autoSellDuplicates   = true;
+            c.autoSellKeepOneCopy  = true;
+            c.autoSellKeepOneStack = false;
+            c.autoSellKeepCount    = 5;
+            c.autoSellMaxBatch     = 40;
+        }
+        else if (preset == AutoSellPreset::ClearJunk)
+        {
+            c.autoSellMaxTier      = 2;
+            c.autoSellTypes        = kAutoSellTypesClearJunk;
+            c.autoSellDuplicates   = true;
+            c.autoSellKeepOneCopy  = true;
+            c.autoSellKeepOneStack = false;
+            c.autoSellKeepCount    = 0;
+            c.autoSellMaxBatch     = 100;
+        }
+    }
+
+    AutoSellPreset DetectAutoSellPreset(const Config& c)
+    {
+        const std::set<std::string> toks = NormalizeAutoSellTypeTokens(c.autoSellTypes);
+        auto matches = [&](int maxTier, const char* typesCsv, bool dup, bool keepOne,
+                           bool keepStack, int keepCnt, int maxBatch) -> bool {
+            return c.autoSellMaxTier == maxTier &&
+                   c.autoSellDuplicates == dup &&
+                   c.autoSellKeepOneCopy == keepOne &&
+                   c.autoSellKeepOneStack == keepStack &&
+                   c.autoSellKeepCount == keepCnt &&
+                   c.autoSellMaxBatch == maxBatch &&
+                   toks == NormalizeAutoSellTypeTokens(typesCsv);
+        };
+        if (matches(0, kAutoSellTypesSafe,      false, true, true,  10, 20))  return AutoSellPreset::Safe;
+        if (matches(1, kAutoSellTypesBalanced,  true,  true, false,  5, 40))  return AutoSellPreset::Balanced;
+        if (matches(2, kAutoSellTypesClearJunk, true,  true, false,  0, 100)) return AutoSellPreset::ClearJunk;
+        return AutoSellPreset::Custom;
+    }
     // `fromFile` is false only for a fresh config with nothing to correct.
     static bool Migrate(Config& c, const std::string& text, bool fromFile)
     {

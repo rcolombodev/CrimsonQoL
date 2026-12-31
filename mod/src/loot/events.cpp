@@ -909,6 +909,7 @@ namespace ml::events
     uint32_t LastMerchantEid() { return ml::loot::hooks::LastMerchantEid(); }
     uint32_t ActiveStoreEid() { return ml::loot::hooks::ActiveStoreEid(); }
     unsigned long ActiveStoreAt() { return ml::loot::hooks::ActiveStoreAt(); }
+    int ActiveStoreMode() { return ml::loot::hooks::ActiveStoreMode(); }
     unsigned long LastManualSellAt() { return ml::loot::hooks::LastManualSellAt(); }
     bool GetLastManualSell(ManualSellInfo* out)
     {
@@ -925,7 +926,17 @@ namespace ml::events
         const int cap = max < 32 ? max : 32;
         const int n = ml::loot::hooks::DrainSellRefusals(buf, cap);
         for (int i = 0; i < n; ++i)
-            out[i] = { buf[i].npcEid, buf[i].itemKey, buf[i].slot, buf[i].err, buf[i].at };
+            out[i] = { buf[i].npcEid, buf[i].itemKey, buf[i].slot, buf[i].err, buf[i].at, buf[i].isSelfSell };
+        return n;
+    }
+    int DrainSellConfirmations(SellConfirmation* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        ml::loot::hooks::SellConfirmation buf[64] = {};
+        const int cap = max < 64 ? max : 64;
+        const int n = ml::loot::hooks::DrainSellConfirmations(buf, cap);
+        for (int i = 0; i < n; ++i)
+            out[i] = { buf[i].npcEid, buf[i].itemKey, buf[i].slot, buf[i].amount, buf[i].at };
         return n;
     }
     unsigned long LastSellSentAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastSellAt, 0, 0)); }

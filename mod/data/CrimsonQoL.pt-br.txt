@@ -1504,7 +1504,7 @@ Sell duplicate gear (keep 1 copy)	Vender equipamento duplicado (manter 1 cópia)
 Sell duplicate gear (additive)	Vender equipamento duplicado (aditivo)
 Keep at least 1 copy of gear and tools	Manter pelo menos 1 cópia de equipamentos e ferramentas
 Keep at least 1 full stack	Manter pelo menos 1 pilha completa
-Preserves at least one full stack of each item using its real max stack size (falls back to the largest stack in your main bag when uncapped). In mode 2, applies to copies of the manually sold item.	Preserva pelo menos uma pilha completa de cada item usando o tamanho máximo real da pilha (usa a maior pilha na bolsa principal quando não há teto fixo). No modo 2, aplica-se às cópias do item vendido manualmente.
+Preserves at least one full stack of each item using its real max stack size (falls back to the largest stack in your main bag when uncapped). Applies to automatic sales only; does not block the Max quantity you sell manually in Modes 2 or 3.	Preserva pelo menos uma pilha completa de cada item usando o tamanho máximo real da pilha (usa a maior pilha na bolsa principal quando não há teto fixo). Aplica-se apenas a vendas automáticas; não bloqueia a quantidade Máx vendida manualmente nos Modos 2 ou 3.
 Keep minimum count per item	Manter quantidade mínima por item
 0 = off. Aggregates counts across split stacks in your main bag (locked slots count toward the preserved minimum and are never sold). Combines with Keep 1 copy/stack by preserving the highest minimum, and also applies in mode 2. Slider range is 0-300; Ctrl+Click the bar to type any value up to 9999, or use - / + for fine adjustment and values above 300 (hold Shift for step 10).	0 = desligado. Soma as quantidades entre pilhas divididas na bolsa principal (slots bloqueados contam para o mínimo preservado e nunca são vendidos). Combina com Manter 1 cópia/pilha preservando o maior mínimo, e também se aplica ao modo 2. A barra vai de 0 a 300; use Ctrl+Click na barra para digitar qualquer valor até 9999, ou - / + para ajuste fino e valores acima de 300 (segure Shift para passo 10).
 Preserves at least 1 copy of each unstackable gear item or tool (locked slots count as preserved copies and are never sold).	Preserva pelo menos 1 cópia de cada equipamento ou ferramenta não empilhável (slots bloqueados contam como cópia preservada e nunca são vendidos).
@@ -1646,3 +1646,20 @@ Replaces every setting and every class, tag and item rule with what the preset h
 %lld	%lld
 Writes CrimsonQoL.template.txt beside the plugin, holding every line the menu has shown this session. Open every tab first, since a line only appears once it has been drawn. Translate the right-hand side of each record, save it as CrimsonQoL.<language>.txt, and put that language here.	Grava CrimsonQoL.template.txt ao lado do plugin com todas as linhas exibidas no menu nesta sessão. Abra todas as abas primeiro, pois uma linha só aparece depois de exibida. Traduza o lado direito de cada registro, salve como CrimsonQoL.<language>.txt e informe esse idioma aqui.
 x%d	x%d
+Shop open: Merchant 0x%08X	Loja aberta: Mercador 0x%08X
+session mode	modo da sessão
+Auto-Sell mode changed while this shop is open. Reopen the shop to apply the new mode cleanly, or revert to this session's mode.	O modo de Venda Automática foi alterado enquanto esta loja está aberta. Reabra a loja para aplicar o novo modo corretamente ou reverta para o modo desta sessão.
+Revert to session mode	Reverter para o modo da sessão
+Clear Junk	Limpar Sucata
+T0 damaged gear only. Duplicates off, Keep 1 copy & 1 full stack on, Keep minimum 10, max 20/open.	Apenas equipamento danificado T0. Duplicados desligado, Manter 1 cópia e 1 pilha completa ligados, Mínimo 10, máx. 20/abertura.
+T0-T1 gear + duplicate gear. Keep 1 copy on, Keep 1 stack off, Keep minimum 5, max 40/open.	Equipamento T0-T1 + equipamento duplicado. Manter 1 cópia ligado, Manter 1 pilha desligado, Mínimo 5, máx. 40/abertura.
+T0-T2 gear, accessories, basic food/drinks & trade/treasure junk + duplicate gear. Keep 1 copy on, Keep minimum 0, max 100/open (protects T3+, tools, keys & special items).	Equipamento T0-T2, acessórios, comidas/bebidas básicas e itens de comércio/tesouro + duplicados. Manter 1 cópia ligado, Mínimo 0, máx. 100/abertura (protege T3+, ferramentas, chaves e itens especiais).
+Last auto-sell summary	Resumo da última venda automática
+Merchant 0x%08X	Mercador 0x%08X
+Sent: %d stack(s) (%llu units)  |  Confirmed: %d stack(s) (%llu units)	Enviados: %d pilha(s) (%llu un.)  |  Confirmados: %d pilha(s) (%llu un.)
+Refused: %d  |  Send failed: %d%s	Recusados: %d  |  Falha ao enviar: %d%s
+  (shop closed early)	  (loja fechou antes)
+Est. list value: ~%s (catalog price, not exact merchant payout)	Valor est. de catálogo: ~%s (preço de tabela, não o valor exato pago pelo mercador)
+confirmed	confirmado
+refused	recusado
++%d more item(s)	+%d outro(s) item(ns)

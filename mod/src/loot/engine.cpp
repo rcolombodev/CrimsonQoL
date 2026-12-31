@@ -5419,7 +5419,7 @@ namespace ml::loot
     // remaining 689, among them 424 keepsakes, 150 sealed artifacts and 5 keys.
     static bool NeverDestroy(const Item& it, const Rules::Verdict& r)
     {
-        if (guards::IsProtectedSpecialItem(it.klass, it.HasTag("key-item"))) return true;
+        if (guards::IsProtectedSpecialItem(it.klass, it.HasTag("key-item"), it.key)) return true;
         return NeverDelete(it, r) ||
                strcmp(r.rule, "unsellable") == 0 || strcmp(r.rule, "below value floor") == 0 ||
                strcmp(r.rule, "below health floor") == 0;
@@ -6256,9 +6256,12 @@ namespace ml::loot
         return false;
     }
 
+    static std::mutex g_autoSellSummaryMu;
+    static guards::AutoSellSummary g_autoSellSummary{};
+
     static void AutoSellTick(const Config& cfg, DWORD now)
     {
-        if (cfg.autoSellMode <= 0 || !events::SellDescriptorReady() || !g_meEid) return;
+        if (!events::SellDescriptorReady()) return;
 
         static guards::AutoSellTriggerState s_triggerState{};
         static DWORD s_queueCool = 0;
@@ -6266,6 +6269,8 @@ namespace ml::loot
         static std::unordered_map<uint16_t, int64_t> s_triedSlotKept;
         static guards::EidRefusalCooldown s_sellIidCooldown;
         static bool s_loggedOpenStoreFallback = false;
+        static unsigned long s_summaryTriggerAt = 0;
+        static uint32_t s_summaryNpc = 0;
 
         static game::InvEntry ents[4096]; static game::BucketInfo bks[64];
         bool invLoaded = false;
@@ -6279,15 +6284,42 @@ namespace ml::loot
             }
         };
 
-        // Drain server rejections propagated from hkSellInner into the same s_sellIidCooldown.
+        // Drain server confirmations for our own auto-sell packets.
+        events::SellConfirmation confs[64] = {};
+        const int confN = events::DrainSellConfirmations(confs, 64);
+        int confRecorded = 0;
+        if (confN > 0)
+        {
+            std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+            for (int c = 0; c < confN; ++c)
+            {
+                const events::SellConfirmation& cf = confs[c];
+                const Item* it = cf.itemKey ? ItemDb::Find(cf.itemKey) : nullptr;
+                const long long unitVal = it ? it->value : -1;
+                if (guards::AutoSellSummaryRecordConfirmed(
+                        g_autoSellSummary, cf.npcEid, cf.itemKey, cf.amount, unitVal, cf.at ? cf.at : now))
+                    ++confRecorded;
+            }
+        }
+
+        // Drain server rejections propagated from hkSellInner into the same s_sellIidCooldown
+        // and update the structured post-sale summary.
         events::SellRefusal refusals[32] = {};
         const int refN = events::DrainSellRefusals(refusals, 32);
+        int refRecorded = 0;
         if (refN > 0)
         {
-            ensureInv();
+            if (g_meEid) ensureInv();
             for (int r = 0; r < refN; ++r)
             {
                 const events::SellRefusal& rf = refusals[r];
+                if (rf.isSelfSell || (s_triggerState.soldNpc != 0 && rf.npcEid == s_triggerState.soldNpc))
+                {
+                    std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+                    if (guards::AutoSellSummaryRecordRefusal(
+                            g_autoSellSummary, rf.npcEid, rf.itemKey, rf.err, rf.at ? rf.at : now))
+                        ++refRecorded;
+                }
                 if (rf.err == guards::kSellErrStoreClosed) continue;
                 bool matched = false;
                 for (int i = 0; i < n; ++i)
@@ -6317,10 +6349,28 @@ namespace ml::loot
             }
         }
 
-        int effectiveMode = cfg.autoSellMode;
+        if (cfg.debugLog && (confRecorded > 0 || refRecorded > 0))
+        {
+            guards::AutoSellSummary snap{};
+            {
+                std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+                snap = g_autoSellSummary;
+            }
+            if (snap.hasData)
+                LOG("[autosell] summary update npc=%08X mode=%d sent=%d(%llu) confirmed=%d(%llu) refused=%d failed=%d estList=%lldc%s",
+                    snap.npcEid, snap.effectiveMode,
+                    snap.sentStacks, static_cast<unsigned long long>(snap.sentUnits),
+                    snap.confirmedStacks, static_cast<unsigned long long>(snap.confirmedUnits),
+                    snap.refusedStacks, snap.sendFailedStacks,
+                    snap.confirmedEstListCopper > 0 ? snap.confirmedEstListCopper : snap.sentEstListCopper,
+                    snap.storeClosedEarly ? " [store-closed]" : "");
+        }
+
+        if (cfg.autoSellMode <= 0 || !g_meEid) return;
+
+        const int effectiveMode = guards::ResolveEffectiveAutoSellMode(cfg.autoSellMode, events::OpenStoreResolved());
         if (cfg.autoSellMode == 1 && !events::OpenStoreResolved())
         {
-            effectiveMode = 2;
             if (!s_loggedOpenStoreFallback)
             {
                 s_loggedOpenStoreFallback = true;
@@ -6400,12 +6450,12 @@ namespace ml::loot
             if (manualSell.key != 0 && it->key == manualSell.key) ++matchedKey;
             const bool isGear = Rules::IsUnstackableGear(*it);
             const bool isStackable = it->HasTag("stackable");
-            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
+            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable, it->HasTag("tool"));
             const bool isLocked = game::IsSlotLocked(ents[i].addr);
             const bool cooling = s_sellIidCooldown.IsCoolingDown(ents[i].iid, now);
             const Rules::Verdict r = Rules::Decide(*it, cfg);
             const bool isProt = NeverDestroy(*it, r) ||
-                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item")) ||
+                                guards::IsProtectedSpecialItem(it->klass, it->HasTag("key-item"), it->key) ||
                                 strcmp(r.rule, "tag always") == 0 ||
                                 (strcmp(r.rule, "item override") == 0 && r.loot) ||
                                 ShouldOverrideForGoal(it, "auto-sell", &cfg);
@@ -6439,7 +6489,18 @@ namespace ml::loot
         int queued = 0;
         int failed = 0;
         bool storeClosed = false;
-        char names[240] = ""; int nw = 0;
+        uint64_t batchUnits = 0;
+        int previewShown = 0;
+        int previewMore = 0;
+        char preview[220] = ""; int pw = 0;
+        auto ensureSummarySession = [&]() {
+            if (s_summaryTriggerAt != s_triggerState.lastTrigger || s_summaryNpc != npcEid)
+            {
+                s_summaryTriggerAt = s_triggerState.lastTrigger;
+                s_summaryNpc = npcEid;
+                guards::AutoSellSummaryBegin(g_autoSellSummary, npcEid, effectiveMode, now);
+            }
+        };
         for (int i : evalOrder)
         {
             if (s_soldInOpen + queued >= maxBatch || queued >= 16) break;
@@ -6449,7 +6510,7 @@ namespace ml::loot
             if (!it || !it->key) continue;
             const bool isGear = Rules::IsUnstackableGear(*it);
             const bool isStackable = it->HasTag("stackable");
-            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable);
+            const bool isKeepOneTarget = guards::IsAutoSellKeepOneTarget(isGear, it->klass, isStackable, it->HasTag("tool"));
             const bool isDupCandidate = guards::IsAutoSellDuplicateCandidate(isGear, it->klass, isStackable, it->HasTag("tool"));
 
             guards::AutoSellDecisionInput in{};
@@ -6502,6 +6563,11 @@ namespace ml::loot
                     LOG("[autosell] failed %s (iid 0 slot %d err=0x%08X); skipping slot",
                         it->name.c_str(), ents[i].slot, err);
                 }
+                {
+                    std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+                    ensureSummarySession();
+                    guards::AutoSellSummaryRecordSendFailed(g_autoSellSummary, now);
+                }
                 if (isKeepOneTarget) ++seenKeepOne[ents[i].tid];
                 preservedQty[ents[i].tid] += ents[i].count;
                 ++failed;
@@ -6512,9 +6578,23 @@ namespace ml::loot
                 preservedQty[ents[i].tid] += dec.preservedDelta;
             LOG("[autosell] sent %llu %s (key %u tier %d slot %d) via %08X: %s",
                 static_cast<unsigned long long>(qty), it->name.c_str(), it->key, it->tier, ents[i].slot, npcEid, dec.why);
-            if (nw < static_cast<int>(sizeof names) - 48)
-                nw += snprintf(names + nw, sizeof names - nw, "%s%llu %s", nw ? ", " : "",
-                               static_cast<unsigned long long>(qty), it->name.c_str());
+            {
+                std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+                ensureSummarySession();
+                guards::AutoSellSummaryRecordSent(
+                    g_autoSellSummary, it->key, it->Label(), qty, it->value, now);
+            }
+            if (previewShown < 3 && pw < static_cast<int>(sizeof preview) - 56)
+            {
+                pw += snprintf(preview + pw, sizeof preview - pw, "%s%llu %s",
+                               pw ? ", " : "", static_cast<unsigned long long>(qty), it->Label());
+                ++previewShown;
+            }
+            else
+            {
+                ++previewMore;
+            }
+            batchUnits += qty;
             DeletedRow& d = g_deletedRowAt[ents[i].tid];
             const DWORD t = GetTickCount() | 1ul;
             if (!d.at || t - d.at >= 4000) d.left = 0;
@@ -6522,7 +6602,12 @@ namespace ml::loot
             ++queued;
         }
         if (storeClosed)
+        {
             s_soldInOpen = maxBatch;
+            std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+            if (g_autoSellSummary.hasData && g_autoSellSummary.npcEid == npcEid)
+                guards::AutoSellSummaryMarkStoreClosed(g_autoSellSummary, now);
+        }
         else if (queued > 0)
             s_soldInOpen += queued;
         else if (failed == 0)
@@ -6533,11 +6618,30 @@ namespace ml::loot
             s_soldInOpen = maxBatch; // nothing left to sell this open
         }
         if (queued > 0 || failed > 0)
+        {
             s_queueCool = now;
+            if (cfg.debugLog)
+            {
+                guards::AutoSellSummary snap{};
+                {
+                    std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+                    snap = g_autoSellSummary;
+                }
+                LOG("[autosell] summary batch npc=%08X mode=%d sent=%d(%llu) confirmed=%d(%llu) refused=%d failed=%d estList=%lldc%s",
+                    snap.npcEid, snap.effectiveMode,
+                    snap.sentStacks, static_cast<unsigned long long>(snap.sentUnits),
+                    snap.confirmedStacks, static_cast<unsigned long long>(snap.confirmedUnits),
+                    snap.refusedStacks, snap.sendFailedStacks,
+                    snap.sentEstListCopper,
+                    snap.storeClosedEarly ? " [store-closed]" : "");
+            }
+        }
         if (queued > 0 && cfg.showHud)
         {
+            if (previewMore > 0 && pw < static_cast<int>(sizeof preview) - 24)
+                snprintf(preview + pw, sizeof preview - pw, " (+%d)", previewMore);
             char msg[320];
-            snprintf(msg, sizeof msg, TR("CrimsonQoL: sent %d item(s) to sell: %s"), queued, names);
+            snprintf(msg, sizeof msg, TR("CrimsonQoL: sent %d item(s) to sell: %s"), queued, preview);
             State::Get().Notify(msg, 5500, true);
         }
     }
@@ -11114,6 +11218,12 @@ namespace ml::loot
         g_sessDiscBaseline = Checklist::SessionDiscoveryCount();
         g_sessTop.clear();
         g_skippedAudit.clear();
+    }
+
+    guards::AutoSellSummary GetLastAutoSellSummary()
+    {
+        std::lock_guard<std::mutex> lk(g_autoSellSummaryMu);
+        return g_autoSellSummary;
     }
 
     void SetTrackingPaused(bool paused)

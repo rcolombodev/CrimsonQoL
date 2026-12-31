@@ -2,6 +2,7 @@
 #include <Windows.h>
 #include <cmath>
 #include <cstdint>
+#include "auditguards.h"
 
 // The loot engine: a worker thread that reads the scene, decides what to take
 // using the item database rules, and queues the game's own loot events for the
@@ -150,6 +151,7 @@ namespace ml::loot
     long SessionCount(int action);   // per events::Action, items taken this session
     SessionStats GetSessionStats();
     void ResetSessionStats();
+    guards::AutoSellSummary GetLastAutoSellSummary();
     int  CopyDepletedNodes(DepletedNode* out, int max);
     int  CopySkippedAudit(SkippedAuditRow* out, int max);
 

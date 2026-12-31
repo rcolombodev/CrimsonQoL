@@ -145,14 +145,25 @@ namespace ml::loot::hooks
         uint16_t slot = 0;
         uint32_t err = 0;
         unsigned long at = 0;
+        bool isSelfSell = false;
+    };
+    struct SellConfirmation
+    {
+        uint32_t npcEid = 0;
+        uint32_t itemKey = 0;
+        uint16_t slot = 0;
+        uint64_t amount = 0;
+        unsigned long at = 0;
     };
     void NoteActiveStoreEid(uint32_t npcEid);
     void ClearActiveStoreEid();
     uint32_t ActiveStoreEid();
     unsigned long ActiveStoreAt();
+    int ActiveStoreMode();
     unsigned long LastManualSellAt();
     bool GetLastManualSell(ManualSellInfo* out);
     int DrainSellRefusals(SellRefusal* out, int max);
+    int DrainSellConfirmations(SellConfirmation* out, int max);
     bool CallSell(uint32_t playerEid, uint32_t npcEid, uint32_t itemKey,
                   uint16_t slot, uint64_t amount, uint32_t* errOut);
 

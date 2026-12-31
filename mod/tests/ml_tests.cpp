@@ -7635,13 +7635,23 @@ int main(int argc, char** argv)
         Check(defCfg.autoSellTypes.find("tool") == std::string::npos,
               "AutoSell: default autoSellTypes does not include tool");
 
-        // Special protected items (kuku-currency and key-item tag)
+        // Special protected items (kuku-currency, key-item tag, and explicit #53 / #1002155 IDs)
         Check(IsProtectedSpecialItem("kuku-currency", false),
               "AutoSell: kuku-currency is explicitly protected");
         Check(IsProtectedSpecialItem("misc", true),
               "AutoSell: key-item tag is explicitly protected");
         Check(!IsProtectedSpecialItem("weapon", false),
               "AutoSell: normal weapon is not special-protected");
+        Check(IsProtectedSpecialItem("", false, 53u),
+              "AutoSell: Gold Bar (#53) is explicitly protected even without helper tags");
+        Check(IsProtectedSpecialItem("misc", false, 53u),
+              "AutoSell: Gold Bar (#53) is explicitly protected under arbitrary class");
+        Check(IsProtectedSpecialItem("", false, 1002155u),
+              "AutoSell: Mysterious Gift (#1002155) is explicitly protected even without helper tags");
+        Check(IsProtectedSpecialItem("treasure", false, 1002155u),
+              "AutoSell: Mysterious Gift (#1002155) is explicitly protected under treasure class");
+        Check(!IsProtectedSpecialItem("treasure", false, 999999u),
+              "AutoSell: ordinary treasure key is not special-protected");
 
         // Locked slot never sold and counts as preserved copy
         {
@@ -7888,25 +7898,37 @@ int main(int argc, char** argv)
                       "AutoSell B: 2x10 with Keep 15 preserves 15 and partially sells 5");
             }
 
-            // Interaction KeepOneCopy + KeepCount: highest minimum wins
+            // Interaction KeepOneCopy + KeepCount: numeric floor (e.g. 99) does not apply to unstackable gear/tools;
+            // only autoSellKeepOne governs them (1 copy when on, 0 when off).
             {
+                Check(IsAutoSellKeepOneTarget(false, "misc", false, true),
+                      "AutoSell B: hasToolTag=true makes unstackable item a KeepOneTarget");
+                Check(!IsAutoSellKeepOneTarget(false, "misc", true, true),
+                      "AutoSell B: stackable item with hasToolTag=true is not a KeepOneTarget");
+
                 AutoSellDecisionInput in{};
                 in.isKeepOneTarget = true;
                 in.autoSellKeepOne = true;
                 in.typeTierHit = true;
                 in.entryCount = 1;
-                in.keepMinCount = 3;
+                in.keepMinCount = 99;
                 in.preservedCount = 0;
                 in.preservedCopies = 0;
                 const AutoSellDecision d1 = EvaluateAutoSellSlot(in);
                 in.preservedCount = 1; in.preservedCopies = 1;
                 const AutoSellDecision d2 = EvaluateAutoSellSlot(in);
-                in.preservedCount = 2; in.preservedCopies = 2;
-                const AutoSellDecision d3 = EvaluateAutoSellSlot(in);
-                in.preservedCount = 3; in.preservedCopies = 3;
-                const AutoSellDecision d4 = EvaluateAutoSellSlot(in);
-                Check(!d1.sell && !d2.sell && !d3.sell && d4.sell,
-                      "AutoSell B: KeepOneCopy + KeepCount=3 preserves 3 copies before selling #4");
+                Check(!d1.sell && d2.sell && d2.sellQty == 1,
+                      "AutoSell B: KeepOneCopy=true + KeepCount=99 on unstackable gear preserves 1 copy and sells #2");
+
+                AutoSellDecisionInput inOff{};
+                inOff.isKeepOneTarget = true;
+                inOff.autoSellKeepOne = false;
+                inOff.typeTierHit = true;
+                inOff.entryCount = 1;
+                inOff.keepMinCount = 99;
+                const AutoSellDecision dOff = EvaluateAutoSellSlot(inOff);
+                Check(dOff.sell && dOff.sellQty == 1,
+                      "AutoSell B: KeepOneCopy=false + KeepCount=99 on unstackable gear preserves 0 copies");
 
                 AutoSellDecisionInput inLow{};
                 inLow.isKeepOneTarget = true;
@@ -8292,6 +8314,137 @@ int main(int argc, char** argv)
                     const AutoSellDecision db2b = EvaluateAutoSellSlot(b2b);
                     Check(triedKeptSlot1 == 37 && !db2a.sell && db2b.sell && db2b.sellQty == 100,
                           "AutoSell multi-batch: triedSlotKept preserves partial count across batches without over-keeping");
+                }
+
+                // Multi-stack mixed partials: stackCap=100, stacks {100, 63, 33, 77, 93} (total 366),
+                // Sell all + Keep 1 min item + Keep 1 full stack preserves exactly 100 and sells 266.
+                {
+                    const int64_t keepTarget = ComputeEffectiveKeepCount(1, true, ComputeEffectiveMaxStack(100, 100));
+                    std::vector<int64_t> counts = { 100, 63, 33, 77, 93 };
+                    std::vector<int> order = { 0, 1, 2, 3, 4 };
+                    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return counts[a] > counts[b]; });
+                    int64_t preserved = 0, soldTotal = 0;
+                    for (int idx : order)
+                    {
+                        AutoSellDecisionInput in{};
+                        in.typeTierHit    = true;
+                        in.entryCount     = counts[idx];
+                        in.keepMinCount   = keepTarget;
+                        in.preservedCount = preserved;
+                        const AutoSellDecision d = EvaluateAutoSellSlot(in);
+                        preserved += d.preservedDelta;
+                        if (d.sell) soldTotal += d.sellQty;
+                    }
+                    Check(keepTarget == 100 && preserved == 100 && soldTotal == 266,
+                          "AutoSell multi-stack: {100,63,33,77,93} with Keep 1 + Keep 1 full stack keeps 100 and sells 266");
+                }
+
+                // Open-store mode switch detection
+                {
+                    Check(ResolveEffectiveAutoSellMode(1, true) == 1,
+                          "AutoSell mode: Mode 1 stays 1 when OpenStore is resolved");
+                    Check(ResolveEffectiveAutoSellMode(1, false) == 2,
+                          "AutoSell mode: Mode 1 falls back to 2 when OpenStore is unresolved");
+                    Check(ResolveEffectiveAutoSellMode(3, false) == 3,
+                          "AutoSell mode: Mode 3 stays 3 regardless of OpenStore resolution");
+
+                    const StoreModeSwitchStatus closed = EvaluateOpenStoreModeSwitch(0u, 1, 3, true);
+                    Check(!closed.storeOpen && !closed.modeChanged,
+                          "AutoSell banner: closed store never flags modeChanged");
+
+                    const StoreModeSwitchStatus same = EvaluateOpenStoreModeSwitch(0xB0100002u, 1, 1, true);
+                    Check(same.storeOpen && !same.modeChanged && same.openedEffectiveMode == 1,
+                          "AutoSell banner: open store with unchanged mode does not warn");
+
+                    const StoreModeSwitchStatus changed = EvaluateOpenStoreModeSwitch(0xB0100002u, 1, 3, true);
+                    Check(changed.storeOpen && changed.modeChanged &&
+                          changed.openedEffectiveMode == 1 && changed.currentEffectiveMode == 3,
+                          "AutoSell banner: changing mode while store is open flags modeChanged");
+
+                    const StoreModeSwitchStatus fallbackSame = EvaluateOpenStoreModeSwitch(0xB0100002u, 2, 1, false);
+                    Check(fallbackSame.storeOpen && !fallbackSame.modeChanged,
+                          "AutoSell banner: Mode 1 fallback to Mode 2 matches session opened in Mode 2");
+                }
+
+                // Post-sale structured summary accounting (sent, confirmed, refusals, store-closed, est. list value)
+                {
+                    AutoSellSummary sum{};
+                    AutoSellSummaryBegin(sum, 0xB0100002u, 1, 1000);
+                    AutoSellSummaryRecordSent(sum, 101u, "Iron Sword", 1, 150, 1010);
+                    AutoSellSummaryRecordSent(sum, 202u, "Herb Bundle", 10, 25, 1020);
+                    AutoSellSummaryRecordSent(sum, 303u, "Unpriced Trinket", 2, -1, 1030);
+                    AutoSellSummaryRecordSendFailed(sum, 1040);
+
+                    Check(sum.hasData && sum.sentStacks == 3 && sum.sentUnits == 13 &&
+                          sum.sendFailedStacks == 1 && sum.sentEstListCopper == 400 &&
+                          sum.unpricedSentStacks == 1 && sum.itemCount == 3,
+                          "AutoSell summary: records sent stacks, units, failures, and est. list value");
+
+                    // Confirm 1 Iron Sword and 10 Herb Bundles
+                    Check(AutoSellSummaryRecordConfirmed(sum, 0xB0100002u, 101u, 1, 150, 1100),
+                          "AutoSell summary: accepts confirmation for active merchant");
+                    Check(AutoSellSummaryRecordConfirmed(sum, 0xB0100002u, 202u, 10, 25, 1110),
+                          "AutoSell summary: accumulates second confirmation");
+                    // Confirmation for another merchant EID is ignored
+                    Check(!AutoSellSummaryRecordConfirmed(sum, 0xB0999999u, 101u, 1, 150, 1120),
+                          "AutoSell summary: ignores confirmation from unrelated merchant EID");
+
+                    // Refusal from DrainSellRefusals for slot 303 (non-store-closed)
+                    Check(AutoSellSummaryRecordRefusal(sum, 0xB0100002u, 303u, 0x12345678u, 1130),
+                          "AutoSell summary: records server refusal for active merchant");
+                    // Store-closed refusal marks storeClosedEarly without inflating refusedStacks
+                    Check(AutoSellSummaryRecordRefusal(sum, 0xB0100002u, 303u, kSellErrStoreClosed, 1140),
+                          "AutoSell summary: marks storeClosedEarly on kSellErrStoreClosed");
+
+                    Check(sum.confirmedStacks == 2 && sum.confirmedUnits == 11 &&
+                          sum.confirmedEstListCopper == 400 && sum.refusedStacks == 1 &&
+                          sum.lastRefusalErr == 0x12345678u && sum.storeClosedEarly &&
+                          sum.items[2].refusedStacks == 1,
+                          "AutoSell summary: tracks confirmed, refused, est. copper, and storeClosedEarly");
+                }
+
+                // Quick Auto-Sell presets (exclusive to TabAutoSell, no LootPreset interference)
+                {
+                    Config pc{};
+                    pc.autoSellMode = 3;
+                    pc.scanRange = 42.0f;
+                    pc.lootOwned = true;
+                    const LootPreset beforeLoot = Settings::DetectLootPreset(pc);
+
+                    Settings::ApplyAutoSellPresetToConfig(pc, AutoSellPreset::Safe);
+                    Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Safe &&
+                          pc.autoSellMaxTier == 0 && !pc.autoSellDuplicates &&
+                          pc.autoSellKeepOneCopy && pc.autoSellKeepOneStack &&
+                          pc.autoSellKeepCount == 10 && pc.autoSellMaxBatch == 20 &&
+                          pc.autoSellMode == 3 && pc.scanRange == 42.0f && pc.lootOwned &&
+                          Settings::DetectLootPreset(pc) == beforeLoot,
+                          "AutoSell preset Safe: sets conservative floors without touching mode or LootPreset");
+
+                    Settings::ApplyAutoSellPresetToConfig(pc, AutoSellPreset::Balanced);
+                    Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Balanced &&
+                          pc.autoSellMaxTier == 1 && pc.autoSellDuplicates &&
+                          pc.autoSellKeepOneCopy && !pc.autoSellKeepOneStack &&
+                          pc.autoSellKeepCount == 5 && pc.autoSellMaxBatch == 40 &&
+                          pc.autoSellMode == 3,
+                          "AutoSell preset Balanced: sets T1 gear + duplicate floors");
+
+                    // Token order/spacing invariance in DetectAutoSellPreset
+                    pc.autoSellTypes = "accessory, cloak, boots, gloves, body-armor, helm, shield, weapon, damaged-gear";
+                    Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Balanced,
+                          "AutoSell preset detection is order- and whitespace-insensitive");
+
+                    Settings::ApplyAutoSellPresetToConfig(pc, AutoSellPreset::ClearJunk);
+                    Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::ClearJunk &&
+                          pc.autoSellMaxTier == 2 && pc.autoSellDuplicates &&
+                          pc.autoSellKeepOneCopy && !pc.autoSellKeepOneStack &&
+                          pc.autoSellKeepCount == 0 && pc.autoSellMaxBatch == 100 &&
+                          pc.autoSellTypes.find("tool") == std::string::npos &&
+                          pc.autoSellTypes.find("furniture") == std::string::npos,
+                          "AutoSell preset ClearJunk: caps at T2, keeps 1 copy, excludes tools and furniture");
+
+                    pc.autoSellKeepCount = 3;
+                    Check(Settings::DetectAutoSellPreset(pc) == AutoSellPreset::Custom,
+                          "AutoSell preset detection returns Custom after manual floor edit");
                 }
             }
         }

@@ -92,11 +92,14 @@ namespace ml::events
     uint32_t LastMerchantEid();
     uint32_t ActiveStoreEid();
     unsigned long ActiveStoreAt();
+    int ActiveStoreMode();
     unsigned long LastManualSellAt();
     struct ManualSellInfo { unsigned long at = 0; uint32_t key = 0; uint32_t count = 0; uint16_t slot = 0; uint32_t npcEid = 0; };
     bool GetLastManualSell(ManualSellInfo* out);
-    struct SellRefusal { uint32_t npcEid = 0; uint32_t itemKey = 0; uint16_t slot = 0; uint32_t err = 0; unsigned long at = 0; };
+    struct SellRefusal { uint32_t npcEid = 0; uint32_t itemKey = 0; uint16_t slot = 0; uint32_t err = 0; unsigned long at = 0; bool isSelfSell = false; };
     int DrainSellRefusals(SellRefusal* out, int max);
+    struct SellConfirmation { uint32_t npcEid = 0; uint32_t itemKey = 0; uint16_t slot = 0; uint64_t amount = 0; unsigned long at = 0; };
+    int DrainSellConfirmations(SellConfirmation* out, int max);
     unsigned long LastSellSentAt();
     uint32_t LastSellErr();
 

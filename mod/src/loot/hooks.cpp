@@ -3323,6 +3323,7 @@ namespace ml::loot::hooks
     static volatile LONG64 g_lastMerchantSender = 0;
     static volatile LONG   g_activeStoreEid = 0;
     static volatile LONG   g_activeStoreAt = 0;
+    static volatile LONG   g_activeStoreMode = -1;
     static volatile LONG   g_lastManualSellAt = 0;
     static volatile LONG   g_lastSelfSellAt = 0;
     static volatile LONG   g_selfSellTid = 0;
@@ -3344,6 +3345,9 @@ namespace ml::loot::hooks
     static SellRefusal g_sellRefusals[32] = {};
     static int g_sellRefusalHead = 0;
     static int g_sellRefusalCount = 0;
+    static SellConfirmation g_sellConfirmations[64] = {};
+    static int g_sellConfirmHead = 0;
+    static int g_sellConfirmCount = 0;
 
     struct SellParseCtx
     {
@@ -3387,7 +3391,7 @@ namespace ml::loot::hooks
         ReleaseSRWLockExclusive(&g_sellStateLock);
     }
 
-    static bool ConsumeSelfSellFlight(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint64_t amount, bool hasExactItem, DWORD now)
+    static bool ConsumeSelfSellFlight(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint64_t amount, bool hasExactItem, DWORD now, SelfSellFlight* outFlight = nullptr)
     {
         bool matched = false;
         AcquireSRWLockExclusive(&g_sellStateLock);
@@ -3401,6 +3405,7 @@ namespace ml::loot::hooks
             {
                 if (f.itemKey == itemKey && f.slot == slot && f.amount == amount)
                 {
+                    if (outFlight) *outFlight = f;
                     f.active = false;
                     matched = true;
                     break;
@@ -3408,6 +3413,7 @@ namespace ml::loot::hooks
             }
             else
             {
+                if (outFlight) *outFlight = f;
                 f.active = false;
                 matched = true;
                 break;
@@ -3417,13 +3423,23 @@ namespace ml::loot::hooks
         return matched;
     }
 
-    static void PushSellRefusal(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint32_t err, DWORD now)
+    static void PushSellRefusal(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint32_t err, DWORD now, bool isSelfSell)
     {
         AcquireSRWLockExclusive(&g_sellStateLock);
         const int idx = (g_sellRefusalHead + g_sellRefusalCount) & 31;
-        g_sellRefusals[idx] = { npcEid, itemKey, slot, err, now };
+        g_sellRefusals[idx] = { npcEid, itemKey, slot, err, now, isSelfSell };
         if (g_sellRefusalCount < 32) ++g_sellRefusalCount;
         else g_sellRefusalHead = (g_sellRefusalHead + 1) & 31;
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+    }
+
+    static void PushSellConfirmation(uint32_t npcEid, uint32_t itemKey, uint16_t slot, uint64_t amount, DWORD now)
+    {
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        const int idx = (g_sellConfirmHead + g_sellConfirmCount) & 63;
+        g_sellConfirmations[idx] = { npcEid, itemKey, slot, amount, now };
+        if (g_sellConfirmCount < 64) ++g_sellConfirmCount;
+        else g_sellConfirmHead = (g_sellConfirmHead + 1) & 63;
         ReleaseSRWLockExclusive(&g_sellStateLock);
     }
 
@@ -3431,16 +3447,24 @@ namespace ml::loot::hooks
     {
         if (!npcEid) return;
         const DWORD now = GetTickCount() | 1ul;
-        InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(npcEid));
-        InterlockedExchange(&g_activeStoreAt, static_cast<LONG>(now));
+        const uint32_t prevEid = static_cast<uint32_t>(InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(npcEid)));
+        const DWORD prevAt = static_cast<DWORD>(InterlockedExchange(&g_activeStoreAt, static_cast<LONG>(now)));
         InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(npcEid));
+        const int curMode = static_cast<int>(InterlockedCompareExchange(&g_activeStoreMode, -1, -1));
+        if (prevEid != npcEid || curMode < 0 || !prevAt || (now - prevAt) > 1000)
+        {
+            const int effMode = guards::ResolveEffectiveAutoSellMode(Settings::Get().autoSellMode, g_openStoreId != 0);
+            InterlockedExchange(&g_activeStoreMode, static_cast<LONG>(effMode));
+        }
     }
     void ClearActiveStoreEid()
     {
         InterlockedExchange(&g_activeStoreEid, 0);
+        InterlockedExchange(&g_activeStoreMode, -1);
     }
     uint32_t ActiveStoreEid() { return static_cast<uint32_t>(InterlockedCompareExchange(&g_activeStoreEid, 0, 0)); }
     unsigned long ActiveStoreAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_activeStoreAt, 0, 0)); }
+    int ActiveStoreMode() { return static_cast<int>(InterlockedCompareExchange(&g_activeStoreMode, -1, -1)); }
     unsigned long LastManualSellAt() { return static_cast<unsigned long>(InterlockedCompareExchange(&g_lastManualSellAt, 0, 0)); }
     bool GetLastManualSell(ManualSellInfo* out)
     {
@@ -3460,6 +3484,20 @@ namespace ml::loot::hooks
             out[copied++] = g_sellRefusals[g_sellRefusalHead];
             g_sellRefusalHead = (g_sellRefusalHead + 1) & 31;
             --g_sellRefusalCount;
+        }
+        ReleaseSRWLockExclusive(&g_sellStateLock);
+        return copied;
+    }
+    int DrainSellConfirmations(SellConfirmation* out, int max)
+    {
+        if (!out || max <= 0) return 0;
+        int copied = 0;
+        AcquireSRWLockExclusive(&g_sellStateLock);
+        while (copied < max && g_sellConfirmCount > 0)
+        {
+            out[copied++] = g_sellConfirmations[g_sellConfirmHead];
+            g_sellConfirmHead = (g_sellConfirmHead + 1) & 63;
+            --g_sellConfirmCount;
         }
         ReleaseSRWLockExclusive(&g_sellStateLock);
         return copied;
@@ -3612,22 +3650,36 @@ namespace ml::loot::hooks
         const bool sameThreadSelf =
             static_cast<DWORD>(InterlockedCompareExchange(&g_selfSellTid, 0, 0)) == GetCurrentThreadId();
         const bool hasExactSingle = pctx.active && pctx.layoutValid && pctx.entryCount == 1 && pctx.itemKey != 0;
+        SelfSellFlight matchedFlight{};
+        const bool flightSelf = !pctx.active && nEid && ConsumeSelfSellFlight(nEid, 0, 0, 0, false, now, &matchedFlight);
         const bool isSelfSell = sameThreadSelf ||
                                 (pctx.active && pctx.isSelfSell) ||
-                                (!pctx.active && nEid && ConsumeSelfSellFlight(nEid, 0, 0, 0, false, now));
+                                flightSelf;
 
         if (err == 0 && nEid)
         {
             InterlockedExchange(&g_lastMerchantEid, static_cast<LONG>(nEid));
-            InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(nEid));
-            if (isSelfSell && Settings::Get().debugLog)
+            const uint32_t prevStore = static_cast<uint32_t>(InterlockedExchange(&g_activeStoreEid, static_cast<LONG>(nEid)));
+            if (prevStore != nEid || InterlockedCompareExchange(&g_activeStoreMode, -1, -1) < 0)
             {
-                static DWORD s_lastSelfAcceptLog = 0;
-                if (!s_lastSelfAcceptLog || now - s_lastSelfAcceptLog >= 3000)
+                const int effMode = guards::ResolveEffectiveAutoSellMode(Settings::Get().autoSellMode, g_openStoreId != 0);
+                InterlockedExchange(&g_activeStoreMode, static_cast<LONG>(effMode));
+            }
+            if (isSelfSell)
+            {
+                const uint32_t cKey = hasExactSingle ? pctx.itemKey : (flightSelf ? matchedFlight.itemKey : 0u);
+                const uint16_t cSlot = hasExactSingle ? pctx.slot : (flightSelf ? matchedFlight.slot : 0u);
+                const uint64_t cAmt = hasExactSingle ? pctx.amount : (flightSelf ? matchedFlight.amount : 0ull);
+                PushSellConfirmation(nEid, cKey, cSlot, cAmt, now);
+                if (Settings::Get().debugLog)
                 {
-                    s_lastSelfAcceptLog = now;
-                    LOG("[sell] inner accepted self-sell npc=%08X key=%u slot=%u",
-                        nEid, pctx.itemKey, pctx.slot);
+                    static DWORD s_lastSelfAcceptLog = 0;
+                    if (!s_lastSelfAcceptLog || now - s_lastSelfAcceptLog >= 3000)
+                    {
+                        s_lastSelfAcceptLog = now;
+                        LOG("[sell] inner accepted self-sell npc=%08X key=%u slot=%u",
+                            nEid, cKey, cSlot);
+                    }
                 }
             }
             if (!isSelfSell)
@@ -3683,7 +3735,9 @@ namespace ml::loot::hooks
         else if (err != 0)
         {
             if (hasExactSingle)
-                PushSellRefusal(nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, err, now);
+                PushSellRefusal(nEid ? nEid : pctx.npcEid, pctx.itemKey, pctx.slot, err, now, isSelfSell);
+            else if (flightSelf)
+                PushSellRefusal(nEid ? nEid : matchedFlight.npcEid, matchedFlight.itemKey, matchedFlight.slot, err, now, true);
             if (Settings::Get().debugLog)
                 LOG_ERR("[sell] inner rejected npc=%08X err=0x%08X key=%u slot=%u count=%u",
                         nEid, err, pctx.itemKey, pctx.slot, pctx.entryCount);

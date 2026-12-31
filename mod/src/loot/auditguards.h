@@ -614,19 +614,26 @@ namespace ml::loot::guards
         return AutoSellTriggerAction::Ready;
     }
 
-    // Explicit protection for currency/key-item rows that lack no-discard/no-sell/quest
-    // tags in the shipped TSV (e.g. 3 kuku-currency and 7 key-item rows).
-    inline bool IsProtectedSpecialItem(std::string_view klass, bool hasKeyItemTag)
+    inline constexpr uint32_t kProtectedItemKeyGoldBar        = 53u;
+    inline constexpr uint32_t kProtectedItemKeyMysteriousGift = 1002155u;
+
+    // Explicit protection for high-value / special item IDs (#53 Gold Bar,
+    // #1002155 Mysterious Gift) and currency/key-item rows that lack
+    // no-discard/no-sell/quest tags in the shipped TSV (e.g. 3 kuku-currency
+    // and 7 key-item rows).
+    inline bool IsProtectedSpecialItem(std::string_view klass, bool hasKeyItemTag, uint32_t itemKey = 0)
     {
+        if (itemKey == kProtectedItemKeyGoldBar || itemKey == kProtectedItemKeyMysteriousGift)
+            return true;
         return klass == "kuku-currency" || hasKeyItemTag;
     }
 
     // Keep-at-least-1-copy target set for Auto-Sell. Kept separate from
     // Rules::IsUnstackableGear so SkipCarriedGear and unrelated UI filters stay unchanged.
-    inline bool IsAutoSellKeepOneTarget(bool isUnstackableGear, std::string_view klass, bool isStackable)
+    inline bool IsAutoSellKeepOneTarget(bool isUnstackableGear, std::string_view klass, bool isStackable, bool hasToolTag = false)
     {
         if (isStackable) return false;
-        return isUnstackableGear || klass == "tool";
+        return isUnstackableGear || klass == "tool" || hasToolTag;
     }
 
     // Furniture is excluded from automatic duplicate selling until house
@@ -678,7 +685,10 @@ namespace ml::loot::guards
         }
         const int nextCopy = in.isKeepOneTarget ? (in.preservedCopies + 1) : 0;
         const int64_t keepOneMin = (in.isKeepOneTarget && in.autoSellKeepOne) ? 1 : 0;
-        const int64_t requiredKeep = (in.keepMinCount > keepOneMin) ? in.keepMinCount : keepOneMin;
+        // Numeric floor (autoSellKeepCount / keepMinCount) applies to stackables, not unstackable gear/tools.
+        const int64_t requiredKeep = in.isKeepOneTarget
+            ? keepOneMin
+            : ((in.keepMinCount > keepOneMin) ? in.keepMinCount : keepOneMin);
         const int64_t effectivePreserved =
             (in.isKeepOneTarget && in.preservedCopies > in.preservedCount)
                 ? static_cast<int64_t>(in.preservedCopies)
@@ -733,6 +743,212 @@ namespace ml::loot::guards
             out.why = dupHit ? "duplicate" : "type/tier";
         }
         return out;
+    }
+
+    inline int ResolveEffectiveAutoSellMode(int configuredMode, bool openStoreResolved)
+    {
+        if (configuredMode < 0 || configuredMode > 3) return 0;
+        if (configuredMode == 1 && !openStoreResolved) return 2;
+        return configuredMode;
+    }
+
+    struct StoreModeSwitchStatus
+    {
+        bool storeOpen = false;
+        bool modeChanged = false;
+        int  openedEffectiveMode = -1;
+        int  currentEffectiveMode = 0;
+    };
+
+    inline StoreModeSwitchStatus EvaluateOpenStoreModeSwitch(
+        uint32_t activeStoreEid, int openedEffectiveMode,
+        int currentConfiguredMode, bool openStoreResolved)
+    {
+        StoreModeSwitchStatus st{};
+        st.storeOpen = (activeStoreEid != 0);
+        st.openedEffectiveMode = openedEffectiveMode;
+        st.currentEffectiveMode = ResolveEffectiveAutoSellMode(currentConfiguredMode, openStoreResolved);
+        if (st.storeOpen && openedEffectiveMode >= 0 && st.currentEffectiveMode != openedEffectiveMode)
+            st.modeChanged = true;
+        return st;
+    }
+
+    struct AutoSellSummaryItem
+    {
+        uint32_t  itemKey = 0;
+        char      name[48] = "";
+        uint64_t  sentQty = 0;
+        uint64_t  confirmedQty = 0;
+        int       sentStacks = 0;
+        int       confirmedStacks = 0;
+        int       refusedStacks = 0;
+        long long unitListCopper = -1; // Item::value (list price in copper, -1 when unknown)
+    };
+
+    struct AutoSellSummary
+    {
+        static constexpr int kMaxItems = 12;
+
+        bool          hasData = false;
+        uint32_t      npcEid = 0;
+        int           effectiveMode = 0;
+        DWORD         startedAtMs = 0;
+        DWORD         updatedAtMs = 0;
+        bool          storeClosedEarly = false;
+
+        int           sentStacks = 0;
+        uint64_t      sentUnits = 0;
+        int           sendFailedStacks = 0;
+
+        int           confirmedStacks = 0;
+        uint64_t      confirmedUnits = 0;
+
+        int           refusedStacks = 0;
+        uint32_t      lastRefusalErr = 0;
+
+        // Estimated list value in copper (sum of Item::value * qty for items with
+        // positive Item::value). Item::value is iteminfo price_list, NOT the exact
+        // merchant buyback payout; UI/log always label this as an estimate.
+        long long     sentEstListCopper = 0;
+        long long     confirmedEstListCopper = 0;
+        int           unpricedSentStacks = 0;
+        int           unpricedConfirmedStacks = 0;
+
+        int           itemCount = 0;
+        int           overflowItems = 0;
+        AutoSellSummaryItem items[kMaxItems] = {};
+    };
+
+    inline void CopySummaryName(char* dst, size_t dstSize, const char* src)
+    {
+        if (!dst || dstSize == 0) return;
+        if (!src) { dst[0] = '\0'; return; }
+        size_t i = 0;
+        while (i + 1 < dstSize && src[i] != '\0')
+        {
+            dst[i] = src[i];
+            ++i;
+        }
+        dst[i] = '\0';
+    }
+
+    inline AutoSellSummaryItem* FindOrAddSummaryItem(
+        AutoSellSummary& sum, uint32_t itemKey, const char* name, long long unitListCopper, bool allowAdd)
+    {
+        for (int i = 0; i < sum.itemCount; ++i)
+        {
+            if (itemKey != 0 && sum.items[i].itemKey == itemKey)
+            {
+                if (sum.items[i].name[0] == '\0' && name && name[0] != '\0')
+                    CopySummaryName(sum.items[i].name, sizeof(sum.items[i].name), name);
+                if (sum.items[i].unitListCopper < 0 && unitListCopper > 0)
+                    sum.items[i].unitListCopper = unitListCopper;
+                return &sum.items[i];
+            }
+        }
+        if (!allowAdd || itemKey == 0) return nullptr;
+        if (sum.itemCount < AutoSellSummary::kMaxItems)
+        {
+            AutoSellSummaryItem& slot = sum.items[sum.itemCount++];
+            slot = {};
+            slot.itemKey = itemKey;
+            CopySummaryName(slot.name, sizeof(slot.name), name);
+            slot.unitListCopper = unitListCopper;
+            return &slot;
+        }
+        ++sum.overflowItems;
+        return nullptr;
+    }
+
+    inline void AutoSellSummaryBegin(AutoSellSummary& sum, uint32_t npcEid, int effectiveMode, DWORD now)
+    {
+        sum = {};
+        sum.hasData = true;
+        sum.npcEid = npcEid;
+        sum.effectiveMode = effectiveMode;
+        sum.startedAtMs = now;
+        sum.updatedAtMs = now;
+    }
+
+    inline void AutoSellSummaryRecordSent(
+        AutoSellSummary& sum, uint32_t itemKey, const char* name,
+        uint64_t qty, long long unitListCopper, DWORD now)
+    {
+        sum.hasData = true;
+        if (!sum.startedAtMs) sum.startedAtMs = now;
+        sum.updatedAtMs = now;
+        ++sum.sentStacks;
+        sum.sentUnits += qty;
+        if (unitListCopper > 0 && qty > 0)
+            sum.sentEstListCopper += unitListCopper * static_cast<long long>(qty);
+        else
+            ++sum.unpricedSentStacks;
+
+        if (AutoSellSummaryItem* row = FindOrAddSummaryItem(sum, itemKey, name, unitListCopper, true))
+        {
+            ++row->sentStacks;
+            row->sentQty += qty;
+        }
+    }
+
+    inline void AutoSellSummaryRecordSendFailed(AutoSellSummary& sum, DWORD now)
+    {
+        sum.hasData = true;
+        if (!sum.startedAtMs) sum.startedAtMs = now;
+        sum.updatedAtMs = now;
+        ++sum.sendFailedStacks;
+    }
+
+    inline bool AutoSellSummaryRecordConfirmed(
+        AutoSellSummary& sum, uint32_t npcEid, uint32_t itemKey,
+        uint64_t qty, long long unitListCopper, DWORD now)
+    {
+        if (!sum.hasData) return false;
+        if (sum.npcEid != 0 && npcEid != 0 && sum.npcEid != npcEid) return false;
+        sum.updatedAtMs = now;
+        ++sum.confirmedStacks;
+        sum.confirmedUnits += qty;
+
+        AutoSellSummaryItem* row = FindOrAddSummaryItem(sum, itemKey, nullptr, unitListCopper, false);
+        const long long effUnit = (unitListCopper > 0)
+            ? unitListCopper
+            : ((row && row->unitListCopper > 0) ? row->unitListCopper : -1);
+        if (effUnit > 0 && qty > 0)
+            sum.confirmedEstListCopper += effUnit * static_cast<long long>(qty);
+        else
+            ++sum.unpricedConfirmedStacks;
+
+        if (row)
+        {
+            ++row->confirmedStacks;
+            row->confirmedQty += qty;
+        }
+        return true;
+    }
+
+    inline bool AutoSellSummaryRecordRefusal(
+        AutoSellSummary& sum, uint32_t npcEid, uint32_t itemKey, uint32_t err, DWORD now)
+    {
+        if (!sum.hasData) return false;
+        if (sum.npcEid != 0 && npcEid != 0 && sum.npcEid != npcEid) return false;
+        sum.updatedAtMs = now;
+        if (err == kSellErrStoreClosed)
+        {
+            sum.storeClosedEarly = true;
+            return true;
+        }
+        ++sum.refusedStacks;
+        sum.lastRefusalErr = err;
+        if (AutoSellSummaryItem* row = FindOrAddSummaryItem(sum, itemKey, nullptr, -1, false))
+            ++row->refusedStacks;
+        return true;
+    }
+
+    inline void AutoSellSummaryMarkStoreClosed(AutoSellSummary& sum, DWORD now)
+    {
+        if (!sum.hasData) return;
+        sum.storeClosedEarly = true;
+        sum.updatedAtMs = now;
     }
 
     // Strict allow-list for genuine unopened treasure/reward chests.

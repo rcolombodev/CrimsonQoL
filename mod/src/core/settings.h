@@ -68,6 +68,14 @@ namespace ml
         float y = 0.0f;
     };
 
+    enum class AutoSellPreset : int
+    {
+        Custom    = 0,
+        Safe      = 1,
+        Balanced  = 2,
+        ClearJunk = 3
+    };
+
     struct Config
     {
         // [MasterLooter]
@@ -472,5 +480,9 @@ namespace ml
                                             float displayW, float displayH,
                                             float panelW, float panelH,
                                             float scale);
+
+        // Quick Auto-Sell presets (TabAutoSell only; adjusts only Auto-Sell rule/floor fields).
+        AutoSellPreset DetectAutoSellPreset(const Config& c);
+        void           ApplyAutoSellPresetToConfig(Config& c, AutoSellPreset preset);
     }
 }

@@ -2583,6 +2583,58 @@ namespace ml::gui
                     if (c.autoSellMode != m) { c.autoSellMode = m; dirty = true; }
                 }
             }
+
+            {
+                const uint32_t openStoreEid = events::ActiveStoreEid();
+                const int openStoreMode = events::ActiveStoreMode();
+                const bool openStoreRes = events::OpenStoreResolved();
+                const loot::guards::StoreModeSwitchStatus storeSt =
+                    loot::guards::EvaluateOpenStoreModeSwitch(openStoreEid, openStoreMode, c.autoSellMode, openStoreRes);
+                if (storeSt.storeOpen)
+                {
+                    ImGui::Spacing();
+                    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 4.0f * g_scale);
+                    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
+                    const ImVec4 bgCol = storeSt.modeChanged
+                        ? ImVec4(0.18f, 0.11f, 0.04f, 0.88f)
+                        : ImVec4(0.05f, 0.09f, 0.11f, 0.88f);
+                    const ImVec4 bdCol = storeSt.modeChanged
+                        ? ImVec4(0.92f, 0.65f, 0.24f, 0.65f)
+                        : ImVec4(kGold.x, kGold.y, kGold.z, 0.42f);
+                    ImGui::PushStyleColor(ImGuiCol_ChildBg, bgCol);
+                    ImGui::PushStyleColor(ImGuiCol_Border, bdCol);
+                    if (ImGui::BeginChild("autosell_store_banner", ImVec2(0, 0),
+                                          ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding))
+                    {
+                        const char* openedModeLbl = (storeSt.openedEffectiveMode >= 0 && storeSt.openedEffectiveMode < 4)
+                            ? modeLabels[storeSt.openedEffectiveMode] : TR("Off");
+                        ImGui::TextColored(kGold, TR("Shop open: Merchant 0x%08X"), openStoreEid);
+                        ImGui::SameLine();
+                        ImGui::TextDisabled("(%s: %s)", TR("session mode"), openedModeLbl);
+                        if (storeSt.modeChanged)
+                        {
+                            ImGui::PushTextWrapPos(0.0f);
+                            ImGui::TextColored(kWarn, "%s",
+                                TR("Auto-Sell mode changed while this shop is open. Reopen the shop to apply the new mode cleanly, or revert to this session's mode."));
+                            ImGui::PopTextWrapPos();
+                            char revLbl[96];
+                            snprintf(revLbl, sizeof revLbl, "%s (%s)##autosell_revert_mode", TR("Revert to session mode"), openedModeLbl);
+                            if (PrettyButton(revLbl, false))
+                            {
+                                if (storeSt.openedEffectiveMode >= 0 && storeSt.openedEffectiveMode <= 3)
+                                {
+                                    c.autoSellMode = storeSt.openedEffectiveMode;
+                                    dirty = true;
+                                }
+                            }
+                        }
+                    }
+                    ImGui::EndChild();
+                    ImGui::PopStyleColor(2);
+                    ImGui::PopStyleVar(2);
+                }
+            }
+
             if (c.autoSellMode == 0)
             {
                 Help(TR("Disabled by default. When enabled, automatically sells matching items from your main bag while a merchant shop is open."));
@@ -2603,6 +2655,41 @@ namespace ml::gui
                 }
 
                 if (mode2) { ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.28f); ImGui::BeginDisabled(true); }
+                ImGui::Spacing();
+                ImGui::TextDisabled("%s", TR("Quick Presets"));
+                {
+                    const AutoSellPreset activePreset = Settings::DetectAutoSellPreset(c);
+                    struct AsPresetOpt { AutoSellPreset id; const char* label; const char* tip; };
+                    const AsPresetOpt asPresets[3] = {
+                        { AutoSellPreset::Safe, TR("Safe"),
+                          TR("T0 damaged gear only. Duplicates off, Keep 1 copy & 1 full stack on, Keep minimum 10, max 20/open.") },
+                        { AutoSellPreset::Balanced, TR("Balanced"),
+                          TR("T0-T1 gear + duplicate gear. Keep 1 copy on, Keep 1 stack off, Keep minimum 5, max 40/open.") },
+                        { AutoSellPreset::ClearJunk, TR("Clear Junk"),
+                          TR("T0-T2 gear, accessories, basic food/drinks & trade/treasure junk + duplicate gear. Keep 1 copy on, Keep minimum 0, max 100/open (protects T3+, tools, keys & special items).") }
+                    };
+                    for (int pi = 0; pi < 3; ++pi)
+                    {
+                        if (pi > 0) ImGui::SameLine();
+                        char plbl[80];
+                        snprintf(plbl, sizeof plbl, "%s##autosell_preset_%d", asPresets[pi].label, pi);
+                        if (ml::ui::Widgets::FilterChip(plbl, activePreset == asPresets[pi].id, goldU32, g_scale, 10.0f, 4.0f))
+                        {
+                            Settings::ApplyAutoSellPresetToConfig(c, asPresets[pi].id);
+                            dirty = true;
+                        }
+                        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+                        {
+                            ImGui::BeginTooltip();
+                            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+                            ImGui::TextUnformatted(mode2
+                                ? TR("Disabled in Mode 2. Switch to Mode 1 or 3 to edit.")
+                                : asPresets[pi].tip);
+                            ImGui::PopTextWrapPos();
+                            ImGui::EndTooltip();
+                        }
+                    }
+                }
                 ImGui::Spacing();
                 ImGui::TextDisabled("%s", TR("Maximum tier to sell"));
                 const char* tierLabels[7] = { "Any", "T0", "T1", "T2", "T3", "T4", "T5" };
@@ -3008,6 +3095,71 @@ namespace ml::gui
                 if (mode2) { ImGui::EndDisabled(); ImGui::PopStyleVar(); }
                 dirty |= ml::ui::Widgets::SliderIntUnit(TR("Max items per shop open"), &c.autoSellMaxBatch, 1, 1000, "%d", nullptr, g_scale);
                 Help(TR("Only scans your main bag (type 1). Quest, protected, no-discard, currency, unsellable, value-floor, tag-always, kept overrides and collection-goal items are never sold."));
+            }
+
+            {
+                const loot::guards::AutoSellSummary sum = loot::GetLastAutoSellSummary();
+                if (sum.hasData)
+                {
+                    ImGui::Spacing();
+                    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 4.0f * g_scale);
+                    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
+                    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.035f, 0.047f, 0.067f, 0.88f));
+                    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(kGold.x, kGold.y, kGold.z, 0.30f));
+                    if (ImGui::BeginChild("autosell_last_summary", ImVec2(0, 0),
+                                          ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding))
+                    {
+                        const DWORD ageSec = sum.updatedAtMs ? ((GetTickCount() - sum.updatedAtMs) / 1000u) : 0u;
+                        const char* sumModeLbl = (sum.effectiveMode >= 0 && sum.effectiveMode < 4)
+                            ? modeLabels[sum.effectiveMode] : TR("Off");
+                        ImGui::TextColored(kGold, "%s", TR("Last auto-sell summary"));
+                        ImGui::SameLine();
+                        ImGui::TextDisabled("-");
+                        ImGui::SameLine();
+                        ImGui::TextDisabled(TR("Merchant 0x%08X"), sum.npcEid);
+                        ImGui::SameLine();
+                        ImGui::TextDisabled("(%s, %lus)", sumModeLbl, static_cast<unsigned long>(ageSec));
+
+                        ImGui::Text(TR("Sent: %d stack(s) (%llu units)  |  Confirmed: %d stack(s) (%llu units)"),
+                                    sum.sentStacks, static_cast<unsigned long long>(sum.sentUnits),
+                                    sum.confirmedStacks, static_cast<unsigned long long>(sum.confirmedUnits));
+                        if (sum.refusedStacks > 0 || sum.sendFailedStacks > 0 || sum.storeClosedEarly)
+                        {
+                            ImGui::TextColored(kWarn, TR("Refused: %d  |  Send failed: %d%s"),
+                                               sum.refusedStacks, sum.sendFailedStacks,
+                                               sum.storeClosedEarly ? TR("  (shop closed early)") : "");
+                        }
+                        const long long estCopper = (sum.confirmedEstListCopper > 0)
+                            ? sum.confirmedEstListCopper : sum.sentEstListCopper;
+                        if (estCopper > 0)
+                        {
+                            char valBuf[64] = "";
+                            FormatReadableCopper(estCopper, valBuf, sizeof valBuf, false, false);
+                            ImGui::TextDisabled(TR("Est. list value: ~%s (catalog price, not exact merchant payout)"), valBuf);
+                        }
+                        const int showN = std::min(sum.itemCount, 5);
+                        for (int si = 0; si < showN; ++si)
+                        {
+                            const auto& it = sum.items[si];
+                            const char* nm = it.name[0] ? it.name : "?";
+                            if (it.refusedStacks > 0)
+                                ImGui::BulletText("%s x%llu (%s: %llu, %s: %d)", nm,
+                                                  static_cast<unsigned long long>(it.sentQty),
+                                                  TR("confirmed"), static_cast<unsigned long long>(it.confirmedQty),
+                                                  TR("refused"), it.refusedStacks);
+                            else
+                                ImGui::BulletText("%s x%llu (%s: %llu)", nm,
+                                                  static_cast<unsigned long long>(it.sentQty),
+                                                  TR("confirmed"), static_cast<unsigned long long>(it.confirmedQty));
+                        }
+                        const int hidden = (sum.itemCount - showN) + sum.overflowItems;
+                        if (hidden > 0)
+                            ImGui::TextDisabled(TR("+%d more item(s)"), hidden);
+                    }
+                    ImGui::EndChild();
+                    ImGui::PopStyleColor(2);
+                    ImGui::PopStyleVar(2);
+                }
             }
         }
         ml::ui::Widgets::SectionCardEnd(g_scale);
