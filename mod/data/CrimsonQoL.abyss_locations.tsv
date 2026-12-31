@@ -16,6 +16,7 @@ synth_key	region_id	tier	knowledge_id	internal_name	name_en	name_ptbr	has_gate	h
 2231421729	52001	0	1000065	Region_Node_Abyssone_0001	Ethereal Pathway	Caminho Etéreo	1	1	-10075.5	1838.7	-4198.7	1
 2231421764	52036	0	1000069	Region_Node_Abyssone_0036	Forgotten Altar	Altar Esquecido	1	1	-4343.1	1841.9	-1610.1	1
 2231421859	52131	0	1002550	Region_Node_Kwe_WinterParadise	Frostbitten Paradise	Paraíso Amargo	1	1	-12163.0	1841.0	-13.0	1
+2231421732	52004	0	1007026	Region_Node_Abyssone_GardenofTrials	Garden of Trials	Jardim das Provações	1	0	-10583.0	1802.0	-3781.0	1
 2231421817	52089	0	1000073	Region_Node_Abyssone_0089	Ice Cradle	Berço de Gelo	1	1	-12381.4	2070.6	-3137.0	1
 2231421903	52175	0	1002556	Region_Node_Crim_LifeCircles	Loop of Life	Ciclo da Vida	1	1	-10508.5	1826.3	1010.4	1
 2231421890	52162	0	1002540	Region_Node_Dem_BigRockCrown	Monolith Crown	Coroa Megalítica	1	1	-8897.9	1792.3	-1529.7	1

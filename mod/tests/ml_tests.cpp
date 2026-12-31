@@ -784,7 +784,7 @@ static void ChecklistAndPins(const std::wstring& appdata)
         int t0 = 0, t1 = 0, withCoords = 0;
         bool allValid = true;
         bool allCoordsInAbyss = true;
-        bool has52002 = false, has52316 = false;
+        bool has52002 = false, has52004 = false, has52316 = false;
         bool missing52305 = false, missing52310 = false, missing52311 = false;
         std::unordered_set<uint32_t> seenKeys;
         for (const auto& al : als)
@@ -798,6 +798,7 @@ static void ChecklistAndPins(const std::wstring& appdata)
                 if (al.y <= 1500.0f) allCoordsInAbyss = false;
             }
             if (al.regionId == 52002) has52002 = (al.tier == 0 && al.hasCoord);
+            if (al.regionId == 52004) has52004 = (al.tier == 0 && al.knowledgeId == 1007026 && al.hasCoord && al.y > 1500.0f);
             if (al.regionId == 52316) has52316 = (al.tier == 1 && al.hasCoord);
             if (al.regionId == 52305) missing52305 = !al.hasCoord;
             if (al.regionId == 52310) missing52310 = !al.hasCoord;
@@ -805,12 +806,14 @@ static void ChecklistAndPins(const std::wstring& appdata)
             if ((al.synthKey & 0xFF000000u) != 0x85000000u || al.knowledgeId == 0 || !seenKeys.insert(al.synthKey).second)
                 allValid = false;
         }
-        Check(allValid && als.size() == 48 && t0 == 39 && t1 == 9 && withCoords == 45,
-              "Checklist::AbyssLocations loads 48 unique entries (39 islands, 9 deep, 45 with coords)");
+        Check(allValid && als.size() == 49 && t0 == 40 && t1 == 9 && withCoords == 46,
+              "Checklist::AbyssLocations loads 49 unique entries (40 islands, 9 deep, 46 with coords)");
         Check(allCoordsInAbyss,
-              "Checklist::AbyssLocations all 45 coord entries are in Abyss layer (y > 1500)");
+              "Checklist::AbyssLocations all 46 coord entries are in Abyss layer (y > 1500)");
         Check(has52002 && has52316,
               "Checklist::AbyssLocations filled entries 52002 (Islands) and 52316 (Deep) have coords");
+        Check(has52004,
+              "Checklist::AbyssLocations includes dlc_01 52004 (Garden of Trials) with coord in Abyss layer");
         Check(missing52305 && missing52310 && missing52311,
               "Checklist::AbyssLocations keeps 52305, 52310, and 52311 without coords");
     }
